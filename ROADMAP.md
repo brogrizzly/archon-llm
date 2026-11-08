@@ -24,6 +24,21 @@ not silently decide the math.
   full-scale compute limits.
 - [x] Evaluate the pilot on held-out data and publish measured limitations.
 
+## Next pilot: direct UTF-8 bytes
+
+Plan: [UTF-8 byte direction](docs/utf8-byte-direction.md).
+
+- [x] Select direct UTF-8 bytes as the next representation direction.
+- [x] Implement and test a versioned codec with strict framing and UTF-8 decoding.
+- [ ] Train a separate byte-model pilot from random initialization while
+  preserving the BPE pilot as the reproducible baseline.
+- [ ] Compare held-out results, sequence lengths, memory, latency, and energy
+  with declared measurement limits.
+- [ ] Validate local inference on the first target device using the
+  [staged device plan](docs/archon-first-device-validation.md).
+- [ ] Reassess quantization, resources, and parameter counts before making
+  larger-model or release claims.
+
 ## Open release
 
 - [ ] Review dataset, dependency, and model-weight licenses.

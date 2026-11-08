@@ -16,6 +16,8 @@ its mathematical foundation.
 - [`archon/`](archon/README.md) — candidate configuration and independent
   tokenizer/model training code.
 - [`docs/`](docs/) — project scope, model card, pilot evaluation, and roadmap.
+- [`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) — the planned
+  next representation and device-validation direction.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
   compliance attestation.
 - [`threat_model.md`](threat_model.md) — prototype trust boundaries and
@@ -30,10 +32,20 @@ its mathematical foundation.
 | Anchor formula | G4LO formula supplied; `Pi`, numerator semantics, and numeric policy unresolved |
 | Large architecture | Candidate count 2,013,399,040 matches the config and implementation; not approved or trained |
 | Small training pipeline | Reproducible two-layer CPU pilot, independent byte-BPE tokenizer, random initialization |
+| Next representation | Direct UTF-8 byte pilot selected; strict codec implemented and tested, but no byte-trained checkpoint exists |
 | Pilot data | Tiny project-authored fixture; public CC0 1.0 release confirmed |
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
 | Full-scale or production weights | None |
+
+## Next representation
+
+The next model pilot is planned to use direct UTF-8 bytes. The versioned,
+strict byte codec is implemented, while a separately trained byte-model
+checkpoint has not been produced. The current BPE pilot remains the
+reproducible baseline. See
+[`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) and the
+[first-device validation plan](docs/archon-first-device-validation.md).
 
 ## Working principles
 
