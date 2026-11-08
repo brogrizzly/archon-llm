@@ -23,11 +23,25 @@ export const ArchonPublicStatusReleaseStatus = {
   'planned-release-candidate': 'planned-release-candidate',
 } as const;
 
+export type ArchonPublicStatusExperimentalCheckpointStatus = typeof ArchonPublicStatusExperimentalCheckpointStatus[keyof typeof ArchonPublicStatusExperimentalCheckpointStatus];
+
+
+export const ArchonPublicStatusExperimentalCheckpointStatus = {
+  'experimental-not-approved': 'experimental-not-approved',
+} as const;
+
+export type ArchonPublicStatusExperimentalCheckpoint = {
+  version: string;
+  status: ArchonPublicStatusExperimentalCheckpointStatus;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sha256: string;
+};
+
 export type ArchonPublicStatusTextFormatStatus = typeof ArchonPublicStatusTextFormatStatus[keyof typeof ArchonPublicStatusTextFormatStatus];
 
 
 export const ArchonPublicStatusTextFormatStatus = {
-  'planned-not-bound-to-checkpoint': 'planned-not-bound-to-checkpoint',
+  'used-by-experimental-pilot-not-release-approved': 'used-by-experimental-pilot-not-release-approved',
 } as const;
 
 export type ArchonPublicStatusTextFormat = {
@@ -46,6 +60,7 @@ export interface ArchonPublicStatus {
   modelDirection: string;
   /** @nullable */
   checkpoint: string | null;
+  experimentalCheckpoint: ArchonPublicStatusExperimentalCheckpoint;
   textFormat: ArchonPublicStatusTextFormat;
   blockers: string[];
 }

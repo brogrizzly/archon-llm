@@ -1,0 +1,10 @@
+{
+  "alphabet_size": 258,
+  "bos_id": 256,
+  "byte_id_max": 255,
+  "byte_id_min": 0,
+  "decode_errors": "strict",
+  "eos_id": 257,
+  "format": "archon-utf8-bytes-v1",
+  "normalization": "none"
+}

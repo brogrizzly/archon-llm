@@ -1,0 +1,97 @@
+{
+  "completed_steps": 2000,
+  "corpus_path": "archon/data/pilot_corpus.txt",
+  "corpus_sha256": "843dec3e3e1b2dbb2a80437c34e4c19afa4ef1f73e5868eb8ec02e70a25632d8",
+  "device": "cpu",
+  "elapsed_training_seconds": 20.326582645000144,
+  "hardware": {
+    "cuda_available": false,
+    "logical_cpu_count": 4,
+    "machine": "x86_64",
+    "torch_threads": 1
+  },
+  "inference_checkpoint_sha256": "777ad56f52a797254e88eaf2cca8235be8a74e3626b3e07f21782c86a861221c",
+  "license_note": "Original project-authored fixture; owner-confirmed CC0 1.0.",
+  "limitations": [
+    "This is a small training-pipeline pilot, not a useful language model.",
+    "The project-authored corpus is tiny and synthetic; metrics are not general benchmarks.",
+    "No broad pretraining corpus, GPU, or full-scale training run was used.",
+    "No Anchor math is inferred or integrated into the language-model objective."
+  ],
+  "model_config": {
+    "attention_heads": 4,
+    "context_length": 64,
+    "head_dimension": 16,
+    "hidden_size": 64,
+    "intermediate_size": 128,
+    "key_value_heads": 2,
+    "layers": 2,
+    "rms_norm_eps": 1e-06,
+    "rope_base": 10000.0,
+    "vocabulary_size": 258
+  },
+  "parameter_count": 90560,
+  "project": "Archon independent pilot",
+  "python_version": "3.13.11",
+  "seed": 7331,
+  "split_counts": {
+    "test_documents": 7,
+    "test_tokens": 654,
+    "train_documents": 50,
+    "train_tokens": 4738,
+    "validation_documents": 6,
+    "validation_tokens": 507
+  },
+  "split_sha256": {
+    "test": "3929985b424a548738103f9e580dd3db89465f5300f46ef3f798377f7fe35831",
+    "train": "c2fa01daff2a9e0b273ca8126b9524aaebbd9d7e87ea5caf044463145cdfbbc4",
+    "validation": "b1fc991077fe6205e8414f8bf41e50f09229e52f5c79cc199e77c992830b8cc1"
+  },
+  "status": "small random-initialization pilot",
+  "steps_this_run": 2000,
+  "test": {
+    "cross_entropy_nats_per_token": 4.948199662096102,
+    "perplexity": 140.92102993492605,
+    "target_tokens": 653
+  },
+  "text_codec": {
+    "bos_id": 256,
+    "eos_id": 257,
+    "format": "archon-utf8-bytes-v1",
+    "vocab_size": 258
+  },
+  "tokenizer": {
+    "alphabet_size": 258,
+    "bos_id": 256,
+    "byte_id_max": 255,
+    "byte_id_min": 0,
+    "decode_errors": "strict",
+    "eos_id": 257,
+    "format": "archon-utf8-bytes-v1",
+    "normalization": "none"
+  },
+  "tokenizer_sha256": "787c48fb0ae2c9ce50d7552cc25254447664602760d7ca8e543e7dc9250fd8c8",
+  "tokenizer_training_partition": "train-only",
+  "torch_version": "2.15.0+cpu",
+  "training_config": {
+    "batch_size": 8,
+    "checkpoint_every": 250,
+    "device": "cpu",
+    "learning_rate": 0.001,
+    "steps": 2000,
+    "threads": 1,
+    "weight_decay": 0.01
+  },
+  "training_digest": "7761ca7cfb278f91dcf0d27d9b87b8202f44e49734d7918cb4d4e5dbb264c9e9",
+  "training_tokens_per_second_estimate": 50377.38108190457,
+  "validation": {
+    "cross_entropy_nats_per_token": 5.743806590204653,
+    "perplexity": 312.2507622653076,
+    "target_tokens": 506
+  },
+  "validation_at_run_start": {
+    "cross_entropy_nats_per_token": 62.40225062916873,
+    "perplexity": 1.2616912947768713e+27,
+    "target_tokens": 506
+  }
+}

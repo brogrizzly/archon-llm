@@ -10,5 +10,5 @@ export type ArchonPublicStatusTextFormatStatus = typeof ArchonPublicStatusTextFo
 
 
 export const ArchonPublicStatusTextFormatStatus = {
-  'planned-not-bound-to-checkpoint': 'planned-not-bound-to-checkpoint',
+  'used-by-experimental-pilot-not-release-approved': 'used-by-experimental-pilot-not-release-approved',
 } as const;

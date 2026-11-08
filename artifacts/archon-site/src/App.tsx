@@ -94,8 +94,9 @@ function UseArchonStatus() {
             <dt className="font-semibold">Release candidate</dt><dd>{status.releaseVersion} · {status.codename} · {status.releaseStatus}</dd>
             <dt className="font-semibold">First target</dt><dd>{status.firstTarget}</dd>
             <dt className="font-semibold">Model direction</dt><dd>{status.modelDirection}</dd>
-            <dt className="font-semibold">Selected checkpoint</dt><dd>{status.checkpoint ?? 'None approved or selected'}</dd>
-            <dt className="font-semibold">Text format</dt><dd>{status.textFormat.codecId} · planned, not bound to a checkpoint</dd>
+            <dt className="font-semibold">Selected release checkpoint</dt><dd>{status.checkpoint ?? 'None approved or selected for 0.1.0-alpha.1'}</dd>
+            <dt className="font-semibold">Experimental checkpoint</dt><dd className="break-all">{status.experimentalCheckpoint.version} · not approved · SHA-256 {status.experimentalCheckpoint.sha256}</dd>
+            <dt className="font-semibold">Text format</dt><dd>{status.textFormat.codecId} · used by the experimental pilot only</dd>
           </dl>
           <div className="mt-4 border-t border-[#203d34]/10 pt-4">
             <p className="text-xs font-semibold">Release gates still open</p>

@@ -46,6 +46,15 @@ def digest_json(payload: Any) -> str:
     serialized = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
+
+def digest_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def digest_texts(texts: list[str]) -> str:
     payload = "\n".join(texts).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
@@ -75,12 +84,34 @@ def sample_batch(
     return inputs.to(device), targets.to(device)
 
 
+def _cross_entropy_sum(
+    logits: torch.Tensor,
+    targets: torch.Tensor,
+    ignored_target_ids: list[int],
+) -> tuple[torch.Tensor, int]:
+    flattened_logits = logits.reshape(-1, logits.shape[-1])
+    flattened_targets = targets.reshape(-1)
+    valid_mask = torch.ones_like(flattened_targets, dtype=torch.bool)
+    for token_id in ignored_target_ids:
+        valid_mask &= flattened_targets != token_id
+    target_count = int(valid_mask.sum().item())
+    if target_count == 0:
+        raise ValueError("Training or evaluation batch has no scored target positions.")
+    losses = F.cross_entropy(
+        flattened_logits,
+        flattened_targets,
+        reduction="none",
+    )
+    return losses[valid_mask].sum(), target_count
+
+
 @torch.no_grad()
 def evaluate_loss(
     model: ArchonDecoder,
     tokens: torch.Tensor,
     context_length: int,
     device: torch.device,
+    ignored_target_ids: list[int] | None = None,
 ) -> dict[str, float | int]:
     if len(tokens) < 2:
         raise ValueError("Evaluation split has too few tokens.")
@@ -93,12 +124,13 @@ def evaluate_loss(
         inputs = tokens[start : start + sequence_length].unsqueeze(0).to(device)
         targets = tokens[start + 1 : start + sequence_length + 1].unsqueeze(0).to(device)
         logits = model(inputs)
-        total_loss += F.cross_entropy(
-            logits.reshape(-1, logits.shape[-1]),
-            targets.reshape(-1),
-            reduction="sum",
-        ).item()
-        target_count += targets.numel()
+        loss_sum, scored_targets = _cross_entropy_sum(
+            logits,
+            targets,
+            ignored_target_ids or [],
+        )
+        total_loss += loss_sum.item()
+        target_count += scored_targets
     model.train(was_training)
     mean_loss = total_loss / target_count
     return {
@@ -136,6 +168,7 @@ def save_checkpoint(
         "tokenizer_sha256": checkpoint_metadata["tokenizer_sha256"],
         "model_config": checkpoint_metadata["model_config"],
         "text_codec": checkpoint_metadata["text_codec"],
+        "loss_ignored_token_ids": checkpoint_metadata["loss_ignored_token_ids"],
         "model_state": model.state_dict(),
     }
     inference_temporary = inference_path.with_suffix(inference_path.suffix + ".tmp")
@@ -254,6 +287,9 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
     torch.set_num_threads(training["threads"])
     torch.use_deterministic_algorithms(True)
 
+    ignored_target_ids = (
+        [tokenizer.bos_id] if isinstance(tokenizer, Utf8ByteCodec) else []
+    )
     training_digest = digest_json(
         {
             "seed": config_document["seed"],
@@ -267,6 +303,7 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
                 "test": digest_texts(splits.test),
             },
             "tokenizer": tokenizer.to_dict(),
+            "loss_ignored_token_ids": ignored_target_ids,
         }
     )
     random.seed(config_document["seed"])
@@ -298,6 +335,7 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
         "model_config": model_config.__dict__,
         "training_config": training,
         "text_codec": codec_metadata(tokenizer),
+        "loss_ignored_token_ids": ignored_target_ids,
     }
     start_step = 0
     if arguments.resume:
@@ -329,6 +367,7 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
         validation_tokens,
         model_config.context_length,
         device,
+        ignored_target_ids,
     )
     manifest = {
         "project": "Archon independent pilot",
@@ -351,7 +390,12 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
             "test": digest_texts(splits.test),
         },
         "tokenizer_sha256": checkpoint_metadata["tokenizer_sha256"],
-        "tokenizer_training_partition": "train-only",
+        "tokenizer_training_partition": (
+            "not-applicable-fixed-codec"
+            if isinstance(tokenizer, Utf8ByteCodec)
+            else "train-only"
+        ),
+        "loss_ignored_token_ids": ignored_target_ids,
         "tokenizer": tokenizer.to_dict(),
         "text_codec": codec_metadata(tokenizer),
         "model_config": model_config.__dict__,
@@ -380,7 +424,12 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
             device,
         )
         logits = model(inputs)
-        loss = F.cross_entropy(logits.reshape(-1, tokenizer.vocab_size), targets.reshape(-1))
+        loss_sum, scored_targets = _cross_entropy_sum(
+            logits,
+            targets,
+            ignored_target_ids,
+        )
+        loss = loss_sum / scored_targets
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
@@ -401,17 +450,20 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
         validation_tokens,
         model_config.context_length,
         device,
+        ignored_target_ids,
     )
     test_metrics = evaluate_loss(
         model,
         test_tokens,
         model_config.context_length,
         device,
+        ignored_target_ids,
     )
     report = {
         **manifest,
         "completed_steps": training["steps"],
         "steps_this_run": steps_this_run,
+        "inference_checkpoint_sha256": digest_file(run_directory / "inference.pt"),
         "elapsed_training_seconds": elapsed_seconds,
         "training_tokens_per_second_estimate": (
             steps_this_run

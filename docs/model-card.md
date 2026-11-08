@@ -9,6 +9,12 @@ is release planning only: no checkpoint has been selected for that candidate,
 and public use is **not approved**. The public site and status API report this
 gate; they do not expose prompt inference.
 
+A separate direct-byte CPU pilot has since been trained from random
+initialization on the existing tiny project-authored fixture. It is recorded
+for reproducibility, not selected as the 0.1.0-alpha.1 model and not approved
+for public inference; see
+[`utf8-byte-pilot-evaluation.md`](utf8-byte-pilot-evaluation.md).
+
 ## Overview
 
 - **Name:** Archon
@@ -17,6 +23,8 @@ gate; they do not expose prompt inference.
   by the pilot's language-model loss. The historical Euclid reference and
   project-source credit are scoped in [`works-cited.md`](works-cited.md).
 - **Extended pilot:** 2-layer causal Transformer, 94,528 trainable parameters
+- **Direct UTF-8 byte pilot:** 2-layer causal Transformer, 90,560 parameters,
+  fixed 258-ID alphabet, 2,000 CPU steps; experimental only
 - **Large architecture:** proposed candidate only; 2,013,399,040 parameters
   verified by formula and implementation-graph accounting, not approved or
   trained
@@ -25,6 +33,9 @@ gate; they do not expose prompt inference.
   under CC0 1.0; this is not a production or general-purpose model release
 - **Extended pilot artifact:** preserved at
   [`../archon/checkpoints/extended-cpu-pilot/`](../archon/checkpoints/extended-cpu-pilot/)
+  under CC0 1.0; this is not an approved base-model release
+- **Direct-byte pilot artifact:** preserved at
+  [`../archon/checkpoints/utf8-byte-cpu-pilot-v2/`](../archon/checkpoints/utf8-byte-cpu-pilot-v2/)
   under CC0 1.0; this is not an approved base-model release
 
 ## Intended use
@@ -85,9 +96,9 @@ corpus, and compute plan remain unselected; see
 ## Limitations and risks
 
 - The tiny authored corpus does not represent a broad language distribution.
-- A tiny pilot inference checkpoint is included only to reproduce the pipeline
-  run. There is no production or quantized checkpoint, and no public inference
-  service.
+- ByteBPE and direct UTF-8 byte pilot inference checkpoints are included only
+  to reproduce pipeline runs. There is no production or quantized checkpoint,
+  and no public inference service.
 - No safety, truthfulness, instruction-following, or domain-quality evaluation
   has been conducted.
 - Anchor's `Pi` operator, numerator semantics, and any role in a model objective

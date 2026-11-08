@@ -14,9 +14,13 @@ fixture at [`data/pilot_corpus.txt`](data/pilot_corpus.txt).
 The separately versioned `Utf8ByteCodec` in `archon.tokenizer` implements
 `archon-utf8-bytes-v1`: UTF-8 bytes map directly to IDs 0–255, with BOS 256 and
 EOS 257. Encoding is strict and does not normalize text; decoding is strict and
-supports incremental byte streams. This codec is not used by the existing
-ByteBPE training or checkpoints. No byte-model training or byte-model checkpoint
-is included.
+supports incremental byte streams. A separate direct-byte model was trained
+from random initialization. The first run, retained as superseded, is at
+[`checkpoints/utf8-byte-cpu-pilot-v1/`](checkpoints/utf8-byte-cpu-pilot-v1/).
+The corrected experimental CPU pilot is at
+[`checkpoints/utf8-byte-cpu-pilot-v2/`](checkpoints/utf8-byte-cpu-pilot-v2/);
+it uses the fixed 258-ID alphabet, not the ByteBPE tokenizer or its checkpoint.
+This tiny fixture run is not a useful or approved public model.
 
 The first-device plan targets the owner's iPhone 14 Plus, with older iPads
 secondary after the phone demonstration. It defines staged offline inference,
@@ -81,6 +85,21 @@ counts, elapsed training time, estimated throughput, validation and test
 metrics, and the shared corpus/configuration identities. Use a new output
 directory for each comparison. This is a small pilot comparison, not a general
 benchmark; the vocabulary sizes differ and CPU timing is environment-sensitive.
+
+To train a fresh direct-UTF-8-byte model from random initialization, without
+loading or adapting the byte-BPE pilot:
+
+```sh
+python -m archon.train \
+  --config archon/configs/extended-cpu-pilot.json \
+  --tokenizer-format utf8-bytes \
+  --run-dir archon/checkpoints/utf8-byte-cpu-pilot-v2
+```
+
+The preserved 2,000-step run, loss-mask behavior, and checkpoint checksum are documented in
+[`../docs/utf8-byte-pilot-evaluation.md`](../docs/utf8-byte-pilot-evaluation.md).
+It is a small, project-fixture experiment—not a release checkpoint, language
+quality claim, safety evaluation, or iPhone runtime validation.
 
 See [`../docs/pilot-evaluation.md`](../docs/pilot-evaluation.md) for the
 measured run and its limitations. Dataset provenance and the declared license

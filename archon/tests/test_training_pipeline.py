@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 from argparse import Namespace
 from pathlib import Path
 import tempfile
@@ -19,13 +21,54 @@ from archon.inference import (
 from archon.compare_codecs import compare_codecs
 from archon.model import ArchonDecoder
 from archon.tokenizer import ByteBPE, Utf8ByteCodec, codec_metadata
-from archon.train import train
+from archon.train import evaluate_loss, train
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class UniformLogitModel:
+    def __init__(self, vocabulary_size: int) -> None:
+        self.vocabulary_size = vocabulary_size
+        self.training = True
+
+    def eval(self) -> None:
+        self.training = False
+
+    def train(self, mode: bool = True) -> None:
+        self.training = mode
+
+    def __call__(self, token_ids: torch.Tensor) -> torch.Tensor:
+        return torch.zeros(
+            (*token_ids.shape, self.vocabulary_size),
+            device=token_ids.device,
+        )
+
+
 class CandidateArchitectureTests(unittest.TestCase):
+    def test_direct_byte_loss_masks_bos_but_scores_eos(self) -> None:
+        codec = Utf8ByteCodec()
+        framed_documents = torch.tensor(
+            [codec.bos_id, ord("A"), codec.eos_id, codec.bos_id, ord("B"), codec.eos_id],
+            dtype=torch.long,
+        )
+
+        result = evaluate_loss(
+            UniformLogitModel(codec.vocab_size),
+            framed_documents,
+            context_length=8,
+            device=torch.device("cpu"),
+            ignored_target_ids=[codec.bos_id],
+        )
+
+        self.assertEqual(result["target_tokens"], 4)
+        self.assertAlmostEqual(
+            result["cross_entropy_nats_per_token"],
+            math.log(258),
+            delta=1e-6,
+        )
+        self.assertAlmostEqual(result["perplexity"], 258, delta=1e-4)
+
     def test_candidate_parameter_count_matches_supplied_claim(self) -> None:
         config, claimed, document = candidate_config(
             ROOT / "configs/candidate-2b.json"
@@ -287,6 +330,64 @@ class PilotComponentTests(unittest.TestCase):
                         tokenizer_format="utf8-bytes",
                     )
                 )
+
+    def test_fresh_utf8_training_uses_fixed_byte_alphabet_and_records_digest(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            run_directory = Path(directory) / "utf8-byte-run"
+            config_path = Path(directory) / "utf8-byte-config.json"
+            config = json.loads(
+                (ROOT / "configs/extended-cpu-pilot.json").read_text(encoding="utf-8")
+            )
+            # A large BPE vocabulary target must not affect direct-byte training.
+            config["tokenizer_vocab_target"] = 4096
+            config_path.write_text(json.dumps(config), encoding="utf-8")
+
+            report = train(
+                Namespace(
+                    config=str(config_path),
+                    run_dir=str(run_directory),
+                    steps=1,
+                    device="cpu",
+                    threads=1,
+                    tokenizer_format="utf8-bytes",
+                    resume=False,
+                )
+            )
+
+            expected_codec = codec_metadata(Utf8ByteCodec())
+            saved_codec = json.loads(
+                (run_directory / "tokenizer.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(saved_codec, Utf8ByteCodec().to_dict())
+            self.assertNotIn("merges", saved_codec)
+            self.assertEqual(report["model_config"]["vocabulary_size"], 258)
+            self.assertEqual(report["text_codec"], expected_codec)
+            self.assertEqual(report["status"], "small random-initialization pilot")
+            self.assertEqual(report["loss_ignored_token_ids"], [256])
+
+            inference_checkpoint = run_directory / "inference.pt"
+            expected_digest = hashlib.sha256(inference_checkpoint.read_bytes()).hexdigest()
+            self.assertEqual(report["inference_checkpoint_sha256"], expected_digest)
+            evaluation = json.loads(
+                (run_directory / "evaluation.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(evaluation["inference_checkpoint_sha256"], expected_digest)
+
+            checkpoint = torch.load(
+                inference_checkpoint,
+                map_location="cpu",
+                weights_only=True,
+            )
+            self.assertEqual(checkpoint["text_codec"], expected_codec)
+            self.assertEqual(checkpoint["model_config"]["vocabulary_size"], 258)
+            self.assertEqual(checkpoint["loss_ignored_token_ids"], [256])
+            manifest = json.loads(
+                (run_directory / "manifest.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                manifest["tokenizer_training_partition"],
+                "not-applicable-fixed-codec",
+            )
 
     def test_codec_comparison_runs_same_pilot_and_writes_metrics(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -21,6 +21,9 @@ export const HealthCheckResponse = zod.object({
  * Reports the public release candidate and whether inference is approved and available.
  * @summary Get Archon public inference readiness
  */
+export const getArchonPublicStatusResponseExperimentalCheckpointSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
 export const GetArchonPublicStatusResponse = zod.object({
   "availability": zod.enum(['unavailable']),
   "publicUseApproved": zod.literal(false),
@@ -30,9 +33,14 @@ export const GetArchonPublicStatusResponse = zod.object({
   "firstTarget": zod.string(),
   "modelDirection": zod.string(),
   "checkpoint": zod.string().nullable(),
+  "experimentalCheckpoint": zod.object({
+  "version": zod.string(),
+  "status": zod.enum(['experimental-not-approved']),
+  "sha256": zod.string().regex(getArchonPublicStatusResponseExperimentalCheckpointSha256RegExp)
+}),
   "textFormat": zod.object({
   "codecId": zod.string(),
-  "status": zod.enum(['planned-not-bound-to-checkpoint']),
+  "status": zod.enum(['used-by-experimental-pilot-not-release-approved']),
   "description": zod.string()
 }),
   "blockers": zod.array(zod.string())

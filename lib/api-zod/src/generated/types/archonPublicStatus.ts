@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ArchonPublicStatusAvailability } from './archonPublicStatusAvailability';
+import type { ArchonPublicStatusExperimentalCheckpoint } from './archonPublicStatusExperimentalCheckpoint';
 import type { ArchonPublicStatusReleaseStatus } from './archonPublicStatusReleaseStatus';
 import type { ArchonPublicStatusTextFormat } from './archonPublicStatusTextFormat';
 
@@ -19,6 +20,7 @@ export interface ArchonPublicStatus {
   modelDirection: string;
   /** @nullable */
   checkpoint: string | null;
+  experimentalCheckpoint: ArchonPublicStatusExperimentalCheckpoint;
   textFormat: ArchonPublicStatusTextFormat;
   blockers: string[];
 }

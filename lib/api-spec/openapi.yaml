@@ -70,6 +70,18 @@ components:
           type: string
         checkpoint:
           type: ["string", "null"]
+        experimentalCheckpoint:
+          type: object
+          properties:
+            version:
+              type: string
+            status:
+              type: string
+              enum: [experimental-not-approved]
+            sha256:
+              type: string
+              pattern: "^[a-f0-9]{64}$"
+          required: [version, status, sha256]
         textFormat:
           type: object
           properties:
@@ -77,7 +89,7 @@ components:
               type: string
             status:
               type: string
-              enum: [planned-not-bound-to-checkpoint]
+              enum: [used-by-experimental-pilot-not-release-approved]
             description:
               type: string
           required: [codecId, status, description]
@@ -94,6 +106,7 @@ components:
         - firstTarget
         - modelDirection
         - checkpoint
+        - experimentalCheckpoint
         - textFormat
         - blockers
 

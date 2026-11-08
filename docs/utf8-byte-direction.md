@@ -1,10 +1,12 @@
 # Archon UTF-8 byte direction — agent handoff
 
 **Date:** 2026-10-31
-**Decision:** Direct UTF-8 bytes are the selected direction for the next Archon
-pilot. This is a planning decision; the repository still implements byte BPE.
-The codec contract below is implemented independently; the byte model remains
-unimplemented and ByteBPE remains the training baseline.
+**Decision:** Direct UTF-8 bytes are the selected direction for Archon's next
+model work. The strict codec and fresh-training path are implemented, and a
+separate 2,000-step CPU byte pilot has been trained from random initialization.
+That run uses the small project-authored fixture; it is not a capable model,
+release candidate checkpoint, or public-use approval. ByteBPE remains a
+historical baseline.
 
 **Reviewed baseline:** `bd572d5041fd437d196dbb95c40f01e4d8947c16`.
 
@@ -67,6 +69,14 @@ structured-proposal serialization or digest rules.
    Train causal next-symbol cross entropy over bytes and EOS; BOS is input
    framing and padding is excluded from the loss. Verify save/resume and
    checkpoint/codec mismatch rejection.
+
+   **Initial experiment:** a corrected 2,000-step direct-byte run now exists at
+   [`../archon/checkpoints/utf8-byte-cpu-pilot-v2/`](../archon/checkpoints/utf8-byte-cpu-pilot-v2/).
+   It masks BOS framing symbols from the prediction loss and verifies the
+   separate fixed-alphabet training path on the existing tiny CC0 fixture only.
+   It does not satisfy the broader-corpus, quality, safety, or device-evaluation
+   gates. See
+   [`utf8-byte-pilot-evaluation.md`](utf8-byte-pilot-evaluation.md).
 3. **Publish measured results.** Report held-out byte loss, valid UTF-8
    completion rate, task quality, latency, peak memory, and energy per useful
    completed task. Define byte-only bits per byte as

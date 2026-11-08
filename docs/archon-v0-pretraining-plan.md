@@ -2,10 +2,11 @@
 
 **Status: blocked; no base-model architecture or full-scale run is approved.**
 
-The repository now contains an extended, reproducible CPU pilot, but its
-measured held-out result regressed relative to the earlier 80-step smoke test.
-It does not meet the definition of an Archon v0.0 base model. Do not describe
-either pilot checkpoint as a general-purpose model or release it for user
+The repository contains an extended ByteBPE CPU pipeline pilot and a separate
+direct UTF-8 byte fixture run. Neither meets the definition of an Archon v0.0
+base model: the ByteBPE held-out result regressed relative to its earlier
+80-step smoke test, and the byte run is only a tiny-corpus experiment. Do not
+describe any pilot checkpoint as a general-purpose model or release it for user
 inference.
 
 ## Current pilot choices

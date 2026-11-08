@@ -8,6 +8,8 @@
 
 export * from './archonPublicStatus';
 export * from './archonPublicStatusAvailability';
+export * from './archonPublicStatusExperimentalCheckpoint';
+export * from './archonPublicStatusExperimentalCheckpointStatus';
 export * from './archonPublicStatusReleaseStatus';
 export * from './archonPublicStatusTextFormat';
 export * from './archonPublicStatusTextFormatStatus';
