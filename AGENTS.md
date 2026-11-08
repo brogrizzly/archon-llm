@@ -102,8 +102,9 @@ review by qualified counsel.
   its configuration and module graph; update it with any shape or weight-tying
   change.
 - `docs/utf8-byte-direction.md` records the planned direct-byte pilot and
-  device priority. Byte BPE remains the implementation until a separate codec
-  and pilot are built and validated.
+  device priority. The strict, versioned UTF-8 byte codec is implemented and
+  tested; Byte BPE remains the trained pilot baseline, and no separate
+  byte-trained checkpoint has been validated.
 - `docs/archon-first-device-validation.md` records the owner's iPhone 14 Plus
   target and the staged evidence required before claiming an on-device build.
 - The small pilot is not a base-model release. The 2B candidate remains

@@ -56,11 +56,14 @@ Use declared, reproducible prompts and bounded context/output sizes. Measure:
 - Peak application memory and behavior under memory pressure.
 - Cancellation latency and interface responsiveness while generating.
 - Sustained performance over repeated runs, with charging and ambient
-  conditions recorded.
-- Battery change over a declared interval; report energy only when measured
-  with suitable instrumentation.
+  conditions recorded; include thermal observations when available.
+- Battery change over a declared interval; report energy per completed task
+  only when measured with suitable instrumentation. Label estimates and
+  unavailable measurements.
 - Strict UTF-8 completion, output validity, and task results for the exact
   checkpoint and runtime.
+- Offline use after installation and recovery from interruption or backgrounding.
+- Clear failure behavior under resource exhaustion, with no silent cloud fallback.
 
 Do not turn battery percentage into joules. Keep measured hardware energy
 separate from Anchor's `e` coordinate.
@@ -97,7 +100,8 @@ application cannot control physical display brightness.
 Maintain a device matrix with device/chip, OS, available memory when measurable,
 runtime/backend, app build, checkpoint digest, codec version, quantization,
 context positions, input/output byte limits, test conditions, and measured
-results. Keep native and browser results separate.
+results. Set per-device pass/fail budgets before testing and keep native and
+browser results separate.
 
 The first-device success condition is one complete, offline governed loop on
 the iPhone: local inference, strict proposal validation, explicit human

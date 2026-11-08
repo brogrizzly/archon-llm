@@ -46,7 +46,12 @@ Archon is an open-source language-model project; Anchor is the name for its math
 
 ## Product
 
-The project includes a small runnable training pilot. No full-scale model,
+The project includes a small runnable BPE training pilot. The versioned,
+strict UTF-8 byte codec is implemented and tested, but no separate byte-model
+checkpoint has been trained and validated. Read
+[`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) and the
+[first-device validation plan](docs/archon-first-device-validation.md) before
+changing the representation or device-testing claims. No full-scale model,
 general-purpose weights, or release checkpoint exists.
 
 ## User preferences
