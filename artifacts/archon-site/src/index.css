@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -6,11 +5,20 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
+  --color-morgan-page: var(--morgan-page);
+  --color-morgan-panel: var(--morgan-panel);
+  --color-morgan-ink: var(--morgan-ink);
+  --color-morgan-muted: var(--morgan-muted);
+  --color-morgan-line: var(--morgan-line);
+  --color-morgan-cyan: var(--c64-cyan);
+  --color-morgan-yellow: var(--c64-yellow);
+  --color-morgan-blue: var(--c64-blue);
+
+  --color-background: var(--morgan-page);
+  --color-foreground: var(--morgan-ink);
+  --color-border: var(--morgan-line);
+  --color-input: var(--c64-grey);
+  --color-ring: var(--c64-yellow);
 
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
@@ -20,24 +28,24 @@
   --color-popover-foreground: hsl(var(--popover-foreground));
   --color-popover-border: hsl(var(--popover-border));
 
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary: var(--c64-yellow);
+  --color-primary-foreground: var(--c64-black);
   --color-primary-border: var(--primary-border);
 
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary: var(--c64-blue);
+  --color-secondary-foreground: var(--c64-white);
   --color-secondary-border: var(--secondary-border);
 
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted: var(--c64-dark-grey);
+  --color-muted-foreground: var(--morgan-muted);
   --color-muted-border: var(--muted-border);
 
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent: var(--c64-cyan);
+  --color-accent-foreground: var(--c64-black);
   --color-accent-border: var(--accent-border);
 
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive: var(--c64-red);
+  --color-destructive-foreground: var(--c64-white);
   --color-destructive-border: var(--destructive-border);
 
   --color-chart-1: hsl(var(--chart-1));
@@ -113,10 +121,32 @@
   --chart-3: 44 62% 56%;
   --chart-4: 196 25% 43%;
   --chart-5: 352 30% 48%;
-  --app-font-sans: 'DM Sans', sans-serif;
-  --app-font-serif: 'Newsreader', Georgia, serif;
-  --app-font-mono: 'DM Mono', monospace;
-  --radius: 0.5rem; /* 8px */
+  --app-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --app-font-serif: Georgia, "Times New Roman", serif;
+  --app-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 0.25rem;
+  color-scheme: dark;
+  --c64-black: #000000;
+  --c64-white: #ffffff;
+  --c64-red: #68372b;
+  --c64-cyan: #70a4b2;
+  --c64-purple: #6f3d86;
+  --c64-green: #588d43;
+  --c64-blue: #352879;
+  --c64-yellow: #b8c76f;
+  --c64-orange: #6f4f25;
+  --c64-brown: #433900;
+  --c64-light-red: #9a6759;
+  --c64-dark-grey: #444444;
+  --c64-grey: #6c6c6c;
+  --c64-light-green: #9ad284;
+  --c64-light-blue: #6c5eb5;
+  --c64-light-grey: #959595;
+  --morgan-page: var(--c64-black);
+  --morgan-panel: var(--c64-black);
+  --morgan-ink: var(--c64-white);
+  --morgan-muted: var(--c64-light-grey);
+  --morgan-line: var(--c64-dark-grey);
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-sm:
@@ -278,7 +308,7 @@ body { margin: 0; }
 .rise-in-delay { animation: rise-in .7s .14s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
 /**
@@ -391,4 +421,53 @@ body { margin: 0; }
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
+}
+
+html { scroll-behavior: auto; }
+::selection { background: var(--c64-yellow); color: var(--c64-black); }
+:focus-visible { outline: 3px solid var(--c64-yellow); outline-offset: 5px; }
+.archon-site { line-height: 1.65; overflow-wrap: break-word; }
+.archon-site .text-xs { font-size: .875rem; line-height: 1.6; }
+.archon-site .text-sm { font-size: 1rem; line-height: 1.6; }
+.archon-site a, .archon-site button { -webkit-tap-highlight-color: transparent; }
+.archon-site button { cursor: pointer; }
+.archon-site svg { flex-shrink: 0; }
+.site-header { border-bottom: 1px solid var(--morgan-line); }
+.brand-mark { color: var(--c64-white); min-height: 48px; }
+.brand-monogram { border: 1px solid var(--c64-cyan); color: var(--c64-cyan); background: var(--c64-blue); box-shadow: 3px 3px 0 var(--c64-dark-grey); }
+.nav-link { display: inline-flex; align-items: center; min-height: 48px; color: var(--c64-light-grey); font-size: 1rem; }
+.nav-link:hover { color: var(--c64-yellow); }
+.archon-site .button-primary { color: var(--c64-black); min-height: 52px; border: 1px solid var(--c64-yellow); box-shadow: 3px 3px 0 var(--c64-orange); }
+.archon-site .button-primary:hover { background: var(--c64-light-green); border-color: var(--c64-light-green); }
+.button-secondary { color: var(--c64-cyan); min-height: 52px; border-color: var(--c64-cyan); }
+.button-secondary:hover { background: var(--c64-blue); }
+.hero-title { color: var(--c64-yellow); text-wrap: balance; }
+.hero-section { padding-top: clamp(2.25rem, 5vw, 4rem); }
+.bigfoot-stage { isolation: isolate; background: var(--c64-blue); border: 1px solid var(--c64-light-blue); box-shadow: 8px 8px 0 var(--c64-dark-grey); padding: 1.1rem .75rem .85rem; }
+.stage-heading { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 1rem; padding: 0 .5rem; font-size: .75rem; letter-spacing: .1em; color: var(--c64-white); }
+.stage-moon { position: absolute; width: 39%; aspect-ratio: 1; top: 15%; right: 14%; border-radius: 50%; background: var(--c64-light-blue); }
+.stage-stars { position: absolute; inset: 0; color: var(--c64-yellow); font-family: var(--app-font-mono); }
+.stage-stars span { position: absolute; font-size: 1.25rem; }
+.stage-stars span:nth-child(1) { top: 23%; left: 13%; }
+.stage-stars span:nth-child(2) { top: 14%; right: 12%; }
+.stage-stars span:nth-child(3) { bottom: 18%; right: 8%; }
+.bigfoot-art { height: auto; object-fit: contain; margin: 1.2rem auto .5rem; }
+.stage-caption { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-top: 1px solid var(--c64-light-blue); padding: .85rem .5rem 0; font-size: .875rem; color: var(--c64-white); }
+.stage-caption span { color: var(--c64-yellow); }
+#approach, footer { --morgan-muted: var(--c64-white); }
+#approach { border-top: 1px solid var(--c64-light-blue); border-bottom: 1px solid var(--c64-light-blue); }
+.research-link { min-height: 56px; padding-left: .5rem; padding-right: .5rem; }
+.research-link:hover { --morgan-muted: var(--c64-white); background: var(--c64-blue); }
+.research-link:hover .font-editorial { color: var(--c64-yellow); }
+.release-panel { border-top: 3px solid var(--c64-cyan); }
+.release-aside { border-left: 1px solid var(--c64-light-blue); }
+.release-aside a, .footer-link { min-height: 48px; align-items: center; }
+.footer-link { display: inline-flex; }
+footer { border-top: 1px solid var(--c64-light-blue); }
+@media (max-width: 767px) {
+  .hero-section { padding-right: 1.5rem; }
+  .hero-title { font-size: clamp(3.1rem, 11.8vw, 5rem); }
+  .hero-section .button-primary, .hero-section .button-secondary { width: 100%; justify-content: space-between; }
+  .bigfoot-stage { max-width: 430px; }
+  .release-aside { border-left: 0; border-top: 1px solid var(--c64-light-blue); }
 }
