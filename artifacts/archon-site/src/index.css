@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -6,56 +5,65 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
+  --color-morgan-page: var(--morgan-page);
+  --color-morgan-panel: var(--morgan-panel);
+  --color-morgan-ink: var(--morgan-ink);
+  --color-morgan-muted: var(--morgan-muted);
+  --color-morgan-line: var(--morgan-line);
+  --color-morgan-cyan: var(--c64-cyan);
+  --color-morgan-yellow: var(--c64-yellow);
+  --color-morgan-blue: var(--c64-blue);
 
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-card-border: hsl(var(--card-border));
+  --color-background: var(--morgan-page);
+  --color-foreground: var(--morgan-ink);
+  --color-border: var(--morgan-line);
+  --color-input: var(--c64-grey);
+  --color-ring: var(--c64-yellow);
 
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-popover-border: hsl(var(--popover-border));
+  --color-card: var(--morgan-panel);
+  --color-card-foreground: var(--morgan-ink);
+  --color-card-border: var(--morgan-line);
 
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-primary-border: var(--primary-border);
+  --color-popover: var(--morgan-panel);
+  --color-popover-foreground: var(--morgan-ink);
+  --color-popover-border: var(--morgan-line);
 
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-secondary-border: var(--secondary-border);
+  --color-primary: var(--c64-yellow);
+  --color-primary-foreground: var(--c64-black);
+  --color-primary-border: var(--c64-yellow);
 
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-muted-border: var(--muted-border);
+  --color-secondary: var(--c64-blue);
+  --color-secondary-foreground: var(--c64-white);
+  --color-secondary-border: var(--c64-light-blue);
 
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-accent-border: var(--accent-border);
+  --color-muted: var(--c64-dark-grey);
+  --color-muted-foreground: var(--c64-light-grey);
+  --color-muted-border: var(--c64-grey);
 
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-destructive-border: var(--destructive-border);
+  --color-accent: var(--c64-cyan);
+  --color-accent-foreground: var(--c64-black);
+  --color-accent-border: var(--c64-cyan);
 
-  --color-chart-1: hsl(var(--chart-1));
-  --color-chart-2: hsl(var(--chart-2));
-  --color-chart-3: hsl(var(--chart-3));
-  --color-chart-4: hsl(var(--chart-4));
-  --color-chart-5: hsl(var(--chart-5));
+  --color-destructive: var(--c64-red);
+  --color-destructive-foreground: var(--c64-white);
+  --color-destructive-border: var(--c64-light-red);
 
-  --color-sidebar: hsl(var(--sidebar));
-  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
-  --color-sidebar-border: hsl(var(--sidebar-border));
-  --color-sidebar-primary: hsl(var(--sidebar-primary));
-  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
-  --color-sidebar-primary-border: var(--sidebar-primary-border);
-  --color-sidebar-accent: hsl(var(--sidebar-accent));
-  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
-  --color-sidebar-accent-border: var(--sidebar-accent-border);
-  --color-sidebar-ring: hsl(var(--sidebar-ring));
+  --color-chart-1: var(--c64-cyan);
+  --color-chart-2: var(--c64-yellow);
+  --color-chart-3: var(--c64-light-green);
+  --color-chart-4: var(--c64-light-blue);
+  --color-chart-5: var(--c64-light-red);
+
+  --color-sidebar: var(--morgan-page);
+  --color-sidebar-foreground: var(--morgan-ink);
+  --color-sidebar-border: var(--morgan-line);
+  --color-sidebar-primary: var(--c64-yellow);
+  --color-sidebar-primary-foreground: var(--c64-black);
+  --color-sidebar-primary-border: var(--c64-yellow);
+  --color-sidebar-accent: var(--c64-blue);
+  --color-sidebar-accent-foreground: var(--c64-white);
+  --color-sidebar-accent-border: var(--c64-light-blue);
+  --color-sidebar-ring: var(--c64-yellow);
 
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
@@ -67,218 +75,86 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* LIGHT MODE */
+/* Morgan palette: Pepto 2001 PAL RGB approximation, shared with
+   morgan-wizard-life/src/theatre/morganC64Palette.ts. Original art is preserved. */
 :root {
-  --button-outline: rgba(0, 0, 0, 0.1);
-  --badge-outline: rgba(0, 0, 0, 0.05);
-
-  /* Automatic computation of border around primary / danger buttons */
-  --opaque-button-border-intensity: -8; /* In terms of percentages */
-
-  /* Backgrounds applied on top of other backgrounds when hovered/active */
-  --elevate-1: rgba(0, 0, 0, 0.03);
-  --elevate-2: rgba(0, 0, 0, 0.08);
-
-  --background: 42 38% 95%;
-  --foreground: 162 22% 16%;
-  --border: 40 16% 82%;
-  --card: 42 34% 97%;
-  --card-foreground: 162 22% 16%;
-  --card-border: 40 16% 82%;
-  --sidebar: 42 38% 95%;
-  --sidebar-foreground: 162 22% 16%;
-  --sidebar-border: 40 16% 82%;
-  --sidebar-primary: 162 34% 27%;
-  --sidebar-primary-foreground: 42 38% 95%;
-  --sidebar-accent: 39 35% 87%;
-  --sidebar-accent-foreground: 162 22% 16%;
-  --sidebar-ring: 162 34% 27%;
-  --popover: 42 34% 97%;
-  --popover-foreground: 162 22% 16%;
-  --popover-border: 40 16% 82%;
-  --primary: 162 34% 27%;
-  --primary-foreground: 42 38% 95%;
-  --secondary: 39 35% 87%;
-  --secondary-foreground: 162 22% 16%;
-  --muted: 39 24% 90%;
-  --muted-foreground: 160 10% 40%;
-  --accent: 16 56% 53%;
-  --accent-foreground: 42 38% 95%;
-  --destructive: 4 61% 45%;
-  --destructive-foreground: 42 38% 95%;
-  --input: 40 16% 76%;
-  --ring: 162 34% 27%;
-  --chart-1: 162 34% 27%;
-  --chart-2: 16 56% 53%;
-  --chart-3: 44 62% 56%;
-  --chart-4: 196 25% 43%;
-  --chart-5: 352 30% 48%;
-  --app-font-sans: 'DM Sans', sans-serif;
-  --app-font-serif: 'Newsreader', Georgia, serif;
-  --app-font-mono: 'DM Mono', monospace;
-  --radius: 0.5rem; /* 8px */
-  --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
-  --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
-  --shadow-sm:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-md:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-lg:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-xl:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
-  --tracking-normal: 0em;
-  --spacing: 0.25rem;
-
-  /* Automatically computed borders - intensity can be controlled by the user by the --opaque-button-border-intensity setting */
-
-  /* Fallback for older browsers */
-  --sidebar-primary-border: hsl(var(--sidebar-primary));
-  --sidebar-primary-border: hsl(
-    from hsl(var(--sidebar-primary)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
-  );
-
-  /* Fallback for older browsers */
-  --sidebar-accent-border: hsl(var(--sidebar-accent));
-  --sidebar-accent-border: hsl(
-    from hsl(var(--sidebar-accent)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
-  );
-
-  /* Fallback for older browsers */
-  --primary-border: hsl(var(--primary));
-  --primary-border: hsl(
-    from hsl(var(--primary)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
-  );
-
-  /* Fallback for older browsers */
-  --secondary-border: hsl(var(--secondary));
-  --secondary-border: hsl(
-    from hsl(var(--secondary)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
-  );
-
-  /* Fallback for older browsers */
-  --muted-border: hsl(var(--muted));
-  --muted-border: hsl(
-    from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) /
-      alpha
-  );
-
-  /* Fallback for older browsers */
-  --accent-border: hsl(var(--accent));
-  --accent-border: hsl(
-    from hsl(var(--accent)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
-  );
-
-  /* Fallback for older browsers */
-  --destructive-border: hsl(var(--destructive));
-  --destructive-border: hsl(
-    from hsl(var(--destructive)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
-  );
+  color-scheme: dark;
+  --c64-black: #000000; --c64-white: #ffffff;
+  --c64-red: #68372b; --c64-cyan: #70a4b2;
+  --c64-purple: #6f3d86; --c64-green: #588d43;
+  --c64-blue: #352879; --c64-yellow: #b8c76f;
+  --c64-orange: #6f4f25; --c64-brown: #433900;
+  --c64-light-red: #9a6759; --c64-dark-grey: #444444;
+  --c64-grey: #6c6c6c; --c64-light-green: #9ad284;
+  --c64-light-blue: #6c5eb5; --c64-light-grey: #959595;
+  --morgan-page: var(--c64-black); --morgan-panel: var(--c64-black);
+  --morgan-ink: var(--c64-white); --morgan-muted: var(--c64-light-grey);
+  --morgan-line: var(--c64-dark-grey);
+  --app-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --app-font-serif: Georgia, "Times New Roman", serif;
+  --app-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: .25rem;
+  --elevate-1: rgb(112 164 178 / .08); --elevate-2: rgb(112 164 178 / .14);
 }
-
-.dark {
-  --button-outline: rgba(255, 255, 255, 0.1);
-  --badge-outline: rgba(255, 255, 255, 0.05);
-
-  --opaque-button-border-intensity: 9; /* In terms of percentages */
-
-  /* Backgrounds applied on top of other backgrounds when hovered/active */
-  --elevate-1: rgba(255, 255, 255, 0.04);
-  --elevate-2: rgba(255, 255, 255, 0.09);
-
-  --background: 164 18% 12%;
-  --foreground: 42 28% 91%;
-  --border: 160 12% 28%;
-  --card: 164 16% 15%;
-  --card-foreground: 42 28% 91%;
-  --card-border: 160 12% 28%;
-  --sidebar: 164 18% 12%;
-  --sidebar-foreground: 42 28% 91%;
-  --sidebar-border: 160 12% 28%;
-  --sidebar-primary: 162 34% 47%;
-  --sidebar-primary-foreground: 164 18% 12%;
-  --sidebar-accent: 160 12% 23%;
-  --sidebar-accent-foreground: 42 28% 91%;
-  --sidebar-ring: 162 34% 47%;
-  --popover: 164 16% 15%;
-  --popover-foreground: 42 28% 91%;
-  --popover-border: 160 12% 28%;
-  --primary: 162 34% 47%;
-  --primary-foreground: 164 18% 12%;
-  --secondary: 160 12% 23%;
-  --secondary-foreground: 42 28% 91%;
-  --muted: 160 12% 23%;
-  --muted-foreground: 158 9% 66%;
-  --accent: 16 56% 62%;
-  --accent-foreground: 164 18% 12%;
-  --destructive: 4 61% 58%;
-  --destructive-foreground: 164 18% 12%;
-
-  /* Used as the border around inputs. Dark mode: Should be a border that is light enough to have high contrast when rendered on a --card background. More contrast than standard --border */
-  --input: 160 12% 33%;
-  --ring: 162 34% 47%;
-  --chart-1: 162 34% 47%;
-  --chart-2: 16 56% 62%;
-  --chart-3: 44 62% 62%;
-  --chart-4: 196 25% 60%;
-  --chart-5: 352 30% 64%;
-
-  --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-sm:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-md:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-lg:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-xl:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
-}
-
 @layer base {
-  * {
-    @apply border-border;
-  }
-
-  body {
-    @apply font-sans antialiased bg-background text-foreground;
-    font-family: var(--app-font-sans);
-  }
+  * { @apply border-border; }
+  body { @apply font-sans antialiased bg-background text-foreground; margin: 0; font-family: var(--app-font-sans); }
 }
-
-html { scroll-behavior: smooth; }
-body { margin: 0; }
-::selection { background: hsl(16 56% 53% / .22); }
-:focus-visible { outline: 3px solid hsl(var(--accent)); outline-offset: 4px; }
+html { scroll-behavior: auto; }
+::selection { background: var(--c64-yellow); color: var(--c64-black); }
+:focus-visible { outline: 3px solid var(--c64-yellow); outline-offset: 5px; }
 .font-editorial { font-family: var(--app-font-serif); }
 .font-code { font-family: var(--app-font-mono); }
-.rise-in { animation: rise-in .7s cubic-bezier(.2,.7,.2,1) both; }
-.rise-in-delay { animation: rise-in .7s .14s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.archon-site { line-height: 1.65; overflow-wrap: break-word; }
+.archon-site .text-xs { font-size: .875rem; line-height: 1.6; }
+.archon-site .text-sm { font-size: 1rem; line-height: 1.6; }
+.archon-site a, .archon-site button { -webkit-tap-highlight-color: transparent; }
+.archon-site button { cursor: pointer; }
+.archon-site svg { flex-shrink: 0; }
+.site-header { border-bottom: 1px solid var(--morgan-line); }
+.brand-mark { color: var(--c64-white); min-height: 48px; }
+.brand-monogram { border: 1px solid var(--c64-cyan); color: var(--c64-cyan); background: var(--c64-blue); box-shadow: 3px 3px 0 var(--c64-dark-grey); }
+.nav-link { display: inline-flex; align-items: center; min-height: 48px; color: var(--c64-light-grey); font-size: 1rem; }
+.nav-link:hover { color: var(--c64-yellow); }
+.archon-site .button-primary { color: var(--c64-black); min-height: 52px; border: 1px solid var(--c64-yellow); box-shadow: 3px 3px 0 var(--c64-orange); }
+.archon-site .button-primary:hover { background: var(--c64-light-green); border-color: var(--c64-light-green); }
+.button-secondary { color: var(--c64-cyan); min-height: 52px; border-color: var(--c64-cyan); }
+.button-secondary:hover { background: var(--c64-blue); }
+.hero-title { color: var(--c64-yellow); text-wrap: balance; }
+.hero-section { padding-top: clamp(2.25rem, 5vw, 4rem); }
+.bigfoot-stage { isolation: isolate; background: var(--c64-blue); border: 1px solid var(--c64-light-blue); box-shadow: 8px 8px 0 var(--c64-dark-grey); padding: 1.1rem .75rem .85rem; }
+.stage-heading { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 1rem; padding: 0 .5rem; font-size: .75rem; letter-spacing: .1em; color: var(--c64-white); }
+.stage-moon { position: absolute; width: 39%; aspect-ratio: 1; top: 15%; right: 14%; border-radius: 50%; background: var(--c64-light-blue); }
+.stage-stars { position: absolute; inset: 0; color: var(--c64-yellow); font-family: var(--app-font-mono); }
+.stage-stars span { position: absolute; font-size: 1.25rem; }
+.stage-stars span:nth-child(1) { top: 23%; left: 13%; }
+.stage-stars span:nth-child(2) { top: 14%; right: 12%; }
+.stage-stars span:nth-child(3) { bottom: 18%; right: 8%; }
+.bigfoot-art { height: auto; object-fit: contain; margin: 1.2rem auto .5rem; }
+.stage-caption { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-top: 1px solid var(--c64-light-blue); padding: .85rem .5rem 0; font-size: .75rem; color: var(--c64-white); }
+.stage-caption span { color: var(--c64-yellow); }
+#approach, footer { --morgan-muted: var(--c64-white); }
+#approach { border-top: 1px solid var(--c64-light-blue); border-bottom: 1px solid var(--c64-light-blue); }
+.research-link { padding-left: .5rem; padding-right: .5rem; }
+.research-link:hover { --morgan-muted: var(--c64-white); }
+.research-link:hover .font-editorial { color: var(--c64-yellow); }
+.release-panel { border-top: 3px solid var(--c64-cyan); }
+.release-status { border-color: var(--c64-grey); }
+.release-status dd { min-width: 0; overflow-wrap: anywhere; }
+.status-action { min-height: 48px; padding: .5rem; color: var(--c64-cyan); }
+.release-aside { border-left: 1px solid var(--c64-light-blue); }
+.release-aside a { min-height: 48px; }
+footer a { display: inline-flex; align-items: center; min-height: 48px; }
+footer { border-top: 1px solid var(--c64-light-blue); }
+@media (max-width: 767px) {
+  .hero-section { padding-right: 1.5rem; }
+  .hero-title { font-size: clamp(3.1rem, 11.8vw, 5rem); }
+  .hero-section .button-primary, .hero-section .button-secondary { width: 100%; justify-content: space-between; }
+  .bigfoot-stage { max-width: 430px; }
+  .release-aside { border-left: 0; border-top: 1px solid var(--c64-light-blue); }
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
 /**
@@ -310,7 +186,7 @@ body { margin: 0; }
   /* Placeholder styling for contentEditable div */
   [contenteditable][data-placeholder]:empty::before {
     content: attr(data-placeholder);
-    color: hsl(var(--muted-foreground));
+    color: var(--morgan-muted);
     pointer-events: none;
   }
 
