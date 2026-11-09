@@ -101,6 +101,8 @@ corpus, and compute plan remain unselected; see
   and no public inference service.
 - No safety, truthfulness, instruction-following, or domain-quality evaluation
   has been conducted.
+- A public release must wait until release testing and evaluation evidence
+  receive human review and explicit public-use approval.
 - Anchor's `Pi` operator, numerator semantics, and any role in a model objective
   remain unspecified.
 - Full 2B pretraining requires a broad rights-cleared corpus and separately

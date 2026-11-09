@@ -27,6 +27,7 @@ const publicStatus = {
     "No checkpoint has been selected for the 0.1.0-alpha.1 public release.",
     "The CPU pilot records its observed Python/PyTorch versions and codec; no target-device runtime is pinned or validated.",
     "Quality, safety, and device evaluations are not complete for a release model.",
+    "Human review of release testing and evaluation evidence is pending.",
     "Public use has not been approved.",
   ],
 } as const;

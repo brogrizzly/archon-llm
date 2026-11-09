@@ -12,7 +12,9 @@ The planned **0.1.0-alpha.1** (“Halloween”) release candidate is directed
 toward a direct UTF-8 byte model, with iPhone 14 Plus as the first target.
 Public use is not approved: no release checkpoint with an approved checksum,
 pinned target-device runtime, or completed quality, safety, and device
-evaluation is available. The public
+evaluation is available. Release completion also requires testing and human
+review of the evaluation evidence, followed by explicit public-use approval.
+The public
 `GET /api/archon/status` route reports release readiness only; there is no
 public inference route, and the website does not accept or send prompts.
 
