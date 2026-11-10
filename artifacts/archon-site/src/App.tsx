@@ -1,8 +1,10 @@
 import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github, LoaderCircle, LockKeyhole, Menu, RotateCcw, X } from 'lucide-react';
 import { getArchonPublicStatus, type ArchonPublicStatus } from '@workspace/api-client-react';
 import { useEffect, useRef, useState } from 'react';
+import pilotCorpusUrl from '../../../archon/data/pilot_corpus.txt?url';
 
 const repo = 'https://github.com/brogrizzly/archon-llm';
+const pilotCorpusSha256 = '843dec3e3e1b2dbb2a80437c34e4c19afa4ef1f73e5868eb8ec02e70a25632d8';
 const docs = [
   { number: '01', title: 'Project README', detail: 'Scope, principles & reproducibility', href: `${repo}/blob/main/README.md`, icon: BookOpen },
   { number: '02', title: 'Anchor mathematics', detail: 'The source equation, preserved', href: `${repo}/blob/main/docs/anchor-mathematics.md`, icon: FileText },
@@ -108,6 +110,34 @@ function UseArchonStatus() {
         </div>
       )}
     </div>
+  );
+}
+
+function PilotCorpusAccess() {
+  return (
+    <section className="mt-6 max-w-[570px] border border-morgan-line bg-morgan-panel p-5" aria-labelledby="pilot-corpus-title" data-testid="panel-pilot-corpus">
+      <div className="flex items-start gap-3">
+        <BookOpen className="mt-0.5 shrink-0 text-morgan-cyan" size={17} aria-hidden="true" />
+        <div>
+          <p className="font-code text-[11px] uppercase tracking-[.16em] text-morgan-yellow">Open training material</p>
+          <h3 id="pilot-corpus-title" className="mt-2 font-editorial text-3xl">Browse the pilot corpus.</h3>
+        </div>
+      </div>
+      <p className="mt-4 text-sm leading-6 text-morgan-muted">
+        These 63 original passages are released under CC0 1.0. This tiny synthetic fixture supports pipeline experiments, not broad language training. Browsing or downloading it does not send prompts or run model inference.
+      </p>
+      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3">
+        <a href={pilotCorpusUrl} target="_blank" rel="noreferrer" className="status-action inline-flex items-center gap-2 border-b border-morgan-cyan pb-1 text-sm font-medium" data-testid="link-browse-pilot-corpus">
+          Browse as text <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+        <a href={pilotCorpusUrl} download="archon-pilot-corpus.txt" className="status-action inline-flex items-center gap-2 border-b border-morgan-cyan pb-1 text-sm font-medium" data-testid="link-download-pilot-corpus">
+          Download .txt <ArrowDownRight size={14} aria-hidden="true" />
+        </a>
+      </div>
+      <p className="mt-5 break-all border-t border-morgan-line pt-4 font-code text-[10px] leading-5 text-morgan-muted">
+        SHA-256: {pilotCorpusSha256}
+      </p>
+    </section>
   );
 }
 
@@ -221,6 +251,7 @@ function App() {
                 <h2 id="use-title" className="font-editorial text-5xl tracking-[-.045em] md:text-6xl">Not quite ready<br />to answer.</h2>
                 <p className="mt-6 max-w-[570px] text-[16px] leading-7 text-morgan-muted">Archon 0.1.0-alpha.1 “Halloween” is a planned release candidate, not an approved public model. The intended direction is a direct UTF-8 byte language model for iPhone 14 Plus; no release checkpoint is ready.</p>
                 <UseArchonStatus />
+                <PilotCorpusAccess />
               </div>
               <div className="release-aside relative flex min-h-[240px] flex-col justify-between overflow-hidden bg-morgan-blue p-6 text-morgan-ink md:min-h-full md:p-8">
                 <div aria-hidden="true" className="absolute -right-20 -top-16 h-64 w-64 rounded-full border border-morgan-cyan/30"><div className="absolute inset-7 rounded-full border border-dashed border-morgan-cyan/30" /></div>
