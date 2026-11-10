@@ -1,0 +1,139 @@
+{
+  "version": "archon-phone-build-0.1",
+  "date": "2026-11-10",
+  "status": "Replit implementation handoff; not a downloadable application or tested release",
+  "target": {
+    "device": "iPhone 14 Plus",
+    "os": "Detect at runtime; previously reported iOS 27.0.1",
+    "storage_gb": 128,
+    "available_app_memory_bytes": null
+  },
+  "scope": {
+    "codex": "Specification, public math, acceptance criteria and documentation",
+    "replit": "Implement and verify installable phone interface from this repository",
+    "first_release": "Installable web budget calculator with inference disabled",
+    "later_release": "Signed native iOS application with tested local Archon runtime"
+  },
+  "incident": {
+    "report": "Owner reports prior app fried iPad",
+    "cause": "Unverified; no diagnostic evidence reviewed",
+    "constraint": "No automatic model downloads, loading, stress tests or inference"
+  },
+  "phases": [
+    {
+      "id": 1,
+      "name": "Phone budget app",
+      "steps": [
+        "Add /phone route to existing site; preserve Morgan C64 palette and Bigfoot artwork",
+        "Provide Home Screen install instructions, manifest, icons and versioned shell-only offline cache",
+        "Implement deterministic calculator using explicit inputs and units; no model or GPU initialization",
+        "Show assumptions, estimates and unknown telemetry separately; allow JSON export by user action",
+        "Use large controls, scalable text, reduced motion, no looping video, no polling when idle"
+      ],
+      "acceptance": [
+        "Works after installation in airplane mode once shell cached",
+        "No model asset requests, inference calls, GPU contexts or hidden benchmark loops",
+        "Budget unit tests cover invalid, missing, negative, non-finite and overflowing inputs",
+        "Unknown available memory displays UNVERIFIED; never READY",
+        "App loads and remains usable with model execution disabled"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Native resource controller",
+      "steps": [
+        "Select pinned runtime compatible with architecture, fixed byte codec and quantized export",
+        "Create iOS build with Xcode/macOS build host and signing; distribute private test build through TestFlight",
+        "Read thermal state, low-power state, memory-pressure events and battery where available",
+        "Default local inference off; admit work only against a reviewed measured profile",
+        "Stop on backgrounding, memory pressure, serious/critical thermal state, user cancellation or timeout; no automatic restart",
+        "Keep generation off main UI thread; release buffers and allow worker/runtime termination"
+      ],
+      "acceptance": [
+        "Injected event tests show cancellation and allocation refusal",
+        "Missing/stale required telemetry blocks inference",
+        "Verify watchdog can stop hung inference independently of generation loop",
+        "No telemetry or prompt upload by default"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Tiny Archon device proof",
+      "steps": [
+        "Confirm exact checkpoint, codec, architecture, runtime and hashes; preserve BPE baseline separately",
+        "Use independently trained tiny UTF-8 checkpoint; do not relabel existing BPE weights",
+        "Start with one manually requested generation, short context, bounded output and deadline",
+        "Compare quantized and original outputs and held-out quality; record actual memory and latency",
+        "Increase budgets only after measured review"
+      ],
+      "acceptance": [
+        "Offline inference demonstrated on target phone",
+        "Strict incremental UTF-8 decoding rejects invalid completed output",
+        "Cold-load peak and steady-state peaks recorded",
+        "Cancel/background/thermal/memory tests pass on device",
+        "No 2B or energy-efficiency claim from this pilot"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Scale and integrate",
+      "steps": [
+        "Train elsewhere; first book selected by Kami after discussion remains pending",
+        "Grow corpus and checkpoint size only with evaluation evidence",
+        "Recalculate and measure full loading plus inference memory at each size",
+        "Validate structured proposals through Anchor, obtain human approval bound to exact digest, then append ledger record",
+        "Keep unresolved G4LO semantics blocked; do not modify original formula"
+      ],
+      "acceptance": [
+        "Versioned checkpoint/runtime/evaluations accompany release",
+        "No autonomous external actions",
+        "Quantized 2B support remains unverified until tested"
+      ]
+    }
+  ],
+  "budget_math": {
+    "units": "Bytes, not GB storage labels; GB=10^9 bytes; GiB=2^30 bytes",
+    "weights": "ceil(parameters * bits_per_weight / 8) + quantization_metadata_bytes + higher_precision_adjustment_bytes",
+    "kv_cache": "2 * layers * sequence_positions * kv_heads * head_dimension * bytes_per_cache_element (standard full KV cache; runtime layout may differ)",
+    "runtime_peak": "weights + kv_cache + activations_and_scratch + app_overhead + safety_margin + load_or_conversion_temporary_buffers",
+    "admission": "Only compare runtime_peak against a fresh trustworthy available-app-memory budget; unknown inputs prohibit admission",
+    "example": {
+      "parameters": 1946818560,
+      "bits_per_weight": 4,
+      "ideal_weight_bytes": 973409280,
+      "layers": 32,
+      "sequence_positions": 1024,
+      "kv_heads": 4,
+      "head_dimension": 128,
+      "bytes_per_cache_element": 2,
+      "kv_cache_bytes": 67108864,
+      "weights_plus_kv_bytes": 1040518144,
+      "other_terms": "Unknown; this subtotal is not a RAM requirement or permission to load"
+    },
+    "speed_energy": "Do not invent joules or performance from parameter count. Hardware throughput assumptions give estimates; measured calibration needed."
+  },
+  "proposed_pilot_limits": {
+    "status": "Starting proposal only; not proven safe on device",
+    "concurrent_generations": 1,
+    "context_positions": 512,
+    "max_output_bytes": 128,
+    "generation_deadline_seconds": 5,
+    "automatic_retry": false,
+    "background_generation": false,
+    "model_download_automatic": false
+  },
+  "handoff_constraints": [
+    "Browser APIs do not establish reliable native thermal or available-memory telemetry; web calculator must not authorize local inference",
+    "No silent cloud fallback",
+    "No raw prompt/output logging; explicit local export only",
+    "Never claim hardware damage prevention is guaranteed",
+    "Do not publish serial numbers or private ledger contents"
+  ],
+  "references": [
+    "https://support.apple.com/guide/iphone/iphea86e5236/ios",
+    "https://developer.apple.com/testflight/",
+    "https://developer.apple.com/documentation/foundation/processinfo/thermalstate-swift.enum",
+    "https://github.com/ggml-org/llama.cpp/tree/master/examples/llama.swiftui",
+    "docs/utf8-byte-direction.md"
+  ]
+}
