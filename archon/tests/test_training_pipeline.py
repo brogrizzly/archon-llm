@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from argparse import Namespace
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -9,7 +10,7 @@ import unittest
 import torch
 
 from archon.config import ModelConfig, candidate_config
-from archon.data_pipeline import load_and_split
+from archon.data_pipeline import load_and_split, load_explicit_splits
 from archon.inference import (
     InferenceFailure,
     generate_text,
@@ -68,6 +69,79 @@ class PilotComponentTests(unittest.TestCase):
             restored = ByteBPE.load(path)
             self.assertEqual(restored.to_dict(), tokenizer.to_dict())
             self.assertEqual(restored.decode(restored.encode(example)), example)
+
+    def test_explicit_split_training_and_resume_use_the_assigned_records(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = {"mode": "explicit"}
+            texts = {}
+            partitions = {
+                "train": [32, *range(1, 32)],
+                "validation": range(33, 41),
+                "test": range(41, 50),
+            }
+            for name, ids in partitions.items():
+                path = root / f"{name}.jsonl"
+                texts[name] = [f"Fixture {name} record {record_id}. ☀" for record_id in ids]
+                path.write_text(
+                    "".join(
+                        json.dumps({"id": record_id, "text": text}, ensure_ascii=False) + "\n"
+                        for record_id, text in zip(ids, texts[name], strict=True)
+                    ),
+                    encoding="utf-8",
+                )
+                data[name] = {"path": str(path), "expected_ids": sorted(ids)}
+
+            config = json.loads((ROOT / "configs/pilot.json").read_text(encoding="utf-8"))
+            config["data"] = data
+            config_path = root / "config.json"
+            config_path.write_text(json.dumps(config), encoding="utf-8")
+            run_dir = root / "run"
+            options = Namespace(
+                config=str(config_path), run_dir=str(run_dir), steps=2,
+                device="cpu", threads=1, resume=False,
+            )
+            report = train(options)
+            self.assertEqual(report["data_mode"], "explicit")
+            expected_tokenizer = ByteBPE.train(texts["train"], vocab_size=320)
+            self.assertEqual(report["tokenizer"], expected_tokenizer.to_dict())
+            for name, ids in partitions.items():
+                self.assertEqual(report["split_counts"][f"{name}_documents"], len(ids))
+                raw = (root / f"{name}.jsonl").read_bytes()
+                self.assertEqual(report["split_file_sha256"][name], hashlib.sha256(raw).hexdigest())
+
+            options.resume = True
+            self.assertEqual(train(options)["test"], report["test"])
+            with (root / "train.jsonl").open("a", encoding="utf-8") as file:
+                file.write("\n")
+            with self.assertRaisesRegex(ValueError, "Resume config"):
+                train(options)
+
+    def test_explicit_split_rejects_invalid_assignments(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = {"mode": "explicit"}
+            for record_id, name in enumerate(("train", "validation", "test"), 1):
+                path = root / f"{name}.jsonl"
+                path.write_text(
+                    json.dumps({"id": record_id, "text": f"Fixture {record_id}"}),
+                    encoding="utf-8",
+                )
+                data[name] = {"path": path.name, "expected_ids": [record_id]}
+
+            path = root / "test.jsonl"
+            cases = [
+                ('{"id": 2, "text": "Unseen"}', "duplicate record ID 2"),
+                ('{"id": 3, "text": "Fixture 1"}', "duplicate record text"),
+                ('{"id": 4, "text": "Unseen"}', r"missing IDs \[3\]; unexpected IDs \[4\]"),
+                ('{"id": true, "text": "Unseen"}', "id must be a positive integer"),
+                ('{"id": 3, "text": " "}', "text must be a non-empty string"),
+            ]
+            for contents, error in cases:
+                with self.subTest(contents=contents):
+                    path.write_text(contents, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, error):
+                        load_explicit_splits(data, root)
 
     def test_pilot_model_matches_accounting_and_is_causal(self) -> None:
         torch.manual_seed(4)

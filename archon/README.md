@@ -57,6 +57,37 @@ See [`../docs/pilot-evaluation.md`](../docs/pilot-evaluation.md) for the
 measured run and its limitations. Dataset provenance and the declared license
 are in [`data/README.md`](data/README.md).
 
+## Supply an explicit corpus split
+
+To use preassigned records, copy `configs/pilot.json` and replace its `data`
+section. For example, this shows the assignment for a small illustrative corpus:
+
+```json
+{
+  "mode": "explicit",
+  "train": {"path": "/tmp/corpus/train.jsonl", "expected_ids": [1, 2]},
+  "validation": {"path": "/tmp/corpus/validation.jsonl", "expected_ids": [3]},
+  "test": {"path": "/tmp/corpus/test.jsonl", "expected_ids": [4]}
+}
+```
+
+Each file is UTF-8 JSON Lines with one record per line, for example
+`{"id": 1, "text": "A project-authored training example."}`. Use positive
+integer IDs and nonblank text. Each partition must contain exactly its
+declared IDs. IDs and exact text may occur only once across the corpus.
+Files are read in line order. Relative paths resolve from the repository
+root. The training file must encode to more tokens than the context length,
+and validation and test need at least two tokens each.
+
+```sh
+python -m archon.train --config /tmp/corpus/config.json --run-dir /tmp/archon-explicit
+```
+
+The manifest records the mode and each file's SHA-256 digest. The checkpoint
+resume check binds the corpus bytes and assignments. The default config uses
+the fractional mode, which remains available with no `mode` field or with
+`"mode": "fractional"`.
+
 ## Candidate architecture and scale boundary
 
 The candidate specifies a dense causal Transformer with 32 layers, hidden size

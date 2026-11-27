@@ -6,8 +6,8 @@ photographed source pages. The next practice milestone is making the physical
 cards and capturing all 49 numbered card images. Those images support
 source review and recall. Physical form and recall have their own practice log.
 
-The Archon experiment is a proposal. The checked transcription, explicit
-split loader, run manifest, and measured results are pending. This pilot uses
+The Archon experiment is a proposal. The explicit split loader is available.
+The checked transcription, run manifest, and measured results are pending. This pilot uses
 the existing byte-BPE architecture as a controlled starting point. The
 [direct UTF-8 byte direction](utf8-byte-direction.md) remains the project
 roadmap.
@@ -41,12 +41,10 @@ prediction on this particular slice of the manual.
 
 ## Implementation and run plan
 
-1. Add an explicit-split input mode to the [corpus loader](../archon/data_pipeline.py)
-   and [trainer](../archon/train.py). Preserve the existing fixture workflow.
-   The current fractional loader puts 49 unique records into groups of
-   39, 4, and 6. Check that the explicit mode sees every ID from 1 through 49
-   exactly once, preserves the assignments above, and rejects overlaps.
-   Exercise this path on project-authored fixture data.
+1. Configure the [explicit split input](../archon/README.md#supply-an-explicit-corpus-split)
+   with the exact IDs above. The loader checks each file against its declared
+   IDs and rejects overlaps. Confirm that the config covers IDs 1 through 49
+   exactly once. The original fixture still uses the fractional mode.
 2. Freeze and hash the verified split files. Fit the tokenizer only on the
    32 training records. Take the starting settings from the
    [CPU pilot config](../archon/configs/pilot.json). Use seed 7331, a byte-BPE

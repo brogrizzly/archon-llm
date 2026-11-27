@@ -43,7 +43,8 @@ validation criteria. The existing BPE pilot remains the published baseline.
 The [I Chin Ching corpus pilot plan](docs/i-chin-ching-corpus-pilot.md)
 records the 49-entry source review, fixed data split, and evaluation math.
 It is a proposed BPE experiment alongside the direct UTF-8 byte roadmap.
-Corpus verification and implementation are pending.
+Explicit split input is available. Corpus verification and the pilot run are
+pending.
 
 ## Working principles
 

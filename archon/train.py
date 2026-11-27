@@ -17,7 +17,7 @@ import torch
 from torch.nn import functional as F
 
 from .config import ModelConfig, load_json
-from .data_pipeline import load_and_split
+from .data_pipeline import load_and_split, load_explicit_splits
 from .model import ArchonDecoder
 from .tokenizer import ByteBPE
 
@@ -145,14 +145,29 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
     config_path = resolve_path(arguments.config)
     config_document = load_json(config_path)
     data_config = config_document["data"]
-    source_path = resolve_path(data_config["path"])
-    splits = load_and_split(
-        source_path,
-        seed=config_document["seed"],
-        train_fraction=data_config["train_fraction"],
-        validation_fraction=data_config["validation_fraction"],
-        test_fraction=data_config["test_fraction"],
-    )
+    data_mode = data_config.get("mode", "fractional")
+    if data_mode == "explicit":
+        splits = load_explicit_splits(data_config, REPOSITORY_ROOT)
+        corpus_metadata = {
+            "data_mode": data_mode,
+            "split_file_sha256": splits.split_file_sha256,
+            "license_note": "See the source manifest for this corpus.",
+        }
+    elif data_mode == "fractional":
+        source_path = resolve_path(data_config["path"])
+        splits = load_and_split(
+            source_path,
+            seed=config_document["seed"],
+            train_fraction=data_config["train_fraction"],
+            validation_fraction=data_config["validation_fraction"],
+            test_fraction=data_config["test_fraction"],
+        )
+        corpus_metadata = {
+            "corpus_path": source_path.relative_to(REPOSITORY_ROOT).as_posix(),
+            "license_note": "Original project-authored fixture; CC0 1.0, pending owner review.",
+        }
+    else:
+        raise ValueError(f"Unknown corpus input mode: {data_mode!r}.")
 
     run_directory = resolve_path(arguments.run_dir)
     checkpoint_path = run_directory / "last.pt"
@@ -277,9 +292,8 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
         "project": "Archon independent pilot",
         "status": "small random-initialization pilot",
         "seed": config_document["seed"],
-        "corpus_path": source_path.relative_to(REPOSITORY_ROOT).as_posix(),
+        **corpus_metadata,
         "corpus_sha256": splits.corpus_sha256,
-        "license_note": "Original project-authored fixture; CC0 1.0, pending owner review.",
         "split_counts": {
             "train_documents": len(splits.train),
             "validation_documents": len(splits.validation),
