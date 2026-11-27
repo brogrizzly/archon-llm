@@ -38,6 +38,13 @@ See [the UTF-8 byte direction and agent handoff](docs/utf8-byte-direction.md)
 for the selected direction, proposed fixed codec, fresh-pilot plan, and
 validation criteria. The existing BPE pilot remains the published baseline.
 
+## Corpus pilot checkpoint
+
+The [I Chin Ching corpus pilot plan](docs/i-chin-ching-corpus-pilot.md)
+records the 49-entry source review, fixed data split, and evaluation math.
+It is a proposed BPE experiment alongside the direct UTF-8 byte roadmap.
+Corpus verification and implementation are pending.
+
 ## Working principles
 
 1. Keep mathematical definitions precise, versioned, and independently
