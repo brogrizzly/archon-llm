@@ -17,7 +17,7 @@ import torch
 from torch.nn import functional as F
 
 from .config import ModelConfig, load_json
-from .data_pipeline import load_and_split
+from .data_pipeline import load_and_split, load_explicit_splits
 from .model import ArchonDecoder
 from .tokenizer import (
     ByteBPE,
@@ -108,6 +108,38 @@ def evaluate_loss(
     }
 
 
+@torch.no_grad()
+def score_entries(
+    model: ArchonDecoder,
+    tokenizer: TextCodec,
+    texts: list[str],
+    record_ids: list[int],
+    context_length: int,
+    device: torch.device,
+) -> dict[str, Any]:
+    """Score each framed entry independently, then pool by target-token count."""
+    rows: list[dict[str, Any]] = []
+    total_nll = 0.0
+    total_targets = 0
+    for record_id, text in zip(record_ids, texts, strict=True):
+        tokens = torch.tensor(tokenizer.encode(text), dtype=torch.long)
+        row = evaluate_loss(model, tokens, context_length, device)
+        rows.append({"id": record_id, **row})
+        total_targets += int(row["target_tokens"])
+        total_nll += int(row["target_tokens"]) * float(
+            row["cross_entropy_nats_per_token"]
+        )
+    if total_targets == 0:
+        raise ValueError("Paired evaluation requires at least one target token.")
+    mean_loss = total_nll / total_targets
+    return {
+        "entries": rows,
+        "target_tokens": total_targets,
+        "cross_entropy_nats_per_token": mean_loss,
+        "perplexity": math.exp(mean_loss),
+    }
+
+
 def save_checkpoint(
     path: Path,
     model: ArchonDecoder,
@@ -169,14 +201,41 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
             "tokenizer_format must be 'byte-bpe' or 'utf8-bytes'."
         ) from error
 
-    source_path = resolve_path(data_config["path"])
-    splits = load_and_split(
-        source_path,
-        seed=config_document["seed"],
-        train_fraction=data_config["train_fraction"],
-        validation_fraction=data_config["validation_fraction"],
-        test_fraction=data_config["test_fraction"],
-    )
+    data_mode = data_config.get("mode", "fractional")
+    source_path: Path | None = None
+    if data_mode == "explicit":
+        splits = load_explicit_splits(data_config, REPOSITORY_ROOT)
+        corpus_metadata: dict[str, Any] = {
+            "data_mode": data_mode,
+            "split_file_sha256": splits.split_file_sha256,
+            "license_note": data_config.get(
+                "license_note",
+                "See the source manifest; data rights are not inferred by the trainer.",
+            ),
+        }
+    elif data_mode == "fractional":
+        source_path = resolve_path(data_config["path"])
+        splits = load_and_split(
+            source_path,
+            seed=config_document["seed"],
+            train_fraction=data_config["train_fraction"],
+            validation_fraction=data_config["validation_fraction"],
+            test_fraction=data_config["test_fraction"],
+        )
+        corpus_metadata = {
+            "data_mode": data_mode,
+            "corpus_path": source_path.relative_to(REPOSITORY_ROOT).as_posix(),
+            "license_note": "Original project-authored fixture; owner-confirmed CC0 1.0.",
+        }
+    else:
+        raise ValueError(f"Unknown corpus input mode: {data_mode!r}.")
+
+    evaluation_mode = config_document.get("evaluation_mode")
+    if evaluation_mode not in (None, "paired-entry"):
+        raise ValueError(f"Unknown evaluation mode: {evaluation_mode!r}.")
+    paired = evaluation_mode == "paired-entry"
+    if paired and data_mode != "explicit":
+        raise ValueError("Paired entry scoring requires explicit splits.")
 
     run_directory = resolve_path(arguments.run_dir)
     checkpoint_path = run_directory / "last.pt"
@@ -260,6 +319,7 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
             "model": model_values,
             "training": training,
             "data": data_config,
+            "evaluation_mode": evaluation_mode,
             "corpus_sha256": splits.corpus_sha256,
             "split_sha256": {
                 "train": digest_texts(splits.train),
@@ -324,6 +384,21 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
         torch.set_rng_state(checkpoint["torch_random_state"])
 
     run_directory.mkdir(parents=True, exist_ok=True)
+    initial_path = run_directory / "step-0" / "inference.pt"
+    if paired:
+        if arguments.resume:
+            if not initial_path.is_file():
+                raise ValueError("Paired evaluation requires the original step-0 checkpoint.")
+        else:
+            initial_path.parent.mkdir(parents=True, exist_ok=True)
+            save_checkpoint(
+                initial_path.parent / "last.pt",
+                model,
+                optimizer,
+                0,
+                checkpoint_metadata,
+            )
+
     validation_at_run_start = evaluate_loss(
         model,
         validation_tokens,
@@ -334,9 +409,8 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
         "project": "Archon independent pilot",
         "status": "small random-initialization pilot",
         "seed": config_document["seed"],
-        "corpus_path": source_path.relative_to(REPOSITORY_ROOT).as_posix(),
+        **corpus_metadata,
         "corpus_sha256": splits.corpus_sha256,
-        "license_note": "Original project-authored fixture; owner-confirmed CC0 1.0.",
         "split_counts": {
             "train_documents": len(splits.train),
             "validation_documents": len(splits.validation),
@@ -429,6 +503,54 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
             "No Anchor math is inferred or integrated into the language-model objective.",
         ],
     }
+    if paired:
+        test_path = resolve_path(data_config["test"]["path"])
+        raw_test = test_path.read_bytes()
+        expected_test_digest = (splits.split_file_sha256 or {})["test"]
+        if hashlib.sha256(raw_test).hexdigest() != expected_test_digest:
+            raise ValueError("Test partition changed during the run.")
+        test_records = [
+            json.loads(line)
+            for line in raw_test.decode("utf-8").splitlines()
+            if line.strip()
+        ]
+        if [record["text"] for record in test_records] != splits.test:
+            raise ValueError("Test partition order changed during the run.")
+        test_ids = [record["id"] for record in test_records]
+        paired_args = (
+            tokenizer,
+            splits.test,
+            test_ids,
+            model_config.context_length,
+            device,
+        )
+        final_metrics = score_entries(model, *paired_args)
+        try:
+            initial = torch.load(initial_path, map_location=device, weights_only=True)
+        except TypeError:
+            initial = torch.load(initial_path, map_location=device)
+        if initial["training_digest"] != training_digest or initial["global_step"] != 0:
+            raise ValueError("Step-0 checkpoint does not match this run.")
+        model.load_state_dict(initial["model_state"])
+        initial_metrics = score_entries(model, *paired_args)
+        report["paired_test"] = {
+            "step_0": initial_metrics,
+            "final": final_metrics,
+            "final_step": training["steps"],
+            "improvement_nats_per_token": (
+                initial_metrics["cross_entropy_nats_per_token"]
+                - final_metrics["cross_entropy_nats_per_token"]
+            ),
+            "checkpoint_sha256": {
+                "step_0": hashlib.sha256(initial_path.read_bytes()).hexdigest(),
+                "final": hashlib.sha256(
+                    (run_directory / "inference.pt").read_bytes()
+                ).hexdigest(),
+            },
+        }
+        report["limitations"].append(
+            "Paired-entry scores describe only the configured test records and are not a general benchmark."
+        )
     write_json(run_directory / "evaluation.json", report)
     return report
 
@@ -462,6 +584,7 @@ if __name__ == "__main__":
                 "validation_at_run_start": result["validation_at_run_start"],
                 "validation": result["validation"],
                 "test": result["test"],
+                "paired_test": result.get("paired_test"),
                 "elapsed_training_seconds": result["elapsed_training_seconds"],
                 "report_path": str(
                     resolve_path(arguments.run_dir) / "evaluation.json"

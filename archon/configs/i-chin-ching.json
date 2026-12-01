@@ -1,0 +1,43 @@
+{
+  "name": "i-chin-ching-49-bpe-v1",
+  "handoff_status": "pending-owner-run",
+  "seed": 7331,
+  "tokenizer_vocab_target": 320,
+  "model": {
+    "layers": 2,
+    "hidden_size": 64,
+    "intermediate_size": 128,
+    "attention_heads": 4,
+    "key_value_heads": 2,
+    "head_dimension": 16,
+    "context_length": 64
+  },
+  "training": {
+    "steps": 80,
+    "batch_size": 8,
+    "learning_rate": 0.001,
+    "weight_decay": 0.01,
+    "checkpoint_every": 20,
+    "device": "cpu",
+    "threads": 1
+  },
+  "data": {
+    "mode": "explicit",
+    "train": {
+      "path": "archon/runs/cards-input/train.jsonl",
+      "expected_ids": [
+        1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18,
+        20, 21, 22, 24, 25, 26, 28, 29, 31, 32, 33, 35, 36, 37, 38, 40
+      ]
+    },
+    "validation": {
+      "path": "archon/runs/cards-input/validation.jsonl",
+      "expected_ids": [6, 14, 19, 23, 27, 30, 34, 39]
+    },
+    "test": {
+      "path": "archon/runs/cards-input/test.jsonl",
+      "expected_ids": [41, 42, 43, 44, 45, 46, 47, 48, 49]
+    }
+  },
+  "evaluation_mode": "paired-entry"
+}

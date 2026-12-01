@@ -60,6 +60,23 @@ validation, and test partitions. A checkpoint can be resumed with
 `--resume`; the corpus, tokenizer, seed, model, and training settings must
 match.
 
+## Explicit splits and paired-entry scoring
+
+An explicit corpus config can bind each JSONL partition to its expected record
+IDs. Every file is validated for UTF-8 JSONL shape, nonblank text, unique IDs,
+unique text, and exact assignment before training. File-order is preserved and
+the manifest records per-file SHA-256 digests. Paired-entry evaluation is
+opt-in with `"evaluation_mode": "paired-entry"` and requires explicit splits.
+It stores an initialized step-0 checkpoint and scores that checkpoint and the
+final checkpoint independently on each test entry, then pools token losses
+weighted by target-token count.
+
+The December 1 manual-corpus configuration is present for handoff continuity,
+but its private input files are not included and the manual run remains
+pending. Use synthetic project-authored records for checks; do not treat their
+scores as manual-corpus results. The focused synthetic path is covered by
+`test_explicit_split_paired_scoring_uses_only_synthetic_records`.
+
 To run fewer steps while checking the pipeline:
 
 ```sh
