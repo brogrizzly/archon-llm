@@ -82,6 +82,11 @@ review by qualified counsel.
 - The pilot corpus consists of 63 project-authored passages; its declared
   release and provenance are documented in `archon/data/README.md` and
   `docs/model-card.md`. No broader training corpus is approved.
+- The December 1 public handoff includes an explicit-split manual-corpus
+  configuration and paired-entry scoring. In the current workspace, the
+  private manual run remains pending; verification must use project-authored
+  synthetic records only. Do not report synthetic fixture scores as manual
+  corpus results.
 - No retrieval/vector store or external inference service is configured in the
   Archon inference path.
 - GDPR Articles 17 and 25 are candidate review topics, not completed rights,

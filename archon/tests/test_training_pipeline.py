@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from argparse import Namespace
 from pathlib import Path
 import tempfile
@@ -9,7 +10,7 @@ import unittest
 import torch
 
 from archon.config import ModelConfig, candidate_config
-from archon.data_pipeline import load_and_split
+from archon.data_pipeline import load_and_split, load_explicit_splits
 from archon.inference import (
     InferenceFailure,
     generate_text,
@@ -184,6 +185,117 @@ class PilotComponentTests(unittest.TestCase):
                     rtol=0,
                     atol=0,
                 )
+
+    def test_explicit_split_paired_scoring_uses_only_synthetic_records(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            partitions = {
+                "train": list(range(1, 13)),
+                "validation": [13, 14, 15, 16],
+                "test": [19, 17, 18],
+            }
+            data = {"mode": "explicit"}
+            for name, record_ids in partitions.items():
+                path = root / f"{name}.jsonl"
+                records = [
+                    {
+                        "id": record_id,
+                        "text": (
+                            f"Synthetic Archon fixture record {record_id}. "
+                            f"Project-authored sample text for partition {name}. "
+                            "A repeated pattern gives the tiny model enough input."
+                        ),
+                    }
+                    for record_id in record_ids
+                ]
+                path.write_text(
+                    "".join(
+                        json.dumps(record, ensure_ascii=False) + "\n"
+                        for record in records
+                    ),
+                    encoding="utf-8",
+                )
+                data[name] = {
+                    "path": str(path),
+                    "expected_ids": sorted(record_ids),
+                }
+
+            config = json.loads((ROOT / "configs/pilot.json").read_text(encoding="utf-8"))
+            config["data"] = data
+            config["evaluation_mode"] = "paired-entry"
+            config_path = root / "synthetic-config.json"
+            config_path.write_text(json.dumps(config), encoding="utf-8")
+            run_dir = root / "synthetic-run"
+            options = Namespace(
+                config=str(config_path),
+                run_dir=str(run_dir),
+                steps=2,
+                device="cpu",
+                threads=1,
+                resume=False,
+            )
+
+            report = train(options)
+
+            self.assertEqual(report["data_mode"], "explicit")
+            self.assertEqual(report["completed_steps"], 2)
+            self.assertEqual(report["split_counts"]["train_documents"], 12)
+            self.assertEqual(report["paired_test"]["final_step"], 2)
+            self.assertEqual(
+                [row["id"] for row in report["paired_test"]["step_0"]["entries"]],
+                partitions["test"],
+            )
+            for stage in ("step_0", "final"):
+                paired_metrics = report["paired_test"][stage]
+                self.assertEqual(
+                    paired_metrics["target_tokens"],
+                    sum(row["target_tokens"] for row in paired_metrics["entries"]),
+                )
+                self.assertGreater(paired_metrics["target_tokens"], 0)
+                self.assertGreater(paired_metrics["perplexity"], 0)
+            for name in ("train", "validation", "test"):
+                raw = (root / f"{name}.jsonl").read_bytes()
+                self.assertEqual(
+                    report["split_file_sha256"][name],
+                    hashlib.sha256(raw).hexdigest(),
+                )
+            self.assertTrue((run_dir / "step-0" / "inference.pt").is_file())
+            self.assertTrue((run_dir / "inference.pt").is_file())
+            self.assertEqual(
+                json.loads((run_dir / "evaluation.json").read_text(encoding="utf-8")),
+                report,
+            )
+
+            options.resume = True
+            resumed_report = train(options)
+            self.assertEqual(resumed_report["paired_test"], report["paired_test"])
+
+    def test_explicit_split_rejects_duplicate_ids_and_mismatched_assignments(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = {"mode": "explicit"}
+            for name, record_id in (("train", 1), ("validation", 2), ("test", 3)):
+                path = root / f"{name}.jsonl"
+                path.write_text(
+                    json.dumps({"id": record_id, "text": f"Synthetic record {record_id}"})
+                    + "\n",
+                    encoding="utf-8",
+                )
+                data[name] = {"path": str(path), "expected_ids": [record_id]}
+
+            test_path = root / "test.jsonl"
+            cases = [
+                ('{"id": 2, "text": "Synthetic unseen record"}', "duplicate record ID 2"),
+                ('{"id": 3, "text": "Synthetic record 1"}', "duplicate record text"),
+                ('{"id": 4, "text": "Synthetic unseen record"}', "missing IDs \\[3\\]"),
+                ('{"id": true, "text": "Synthetic record"}', "id must be a positive integer"),
+                ('{"id": 3, "text": " "}', "text must be a non-empty string"),
+            ]
+            for content, expected_error in cases:
+                with self.subTest(content=content):
+                    test_path.write_text(content + "\n", encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, expected_error):
+                        load_explicit_splits(data, root)
 
     def test_byte_model_metadata_binds_resume_and_inference_to_codec(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
