@@ -12,7 +12,7 @@ python -m archon.train --config archon/configs/i-chin-ching.json --run-dir archo
 
 Use a new run directory. This config saves the actual initialized checkpoint under `step-0/` and evaluates both checkpoints within individual test entries. Read `paired_test` in `evaluation.json` for per-entry and pooled scores, improvement, and checkpoint fingerprints. EOS is scored and BOS supplies context. The final pool contains 457 − 9 = 448 target positions. The legacy packed test score is reported separately.
 
-A two-step synthetic smoke run exercised checkpoint creation and paired scoring with deliberately reversed file order. No optimizer updates on the manual corpus have been performed. This is the BPE experiment; the direct-byte codec and quantization are separate milestones.
+A two-step synthetic smoke run exercised checkpoint creation and paired scoring with deliberately reversed file order. The independent CPU reproduction below supersedes the initial pre-run status. This is the BPE experiment; the direct-byte codec and quantization are separate milestones.
 
 ## Source and corpus
 
@@ -83,3 +83,7 @@ A separate open-page reading check can ask whether entry 49 includes a
 description. Score the answer against the supplied page. The language-model
 metrics measure text prediction. Personal recall and any review of posture
 form remain part of the practice record.
+
+## Independent CPU run, 1 December 2026
+
+The prepared private corpus completed 80 optimizer steps in the Codex CPU environment. The corpus fingerprint matched the one above. The 94,528-parameter model scored 448 within-entry targets across nine held-out entries. Initial and final pooled losses were 62.701323 and 4.460003 nats per token, respectively, an improvement of 58.241320. Final perplexity was 86.488. Step zero was random initialization. These aggregate results describe next-token prediction on this split. Replit execution is tracked separately.
