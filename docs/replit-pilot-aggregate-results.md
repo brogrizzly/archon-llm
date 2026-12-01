@@ -1,6 +1,6 @@
 # Replit verification of the December 1 paired pilot
 
-The 80-step byte-BPE CPU pilot was reproduced from the GitHub [0mmain source snapshot at [0m`ea77663adbda38503703f22137d9cd1302c0f681`. The 94,528-parameter model was evaluated on nine held-out entries (448 predicted targets), comparing random step-0 initialization with step 80.
+The 80-step byte-BPE CPU pilot was reproduced from the GitHub main source snapshot at commit ea77663adbda38503703f22137d9cd1302c0f681. The 94,528-parameter model was evaluated on nine held-out entries (448 predicted targets), comparing random step-0 initialization with step 80.
 
 | Aggregate metric | Step 0 | Step 80 |
 | --- | ---: | ---: |
