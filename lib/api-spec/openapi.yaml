@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: archon-demo
+    description: Read-only generation from the bundled public Archon pilot
 paths:
   /healthz:
     get:
@@ -24,6 +26,67 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /archon/demo:
+    post:
+      operationId: generateArchonDemo
+      tags: [archon-demo]
+      summary: Generate a short continuation with the public pilot
+      description: Runs bounded, read-only inference using the server-selected public CC0 smoke-test checkpoint.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicDemoInput"
+      responses:
+        "200":
+          description: Pilot continuation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoOutput"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+        "413":
+          description: Request or prompt is too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+        "422":
+          description: Prompt does not fit the pilot context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+        "429":
+          description: Another inference request is already running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+        "502":
+          description: Invalid inference response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+        "503":
+          description: Public pilot checkpoint or Python runtime is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+        "504":
+          description: Inference exceeded its time limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +96,36 @@ components:
           type: string
       required:
         - status
+    PublicDemoInput:
+      type: object
+      additionalProperties: false
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 8192
+      required:
+        - prompt
+    PublicDemoOutput:
+      type: object
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+        finish_reason:
+          type: string
+          enum: [eos, max_new_tokens, context_limit]
+        model_digest:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+      required: [text, finish_reason, model_digest]
+    PublicDemoError:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required: [code, message]
 

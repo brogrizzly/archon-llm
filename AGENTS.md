@@ -37,11 +37,14 @@ inference service, or deployment context exists.
 Archon is an independent language-model project; Anchor is its mathematical
 foundation. The checked-in inference checkpoint is a 94,528-parameter pipeline
 pilot. The proposed 2,013,399,040-parameter architecture is not approved or
-trained. The HUD is a visual prototype with no connected model runtime.
+trained. The HUD remains a visual prototype with no connected model runtime.
+The unpublished website preview has a separate, read-only connection to the
+bundled smoke-test pilot.
 
-Current documented intent is limited to local development, reproducibility, and
-testing. No user-facing or production deployment context, geographic scope, or
-intended downstream use has been approved. Candidate legal review topics
+Current documented intent includes local development, reproducibility, testing,
+and an unpublished workspace preview limited to the bundled smoke-test pilot.
+No production deployment context, geographic scope, or intended downstream use
+has been approved. Candidate legal review topics
 include EU AI Act Articles 5, 6, 9–15, 50, 53, 72–73 and Annexes III, IV, and XI;
 GDPR Articles 17 and 25; NIST AI RMF; and ISO/IEC 42001. Applicability,
 classification, and Article 5 screening have not been assessed. Do not label
@@ -130,10 +133,11 @@ review by qualified counsel.
 
 ### 6. Transparency and machine identification — Partial
 
-- The HUD labels itself as a prototype and states that no model runtime is
-  connected. The model card describes the pilot's intended use and limits.
-- There is no public inference interface. Any future user-facing output must be
-  clearly identified as AI-generated and accompanied by relevant limitations.
+- The HUD remains a prototype without a model runtime. The website has an
+  unpublished, read-only workspace preview that serves only the bundled CC0
+  smoke-test checkpoint, with a 64-token context and a 16-token output cap.
+- The preview identifies its output as AI-generated and states the pilot's
+  limitations. It is not a production or general-purpose inference service.
 - Watermarking or C2PA provenance is not implemented; evaluate applicability
   before making a product claim.
 
