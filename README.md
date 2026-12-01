@@ -42,9 +42,11 @@ validation criteria. The existing BPE pilot remains the published baseline.
 
 The [I Chin Ching corpus pilot plan](docs/i-chin-ching-corpus-pilot.md)
 records the 49-entry source review, fixed data split, and evaluation math.
-It is a proposed BPE experiment alongside the direct UTF-8 byte roadmap.
-The private corpus passed the split and tokenizer checks. The paired evaluator
-passed a synthetic smoke run. The 80-step private run is ready to launch.
+The 94,528-parameter byte-BPE pilot completed 80 CPU steps. Two environments
+measured a final loss of 4.46000 nats per target across 448 held-out targets.
+See the [Replit aggregate results](docs/replit-pilot-aggregate-results.md).
+On resume, the trainer can rebuild a missing final inference export from its
+completed training checkpoint before reporting paired scores.
 
 ## Working principles
 
