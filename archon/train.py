@@ -102,6 +102,22 @@ def evaluate_loss(
     }
 
 
+def score_entries(model, tokenizer, texts, ids, context_length, device):
+    """Score BOS-to-EOS within each entry; pool by predicted target count."""
+    rows = []
+    total_nll = 0.0
+    total_targets = 0
+    for record_id, text in zip(ids, texts, strict=True):
+        tokens = torch.tensor(tokenizer.encode(text), dtype=torch.long)
+        row = evaluate_loss(model, tokens, context_length, device)
+        rows.append({"id": record_id, **row})
+        total_targets += row["target_tokens"]
+        total_nll += row["target_tokens"] * row["cross_entropy_nats_per_token"]
+    mean_loss = total_nll / total_targets
+    return {"entries": rows, "target_tokens": total_targets,
+            "cross_entropy_nats_per_token": mean_loss, "perplexity": math.exp(mean_loss)}
+
+
 def save_checkpoint(
     path: Path,
     model: ArchonDecoder,
@@ -169,6 +185,9 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
     else:
         raise ValueError(f"Unknown corpus input mode: {data_mode!r}.")
 
+    paired = config_document.get("evaluation_mode") == "paired-entry"
+    if paired and data_mode != "explicit":
+        raise ValueError("Paired entry scoring requires explicit splits.")
     run_directory = resolve_path(arguments.run_dir)
     checkpoint_path = run_directory / "last.pt"
     tokenizer_path = run_directory / "tokenizer.json"
@@ -282,6 +301,16 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
         torch.set_rng_state(checkpoint["torch_random_state"])
 
     run_directory.mkdir(parents=True, exist_ok=True)
+    if paired:
+        initial_directory = run_directory / "step-0"
+        initial_path = initial_directory / "inference.pt"
+        if arguments.resume:
+            if not initial_path.is_file():
+                raise ValueError("Paired evaluation requires the original step-0 checkpoint.")
+        else:
+            initial_directory.mkdir(parents=True, exist_ok=True)
+            save_checkpoint(initial_directory / "last.pt", model, optimizer, 0, checkpoint_metadata)
+
     validation_at_run_start = evaluate_loss(
         model,
         validation_tokens,
@@ -384,6 +413,31 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
             "No Anchor math is inferred or integrated into the language-model objective.",
         ],
     }
+    if paired:
+        # The loader preserves file order. Read IDs in the same order
+        # and verify that the test file still has its original digest.
+        raw_test = resolve_path(data_config["test"]["path"]).read_bytes()
+        if hashlib.sha256(raw_test).hexdigest() != splits.split_file_sha256["test"]:
+            raise ValueError("Test partition changed during the run.")
+        test_ids = [json.loads(line)["id"] for line in raw_test.decode("utf-8").split("\n")
+                    if line.strip()]
+        args = (tokenizer, splits.test, test_ids, model_config.context_length, device)
+        final = score_entries(model, *args)
+        initial = torch.load(initial_path, map_location=device, weights_only=True)
+        if initial["training_digest"] != training_digest or initial["global_step"] != 0:
+            raise ValueError("Step-0 checkpoint does not match this run.")
+        model.load_state_dict(initial["model_state"])
+        baseline = score_entries(model, *args)
+        report["paired_test"] = {
+            "step_0": baseline, "final": final, "final_step": training["steps"],
+            "improvement_nats_per_token": baseline["cross_entropy_nats_per_token"]
+                                           - final["cross_entropy_nats_per_token"],
+            "checkpoint_sha256": {
+                "step_0": hashlib.sha256(initial_path.read_bytes()).hexdigest(),
+                "final": hashlib.sha256((run_directory / "inference.pt").read_bytes()).hexdigest(),
+            },
+        }
+        report["limitations"][1] = "Small single-source corpus; held-out scores apply to this split."
     write_json(run_directory / "evaluation.json", report)
     return report
 
