@@ -80,8 +80,10 @@ corpus, and compute plan remain unselected; see
 
 - The tiny authored corpus does not represent a broad language distribution.
 - A tiny pilot inference checkpoint is included only to reproduce the pipeline
-  run. There is no production or quantized checkpoint, and no public inference
-  service.
+  run. An unpublished, read-only workspace preview serves this bundled CC0
+  smoke-test checkpoint with a 64-token context and a 16-token output cap. It
+  is not a production or general-purpose inference service. There is no
+  production or quantized checkpoint.
 - No safety, truthfulness, instruction-following, or domain-quality evaluation
   has been conducted.
 - Anchor's `Pi` operator, numerator semantics, and any role in a model objective

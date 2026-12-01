@@ -1,5 +1,6 @@
-import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github, LockKeyhole, Menu, X } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { PublicDemo } from '@/components/public-demo';
 
 const repo = 'https://github.com/brogrizzly/archon-llm';
 const docs = [
@@ -116,7 +117,7 @@ function App() {
                 ['Training work', 'A small CPU pilot exists for pipeline reproducibility—not language capability.'],
                 ['Next representation', 'A separate direct UTF-8 byte pilot is planned; the published BPE pilot remains the baseline.'],
                 ['First device tests', 'iPhone 14 Plus, then older iPads; offline compatibility and performance are not yet verified.'],
-                ['Public inference', 'No inference-ready public model or inference service is available.'],
+                ['Workspace demo', 'A bounded preview uses the public CC0 smoke-test pilot; no production inference service is available.'],
               ].map(([label, value]) => <div className="grid gap-2 py-4 sm:grid-cols-[170px_1fr] sm:gap-5" key={label}><span className="text-base font-semibold">{label}</span><span className="text-base leading-6 text-morgan-muted">{value}</span></div>)}
             </div>
           </div>
@@ -124,22 +125,18 @@ function App() {
 
         <section id="use-archon" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="use-title">
           <div className="release-panel overflow-hidden border border-morgan-line bg-morgan-panel">
-            <div className="grid md:grid-cols-[1fr_360px]">
-              <div className="px-6 py-9 md:px-12 md:py-14">
-                <p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">04 / Use Archon</p>
-                <h2 id="use-title" className="font-editorial text-5xl tracking-[-.045em] md:text-6xl">Not quite ready<br />to answer.</h2>
-                <p className="mt-6 max-w-[570px] text-base leading-7 text-morgan-muted">There is no inference-ready public model or service yet. We won’t pretend this page can run a prompt.</p>
-                <div className="mt-8 flex max-w-[570px] items-start gap-3 border border-morgan-line bg-morgan-page p-4" role="status" aria-live="polite" data-testid="status-inference-unavailable">
-                  <LockKeyhole className="mt-0.5 shrink-0 text-morgan-cyan" size={20} />
-                  <div><p className="text-base font-semibold">Inference is unavailable</p><p className="mt-1 text-sm leading-5 text-morgan-muted">This prototype does not accept, transmit, or store prompts. There is no waitlist.</p></div>
-                </div>
-              </div>
-              <div className="release-aside relative flex min-h-[240px] flex-col justify-between overflow-hidden bg-morgan-blue p-6 text-morgan-ink md:min-h-full md:p-8">
-                <div aria-hidden="true" className="absolute -right-20 -top-16 h-64 w-64 rounded-full border border-morgan-cyan/30"><div className="absolute inset-7 rounded-full border border-dashed border-morgan-cyan/30" /></div>
-                <div className="relative"><Code2 size={24} /><p className="mt-12 font-code text-sm uppercase tracking-[.16em] text-morgan-ink">Current release state</p><p className="mt-2 font-editorial text-3xl">Prototype only</p></div>
-                <a className="relative mt-9 inline-flex w-fit min-h-12 items-center gap-2 border-b border-morgan-cyan pb-1 text-base font-medium" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer" data-testid="link-status-readme">Read project status <ArrowUpRight size={16} /></a>
-              </div>
+            <div className="border-b border-morgan-line px-5 py-7 sm:px-8 sm:py-9 md:px-10 md:py-11">
+              <p className="mb-3 inline-flex items-center gap-2 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">
+                <Code2 size={16} /> 04 / Use Archon
+              </p>
+              <h2 id="use-title" className="font-editorial text-4xl tracking-[-.045em] sm:text-5xl">
+                Try the small pilot.
+              </h2>
+              <p className="mt-4 max-w-3xl text-base leading-7 text-morgan-muted">
+                This preview runs the real bundled checkpoint locally through a read-only API. It is not a general-purpose model, and this workspace preview has not been published.
+              </p>
             </div>
+            <PublicDemo />
           </div>
         </section>
       </main>
@@ -150,7 +147,7 @@ function App() {
             <div><Mark /><p className="mt-4 max-w-[390px] text-base leading-6 text-morgan-ink">Open work, explicit limits, and a clearer path from mathematics to model.</p></div>
             <div className="flex flex-wrap gap-x-6 gap-y-3 text-base text-morgan-ink"><a className="footer-link" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer">README</a><a className="footer-link" href={`${repo}/blob/main/docs/works-cited.md`} target="_blank" rel="noreferrer">Works Cited</a><a className="footer-link" href={`${repo}/blob/main/docs/anchor-mathematics.md`} target="_blank" rel="noreferrer">Anchor math</a><a className="footer-link" href={repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight className="ml-1 inline" size={16} /></a></div>
           </div>
-          <div className="flex flex-col gap-2 pt-5 text-sm text-morgan-muted sm:flex-row sm:items-center sm:justify-between"><span>Archon is an open-source language-model project. Anchor is its mathematical foundation.</span><span className="inline-flex items-center gap-2"><Check size={16} /> No prompt collection. No inference service.</span></div>
+          <div className="flex flex-col gap-2 pt-5 text-sm text-morgan-muted sm:flex-row sm:items-center sm:justify-between"><span>Archon is an open-source language-model project. Anchor is its mathematical foundation.</span><span className="inline-flex items-center gap-2"><Check size={16} /> Preview prompts are not stored or logged.</span></div>
           <p className="mt-4 max-w-3xl text-sm leading-5 text-morgan-muted">Morgan artwork is owner-provided brand art for the developers behind Archon; it does not imply a legal entity. Project status is stated as documented, not as a performance or capability claim.</p>
         </div>
       </footer>
