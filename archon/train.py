@@ -139,13 +139,17 @@ def save_checkpoint(
     torch.save(payload, temporary)
     os.replace(temporary, path)
 
+    save_inference_checkpoint(inference_path, payload)
+
+
+def save_inference_checkpoint(inference_path: Path, checkpoint: dict[str, Any]) -> None:
     inference_payload = {
         "format": "archon-pilot-inference-v1",
-        "global_step": global_step,
-        "training_digest": checkpoint_metadata["training_digest"],
-        "tokenizer_sha256": checkpoint_metadata["tokenizer_sha256"],
-        "model_config": checkpoint_metadata["model_config"],
-        "model_state": model.state_dict(),
+        "global_step": checkpoint["global_step"],
+        "training_digest": checkpoint["training_digest"],
+        "tokenizer_sha256": checkpoint["tokenizer_sha256"],
+        "model_config": checkpoint["model_config"],
+        "model_state": checkpoint["model_state"],
     }
     inference_temporary = inference_path.with_suffix(inference_path.suffix + ".tmp")
     torch.save(inference_payload, inference_temporary)
@@ -297,6 +301,9 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
         model.load_state_dict(checkpoint["model_state"])
         optimizer.load_state_dict(checkpoint["optimizer_state"])
         start_step = int(checkpoint["global_step"])
+        inference_path = run_directory / "inference.pt"
+        if start_step == training["steps"] and not inference_path.exists():
+            save_inference_checkpoint(inference_path, checkpoint)
         random.setstate(checkpoint["python_random_state"])
         torch.set_rng_state(checkpoint["torch_random_state"])
 
