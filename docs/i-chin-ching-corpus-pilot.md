@@ -1,16 +1,18 @@
 # I Chin Ching corpus pilot
 
-**Checkpoint November 27, 2026.** The personal-study materials now include a
-49-card printable deck, a solo Pa Kua circle-walking reference, and six
-photographed source pages. The next practice milestone is making the physical
-cards and capturing all 49 numbered card images. Those images support
-source review and recall. Physical form and recall have their own practice log.
+**December 1, 2026.** All 49 printed card fronts were reviewed in 17 photographs. Misaligned insets in the printed deck were bypassed by transcribing the numbered entries directly from the four original posture pages. The assistant-reviewed private inputs contain 32 training, eight validation and nine final test records. The source is the Chinese Shao-Lin Center manual; public release rights for the text and photos remain unresolved.
 
-The Archon experiment is a proposal. The explicit split loader is available.
-The checked transcription, run manifest, and measured results are pending. This pilot uses
-the existing byte-BPE architecture as a controlled starting point. The
-[direct UTF-8 byte direction](utf8-byte-direction.md) remains the project
-roadmap.
+## Run the prepared pilot
+
+Extract the private input archive at the repository root. Its files belong under the already ignored `archon/runs/cards-input/`. The existing explicit loader accepted the files. The train-only tokenizer produced 320 vocabulary entries and 1,752 / 541 / 457 framed tokens. The combined corpus fingerprint is `5df4e19a60f5b4d01cf9823fa409ce57ec73510314c9e6c5eb6b230f9d18e172`.
+
+```sh
+python -m archon.train --config archon/configs/i-chin-ching.json --run-dir archon/runs/cards-v1
+```
+
+Use a new run directory. This config saves the actual initialized checkpoint under `step-0/` and evaluates both checkpoints within individual test entries. Read `paired_test` in `evaluation.json` for per-entry and pooled scores, improvement, and checkpoint fingerprints. EOS is scored and BOS supplies context. The final pool contains 457 − 9 = 448 target positions. The legacy packed test score is reported separately.
+
+A two-step synthetic smoke run exercised checkpoint creation and paired scoring with deliberately reversed file order. No optimizer updates on the manual corpus have been performed. This is the BPE experiment; the direct-byte codec and quantization are separate milestones.
 
 ## Source and corpus
 
