@@ -32,6 +32,7 @@ MAX_BUNDLE_BYTES = 1_048_576
 EXPECTED_CODEC = "archon-utf8-bytes-v1"
 EXPECTED_PARAMETER_COUNT = 54_096
 EXPECTED_SEED = 11
+TIED_ALIASES = {"output_projection.weight": "token_embedding.weight"}
 
 
 def _canonical_json(value: Any) -> bytes:
@@ -87,6 +88,11 @@ def export() -> dict[str, Any]:
         value = state[name]
         if not isinstance(name, str) or not isinstance(value, torch.Tensor):
             raise TypeError("Checkpoint contains non-tensor state.")
+        if name in TIED_ALIASES:
+            target = TIED_ALIASES[name]
+            if target not in state or not torch.equal(value, state[target]):
+                raise ValueError(f"Tied tensor alias {name} does not match {target}.")
+            continue
         raw = _tensor_bytes(value)
         end = cursor + len(raw)
         tensors[name] = value
@@ -106,6 +112,7 @@ def export() -> dict[str, Any]:
         "archon_source_checkpoint_sha256": source_digest,
         "archon_context_length": str(CONFIG.context_length),
         "archon_generation_cap_bytes": "8",
+        "archon_tied_aliases": _canonical_json(TIED_ALIASES).decode("ascii"),
     }
     header = {"__metadata__": metadata, **tensor_header}
     encoded_header = _canonical_json(header)
@@ -123,12 +130,25 @@ def export() -> dict[str, Any]:
         "codec": EXPECTED_CODEC,
         "seed": EXPECTED_SEED,
         "parameter_count": model.parameter_count(),
+        "architecture": {
+            "layers": CONFIG.layers,
+            "hidden_size": CONFIG.hidden_size,
+            "intermediate_size": CONFIG.intermediate_size,
+            "attention_heads": CONFIG.attention_heads,
+            "key_value_heads": CONFIG.key_value_heads,
+            "head_dimension": CONFIG.head_dimension,
+            "vocabulary_size": CONFIG.vocabulary_size,
+            "context_length": CONFIG.context_length,
+            "rope_base": CONFIG.rope_base,
+            "rms_norm_eps": CONFIG.rms_norm_eps,
+        },
         "context_length": CONFIG.context_length,
         "generation_cap_bytes": 8,
         "tensors": {
             name: {"dtype": "F32", "shape": list(tensor.shape)}
             for name, tensor in tensors.items()
         },
+        "tied_aliases": TIED_ALIASES,
         "tensor_data_bytes": cursor,
     }
     OUT_DIR.mkdir(parents=True, exist_ok=True)
