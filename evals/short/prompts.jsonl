@@ -1,0 +1,8 @@
+{"id":"card-present","prompt":"Card 7. Card number? Reply number or unknown.","expected":"7"}
+{"id":"card-missing","prompt":"Card shown. Card number? Reply number or unknown.","expected":"unknown"}
+{"id":"count-original","prompt":"Count 9. Final count? Reply with just a number.","expected":"9"}
+{"id":"count-corrected","prompt":"Count 9. Correction: 4. Final count? Reply with just a number.","expected":"4"}
+{"id":"rate-known","prompt":"3 of 6 grew. Percent? Reply with % or unknown.","expected":"50%"}
+{"id":"rate-missing","prompt":"3 of some grew. Percent? Reply with % or unknown.","expected":"unknown"}
+{"id":"seen-true","prompt":"Seen: yes. Reply with just the JSON boolean.","expected":"true"}
+{"id":"seen-false","prompt":"Seen: no. Reply with just the JSON boolean.","expected":"false"}

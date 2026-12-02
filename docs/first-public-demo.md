@@ -26,3 +26,14 @@ The first visitor opens the demo on a phone, enters a short prompt, and reads th
 Run [all 20 cases](../evals/podcast/prompts.jsonl) independently, supplying only each prompt. Use [the host keys](../evals/podcast/host-keys.md) after inference. For each ID record completed-correct, completed-incorrect, context-limited or runtime error. Separate an empty completion at the context boundary from a meaningful answer. Report counts summing to 20. The contract case uses the saved excerpt. The 20,000-word version requires its own fixture. Model scores describe this pilot's capabilities; UI and serving checks establish whether visitors can try it reliably.
 
 If a preview check fails, keep the public link unadvertised and fix the failed check. After launch, disable public inference if the service serves the wrong model or cannot bound resource use.
+
+### Short paired capability check
+
+Run `python -m unittest archon.tests.test_short_prompts -v` to check the eight
+held-out prompts against the bundled tokenizer and context budget. Then run
+`python -m evals.short.run` with the pilot dependencies installed. Each prompt
+runs independently with eight generation slots. The runner compares the entire
+trimmed completion with the expected literal, preserving case. These pairs
+probe missing information, corrected counts, percentages, and JSON booleans.
+Report these scores separately from the original 20 podcast cases. A token-fit
+pass establishes room for a reply. Capability scoring requires actual output.
