@@ -1,6 +1,6 @@
 # Threat Model
 
-**Status:** Prototype-focused review, 30 October 2026. This is a security
+**Status:** Prototype-focused review, updated 2 December 2026. This is a security
 reference, not a certification or guarantee of safety.
 
 ## Project Overview
@@ -8,9 +8,11 @@ reference, not a certification or guarantee of safety.
 Archon is an independently trained language-model project. The current
 checkpoints are small CPU reproducibility pilots, not useful or approved
 general-purpose models. A TypeScript library can pass local model proposals to
-the Anchor core, but it is not an HTTP route and has no configured production
-authorizer, resource source, or commit endpoint. The HUD is a visual prototype
-with no connected model runtime.
+the Anchor core. The website has a read-only route for the bundled BPE smoke
+test and a separate experimental direct UTF-8 evidence-pilot route that is
+enabled only in the development workspace. There is no production authorizer,
+resource source, commit endpoint, or production inference deployment. The HUD
+is a visual prototype with no connected model runtime.
 
 ## Assets
 
@@ -21,6 +23,10 @@ with no connected model runtime.
 - **Prompts, raw outputs, and audit records** — may contain user-provided text.
   The inference library returns records but does not persist them. Prompts and
   raw outputs must not be logged.
+- **Experimental evidence weights and reports** — stored under ignored
+  `archon/runs/evidence-v1/` in the workspace, not in public assets, Git, or
+  deployment output. The local route uses a fixed run path and checks the
+  selected checkpoint digest before loading weights.
 - **Anchor authorization material, state, and ledger** — unauthorized or
   replayed transitions could corrupt the state history.
 - **Workspace secrets and database credentials** — keep in secret storage; do
@@ -29,7 +35,8 @@ with no connected model runtime.
 ## Trust Boundaries
 
 - **User/developer to local model:** prompts and training inputs are untrusted;
-  enforce byte, context, and schema limits.
+  enforce byte, context, and schema limits. The evidence preview caps prompt
+  input at 84 UTF-8 bytes and generation at eight bytes.
 - **Python inference to TypeScript adapter:** generated text is untrusted until
   strict parsing and validation succeed.
 - **Resource snapshot to inference gate:** readings can be stale, incomplete,
@@ -40,8 +47,10 @@ with no connected model runtime.
   the exact intent; no production signer is configured.
 - **HUD to model:** no connection currently exists. Treat future integration as
   a new boundary requiring review.
-- **Workspace API/database:** these exist separately from the Archon inference
-  path; no Archon inference route is documented or configured.
+- **Workspace API/database:** the Archon API includes the public BPE smoke-test
+  route and a separate read-only evidence route for development only. The
+  evidence route is disabled in production, uses no database, and does not save
+  prompts or outputs.
 
 ## Scan Anchors
 
@@ -59,10 +68,12 @@ with no connected model runtime.
 
 ### Spoofing
 
-There is no production Archon inference endpoint or configured authorizer.
-Future host applications must authenticate callers and bind signer identity to
-the exact authorization intent. Do not treat a browser control or model output
-as an authorization credential.
+There is no production Archon inference endpoint or configured authorizer. The
+experimental route is unauthenticated inside the development workspace and
+must not be exposed as a production or public service. Future host applications
+must authenticate callers and bind signer identity to the exact authorization
+intent. Do not treat a browser control or model output as an authorization
+credential.
 
 ### Tampering
 
@@ -82,16 +93,18 @@ incident process is configured.
 ### Information Disclosure
 
 Prompts and raw output may contain user-provided text. The inference
-documentation prohibits logging either; audit records must be protected if a
-host stores them. Do not capture hidden chain-of-thought. No retrieval store or
-external inference service is configured in this path.
+documentation prohibits logging either; the preview's request logger records
+only method, path, and status. The evidence route does not persist prompts or
+outputs. Audit records must be protected if a host stores them. Do not capture
+hidden chain-of-thought. No retrieval store or external inference service is
+configured in this path.
 
 ### Denial of Service
 
-The local inference boundary has request, prompt, token, and context limits, and
-resource admission checks can defer optional work. There is no public Archon
-inference endpoint today; rate limiting and service-level resource controls
-remain necessary if one is introduced.
+The local inference boundary has request, prompt, token, and context limits.
+The evidence preview serializes inference to one local request and applies a
+30-second timeout; this is not production rate limiting or service-level
+resource control. Keep this experimental route inside the workspace preview.
 
 ### Elevation of Privilege
 

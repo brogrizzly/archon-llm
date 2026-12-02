@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PublicDemo } from '@/components/public-demo';
+import { EvidencePilotPreview } from '@/components/evidence-pilot-preview';
 
 const repo = 'https://github.com/brogrizzly/archon-llm';
 const docs = [
@@ -24,6 +25,19 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeMenu = () => setMenuOpen(false);
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    let targetId = hash;
+    try {
+      targetId = decodeURIComponent(hash);
+    } catch {
+      return;
+    }
+    requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({ block: 'start' });
+    });
+  }, []);
   useEffect(() => {
     if (!menuOpen) return;
     const handleEscape = (event: KeyboardEvent) => {
@@ -114,10 +128,10 @@ function App() {
               {[
                 ['Anchor formula', 'Recorded; execution semantics remain proposed and incomplete.'],
                 ['2B architecture', 'Candidate parameter count checked; not approved, initialized, or trained at full scale.'],
-                ['Training work', 'A small CPU pilot exists for pipeline reproducibility—not language capability.'],
-                ['Next representation', 'A separate direct UTF-8 byte pilot is planned; the published BPE pilot remains the baseline.'],
+                ['Training work', 'Three direct UTF-8 CPU seeds were measured on a synthetic count-extraction test; results remain below the first-pass target.'],
+                ['Next representation', 'The BPE pilot remains unchanged; the evidence pilot is a separate experimental checkpoint.'],
                 ['First device tests', 'iPhone 14 Plus, then older iPads; offline compatibility and performance are not yet verified.'],
-                ['Workspace demo', 'A bounded preview uses the public CC0 smoke-test pilot; no production inference service is available.'],
+                ['Workspace demo', 'Separate previews expose the public CC0 BPE smoke test and the unpublished evidence pilot; neither is a general-purpose model.'],
               ].map(([label, value]) => <div className="grid gap-2 py-4 sm:grid-cols-[170px_1fr] sm:gap-5" key={label}><span className="text-base font-semibold">{label}</span><span className="text-base leading-6 text-morgan-muted">{value}</span></div>)}
             </div>
           </div>
@@ -130,13 +144,14 @@ function App() {
                 <Code2 size={16} /> 04 / Use Archon
               </p>
               <h2 id="use-title" className="font-editorial text-4xl tracking-[-.045em] sm:text-5xl">
-                Try the small pilot.
+                Try Archon’s pilots.
               </h2>
               <p className="mt-4 max-w-3xl text-base leading-7 text-morgan-muted">
-                This preview runs the real bundled checkpoint locally through a read-only API. It is not a general-purpose model, and this workspace preview has not been published.
+                The original public BPE smoke test remains available above. The separate validation-selected evidence checkpoint below is experimental and available only in this unpublished workspace preview.
               </p>
             </div>
             <PublicDemo />
+            <EvidencePilotPreview />
           </div>
         </section>
       </main>

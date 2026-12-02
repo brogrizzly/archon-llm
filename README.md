@@ -3,11 +3,12 @@
 Archon is an open-source language-model project. **Anchor** is the name for
 its mathematical foundation.
 
-> **Status: prototype.** This repository now contains a small independently
-> initialized CPU training pilot, not a general-purpose or released model. The
-> proposed 2B configuration is parameter-count checked but remains
-> unapproved. Anchor's G4LO formula is recorded, while its execution semantics
-> remain incomplete.
+> **Status: prototype.** This repository contains a small independently
+> initialized BPE pipeline pilot and a separate direct UTF-8 synthetic
+> evidence experiment. The latter did not meet its predeclared 9/10 pair
+> accuracy target. Neither is a general-purpose or released model. The
+> proposed 2B configuration remains unapproved. Anchor's G4LO formula is
+> recorded, while its execution semantics remain incomplete.
 
 ## Project areas
 
@@ -32,7 +33,7 @@ its mathematical foundation.
 | Anchor formula | G4LO formula supplied; `Pi`, numerator semantics, and numeric policy unresolved |
 | Large architecture | Candidate count 2,013,399,040 matches the config and implementation; not approved or trained |
 | Small training pipeline | Reproducible two-layer CPU pilot, independent byte-BPE tokenizer, random initialization |
-| Next representation | Direct UTF-8 byte pilot selected; strict codec implemented and tested, but no byte-trained checkpoint exists |
+| Direct UTF-8 evidence experiment | Three CPU seeds trained; held-out complete-pair scores 5/10, 2/10, 3/10; target not met |
 | Pilot data | Tiny project-authored fixture; public CC0 1.0 release confirmed |
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
@@ -47,12 +48,18 @@ pending; the current workspace has not loaded its private inputs. See
 The phone-build handoff is recorded in
 [`docs/archon-phone-build-2026-11-10.json`](docs/archon-phone-build-2026-11-10.json).
 
-## Next representation
+The separate direct UTF-8 evidence pilot uses only frozen, project-authored
+synthetic pairs. Its selection, full start/selected test outputs, and manual
+preview checks are summarized in
+[`docs/evidence-pilot-evaluation.md`](docs/evidence-pilot-evaluation.md);
+weights and the full report are preserved in workspace-only
+`archon/runs/evidence-v1/`.
 
-The next model pilot is planned to use direct UTF-8 bytes. The versioned,
-strict byte codec is implemented, while a separately trained byte-model
-checkpoint has not been produced. The current BPE pilot remains the
-reproducible baseline. See
+## Direct UTF-8 experiment
+
+The separate direct UTF-8 evidence experiment is a task-limited supervised
+model, not a replacement for the BPE pipeline baseline. It uses an eight-byte
+generation cap and did not meet its held-out first-pass target. See
 [`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) and the
 [first-device validation plan](docs/archon-first-device-validation.md).
 

@@ -37,3 +37,97 @@ export interface PublicDemoError {
   code: string;
   message: string;
 }
+
+export interface EvidencePilotInput {
+  /**
+     * @minLength 1
+     * @maxLength 84
+     */
+  prompt: string;
+}
+
+export type EvidencePilotOutputFinishStatus = typeof EvidencePilotOutputFinishStatus[keyof typeof EvidencePilotOutputFinishStatus];
+
+
+export const EvidencePilotOutputFinishStatus = {
+  eos: 'eos',
+  cap: 'cap',
+  invalid_output: 'invalid_output',
+} as const;
+
+export type EvidencePilotOutputSelectedSeed = typeof EvidencePilotOutputSelectedSeed[keyof typeof EvidencePilotOutputSelectedSeed];
+
+
+export const EvidencePilotOutputSelectedSeed = {
+  NUMBER_11: 11,
+  NUMBER_22: 22,
+  NUMBER_33: 33,
+} as const;
+
+export interface EvidencePilotOutput {
+  /** @nullable */
+  raw_answer: string | null;
+  finish_status: EvidencePilotOutputFinishStatus;
+  selected_seed: EvidencePilotOutputSelectedSeed;
+  selection_step: number;
+  validation_answer_token_loss: number;
+  /** @pattern ^[a-f0-9]{64}$ */
+  checkpoint_digest: string;
+}
+
+export type EvidencePilotSeedResultsSeed = typeof EvidencePilotSeedResultsSeed[keyof typeof EvidencePilotSeedResultsSeed];
+
+
+export const EvidencePilotSeedResultsSeed = {
+  NUMBER_11: 11,
+  NUMBER_22: 22,
+  NUMBER_33: 33,
+} as const;
+
+export interface EvidencePilotSeedResults {
+  seed: EvidencePilotSeedResultsSeed;
+  selection_step: number;
+  validation_answer_token_loss: number;
+  start_correct_answers: number;
+  start_complete_pairs: number;
+  start_empty_outputs: number;
+  start_invented_counts: number;
+  /** @pattern ^[a-f0-9]{64}$ */
+  start_checkpoint_digest: string;
+  selected_correct_answers: number;
+  selected_complete_pairs: number;
+  selected_empty_outputs: number;
+  selected_invented_counts: number;
+  selected_meets_first_pass: boolean;
+  /** @pattern ^[a-f0-9]{64}$ */
+  selected_checkpoint_digest: string;
+}
+
+export type EvidencePilotResultsPreviewSeed = typeof EvidencePilotResultsPreviewSeed[keyof typeof EvidencePilotResultsPreviewSeed];
+
+
+export const EvidencePilotResultsPreviewSeed = {
+  NUMBER_11: 11,
+  NUMBER_22: 22,
+  NUMBER_33: 33,
+} as const;
+
+export interface EvidencePilotResults {
+  preview_seed: EvidencePilotResultsPreviewSeed;
+  /** @pattern ^[a-f0-9]{64}$ */
+  preview_checkpoint_digest: string;
+  parameter_count: number;
+  steps_per_seed: number;
+  batch_size: number;
+  generation_cap_bytes: number;
+  context_bytes: number;
+  test_pair_count: number;
+  test_answer_count: number;
+  codec: string;
+  torch_version: string;
+  complete_pair_mean: number;
+  complete_pair_min: number;
+  complete_pair_max: number;
+  seeds_meeting_first_pass: number;
+  seeds: EvidencePilotSeedResults[];
+}
