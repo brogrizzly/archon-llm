@@ -95,7 +95,20 @@ function App() {
               <div className="stage-heading font-code" aria-hidden="true"><span>MORGAN / FIELD NOTES</span><span>01</span></div>
               <div className="stage-moon" aria-hidden="true" />
               <div className="stage-stars" aria-hidden="true"><span>+</span><span>+</span><span>+</span></div>
-              <img className="bigfoot-art relative z-10 mx-auto w-full" src={`${import.meta.env.BASE_URL}images/brand/morgan-logo-transparent.png`} width="1536" height="1024" fetchPriority="high" alt="Bigfoot carries the Morgan Company surfboard, marked Software, Seeds, Systems, with a flower and butterfly." />
+              <picture>
+                <source
+                  media="(prefers-reduced-motion: no-preference)"
+                  srcSet={`${import.meta.env.BASE_URL}images/brand/Morgan-Moth-Takeoff.gif`}
+                />
+                <img
+                  className="bigfoot-art relative z-10 mx-auto w-full"
+                  src={`${import.meta.env.BASE_URL}images/brand/Morgan-Moth-Still.webp`}
+                  width="600"
+                  height="400"
+                  fetchPriority="high"
+                  alt="Bigfoot carries the Morgan Company surfboard with a pink moth on its tip."
+                />
+              </picture>
               <figcaption className="stage-caption relative z-10 font-code">The people behind Archon <span>Morgan</span></figcaption>
             </figure>
           </div>
