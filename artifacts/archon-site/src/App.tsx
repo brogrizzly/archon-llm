@@ -26,6 +26,12 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeMenu = () => setMenuOpen(false);
+  const focusEvidencePilot = () => {
+    requestAnimationFrame(() => {
+      const target = document.getElementById('evidence-pilot');
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+    });
+  };
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (!hash) return;
@@ -36,7 +42,11 @@ function App() {
       return;
     }
     requestAnimationFrame(() => {
-      document.getElementById(targetId)?.scrollIntoView({ block: 'start' });
+      const target = document.getElementById(targetId);
+      target?.scrollIntoView({ block: 'start' });
+      if (targetId === 'evidence-pilot' && target instanceof HTMLElement) {
+        target.focus({ preventScroll: true });
+      }
     });
   }, []);
   useEffect(() => {
@@ -64,7 +74,7 @@ function App() {
         </nav>
         <button type="button" ref={menuButtonRef} aria-controls="mobile-navigation" className="grid h-12 w-12 place-items-center rounded-full border border-morgan-line md:hidden" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} data-testid="button-menu">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         {menuOpen && <nav id="mobile-navigation" aria-label="Mobile navigation" className="absolute left-4 right-4 top-[76px] flex flex-col gap-1 rounded-xl border border-morgan-line bg-morgan-panel p-3 shadow-xl md:hidden">
-          {[['Approach', '#approach'], ['Plain-language guide', '#plain-language'], ['Research', '#research'], ['Use Archon', '#use-archon'], ['Project README', `${repo}/blob/main/README.md`]].map(([label, href]) => <a key={label} className="rounded-lg px-4 py-3 text-sm hover:bg-morgan-blue" href={href} onClick={closeMenu}>{label}</a>)}
+          {[['Approach', '#approach'], ['Plain-language guide', '#plain-language'], ['Research', '#research'], ['Use Archon', '#use-archon'], ['Evidence pilot', '#evidence-pilot'], ['Project README', `${repo}/blob/main/README.md`]].map(([label, href]) => <a key={label} className="rounded-lg px-4 py-3 text-sm hover:bg-morgan-blue" href={href} onClick={() => { closeMenu(); if (href === '#evidence-pilot') focusEvidencePilot(); }}>{label}</a>)}
         </nav>}
       </header>
 
@@ -78,6 +88,7 @@ function App() {
               <div className="mt-9 flex flex-wrap gap-3">
                 <a href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer" className="button-primary inline-flex items-center gap-3 rounded-sm bg-morgan-yellow px-6 py-4 text-sm font-semibold text-morgan-ink" data-testid="link-project-readme">Explore the project <ArrowUpRight size={16} /></a>
                 <a href="#research" className="button-secondary inline-flex items-center gap-3 rounded-sm border border-morgan-line px-6 py-4 text-sm font-semibold" data-testid="link-research">Browse the research <ArrowDownRight size={16} /></a>
+                <a href="#evidence-pilot" onClick={focusEvidencePilot} className="button-secondary inline-flex items-center gap-3 rounded-sm border border-morgan-line px-6 py-4 text-sm font-semibold" data-testid="link-evidence-pilot-hero">Try the evidence pilot <ArrowDownRight size={16} /></a>
               </div>
             </div>
             <figure className="bigfoot-stage relative mx-auto w-full max-w-[560px]">
@@ -144,15 +155,27 @@ function App() {
         <section id="use-archon" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="use-title">
           <div className="release-panel overflow-hidden border border-morgan-line bg-morgan-panel">
             <div className="border-b border-morgan-line px-5 py-7 sm:px-8 sm:py-9 md:px-10 md:py-11">
-              <p className="mb-3 inline-flex items-center gap-2 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">
-                <Code2 size={16} /> 04 / Use Archon
-              </p>
-              <h2 id="use-title" className="font-editorial text-4xl tracking-[-.045em] sm:text-5xl">
-                Try Archon’s pilots.
-              </h2>
-              <p className="mt-4 max-w-3xl text-base leading-7 text-morgan-muted">
-                The original public BPE smoke test remains available above. The separate validation-selected evidence checkpoint below is experimental and available only in this unpublished workspace preview.
-              </p>
+              <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+                <div>
+                  <p className="mb-3 inline-flex items-center gap-2 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">
+                    <Code2 size={16} /> 04 / Use Archon
+                  </p>
+                  <h2 id="use-title" className="font-editorial text-4xl tracking-[-.045em] sm:text-5xl">
+                    Try Archon’s pilots.
+                  </h2>
+                  <p className="mt-4 max-w-3xl text-base leading-7 text-morgan-muted">
+                    The original public BPE smoke test remains available above. The separate validation-selected evidence checkpoint below is experimental and available only in this unpublished workspace preview.
+                  </p>
+                </div>
+                <a
+                  href="#evidence-pilot"
+                  onClick={focusEvidencePilot}
+                  className="button-primary inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-semibold text-morgan-ink"
+                  data-testid="link-evidence-pilot-section"
+                >
+                  Skip to evidence pilot <ArrowDownRight size={16} />
+                </a>
+              </div>
             </div>
             <PublicDemo />
             <EvidencePilotPreview />
