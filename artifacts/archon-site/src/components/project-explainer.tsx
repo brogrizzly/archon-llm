@@ -63,32 +63,156 @@ function Definition({
 }
 
 export function ProjectExplainer() {
+  const focusEvidencePilot = () => {
+    requestAnimationFrame(() => {
+      const heading = document.getElementById("evidence-pilot");
+      if (heading instanceof HTMLElement) heading.focus({ preventScroll: true });
+    });
+  };
+
   return (
     <section
       id="plain-language"
       className="scroll-mt-8 border-y border-morgan-line bg-morgan-panel"
-      aria-labelledby="plain-language-title"
+      aria-labelledby="beginner-title"
     >
       <div className="mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]">
         <div className="max-w-3xl">
           <p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">
-            A plain-language guide
+            Start here · beginner guide
           </p>
           <h2
-            id="plain-language-title"
+            id="beginner-title"
             className="font-editorial text-5xl tracking-[-.04em] md:text-6xl"
           >
-            What did we build, and why?
+            Archon, explained like I’m five
           </h2>
           <p className="mt-6 text-lg leading-8 text-morgan-muted">
-            We ran a small, controlled experiment—not a finished general-purpose
-            assistant. It tested whether a tiny model could read short
-            descriptions and report item counts. The results show some learning,
-            but also clear mistakes on new examples.
+            Imagine a note that says, “There are 3 apples in box 8.” If you ask
+            how many apples, the answer we expect is “3.” If the note leaves the
+            apple count out, the expected answer is “unknown.” Archon practices
+            reading notes like this, but it can still get either answer wrong.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div
+          className="mt-7 grid gap-3 md:grid-cols-2"
+          aria-label="Where Archon runs today and its design goal"
+          data-testid="beginner-runtime-status"
+        >
+          <p className="border-l-2 border-morgan-yellow bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
+            <strong className="text-morgan-ink">Today’s preview:</strong> It
+            needs the internet, and inference runs on Replit—not on your phone,
+            tablet, or computer.
+          </p>
+          <p className="border-l-2 border-morgan-cyan bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
+            <strong className="text-morgan-ink">Design goal:</strong> After
+            installation, inference should work offline. Each phone, tablet, or
+            computer needs bounded work and memory plus measured battery and
+            thermal budgets; those on-device results are not proven yet.
+          </p>
+        </div>
+
+        <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,.8fr)]">
+          <div className="border border-morgan-line bg-morgan-page p-5">
+            <p className="font-code text-sm uppercase tracking-[.12em] text-morgan-yellow">
+              Try it yourself
+            </p>
+            <p className="mt-2 text-base leading-7 text-morgan-muted">
+              Use the small working count demo and compare what it should say
+              with what the model actually says.
+            </p>
+            <a
+              href="#evidence-pilot"
+              onClick={focusEvidencePilot}
+              className="button-primary mt-4 inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-semibold text-morgan-ink"
+              data-testid="link-beginner-evidence-pilot"
+            >
+              Try it yourself
+            </a>
+          </div>
+          <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+            <li className="border-l-2 border-morgan-cyan bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
+              <strong className="text-morgan-ink">1. Choose an example.</strong>{" "}
+              Pick “Known count,” “Zero count,” or “Missing count.”
+            </li>
+            <li className="border-l-2 border-morgan-cyan bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
+              <strong className="text-morgan-ink">2. Run it.</strong>{" "}
+              Press “Run evidence pilot.”
+            </li>
+            <li className="border-l-2 border-morgan-cyan bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
+              <strong className="text-morgan-ink">3. Compare and try a change.</strong>{" "}
+              Compare “Expected answer” with “Actual model output,” change one
+              detail, then press “Run evidence pilot” again.
+            </li>
+          </ol>
+        </div>
+
+        <div className="mt-8 max-w-4xl border-t border-morgan-line pt-5">
+          <a
+            href="#ai-glossary"
+            className="inline-flex min-h-12 items-center font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+            data-testid="link-ai-glossary"
+          >
+            Jump to the AI glossary
+          </a>
+          <details className="mt-3 border-y border-morgan-line py-3">
+            <summary
+              id="ai-glossary"
+              className="flex min-h-12 cursor-pointer items-center font-editorial text-2xl text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+              data-testid="summary-ai-glossary"
+            >
+              Compact AI glossary
+            </summary>
+            <dl className="mt-3">
+              <Definition term="Model">
+                A program trained to recognize patterns and produce a response
+                from text.
+              </Definition>
+              <Definition term="Training">
+                The process of adjusting a model using examples.
+              </Definition>
+              <Definition term="Prompt">
+                The text and question given to a model for one response.
+              </Definition>
+              <Definition term="Inference">
+                Using a trained model to produce a response to a prompt.
+              </Definition>
+              <Definition term="Checkpoint">
+                A saved copy of a model from one point in training.
+              </Definition>
+              <Definition term="Seed">
+                A setting that makes a training run’s random choices repeatable.
+              </Definition>
+              <Definition term="Held-out test pair">
+                Two related test questions kept out of training to check how well
+                the model handles unseen examples.
+              </Definition>
+              <Definition term="Token">
+                One piece of text or data that a model processes at a time.
+              </Definition>
+              <Definition term="UTF-8 byte">
+                A small unit used to encode text, with some characters needing
+                several bytes.
+              </Definition>
+              <Definition term="EOS">
+                “End of sequence” tells the model to stop generating, not that
+                its answer is correct.
+              </Definition>
+              <Definition term="Archon and Anchor">
+                Archon is the language-model project, while Anchor is its
+                separate mathematical foundation.
+              </Definition>
+            </dl>
+          </details>
+        </div>
+
+        <details className="mt-10 border-y border-morgan-line py-4">
+          <summary className="flex min-h-12 cursor-pointer items-center font-editorial text-2xl text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+            More about the pilots, measurements, and limits
+          </summary>
+          <div className="pt-6">
+        <div className="grid gap-4 md:grid-cols-3">
           <article className="border border-morgan-line bg-morgan-page p-5">
             <p className="font-code text-sm text-morgan-yellow">01 / ARCHON</p>
             <h3 className="mt-3 font-editorial text-2xl">The text model</h3>
@@ -246,51 +370,18 @@ export function ProjectExplainer() {
           </div>
         </div>
 
-        <div className="mt-12 grid gap-8 border-t border-morgan-line pt-8 lg:grid-cols-[.8fr_1.2fr]">
-          <div>
-            <h3 className="font-editorial text-3xl">Why are the answers limited?</h3>
-            <p className="mt-4 text-base leading-7 text-morgan-muted">
-              This pilot is small, trained briefly, and sees a narrow set of
-              synthetic patterns. It generates one byte at a time and is capped
-              at eight output bytes. It can learn some examples without learning
-              a rule that works reliably on new wording.
-            </p>
-            <p className="mt-4 text-base leading-7 text-morgan-ink">
-              The exact cause of each wrong answer has not been established.
-              The measured conclusion is simpler: it is not reliable enough yet.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-editorial text-3xl">Small glossary</h3>
-            <dl className="mt-4">
-              <Definition term="Parameter">
-                A number inside the model that training adjusts to learn
-                patterns.
-              </Definition>
-              <Definition term="Checkpoint">
-                A saved copy of the model at a particular point in training.
-              </Definition>
-              <Definition term="Seed">
-                A setting that makes a run’s randomness repeatable, so we can
-                compare runs.
-              </Definition>
-              <Definition term="Loss">
-                A measure of prediction error on a particular set of examples.
-                Lower is better for that set, but it is not a score for general
-                ability.
-              </Definition>
-              <Definition term="EOS">
-                “End of sequence”—the model’s signal that it has finished
-                generating.
-              </Definition>
-              <Definition term="BPE and byte-based">
-                Two ways to break text into smaller pieces for a model. The
-                existing BPE smoke-test pilot and the new direct-byte experiment
-                are separate models; the experiment did not replace the BPE
-                pilot.
-              </Definition>
-            </dl>
-          </div>
+        <div className="mt-12 max-w-3xl border-t border-morgan-line pt-8">
+          <h3 className="font-editorial text-3xl">Why are the answers limited?</h3>
+          <p className="mt-4 text-base leading-7 text-morgan-muted">
+            This pilot is small, trained briefly, and sees a narrow set of
+            synthetic patterns. It generates one byte at a time and is capped
+            at eight output bytes. It can learn some examples without learning
+            a rule that works reliably on new wording.
+          </p>
+          <p className="mt-4 text-base leading-7 text-morgan-ink">
+            The exact cause of each wrong answer has not been established.
+            The measured conclusion is simpler: it is not reliable enough yet.
+          </p>
         </div>
 
         <p className="mt-8 border-l-2 border-morgan-yellow pl-4 text-sm leading-6 text-morgan-muted">
@@ -298,6 +389,8 @@ export function ProjectExplainer() {
           workspace preview. Its synthetic run files are kept out of public
           assets and Git; the existing public deployment was not changed.
         </p>
+          </div>
+        </details>
       </div>
     </section>
   );
