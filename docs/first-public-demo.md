@@ -37,3 +37,6 @@ trimmed completion with the expected literal, preserving case. These pairs
 probe missing information, corrected counts, percentages, and JSON booleans.
 Report these scores separately from the original 20 podcast cases. A token-fit
 pass establishes room for a reply. Capability scoring requires actual output.
+
+The [evidence pilot directive and boundaries](evidence-pilot-directive.md) record the
+eight-case baseline and define the next training experiment and held-out pass criterion.
