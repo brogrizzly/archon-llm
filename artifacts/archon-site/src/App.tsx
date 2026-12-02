@@ -67,14 +67,14 @@ function App() {
         <Mark />
         <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
           <a className="nav-link" href="#approach">Approach</a>
-          <a className="nav-link" href="#plain-language">Plain-language guide</a>
+          <a className="nav-link" href="#plain-language">Archon, explained</a>
           <a className="nav-link" href="#research">Research</a>
           <a className="nav-link" href="#use-archon">Use Archon</a>
           <a className="button-primary inline-flex items-center gap-2 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-medium text-morgan-ink transition-colors focus-visible:outline-offset-4" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer" data-testid="link-readme-nav">Read the project <ArrowUpRight size={15} /></a>
         </nav>
         <button type="button" ref={menuButtonRef} aria-controls="mobile-navigation" className="grid h-12 w-12 place-items-center rounded-full border border-morgan-line md:hidden" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} data-testid="button-menu">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         {menuOpen && <nav id="mobile-navigation" aria-label="Mobile navigation" className="absolute left-4 right-4 top-[76px] flex flex-col gap-1 rounded-xl border border-morgan-line bg-morgan-panel p-3 shadow-xl md:hidden">
-          {[['Approach', '#approach'], ['Plain-language guide', '#plain-language'], ['Research', '#research'], ['Use Archon', '#use-archon'], ['Evidence pilot', '#evidence-pilot'], ['Project README', `${repo}/blob/main/README.md`]].map(([label, href]) => <a key={label} className="rounded-lg px-4 py-3 text-sm hover:bg-morgan-blue" href={href} onClick={() => { closeMenu(); if (href === '#evidence-pilot') focusEvidencePilot(); }}>{label}</a>)}
+          {[['Approach', '#approach'], ['Archon, explained', '#plain-language'], ['Research', '#research'], ['Use Archon', '#use-archon'], ['Evidence pilot', '#evidence-pilot'], ['Project README', `${repo}/blob/main/README.md`]].map(([label, href]) => <a key={label} className="rounded-lg px-4 py-3 text-sm hover:bg-morgan-blue" href={href} onClick={() => { closeMenu(); if (href === '#evidence-pilot') focusEvidencePilot(); }}>{label}</a>)}
         </nav>}
       </header>
 
