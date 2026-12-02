@@ -22,6 +22,7 @@ __pycache__/
 
 # Model-training outputs
 /archon/runs/
+/archon/private-install/
 
 # IDEs and editors
 /.idea

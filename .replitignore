@@ -5,5 +5,6 @@
 .local
 /.pythonlibs/
 /archon/runs/
+/archon/private-install/
 __pycache__/
 *.py[cod]
