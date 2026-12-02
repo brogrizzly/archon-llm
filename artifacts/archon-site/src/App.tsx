@@ -2,6 +2,7 @@ import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github,
 import { useEffect, useRef, useState } from 'react';
 import { PublicDemo } from '@/components/public-demo';
 import { EvidencePilotPreview } from '@/components/evidence-pilot-preview';
+import { ProjectExplainer } from '@/components/project-explainer';
 
 const repo = 'https://github.com/brogrizzly/archon-llm';
 const docs = [
@@ -56,13 +57,14 @@ function App() {
         <Mark />
         <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
           <a className="nav-link" href="#approach">Approach</a>
+          <a className="nav-link" href="#plain-language">Plain-language guide</a>
           <a className="nav-link" href="#research">Research</a>
           <a className="nav-link" href="#use-archon">Use Archon</a>
           <a className="button-primary inline-flex items-center gap-2 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-medium text-morgan-ink transition-colors focus-visible:outline-offset-4" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer" data-testid="link-readme-nav">Read the project <ArrowUpRight size={15} /></a>
         </nav>
         <button type="button" ref={menuButtonRef} aria-controls="mobile-navigation" className="grid h-12 w-12 place-items-center rounded-full border border-morgan-line md:hidden" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} data-testid="button-menu">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         {menuOpen && <nav id="mobile-navigation" aria-label="Mobile navigation" className="absolute left-4 right-4 top-[76px] flex flex-col gap-1 rounded-xl border border-morgan-line bg-morgan-panel p-3 shadow-xl md:hidden">
-          {[['Approach', '#approach'], ['Research', '#research'], ['Use Archon', '#use-archon'], ['Project README', `${repo}/blob/main/README.md`]].map(([label, href]) => <a key={label} className="rounded-lg px-4 py-3 text-sm hover:bg-morgan-blue" href={href} onClick={closeMenu}>{label}</a>)}
+          {[['Approach', '#approach'], ['Plain-language guide', '#plain-language'], ['Research', '#research'], ['Use Archon', '#use-archon'], ['Project README', `${repo}/blob/main/README.md`]].map(([label, href]) => <a key={label} className="rounded-lg px-4 py-3 text-sm hover:bg-morgan-blue" href={href} onClick={closeMenu}>{label}</a>)}
         </nav>}
       </header>
 
@@ -107,6 +109,8 @@ function App() {
             </div>
           </div>
         </section>
+
+        <ProjectExplainer />
 
         <section id="research" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="research-title">
           <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end">
