@@ -6,6 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './evidencePilotInput';
+export * from './evidencePilotOutput';
+export * from './evidencePilotOutputFinishStatus';
+export * from './evidencePilotOutputSelectedSeed';
+export * from './evidencePilotResults';
+export * from './evidencePilotResultsPreviewSeed';
+export * from './evidencePilotSeedResults';
+export * from './evidencePilotSeedResultsSeed';
 export * from './healthStatus';
 export * from './publicDemoError';
 export * from './publicDemoInput';

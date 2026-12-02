@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; reviewed 30 October 2026  
+**Status:** Working draft; updated 2 December 2026
 **Scope:** Archon model project, Anchor integration library, and Archon HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -85,6 +85,10 @@ review by qualified counsel.
 - The pilot corpus consists of 63 project-authored passages; its declared
   release and provenance are documented in `archon/data/README.md` and
   `docs/model-card.md`. No broader training corpus is approved.
+- A separate synthetic paired-count dataset is frozen in `evals/evidence/`
+  under MIT. Its three-seed results are in
+  `docs/evidence-pilot-evaluation.md`; this dataset does not include user or
+  manual-corpus material.
 - The December 1 public handoff includes an explicit-split manual-corpus
   configuration and paired-entry scoring. In the current workspace, the
   private manual run remains pending; verification must use project-authored
@@ -109,10 +113,11 @@ review by qualified counsel.
 - `docs/archon-2b-parameter-ledger.md` derives the candidate's exact count from
   its configuration and module graph; update it with any shape or weight-tying
   change.
-- `docs/utf8-byte-direction.md` records the planned direct-byte pilot and
-  device priority. The strict, versioned UTF-8 byte codec is implemented and
-  tested; Byte BPE remains the trained pilot baseline, and no separate
-  byte-trained checkpoint has been validated.
+- `docs/utf8-byte-direction.md` records the direct-byte direction and device
+  priority. A separate supervised direct UTF-8 evidence experiment is
+  now trained and measured on its frozen synthetic count-extraction task;
+  none of its three seeds met the stated accuracy target. The BPE checkpoint
+  remains unchanged, and neither pilot is a general-purpose release.
 - `docs/archon-first-device-validation.md` records the owner's iPhone 14 Plus
   target and the staged evidence required before claiming an on-device build.
 - The small pilot is not a base-model release. The 2B candidate remains
@@ -133,11 +138,14 @@ review by qualified counsel.
 
 ### 6. Transparency and machine identification — Partial
 
-- The HUD remains a prototype without a model runtime. The website has an
-  unpublished, read-only workspace preview that serves only the bundled CC0
-  smoke-test checkpoint, with a 64-token context and a 16-token output cap.
-- The preview identifies its output as AI-generated and states the pilot's
-  limitations. It is not a production or general-purpose inference service.
+- The HUD remains a prototype without a model runtime. The website preserves
+  the public CC0 BPE smoke-test preview and adds a separate unpublished,
+  read-only workspace preview for the selected direct UTF-8 evidence
+  checkpoint (seed 11), with a 96-token context and an 8-byte output cap.
+- Both previews identify their output and state their limitations. The new
+  evidence pilot scores 5/10 held-out pairs on seed 11 and is below its
+  first-pass threshold. Neither preview is a production or general-purpose
+  inference service.
 - Watermarking or C2PA provenance is not implemented; evaluate applicability
   before making a product claim.
 
@@ -155,10 +163,12 @@ review by qualified counsel.
 ### 8. Accuracy, robustness, and adversarial defense — Partial
 
 - The test suite covers deterministic core behavior, proposal validation,
-  resource gates, training reproducibility, and a pinned inference golden.
+  resource gates, training reproducibility, a pinned inference golden, and
+  frozen evidence-data/request-boundary checks.
 - The golden is a reproducibility check for a tiny pilot, not a language-quality
   benchmark. No safety, truthfulness, instruction-following, or domain-quality
-  evaluation has been completed.
+  evaluation has been completed. The direct UTF-8 evidence scores are narrowly
+  limited to the stated synthetic count-extraction task.
 - A dedicated prompt-injection, data-poisoning, and adversarial benchmark
   harness is open. Do not claim red-team coverage from the current unit tests.
 

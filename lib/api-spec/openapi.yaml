@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: archon-demo
     description: Read-only generation from the bundled public Archon pilot
+  - name: evidence-pilot
+    description: Experimental read-only access to the validation-selected evidence pilot
 paths:
   /healthz:
     get:
@@ -87,6 +89,80 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PublicDemoError"
+  /archon/evidence/results:
+    get:
+      operationId: getEvidencePilotResults
+      tags: [evidence-pilot]
+      summary: Read measured three-seed evidence-pilot results
+      description: Returns aggregate metrics from the frozen synthetic evidence evaluation.
+      responses:
+        "200":
+          description: Three-seed before-and-after results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvidencePilotResults"
+        "503":
+          description: Evidence-pilot results are unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+  /archon/evidence/generate:
+    post:
+      operationId: generateEvidencePilotOutput
+      tags: [evidence-pilot]
+      summary: Generate a bounded answer from the selected evidence pilot
+      description: Uses the validation-selected saved checkpoint with read-only direct UTF-8 inference.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EvidencePilotInput"
+      responses:
+        "200":
+          description: Raw answer and finish status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvidencePilotOutput"
+        "400":
+          description: Invalid prompt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+        "413":
+          description: Prompt exceeds the byte budget
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+        "429":
+          description: Another local inference request is running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+        "502":
+          description: Invalid model response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+        "503":
+          description: Selected evidence checkpoint is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
+        "504":
+          description: Inference exceeded its time limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicDemoError"
 components:
   schemas:
     HealthStatus:
@@ -128,4 +204,146 @@ components:
         message:
           type: string
       required: [code, message]
+    EvidencePilotInput:
+      type: object
+      additionalProperties: false
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 84
+      required: [prompt]
+    EvidencePilotOutput:
+      type: object
+      additionalProperties: false
+      properties:
+        raw_answer:
+          type: [string, "null"]
+        finish_status:
+          type: string
+          enum: [eos, cap, invalid_output]
+        selected_seed:
+          type: integer
+          enum: [11, 22, 33]
+        selection_step:
+          type: integer
+        validation_answer_token_loss:
+          type: number
+        checkpoint_digest:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+      required:
+        - raw_answer
+        - finish_status
+        - selected_seed
+        - selection_step
+        - validation_answer_token_loss
+        - checkpoint_digest
+    EvidencePilotSeedResults:
+      type: object
+      additionalProperties: false
+      properties:
+        seed:
+          type: integer
+          enum: [11, 22, 33]
+        selection_step:
+          type: integer
+        validation_answer_token_loss:
+          type: number
+        start_correct_answers:
+          type: integer
+        start_complete_pairs:
+          type: integer
+        start_empty_outputs:
+          type: integer
+        start_invented_counts:
+          type: integer
+        start_checkpoint_digest:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+        selected_correct_answers:
+          type: integer
+        selected_complete_pairs:
+          type: integer
+        selected_empty_outputs:
+          type: integer
+        selected_invented_counts:
+          type: integer
+        selected_meets_first_pass:
+          type: boolean
+        selected_checkpoint_digest:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+      required:
+        - seed
+        - selection_step
+        - validation_answer_token_loss
+        - start_correct_answers
+        - start_complete_pairs
+        - start_empty_outputs
+        - start_invented_counts
+        - start_checkpoint_digest
+        - selected_correct_answers
+        - selected_complete_pairs
+        - selected_empty_outputs
+        - selected_invented_counts
+        - selected_meets_first_pass
+        - selected_checkpoint_digest
+    EvidencePilotResults:
+      type: object
+      additionalProperties: false
+      properties:
+        preview_seed:
+          type: integer
+          enum: [11, 22, 33]
+        preview_checkpoint_digest:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+        parameter_count:
+          type: integer
+        steps_per_seed:
+          type: integer
+        batch_size:
+          type: integer
+        generation_cap_bytes:
+          type: integer
+        context_bytes:
+          type: integer
+        test_pair_count:
+          type: integer
+        test_answer_count:
+          type: integer
+        codec:
+          type: string
+        torch_version:
+          type: string
+        complete_pair_mean:
+          type: number
+        complete_pair_min:
+          type: integer
+        complete_pair_max:
+          type: integer
+        seeds_meeting_first_pass:
+          type: integer
+        seeds:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidencePilotSeedResults"
+      required:
+        - preview_seed
+        - preview_checkpoint_digest
+        - parameter_count
+        - steps_per_seed
+        - batch_size
+        - generation_cap_bytes
+        - context_bytes
+        - test_pair_count
+        - test_answer_count
+        - codec
+        - torch_version
+        - complete_pair_mean
+        - complete_pair_min
+        - complete_pair_max
+        - seeds_meeting_first_pass
+        - seeds
 

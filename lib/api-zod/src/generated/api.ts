@@ -37,3 +37,73 @@ export const GenerateArchonDemoResponse = zod.object({
   "finish_reason": zod.enum(['eos', 'max_new_tokens', 'context_limit']),
   "model_digest": zod.string().regex(generateArchonDemoResponseModelDigestRegExp)
 })
+
+
+/**
+ * Returns aggregate metrics from the frozen synthetic evidence evaluation.
+ * @summary Read measured three-seed evidence-pilot results
+ */
+export const getEvidencePilotResultsResponsePreviewCheckpointDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getEvidencePilotResultsResponseSeedsItemStartCheckpointDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getEvidencePilotResultsResponseSeedsItemSelectedCheckpointDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GetEvidencePilotResultsResponse = zod.object({
+  "preview_seed": zod.union([zod.literal(11),zod.literal(22),zod.literal(33)]),
+  "preview_checkpoint_digest": zod.string().regex(getEvidencePilotResultsResponsePreviewCheckpointDigestRegExp),
+  "parameter_count": zod.number().int(),
+  "steps_per_seed": zod.number().int(),
+  "batch_size": zod.number().int(),
+  "generation_cap_bytes": zod.number().int(),
+  "context_bytes": zod.number().int(),
+  "test_pair_count": zod.number().int(),
+  "test_answer_count": zod.number().int(),
+  "codec": zod.string(),
+  "torch_version": zod.string(),
+  "complete_pair_mean": zod.number(),
+  "complete_pair_min": zod.number().int(),
+  "complete_pair_max": zod.number().int(),
+  "seeds_meeting_first_pass": zod.number().int(),
+  "seeds": zod.array(zod.object({
+  "seed": zod.union([zod.literal(11),zod.literal(22),zod.literal(33)]),
+  "selection_step": zod.number().int(),
+  "validation_answer_token_loss": zod.number(),
+  "start_correct_answers": zod.number().int(),
+  "start_complete_pairs": zod.number().int(),
+  "start_empty_outputs": zod.number().int(),
+  "start_invented_counts": zod.number().int(),
+  "start_checkpoint_digest": zod.string().regex(getEvidencePilotResultsResponseSeedsItemStartCheckpointDigestRegExp),
+  "selected_correct_answers": zod.number().int(),
+  "selected_complete_pairs": zod.number().int(),
+  "selected_empty_outputs": zod.number().int(),
+  "selected_invented_counts": zod.number().int(),
+  "selected_meets_first_pass": zod.boolean(),
+  "selected_checkpoint_digest": zod.string().regex(getEvidencePilotResultsResponseSeedsItemSelectedCheckpointDigestRegExp)
+}))
+})
+
+
+/**
+ * Uses the validation-selected saved checkpoint with read-only direct UTF-8 inference.
+ * @summary Generate a bounded answer from the selected evidence pilot
+ */
+export const generateEvidencePilotOutputBodyPromptMax = 84;
+
+
+
+export const GenerateEvidencePilotOutputBody = zod.object({
+  "prompt": zod.string().min(1).max(generateEvidencePilotOutputBodyPromptMax)
+})
+
+export const generateEvidencePilotOutputResponseCheckpointDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GenerateEvidencePilotOutputResponse = zod.object({
+  "raw_answer": zod.string().nullable(),
+  "finish_status": zod.enum(['eos', 'cap', 'invalid_output']),
+  "selected_seed": zod.union([zod.literal(11),zod.literal(22),zod.literal(33)]),
+  "selection_step": zod.number().int(),
+  "validation_answer_token_loss": zod.number(),
+  "checkpoint_digest": zod.string().regex(generateEvidencePilotOutputResponseCheckpointDigestRegExp)
+})
+

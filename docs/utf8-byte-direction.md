@@ -2,9 +2,12 @@
 
 **Date:** 2026-10-31
 **Decision:** Direct UTF-8 bytes are the selected direction for the next Archon
-pilot. This is a planning decision; the repository still implements byte BPE.
-The codec contract below is implemented independently; the byte model remains
-unimplemented and ByteBPE remains the training baseline.
+pilot. The codec contract below is implemented independently. A small
+supervised count-extraction pilot has now been trained on synthetic pairs;
+its measured scope and limits are recorded in
+[`evidence-pilot-evaluation.md`](evidence-pilot-evaluation.md). It did not meet
+its accuracy target. The public byte-BPE checkpoint remains a separate,
+unchanged pipeline baseline.
 
 **Reviewed baseline:** `bd572d5041fd437d196dbb95c40f01e4d8947c16`.
 
@@ -55,19 +58,23 @@ structured-proposal serialization or digest rules.
 
 ## Training and evaluation plan
 
+The initial narrow evidence experiment is complete; it is not evidence for
+general byte-language modeling, mobile performance, safety, or broad
+instruction-following. The following steps remain open beyond that experiment.
+
 1. **Specify and test the codec.** Cover ASCII, multiple scripts, emoji,
    combining marks, empty input, literal boundary-marker text, malformed
    bytes, lone surrogates in host strings, split multibyte sequences, limits,
    and invalid IDs. Require lossless round trips for valid input and explicit
    failure for invalid completed text.
-2. **Add a separate tiny byte pilot.** Use public rights-cleared data,
+2. **Extend the task-limited pilot.** Use public rights-cleared data,
    document-level splits before packing, random initialization, and the same
    codec in training and inference. Record data/split digests, seed, exact
    configuration, software, hardware, codec version, and framing/loss masks.
    Train causal next-symbol cross entropy over bytes and EOS; BOS is input
    framing and padding is excluded from the loss. Verify save/resume and
    checkpoint/codec mismatch rejection.
-3. **Publish measured results.** Report held-out byte loss, valid UTF-8
+3. **Expand measured results.** Report held-out byte loss, valid UTF-8
    completion rate, task quality, latency, peak memory, and energy per useful
    completed task. Define byte-only bits per byte as
    `BPB = NLL_byte_targets / (number_of_byte_targets * ln(2))`, with NLL in
@@ -108,9 +115,10 @@ restart-recovery, accessibility, and success criteria are recorded in
 [`archon-first-device-validation.md`](archon-first-device-validation.md).
 No iPhone end-to-end run is currently claimed.
 
-Start with the small independently trained byte pilot, then measure
-progressively larger checkpoints toward the quantized 2B goal. Full-scale
-training remains a separate compute task. For each device, record model/chip,
+The current small evidence pilot is not a device-ready model. Before measuring
+progressively larger checkpoints toward the quantized 2B goal, validate the
+runtime and target-device path separately. Full-scale training remains a
+separate compute task. For each device, record model/chip,
 OS, memory when measurable, battery condition when available, runtime/backend,
 checkpoint hash, quantization, context positions, input/output byte limits,
 and test conditions. Report native-app and browser results separately.
@@ -189,7 +197,7 @@ The following remains model-planning data, not an executable model configuration
     "normalization": "none",
     "decode_errors": "strict"
   },
-  "next_milestone": "fresh-small-byte-pilot",
+  "next_milestone": "broader-byte-task-evaluation",
   "full_scale_goal": {
     "approximate_parameters": 2000000000,
     "weight_quantization_target_bits": 4,
@@ -209,8 +217,9 @@ The following remains model-planning data, not an executable model configuration
 }
 ```
 
-Completion of this documentation task does not mean the codec, byte model,
-quantization, or safety evaluations have been implemented.
+The narrow synthetic count-extraction pilot is implemented and measured.
+This does not mean broader byte-language-model training, quantization, device
+compatibility, or safety evaluations have been implemented.
 
 ## References and attribution
 
