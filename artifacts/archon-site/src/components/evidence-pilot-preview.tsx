@@ -12,19 +12,19 @@ const EXAMPLES = [
     id: "known",
     label: "Known count",
     note: "Expected answer: 12",
-    prompt: "tray demo: 12 eggs; how many eggs?",
+    prompt: "record sample | tiles 12 | bin 7. tile count?",
   },
   {
     id: "zero",
     label: "Zero count",
     note: "Expected answer: 0",
-    prompt: "box zero holds 0 pins. pin count?",
+    prompt: "record sample | tiles 0 | bin 7. tile count?",
   },
   {
     id: "missing",
     label: "Missing count",
     note: "Expected answer: unknown",
-    prompt: "record sample | tiles unlisted. tile count?",
+    prompt: "record sample | tiles unlisted | bin 7. tile count?",
   },
 ] as const;
 
@@ -80,108 +80,131 @@ function Metric({
 }
 
 function SeedResults({ results }: { results: EvidencePilotResults }) {
+  const previewSeed = results.seeds.find(
+    (seed) => seed.seed === results.preview_seed,
+  );
+
   return (
-    <section aria-labelledby="evidence-results-title" className="mt-9 border-t border-morgan-line pt-7">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">
-            Frozen synthetic test · {results.test_pair_count} pairs
-          </p>
-          <h4 id="evidence-results-title" className="mt-2 font-editorial text-2xl">
-            Three-seed results
-          </h4>
-        </div>
-        <p className="max-w-md text-sm leading-6 text-morgan-muted">
-          A pair counts only when both answers match exactly after trimming.
-          This small test is not a general capability benchmark.
-        </p>
-      </div>
-
-      <dl className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Metric
-          label="Mean selected complete pairs"
-          value={`${results.complete_pair_mean.toFixed(2)} / ${results.test_pair_count}`}
-        />
-        <Metric
-          label="Selected seed range"
-          value={`${results.complete_pair_min}–${results.complete_pair_max} / ${results.test_pair_count}`}
-        />
-        <Metric
-          label="Seeds meeting first-pass bar"
-          value={`${results.seeds_meeting_first_pass} / ${results.seeds.length}`}
-        />
-        <Metric
-          label="Preview checkpoint"
-          value={`Seed ${results.preview_seed}`}
-        />
-      </dl>
-
-      <div className="mt-4 grid gap-3 md:grid-cols-3">
-        {results.seeds.map((seed) => (
-          <article
-            key={seed.seed}
-            className={`min-w-0 rounded-sm border p-4 ${
-              seed.seed === results.preview_seed
-                ? "border-morgan-yellow bg-morgan-page"
-                : "border-morgan-line"
-            }`}
-            aria-label={`Seed ${seed.seed} measured results`}
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h5 className="font-code text-sm text-morgan-ink">
-                Seed {seed.seed}
-                {seed.seed === results.preview_seed ? " · preview" : ""}
-              </h5>
-              <span className="text-xs text-morgan-muted">
-                step {seed.selection_step}
-              </span>
-            </div>
-            <p className="mt-3 text-sm leading-6 text-morgan-muted">
-              Validation answer loss:{" "}
-              <span className="font-code text-morgan-ink">
-                {seed.validation_answer_token_loss.toFixed(6)}
-              </span>
-            </p>
-            <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-              <div>
-                <dt className="text-morgan-muted">Start</dt>
-                <dd className="font-code text-morgan-ink">
-                  {seed.start_correct_answers}/{results.test_answer_count} answers
-                  <br />
-                  {seed.start_complete_pairs}/{results.test_pair_count} pairs
-                </dd>
-              </div>
-              <div>
-                <dt className="text-morgan-muted">Selected</dt>
-                <dd className="font-code text-morgan-ink">
-                  {seed.selected_correct_answers}/{results.test_answer_count} answers
-                  <br />
-                  {seed.selected_complete_pairs}/{results.test_pair_count} pairs
-                </dd>
-              </div>
-            </dl>
-            <p className="mt-3 text-sm leading-6 text-morgan-muted">
-              Empty outputs: {seed.start_empty_outputs} at start ·{" "}
-              {seed.selected_empty_outputs} selected
-              <br />
-              Invented missing counts: {seed.start_invented_counts} at start ·{" "}
-              {seed.selected_invented_counts} selected
-            </p>
-          </article>
-        ))}
-      </div>
-
-      <p
-        className="mt-4 border-l-4 border-morgan-yellow bg-morgan-page p-4 text-sm leading-6 text-morgan-ink"
-        role="note"
-      >
-        The first-pass target is at least 9 of 10 complete pairs with no
-        invented count on a missing-value case. These runs reached{" "}
-        {results.complete_pair_min}–{results.complete_pair_max} of{" "}
-        {results.test_pair_count}; {results.seeds_meeting_first_pass} of{" "}
-        {results.seeds.length} seeds met that target.
+    <>
+      <p className="mt-7 border-t border-morgan-line pt-5 text-base leading-7 text-morgan-ink">
+        Plain-English result: preview seed {results.preview_seed} got both
+        answers right in {previewSeed?.selected_complete_pairs ?? 0} of{" "}
+        {results.test_pair_count} pairs. Each pair has two related questions;
+        in the other pairs, at least one answer was wrong.
       </p>
-    </section>
+      <details className="mt-3 border-t border-morgan-line pt-4">
+      <summary className="flex min-h-12 cursor-pointer flex-wrap items-center justify-between gap-3 py-2 text-base font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+        <span>Show all three runs and extended scoring details</span>
+        <span className="font-code text-sm text-morgan-yellow">
+          {results.complete_pair_mean.toFixed(2)} / {results.test_pair_count} mean
+        </span>
+      </summary>
+      <section
+        aria-labelledby="evidence-results-title"
+        className="pt-5"
+      >
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-code text-sm uppercase tracking-[.16em] text-morgan-yellow">
+              Frozen synthetic test · {results.test_pair_count} pairs
+            </p>
+            <h4 id="evidence-results-title" className="mt-2 font-editorial text-2xl">
+              Three-seed results
+            </h4>
+          </div>
+          <p className="max-w-md text-sm leading-6 text-morgan-muted">
+            Each pair contains two related questions; a pair counts only when
+            both answers match. This small test is not a general capability benchmark.
+          </p>
+        </div>
+
+        <dl className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Metric
+            label="Mean selected complete pairs"
+            value={`${results.complete_pair_mean.toFixed(2)} / ${results.test_pair_count}`}
+          />
+          <Metric
+            label="Selected seed range"
+            value={`${results.complete_pair_min}–${results.complete_pair_max} / ${results.test_pair_count}`}
+          />
+          <Metric
+            label="Seeds meeting first-pass bar"
+            value={`${results.seeds_meeting_first_pass} / ${results.seeds.length}`}
+          />
+          <Metric
+            label="Preview checkpoint"
+            value={`Seed ${results.preview_seed}`}
+          />
+        </dl>
+
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {results.seeds.map((seed) => (
+            <article
+              key={seed.seed}
+              className={`min-w-0 rounded-sm border p-4 ${
+                seed.seed === results.preview_seed
+                  ? "border-morgan-yellow bg-morgan-page"
+                  : "border-morgan-line"
+              }`}
+              aria-label={`Seed ${seed.seed} measured results`}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h5 className="font-code text-sm text-morgan-ink">
+                  Seed {seed.seed}
+                  {seed.seed === results.preview_seed ? " · preview" : ""}
+                </h5>
+                <span className="text-sm text-morgan-muted">
+                  step {seed.selection_step}
+                </span>
+              </div>
+              <p className="mt-3 text-sm leading-6 text-morgan-muted">
+                Validation answer loss:{" "}
+                <span className="font-code text-morgan-ink">
+                  {seed.validation_answer_token_loss.toFixed(6)}
+                </span>
+              </p>
+              <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <dt className="text-morgan-muted">Start</dt>
+                  <dd className="font-code text-morgan-ink">
+                    {seed.start_correct_answers}/{results.test_answer_count} answers
+                    <br />
+                    {seed.start_complete_pairs}/{results.test_pair_count} pairs
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-morgan-muted">Selected</dt>
+                  <dd className="font-code text-morgan-ink">
+                    {seed.selected_correct_answers}/{results.test_answer_count} answers
+                    <br />
+                    {seed.selected_complete_pairs}/{results.test_pair_count} pairs
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-3 text-sm leading-6 text-morgan-muted">
+                Empty outputs: {seed.start_empty_outputs} at start ·{" "}
+                {seed.selected_empty_outputs} selected
+                <br />
+                Invented missing counts: {seed.start_invented_counts} at start ·{" "}
+                {seed.selected_invented_counts} selected
+              </p>
+            </article>
+          ))}
+        </div>
+
+        <p
+          className="mt-4 border-l-4 border-morgan-yellow bg-morgan-page p-4 text-sm leading-6 text-morgan-ink"
+          role="note"
+        >
+          The first-pass target is at least 9 of 10 complete pairs with no
+          invented count on a missing-value case. These runs reached{" "}
+          {results.complete_pair_min}–{results.complete_pair_max} of{" "}
+          {results.test_pair_count}; {results.seeds_meeting_first_pass} of{" "}
+          {results.seeds.length} seeds met that target.
+        </p>
+      </section>
+      </details>
+    </>
   );
 }
 
@@ -194,6 +217,10 @@ export function EvidencePilotPreview() {
   const [error, setError] = useState("");
   const promptBytes = new TextEncoder().encode(prompt).byteLength;
   const promptTooLong = promptBytes > 84;
+  const selectedExample = EXAMPLES.find(
+    (example) => example.id === activeExample,
+  );
+  const expectedAnswer = selectedExample?.note.replace("Expected answer: ", "");
 
   function selectExample(example: (typeof EXAMPLES)[number]) {
     setPrompt(example.prompt);
@@ -226,7 +253,7 @@ export function EvidencePilotPreview() {
 
   return (
     <section
-      aria-labelledby="evidence-pilot-title"
+      aria-labelledby="evidence-pilot"
       className="border-t border-morgan-line px-5 py-7 sm:px-8 sm:py-9 md:px-10 md:py-11"
       data-testid="evidence-pilot-preview"
     >
@@ -236,8 +263,9 @@ export function EvidencePilotPreview() {
             Experimental workspace preview · direct UTF-8
           </p>
           <h3
-            id="evidence-pilot-title"
-            className="mt-2 font-editorial text-3xl tracking-[-.035em] sm:text-4xl"
+            id="evidence-pilot"
+            tabIndex={-1}
+            className="scroll-mt-8 mt-2 font-editorial text-3xl tracking-[-.035em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow sm:text-4xl"
           >
             Try the evidence pilot
           </h3>
@@ -259,76 +287,110 @@ export function EvidencePilotPreview() {
         the frozen test set.
       </p>
 
-      <div className="mt-6 flex flex-wrap gap-2" aria-label="Editable example prompts">
-        {EXAMPLES.map((example) => (
-          <button
-            key={example.id}
-            type="button"
-            aria-pressed={activeExample === example.id}
-            onClick={() => selectExample(example)}
-            className="min-h-12 rounded-sm border border-morgan-line px-4 py-2 text-left text-sm text-morgan-ink transition-colors hover:border-morgan-cyan focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
-            data-testid={`button-evidence-example-${example.id}`}
-          >
-            <span className="block font-semibold">{example.label}</span>
-            <span className="block text-xs text-morgan-muted">
-              {example.note}
-            </span>
-          </button>
-        ))}
+      <div className="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <aside className="border-l-2 border-morgan-cyan bg-morgan-page p-4">
+          <h4 className="font-semibold text-morgan-ink">Short prompt checklist</h4>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-morgan-muted">
+            <li>Use one short record and ask for one count.</li>
+            <li>Try a stated count, such as 12.</li>
+            <li>Change only that count to 0.</li>
+            <li>Remove that count; leave an unrelated value such as bin 7.</li>
+          </ol>
+        </aside>
+
+        <div className="min-w-0">
+          <div className="flex flex-wrap gap-2" aria-label="Editable example prompts">
+            {EXAMPLES.map((example) => (
+              <button
+                key={example.id}
+                type="button"
+                aria-pressed={activeExample === example.id}
+                onClick={() => selectExample(example)}
+                className="min-h-12 rounded-sm border border-morgan-line px-4 py-2 text-left text-sm text-morgan-ink transition-colors hover:border-morgan-cyan focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+                data-testid={`button-evidence-example-${example.id}`}
+              >
+                <span className="block font-semibold">{example.label}</span>
+                <span className="block text-sm text-morgan-muted">
+                  {example.note}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={submit} className="mt-5">
+            <label
+              htmlFor="evidence-pilot-prompt"
+              className="mb-2 block text-sm font-semibold text-morgan-ink"
+            >
+              Editable prompt
+            </label>
+            <Textarea
+              id="evidence-pilot-prompt"
+              value={prompt}
+              onChange={(event) => {
+                setPrompt(event.target.value);
+                setActiveExample("");
+                setResult(null);
+                setError("");
+              }}
+              rows={3}
+              maxLength={84}
+              aria-describedby="evidence-pilot-prompt-hint evidence-pilot-byte-count"
+              aria-invalid={promptTooLong || undefined}
+              className="min-h-24 resize-y rounded-sm border-morgan-line bg-morgan-page text-base leading-7 text-morgan-ink"
+              data-testid="input-evidence-pilot-prompt"
+            />
+            <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-morgan-muted">
+              <span id="evidence-pilot-prompt-hint">
+                Your text is followed by a fixed answer cue.
+              </span>
+              <span
+                id="evidence-pilot-byte-count"
+                className={promptTooLong ? "font-semibold text-morgan-yellow" : ""}
+              >
+                {promptBytes} / 84 UTF-8 bytes
+              </span>
+            </div>
+            {promptTooLong && (
+              <p
+                role="alert"
+                className="mt-2 text-sm text-morgan-yellow"
+                data-testid="status-evidence-prompt-too-long"
+              >
+                Prompt exceeds the 84 UTF-8-byte input limit.
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={generation.isPending || promptTooLong}
+              className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-sm border border-morgan-yellow bg-morgan-yellow px-5 py-3 text-sm font-semibold text-morgan-blue transition-colors hover:bg-morgan-cyan disabled:cursor-wait disabled:opacity-60 sm:w-auto"
+              data-testid="button-run-evidence-pilot"
+            >
+              {generation.isPending ? "Running selected checkpoint…" : "Run evidence pilot"}
+            </button>
+          </form>
+        </div>
       </div>
 
-      <form onSubmit={submit} className="mt-5">
-        <label
-          htmlFor="evidence-pilot-prompt"
-          className="mb-2 block text-sm font-semibold text-morgan-ink"
-        >
-          Editable prompt
-        </label>
-        <Textarea
-          id="evidence-pilot-prompt"
-          value={prompt}
-          onChange={(event) => {
-            setPrompt(event.target.value);
-            setActiveExample("");
-            setResult(null);
-            setError("");
-          }}
-          rows={3}
-          maxLength={84}
-          aria-describedby="evidence-pilot-prompt-hint evidence-pilot-byte-count"
-          aria-invalid={promptTooLong || undefined}
-          className="min-h-24 resize-y rounded-sm border-morgan-line bg-morgan-page text-base leading-7 text-morgan-ink"
-          data-testid="input-evidence-pilot-prompt"
-        />
-        <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-morgan-muted">
-          <span id="evidence-pilot-prompt-hint">
-            The model receives your text followed by its fixed answer cue.
-          </span>
-          <span
-            id="evidence-pilot-byte-count"
-            className={promptTooLong ? "font-semibold text-morgan-yellow" : ""}
-          >
-            {promptBytes} / 84 UTF-8 bytes
-          </span>
-        </div>
-        {promptTooLong && (
-          <p
-            role="alert"
-            className="mt-2 text-sm text-morgan-yellow"
-            data-testid="status-evidence-prompt-too-long"
-          >
-            Prompt exceeds the 84 UTF-8-byte input limit.
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={generation.isPending || promptTooLong}
-          className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-sm border border-morgan-yellow bg-morgan-yellow px-5 py-3 text-sm font-semibold text-morgan-blue transition-colors hover:bg-morgan-cyan disabled:cursor-wait disabled:opacity-60 sm:w-auto"
-          data-testid="button-run-evidence-pilot"
-        >
-          {generation.isPending ? "Running selected checkpoint…" : "Run evidence pilot"}
-        </button>
-      </form>
+      <p
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="status-evidence-result-announcement"
+      >
+        {result
+          ? `Generation complete. ${
+              expectedAnswer
+                ? `Expected answer: ${expectedAnswer}. `
+                : "No preset expected answer for this edited prompt. "
+            }Model output: ${
+              result.raw_answer === null
+                ? "no valid UTF-8 answer"
+                : result.raw_answer || "empty answer"
+            }. ${finishLabel(result)}`
+          : ""}
+      </p>
 
       {generation.isPending && (
         <p
@@ -354,7 +416,6 @@ export function EvidencePilotPreview() {
       {result && (
         <section
           aria-labelledby="evidence-pilot-output-title"
-          aria-live="polite"
           className="mt-6 border-t border-morgan-line pt-5"
           data-testid="result-evidence-pilot"
         >
@@ -369,22 +430,44 @@ export function EvidencePilotPreview() {
               Seed {result.selected_seed} · step {result.selection_step}
             </span>
           </div>
-          {result.raw_answer === null ? (
-            <p className="mt-3 rounded-sm border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-ink">
-              No valid UTF-8 answer was produced.
-            </p>
-          ) : result.raw_answer === "" ? (
-            <p className="mt-3 rounded-sm border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
-              The checkpoint returned an empty answer.
-            </p>
-          ) : (
-            <pre
-              className="mt-3 max-w-full whitespace-pre-wrap break-words rounded-sm border border-morgan-line bg-morgan-page p-4 font-sans text-base leading-7 text-morgan-ink"
-              data-testid="text-evidence-pilot-answer"
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div
+              className="min-w-0 border border-morgan-line bg-morgan-page p-4"
+              data-testid="evidence-expected-answer"
             >
-              {result.raw_answer}
-            </pre>
-          )}
+              <p className="text-sm font-semibold text-morgan-muted">Expected answer</p>
+              <p className="mt-2 break-words font-code text-lg text-morgan-cyan">
+                {expectedAnswer ?? "No preset answer for this edited prompt"}
+              </p>
+            </div>
+            <div
+              className="min-w-0 border border-morgan-yellow bg-morgan-page p-4"
+              data-testid="evidence-actual-output"
+            >
+              <p className="text-sm font-semibold text-morgan-muted">Actual model output</p>
+              {result.raw_answer === null ? (
+                <p className="mt-2 text-base leading-7 text-morgan-ink">
+                  No valid UTF-8 answer was produced.
+                </p>
+              ) : result.raw_answer === "" ? (
+                <p className="mt-2 text-base leading-7 text-morgan-muted">
+                  Empty answer
+                </p>
+              ) : (
+                <pre
+                  className="mt-2 max-w-full whitespace-pre-wrap break-words font-sans text-base leading-7 text-morgan-ink"
+                  data-testid="text-evidence-pilot-answer"
+                >
+                  {result.raw_answer}
+                </pre>
+              )}
+            </div>
+          </div>
+          <p className="mt-4 border-l-2 border-morgan-cyan pl-4 text-sm leading-6 text-morgan-muted">
+            “Unknown” can be a model mistake even when the record includes a
+            number. “Stopped at EOS” means generation stopped; it does not mean
+            the answer was checked or verified.
+          </p>
           <p className="mt-3 text-sm leading-6 text-morgan-muted">
             Finish: <span className="text-morgan-ink">{finishLabel(result)}</span>
             {" · "}selected validation answer loss:{" "}
