@@ -10,5 +10,9 @@
   "test": {
     "records": 20,
     "sha256": "64ee095e76e6625f3a11541a336fb421fd801301f4e88b819fd769af72d923b8"
+  },
+  "prompt_sensitivity": {
+    "records": 3,
+    "sha256": "2eb1e5822731eab0cdee705c95196a56a918002dec45c6e12f34b83c677f5f6a"
   }
 }

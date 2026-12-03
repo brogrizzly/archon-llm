@@ -85,13 +85,14 @@ export function ProjectExplainer() {
             id="beginner-title"
             className="font-editorial text-5xl tracking-[-.04em] md:text-6xl"
           >
-            How does Archon learn from text?
+            Archon, explained like I’m five
           </h2>
           <p className="mt-6 text-lg leading-8 text-morgan-muted">
-            Imagine a note that says, “There are 3 apples in box 8.” If you ask
-            how many apples, the answer we expect is “3.” If the note leaves the
-            apple count out, the expected answer is “unknown.” Archon practices
-            reading notes like this, but it can still get either answer wrong.
+            Imagine a note that says, “There are 3 apples in box 8.” Ask how
+            many apples, and the expected answer is “3.” If the note does not
+            say how many apples, the expected answer is “unknown.” Archon
+            practices reading notes like this, but it can still get either one
+            wrong.
           </p>
         </div>
 
@@ -102,14 +103,14 @@ export function ProjectExplainer() {
         >
           <p className="border-l-2 border-morgan-yellow bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
             <strong className="text-morgan-ink">Today’s preview:</strong> It
-            sends the example to Replit, where the model generates a reply.
-            You need an internet connection to try it.
+            needs the internet, and inference runs on Replit—not on your phone,
+            tablet, or computer.
           </p>
           <p className="border-l-2 border-morgan-cyan bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
             <strong className="text-morgan-ink">Design goal:</strong> After
-            installation, your device should generate replies offline. We still
-            need to measure how much memory and battery a run uses and how
-            warm the device gets.
+            installation, inference should work offline. Each phone, tablet, or
+            computer needs bounded work and memory plus measured battery and
+            thermal budgets; those on-device results are not proven yet.
           </p>
         </div>
 
@@ -119,8 +120,8 @@ export function ProjectExplainer() {
               Try it yourself
             </p>
             <p className="mt-2 text-base leading-7 text-morgan-muted">
-              Use the small working count demo and compare what it should say
-              with what the model actually says.
+              Try the count-reading experiment and compare the expected answer
+              with the model’s answer.
             </p>
             <a
               href="#evidence-pilot"
@@ -128,7 +129,7 @@ export function ProjectExplainer() {
               className="button-primary mt-4 inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-semibold text-morgan-ink"
               data-testid="link-beginner-evidence-pilot"
             >
-              Try it yourself
+              Open the count demo
             </a>
           </div>
           <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
@@ -162,15 +163,9 @@ export function ProjectExplainer() {
               className="flex min-h-12 cursor-pointer items-center font-editorial text-2xl text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
               data-testid="summary-ai-glossary"
             >
-              Compact AI glossary
+              AI glossary · plain-language definitions
             </summary>
             <dl className="mt-3">
-              <Definition term="AI and LLM">
-                Artificial intelligence (AI) includes software that learns patterns
-                from examples. A large language model (LLM) uses those patterns
-                to predict the next piece of text. Archon’s pilots test this
-                idea on a small scale.
-              </Definition>
               <Definition term="Model">
                 A program trained to recognize patterns and produce a response
                 from text.
@@ -187,20 +182,6 @@ export function ProjectExplainer() {
               <Definition term="Checkpoint">
                 A saved copy of a model from one point in training.
               </Definition>
-              <Definition term="Parameters and weights">
-                Parameters are numbers the model can adjust during training.
-                A weights file stores their learned values. “2B” describes
-                roughly two billion parameters in Archon’s proposed larger model.
-              </Definition>
-              <Definition term="Quantization">
-                Storing model numbers with fewer bits can shrink the weights
-                file. To see whether that helps on a phone, we would compare
-                answers, memory use, and run time before and after conversion.
-              </Definition>
-              <Definition term="Corpus">
-                A collection of examples. In the manual-text pilot, each of
-                the 49 entries is one example, even if it contains many words.
-              </Definition>
               <Definition term="Seed">
                 A setting that makes a training run’s random choices repeatable.
               </Definition>
@@ -208,18 +189,11 @@ export function ProjectExplainer() {
                 Two related test questions kept out of training to check how well
                 the model handles unseen examples.
               </Definition>
+              <Definition term="Validation set">
+                A separate set of examples used to choose which saved model to test.
+              </Definition>
               <Definition term="Token">
                 One piece of text or data that a model processes at a time.
-              </Definition>
-              <Definition term="Tokenizer and BPE">
-                A tokenizer turns text into numbered pieces the model can use.
-                Byte-pair encoding (BPE) builds pieces by repeatedly joining
-                common neighboring pairs. The counting pilot reads individual
-                bytes instead.
-              </Definition>
-              <Definition term="Context window">
-                The number of pieces a model can use at once. The counting
-                preview has room for 96 tokens, including space for its reply.
               </Definition>
               <Definition term="UTF-8 byte">
                 A small unit used to encode text, with some characters needing
@@ -239,7 +213,7 @@ export function ProjectExplainer() {
 
         <details className="mt-10 border-y border-morgan-line py-4">
           <summary className="flex min-h-12 cursor-pointer items-center font-editorial text-2xl text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
-            More about the pilots, measurements, and limits
+            More detail about the experiments and their limits
           </summary>
           <div className="pt-6">
         <div className="grid gap-4 md:grid-cols-3">
@@ -261,12 +235,11 @@ export function ProjectExplainer() {
             </p>
           </article>
           <article className="border border-morgan-line bg-morgan-page p-5">
-            <p className="font-code text-sm text-morgan-yellow">03 / STATUS</p>
-            <h3 className="mt-3 font-editorial text-2xl">Not the 2B model</h3>
+              <p className="font-code text-sm text-morgan-yellow">03 / STATUS</p>
+              <h3 className="mt-3 font-editorial text-2xl">Full-size model not built</h3>
             <p className="mt-3 text-base leading-7 text-morgan-muted">
-              The proposed 2-billion-parameter architecture has not been
-              approved or trained at full scale. These small pilots are
-              experiments, not its weights.
+                The proposed large model has not been approved or trained.
+                These small experiments are not its weights.
             </p>
           </article>
         </div>
@@ -287,8 +260,8 @@ export function ProjectExplainer() {
               </li>
               <li>
                 <strong className="text-morgan-ink">Separate test examples:</strong>{" "}
-                validation examples help choose a saved model; held-out test
-                examples provide a fairer check afterward.
+                a separate validation set helps choose a saved model; held-out
+                test examples provide a fairer check afterward.
               </li>
               <li>
                 <strong className="text-morgan-ink">Synthetic data:</strong>{" "}
@@ -301,17 +274,17 @@ export function ProjectExplainer() {
           <div className="min-w-0">
             <div className="mb-5 grid gap-3 sm:grid-cols-2">
               <div className="border border-morgan-line bg-morgan-page p-4">
-                <p className="font-code text-sm text-morgan-yellow">EXISTING PILOT</p>
-                <p className="mt-2 font-semibold">94,528-parameter BPE</p>
+              <p className="font-code text-sm text-morgan-yellow">TEXT DEMO</p>
+                <p className="mt-2 font-semibold">Text model · 94,528 values</p>
                 <p className="mt-1 text-sm leading-6 text-morgan-muted">
-                  A separate pipeline smoke test; not a general-purpose model.
+                  A small model that continues text; not a general assistant.
                 </p>
               </div>
               <div className="border border-morgan-line bg-morgan-page p-4">
-                <p className="font-code text-sm text-morgan-yellow">NEW EXPERIMENT</p>
-                <p className="mt-2 font-semibold">54,096-parameter direct-byte</p>
+              <p className="font-code text-sm text-morgan-yellow">COUNT EXPERIMENT</p>
+                <p className="mt-2 font-semibold">Count model · 54,096 values</p>
                 <p className="mt-1 text-sm leading-6 text-morgan-muted">
-                  The small supervised model measured in the three runs below.
+                  A separate small model tested on short count questions below.
                 </p>
               </div>
             </div>
@@ -325,28 +298,27 @@ export function ProjectExplainer() {
                 </h3>
               </div>
               <p className="max-w-sm text-sm leading-6 text-morgan-muted">
-                Read the last two columns together. Seed 11 got 15 individual answers right.
-                Only five pairs had two correct answers.
+                A pair counts as correct only when both related answers are right.
               </p>
             </div>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                 <caption className="sr-only">
-                  Results for three direct-byte model training runs
+                  Results for three count-reading model training runs
                 </caption>
                 <thead>
                   <tr className="border-b border-morgan-line text-morgan-muted">
                     <th scope="col" className="px-3 py-3 font-medium">Run</th>
-                    <th scope="col" className="px-3 py-3 font-medium">Saved at step</th>
-                    <th scope="col" className="px-3 py-3 font-medium">Validation loss</th>
-                    <th scope="col" className="px-3 py-3 font-medium">Individual answers</th>
-                    <th scope="col" className="px-3 py-3 font-medium">Complete pairs</th>
+                    <th scope="col" className="px-3 py-3 font-medium">Saved after update</th>
+                    <th scope="col" className="px-3 py-3 font-medium">Prediction loss</th>
+                    <th scope="col" className="px-3 py-3 font-medium">Answers right</th>
+                    <th scope="col" className="px-3 py-3 font-medium">Pairs fully right</th>
                   </tr>
                 </thead>
                 <tbody>
                   {seeds.map((row) => (
                     <tr key={row.seed} className="border-b border-morgan-line">
-                      <th scope="row" className="px-3 py-3 font-semibold">Seed {row.seed}</th>
+                      <th scope="row" className="px-3 py-3 font-semibold">Run {row.seed}</th>
                       <td className="px-3 py-3">{row.step}</td>
                       <td className="px-3 py-3">{row.loss}</td>
                       <td className="px-3 py-3">{row.answers}</td>
@@ -357,11 +329,12 @@ export function ProjectExplainer() {
               </table>
             </div>
             <p className="mt-4 text-sm leading-6 text-morgan-muted">
-              Each run trained for 600 update steps. The saved step was chosen
-              using validation loss—the model’s prediction error on the
-              validation examples. Lower loss is better on that set, but it is
-              not a general intelligence score. Seed 11 was selected for the
-              workspace preview; it got 5 of 10 complete held-out pairs right.
+              Each run was allowed up to 600 update steps. We chose a saved
+              version by checking its errors on a separate validation set.
+              Lower error is better there, but it is not a score for general
+              intelligence. Run 11 was selected for the workspace
+              preview; it got both answers right in 5 of 10 held-out question
+              pairs.
             </p>
           </div>
         </div>
@@ -375,9 +348,9 @@ export function ProjectExplainer() {
               It still makes simple mistakes.
             </h3>
             <p className="mt-3 text-base leading-7 text-morgan-muted">
-              We sent three new prompts through the real preview after loading
-              its saved weights. The model stopped by emitting its end marker
-              (EOS); that tells us it finished, not why it chose each answer.
+              We tried three new prompts with the saved model. It stopped by
+              using its end marker (EOS). That only tells us generation ended;
+              it does not tell us whether an answer is right.
             </p>
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-3">

@@ -161,6 +161,20 @@ def save_checkpoint(
     torch.save(payload, temporary)
     os.replace(temporary, path)
 
+    save_inference_checkpoint(
+        inference_path,
+        model,
+        global_step,
+        checkpoint_metadata,
+    )
+
+
+def save_inference_checkpoint(
+    path: Path,
+    model: ArchonDecoder,
+    global_step: int,
+    checkpoint_metadata: dict[str, Any],
+) -> None:
     inference_payload = {
         "format": "archon-pilot-inference-v1",
         "global_step": global_step,
@@ -170,9 +184,9 @@ def save_checkpoint(
         "text_codec": checkpoint_metadata["text_codec"],
         "model_state": model.state_dict(),
     }
-    inference_temporary = inference_path.with_suffix(inference_path.suffix + ".tmp")
+    inference_temporary = path.with_suffix(path.suffix + ".tmp")
     torch.save(inference_payload, inference_temporary)
-    os.replace(inference_temporary, inference_path)
+    os.replace(inference_temporary, path)
 
 
 def resolve_path(value: str) -> Path:
@@ -398,6 +412,19 @@ def train(arguments: argparse.Namespace) -> dict[str, Any]:
                 0,
                 checkpoint_metadata,
             )
+
+    inference_path = run_directory / "inference.pt"
+    if (
+        arguments.resume
+        and start_step == training["steps"]
+        and not inference_path.is_file()
+    ):
+        save_inference_checkpoint(
+            inference_path,
+            model,
+            start_step,
+            checkpoint_metadata,
+        )
 
     validation_at_run_start = evaluate_loss(
         model,

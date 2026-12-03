@@ -39,6 +39,23 @@ Plan: [UTF-8 byte direction](docs/utf8-byte-direction.md).
 - [ ] Reassess quantization, resources, and parameter counts before making
   larger-model or release claims.
 
+## Staged pilot testing
+
+Plan: [Archon pilot test matrix](docs/archon-pilot-test-matrix.md).
+
+Keep the BPE next-token pilot and direct UTF-8 count-answer pilot as separate
+experiments. The current small synthetic count task does not measure general
+language ability.
+
+| Test thread | Current coverage and next evidence gate |
+| --- | --- |
+| Repeatability | Seeded training and a pinned golden exist. The golden now also repeats the same prompt and checks identical raw output and finish reason. |
+| Prompt changes and held-out examples | Frozen test pairs remain the benchmark; a separately frozen 3 → 0 → missing-count probe now checks a changed prompt with box 8 retained. Score it only as narrow count extraction. |
+| Input boundaries | Empty, malformed UTF-8, repetitive text, reserved token IDs, output limits, and context limits have unit coverage. Additional pending tokenizer/CLI cases remain tracked separately. |
+| Stopping and cancellation | EOS, token-cap, and context-stop paths are tested. Cancellation and background-stop checks wait for an actual local runtime that supports them. |
+| Offline-runtime parity | Not yet verified. A parity result requires a real local forward pass, the same checkpoint and frozen cases, and a recorded comparison with PyTorch. |
+| Device and resource measurements | Missing/stale resource data defers admission in existing tests. Phone latency, memory, temperature, battery, and airplane-mode behavior require actual device measurements; tests must not simulate these readings. |
+
 ## Open release
 
 - [ ] Review dataset, dependency, and model-weight licenses.
