@@ -20,6 +20,8 @@ parameters, the numbers that training adjusts. It still awaits approval and
 training. Some parts of Anchor’s formula still need precise definitions before
 the software can use them.
 
+[First physical iPhone result and replay math](#physical-iphone-check-on-3-december-2026)
+
 ## Project areas
 
 - [`anchor/`](anchor/README.md) — the mathematical specification and
@@ -132,6 +134,12 @@ node scripts/iphone/check.mjs Archon-Offline-Pilot.scriptable
 
 On iPhone, install Scriptable, save the import in Files, then share it to
 Scriptable and run **Archon Offline Pilot**. Try `Answer:` in Airplane Mode.
-The expected output is `"acal o o "`, including the final space. This checks
-one known answer. The automated check uses a simulated app interface. Physical
-phone behavior, battery use and temperature still need measurement.
+The expected output is `"acal o o "`, including the final space.
+
+## Physical iPhone check on 3 December 2026
+
+The owner's 6:19 screenshot shows Scriptable displaying `"acal o o "` with the airplane icon visible and no Wi-Fi indicator visible. The last space is inside the quotation marks. The screen shows the result only. The input and network state throughout the run were not recorded.
+
+For the reference prompt `Answer:`, a fresh replay of the packaged pilot produced token IDs `97, 99, 273, 32, 111, 32, 111, 32`. Token 273 expands to `al`. The other seven tokens each contribute one byte. That gives **8 generated tokens → 9 UTF-8 bytes**. The decimal bytes are `97 99 97 108 32 111 32 111 32`.
+
+Compare the displayed text with the [saved reference](archon/tests/golden/pilot-smoke-inference.json), counting the trailing space and excluding the display quotes. **9 of 9 byte positions agree, with 0 differences across 1 observed phone result.** The token trace comes from the replay. The screenshot supports output agreement for this case. Latency, energy use and device temperature remain unmeasured.
