@@ -20,6 +20,9 @@ its mathematical foundation.
   the [three-seed pilot and offline-device paper](docs/three-seed-pilot-and-offline-device-paper.md).
 - [`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) — the planned
   next representation and device-validation direction.
+- [`docs/private-offline-milestone.md`](docs/private-offline-milestone.md) —
+  Safetensors integrity, browser-local inference parity, and remaining phone
+  checks.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
   compliance attestation.
 - [`threat_model.md`](threat_model.md) — prototype trust boundaries and
