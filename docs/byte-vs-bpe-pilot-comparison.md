@@ -1,6 +1,7 @@
 # UTF-8 byte vs. byte-BPE pilot comparison
 
-**Run date:** 2026-11-03  
+**Run date:** 2026-11-03
+
 **Status:** small pilot comparison only; not a general benchmark or a language
 quality result
 

@@ -1,8 +1,10 @@
 # Owner-authorized Archon pilot evidence release
 
-**Release date:** 3 December 2026  
+**Release date:** 3 December 2026
+
 **Data and derived weights:** CC0 1.0 Universal; see the
-[official legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode).  
+[official legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode).
+
 **Project source code:** remains under the repository's MIT license.
 
 The owner confirmed that public redistribution rights are cleared for the

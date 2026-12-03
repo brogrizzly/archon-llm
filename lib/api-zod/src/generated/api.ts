@@ -16,7 +16,6 @@ export const HealthCheckResponse = zod.object({
   "status": zod.string()
 })
 
-
 /**
  * Runs bounded, read-only inference using the server-selected public CC0 smoke-test checkpoint.
  * @summary Generate a short continuation with the public pilot

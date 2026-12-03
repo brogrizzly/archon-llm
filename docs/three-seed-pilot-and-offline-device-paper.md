@@ -1,6 +1,7 @@
 # From Three CPU Runs to Quantized Offline Archon
 
-**Engineering paper — 3 December 2026**  
+**Engineering paper — 3 December 2026**
+
 **Status:** Measured pilot results and a proposed device-validation path. This is
 not a model-release claim, a device benchmark, or a legal assessment.
 
