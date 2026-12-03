@@ -2,6 +2,7 @@ import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github,
 import { useEffect, useRef, useState } from 'react';
 import { PublicDemo } from '@/components/public-demo';
 import { EvidencePilotPreview } from '@/components/evidence-pilot-preview';
+import { G4loQuantizedExercise } from '@/components/g4lo-quantized-exercise';
 import { OfflinePilotExperience } from '@/components/offline-pilot-experience';
 import { ProjectExplainer } from '@/components/project-explainer';
 
@@ -39,6 +40,12 @@ function App() {
       if (target instanceof HTMLElement) target.focus({ preventScroll: true });
     });
   };
+  const focusG4loMath = () => {
+    requestAnimationFrame(() => {
+      const target = document.getElementById('g4lo-math');
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+    });
+  };
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (!hash) return;
@@ -52,7 +59,7 @@ function App() {
       const target = document.getElementById(targetId);
       target?.scrollIntoView({ block: 'start' });
       if (
-        (targetId === 'evidence-pilot' || targetId === 'offline-model-lab') &&
+        (targetId === 'evidence-pilot' || targetId === 'offline-model-lab' || targetId === 'g4lo-math') &&
         target instanceof HTMLElement
       ) {
         target.focus({ preventScroll: true });
@@ -80,12 +87,13 @@ function App() {
           <a className="nav-link" href="#approach">How it works</a>
           <a className="nav-link" href="#research">Read the research</a>
           <a className="nav-link" href="#use-archon">Try the demos</a>
+          <a className="nav-link" href="#g4lo-math" onClick={focusG4loMath}>G4LO math</a>
           <a className="nav-link" href="#offline-model-lab" onClick={focusOfflineLab} data-testid="link-offline-lab-nav">Bench / beach</a>
           <a className="button-primary inline-flex items-center gap-2 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-medium text-morgan-ink transition-colors focus-visible:outline-offset-4" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer" data-testid="link-readme-nav">Read the project <ArrowUpRight size={15} /></a>
         </nav>
         <button type="button" ref={menuButtonRef} aria-controls="mobile-navigation" className="grid h-12 w-12 place-items-center rounded-full border border-morgan-line md:hidden" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} data-testid="button-menu">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         {menuOpen && <nav id="mobile-navigation" aria-label="Mobile navigation" className="absolute left-4 right-4 top-[76px] flex flex-col gap-1 rounded-xl border border-morgan-line bg-morgan-panel p-3 shadow-xl md:hidden">
-          {[['Start here', '#plain-language'], ['How it works', '#approach'], ['Read the research', '#research'], ['Try the demos', '#use-archon'], ['Count-reading experiment', '#evidence-pilot'], ['Offline model bench / beach', '#offline-model-lab'], ['Project overview', `${repo}/blob/main/README.md`]].map(([label, href]) => <a key={label} className="rounded-lg px-4 py-3 text-sm hover:bg-morgan-blue" href={href} onClick={() => { closeMenu(); if (href === '#evidence-pilot') focusEvidencePilot(); if (href === '#offline-model-lab') focusOfflineLab(); }} data-testid={`link-mobile-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{label}</a>)}
+          {[['Start here', '#plain-language'], ['How it works', '#approach'], ['Read the research', '#research'], ['Try the demos', '#use-archon'], ['G4LO math exercise', '#g4lo-math'], ['Count-reading experiment', '#evidence-pilot'], ['Offline model bench / beach', '#offline-model-lab'], ['Project overview', `${repo}/blob/main/README.md`]].map(([label, href]) => <a key={label} className="rounded-lg px-4 py-3 text-sm hover:bg-morgan-blue" href={href} onClick={() => { closeMenu(); if (href === '#evidence-pilot') focusEvidencePilot(); if (href === '#offline-model-lab') focusOfflineLab(); if (href === '#g4lo-math') focusG4loMath(); }} data-testid={`link-mobile-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{label}</a>)}
         </nav>}
       </header>
 
@@ -104,6 +112,7 @@ function App() {
                 <a href="#plain-language" className="button-primary inline-flex items-center gap-3 rounded-sm bg-morgan-yellow px-6 py-4 text-sm font-semibold text-morgan-ink" data-testid="link-beginner-guide">Start with the simple guide <ArrowDownRight size={16} /></a>
                 <a href="#use-archon" className="button-secondary inline-flex items-center gap-3 rounded-sm border border-morgan-line px-6 py-4 text-sm font-semibold" data-testid="link-try-demos">Try a model demo <ArrowDownRight size={16} /></a>
                 <a href="#offline-model-lab" onClick={focusOfflineLab} className="button-secondary inline-flex items-center gap-3 rounded-sm border border-morgan-line px-6 py-4 text-sm font-semibold text-morgan-cyan" data-testid="link-offline-lab-top">Open the offline model bench / beach <ArrowDownRight size={16} /></a>
+                <a href="#g4lo-math" onClick={focusG4loMath} className="button-secondary inline-flex items-center gap-3 rounded-sm border border-morgan-line px-6 py-4 text-sm font-semibold text-morgan-cyan" data-testid="link-g4lo-math-top">Open the G4LO math exercise <ArrowDownRight size={16} /></a>
               </div>
             </div>
             <figure className="bigfoot-stage relative mx-auto w-full max-w-[560px]">
@@ -131,6 +140,8 @@ function App() {
             {[['01', 'Open by default'], ['02', 'Math in the open'], ['03', 'Evidence over claims'], ['04', 'Human-readable status']].map(([n, label]) => <div className="flex items-baseline gap-3" key={n}><span className="font-code text-[12px] text-morgan-yellow">{n}</span><span className="text-[12px] text-morgan-muted md:text-sm">{label}</span></div>)}
           </div>
         </section>
+
+        <G4loQuantizedExercise />
 
         <OfflinePilotExperience />
 

@@ -7,6 +7,10 @@ const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const outputDir = path.join(siteDir, "dist", "public");
 const serviceWorkerPath = path.join(outputDir, "service-worker.js");
 const manifestPath = path.join(outputDir, "precache-manifest.json");
+const publicModelDownloads = new Set([
+  "models/archon-bpe-reference-f32.safetensors",
+  "models/archon-bpe-experimental-int8-rowwise.safetensors",
+]);
 
 async function listFiles(directory, prefix = "") {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -23,7 +27,8 @@ async function listFiles(directory, prefix = "") {
       !relative.endsWith(".map")
     ) {
       if (/\.(safetensors|pt|pth|pkl|pickle)$/i.test(relative)) {
-        throw new Error(`Model or serialized weights must not be served: ${relative}`);
+        if (publicModelDownloads.has(relative)) continue;
+        throw new Error(`Unapproved model or serialized weights in build output: ${relative}`);
       }
       files.push(relative);
     }
@@ -70,5 +75,5 @@ await writeFile(
 );
 
 console.log(
-  `Wrote offline app manifest for ${files.length} first-party files; model weights excluded.`,
+  `Wrote offline app manifest for ${files.length} first-party files; model weights stay out of automatic caching.`,
 );

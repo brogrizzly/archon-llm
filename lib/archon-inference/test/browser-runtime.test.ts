@@ -36,6 +36,21 @@ function makeSyntheticModel(
     bundleSha256: "test-only",
     sourceCheckpointSha256: "test-only",
     seed: 11,
+    config: {
+      layers: 2,
+      hiddenSize: 48,
+      intermediateSize: 96,
+      attentionHeads: 4,
+      keyValueHeads: 2,
+      headDimension: 12,
+      vocabularySize: 258,
+      contextLength: 96,
+      ropeBase: 10_000,
+      rmsNormEpsilon: 1e-6,
+    },
+    tokenizer: { kind: "utf8-byte", bosId: 256, eosId: 257 },
+    maxGeneratedTokens: 8,
+    quantization: "float32",
   };
 }
 
