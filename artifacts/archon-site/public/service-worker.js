@@ -68,8 +68,8 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (
-    relativePath.startsWith("models/") &&
-    relativePath.endsWith(".safetensors")
+    (relativePath.startsWith("models/") && relativePath.endsWith(".safetensors")) ||
+    relativePath === "downloads/archon-offline-exercise.zip"
   ) {
     event.respondWith(fetch(request, { cache: "no-store" }));
     return;

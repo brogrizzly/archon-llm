@@ -366,11 +366,13 @@ html[data-high-contrast="high"] {
 }
 
 .accessibility-settings-panel {
-  position: absolute;
-  top: calc(100% + 0.65rem);
-  right: 0;
+  position: fixed;
+  top: 5rem;
+  right: 1rem;
   display: grid;
   width: min(23rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
   gap: 0.85rem;
   border: 1px solid var(--morgan-line);
   border-radius: 0.25rem;
@@ -418,6 +420,14 @@ html[data-high-contrast="high"] {
   color: var(--morgan-muted);
   font-size: 0.78rem;
   line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .accessibility-settings-panel {
+    position: absolute;
+    top: calc(100% + 0.65rem);
+    right: 0;
+  }
 }
 
 /**

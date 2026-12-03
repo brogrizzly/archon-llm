@@ -28,6 +28,10 @@ runtime.
   are pinned in the browser runtime. The F32 file is the reference; the
   experimental row-wise INT8 file stores per-row scales. This does not include
   the private seed-11 evidence weights.
+- **Accessibility preferences** — language, maths display, text size and
+  contrast are stored only in this browser's local storage. They contain no
+  prompts or model output and are not sent to the API. The translated interface
+  must not be presented as evidence of multilingual model capability.
 - **Training corpus and source-rights records** — the current authored corpus
   has a separate license declaration; future data needs source-level review.
 - **Prompts, raw outputs, and audit records** — may contain user-provided text.
@@ -67,6 +71,10 @@ runtime.
   not served. The built service worker caches the shell and small model
   manifest, excludes model weights and API responses, and never caches a model
   file after download.
+  A manually downloaded offline-exercise ZIP contains only the built first-party
+  static shell, its fixed JavaScript runtime, the two public BPE files, and setup
+  instructions. It is not an iOS application or an authentication boundary.
+  The ZIP itself is excluded from automatic service-worker caching.
 - **HUD to model:** no connection currently exists. Treat future integration as
   a new boundary requiring review.
 - **Workspace API/database:** the Archon API includes the public BPE smoke-test

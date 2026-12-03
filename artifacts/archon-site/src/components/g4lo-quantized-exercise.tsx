@@ -8,6 +8,7 @@ import { ArrowDown, Download, LoaderCircle, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAccessibilityPreferences } from "./accessibility-settings";
 import { getG4loCopy } from "./g4lo-copy";
+import { FixtureEquation } from "./fixture-equation";
 
 type BundleRecord = PublicBpeBundleExpectation & {
   readonly file: string;
@@ -267,12 +268,14 @@ export function G4loQuantizedExercise() {
   };
 
   const createWorker = () => {
+    workerRef.current?.terminate();
     const worker = new Worker(
       new URL("../workers/public-bpe-comparison-worker.ts", import.meta.url),
       { type: "module" },
     ) as ComparisonWorker;
     workerRef.current = worker;
     worker.onmessage = (event) => {
+      if (workerRef.current !== worker) return;
       const message = event.data;
       if (message.type === "loaded") {
         setWorkerReady(true);
@@ -297,6 +300,7 @@ export function G4loQuantizedExercise() {
       }
     };
     worker.onerror = () => {
+      if (workerRef.current !== worker) return;
       worker.terminate();
       workerRef.current = null;
       setWorkerReady(false);
@@ -309,6 +313,7 @@ export function G4loQuantizedExercise() {
   const loadSelectedModels = async () => {
     if (!canLoad || !manifest || !referenceFile || !quantizedFile) return;
     setBusy(true);
+    setWorkerReady(false);
     setComparison(null);
     setError(null);
     setStatus(copy.reading);
@@ -387,13 +392,13 @@ export function G4loQuantizedExercise() {
   return (
     <section
       id="g4lo-math"
-      tabIndex={-1}
+              tabIndex={-1}
       className="scroll-mt-6 border-y border-morgan-line bg-morgan-panel focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
       aria-labelledby="g4lo-math-title"
     >
       <div className="mx-auto max-w-[1440px] px-5 py-14 md:px-12 md:py-20 lg:px-[7.4%]">
-        <div className="grid gap-8 md:grid-cols-[.82fr_1.18fr] md:gap-12">
-          <div>
+        <div className="grid min-w-0 grid-cols-1 gap-8 md:grid-cols-[.82fr_1.18fr] md:gap-12">
+          <div className="min-w-0">
             <p className="font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">
               {copy.eyebrow}
             </p>
@@ -417,11 +422,11 @@ export function G4loQuantizedExercise() {
             </a>
           </div>
 
-          <div className="space-y-8">
+          <div className="min-w-0 space-y-8">
             <section
               id="g4lo-displacement"
       tabIndex={-1}
-              className="rounded-sm border border-morgan-line p-4 sm:p-6"
+              className="min-w-0 rounded-sm border border-morgan-line p-4 sm:p-6"
               aria-labelledby="g4lo-input-title"
             >
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
@@ -449,6 +454,7 @@ export function G4loQuantizedExercise() {
                     min="-1000000"
                     max="1000000"
                     value={horizontal}
+                    disabled={busy}
                     aria-describedby="g4lo-input-help"
                     onChange={(event) => updateHorizontal(event.target.value)}
                   />
@@ -463,6 +469,7 @@ export function G4loQuantizedExercise() {
                     min="-1000000"
                     max="1000000"
                     value={vertical}
+                    disabled={busy}
                     aria-describedby="g4lo-input-help"
                     onChange={(event) => updateVertical(event.target.value)}
                   />
@@ -511,50 +518,30 @@ export function G4loQuantizedExercise() {
                   {copy.equationTitle}
                 </h4>
                 {mathDisplay === "equation" ? (
-                  <div className="mt-3 overflow-x-auto py-2">
-                    <math
-                      display="block"
-                      role="math"
-                      aria-label={copy.equationAria}
-                      className="min-w-max text-xl"
-                    >
-                      <mrow>
-                        <msub><mi>D</mi><mi>fixture</mi></msub>
-                        <mo>=</mo>
-                        <msqrt>
-                          <mrow>
-                            <msup><mrow><mo>(</mo><mi>x</mi><mo>/</mo><mrow><mn>1</mn><mi>m</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup>
-                            <mo>+</mo>
-                            <msup><mrow><mo>(</mo><mi>y</mi><mo>/</mo><mrow><mn>1</mn><mi>m</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup>
-                            <mo>+</mo><msup><mrow><mo>(</mo><mn>0</mn><mo>/</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></msup>
-                            <mo>+</mo><msup><mrow><mo>(</mo><mn>0</mn><mo>/</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></msup>
-                            <mo>+</mo><msup><mrow><mo>(</mo><mn>0</mn><mo>/</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></msup>
-                            <mo>+</mo><msup><mrow><mo>(</mo><mn>0</mn><mo>/</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></msup>
-                          </mrow>
-                        </msqrt>
-                      </mrow>
-                    </math>
+                  <div
+                    className="mt-3 max-w-full overflow-x-auto py-2 focus-visible:outline focus-visible:outline-morgan-yellow"
+                    tabIndex={0}
+                    role="region"
+                    aria-label={copy.equationTitle}
+                  >
+                    <FixtureEquation description={copy.equationAria} />
                   </div>
-                ) : (
-                  <p className="mt-3 text-base leading-7 text-morgan-muted">
-                    {copy.equationWords}
-                  </p>
-                )}
+                ) : null}
+                <p className="mt-3 text-base leading-7 text-morgan-muted">
+                  {copy.equationWords}
+                </p>
               </div>
             </section>
 
-            <section className="rounded-sm border border-morgan-line p-4 sm:p-6" aria-labelledby="g4lo-model-title">
+            <section className="min-w-0 rounded-sm border border-morgan-line p-4 sm:p-6" aria-labelledby="g4lo-model-title">
               <p className="font-code text-[11px] uppercase tracking-[.16em] text-morgan-yellow">
-                Manual local model comparison
+                {copy.modelEyebrow}
               </p>
               <h3 id="g4lo-model-title" className="mt-2 font-editorial text-3xl">
-                Compare the float and 8-bit pilot
+                {copy.modelTitle}
               </h3>
               <p className="mt-3 text-sm leading-6 text-morgan-muted">
-                The F32 file is the reference. The experimental 8-bit file stores
-                one byte per matrix weight plus a small scale for each row; norm
-                vectors stay F32. Both are the same 94,528-parameter, 64-token
-                context pilot and can still produce poor or repeated text.
+                {copy.modelIntro}
               </p>
 
               {manifest ? (
@@ -566,7 +553,7 @@ export function G4loQuantizedExercise() {
                   >
                     <Download size={17} />
                     <span>
-                      Download F32 reference
+                      {copy.referenceDownload}
                       <span className="block font-normal text-morgan-muted">
                         {readableSize(manifest.files.reference.bytes)} · Safetensors
                       </span>
@@ -579,7 +566,7 @@ export function G4loQuantizedExercise() {
                   >
                     <Download size={17} />
                     <span>
-                      Download experimental 8-bit weights
+                      {copy.quantizedDownload}
                       <span className="block font-normal text-morgan-muted">
                         {readableSize(manifest.files.quantized.bytes)} · Safetensors
                       </span>
@@ -588,19 +575,36 @@ export function G4loQuantizedExercise() {
                 </div>
               ) : (
                 <p className="mt-4 text-sm text-morgan-yellow" role={manifestError ? "alert" : "status"}>
-                  {manifestError ?? "Checking the public model download details…"}
+                  {manifestError ?? copy.checkingManifest}
                 </p>
               )}
 
               <p className="mt-4 text-sm leading-6 text-morgan-muted">
-                Save both files in Files while online. Nothing downloads or runs
-                automatically. Then select both files below and load them
-                explicitly; the worker checks each size, SHA-256, dimensions,
-                tokenizer, and format before inference.
+                {copy.downloadInstructions}
               </p>
+              <details lang="en" className="mt-4 border border-morgan-line p-4">
+                <summary className="min-h-12 cursor-pointer py-2 font-semibold focus-visible:outline focus-visible:outline-morgan-yellow">
+                  Download the offline exercise and read iPhone setup limits
+                </summary>
+                <p className="mt-3 text-sm leading-6 text-morgan-muted">
+                  The ZIP contains this built web exercise, its local runtime,
+                  and both public model files. It is not an iOS app: opening
+                  HTML in the Files preview is not a supported install method.
+                  Its START-HERE instructions explain HTTPS hosting and Safari
+                  Add to Home Screen. No physical-iPhone install is verified.
+                </p>
+                <a
+                  href={`${import.meta.env.BASE_URL}downloads/archon-offline-exercise.zip`}
+                  download="archon-offline-exercise.zip"
+                  className="mt-3 inline-flex min-h-12 items-center gap-2 text-morgan-cyan underline underline-offset-4"
+                >
+                  <Download size={17} aria-hidden="true" />
+                  Download offline exercise ZIP
+                </a>
+              </details>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-semibold">
-                  Select the F32 reference file
+                  {copy.referenceInput}
                   <input
                     className="mt-2 block min-h-12 w-full rounded-sm border border-morgan-line bg-morgan-page p-2 text-sm file:mr-3 file:min-h-10 file:border-0 file:bg-morgan-yellow file:px-3 file:font-semibold file:text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
                     type="file"
@@ -612,7 +616,7 @@ export function G4loQuantizedExercise() {
                   />
                 </label>
                 <label className="block text-sm font-semibold">
-                  Select the experimental 8-bit file
+                  {copy.quantizedInput}
                   <input
                     className="mt-2 block min-h-12 w-full rounded-sm border border-morgan-line bg-morgan-page p-2 text-sm file:mr-3 file:min-h-10 file:border-0 file:bg-morgan-yellow file:px-3 file:font-semibold file:text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
                     type="file"
@@ -624,7 +628,7 @@ export function G4loQuantizedExercise() {
                   />
                 </label>
               </div>
-              <p id="g4lo-file-help" className="mt-3 text-sm leading-6 text-morgan-muted">
+              <p lang="en" id="g4lo-file-help" className="mt-3 text-sm leading-6 text-morgan-muted">
                 Only the two pinned public CC0 bundles are accepted. Each is
                 limited to 1 MiB. No PyTorch pickle, user prompt storage, remote
                 inference, or fallback is used.
@@ -632,7 +636,7 @@ export function G4loQuantizedExercise() {
               {(referenceFile?.size ?? 0) > 1_048_576 ||
               (quantizedFile?.size ?? 0) > 1_048_576 ? (
                 <p className="mt-3 text-sm text-morgan-yellow" role="alert">
-                  Each selected file must be no larger than 1 MiB.
+                  {copy.fileSize}
                 </p>
               ) : null}
 
@@ -644,7 +648,7 @@ export function G4loQuantizedExercise() {
                   onClick={() => void loadSelectedModels()}
                 >
                   {busy && !workerReady ? <LoaderCircle className="animate-spin" size={16} /> : null}
-                  Load both verified files
+                  {copy.loadBoth}
                 </button>
                 <button
                   type="button"
@@ -653,7 +657,7 @@ export function G4loQuantizedExercise() {
                   onClick={compareOutputs}
                 >
                   {busy && workerReady ? <LoaderCircle className="animate-spin" size={16} /> : null}
-                  Compare model outputs
+                  {copy.compare}
                 </button>
                 {busy && (
                   <button
@@ -661,24 +665,24 @@ export function G4loQuantizedExercise() {
                     className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-morgan-line px-4 py-3 text-sm font-semibold"
                     onClick={() => stopWorker()}
                   >
-                    <Square size={14} /> Stop
+                    <Square size={14} /> {copy.stop}
                   </button>
                 )}
               </div>
               <p className="mt-3 text-sm leading-6 text-morgan-muted" role="status" aria-live="polite">
-                {status ?? "Choose both files, load them, then run a comparison when you are ready."}
+                {status ?? copy.noOutput}
               </p>
               {error && (
                 <p className="mt-3 rounded-sm border border-morgan-yellow p-3 text-sm leading-6 text-morgan-ink" role="alert">
-                  The comparison could not continue: {error}
+                  {error}
                 </p>
               )}
               {prompt && (
                 <details className="mt-4 border-t border-morgan-line pt-3">
                   <summary className="min-h-12 cursor-pointer py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
-                    Show the exact short prompt sent to both models
+                    {copy.promptLabel}
                   </summary>
-                  <code className="mt-2 block overflow-wrap-anywhere whitespace-pre-wrap rounded-sm bg-morgan-page p-3 text-sm leading-6 text-morgan-muted">
+                  <code lang="en" className="mt-2 block overflow-wrap-anywhere whitespace-pre-wrap rounded-sm bg-morgan-page p-3 text-sm leading-6 text-morgan-muted">
                     {prompt}
                   </code>
                 </details>
@@ -688,26 +692,30 @@ export function G4loQuantizedExercise() {
                 <div className="mt-6" aria-live="polite">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <OutputCard
-                      title="F32 reference"
-                      subtitle="The original full-precision pilot weights."
+                      title={copy.outputReference}
+                      subtitle={copy.outputSubtitle}
                       output={comparison.reference}
+                      copy={copy}
                     />
                     <OutputCard
-                      title="Experimental 8-bit"
-                      subtitle="Same source weights, with row-wise INT8 matrices."
+                      title={copy.outputQuantized}
+                      subtitle={copy.outputSubtitle}
                       output={comparison.quantized}
+                      copy={copy}
                     />
                   </div>
                   <p className="mt-4 border-l-2 border-morgan-yellow pl-4 text-sm leading-6 text-morgan-ink">
                     {changedCompletion
-                      ? "These raw completions differ. Quantization changed this output; that does not show which one is correct."
-                      : "These raw completions match for this input. Matching here does not prove the models are accurate or generally equivalent."}
-                    {" "}Compare both with the independent denominator above; no answer score is assigned.
+                      ? copy.resultsChanged
+                      : copy.resultsSame}
                   </p>
                 </div>
               )}
+              <p className="mt-5 text-sm leading-6 text-morgan-muted">
+                {copy.beginnerExplanation}
+              </p>
 
-              <details className="mt-6 border-t border-morgan-line pt-4">
+              <details lang="en" className="mt-6 border-t border-morgan-line pt-4">
                 <summary className="min-h-12 cursor-pointer py-2 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
                   How the smaller file and later phone test fit together
                 </summary>

@@ -7,5 +7,7 @@
 /archon/runs/
 /archon/private-install/
 /generated-artifacts/
+/artifacts/archon-site/public/downloads/archon-offline-exercise.zip
+/artifacts/archon-site/dist/public/downloads/archon-offline-exercise.zip
 __pycache__/
 *.py[cod]

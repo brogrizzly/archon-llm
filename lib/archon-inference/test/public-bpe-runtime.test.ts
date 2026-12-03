@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   generateLocalOutput,
+  PUBLIC_BPE_BUNDLE_PINS,
   verifyAndLoadPublicBpeBundle,
 } from "../src/browser/runtime.js";
 
@@ -22,7 +23,9 @@ function toArrayBuffer(data: Buffer): ArrayBuffer {
 describe("downloaded public BPE bundles in the browser runtime", () => {
   if (
     !existsSync(manifestPath) ||
-    !existsSync(reportPath)
+    !existsSync(reportPath) ||
+    !existsSync(`${modelDirectory}/${PUBLIC_BPE_BUNDLE_PINS.reference.file}`) ||
+    !existsSync(`${modelDirectory}/${PUBLIC_BPE_BUNDLE_PINS.quantized.file}`)
   ) {
     it.skip("requires the manually exported public BPE files", () => {});
     return;
