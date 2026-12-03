@@ -1,0 +1,18 @@
+{
+  "train": {
+    "records": 1024,
+    "sha256": "da2b10d571df527c5a26b5ad9f74f029fcc3de1fb34903c6f6a55854c8fd861c"
+  },
+  "validation": {
+    "records": 48,
+    "sha256": "6f57ba1ce38e36048e769a02c0c801912424a05eb2a914882287480b6e30a054"
+  },
+  "test": {
+    "records": 20,
+    "sha256": "64ee095e76e6625f3a11541a336fb421fd801301f4e88b819fd769af72d923b8"
+  },
+  "prompt_sensitivity": {
+    "records": 3,
+    "sha256": "2eb1e5822731eab0cdee705c95196a56a918002dec45c6e12f34b83c677f5f6a"
+  }
+}

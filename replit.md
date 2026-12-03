@@ -5,8 +5,9 @@ Archon is an open-source language-model project; Anchor is the name for its math
 ## Run & Operate
 
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm run test` — TypeScript suites, candidate validation, Python tests, and golden checks
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
+- `pnpm run build` — tests + typecheck + all workspace package builds
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
@@ -33,27 +34,28 @@ Archon is an open-source language-model project; Anchor is the name for its math
 - `anchor/` — Anchor mathematics source of truth and future implementation
 - `archon/` — model specification and future implementation
 - `docs/` — project brief, math worksheet, and model card
+- `AGENTS.md` — contributor governance, current evidence, and open controls
+- `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work
-
-## Current agent handoff
-
-The next pilot is planned around direct UTF-8 bytes with a fixed codec and no
-learned subword tokenizer. Read [docs/utf8-byte-direction.md](docs/utf8-byte-direction.md)
-and [AGENTS.md](AGENTS.md) before changing representation or training. The
-existing code and smoke-test bundle still use BPE; the byte pilot is not yet
-implemented. Preserve the published baseline and version the new work separately.
 
 ## Architecture decisions
 
 - The mathematical definition and the model implementation must remain distinct and traceable.
 - Unspecified equations, architecture, data, and evaluation details must be marked as open rather than filled in by assumption.
+- `AGENTS.md` is an operating record, not a legal or conformity attestation. Read it before changing model, data, inference, audit, or deployment behavior.
 
 ## Product
 
-The project includes a small runnable BPE training pilot and a published
-smoke-test checkpoint for reproducibility. No full-scale, general-purpose,
-production, or quantized model release exists. The next byte pilot is planned
-in [docs/utf8-byte-direction.md](docs/utf8-byte-direction.md).
+The project includes a small runnable BPE training pilot and a separate
+54,096-parameter direct UTF-8 supervised evidence pilot. The evidence pilot
+was measured across three CPU seeds on ten frozen synthetic pairs; it did not
+meet its first-pass accuracy target. Its validation-selected checkpoint is
+available only in the unpublished workspace preview. The BPE checkpoint
+remains unchanged. Neither is a general-purpose model. Read
+[`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) and the
+[first-device validation plan](docs/archon-first-device-validation.md) before
+changing the representation or device-testing claims. No full-scale model,
+general-purpose weights, or release checkpoint exists.
 
 ## User preferences
 

@@ -1,21 +1,259 @@
-# Agent handoff
+# Archon Agent Governance and Build Record
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and
-[the UTF-8 byte direction note](docs/utf8-byte-direction.md) before work on
-Archon's representation, training, inference, or large-model configuration.
+**Status:** Working draft; updated 3 December 2026
+**Scope:** Archon model project, Anchor integration library, and Archon HUD prototype
 
-- Direct UTF-8 bytes are the selected direction for the next pilot.
-  The note distinguishes that decision from proposed codec details.
-- The current implementation and published smoke-test artifacts use BPE.
-  Preserve their reproducibility while adding a separately versioned byte
-  pilot; do not relabel an existing checkpoint as a byte-trained model.
-- Keep the supplied G4LO formula unchanged. Unresolved Anchor semantics
-  remain unresolved; the encoding decision does not define them.
-- Publish reproducible methods and measured limitations. Keep private data
-  and secrets out of the repository.
-- Complete the small pilot and its evaluation before claims about a full
-  2B, quantized, energy-efficient, or safety-validated model.
+This document is an operating guide and evidence index for contributors and
+coding agents. It is not legal advice, not a completed risk assessment, not a
+conformity assessment, and not a claim that Archon complies with any law or standard. The
+project is a prototype: no approved Archon v0.0 base model, production
+inference service, or deployment context exists.
 
-[replit.md](replit.md) contains workspace commands;
-[ROADMAP.md](ROADMAP.md) tracks the stages. This handoff is planning
-documentation and does not report implementation completion.
+## Instructions for contributors and agents
+
+- Read this file before changing model weights, training data, Anchor semantics,
+  inference, audit records, prompts, tool access, persistence, or user-facing
+  claims.
+- Keep the Archon model implementation separate from Anchor's mathematical
+  definition. Do not fill unresolved `Pi`, numerator, threshold, or policy
+  semantics by assumption.
+- Treat 4LO as a separate, existing project and reference. Do not recreate or
+  modify its product unless the user explicitly asks.
+- Treat Morgan logo files as owner-provided brand artwork. Do not describe the
+  organization as an LLC or imply legal formation unless the owner confirms it.
+- Report confirmed evidence separately from proposals, open questions, and
+  assumptions. Do not describe a pilot checkpoint as a useful or
+  general-purpose model.
+- Do not add logging of prompts, raw model output, credentials, or hidden
+  chain-of-thought. Prefer minimal, structured decision metadata and digests.
+- Before adding external tools, persistent prompt/output storage, or
+  state-changing automation, update the threat model, privacy controls, and
+  human-approval design first.
+- Run `pnpm run test` and `pnpm run build` after material changes. The root
+  build runs tests and typechecks before package builds.
+
+## Scope and classification
+
+Archon is an independent language-model project; Anchor is its mathematical
+foundation. The checked-in inference checkpoint is a 94,528-parameter pipeline
+pilot. The proposed 2,013,399,040-parameter architecture is not approved or
+trained. The HUD remains a visual prototype with no connected model runtime.
+The unpublished website preview has a separate, read-only connection to the
+bundled smoke-test pilot and an experimental browser-local direct UTF-8
+evidence bench. The latter accepts a user-selected, digest-pinned Safetensors
+bundle; it has no model download route or owner identity binding.
+
+Current documented intent includes local development, reproducibility, testing,
+and an unpublished workspace preview limited to the bundled smoke-test pilot.
+No production deployment context, geographic scope, or intended downstream use
+has been approved. Candidate legal review topics
+include EU AI Act Articles 5, 6, 9–15, 50, 53, 72–73 and Annexes III, IV, and XI;
+GDPR Articles 17 and 25; NIST AI RMF; and ISO/IEC 42001. Applicability,
+classification, and Article 5 screening have not been assessed. Do not label
+the project minimal-risk, high-risk, or GPAI without a documented use-case
+review by qualified counsel.
+
+## Status key
+
+- **Implemented:** supported by current code or checked-in evidence.
+- **Partial:** some controls exist, but the control is incomplete or limited to
+  the prototype.
+- **Open:** no approved control, owner, or evidence is in place.
+- **Not applicable now:** the triggering production capability does not exist;
+  reassess before adding it.
+
+## Governance crosswalk
+
+### 1. Governance and scope classification — Partial
+
+- The model card, pretraining-readiness plan, and this document define the
+  current prototype boundary and known exclusions.
+- Intended deployment contexts and jurisdictional scope are not approved.
+- The requested EU AI Act classifications and prohibited-practice screening
+  remain open; this document makes no legal classification.
+
+### 2. Continuous risk management — Partial
+
+- Existing controls include strict proposal-schema validation, fail-closed
+  handling of unresolved Anchor semantics, resource-admission checks, and
+  human authorization before a state transition.
+- There is no approved FMEA scoring scale, owner-assigned risk register, or
+  general pre-action risk score. Resource admission is not a safety score.
+- See `threat_model.md` for the current prototype hazards and trust boundaries.
+  Reassess risks when the intended use or deployment changes.
+
+### 3. Data governance and privacy — Partial
+
+- The pilot corpus consists of 63 project-authored passages; its declared
+  release and provenance are documented in `archon/data/README.md` and
+  `docs/model-card.md`. No broader training corpus is approved.
+- A separate synthetic paired-count dataset is frozen in `evals/evidence/`
+  under MIT. Its three-seed results are in
+  `docs/evidence-pilot-evaluation.md`; this dataset does not include user or
+  manual-corpus material.
+- The December 1 public handoff includes an explicit-split manual-corpus
+  configuration and paired-entry scoring. The owner confirmed public
+  redistribution rights and authorized CC0 release of the 49-record source and
+  derived pilot artifacts on 3 December 2026. The public release archive is
+  linked from `docs/i-chin-ching-corpus-pilot.md`; the original run directory
+  remains ignored workspace storage. This records the owner's statement, not an
+  independent legal review. Keep future source data private until its rights
+  and release are separately approved.
+  Automated verification continues to use project-authored synthetic records;
+  never report those fixture scores as manual-corpus results.
+- No retrieval/vector store or external inference service is configured in the
+  Archon inference path.
+- GDPR Articles 17 and 25 are candidate review topics, not completed rights,
+  erasure, or privacy-by-design assessments.
+- The inference library returns audit records that can contain model output;
+  it does not persist them. Do not log prompts or raw model output. Do not
+  collect hidden reasoning traces.
+- Before adding data collection or persistence, define purpose, lawful basis,
+  minimization, access, retention, deletion/erasure, and incident controls.
+  GDPR applicability and obligations require a use-case-specific review.
+
+### 4. Technical documentation and architecture — Partial
+
+- `docs/model-card.md`, `docs/archon-inference.md`,
+  `docs/archon-v0-pretraining-plan.md`, and checkpoint manifests document the
+  current architecture, training process, dependencies, hardware, and limits.
+- `docs/archon-2b-parameter-ledger.md` derives the candidate's exact count from
+  its configuration and module graph; update it with any shape or weight-tying
+  change.
+- `docs/utf8-byte-direction.md` records the direct-byte direction and device
+  priority. A separate supervised direct UTF-8 evidence experiment is
+  now trained and measured on its frozen synthetic count-extraction task;
+  none of its three seeds met the stated accuracy target. The BPE checkpoint
+  remains unchanged, and neither pilot is a general-purpose release.
+- `docs/archon-first-device-validation.md` records the owner's iPhone 14 Plus
+  target and the staged evidence required before claiming an on-device build.
+- The small pilot is not a base-model release. The 2B candidate remains
+  unapproved; no full-scale run or production checkpoint exists.
+- Refresh the relevant evidence when architecture, weights, tokenizer,
+  training data, runtime, or compute assumptions change.
+
+### 5. Audit logging and traceability — Partial
+
+- The inference library returns structured records with request/model digests,
+  model output, resource context, and admission results for replay. The record
+  is not written to a durable audit store by this library.
+- Anchor's state ledger and inference audit records serve different purposes;
+  neither is a claim of a tamper-proof operational logging service.
+- Never log hidden chain-of-thought. Do not log prompts or raw model output.
+  Any future audit store needs documented access, integrity, retention, export,
+  and deletion controls before it is enabled.
+
+### 6. Transparency and machine identification — Partial
+
+- The HUD remains a visual prototype without a connected model runtime. The
+  website preserves the public CC0 BPE smoke-test preview and adds a separate,
+  experimental browser-local preview for the selected direct UTF-8 evidence
+  checkpoint (seed 11), with a 96-token context and an 8-byte output cap. The
+  local file is not served or included in the website build.
+- Both previews identify their output and state their limitations. The new
+  evidence pilot scores 5/10 held-out pairs on seed 11 and is below its
+  first-pass threshold. Neither preview is a production or general-purpose
+  inference service.
+- The built web shell caches first-party static assets only. Its local model
+  worker has no inference network call or remote fallback. Headless Chromium
+  matched the local forward pass to PyTorch on all 20 frozen synthetic cases
+  and completed one offline reload/run; physical iPhone behavior and energy
+  per-token measurements remain unverified.
+- Watermarking or C2PA provenance is not implemented; evaluate applicability
+  before making a product claim.
+
+### 7. Human oversight and interruption — Partial
+
+- Anchor requires a trusted human authorization for a state transition and
+  rechecks state and authorization at commit. No production authorizer or
+  commit endpoint is configured.
+- The model adapter does not create approvals or call external tools. The HUD
+  has no connected runtime.
+- There is no autonomous loop or supervisor kill switch today. Before adding
+  unattended or recursive tool use, implement blocking approval for
+  state-changing actions and a tested interrupt/rollback path.
+
+### 8. Accuracy, robustness, and adversarial defense — Partial
+
+- The test suite covers deterministic core behavior, proposal validation,
+  resource gates, training reproducibility, a pinned inference golden, and
+  frozen evidence-data/request-boundary checks.
+- The golden is a reproducibility check for a tiny pilot, not a language-quality
+  benchmark. No safety, truthfulness, instruction-following, or domain-quality
+  evaluation has been completed. The direct UTF-8 evidence scores are narrowly
+  limited to the stated synthetic count-extraction task.
+- A dedicated prompt-injection, data-poisoning, and adversarial benchmark
+  harness is open. Do not claim red-team coverage from the current unit tests.
+
+### 9. Post-market monitoring and incident response — Not applicable now
+
+- There is no production deployment, public inference service, or operational
+  telemetry for Archon, so post-market monitoring and incident reporting
+  procedures are not in place.
+- Reassess before any release. The source brief's suggested 24–72-hour response
+  window is not adopted as a legal deadline; establish any internal target only
+  after legal and operational review.
+- The AI Act crosswalk distinguishes Article 72 post-market monitoring from
+  Article 73 serious-incident reporting. Applicability, timelines, and
+  reporting duties must be verified for the eventual system and role.
+
+### 10. Conformity assessment and versioned attestation — Open
+
+- No conformity assessment, certification, CE marking, or signed compliance
+  attestation has been performed.
+- NIST AI RMF and ISO/IEC 42001 are reference frameworks here, not evidence of
+  certification or regulatory compliance.
+- Material changes require a reviewed update to this document and its linked
+  evidence. The template below is intentionally unsigned.
+
+## Current hazard register
+
+| Hazard | Current control/evidence | Remaining work |
+| --- | --- | --- |
+| Pilot output is mistaken for reliable advice | Model card limits intended use; pilot is not a general-purpose release | Add evaluated capability boundaries before any user-facing release |
+| Malformed or adversarial model output crosses into Anchor | Strict schema parsing; invalid output is rejected | Add a dedicated adversarial benchmark |
+| Unresolved math semantics produce an unauthorized state change | Anchor fails closed; trusted human authorization is required; no production authorizer is configured | Resolve semantics and review policies before enabling commits |
+| Stale or invalid resource readings admit optional work | Resource gate checks units, freshness, uncertainty, and required gates | Connect only a reviewed telemetry source; test deployment-specific thresholds |
+| Prompt or model output leaks through logs or audit storage | Library does not persist audit records; documentation prohibits prompt/raw-output logging | Add privacy-reviewed retention/access controls before persistence |
+| New training data has unclear rights or provenance | Owner confirmed rights for the 49-record CC0 release; provenance and license are recorded with it | Block future ingestion or release until source-level rights, provenance, filtering, and manifest are reviewed |
+
+This is a qualitative register. Likelihood/severity scores are intentionally not
+invented before a deployment context and scoring method are approved.
+
+## Material-change review
+
+Revisit this document, `threat_model.md`, the model card, and relevant tests when
+any of the following changes:
+
+- model weights, architecture, tokenizer, objective, or training corpus;
+- system prompts, tool schemas, external services, or inference routing;
+- Anchor policies, math semantics, resource thresholds, authorization, or
+  persistence;
+- collection, storage, logging, retention, export, or deletion of user data;
+- intended use, user population, deployment geography, or release status.
+
+## Unsigned release-attestation template
+
+Do not present this template as an attestation until a release review has been
+completed and maintainers have signed it.
+
+```text
+Status: NOT SIGNED
+Release identifier:
+Model/checkpoint digest:
+Tokenizer and configuration digest:
+Training-data manifest and rights review:
+Prompt and tool-schema versions:
+Intended purpose and deployment regions:
+Risk review and open issues:
+Tests and evaluations run:
+Documentation reviewed:
+Maintainer approvers:
+Signature method and timestamp:
+```
+
+## References
+
+See `docs/works-cited.md` for the MLA 9 bibliography. Regulatory mappings are
+candidate references for future review; exact applicability and current
+obligations must be confirmed by qualified counsel.

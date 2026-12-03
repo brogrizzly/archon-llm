@@ -13,7 +13,12 @@ import torch
 
 from .config import ModelConfig
 from .model import ArchonDecoder
-from .tokenizer import ByteBPE, EOS_ID
+from .tokenizer import (
+    TextCodec,
+    Utf8ByteCodec,
+    codec_metadata,
+    load_text_codec,
+)
 
 
 MAX_REQUEST_BYTES = 16_384
@@ -35,7 +40,7 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def load_inference_model(run_directory: Path) -> tuple[ArchonDecoder, ByteBPE, str]:
+def load_inference_model(run_directory: Path) -> tuple[ArchonDecoder, TextCodec, str]:
     checkpoint_path = run_directory / "inference.pt"
     tokenizer_path = run_directory / "tokenizer.json"
     manifest_path = run_directory / "manifest.json"
@@ -48,7 +53,7 @@ def load_inference_model(run_directory: Path) -> tuple[ArchonDecoder, ByteBPE, s
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         tokenizer_bytes = tokenizer_path.read_bytes()
-        tokenizer = ByteBPE.load(tokenizer_path)
+        tokenizer = load_text_codec(tokenizer_path)
         checkpoint: Any = torch.load(
             checkpoint_path,
             map_location="cpu",
@@ -71,6 +76,10 @@ def load_inference_model(run_directory: Path) -> tuple[ArchonDecoder, ByteBPE, s
         )
 
     tokenizer_digest = hashlib.sha256(tokenizer_bytes).hexdigest()
+    expected_codec_metadata = codec_metadata(tokenizer)
+    manifest_codec_metadata = manifest.get("text_codec")
+    checkpoint_codec_metadata = checkpoint.get("text_codec")
+    codec_is_required = isinstance(tokenizer, Utf8ByteCodec)
     if (
         not isinstance(manifest.get("training_digest"), str)
         or checkpoint.get("training_digest") != manifest["training_digest"]
@@ -79,6 +88,26 @@ def load_inference_model(run_directory: Path) -> tuple[ArchonDecoder, ByteBPE, s
         or checkpoint.get("model_config") != manifest.get("model_config")
         or not isinstance(checkpoint.get("global_step"), int)
         or checkpoint["global_step"] < 1
+        or (
+            codec_is_required
+            and (
+                manifest_codec_metadata != expected_codec_metadata
+                or checkpoint_codec_metadata != expected_codec_metadata
+            )
+        )
+        or (
+            not codec_is_required
+            and (
+                (manifest_codec_metadata is None) != (checkpoint_codec_metadata is None)
+                or (
+                    manifest_codec_metadata is not None
+                    and (
+                        manifest_codec_metadata != expected_codec_metadata
+                        or checkpoint_codec_metadata != expected_codec_metadata
+                    )
+                )
+            )
+        )
     ):
         raise InferenceFailure(
             "CHECKPOINT_MISMATCH",
@@ -110,7 +139,7 @@ def load_inference_model(run_directory: Path) -> tuple[ArchonDecoder, ByteBPE, s
 
 def generate_text(
     model: ArchonDecoder,
-    tokenizer: ByteBPE,
+    tokenizer: TextCodec,
     prompt: str,
     max_new_tokens: int,
 ) -> tuple[str, str]:
@@ -130,9 +159,17 @@ def generate_text(
             "PROMPT_TOO_LONG",
             "Prompt exceeds the checkpoint context length; it was not truncated.",
         )
+    if len(input_tokens) == model.config.context_length:
+        raise InferenceFailure(
+            "NO_GENERATION_CAPACITY",
+            "Prompt fills the checkpoint context; no tokens are available to generate.",
+        )
 
     token_ids = torch.tensor([input_tokens], dtype=torch.long)
-    generated: list[int] = []
+    byte_decoder = tokenizer.stream_decoder()
+    eos_id = tokenizer.eos_id
+    decoded_parts: list[str] = []
+    byte_decoder.feed([tokenizer.bos_id])
     finish_reason = "max_new_tokens"
     with torch.inference_mode():
         for _ in range(max_new_tokens):
@@ -140,15 +177,35 @@ def generate_text(
                 finish_reason = "context_limit"
                 break
             next_token = int(model(token_ids)[:, -1, :].argmax(dim=-1).item())
-            if next_token == EOS_ID:
+            if next_token == eos_id:
                 finish_reason = "eos"
+                try:
+                    decoded_parts.append(byte_decoder.feed([next_token]))
+                except (UnicodeDecodeError, ValueError) as error:
+                    raise InferenceFailure(
+                        "INVALID_GENERATED_TEXT",
+                        "Generated output is not valid complete UTF-8.",
+                    ) from error
                 break
-            generated.append(next_token)
+            try:
+                decoded_parts.append(byte_decoder.feed([next_token]))
+            except (UnicodeDecodeError, ValueError) as error:
+                raise InferenceFailure(
+                    "INVALID_GENERATED_TEXT",
+                    "Generated output is not valid complete UTF-8.",
+                ) from error
             token_ids = torch.cat(
                 (token_ids, torch.tensor([[next_token]], dtype=torch.long)),
                 dim=1,
             )
-    return tokenizer.decode(generated), finish_reason
+    try:
+        byte_decoder.finish(require_eos=False)
+    except (UnicodeDecodeError, ValueError) as error:
+        raise InferenceFailure(
+            "INVALID_GENERATED_TEXT",
+            "Generated output is not valid complete UTF-8.",
+        ) from error
+    return "".join(decoded_parts), finish_reason
 
 
 def run_request(run_directory: Path, request: Any) -> dict[str, Any]:
@@ -175,6 +232,7 @@ def run_request(run_directory: Path, request: Any) -> dict[str, Any]:
             "text": text,
             "model_digest": model_digest,
             "finish_reason": finish_reason,
+            "text_format": tokenizer.format,
         },
     }
 
