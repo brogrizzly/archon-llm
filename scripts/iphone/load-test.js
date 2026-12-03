@@ -27,33 +27,44 @@ async function benchmark(seconds) {
     window.sample = function(index) {
       if (window.stopped || document.hidden) return null;
       // Each character below stays one token with the published tokenizer.
-      return request("Q".repeat(54) + String(index % 10));
+      const result = request("Q".repeat(54) + String(index % 10));
+      return {...result, endedAt:performance.now()};
     };
     document.addEventListener("visibilitychange", () => { if (document.hidden) window.stopped=true; });
     true;
   `);
   let closed = false;
   const screen = view.present().finally(() => { closed = true; });
-  function battery() {
-    try {
-      const level = Device.batteryLevel();
-      return {percent: level >= 0 && level <= 1 ? Math.round(level * 100) : null,
-        charging: Device.isCharging(), full: Device.isFullyCharged()};
-    } catch { return {percent:null, charging:null, full:null}; }
+  function readDevice(method) {
+    try { return Device[method]() ?? null; } catch { return null; }
   }
+  function percentage(method) {
+    const level = readDevice(method);
+    return Number.isFinite(level) && level >= 0 && level <= 1 ? Math.round(level * 100) : null;
+  }
+  function battery() {
+    return {percent:percentage("batteryLevel"), charging:readDevice("isCharging"),
+      full:readDevice("isFullyCharged"), discharging:readDevice("isDischarging")};
+  }
+  const device = {model:readDevice("model"), system:readDevice("systemName"),
+    osVersion:readDevice("systemVersion"), screenScale:readDevice("screenScale")};
   const before = battery();
-  const start = Date.now();
+  const brightnessStart = percentage("screenBrightness");
+  const startedAt = new Date().toISOString();
+  const start = await view.evaluateJavaScript("performance.now()");
+  let elapsedMs = 0;
   const times = [];
   let stop = "time limit", outputTokens = 0, inputTokens = 0, updated = -1;
   try {
-    while (Date.now() - start < seconds * 1000) {
+    while (elapsedMs < seconds * 1000) {
       if (closed) { stop = "dismissed"; break; }
       const sample = await view.evaluateJavaScript("sample(" + times.length + ")");
       if (!sample) { stop = "stopped or backgrounded"; break; }
+      elapsedMs = sample.endedAt - start;
       times.push(sample.ms);
       outputTokens += sample.outputTokens;
       inputTokens += sample.inputTokens;
-      const elapsed = Math.floor((Date.now() - start) / 1000);
+      const elapsed = Math.floor(elapsedMs / 1000);
       if (elapsed !== updated && !closed) {
         updated = elapsed;
         const status = elapsed + " / " + seconds + " seconds · " + times.length + " requests";
@@ -61,18 +72,24 @@ async function benchmark(seconds) {
       }
     }
   } catch (error) { stop = closed ? "dismissed" : String(error); }
-  const elapsedMs = Date.now() - start;
+  // If dismissed, retain the measured time through the last completed request.
+  if (!closed) {
+    try { elapsedMs = (await view.evaluateJavaScript("performance.now()")) - start; } catch {}
+  }
   const after = battery();
   const sorted = [...times].sort((a,b) => a-b);
   const quantile = q => sorted.length ? sorted[Math.ceil(q * sorted.length)-1] : null;
   const mean = a => a.length ? a.reduce((x,y) => x+y,0)/a.length : null;
   const windowSize = Math.min(10, Math.floor(times.length/2));
-  const report = {pilot:"BPE 94528 F32", requestedSeconds:seconds, elapsedMs, stop,
+  const report = {reportVersion:2, startedAt, pilot:"BPE 94528 F32", requestedSeconds:seconds, elapsedMs, stop,
     requests:times.length, inputTokens, outputTokens,
+    inferenceMs:times.reduce((sum, ms) => sum + ms, 0),
+    requestsPerSecond:elapsedMs > 0 ? 1000*times.length/elapsedMs : null,
     outputTokensPerWallSecond:elapsedMs ? outputTokens*1000/elapsedMs : null,
     medianRequestMs:quantile(.5), p95RequestMs:quantile(.95),
     comparisonWindowRequests:windowSize, firstMeanMs:mean(times.slice(0,windowSize)),
     lastMeanMs:windowSize ? mean(times.slice(-windowSize)) : null,
+    device, brightnessStartPercent:brightnessStart, brightnessEndPercent:percentage("screenBrightness"),
     batteryStart:before, batteryEnd:after,
     batteryDropPercentagePoints:before.percent !== null && after.percent !== null ? before.percent-after.percent : null,
     temperatureC:null, peakMemoryBytes:null, joules:null};
@@ -82,7 +99,8 @@ async function benchmark(seconds) {
   await screen;
   const result = new Alert();
   result.title = "Inference load report";
-  result.message = JSON.stringify(report,null,2);
+  result.message = (elapsedMs/1000).toFixed(2) + " seconds · " + times.length + " requests · " +
+    outputTokens + " output tokens. Copy the report for device readings and timing details.";
   result.addAction("Copy report"); result.addCancelAction("Done");
-  if (await result.presentAlert() === 0) Pasteboard.copyString(result.message);
+  if (await result.presentAlert() === 0) Pasteboard.copyString(JSON.stringify(report,null,2));
 }

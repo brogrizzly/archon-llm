@@ -7,7 +7,7 @@ async function trial(stopAfter, clock = Date) {
   let report, dismiss, samples = 0;
   class Alert {
     addAction() {} addCancelAction() {}
-    presentAlert() { if (this.title.includes("report")) report = JSON.parse(this.message); return 0; }
+    presentAlert() { return 0; }
   }
   class WebView {
     constructor() {
@@ -25,8 +25,8 @@ async function trial(stopAfter, clock = Date) {
     }
   }
   await vm.runInNewContext("(async()=>{"+pkg.script+"})()",{Alert,WebView,Date:clock,
-    Device:{batteryLevel:()=>-1,isCharging:()=>false,isFullyCharged:()=>false},
-    Script:{complete(){}},Pasteboard:{copyString(){}}});
+    Device:{batteryLevel:()=>-1,systemVersion:()=>"test-os",screenBrightness:()=>0.42,isCharging:()=>false,isFullyCharged:()=>false},
+    Script:{complete(){}},Pasteboard:{copyString(text){report = JSON.parse(text);}}});
   return report;
 }
 const stopped = await trial(10);
@@ -35,6 +35,11 @@ assert.equal(stopped.inputTokens,560);
 assert.equal(stopped.outputTokens,80);
 assert.equal(stopped.stop,"stopped or backgrounded");
 assert.equal(stopped.batteryDropPercentagePoints,null);
+assert.equal(stopped.device.osVersion,"test-os");
+assert.equal(stopped.device.model,null);
+assert.equal(stopped.brightnessStartPercent,42);
+assert.ok(stopped.elapsedMs >= stopped.inferenceMs && stopped.inferenceMs > 0);
+assert.equal(stopped.requestsPerSecond,1000*stopped.requests/stopped.elapsedMs);
 const timed = await trial(Infinity);
 assert.equal(timed.stop,"time limit",JSON.stringify(timed));
 assert.ok(timed.elapsedMs >= 30000 && timed.requests > 0);
