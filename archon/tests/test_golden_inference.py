@@ -22,7 +22,13 @@ class PilotInferenceGoldenTests(unittest.TestCase):
             model, tokenizer, model_digest = load_inference_model(
                 ROOT / golden["run_directory"]
             )
-            text, finish_reason = generate_text(
+            first_text, first_finish_reason = generate_text(
+                model,
+                tokenizer,
+                golden["prompt"],
+                golden["max_new_tokens"],
+            )
+            repeated_text, repeated_finish_reason = generate_text(
                 model,
                 tokenizer,
                 golden["prompt"],
@@ -32,9 +38,13 @@ class PilotInferenceGoldenTests(unittest.TestCase):
             torch.set_num_threads(previous_thread_count)
 
         self.assertEqual(
+            (repeated_text, repeated_finish_reason),
+            (first_text, first_finish_reason),
+        )
+        self.assertEqual(
             {
-                "text": text,
-                "finish_reason": finish_reason,
+                "text": first_text,
+                "finish_reason": first_finish_reason,
                 "model_digest": model_digest,
             },
             golden["expected"],

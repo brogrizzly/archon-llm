@@ -1,0 +1,3 @@
+{"id":"known-count","prompt":"Note: 3 apples in box 8. How many apples?","expected":"3"}
+{"id":"zero-count","prompt":"Note: 0 apples in box 8. How many apples?","expected":"0"}
+{"id":"missing-count","prompt":"Note: apples in box 8. How many apples?","expected":"unknown"}
