@@ -67,6 +67,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (
+    relativePath.startsWith("models/") &&
+    relativePath.endsWith(".safetensors")
+  ) {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
+
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);

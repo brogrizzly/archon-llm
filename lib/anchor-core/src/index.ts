@@ -5,6 +5,11 @@ export {
 } from "./authorization.js";
 export { canonicalJson, digestJson, parseJsonValue, sha256 } from "./canonical.js";
 export {
+  calculateG4loDisplacementFixture,
+  G4LO_DISPLACEMENT_FIXTURE,
+  type G4loDisplacementFixtureResult,
+} from "./g4lo-displacement-fixture.js";
+export {
   AnchorCore,
   isValidCoordinateKey,
   makeGenesisAuthorizationIntent,

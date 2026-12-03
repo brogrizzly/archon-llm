@@ -1,0 +1,36 @@
+{
+  "architecture": {
+    "attention_heads": 4,
+    "context_length": 64,
+    "head_dimension": 16,
+    "hidden_size": 64,
+    "intermediate_size": 128,
+    "key_value_heads": 2,
+    "layers": 2,
+    "rms_norm_eps": 1e-06,
+    "rope_base": 10000.0,
+    "vocabulary_size": 320
+  },
+  "files": {
+    "quantized": {
+      "bytes": 108472,
+      "file": "archon-bpe-experimental-int8-rowwise.safetensors",
+      "label": "Experimental 8-bit row-wise weights",
+      "quantization": "symmetric-rowwise-int8-weight-only-v1",
+      "sha256": "675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd"
+    },
+    "reference": {
+      "bytes": 384120,
+      "file": "archon-bpe-reference-f32.safetensors",
+      "label": "Original F32 reference",
+      "quantization": "float32-reference",
+      "sha256": "755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69"
+    }
+  },
+  "format": "archon-public-bpe-downloads-v1",
+  "license": "CC0-1.0",
+  "parameter_count": 94528,
+  "seed": 7331,
+  "source_checkpoint_sha256": "34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593",
+  "tokenizer_sha256": "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137"
+}

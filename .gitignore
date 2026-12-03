@@ -23,6 +23,8 @@ __pycache__/
 # Model-training outputs
 /archon/runs/
 /archon/private-install/
+/artifacts/archon-site/public/models/archon-bpe-reference-f32.safetensors
+/artifacts/archon-site/public/models/archon-bpe-experimental-int8-rowwise.safetensors
 
 # IDEs and editors
 /.idea
