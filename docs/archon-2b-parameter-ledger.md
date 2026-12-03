@@ -1,7 +1,9 @@
 # Archon 2B Candidate Parameter Ledger
 
-**Configuration:** `archon-dense-decoder-candidate-v1`  
-**Status:** candidate-not-approved; count specification only  
+**Configuration:** `archon-dense-decoder-candidate-v1`
+
+**Status:** candidate-not-approved; count specification only
+
 **Claimed trainable parameters:** 2,013,399,040
 
 This document derives the candidate's parameter count from its checked-in
