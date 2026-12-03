@@ -90,10 +90,12 @@ review by qualified counsel.
   `docs/evidence-pilot-evaluation.md`; this dataset does not include user or
   manual-corpus material.
 - The December 1 public handoff includes an explicit-split manual-corpus
-  configuration and paired-entry scoring. In the current workspace, the
-  private manual run remains pending; verification must use project-authored
-  synthetic records only. Do not report synthetic fixture scores as manual
-  corpus results.
+  configuration and paired-entry scoring. The owner-authorized private pilot
+  completed three CPU runs; only pooled aggregate metrics are documented in
+  `docs/i-chin-ching-corpus-pilot.md`. Keep its inputs, transcripts, per-entry
+  reports, logs, and checkpoints private and outside Git/served assets.
+  Automated verification continues to use project-authored synthetic records;
+  never report those fixture scores as manual-corpus results.
 - No retrieval/vector store or external inference service is configured in the
   Archon inference path.
 - GDPR Articles 17 and 25 are candidate review topics, not completed rights,

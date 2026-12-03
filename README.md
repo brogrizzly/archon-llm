@@ -38,11 +38,12 @@ its mathematical foundation.
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
 | Full-scale or production weights | None |
-| Private manual corpus run | Pending; workspace verification uses project-authored synthetic records only |
+| Private manual corpus run | Three 80-step CPU seeds completed privately; aggregate-only metrics recorded |
 
 The December 1 public pilot handoff added explicit corpus splits and paired
-per-entry checkpoint scoring. The private manual run is intentionally still
-pending; the current workspace has not loaded its private inputs. See
+per-entry checkpoint scoring. The owner-authorized private run is complete;
+its raw inputs, per-entry reports, and checkpoints remain in ignored workspace
+storage. See the aggregate-only results in
 [`docs/i-chin-ching-corpus-pilot.md`](docs/i-chin-ching-corpus-pilot.md) and
 [`archon/configs/i-chin-ching.json`](archon/configs/i-chin-ching.json).
 The phone-build handoff is recorded in

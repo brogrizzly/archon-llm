@@ -1,10 +1,11 @@
 # I Chin Ching corpus pilot handoff
 
-**Workspace status:** The December 1 public handoff describes a private corpus
-and records earlier checks. This workspace update does not access those input
-files or run the manual experiment. The manual training run remains pending.
-The paired-scoring verification in this workspace uses only project-authored
-synthetic records; those fixture results are not manual-corpus results.
+**Workspace status:** The owner-authorized private pilot completed three
+80-step CPU runs on 3 December 2026. Only pooled aggregate metrics are recorded
+here and on GitHub. The source archive, transcripts, split fingerprints,
+per-entry scores, logs, and checkpoints remain in ignored private workspace
+storage. The source and derived-weight redistribution rights remain unresolved.
+Automated tests continue to use project-authored synthetic records only.
 
 ## Public handoff record
 
@@ -15,10 +16,10 @@ transcription and photos remain unresolved. The private materials are expected
 under the ignored `archon/runs/cards-input/` directory and are not included in
 this repository.
 
-The handoff's proposed config is
+The handoff's prepared config is
 [`../archon/configs/i-chin-ching.json`](../archon/configs/i-chin-ching.json).
-Its `handoff_status` is `pending-owner-run`. No optimizer updates on those
-private inputs were performed as part of this workspace update.
+Its original pending marker is superseded by the completed private runs
+summarized below.
 
 ## Paired scoring protocol
 
@@ -40,17 +41,30 @@ training and resume, checks the exact split digests, and verifies that paired
 scores retain the test-record file order. It does not open or reference the
 private input directory.
 
-## Private source handling and run decision
+## Private source handling and run results
 
 The handoff records that public release rights for its source transcription and
-photos remain unresolved. Keep those materials in the private working
-directory. Do not add them to the public repository or use them for this
-workspace verification.
+photos remain unresolved. The owner authorized this private training use; that
+does not authorize redistribution of source material or model weights. Keep the
+archive, transcripts, per-entry evaluation, logs, and checkpoints outside Git
+and served assets.
 
-**Run decision:** the private 80-step training run is intentionally pending.
-Do not launch it from this workspace until the owner separately requests it
-and confirms the input location and data-use basis. The existing project-authored
-synthetic pilot remains the safe source for automated tests.
+Three independent initializations used the same prepared 80-step BPE settings
+and the same 448 held-out target tokens. Values below are pooled within-entry
+next-token metrics; no per-entry results or fingerprints are published.
+
+| Seed | Step-0 loss | Step-0 perplexity | Final loss | Final perplexity | Loss improvement |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 7331 | 62.701323 | 1.701527e27 | 4.460004 | 86.488 | 58.241320 |
+| 7332 | 61.082835 | 3.372393e26 | 4.776219 | 118.655 | 56.306616 |
+| 7333 | 62.147411 | 9.778618e26 | 4.832189 | 125.485 | 57.315222 |
+| Mean across seeds | — | — | 4.689470 | 110.209 | 57.287719 |
+
+Seed 7331 had the lowest final validation loss (4.373357 nats per token) and
+was selected by validation, not by the held-out test. Mean perplexity is the
+arithmetic mean of the three seed-specific perplexities. These measurements
+describe this narrow held-out text-prediction task, not general language
+quality. The public GitHub update contains only these aggregate results.
 
 ## Evaluation math reference
 
