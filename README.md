@@ -143,3 +143,20 @@ The owner's 6:19 screenshot shows Scriptable displaying `"acal o o "` with the a
 For the reference prompt `Answer:`, a fresh replay of the packaged pilot produced token IDs `97, 99, 273, 32, 111, 32, 111, 32`. Token 273 expands to `al`. The other seven tokens each contribute one byte. That gives **8 generated tokens → 9 UTF-8 bytes**. The decimal bytes are `97 99 97 108 32 111 32 111 32`.
 
 Compare the displayed text with the [saved reference](archon/tests/golden/pilot-smoke-inference.json), counting the trailing space and excluding the display quotes. **9 of 9 byte positions agree, with 0 differences across 1 observed phone result.** The token trace comes from the replay. The screenshot supports output agreement for this case. Latency, energy use and device temperature remain unmeasured.
+
+## Compare concurrent iPhone workloads
+
+Build the import with `python3 scripts/iphone/build.py --load-test Archon-Inference-Load-Test.scriptable`.
+Check the packaged runner with `node scripts/iphone/check-load.mjs Archon-Inference-Load-Test.scriptable`.
+
+Choose a duration, optionally describe conditions such as music playback, then choose one,
+two or three instances. Each has a separate web view and model copy. All receive one
+request per round and the next round waits for the slowest response. Setup and the
+reference checks finish before timing starts.
+
+For a bright-screen comparison, hold duration, display brightness and playback setup
+steady across runs. Compare total output tokens divided by elapsed seconds, alongside
+each instance's completed work. The report measures overlapping request intervals on a
+common time axis. The OS determines how to schedule them on CPU cores. Brightness and
+system volume are start/end settings. Ambient sunlight, headphone sound level and
+other apps' CPU use are unmeasured.
