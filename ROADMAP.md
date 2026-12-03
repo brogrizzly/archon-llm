@@ -26,16 +26,18 @@ not silently decide the math.
 
 ## Next pilot: direct UTF-8 bytes
 
-Plan: [UTF-8 byte direction and agent handoff](docs/utf8-byte-direction.md).
+Plan: [UTF-8 byte direction](docs/utf8-byte-direction.md).
 
 - [x] Select direct UTF-8 bytes as the next representation direction.
-- [ ] Version and test the fixed codec, framing, masks, and strict decoding.
-- [ ] Train and publish a separate reproducible byte pilot from random
-  initialization, preserving the existing BPE baseline.
-- [ ] Evaluate common held-out tasks, byte loss, memory, latency, and energy.
-- [ ] Integrate bounded proposals and evaluate safety and authorization.
-- [ ] Validate quantization/runtime support and recount any large candidate
-  before full-scale training or release claims.
+- [x] Implement and test a versioned codec with strict framing and UTF-8 decoding.
+- [ ] Train a separate byte-model pilot from random initialization while
+  preserving the BPE pilot as the reproducible baseline.
+- [ ] Compare held-out results, sequence lengths, memory, latency, and energy
+  with declared measurement limits.
+- [ ] Validate local inference on the first target device using the
+  [staged device plan](docs/archon-first-device-validation.md).
+- [ ] Reassess quantization, resources, and parameter counts before making
+  larger-model or release claims.
 
 ## Open release
 

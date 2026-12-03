@@ -3,11 +3,12 @@
 Archon is an open-source language-model project. **Anchor** is the name for
 its mathematical foundation.
 
-> **Status: prototype.** This repository now contains a small independently
-> initialized CPU training pilot, not a general-purpose or released model. The
-> proposed 2B configuration is parameter-count checked but remains
-> unapproved. Anchor's G4LO formula is recorded, while its execution semantics
-> remain incomplete.
+> **Status: prototype.** This repository contains a small independently
+> initialized BPE pipeline pilot and a separate direct UTF-8 synthetic
+> evidence experiment. The latter did not meet its predeclared 9/10 pair
+> accuracy target. Neither is a general-purpose or released model. The
+> proposed 2B configuration remains unapproved. Anchor's G4LO formula is
+> recorded, while its execution semantics remain incomplete.
 
 ## Project areas
 
@@ -15,7 +16,14 @@ its mathematical foundation.
   deterministic core for Anchor.
 - [`archon/`](archon/README.md) — candidate configuration and independent
   tokenizer/model training code.
-- [`docs/`](docs/) — project scope, model card, pilot evaluation, and roadmap.
+- [`docs/`](docs/) — project scope, model card, pilot evaluation, roadmap, and
+  the [three-seed pilot and offline-device paper](docs/three-seed-pilot-and-offline-device-paper.md).
+- [`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) — the planned
+  next representation and device-validation direction.
+- [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
+  compliance attestation.
+- [`threat_model.md`](threat_model.md) — prototype trust boundaries and
+  security guarantees.
 - [`docs/works-cited.md`](docs/works-cited.md) — MLA 9 reference and source credit.
 
 ## Current status
@@ -26,27 +34,36 @@ its mathematical foundation.
 | Anchor formula | G4LO formula supplied; `Pi`, numerator semantics, and numeric policy unresolved |
 | Large architecture | Candidate count 2,013,399,040 matches the config and implementation; not approved or trained |
 | Small training pipeline | Reproducible two-layer CPU pilot, independent byte-BPE tokenizer, random initialization |
-| Next representation | Direct UTF-8 byte pilot selected for planning; codec and new training run not implemented |
+| Direct UTF-8 evidence experiment | Three CPU seeds trained; held-out complete-pair scores 5/10, 2/10, 3/10; target not met |
 | Pilot data | Tiny project-authored fixture; public CC0 1.0 release confirmed |
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
 | Full-scale or production weights | None |
+| 49-record manual-corpus pilot | Three 80-step CPU seeds completed; owner-authorized CC0 archive published separately |
 
-## Next direction
+The December 1 public pilot handoff added explicit corpus splits and paired
+per-entry checkpoint scoring. The owner confirmed public redistribution rights
+and authorized the corpus and derived weights under CC0 1.0. The complete
+[source and run archive](https://github.com/brogrizzly/archon-llm/releases/tag/owner-authorized-pilot-2026-12-03)
+is also linked from
+[`docs/i-chin-ching-corpus-pilot.md`](docs/i-chin-ching-corpus-pilot.md) and
+[`archon/configs/i-chin-ching.json`](archon/configs/i-chin-ching.json).
+The phone-build handoff is recorded in
+[`docs/archon-phone-build-2026-11-10.json`](docs/archon-phone-build-2026-11-10.json).
 
-See [the UTF-8 byte direction and agent handoff](docs/utf8-byte-direction.md)
-for the selected direction, proposed fixed codec, fresh-pilot plan, and
-validation criteria. The existing BPE pilot remains the published baseline.
+The separate direct UTF-8 evidence pilot uses only frozen, project-authored
+synthetic pairs. Its selection, full start/selected test outputs, and manual
+preview checks are summarized in
+[`docs/evidence-pilot-evaluation.md`](docs/evidence-pilot-evaluation.md);
+weights and the full report are included in the linked reproducibility archive.
 
-## Corpus pilot checkpoint
+## Direct UTF-8 experiment
 
-The [I Chin Ching corpus pilot plan](docs/i-chin-ching-corpus-pilot.md)
-records the 49-entry source review, fixed data split, and evaluation math.
-The 94,528-parameter byte-BPE pilot completed 80 CPU steps. Two environments
-measured a final loss of 4.46000 nats per target across 448 held-out targets.
-See the [Replit aggregate results](docs/replit-pilot-aggregate-results.md).
-On resume, the trainer can rebuild a missing final inference export from its
-completed training checkpoint before reporting paired scores.
+The separate direct UTF-8 evidence experiment is a task-limited supervised
+model, not a replacement for the BPE pipeline baseline. It uses an eight-byte
+generation cap and did not meet its held-out first-pass target. See
+[`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) and the
+[first-device validation plan](docs/archon-first-device-validation.md).
 
 ## Working principles
 
