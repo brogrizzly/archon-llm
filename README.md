@@ -16,7 +16,8 @@ its mathematical foundation.
   deterministic core for Anchor.
 - [`archon/`](archon/README.md) — candidate configuration and independent
   tokenizer/model training code.
-- [`docs/`](docs/) — project scope, model card, pilot evaluation, and roadmap.
+- [`docs/`](docs/) — project scope, model card, pilot evaluation, roadmap, and
+  the [three-seed pilot and offline-device paper](docs/three-seed-pilot-and-offline-device-paper.md).
 - [`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) — the planned
   next representation and device-validation direction.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
