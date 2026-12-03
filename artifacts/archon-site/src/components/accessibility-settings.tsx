@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -176,7 +177,12 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
   },
 } as const;
 
-function readSavedPreferences() {
+function readSavedPreferences(): {
+  language: SiteLanguage;
+  mathDisplay: MathDisplay;
+  largeText: boolean;
+  highContrast: boolean;
+} {
   const defaults = {
     language: "en-US" as SiteLanguage,
     mathDisplay: "equation" as MathDisplay,
@@ -258,6 +264,7 @@ export function useAccessibilityPreferences() {
 }
 
 export function AccessibilitySettings() {
+  const detailsRef = useRef<HTMLDetailsElement>(null);
   const {
     language,
     mathDisplay,
@@ -269,12 +276,31 @@ export function AccessibilitySettings() {
     setHighContrast,
   } = useAccessibilityPreferences();
   const text = labels[language];
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !detailsRef.current?.contains(event.target)) {
+        detailsRef.current?.removeAttribute("open");
+      }
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
 
   return (
-    <details className="accessibility-settings relative">
+    <details
+      ref={detailsRef}
+      className="accessibility-settings relative"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && detailsRef.current?.open) {
+          event.preventDefault();
+          detailsRef.current.open = false;
+          detailsRef.current.querySelector("summary")?.focus();
+        }
+      }}
+    >
       <summary
         className="accessibility-settings-trigger"
-        aria-label={text.open}
+        aria-label={`${text.short} — ${text.open}`}
         data-testid="button-accessibility-settings"
       >
         <span aria-hidden="true">Aa</span>

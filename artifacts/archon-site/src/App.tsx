@@ -250,7 +250,7 @@ function AppContent() {
       <header className="site-header relative z-20 mx-auto flex max-w-[1440px] items-center justify-between px-5 py-5 md:px-12 lg:px-[7.4%]">
         <Mark />
         <AccessibilitySettings />
-        <nav aria-label={text.mainNavigation} className="hidden items-center gap-8 md:flex">
+        <nav aria-label={text.mainNavigation} className="hidden items-center gap-4 2xl:flex">
           <a className="nav-link" href="#plain-language">{text.start}</a>
           <a className="nav-link" href="#approach">{text.how}</a>
           <a className="nav-link" href="#research">{text.research}</a>
@@ -259,8 +259,8 @@ function AppContent() {
           <a className="nav-link" href="#offline-model-lab" onClick={focusOfflineLab} data-testid="link-offline-lab-nav">{text.offline}</a>
           <a className="button-primary inline-flex items-center gap-2 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-medium text-morgan-ink transition-colors focus-visible:outline-offset-4" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer" data-testid="link-readme-nav">{text.readProject} <ArrowUpRight size={15} /></a>
         </nav>
-        <button type="button" ref={menuButtonRef} aria-controls="mobile-navigation" className="grid h-12 w-12 place-items-center rounded-full border border-morgan-line md:hidden" aria-label={menuOpen ? text.menuClose : text.menuOpen} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} data-testid="button-menu">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
-        {menuOpen && <nav id="mobile-navigation" aria-label={text.mobileNavigation} className="absolute left-4 right-4 top-[76px] flex flex-col gap-1 rounded-xl border border-morgan-line bg-morgan-panel p-3 shadow-xl md:hidden">
+        <button type="button" ref={menuButtonRef} aria-controls="mobile-navigation" className="grid h-12 w-12 place-items-center rounded-full border border-morgan-line 2xl:hidden" aria-label={menuOpen ? text.menuClose : text.menuOpen} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} data-testid="button-menu">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
+        {menuOpen && <nav id="mobile-navigation" aria-label={text.mobileNavigation} className="absolute left-4 right-4 top-[76px] flex flex-col gap-1 rounded-xl border border-morgan-line bg-morgan-panel p-3 shadow-xl 2xl:hidden">
           {[
             { id: 'start', label: text.start, href: '#plain-language' },
             { id: 'how', label: text.how, href: '#approach' },
@@ -320,6 +320,7 @@ function AppContent() {
 
         <G4loQuantizedExercise />
 
+        <div lang="en">
         <OfflinePilotExperience />
 
         <ProjectExplainer />
@@ -399,9 +400,10 @@ function AppContent() {
           </div>
         </section>
 
+        </div>
       </main>
 
-      <footer className="bg-morgan-blue text-morgan-ink">
+      <footer lang="en" className="bg-morgan-blue text-morgan-ink">
         <div className="mx-auto max-w-[1440px] px-5 py-10 md:px-12 lg:px-[7.4%]">
           <div className="flex flex-col gap-8 border-b border-morgan-line pb-9 md:flex-row md:items-end md:justify-between">
             <div><Mark /><p className="mt-4 max-w-[390px] text-base leading-6 text-morgan-ink">Open work, explicit limits, and a clearer path from mathematics to model.</p></div>

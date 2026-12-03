@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "zip_bytes": 3258416,
+  "zip_sha256": "7498ce1a8ecbfc70f80feba93320b90366c43d213c1e08e660691a5908860dea",
+  "archive_entries": 17,
+  "zip_crc": "passed",
+  "model_file_pin_checks": 2,
+  "extracted_http_assets_checked": 17,
+  "weights_precached": false,
+  "scope": "Actual preview ZIP download, extraction, public weight pins and static HTTP responses. Not a browser execution or physical-phone install test.",
+  "physical_iphone_installation": "not tested"
+}

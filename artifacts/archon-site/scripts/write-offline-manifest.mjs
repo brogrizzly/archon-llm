@@ -24,6 +24,7 @@ async function listFiles(directory, prefix = "") {
       entry.isFile() &&
       relative !== "service-worker.js" &&
       relative !== "precache-manifest.json" &&
+      relative !== "downloads/archon-offline-exercise.zip" &&
       !relative.endsWith(".map")
     ) {
       if (/\.(safetensors|pt|pth|pkl|pickle)$/i.test(relative)) {

@@ -27,6 +27,57 @@ model. Generated `.safetensors` files are excluded from Git and from the
 service-worker precache. The owner must tap each download and choose both local
 files before the browser will load them.
 
+For matrix row `r`, the exporter sets `s[r] = max(abs(W[r])) / 127`
+(or 1 for an all-zero row), rounds `W[r] / s[r]` to the nearest integer,
+and clamps it to [-127, 127]. The local runtime uses `q[r] * s[r]`.
+Activations still use floating-point arithmetic; an 8-bit weight file does
+not establish an integer-only compute path or a lower energy cost.
+
+## Entry points and downloadable exercise
+
+The current workspace preview's top **Open the G4LO math exercise** link lands
+at `/#g4lo-math`. Its inputs are directly addressable at
+`/#g4lo-displacement`. The top **Aa Access** settings offer Japanese, Korean,
+French, Spanish, Ukrainian, US English, and UK English, plus larger text,
+higher contrast, and equation/words-only display. The entry copy and primary
+G4LO controls are translated; research, the existing guide and other demos,
+and extended technical notes remain explicitly English. Language selection
+does not confer multilingual ability on this English BPE pilot. Fixture x/y
+units remain metres in every language; changing language does not convert
+measurements.
+
+The displayed denominator uses native MathML with a translated spoken label
+and a visible plain-language description. The words-only option removes the
+symbolic display. This is accessibility support, not a claim of WCAG
+certification or completed VoiceOver/Safari validation.
+
+The manual **Download offline exercise ZIP** link serves
+`/downloads/archon-offline-exercise.zip`. Recreate it only after building:
+
+```sh
+PORT=8081 BASE_PATH=/ pnpm run build
+node artifacts/archon-site/scripts/package-offline-exercise.mjs
+./.pythonlibs/bin/python -m archon.verify_offline_exercise \
+  --json-out docs/offline-exercise-host-check.json
+```
+
+The archive includes the built static shell, the fixed local JavaScript
+runtime, both public models and `START-HERE.txt`. It is **not an iOS app
+package**. Opening the HTML inside the iPhone Files preview is not a supported
+installation method. The instructions require a trusted HTTPS root host and
+Safari's Add to Home Screen before a physical-phone offline test. The ZIP
+does not publish or install anything. The other demos still require their
+API and can fail when this static package is used alone.
+
+The host verification downloads the actual ZIP through the workspace proxy,
+checks its CRC, bounded expansion, safe names, public model file hashes, and
+exclusion of weights from precache, then extracts it into a temporary
+directory and checks all 17 files through a transient loopback HTTP server.
+This validates the served download and static files, **not** browser execution
+of the extracted application or iPhone installation. Exact ZIP size/digest
+and counts are in
+[`offline-exercise-host-check.json`](offline-exercise-host-check.json).
+
 ## Host verification
 
 Commands run from the workspace root:
@@ -74,6 +125,46 @@ The browser-runtime tests load the same exported files, verify them, and match
 the host PyTorch strings on the 3–4–5 and changed 0.000001 cases. A modified
 copy is rejected before inference.
 
+## Workspace browser and build checks
+
+Observed in a real browser at 390 × 844 CSS pixels:
+
+- Enter opened the top settings; Escape closed them and returned focus to
+  their summary.
+- All six requested language options changed `document.lang`, the entry
+  heading, settings and G4LO heading. The additional US English option remains
+  available.
+- Words-only removed the symbolic equation; larger text and higher contrast
+  changed their actual document settings.
+- The top G4LO link reached `#g4lo-math` with focus on its labelled section.
+  Initial 3,4 input gave the independent denominator 5; 0,0 gave the explicit
+  zero-motion no-op.
+- The actual public model downloads had their pinned lengths and digests. Both
+  were selected as browser `File` objects and passed the real loading handler.
+  Clicking the comparison control produced the expected raw outputs for both
+  3,4 and 0.000001,0, including the INT8 change and 16-token finish.
+- Result containers used a polite live region. This checks markup and DOM
+  updates, not a physical screen-reader announcement.
+
+The initial equation grid caused page-level horizontal overflow. The grid
+children were constrained with `min-width: 0`; a later default-state browser
+reload and a final 390px screenshot showed the corrected layout. A 320px
+default-settings reflow check also found no page-level horizontal overflow.
+The equation has its own keyboard-focusable horizontal scroll region.
+
+The browser test's main-window fetch/XHR recorder observed no requests during
+a repeated comparison. It did **not** disable browser networking and did not
+instrument the worker. No-network inference is therefore supported by worker
+source inspection and host runtime tests, not by a browser-level offline test.
+No installed offline cold start, native pinch-to-zoom, VoiceOver, or combined
+320px enlarged-text/high-contrast check was performed in this pass.
+
+`PORT=8081 BASE_PATH=/ pnpm run build` passed the 19 Anchor tests, 22 inference
+tests and 80 Python tests, full typechecks, and package builds. After the layout
+and download-link edits the website typecheck/build and archive host check
+were run again successfully. The build emitted non-fatal source-map/comment
+and bundle-size warnings; no physical device performance is implied.
+
 ## G4LO fixture boundary
 
 The interactive exercise sets the reference coordinates to
@@ -104,3 +195,14 @@ The next device test should use the same recorded prompt on the F32 reference
 and INT8 bundle, then measure load time, generation time per token, energy per
 generated token, memory, and device temperature on that specific device. Do not
 substitute battery percentage for an energy measurement.
+
+## Runtime reference material
+
+- [Safetensors documentation](https://huggingface.co/docs/safetensors/en/index)
+  — the data-only serialization format used here.
+- [Transformers.js local/custom usage](https://huggingface.co/docs/transformers.js/en/custom_usage)
+  — local model/runtime guidance. This pilot uses its own small bounded runtime,
+  not a claim of Transformers.js or ONNX compatibility.
+- [Transformers model documentation](https://huggingface.co/docs/transformers/models)
+  — model-family reference material, not a claim that this custom architecture
+  is one of those pretrained models.
