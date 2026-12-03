@@ -23,11 +23,11 @@ model, or a production release.
 
 ## Files
 
-- `last.pt` — resumable training checkpoint and optimizer state
-- `inference.pt` — model state for local inference experiments only
-- `tokenizer.json` — tokenizer vocabulary and merges
-- `manifest.json` — run configuration, corpus/split hashes, and environment
-- `evaluation.json` — held-out measurements and limitations
+The checkpoint, tokenizer, run manifest, and evaluation report are distributed
+in the owner-authorized reproducibility archive:
+[GitHub Release](https://github.com/brogrizzly/archon-llm/releases/tag/owner-authorized-pilot-2026-12-03),
+under `training/extended-cpu-pilot/`. The generated checkpoint files are
+intentionally not stored in Git history.
 
 ## Licensing
 

@@ -1,6 +1,6 @@
 {
   "name": "i-chin-ching-49-bpe-v1",
-  "handoff_status": "completed-private-three-seed-aggregate-only",
+  "handoff_status": "completed-public-cc0-three-seed-release",
   "seed": 7331,
   "tokenizer_vocab_target": 320,
   "model": {

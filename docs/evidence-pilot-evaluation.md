@@ -56,8 +56,9 @@ selected held-out outputs stopped at EOS; the complete raw prompts, expected
 answers, outputs and per-answer finish/correctness values are retained for
 every start and selected checkpoint in `archon/runs/evidence-v1/results.json`.
 `run-manifest.json`, all six weight files, three selection records, and split
-hashes are stored alongside it. `/archon/runs/` is excluded from Git and
-deployment, but persists in this Replit workspace.
+hashes are stored alongside it in the workspace. A copy is included in the
+owner-authorized CC0 reproducibility release; `/archon/runs/` itself remains
+excluded from Git and deployment.
 
 ## Manual preview smoke check
 
@@ -75,7 +76,6 @@ This demonstrates that the endpoint is running saved weights and preserves
 the finish status. It also confirms the model still fails the two present-count
 examples. The UI exposes this as an experiment, not a usable assistant.
 
-This report is local workspace evidence for the synthetic experiment. It is
-separate from the private manual-corpus run and does not include its data,
-per-entry scores, or checkpoints. Aggregate-only manual-pilot results are
-documented in `i-chin-ching-corpus-pilot.md`.
+This report concerns the synthetic experiment only; it does not include or
+replace the separate 49-record BPE manual-corpus results documented in
+`i-chin-ching-corpus-pilot.md` and bundled in the same reproducibility release.

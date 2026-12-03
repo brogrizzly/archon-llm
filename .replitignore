@@ -6,5 +6,6 @@
 /.pythonlibs/
 /archon/runs/
 /archon/private-install/
+/generated-artifacts/
 __pycache__/
 *.py[cod]

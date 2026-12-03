@@ -1,25 +1,25 @@
 # I Chin Ching corpus pilot handoff
 
-**Workspace status:** The owner-authorized private pilot completed three
-80-step CPU runs on 3 December 2026. Only pooled aggregate metrics are recorded
-here and on GitHub. The source archive, transcripts, split fingerprints,
-per-entry scores, logs, and checkpoints remain in ignored private workspace
-storage. The source and derived-weight redistribution rights remain unresolved.
+**Release status:** The owner confirmed public redistribution rights and
+authorized CC0 1.0 release of the source and derived weights on 3 December 2026.
+The complete source and training archive is published in the
+[owner-authorized reproducibility release](https://github.com/brogrizzly/archon-llm/releases/tag/owner-authorized-pilot-2026-12-03).
+This records the owner's statement; it is not an independent legal review.
 Automated tests continue to use project-authored synthetic records only.
 
 ## Public handoff record
 
 The public handoff specifies 49 numbered records, assigned to 32 training,
 eight validation, and nine final test records. It identifies the source as the
-Chinese Shao-Lin Center manual and notes that public release rights for the
-transcription and photos remain unresolved. The private materials are expected
-under the ignored `archon/runs/cards-input/` directory and are not included in
-this repository.
+Chinese Shao-Lin Center manual. The owner subsequently confirmed public
+redistribution rights for this release and selected CC0 1.0 for the source and
+derived weights. The archive includes the supplied input package, explicit
+splits, manifests, training outputs, and evaluation reports.
 
 The handoff's prepared config is
 [`../archon/configs/i-chin-ching.json`](../archon/configs/i-chin-ching.json).
-Its original pending marker is superseded by the completed private runs
-summarized below.
+Its original pending marker is superseded by the completed runs summarized
+below.
 
 ## Paired scoring protocol
 
@@ -41,13 +41,14 @@ training and resume, checks the exact split digests, and verifies that paired
 scores retain the test-record file order. It does not open or reference the
 private input directory.
 
-## Private source handling and run results
+## Release and run results
 
-The handoff records that public release rights for its source transcription and
-photos remain unresolved. The owner authorized this private training use; that
-does not authorize redistribution of source material or model weights. Keep the
-archive, transcripts, per-entry evaluation, logs, and checkpoints outside Git
-and served assets.
+The owner confirmed that public redistribution rights are cleared and
+authorized this source and its derived weights under CC0 1.0 on 3 December
+2026. The downloadable archive contains the source, transcripts, per-entry
+evaluation, logs, and checkpoints. It is a reproducibility package, not a
+production model or website asset. This is an owner-provided rights statement,
+not an independent legal opinion.
 
 Three independent initializations used the same prepared 80-step BPE settings
 and the same 448 held-out target tokens. Values below are pooled within-entry
@@ -64,7 +65,8 @@ Seed 7331 had the lowest final validation loss (4.373357 nats per token) and
 was selected by validation, not by the held-out test. Mean perplexity is the
 arithmetic mean of the three seed-specific perplexities. These measurements
 describe this narrow held-out text-prediction task, not general language
-quality. The public GitHub update contains only these aggregate results.
+quality. The release archive provides the underlying records for audit and
+reproduction; the aggregate metrics remain summarized here.
 
 ## Evaluation math reference
 
