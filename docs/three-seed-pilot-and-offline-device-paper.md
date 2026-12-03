@@ -1,4 +1,4 @@
-# From Three Private CPU Runs to Quantized Offline Archon
+# From Three CPU Runs to Quantized Offline Archon
 
 **Engineering paper — 3 December 2026**  
 **Status:** Measured pilot results and a proposed device-validation path. This is
@@ -58,13 +58,12 @@ was selected by validation—not by looking at the final test results. The mean
 perplexity in the table is the arithmetic mean of the three seed-specific
 perplexities.
 
-The source archive, transcripts, fingerprints, per-entry scores, logs, and
-checkpoints remain in ignored, permission-restricted workspace storage. The
-GitHub update contains only aggregate results
-([commit `38648ae`](https://github.com/brogrizzly/archon-llm/commit/38648ae6686758714e38bf66390ca0ccdcad29d8)).
-Permission to use the supplied archive for these private runs does not establish
-permission to redistribute the source or derived weights. Those rights remain
-unresolved.
+The owner confirmed public redistribution rights and authorized CC0 1.0 release
+of the source and derived weights on 3 December 2026. The
+[reproducibility release](https://github.com/brogrizzly/archon-llm/releases/tag/owner-authorized-pilot-2026-12-03)
+contains the source archive, splits, fingerprints, per-entry scores, logs, and
+checkpoints. This records the owner's statement, not an independent legal
+review. The original workspace copies remain ignored.
 
 ## 2. What the measurements do—and do not—show
 
@@ -82,7 +81,7 @@ optimization to evaluate after model quality and rights are suitable for the
 intended use.
 
 The 49-record BPE pilot is also distinct from the workspace’s other models. The
-private seed-11 direct-UTF-8 evidence model has 54,096 parameters and a separately
+separate seed-11 direct-UTF-8 evidence model has 54,096 parameters and a separately
 verified Safetensors export; it scored 5/10 held-out synthetic pairs. That
 export is not the 49-record BPE model, is not quantized, and is not an iOS
 runtime. Neither checkpoint is a general-purpose release.
@@ -120,9 +119,9 @@ size makes it a poor proxy for large-model memory pressure.
 
 ### Stage A — Freeze a releasable baseline
 
-Keep the three-seed private experiment as research evidence and do not place its
-weights in public assets or an application bundle. Before distributing any
-model, resolve the source and derived-weight rights separately. For runtime
+Keep the released research weights out of public website assets and application
+bundles. The owner has authorized the source and derived weights under CC0 1.0;
+future corpora and checkpoints still need their own rights review. For runtime
 engineering, begin with a rights-cleared checkpoint such as the existing
 project-authored CC0 smoke-test pilot, or train a new byte pilot on
 rights-cleared material. Do not relabel BPE weights as a direct-byte model.
@@ -176,8 +175,9 @@ quantization dependent on the target backend and its supported configurations
 Try a small, documented set of group/block sizes supported by the selected
 runtime. Keep embeddings, output projection, or numerically sensitive layers
 at higher precision when measurements justify it. Use only rights-cleared
-calibration examples. Never use the private 49-record corpus for public
-calibration or distribution unless its rights are resolved.
+calibration examples. Although this 49-record corpus is now released under CC0
+1.0, it is too small and narrow to stand in for general-purpose calibration
+data.
 
 For every candidate, record package size, peak resident memory, first-token
 latency, tokens per second, valid UTF-8 completion, exact-task results, held-out

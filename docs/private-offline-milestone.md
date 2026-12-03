@@ -1,5 +1,11 @@
 # Private seed-11 offline milestone
 
+**Later release note (3 December 2026):** The owner confirmed public
+redistribution rights and authorized CC0 1.0 release of this bundle. A copy is
+included in the
+[owner-authorized reproducibility release](https://github.com/brogrizzly/archon-llm/releases/tag/owner-authorized-pilot-2026-12-03).
+The original `archon/private-install/` workspace copy remains ignored.
+
 **Status:** Private tensor export verified; browser-local inference and phone
 installation are not yet implemented.
 

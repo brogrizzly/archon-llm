@@ -18,13 +18,14 @@ model exists.
 - **Original smoke-test artifact:** preserved at
   [`../archon/checkpoints/pilot-smoke-test/`](../archon/checkpoints/pilot-smoke-test/)
   under CC0 1.0; this is not a production or general-purpose model release
-- **Extended pilot artifact:** preserved at
-  [`../archon/checkpoints/extended-cpu-pilot/`](../archon/checkpoints/extended-cpu-pilot/)
-  under CC0 1.0; this is not an approved base-model release
+- **Extended pilot artifact:** the run outputs are available in the
+  owner-authorized CC0 reproducibility release; the
+  [`checkpoint README`](../archon/checkpoints/extended-cpu-pilot/README.md)
+  records its limits and download location
 - **Separate evidence pilot:** a 54,096-parameter, direct UTF-8 supervised
-  experiment is preserved in workspace-only
-  `archon/runs/evidence-v1/`; its synthetic data is MIT-licensed and it is not
-  the BPE baseline or a model release
+  experiment is included in the owner-authorized CC0 reproducibility release;
+  its synthetic data is MIT-licensed and it is not the BPE baseline or a model
+  release
 
 ## Intended use
 
@@ -86,16 +87,16 @@ Mean selected complete-pair score was 3.33/10, with a range of 2–5/10. No
 selected run invented a count on the missing-value cases, but none met the
 predeclared 9/10 accuracy threshold.
 
-The selected seed-11 checkpoint is available only through an unpublished,
-read-only workspace preview. Its 54,096 parameters, frozen split hashes,
+The selected seed-11 checkpoint is included in the owner-authorized CC0
+reproducibility release as well as the unpublished, read-only workspace
+preview. Its 54,096 parameters, frozen split hashes,
 selection steps/losses, start-versus-selected metrics, all per-case outputs,
 and weight digests are recorded in
-[`evidence-pilot-evaluation.md`](evidence-pilot-evaluation.md) and local
-workspace storage at `archon/runs/evidence-v1/`. The existing CC0 BPE
-checkpoint is unchanged. These synthetic results do not represent the separate
-private manual-corpus experiment, whose aggregate-only results are documented
-in `i-chin-ching-corpus-pilot.md`; they do not establish reliable count
-extraction or generalization.
+[`evidence-pilot-evaluation.md`](evidence-pilot-evaluation.md) and the
+reproducibility release. The existing CC0 BPE checkpoint is unchanged. These
+synthetic results do not represent the separate 49-record manual-corpus pilot,
+whose results are documented in `i-chin-ching-corpus-pilot.md`; they do not
+establish reliable count extraction or generalization.
 
 Run settings, hashes, checkpoints, and limitations are in
 [`pilot-evaluation.md`](pilot-evaluation.md). The full-scale architecture,

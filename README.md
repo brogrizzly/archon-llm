@@ -39,12 +39,13 @@ its mathematical foundation.
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
 | Full-scale or production weights | None |
-| Private manual corpus run | Three 80-step CPU seeds completed privately; aggregate-only metrics recorded |
+| 49-record manual-corpus pilot | Three 80-step CPU seeds completed; owner-authorized CC0 archive published separately |
 
 The December 1 public pilot handoff added explicit corpus splits and paired
-per-entry checkpoint scoring. The owner-authorized private run is complete;
-its raw inputs, per-entry reports, and checkpoints remain in ignored workspace
-storage. See the aggregate-only results in
+per-entry checkpoint scoring. The owner confirmed public redistribution rights
+and authorized the corpus and derived weights under CC0 1.0. The complete
+[source and run archive](https://github.com/brogrizzly/archon-llm/releases/tag/owner-authorized-pilot-2026-12-03)
+is also linked from
 [`docs/i-chin-ching-corpus-pilot.md`](docs/i-chin-ching-corpus-pilot.md) and
 [`archon/configs/i-chin-ching.json`](archon/configs/i-chin-ching.json).
 The phone-build handoff is recorded in
@@ -54,8 +55,7 @@ The separate direct UTF-8 evidence pilot uses only frozen, project-authored
 synthetic pairs. Its selection, full start/selected test outputs, and manual
 preview checks are summarized in
 [`docs/evidence-pilot-evaluation.md`](docs/evidence-pilot-evaluation.md);
-weights and the full report are preserved in workspace-only
-`archon/runs/evidence-v1/`.
+weights and the full report are included in the linked reproducibility archive.
 
 ## Direct UTF-8 experiment
 

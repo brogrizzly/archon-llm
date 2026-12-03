@@ -1,6 +1,6 @@
 # First public Archon demo
 
-The first visitor opens the demo on a phone, enters a short prompt, and reads the tiny pilot's actual continuation or a clear error. Use the repository's [CC0 94,528-parameter smoke-test bundle](../archon/checkpoints/pilot-smoke-test/README.md). Its context holds 64 tokens including the beginning marker and space for the continuation. Keep private training runs outside the serving configuration and deployment bundle.
+The first visitor opens the demo on a phone, enters a short prompt, and reads the tiny pilot's actual continuation or a clear error. Use the repository's [CC0 94,528-parameter smoke-test bundle](../archon/checkpoints/pilot-smoke-test/README.md). Its context holds 64 tokens including the beginning marker and space for the continuation. Keep experimental training runs outside the public serving configuration and deployment bundle.
 
 ## Preview first
 

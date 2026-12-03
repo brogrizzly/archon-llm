@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 2 December 2026
+**Status:** Working draft; updated 3 December 2026
 **Scope:** Archon model project, Anchor integration library, and Archon HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -90,10 +90,13 @@ review by qualified counsel.
   `docs/evidence-pilot-evaluation.md`; this dataset does not include user or
   manual-corpus material.
 - The December 1 public handoff includes an explicit-split manual-corpus
-  configuration and paired-entry scoring. The owner-authorized private pilot
-  completed three CPU runs; only pooled aggregate metrics are documented in
-  `docs/i-chin-ching-corpus-pilot.md`. Keep its inputs, transcripts, per-entry
-  reports, logs, and checkpoints private and outside Git/served assets.
+  configuration and paired-entry scoring. The owner confirmed public
+  redistribution rights and authorized CC0 release of the 49-record source and
+  derived pilot artifacts on 3 December 2026. The public release archive is
+  linked from `docs/i-chin-ching-corpus-pilot.md`; the original run directory
+  remains ignored workspace storage. This records the owner's statement, not an
+  independent legal review. Keep future source data private until its rights
+  and release are separately approved.
   Automated verification continues to use project-authored synthetic records;
   never report those fixture scores as manual-corpus results.
 - No retrieval/vector store or external inference service is configured in the
@@ -204,7 +207,7 @@ review by qualified counsel.
 | Unresolved math semantics produce an unauthorized state change | Anchor fails closed; trusted human authorization is required; no production authorizer is configured | Resolve semantics and review policies before enabling commits |
 | Stale or invalid resource readings admit optional work | Resource gate checks units, freshness, uncertainty, and required gates | Connect only a reviewed telemetry source; test deployment-specific thresholds |
 | Prompt or model output leaks through logs or audit storage | Library does not persist audit records; documentation prohibits prompt/raw-output logging | Add privacy-reviewed retention/access controls before persistence |
-| New training data has unclear rights or provenance | Current corpus is project-authored and documented | Block ingestion until source-level rights, provenance, filtering, and manifest are approved |
+| New training data has unclear rights or provenance | Owner confirmed rights for the 49-record CC0 release; provenance and license are recorded with it | Block future ingestion or release until source-level rights, provenance, filtering, and manifest are reviewed |
 
 This is a qualitative register. Likelihood/severity scores are intentionally not
 invented before a deployment context and scoring method are approved.
