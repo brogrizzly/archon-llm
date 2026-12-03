@@ -75,6 +75,7 @@ This demonstrates that the endpoint is running saved weights and preserves
 the finish status. It also confirms the model still fails the two present-count
 examples. The UI exposes this as an experiment, not a usable assistant.
 
-The report is local workspace evidence. It does not include or replace the
-still-pending private manual-corpus run, and it has not been published or
-pushed to GitHub.
+This report is local workspace evidence for the synthetic experiment. It is
+separate from the private manual-corpus run and does not include its data,
+per-entry scores, or checkpoints. Aggregate-only manual-pilot results are
+documented in `i-chin-ching-corpus-pilot.md`.

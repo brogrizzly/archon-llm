@@ -92,9 +92,10 @@ selection steps/losses, start-versus-selected metrics, all per-case outputs,
 and weight digests are recorded in
 [`evidence-pilot-evaluation.md`](evidence-pilot-evaluation.md) and local
 workspace storage at `archon/runs/evidence-v1/`. The existing CC0 BPE
-checkpoint is unchanged. These synthetic results do not represent the pending
-private manual corpus, and do not establish reliable count extraction or
-generalization.
+checkpoint is unchanged. These synthetic results do not represent the separate
+private manual-corpus experiment, whose aggregate-only results are documented
+in `i-chin-ching-corpus-pilot.md`; they do not establish reliable count
+extraction or generalization.
 
 Run settings, hashes, checkpoints, and limitations are in
 [`pilot-evaluation.md`](pilot-evaluation.md). The full-scale architecture,
