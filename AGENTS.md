@@ -38,13 +38,16 @@ Archon is an independent language-model project; Anchor is its mathematical
 foundation. The checked-in inference checkpoint is a 94,528-parameter pipeline
 pilot. The proposed 2,013,399,040-parameter architecture is not approved or
 trained. The HUD remains a visual prototype with no connected model runtime.
-The unpublished website preview has a separate, read-only connection to the
-bundled smoke-test pilot and an experimental browser-local direct UTF-8
-evidence bench. The latter accepts a user-selected, digest-pinned Safetensors
-bundle; it has no model download route or owner identity binding.
+The unpublished website preview includes the public BPE smoke-test endpoint, a
+manual browser-local comparison of public F32 and experimental row-wise INT8
+BPE bundles, and a separate direct UTF-8 evidence bench. The public BPE files
+are CC0, data-only downloads with pinned hashes and are not automatically
+cached. The private seed-11 evidence bundle remains outside served assets and
+is only accepted as a user-selected file; the page has no owner identity
+binding.
 
 Current documented intent includes local development, reproducibility, testing,
-and an unpublished workspace preview limited to the bundled smoke-test pilot.
+and an unpublished workspace preview for the public BPE and direct UTF-8 pilots.
 No production deployment context, geographic scope, or intended downstream use
 has been approved. Candidate legal review topics
 include EU AI Act Articles 5, 6, 9–15, 50, 53, 72–73 and Annexes III, IV, and XI;
@@ -146,19 +149,26 @@ review by qualified counsel.
 ### 6. Transparency and machine identification — Partial
 
 - The HUD remains a visual prototype without a connected model runtime. The
-  website preserves the public CC0 BPE smoke-test preview and adds a separate,
-  experimental browser-local preview for the selected direct UTF-8 evidence
-  checkpoint (seed 11), with a 96-token context and an 8-byte output cap. The
-  local file is not served or included in the website build.
-- Both previews identify their output and state their limitations. The new
-  evidence pilot scores 5/10 held-out pairs on seed 11 and is below its
-  first-pass threshold. Neither preview is a production or general-purpose
-  inference service.
-- The built web shell caches first-party static assets only. Its local model
-  worker has no inference network call or remote fallback. Headless Chromium
-  matched the local forward pass to PyTorch on all 20 frozen synthetic cases
-  and completed one offline reload/run; physical iPhone behavior and energy
-  per-token measurements remain unverified.
+  website includes the public CC0 BPE smoke-test preview and a separate,
+  manual browser-local comparison using F32 reference and experimental
+  row-wise INT8 Safetensors copies of the same 94,528-parameter pilot. The
+  download files are public CC0, data-only, pinned by SHA-256, and excluded
+  from automatic service-worker caching. The private direct UTF-8 evidence
+  checkpoint (seed 11) remains a user-selected local file, with a 96-token
+  context and an 8-byte output cap; it is not served or included in the build.
+- The public BPE quantization comparison used 20 fixed project-authored prompts
+  on host PyTorch CPU: 19 raw completions matched and one changed. Browser
+  runtime tests match PyTorch on the 3–4–5 and changed 0.000001 prompts. This
+  is not a quality result. The direct UTF-8 evidence pilot scores 5/10
+  held-out pairs on seed 11 and is below its first-pass threshold. Neither is
+  a production or general-purpose inference service.
+- The built web shell caches first-party app assets and a small public model
+  manifest, but not the `.safetensors` downloads. The manual local model worker
+  has no inference network call, telemetry, or remote fallback. Prior
+  headless-Chromium evidence matched the private seed-11 forward pass to
+  PyTorch on 20 frozen synthetic cases and completed one offline reload/run.
+  Physical iPhone behavior, timing, energy per token, battery, and heat remain
+  unverified.
 - Watermarking or C2PA provenance is not implemented; evaluate applicability
   before making a product claim.
 

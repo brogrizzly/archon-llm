@@ -66,3 +66,21 @@ controls. G4LO/Anchor code remains unchanged by this integration.
 The adapter's tests use explicitly labeled test-only resource readings and a
 test-only math operator. Those fixtures do not define production energy
 measurements, `Pi`, numerator semantics, thresholds, or approval policy.
+
+## Separate browser-local BPE comparison
+
+The website's G4LO exercise is separate from this guarded proposal adapter. It
+can manually load a pinned F32 reference bundle and an experimental
+row-wise-INT8 copy of the public 94,528-parameter CC0 BPE pilot. The browser
+worker runs both on one short user-triggered prompt, displays the raw
+continuations and finish reasons, and makes no Anchor proposal or ledger
+change. It has a 64-token input context, a 16-token generation cap, a one-MiB
+maximum file size, cancellation, and stop-on-background behavior. It does not
+store the prompt, call a model API, or use remote fallback.
+
+The model files are intentionally downloadable but are excluded from automatic
+service-worker caching; the small pinned manifest is cached with the app shell.
+The separate seed-11 evidence bundle remains private to the workspace and is
+not part of these public BPE downloads. Host comparison results and hashes are
+recorded in [`public-bpe-quantization-pilot.md`](public-bpe-quantization-pilot.md).
+No physical-phone timing, energy, battery, or thermal result is claimed.

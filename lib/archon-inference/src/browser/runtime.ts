@@ -21,6 +21,24 @@ const PUBLIC_BPE_SOURCE_SHA256 =
   "34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593";
 const PUBLIC_BPE_TOKENIZER_SHA256 =
   "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137";
+export const PUBLIC_BPE_BUNDLE_PINS = Object.freeze({
+  sourceCheckpointSha256: PUBLIC_BPE_SOURCE_SHA256,
+  tokenizerSha256: PUBLIC_BPE_TOKENIZER_SHA256,
+  reference: Object.freeze({
+    file: "archon-bpe-reference-f32.safetensors",
+    bytes: 384_120,
+    sha256:
+      "755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69",
+    quantization: "float32-reference" as const,
+  }),
+  quantized: Object.freeze({
+    file: "archon-bpe-experimental-int8-rowwise.safetensors",
+    bytes: 108_472,
+    sha256:
+      "675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd",
+    quantization: "symmetric-rowwise-int8-weight-only-v1" as const,
+  }),
+});
 const TIED_ALIASES = {
   "output_projection.weight": "token_embedding.weight",
 };
@@ -458,6 +476,20 @@ export async function verifyAndLoadPublicBpeBundle(
   input: ArrayBuffer,
   expectation: PublicBpeBundleExpectation,
 ): Promise<ArchonBrowserModel> {
+  const expectedPins = [
+    PUBLIC_BPE_BUNDLE_PINS.reference,
+    PUBLIC_BPE_BUNDLE_PINS.quantized,
+  ];
+  if (
+    !expectedPins.some(
+      (pin) =>
+        pin.bytes === expectation.bytes &&
+        pin.sha256 === expectation.sha256 &&
+        pin.quantization === expectation.quantization,
+    )
+  ) {
+    return failBundle("public BPE bundle is not one of the pinned downloadable files.");
+  }
   if (
     !Number.isSafeInteger(expectation.bytes) ||
     expectation.bytes <= 0 ||

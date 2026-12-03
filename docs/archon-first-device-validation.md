@@ -43,8 +43,15 @@ filesystem, and the module worker completed a real forward pass while browser
 networking was disabled. The result was `unknown` for a prompt containing a
 stated count of 12; it was wrong and does not demonstrate useful capability.
 This is browser evidence only, not an iPhone Safari installation or native
-application. The website has no owner-login binding and does not serve the model
-bundle; the user selects a local file.
+application. The private seed-11 website path has no owner-login binding and
+does not serve that private bundle; the user selects a local file.
+
+Separately, the workspace preview has a public BPE G4LO exercise with a
+downloadable F32 reference and experimental row-wise INT8 copy. Its host CPU
+comparison is recorded in
+[`public-bpe-quantization-pilot.md`](public-bpe-quantization-pilot.md). This
+does not replace the seed-11 device plan and has not been tested on the owner's
+iPhone.
 
 ### 1. Record the device baseline
 

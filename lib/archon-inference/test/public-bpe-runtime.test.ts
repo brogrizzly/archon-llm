@@ -56,4 +56,16 @@ describe("downloaded public BPE bundles in the browser runtime", () => {
       assert.equal(int8Result.finishReason, expected.int8_finish, expected.id);
     }
   });
+
+  it("rejects a modified copy of the exported download before inference", async () => {
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const record = manifest.files.reference;
+    const original = readFileSync(`${modelDirectory}/${record.file}`);
+    const corrupted = Uint8Array.from(original);
+    corrupted[corrupted.length - 1] ^= 1;
+    await assert.rejects(
+      verifyAndLoadPublicBpeBundle(corrupted.buffer, record),
+      /SHA-256 does not match/,
+    );
+  });
 });

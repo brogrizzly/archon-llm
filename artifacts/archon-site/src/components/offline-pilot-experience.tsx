@@ -14,7 +14,7 @@ type WorkerResponse =
   | {
       type: "result";
       text: string | null;
-      finishReason: "eos" | "cap" | "invalid_output";
+      finishReason: "eos" | "cap" | "max_new_tokens" | "invalid_output";
       tokenCount: number;
     }
   | { type: "error"; phase: "load" | "run"; message: string };

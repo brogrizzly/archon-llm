@@ -57,6 +57,15 @@ remains unchanged. Neither is a general-purpose model. Read
 changing the representation or device-testing claims. No full-scale model,
 general-purpose weights, or release checkpoint exists.
 
+The unpublished website also has a manual browser-local comparison between
+data-only F32 and experimental row-wise INT8 exports of the public BPE pilot.
+Create the downloadable `.safetensors` files explicitly with
+`./.pythonlibs/bin/python -m archon.export_public_bpe_bundles`; they are ignored
+by Git and excluded from the service-worker cache. Read
+[`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
+for measured host results and limits. Do not claim physical-device timing,
+battery life, thermal behavior, or energy savings.
+
 ## User preferences
 
 _Populate as you build — explicit user instructions worth remembering across sessions._
