@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, readdir, mkdir } from "node:fs/promises";
+import { readFile, readdir, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -94,6 +94,9 @@ with zipfile.ZipFile(config["output"]) as archive:
 );
 if (result.status !== 0) throw new Error(result.stderr || "Offline package failed.");
 const content = await readFile(output);
+const builtDownloads = path.join(built, "downloads");
+await mkdir(builtDownloads, { recursive: true });
+await writeFile(path.join(builtDownloads, path.basename(output)), content);
 console.log(JSON.stringify({
   file: path.relative(root, output),
   bytes: content.length,

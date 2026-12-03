@@ -34,7 +34,11 @@ function createOfflineWorker(): Worker {
   });
 }
 
-export function OfflinePilotExperience() {
+export function OfflinePilotExperience({
+  offlineShellStatus,
+}: {
+  offlineShellStatus: string;
+}) {
   const workerRef = useRef<Worker | null>(null);
   const busyRef = useRef(false);
   const [bundleState, setBundleState] = useState<OfflinePilotBundleState>({
@@ -47,9 +51,6 @@ export function OfflinePilotExperience() {
   const [result, setResult] = useState<OfflinePilotResult | null>(null);
   const [error, setError] = useState("");
   const [mathCheckResult, setMathCheckResult] = useState("");
-  const [offlineShellStatus, setOfflineShellStatus] = useState(
-    "Checking offline app support…",
-  );
 
   function stopWorker(message: string) {
     workerRef.current?.terminate();
@@ -190,55 +191,6 @@ export function OfflinePilotExperience() {
   }
 
   useEffect(() => {
-    let cancelled = false;
-    if (!import.meta.env.PROD) {
-      setOfflineShellStatus(
-        "The live development preview needs the internet. Install/offline support is included only in built app files.",
-      );
-    } else if (!("serviceWorker" in navigator)) {
-      setOfflineShellStatus(
-        "This browser does not support the offline app shell. Local inference still works while this page stays open.",
-      );
-    } else {
-      const basePath = import.meta.env.BASE_URL.endsWith("/")
-        ? import.meta.env.BASE_URL
-        : `${import.meta.env.BASE_URL}/`;
-      const baseUrl = new URL(basePath, window.location.origin);
-      void navigator.serviceWorker
-        .register(new URL("service-worker.js", baseUrl), {
-          scope: baseUrl.pathname,
-        })
-        .then((registration) => {
-          const active =
-            registration.installing ??
-            registration.waiting ??
-            registration.active;
-          if (!active) {
-            setOfflineShellStatus(
-              "The service worker registered; reload once while online before testing offline launch.",
-            );
-            return;
-          }
-          const updateState = () => {
-            if (cancelled) return;
-            setOfflineShellStatus(
-              active.state === "activated"
-                ? "First-party app files are cached for offline launch. The model file is separate and must be selected on this device."
-                : "Caching the first-party app files. Keep this page open while the install finishes.",
-            );
-          };
-          updateState();
-          active.addEventListener("statechange", updateState);
-        })
-        .catch(() => {
-          if (!cancelled) {
-            setOfflineShellStatus(
-              "The offline app shell could not be prepared. This page remains an online preview; there is no remote inference fallback in the local bench.",
-            );
-          }
-        });
-    }
-
     const stopOnBackground = () => {
       if (document.visibilityState === "hidden" && busyRef.current) {
         stopWorker(
@@ -248,7 +200,6 @@ export function OfflinePilotExperience() {
     };
     document.addEventListener("visibilitychange", stopOnBackground);
     return () => {
-      cancelled = true;
       document.removeEventListener("visibilitychange", stopOnBackground);
       workerRef.current?.terminate();
       workerRef.current = null;

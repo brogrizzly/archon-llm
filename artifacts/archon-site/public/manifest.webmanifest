@@ -1,7 +1,8 @@
 {
-  "name": "Archon Offline Lab",
-  "short_name": "Archon Lab",
-  "description": "An experimental local model bench for bounded, read-only inference.",
+  "id": "./",
+  "name": "Archon",
+  "short_name": "Archon",
+  "description": "Archon and G4LO experimental exercises with a local offline app shell.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -12,6 +13,12 @@
       "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

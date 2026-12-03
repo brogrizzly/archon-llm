@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
     "build": "vite build --config vite.config.ts && node scripts/write-offline-manifest.mjs",
+    "package:offline": "node scripts/package-offline-exercise.mjs",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
+    "test": "node scripts/test-project-explainer-copy.mjs",
+    "test:pwa": "node scripts/test-pwa-preview.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

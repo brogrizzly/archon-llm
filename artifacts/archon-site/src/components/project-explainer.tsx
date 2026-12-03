@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { useAccessibilityPreferences } from "./accessibility-settings";
+import { getProjectExplainerCopy } from "./project-explainer-copy";
 
 const seeds = [
   {
@@ -63,6 +65,8 @@ function Definition({
 }
 
 export function ProjectExplainer() {
+  const { language } = useAccessibilityPreferences();
+  const copy = getProjectExplainerCopy(language);
   const focusEvidencePilot = () => {
     requestAnimationFrame(() => {
       const heading = document.getElementById("evidence-pilot");
@@ -73,55 +77,48 @@ export function ProjectExplainer() {
   return (
     <section
       id="plain-language"
+      lang={language}
       className="scroll-mt-8 border-y border-morgan-line bg-morgan-panel"
       aria-labelledby="beginner-title"
     >
       <div className="mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]">
         <div className="max-w-3xl">
           <p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">
-            Start here · beginner guide
+            {copy.eyebrow}
           </p>
           <h2
             id="beginner-title"
             className="font-editorial text-5xl tracking-[-.04em] md:text-6xl"
           >
-            Archon, explained like I’m five
+            {copy.title}
           </h2>
           <p className="mt-6 text-lg leading-8 text-morgan-muted">
-            Imagine a note that says, “There are 3 apples in box 8.” Ask how
-            many apples, and the expected answer is “3.” If the note does not
-            say how many apples, the expected answer is “unknown.” Archon
-            practices reading notes like this, but it can still get either one
-            wrong.
+            {copy.example}
           </p>
         </div>
 
         <div
           className="mt-7 grid gap-3 md:grid-cols-2"
-          aria-label="Where Archon runs today and its design goal"
+          aria-label={copy.runtimeLabel}
           data-testid="beginner-runtime-status"
         >
           <p className="border-l-2 border-morgan-yellow bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
-            <strong className="text-morgan-ink">Today’s preview:</strong> It
-            needs the internet, and inference runs on Replit—not on your phone,
-            tablet, or computer.
+            <strong className="text-morgan-ink">{copy.previewLabel}</strong>{" "}
+            {copy.previewText}
           </p>
           <p className="border-l-2 border-morgan-cyan bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
-            <strong className="text-morgan-ink">Design goal:</strong> After
-            installation, inference should work offline. Each phone, tablet, or
-            computer needs bounded work and memory plus measured battery and
-            thermal budgets; those on-device results are not proven yet.
+            <strong className="text-morgan-ink">{copy.goalLabel}</strong>{" "}
+            {copy.goalText}
           </p>
         </div>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,.8fr)]">
           <div className="border border-morgan-line bg-morgan-page p-5">
             <p className="font-code text-sm uppercase tracking-[.12em] text-morgan-yellow">
-              Try it yourself
+              {copy.tryTitle}
             </p>
             <p className="mt-2 text-base leading-7 text-morgan-muted">
-              Try the count-reading experiment and compare the expected answer
-              with the model’s answer.
+              {copy.tryText}
             </p>
             <a
               href="#evidence-pilot"
@@ -129,24 +126,38 @@ export function ProjectExplainer() {
               className="button-primary mt-4 inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-semibold text-morgan-ink"
               data-testid="link-beginner-evidence-pilot"
             >
-              Open the count demo
+              {copy.tryButton}
             </a>
           </div>
           <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
             <li className="border-l-2 border-morgan-cyan bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
-              <strong className="text-morgan-ink">1. Choose an example.</strong>{" "}
-              Pick “Known count,” “Zero count,” or “Missing count.”
+              <strong className="text-morgan-ink">{copy.steps[0].title}</strong>{" "}
+              {copy.steps[0].before}
+              <span lang="en">“Known count,” “Zero count,” or “Missing count”</span>
+              {copy.steps[0].after}
             </li>
             <li className="border-l-2 border-morgan-cyan bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
-              <strong className="text-morgan-ink">2. Run it.</strong>{" "}
-              Press “Run evidence pilot.”
+              <strong className="text-morgan-ink">{copy.steps[1].title}</strong>{" "}
+              {copy.steps[1].before}
+              <span lang="en">Run evidence pilot</span>
+              {copy.steps[1].after}
             </li>
             <li className="border-l-2 border-morgan-cyan bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
-              <strong className="text-morgan-ink">3. Compare and try a change.</strong>{" "}
-              Compare “Expected answer” with “Actual model output,” change one
-              detail, then press “Run evidence pilot” again.
+              <strong className="text-morgan-ink">{copy.steps[2].title}</strong>{" "}
+              {copy.steps[2].before}
+              <span lang="en">Expected answer</span>
+              {copy.steps[2].between}
+              <span lang="en">Actual model output</span>
+              {copy.steps[2].change}
+              <span lang="en">Run evidence pilot</span>
+              {copy.steps[2].after}
             </li>
           </ol>
+          {language !== "en-US" && language !== "en-GB" && (
+            <p className="mt-3 text-sm leading-6 text-morgan-muted">
+              {copy.demoLanguageNote}
+            </p>
+          )}
         </div>
 
         <div className="mt-8 max-w-4xl border-t border-morgan-line pt-5">
@@ -155,7 +166,7 @@ export function ProjectExplainer() {
             className="inline-flex min-h-12 items-center font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
             data-testid="link-ai-glossary"
           >
-            Jump to the AI glossary
+            {copy.glossaryJump}
           </a>
           <details className="mt-3 border-y border-morgan-line py-3">
             <summary
@@ -163,162 +174,102 @@ export function ProjectExplainer() {
               className="flex min-h-12 cursor-pointer items-center font-editorial text-2xl text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
               data-testid="summary-ai-glossary"
             >
-              AI glossary · plain-language definitions
+              {copy.glossaryTitle}
             </summary>
             <dl className="mt-3">
-              <Definition term="Model">
-                A program trained to recognize patterns and produce a response
-                from text.
-              </Definition>
-              <Definition term="Training">
-                The process of adjusting a model using examples.
-              </Definition>
-              <Definition term="Prompt">
-                The text and question given to a model for one response.
-              </Definition>
-              <Definition term="Inference">
-                Using a trained model to produce a response to a prompt.
-              </Definition>
-              <Definition term="Checkpoint">
-                A saved copy of a model from one point in training.
-              </Definition>
-              <Definition term="Seed">
-                A setting that makes a training run’s random choices repeatable.
-              </Definition>
-              <Definition term="Held-out test pair">
-                Two related test questions kept out of training to check how well
-                the model handles unseen examples.
-              </Definition>
-              <Definition term="Validation set">
-                A separate set of examples used to choose which saved model to test.
-              </Definition>
-              <Definition term="Token">
-                One piece of text or data that a model processes at a time.
-              </Definition>
-              <Definition term="UTF-8 byte">
-                A small unit used to encode text, with some characters needing
-                several bytes.
-              </Definition>
-              <Definition term="EOS">
-                “End of sequence” tells the model to stop generating, not that
-                its answer is correct.
-              </Definition>
-              <Definition term="Archon and Anchor">
-                Archon is the language-model project, while Anchor is its
-                separate mathematical foundation.
-              </Definition>
+              {copy.glossary.map((entry) => (
+                <Definition key={entry.term} term={entry.term}>
+                  {entry.definition}
+                </Definition>
+              ))}
             </dl>
           </details>
         </div>
 
         <details className="mt-10 border-y border-morgan-line py-4">
           <summary className="flex min-h-12 cursor-pointer items-center font-editorial text-2xl text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
-            More detail about the experiments and their limits
+            {copy.detailsTitle}
           </summary>
           <div className="pt-6">
         <div className="grid gap-4 md:grid-cols-3">
-          <article className="border border-morgan-line bg-morgan-page p-5">
-            <p className="font-code text-sm text-morgan-yellow">01 / ARCHON</p>
-            <h3 className="mt-3 font-editorial text-2xl">The text model</h3>
-            <p className="mt-3 text-base leading-7 text-morgan-muted">
-              Archon reads text and predicts what text should come next. A
-              prediction is not a verified fact or an approved action.
-            </p>
-          </article>
-          <article className="border border-morgan-line bg-morgan-page p-5">
-            <p className="font-code text-sm text-morgan-yellow">02 / ANCHOR</p>
-            <h3 className="mt-3 font-editorial text-2xl">The math foundation</h3>
-            <p className="mt-3 text-base leading-7 text-morgan-muted">
-              Anchor is separate from the text model. Its original formula is
-              recorded, but some meanings needed to run it as software are still
-              unresolved. We should not fill those gaps by guessing.
-            </p>
-          </article>
-          <article className="border border-morgan-line bg-morgan-page p-5">
-              <p className="font-code text-sm text-morgan-yellow">03 / STATUS</p>
-              <h3 className="mt-3 font-editorial text-2xl">Full-size model not built</h3>
-            <p className="mt-3 text-base leading-7 text-morgan-muted">
-                The proposed large model has not been approved or trained.
-                These small experiments are not its weights.
-            </p>
-          </article>
+            {copy.cards.map((card) => (
+              <article
+                key={card.eyebrow}
+                className="border border-morgan-line bg-morgan-page p-5"
+              >
+                <p className="font-code text-sm text-morgan-yellow">
+                  {card.eyebrow}
+                </p>
+                <h3 className="mt-3 font-editorial text-2xl">{card.title}</h3>
+                <p className="mt-3 text-base leading-7 text-morgan-muted">
+                  {card.body}
+                </p>
+              </article>
+            ))}
         </div>
 
         <div className="mt-12 grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
           <div>
-            <h3 className="font-editorial text-3xl">Why run this experiment?</h3>
+            <h3 className="font-editorial text-3xl">{copy.whyTitle}</h3>
             <p className="mt-4 text-base leading-7 text-morgan-muted">
-              Before investing in a larger model, we need evidence that a small
-              version can learn a simple task and handle examples it did not see
-              during training.
+              {copy.whyText}
             </p>
             <ul className="mt-5 space-y-3 text-base leading-7 text-morgan-muted">
-              <li>
-                <strong className="text-morgan-ink">Three runs:</strong> training
-                has randomness, so repeated runs show whether the result depends
-                on one lucky start.
-              </li>
-              <li>
-                <strong className="text-morgan-ink">Separate test examples:</strong>{" "}
-                a separate validation set helps choose a saved model; held-out
-                test examples provide a fairer check afterward.
-              </li>
-              <li>
-                <strong className="text-morgan-ink">Synthetic data:</strong>{" "}
-                project-made examples let us test the method without using
-                private training material.
-              </li>
+              {copy.bullets.map((bullet) => (
+                <li key={bullet.title}>
+                  <strong className="text-morgan-ink">{bullet.title}</strong>{" "}
+                  {bullet.body}
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="min-w-0">
             <div className="mb-5 grid gap-3 sm:grid-cols-2">
               <div className="border border-morgan-line bg-morgan-page p-4">
-              <p className="font-code text-sm text-morgan-yellow">TEXT DEMO</p>
-                <p className="mt-2 font-semibold">Text model · 94,528 values</p>
+                <p className="font-code text-sm text-morgan-yellow">{copy.textDemo}</p>
+                <p className="mt-2 font-semibold">{copy.textModel}</p>
                 <p className="mt-1 text-sm leading-6 text-morgan-muted">
-                  A small model that continues text; not a general assistant.
+                  {copy.textModelNote}
                 </p>
               </div>
               <div className="border border-morgan-line bg-morgan-page p-4">
-              <p className="font-code text-sm text-morgan-yellow">COUNT EXPERIMENT</p>
-                <p className="mt-2 font-semibold">Count model · 54,096 values</p>
+                <p className="font-code text-sm text-morgan-yellow">{copy.countDemo}</p>
+                <p className="mt-2 font-semibold">{copy.countModel}</p>
                 <p className="mt-1 text-sm leading-6 text-morgan-muted">
-                  A separate small model tested on short count questions below.
+                  {copy.countModelNote}
                 </p>
               </div>
             </div>
             <div className="flex flex-col justify-between gap-2 border-b border-morgan-line pb-4 sm:flex-row sm:items-end">
               <div>
                 <p className="font-code text-sm uppercase tracking-[.12em] text-morgan-yellow">
-                  Measured result
+                  {copy.resultLabel}
                 </p>
                 <h3 className="mt-2 font-editorial text-3xl">
-                  Three training runs
+                  {copy.runsTitle}
                 </h3>
               </div>
               <p className="max-w-sm text-sm leading-6 text-morgan-muted">
-                A pair counts as correct only when both related answers are right.
+                {copy.pairRule}
               </p>
             </div>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                 <caption className="sr-only">
-                  Results for three count-reading model training runs
+                  {copy.tableCaption}
                 </caption>
                 <thead>
                   <tr className="border-b border-morgan-line text-morgan-muted">
-                    <th scope="col" className="px-3 py-3 font-medium">Run</th>
-                    <th scope="col" className="px-3 py-3 font-medium">Saved after update</th>
-                    <th scope="col" className="px-3 py-3 font-medium">Prediction loss</th>
-                    <th scope="col" className="px-3 py-3 font-medium">Answers right</th>
-                    <th scope="col" className="px-3 py-3 font-medium">Pairs fully right</th>
+                    {copy.columns.map((column) => (
+                      <th key={column} scope="col" className="px-3 py-3 font-medium">{column}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
                   {seeds.map((row) => (
                     <tr key={row.seed} className="border-b border-morgan-line">
-                      <th scope="row" className="px-3 py-3 font-semibold">Run {row.seed}</th>
+                      <th scope="row" className="px-3 py-3 font-semibold">{copy.runPrefix} {row.seed}</th>
                       <td className="px-3 py-3">{row.step}</td>
                       <td className="px-3 py-3">{row.loss}</td>
                       <td className="px-3 py-3">{row.answers}</td>
@@ -329,12 +280,7 @@ export function ProjectExplainer() {
               </table>
             </div>
             <p className="mt-4 text-sm leading-6 text-morgan-muted">
-              Each run was allowed up to 600 update steps. We chose a saved
-              version by checking its errors on a separate validation set.
-              Lower error is better there, but it is not a score for general
-              intelligence. Run 11 was selected for the workspace
-              preview; it got both answers right in 5 of 10 held-out question
-              pairs.
+              {copy.runsSummary}
             </p>
           </div>
         </div>
@@ -342,15 +288,13 @@ export function ProjectExplainer() {
         <div className="mt-12 border-t border-morgan-line pt-8">
           <div className="max-w-3xl">
             <p className="font-code text-sm uppercase tracking-[.12em] text-morgan-yellow">
-              Fresh preview checks
+              {copy.freshLabel}
             </p>
             <h3 className="mt-2 font-editorial text-3xl">
-              It still makes simple mistakes.
+              {copy.freshTitle}
             </h3>
             <p className="mt-3 text-base leading-7 text-morgan-muted">
-              We tried three new prompts with the saved model. It stopped by
-              using its end marker (EOS). That only tells us generation ended;
-              it does not tell us whether an answer is right.
+              {copy.freshIntro}
             </p>
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-3">
@@ -359,15 +303,15 @@ export function ProjectExplainer() {
                 key={check.prompt}
                 className="border border-morgan-line bg-morgan-page p-4"
               >
-                <p className="text-sm leading-6 text-morgan-muted">{check.prompt}</p>
+                <p lang="en" className="text-sm leading-6 text-morgan-muted">{check.prompt}</p>
                 <p className="mt-3 text-sm">
-                  Expected: <strong>{check.expected}</strong>
+                  {copy.expected} <strong lang="en">{check.expected}</strong>
                 </p>
                 <p className="mt-1 text-sm">
-                  Model said: <strong>{check.actual}</strong>
+                  {copy.actual} <strong lang="en">{check.actual}</strong>
                 </p>
-                <p className={`mt-3 font-code text-sm ${check.result === "Correct" ? "text-morgan-cyan" : "text-morgan-yellow"}`}>
-                  {check.result}
+                <p className={`mt-3 font-code text-sm ${check.result === "Correct" ? "text-morgan-cyan" : "text-morgan-yellow"}`} aria-label={`${check.result === "Correct" ? copy.correct : copy.incorrect}. ${copy.expected} ${check.expected}. ${copy.actual} ${check.actual}.`}>
+                  {check.result === "Correct" ? copy.correct : copy.incorrect}
                 </p>
               </article>
             ))}
@@ -375,23 +319,17 @@ export function ProjectExplainer() {
         </div>
 
         <div className="mt-12 max-w-3xl border-t border-morgan-line pt-8">
-          <h3 className="font-editorial text-3xl">Why are the answers limited?</h3>
+          <h3 className="font-editorial text-3xl">{copy.limitsTitle}</h3>
           <p className="mt-4 text-base leading-7 text-morgan-muted">
-            This pilot is small, trained briefly, and sees a narrow set of
-            synthetic patterns. It generates one byte at a time and is capped
-            at eight output bytes. It can learn some examples without learning
-            a rule that works reliably on new wording.
+            {copy.limitsText}
           </p>
           <p className="mt-4 text-base leading-7 text-morgan-ink">
-            The exact cause of each wrong answer has not been established.
-            The measured conclusion is simpler: it is not reliable enough yet.
+            {copy.conclusion}
           </p>
         </div>
 
         <p className="mt-8 border-l-2 border-morgan-yellow pl-4 text-sm leading-6 text-morgan-muted">
-          The saved evidence pilot is available only in this unpublished
-          workspace preview. Its synthetic run files are kept out of public
-          assets and Git; the existing public deployment was not changed.
+          {copy.privacyNote}
         </p>
           </div>
         </details>
