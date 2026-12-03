@@ -87,3 +87,16 @@ form remain part of the practice record.
 ## Independent CPU run, 1 December 2026
 
 The prepared private corpus completed 80 optimizer steps in the Codex CPU environment. The corpus fingerprint matched the one above. The 94,528-parameter model scored 448 within-entry targets across nine held-out entries. Initial and final pooled losses were 62.701323 and 4.460003 nats per token, respectively, an improvement of 58.241320. Final perplexity was 86.488. Step zero was random initialization. These aggregate results describe next-token prediction on this split. Replit execution is tracked separately.
+
+## Replit three-seed CPU replication, 3 December 2026
+
+The prepared BPE pilot was run for 80 optimizer steps from three independent initializations on CPU with PyTorch 2.15.0. Each row reports pooled next-token loss and perplexity over the same 448 held-out target tokens. The private archive, records, fingerprints, per-entry scores, and checkpoints are not included here; these are aggregate metrics only.
+
+| Seed | Step-0 loss | Step-0 perplexity | Final loss | Final perplexity | Loss improvement |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 7331 | 62.701323 | 1.701527e27 | 4.460004 | 86.488 | 58.241320 |
+| 7332 | 61.082835 | 3.372393e26 | 4.776219 | 118.655 | 56.306616 |
+| 7333 | 62.147411 | 9.778618e26 | 4.832189 | 125.485 | 57.315222 |
+| Mean across seeds | — | — | 4.689470 | 110.209 | 57.287719 |
+
+Seed 7331 had the lowest final validation loss (4.373357 nats per token) and is the validation-selected run. The mean perplexity is the arithmetic mean of the three seed-specific perplexities. These results describe this narrow held-out text-prediction task only; they are not a general language-quality or model-readiness result. Redistribution rights for the source and derived weights remain unresolved, and no private weights are published.
