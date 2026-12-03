@@ -85,7 +85,7 @@ export function ProjectExplainer() {
             id="beginner-title"
             className="font-editorial text-5xl tracking-[-.04em] md:text-6xl"
           >
-            Archon, explained like I’m five
+            How does Archon learn from text?
           </h2>
           <p className="mt-6 text-lg leading-8 text-morgan-muted">
             Imagine a note that says, “There are 3 apples in box 8.” If you ask
@@ -102,14 +102,14 @@ export function ProjectExplainer() {
         >
           <p className="border-l-2 border-morgan-yellow bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
             <strong className="text-morgan-ink">Today’s preview:</strong> It
-            needs the internet, and inference runs on Replit—not on your phone,
-            tablet, or computer.
+            sends the example to Replit, where the model generates a reply.
+            You need an internet connection to try it.
           </p>
           <p className="border-l-2 border-morgan-cyan bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
             <strong className="text-morgan-ink">Design goal:</strong> After
-            installation, inference should work offline. Each phone, tablet, or
-            computer needs bounded work and memory plus measured battery and
-            thermal budgets; those on-device results are not proven yet.
+            installation, your device should generate replies offline. We still
+            need to measure how much memory and battery a run uses and how
+            warm the device gets.
           </p>
         </div>
 
@@ -165,6 +165,12 @@ export function ProjectExplainer() {
               Compact AI glossary
             </summary>
             <dl className="mt-3">
+              <Definition term="AI and LLM">
+                Artificial intelligence (AI) includes software that learns patterns
+                from examples. A large language model (LLM) uses those patterns
+                to predict the next piece of text. Archon’s pilots test this
+                idea on a small scale.
+              </Definition>
               <Definition term="Model">
                 A program trained to recognize patterns and produce a response
                 from text.
@@ -181,6 +187,20 @@ export function ProjectExplainer() {
               <Definition term="Checkpoint">
                 A saved copy of a model from one point in training.
               </Definition>
+              <Definition term="Parameters and weights">
+                Parameters are numbers the model can adjust during training.
+                A weights file stores their learned values. “2B” describes
+                roughly two billion parameters in Archon’s proposed larger model.
+              </Definition>
+              <Definition term="Quantization">
+                Storing model numbers with fewer bits can shrink the weights
+                file. To see whether that helps on a phone, we would compare
+                answers, memory use, and run time before and after conversion.
+              </Definition>
+              <Definition term="Corpus">
+                A collection of examples. In the manual-text pilot, each of
+                the 49 entries is one example, even if it contains many words.
+              </Definition>
               <Definition term="Seed">
                 A setting that makes a training run’s random choices repeatable.
               </Definition>
@@ -190,6 +210,16 @@ export function ProjectExplainer() {
               </Definition>
               <Definition term="Token">
                 One piece of text or data that a model processes at a time.
+              </Definition>
+              <Definition term="Tokenizer and BPE">
+                A tokenizer turns text into numbered pieces the model can use.
+                Byte-pair encoding (BPE) builds pieces by repeatedly joining
+                common neighboring pairs. The counting pilot reads individual
+                bytes instead.
+              </Definition>
+              <Definition term="Context window">
+                The number of pieces a model can use at once. The counting
+                preview has room for 96 tokens, including space for its reply.
               </Definition>
               <Definition term="UTF-8 byte">
                 A small unit used to encode text, with some characters needing
@@ -295,7 +325,8 @@ export function ProjectExplainer() {
                 </h3>
               </div>
               <p className="max-w-sm text-sm leading-6 text-morgan-muted">
-                A pair is correct only when both linked answers are correct.
+                Read the last two columns together. Seed 11 got 15 individual answers right.
+                Only five pairs had two correct answers.
               </p>
             </div>
             <div className="mt-4 overflow-x-auto">

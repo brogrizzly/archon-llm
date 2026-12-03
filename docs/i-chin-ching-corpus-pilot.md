@@ -7,6 +7,27 @@ The complete source and training archive is published in the
 This records the owner's statement; it is not an independent legal review.
 Automated tests continue to use project-authored synthetic records only.
 
+## Reading the results
+
+Think of covering the next piece of text in a passage. The model assigns a
+probability to each possible continuation, then we uncover what the author
+actually wrote. A **token** is one such piece. The pilot’s tokenizer can group
+bytes into common chunks, so a word can span several tokens.
+
+Of the 49 manual entries, 32 supplied practice material (**training**), eight
+helped choose a run (**validation**), and nine were set aside for the final
+score (**test**). Those nine entries supplied 448 next-token predictions.
+Each **seed** gave the model a different random starting point. All three
+runs used the same entries and made 80 updates to their adjustable numbers.
+
+In the table below, read across one row. **Loss** measures the penalty for
+assigning too little probability to the actual next token. For seed 7331,
+loss fell from 62.70 before training to 4.46 afterward. **Perplexity** expresses
+the same result on another scale. Lower values on either scale mean better
+predictions on these same texts. The final perplexity of 86.488 is a score,
+not a percentage of correct answers. Answering questions about a passage would
+require a separate test.
+
 ## Public handoff record
 
 The public handoff specifies 49 numbered records, assigned to 32 training,
@@ -51,8 +72,8 @@ production model or website asset. This is an owner-provided rights statement,
 not an independent legal opinion.
 
 Three independent initializations used the same prepared 80-step BPE settings
-and the same 448 held-out target tokens. Values below are pooled within-entry
-next-token metrics; no per-entry results or fingerprints are published.
+and the same 448 held-out target tokens. The table summarizes all 448 predictions. The release archive includes the
+detailed evaluation for each entry.
 
 | Seed | Step-0 loss | Step-0 perplexity | Final loss | Final perplexity | Loss improvement |
 | ---: | ---: | ---: | ---: | ---: | ---: |

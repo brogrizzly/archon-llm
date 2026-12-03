@@ -3,12 +3,22 @@
 Archon is an open-source language-model project. **Anchor** is the name for
 its mathematical foundation.
 
-> **Status: prototype.** This repository contains a small independently
-> initialized BPE pipeline pilot and a separate direct UTF-8 synthetic
-> evidence experiment. The latter did not meet its predeclared 9/10 pair
-> accuracy target. Neither is a general-purpose or released model. The
-> proposed 2B configuration remains unapproved. Anchor's G4LO formula is
-> recorded, while its execution semantics remain incomplete.
+**New to AI?** A language model learns from examples to predict the next piece
+of text. Archon has two small experiments you can follow.
+
+- In the [manual-text experiment](docs/i-chin-ching-corpus-pilot.md#reading-the-results),
+  the model saw part of a passage. Training helped it assign more probability
+  to the piece that actually came next, across three different starting points.
+- In the [counting experiment](docs/evidence-pilot-evaluation.md), the model
+  read short notes and answered questions about them. If a note gives a count
+  of zero, the answer is `0`. If the count is missing, the answer is
+  `unknown`. The selected run answered both questions correctly in 5 of 10
+  test pairs. The goal was 9 of 10.
+
+**Project status.** The proposed larger model would have about two billion
+parameters, the numbers that training adjusts. It still awaits approval and
+training. Some parts of Anchor’s formula still need precise definitions before
+the software can use them.
 
 ## Project areas
 
