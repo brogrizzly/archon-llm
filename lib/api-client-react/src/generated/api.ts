@@ -10,9 +10,14 @@ import {
   useQuery
 } from '@tanstack/react-query';
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
+  QueryClient,
   QueryFunction,
   QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -39,6 +44,26 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -90,7 +115,7 @@ export const getHealthCheckQueryKey = () => {
     }
 
 
-export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -105,7 +130,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
@@ -113,17 +138,53 @@ export type HealthCheckQueryError = ErrorType<unknown>
 
 
 /**
+ * Returns server health status
  * @summary Health check
  */
-
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof healthCheck>>,
+          TError,
+          Awaited<ReturnType<typeof healthCheck>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns server health status
+ * @summary Health check
+ */
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof healthCheck>>,
+          TError,
+          Awaited<ReturnType<typeof healthCheck>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns server health status
+ * @summary Health check
+ */
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns server health status
+ * @summary Health check
+ */
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getHealthCheckQueryOptions(options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -148,25 +209,11 @@ export const getGenerateArchonDemoUrl = () => {
  */
 export const generateArchonDemo = async (publicDemoInput: PublicDemoInput, options?: Parameters<typeof customFetch>[1]): Promise<PublicDemoOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<PublicDemoOutput>(getGenerateArchonDemoUrl(),
+  return customFetch<PublicDemoOutput>(getGenerateArchonDemoUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(publicDemoInput)
   }
 );}
@@ -210,17 +257,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type GenerateArchonDemoMutationVariables = {data: BodyType<PublicDemoInput>}
 
     /**
+ * Runs bounded, read-only inference using the server-selected public CC0 smoke-test checkpoint.
  * @summary Generate a short continuation with the public pilot
  */
 export const useGenerateArchonDemo = <TError = ErrorType<PublicDemoError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateArchonDemo>>, TError,GenerateArchonDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- ): UseMutationResult<
+ , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof generateArchonDemo>>,
         TError,
         GenerateArchonDemoMutationVariables,
         TContext
       > => {
-      return useMutation(getGenerateArchonDemoMutationOptions(options));
+      return useMutation(getGenerateArchonDemoMutationOptions(options), queryClient);
     }
 
 export const getGetEvidencePilotResultsUrl = () => {
@@ -257,7 +305,7 @@ export const getGetEvidencePilotResultsQueryKey = () => {
     }
 
 
-export const getGetEvidencePilotResultsQueryOptions = <TData = Awaited<ReturnType<typeof getEvidencePilotResults>>, TError = ErrorType<PublicDemoError>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEvidencePilotResults>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetEvidencePilotResultsQueryOptions = <TData = Awaited<ReturnType<typeof getEvidencePilotResults>>, TError = ErrorType<PublicDemoError>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvidencePilotResults>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -272,7 +320,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEvidencePilotResults>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEvidencePilotResults>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetEvidencePilotResultsQueryResult = NonNullable<Awaited<ReturnType<typeof getEvidencePilotResults>>>
@@ -280,17 +328,53 @@ export type GetEvidencePilotResultsQueryError = ErrorType<PublicDemoError>
 
 
 /**
+ * Returns aggregate metrics from the frozen synthetic evidence evaluation.
  * @summary Read measured three-seed evidence-pilot results
  */
-
 export function useGetEvidencePilotResults<TData = Awaited<ReturnType<typeof getEvidencePilotResults>>, TError = ErrorType<PublicDemoError>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEvidencePilotResults>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvidencePilotResults>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEvidencePilotResults>>,
+          TError,
+          Awaited<ReturnType<typeof getEvidencePilotResults>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns aggregate metrics from the frozen synthetic evidence evaluation.
+ * @summary Read measured three-seed evidence-pilot results
+ */
+export function useGetEvidencePilotResults<TData = Awaited<ReturnType<typeof getEvidencePilotResults>>, TError = ErrorType<PublicDemoError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvidencePilotResults>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEvidencePilotResults>>,
+          TError,
+          Awaited<ReturnType<typeof getEvidencePilotResults>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns aggregate metrics from the frozen synthetic evidence evaluation.
+ * @summary Read measured three-seed evidence-pilot results
+ */
+export function useGetEvidencePilotResults<TData = Awaited<ReturnType<typeof getEvidencePilotResults>>, TError = ErrorType<PublicDemoError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvidencePilotResults>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns aggregate metrics from the frozen synthetic evidence evaluation.
+ * @summary Read measured three-seed evidence-pilot results
+ */
+export function useGetEvidencePilotResults<TData = Awaited<ReturnType<typeof getEvidencePilotResults>>, TError = ErrorType<PublicDemoError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvidencePilotResults>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetEvidencePilotResultsQueryOptions(options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -315,25 +399,11 @@ export const getGenerateEvidencePilotOutputUrl = () => {
  */
 export const generateEvidencePilotOutput = async (evidencePilotInput: EvidencePilotInput, options?: Parameters<typeof customFetch>[1]): Promise<EvidencePilotOutput> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<EvidencePilotOutput>(getGenerateEvidencePilotOutputUrl(),
+  return customFetch<EvidencePilotOutput>(getGenerateEvidencePilotOutputUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(evidencePilotInput)
   }
 );}
@@ -377,15 +447,16 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type GenerateEvidencePilotOutputMutationVariables = {data: BodyType<EvidencePilotInput>}
 
     /**
+ * Uses the validation-selected saved checkpoint with read-only direct UTF-8 inference.
  * @summary Generate a bounded answer from the selected evidence pilot
  */
 export const useGenerateEvidencePilotOutput = <TError = ErrorType<PublicDemoError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateEvidencePilotOutput>>, TError,GenerateEvidencePilotOutputMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- ): UseMutationResult<
+ , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof generateEvidencePilotOutput>>,
         TError,
         GenerateEvidencePilotOutputMutationVariables,
         TContext
       > => {
-  return useMutation(getGenerateEvidencePilotOutputMutationOptions(options));
-}
+      return useMutation(getGenerateEvidencePilotOutputMutationOptions(options), queryClient);
+    }

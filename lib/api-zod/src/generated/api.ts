@@ -16,16 +16,18 @@ export const HealthCheckResponse = zod.object({
   "status": zod.string()
 })
 
+
 /**
  * Runs bounded, read-only inference using the server-selected public CC0 smoke-test checkpoint.
  * @summary Generate a short continuation with the public pilot
  */
+export const generateArchonDemoBodyPromptMin = 1;
 export const generateArchonDemoBodyPromptMax = 8192;
 
 
 
 export const GenerateArchonDemoBody = zod.object({
-  "prompt": zod.string().min(1).max(generateArchonDemoBodyPromptMax)
+  "prompt": zod.string().min(generateArchonDemoBodyPromptMin).max(generateArchonDemoBodyPromptMax)
 })
 
 export const generateArchonDemoResponseModelDigestRegExp = new RegExp('^[a-f0-9]{64}$');
@@ -50,32 +52,32 @@ export const getEvidencePilotResultsResponseSeedsItemSelectedCheckpointDigestReg
 export const GetEvidencePilotResultsResponse = zod.object({
   "preview_seed": zod.union([zod.literal(11),zod.literal(22),zod.literal(33)]),
   "preview_checkpoint_digest": zod.string().regex(getEvidencePilotResultsResponsePreviewCheckpointDigestRegExp),
-  "parameter_count": zod.number().int(),
-  "steps_per_seed": zod.number().int(),
-  "batch_size": zod.number().int(),
-  "generation_cap_bytes": zod.number().int(),
-  "context_bytes": zod.number().int(),
-  "test_pair_count": zod.number().int(),
-  "test_answer_count": zod.number().int(),
+  "parameter_count": zod.int(),
+  "steps_per_seed": zod.int(),
+  "batch_size": zod.int(),
+  "generation_cap_bytes": zod.int(),
+  "context_bytes": zod.int(),
+  "test_pair_count": zod.int(),
+  "test_answer_count": zod.int(),
   "codec": zod.string(),
   "torch_version": zod.string(),
   "complete_pair_mean": zod.number(),
-  "complete_pair_min": zod.number().int(),
-  "complete_pair_max": zod.number().int(),
-  "seeds_meeting_first_pass": zod.number().int(),
+  "complete_pair_min": zod.int(),
+  "complete_pair_max": zod.int(),
+  "seeds_meeting_first_pass": zod.int(),
   "seeds": zod.array(zod.object({
   "seed": zod.union([zod.literal(11),zod.literal(22),zod.literal(33)]),
-  "selection_step": zod.number().int(),
+  "selection_step": zod.int(),
   "validation_answer_token_loss": zod.number(),
-  "start_correct_answers": zod.number().int(),
-  "start_complete_pairs": zod.number().int(),
-  "start_empty_outputs": zod.number().int(),
-  "start_invented_counts": zod.number().int(),
+  "start_correct_answers": zod.int(),
+  "start_complete_pairs": zod.int(),
+  "start_empty_outputs": zod.int(),
+  "start_invented_counts": zod.int(),
   "start_checkpoint_digest": zod.string().regex(getEvidencePilotResultsResponseSeedsItemStartCheckpointDigestRegExp),
-  "selected_correct_answers": zod.number().int(),
-  "selected_complete_pairs": zod.number().int(),
-  "selected_empty_outputs": zod.number().int(),
-  "selected_invented_counts": zod.number().int(),
+  "selected_correct_answers": zod.int(),
+  "selected_complete_pairs": zod.int(),
+  "selected_empty_outputs": zod.int(),
+  "selected_invented_counts": zod.int(),
   "selected_meets_first_pass": zod.boolean(),
   "selected_checkpoint_digest": zod.string().regex(getEvidencePilotResultsResponseSeedsItemSelectedCheckpointDigestRegExp)
 }))
@@ -86,12 +88,13 @@ export const GetEvidencePilotResultsResponse = zod.object({
  * Uses the validation-selected saved checkpoint with read-only direct UTF-8 inference.
  * @summary Generate a bounded answer from the selected evidence pilot
  */
+export const generateEvidencePilotOutputBodyPromptMin = 1;
 export const generateEvidencePilotOutputBodyPromptMax = 84;
 
 
 
 export const GenerateEvidencePilotOutputBody = zod.object({
-  "prompt": zod.string().min(1).max(generateEvidencePilotOutputBodyPromptMax)
+  "prompt": zod.string().min(generateEvidencePilotOutputBodyPromptMin).max(generateEvidencePilotOutputBodyPromptMax)
 })
 
 export const generateEvidencePilotOutputResponseCheckpointDigestRegExp = new RegExp('^[a-f0-9]{64}$');
@@ -101,7 +104,7 @@ export const GenerateEvidencePilotOutputResponse = zod.object({
   "raw_answer": zod.string().nullable(),
   "finish_status": zod.enum(['eos', 'cap', 'invalid_output']),
   "selected_seed": zod.union([zod.literal(11),zod.literal(22),zod.literal(33)]),
-  "selection_step": zod.number().int(),
+  "selection_step": zod.int(),
   "validation_answer_token_loss": zod.number(),
   "checkpoint_digest": zod.string().regex(generateEvidencePilotOutputResponseCheckpointDigestRegExp)
 })
