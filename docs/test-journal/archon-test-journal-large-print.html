@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Archon Model Test Journal — Large Print</title>
+<style>
+  @page { size: Letter; margin: 0; }
+  * { box-sizing: border-box; }
+  :root { --forest:#23452b; --copper:#8a431e; --ink:#11130f; --rule:#55594f; --pale:#f3f1e9; }
+  html, body { margin:0; padding:0; color:var(--ink); background:#e7e5df; font-family:Arial,Helvetica,sans-serif; }
+  .page {
+    position:relative; width:8.5in; height:11in; margin:16px auto; padding:.48in .55in .48in;
+    background:white; overflow:hidden;
+  }
+  .topline { display:flex; justify-content:space-between; border-bottom:4px solid var(--forest); padding-bottom:9px; }
+  .brand { color:var(--forest); font-size:12px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+  h1 { font-family:Georgia,serif; font-size:28px; line-height:1.1; margin:12px 0 5px; }
+  .sub { font-size:13px; line-height:1.4; }
+  .instruction { background:var(--pale); border-left:6px solid var(--copper); padding:10px 12px; margin:14px 0; font-size:13px; line-height:1.45; }
+  .section { margin-top:14px; }
+  .section-title { color:var(--forest); font-size:16px; font-weight:800; letter-spacing:.25px; margin-bottom:7px; }
+  .field-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 18px; }
+  .field { height:42px; border-bottom:2px solid var(--rule); position:relative; padding-top:18px; }
+  .field label { position:absolute; top:0; left:0; font-size:12px; font-weight:700; }
+  .checks { font-size:14px; line-height:1.9; }
+  .box { display:inline-block; width:17px; height:17px; border:2px solid var(--ink); margin:0 6px 0 12px; vertical-align:-2px; }
+  .checks .box:first-of-type { margin-left:0; }
+  .writing {
+    border:2px solid var(--rule);
+    background:repeating-linear-gradient(to bottom, white 0, white 31px, #9b9e95 32px, white 33px);
+  }
+  .prompt { height:278px; }
+  .expected { height:112px; }
+  .actual { height:190px; }
+  .notes { height:93px; }
+  .note { font-size:12px; line-height:1.4; margin:0 0 7px; }
+  .photo-steps { padding:10px 12px; border:2px solid var(--rule); font-size:14px; line-height:1.48; }
+  .photo-steps p { margin:0 0 5px; }
+  .photo-steps p:last-child { margin-bottom:0; }
+  .paired { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .short-fields { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+  footer {
+    position:absolute; bottom:.22in; left:.55in; right:.55in; border-top:1px solid #77796f;
+    padding-top:6px; display:flex; justify-content:space-between; font-size:11px; color:#292c27;
+  }
+  @media print {
+    html,body { background:white; }
+    .page { margin:0; break-after:page; page-break-after:always; }
+    .page:last-child { break-after:auto; page-break-after:auto; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="topline"><div class="brand">Morgan · Archon</div><div class="brand">Page 1 of 2 · Setup</div></div>
+  <h1>Model Test Journal</h1>
+  <div class="sub">Large-print worksheet · Use both pages for one test. Print at 100% on US Letter paper.</div>
+  <div class="instruction"><b>One test per sheet.</b> Write the exact prompt and expected answer before running. Change one detail at a time. Copy the model’s actual output exactly. Do not record passwords or personal information.</div>
+
+  <div class="section">
+    <div class="section-title">1 · Identify the test</div>
+    <div class="field-grid">
+      <div class="field"><label>Date and time</label></div>
+      <div class="field"><label>Test ID</label></div>
+      <div class="field"><label>Purpose / question</label></div>
+      <div class="field"><label>Checkpoint name and seed</label></div>
+      <div class="field"><label>Checkpoint SHA-256 or short label</label></div>
+      <div class="field"><label>Runtime and device</label></div>
+    </div>
+    <div class="checks" style="margin-top:8px"><b>Pilot:</b><span class="box"></span>BPE token generator <span class="box"></span>Direct UTF-8 count-answer <span class="box"></span>Other</div>
+    <div class="checks"><b>Test set:</b><span class="box"></span>Training / replay <span class="box"></span>Validation <span class="box"></span>Held-out <span class="box"></span>Boundary <span class="box"></span>Offline / device</div>
+    <div class="checks"><b>Network:</b><span class="box"></span>Online <span class="box"></span>Airplane mode <span class="box"></span>Not checked</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">2 · Exact prompt</div>
+    <p class="note">Copy punctuation, spaces, and line breaks. Record generation settings on page 2.</p>
+    <div class="writing prompt"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">3 · Expected answer or behavior</div>
+    <div class="writing expected"></div>
+  </div>
+  <footer><span>Archon is a research pilot, not a general-purpose model.</span><span>Test ID: ____________________</span></footer>
+</main>
+
+<main class="page">
+  <div class="topline"><div class="brand">Morgan · Archon</div><div class="brand">Page 2 of 2 · Run and evidence</div></div>
+  <h1>Record the result</h1>
+  <div class="sub">Test ID: ____________________________________ &nbsp;&nbsp; Date: __________________</div>
+
+  <div class="section">
+    <div class="section-title">4 · Actual model output — copy exactly</div>
+    <div class="writing actual"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">5 · Settings and outcome</div>
+    <div class="short-fields">
+      <div class="field"><label>Decode: greedy / other</label></div>
+      <div class="field"><label>Maximum new tokens</label></div>
+      <div class="field"><label>Context / input limit</label></div>
+    </div>
+    <div class="checks" style="margin-top:8px"><b>Finish:</b><span class="box"></span>EOS <span class="box"></span>Token limit <span class="box"></span>Cancelled <span class="box"></span>Error</div>
+    <div class="checks"><b>Compared with expected:</b><span class="box"></span>Correct <span class="box"></span>Incorrect <span class="box"></span>Context-limited <span class="box"></span>Not scored</div>
+    <p class="note"><b>EOS means generation stopped. It does not mean the answer was verified.</b></p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">6 · Optional phone photo — use a second device</div>
+    <div class="photo-steps">
+      <p><b>1.</b> On the test phone, enlarge text or zoom if helpful. Keep the result visible.</p>
+      <p><b>2.</b> Set the phone securely on a flat surface, screen facing the camera. Adjust the angle to reduce glare.</p>
+      <p><b>3.</b> Photograph the prompt, output, and finish status with the second device. Take one test per photo and keep unrelated personal information out of frame.</p>
+    </div>
+    <div class="field-grid" style="margin-top:8px">
+      <div class="field"><label>Photo ID / filename</label></div>
+      <div class="field"><label>Camera device</label></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="paired">
+      <div><div class="section-title">What changed from the last test?</div><div class="writing notes"></div></div>
+      <div><div class="section-title">Notes / next test</div><div class="writing notes"></div></div>
+    </div>
+  </div>
+
+  <div class="section instruction">
+    <b>Count-test sequence:</b> ask about 3 apples in box 8 → change only the count to 0 → remove the apple count but keep box 8. Expected answers: 3 → 0 → unknown. Write the model’s actual answers above.
+  </div>
+  <footer><span>Keep the expected answer separate from what the model said.</span><span>Test ID: ____________________</span></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Archon Model Test Journal</title>
+<style>
+  @page { size: Letter; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e8e5df; color: #20231d; font-family: Arial, Helvetica, sans-serif; }
+  .page { width: 8.5in; height: 11in; margin: 18px auto; padding: .38in .43in .30in; background: #fffdf8; position: relative; overflow: hidden; }
+  :root { --forest: #365b3c; --olive: #758347; --copper: #a55e32; --ink: #20231d; --line: #a8aa9d; --pale: #f3f1e9; }
+  .topline { display:flex; justify-content:space-between; align-items:center; border-bottom: 3px solid var(--forest); padding-bottom: 8px; }
+  .brand { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--forest); font-weight: 700; }
+  h1 { font-family: Georgia, serif; font-size: 25px; margin: 5px 0 2px; line-height: 1.05; }
+  .sub { font-size: 10px; color: #55584f; }
+  .instruction { margin: 9px 0 8px; padding: 6px 9px; background: var(--pale); border-left: 4px solid var(--copper); font-size: 9px; line-height: 1.35; }
+  .section { margin-top: 7px; }
+  .section-title { font-size: 9px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--forest); margin-bottom: 4px; }
+  .grid { display:grid; gap: 6px 10px; }
+  .meta { grid-template-columns: 1fr 1fr 1.2fr; }
+  .meta2 { grid-template-columns: 1fr 1.5fr 1fr; margin-top: 7px; }
+  .field { height: 25px; border-bottom: 1px solid var(--line); position:relative; padding-top: 11px; }
+  .field label { position:absolute; top:0; left:0; font-size:8px; color:#55584f; }
+  .checks { font-size: 8.5px; line-height: 1.7; white-space: nowrap; }
+  .check { display:inline-block; width:9px; height:9px; border:1px solid #77796d; vertical-align:-1px; margin: 0 3px 0 8px; }
+  .check:first-child { margin-left:0; }
+  .promptbox { height: 180px; border:1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, #d9d9d2 24px, transparent 25px); padding:5px; }
+  .prompt-note { font-size:8px; color:#55584f; margin: 0 0 4px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .answerbox { height:90px; border:1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent 19px, #d9d9d2 20px, transparent 21px); padding:5px; }
+  .actualbox { height:140px; border:1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent 19px, #d9d9d2 20px, transparent 21px); padding:5px; }
+  .settings { grid-template-columns: 1fr 1fr 1.4fr; }
+  .finish { display:grid; grid-template-columns:1.25fr 1fr; gap:8px; }
+  .notesbox { height:66px; border:1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent 19px, #d9d9d2 20px, transparent 21px); }
+  .sequence { background:#f7f5ef; padding:5px 8px; font-size:8px; line-height:1.35; }
+  .sequence strong { color:var(--copper); }
+  footer { position:absolute; left:.43in; right:.43in; bottom:.14in; border-top:1px solid #b9baaf; padding-top:4px; font-size:7px; color:#55584f; display:flex; justify-content:space-between; }
+  @media print { html,body { background:white; } .page { margin:0; box-shadow:none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="topline"><div class="brand">Morgan · Archon</div><div class="brand">One sheet per test</div></div>
+  <h1>Model Test Journal</h1>
+  <div class="sub">A paper record for prompts, model runs, and offline checks</div>
+  <div class="instruction"><b>Keep tests comparable:</b> write the exact prompt and settings. Change one detail at a time. Record what the model actually produced, even when it is wrong. For phone evidence, set the phone down and photograph its screen with a second device; note the photo ID below. Keep unrelated personal information out of frame.</div>
+
+  <div class="section-title">1 · Identify this test</div>
+  <div class="grid meta">
+    <div class="field"><label>Date / time</label></div><div class="field"><label>Test ID</label></div><div class="field"><label>Purpose / question</label></div>
+  </div>
+  <div class="checks" style="margin-top:5px"><b>Pilot:</b><span class="check"></span>BPE token generator<span class="check"></span>Direct UTF-8 count-answer<span class="check"></span>Other: ____________</div>
+  <div class="checks"><b>Test set:</b><span class="check"></span>Training/replay<span class="check"></span>Validation<span class="check"></span>Held-out<span class="check"></span>Boundary<span class="check"></span>Offline/device</div>
+  <div class="grid meta2">
+    <div class="field"><label>Checkpoint / seed</label></div><div class="field"><label>Checkpoint SHA-256 (or short label)</label></div><div class="field"><label>Runtime / device</label></div>
+  </div>
+  <div class="checks" style="margin-top:5px"><b>Network:</b><span class="check"></span>Online<span class="check"></span>Airplane mode / offline<span class="check"></span>Not checked &nbsp;&nbsp; <b>Run:</b><span class="check"></span>First try<span class="check"></span>Repeat of test ID: __________</div>
+
+  <div class="section">
+    <div class="section-title">2 · Exact input</div>
+    <p class="prompt-note">Copy the prompt exactly, including punctuation, spaces, and line breaks. Include the generation settings below.</p>
+    <div class="promptbox"></div>
+  </div>
+
+  <div class="section">
+    <div class="pair">
+      <div><div class="section-title">Expected answer / behavior</div><div class="answerbox"></div></div>
+      <div><div class="section-title">Actual model output · copy exactly</div><div class="actualbox"></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">3 · Settings and result</div>
+    <div class="grid settings">
+      <div class="field"><label>Decode: greedy / other</label></div><div class="field"><label>Max new tokens</label></div><div class="field"><label>Context limit / input length</label></div>
+    </div>
+    <div class="finish" style="margin-top:6px">
+      <div class="checks"><b>Finish reason:</b><span class="check"></span>EOS<span class="check"></span>Token limit<span class="check"></span>Cancelled<span class="check"></span>Error</div>
+      <div class="checks"><b>Result:</b><span class="check"></span>Match<span class="check"></span>Mismatch<span class="check"></span>Limited<span class="check"></span>Error</div>
+    </div>
+    <div class="checks"><b>Compared with expected:</b><span class="check"></span>Correct<span class="check"></span>Incorrect<span class="check"></span>Context-limited<span class="check"></span>Not scored</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">4 · Optional phone photo evidence</div>
+    <div class="grid meta2">
+      <div class="field"><label>Photo ID / filename</label></div>
+      <div class="field"><label>Second device used as camera</label></div>
+      <div class="field"><label>Photo date / time</label></div>
+    </div>
+    <div class="checks" style="margin-top:5px"><span class="check"></span>Prompt and output visible<span class="check"></span>Finish status visible<span class="check"></span>One test per photo<span class="check"></span>No unrelated personal info</div>
+  </div>
+
+  <div class="section">
+    <div class="pair">
+      <div><div class="section-title">5 · What changed from the previous test?</div><div class="answerbox" style="height:75px"></div></div>
+      <div><div class="section-title">Notes / next test</div><div class="answerbox" style="height:75px"></div></div>
+    </div>
+  </div>
+  <div class="section sequence"><strong>Simple count sequence:</strong> ask about 3 apples in box 8 → change only the count to 0 → remove the apple count but keep box 8. Expected: 3 → 0 → unknown. Record the actual output separately. <b>EOS only means generation stopped; it does not verify an answer.</b></div>
+  <footer><span>Archon is a research pilot; a passing test is not proof of general ability.</span><span>Print at 100% · US Letter</span></footer>
+</main>
+</body>
+</html>
