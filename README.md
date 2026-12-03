@@ -23,6 +23,8 @@ its mathematical foundation.
 - [`docs/private-offline-milestone.md`](docs/private-offline-milestone.md) —
   Safetensors integrity, browser-local inference parity, and remaining phone
   checks.
+- [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md) —
+  F32 versus experimental INT8 files, host output changes, and phone-test limits.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
   compliance attestation.
 - [`threat_model.md`](threat_model.md) — prototype trust boundaries and
@@ -102,6 +104,18 @@ contains the 80-step CPU pilot checkpoint, tokenizer, manifest, and evaluation
 record. It is a 94,528-parameter pipeline smoke test, not the proposed 2B model
 or a general-purpose language model. The corpus and derived pilot artifacts
 are released under CC0 1.0; source code remains under MIT.
+
+The workspace website can export this public checkpoint as a data-only F32
+reference and an experimental row-wise INT8 comparison file:
+
+```sh
+./.pythonlibs/bin/python -m archon.export_public_bpe_bundles
+./.pythonlibs/bin/python -m archon.verify_public_bpe_bundles
+```
+
+The generated downloads are kept out of Git and the app's automatic offline
+cache. They are not proof of on-device speed, accuracy, battery life, or energy
+use.
 
 ## License
 

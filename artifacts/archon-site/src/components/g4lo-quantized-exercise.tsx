@@ -1,10 +1,13 @@
 import {
   calculateG4loDisplacementFixture,
   G4LO_DISPLACEMENT_FIXTURE,
-} from "@workspace/anchor-core";
-import type { PublicBpeBundleExpectation } from "@workspace/archon-inference/browser";
+  PUBLIC_BPE_BUNDLE_PINS,
+  type PublicBpeBundleExpectation,
+} from "@workspace/archon-inference/browser";
 import { ArrowDown, Download, LoaderCircle, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useAccessibilityPreferences } from "./accessibility-settings";
+import { getG4loCopy } from "./g4lo-copy";
 
 type BundleRecord = PublicBpeBundleExpectation & {
   readonly file: string;
@@ -62,35 +65,46 @@ function parseManifest(value: unknown): BundleManifest {
     manifest.format !== "archon-public-bpe-downloads-v1" ||
     manifest.license !== "CC0-1.0" ||
     manifest.parameter_count !== 94_528 ||
+    manifest.seed !== 7331 ||
+    manifest.source_checkpoint_sha256 !==
+      PUBLIC_BPE_BUNDLE_PINS.sourceCheckpointSha256 ||
+    manifest.tokenizer_sha256 !== PUBLIC_BPE_BUNDLE_PINS.tokenizerSha256 ||
     !files ||
     !files.reference ||
     !files.quantized
   ) {
     throw new Error("The public model download manifest is incomplete or unsupported.");
   }
-  for (const record of [files.reference, files.quantized]) {
+  const records = [
+    [files.reference, PUBLIC_BPE_BUNDLE_PINS.reference],
+    [files.quantized, PUBLIC_BPE_BUNDLE_PINS.quantized],
+  ] as const;
+  for (const [record, pin] of records) {
     if (
       !Number.isSafeInteger(record.bytes) ||
-      record.bytes <= 0 ||
-      record.bytes > 1_048_576 ||
-      !/^[a-f0-9]{64}$/.test(record.sha256) ||
-      !/^[a-z0-9-]+\.safetensors$/.test(record.file)
+      record.bytes !== pin.bytes ||
+      record.sha256 !== pin.sha256 ||
+      record.quantization !== pin.quantization ||
+      record.file !== pin.file
     ) {
-      throw new Error("A public model download record failed its size or digest checks.");
+      throw new Error("A public model download does not match its pinned size and digest.");
     }
   }
   return manifest as BundleManifest;
 }
 
-function parseCoordinate(value: string): { value?: number; error?: string } {
-  if (value.trim() === "") return { error: "Enter a displacement." };
+function parseCoordinate(
+  value: string,
+  copy: ReturnType<typeof getG4loCopy>,
+): { value?: number; error?: string } {
+  if (value.trim() === "") return { error: copy.emptyError };
   const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return { error: "Enter a finite number." };
+  if (!Number.isFinite(parsed)) return { error: copy.finiteError };
   if (Math.abs(parsed) > G4LO_DISPLACEMENT_FIXTURE.maximumAbsoluteInput) {
-    return { error: "Use a value from −1,000,000 to 1,000,000." };
+    return { error: copy.rangeError };
   }
   if (Math.abs(parsed * 1_000_000 - Math.round(parsed * 1_000_000)) > 1e-7) {
-    return { error: "Use no more than six decimal places." };
+    return { error: copy.precisionError };
   }
   return { value: parsed };
 }
@@ -107,14 +121,17 @@ function readableSize(bytes: number): string {
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-function finishDescription(reason: string): string {
+function finishDescription(
+  reason: string,
+  copy: ReturnType<typeof getG4loCopy>,
+): string {
   switch (reason) {
     case "eos":
-      return "EOS: generation stopped at its end marker; this does not verify an answer.";
+      return copy.finishEos;
     case "max_new_tokens":
-      return "Stopped at the 16-token generation limit.";
+      return copy.finishCap;
     case "invalid_output":
-      return "The model output was not valid UTF-8 text.";
+      return copy.finishInvalid;
     default:
       return `Finished with status: ${reason}.`;
   }
@@ -124,10 +141,12 @@ function OutputCard({
   title,
   subtitle,
   output,
+  copy,
 }: {
   title: string;
   subtitle: string;
   output?: ModelOutput;
+  copy: ReturnType<typeof getG4loCopy>;
 }) {
   return (
     <article className="min-w-0 rounded-sm border border-morgan-line bg-morgan-page p-4 sm:p-5">
@@ -136,7 +155,7 @@ function OutputCard({
       {output ? (
         <>
           <p className="mt-4 font-code text-[11px] uppercase tracking-[.12em] text-morgan-yellow">
-            Raw model continuation
+            {copy.rawOutput}
           </p>
           <p
             className="mt-2 min-h-16 overflow-wrap-anywhere whitespace-pre-wrap rounded-sm border border-morgan-line p-3 font-code text-base leading-7 text-morgan-ink"
@@ -149,17 +168,19 @@ function OutputCard({
                 : "[empty output]"}
           </p>
           <p className="mt-3 text-sm leading-6 text-morgan-muted">
-            {finishDescription(output.finishReason)} Generated {output.tokenCount} tokens.
+            {finishDescription(output.finishReason, copy)} Generated {output.tokenCount} tokens.
           </p>
         </>
       ) : (
-        <p className="mt-4 text-sm text-morgan-muted">Run a comparison to see the model's actual output.</p>
+        <p className="mt-4 text-sm text-morgan-muted">{copy.noOutput}</p>
       )}
     </article>
   );
 }
 
 export function G4loQuantizedExercise() {
+  const { language, mathDisplay } = useAccessibilityPreferences();
+  const copy = getG4loCopy(language);
   const [manifest, setManifest] = useState<BundleManifest | null>(null);
   const [manifestError, setManifestError] = useState<string | null>(null);
   const [horizontal, setHorizontal] = useState("3");
@@ -215,16 +236,14 @@ export function G4loQuantizedExercise() {
     };
   }, []);
 
-  const horizontalResult = parseCoordinate(horizontal);
-  const verticalResult = parseCoordinate(vertical);
-  const validDisplacements =
-    horizontalResult.value !== undefined && verticalResult.value !== undefined;
-  const fixture = validDisplacements
-    ? calculateG4loDisplacementFixture(
-        horizontalResult.value,
-        verticalResult.value,
-      )
-    : null;
+  const horizontalResult = parseCoordinate(horizontal, copy);
+  const verticalResult = parseCoordinate(vertical, copy);
+  const parsedHorizontal = horizontalResult.value;
+  const parsedVertical = verticalResult.value;
+  const fixture =
+    parsedHorizontal !== undefined && parsedVertical !== undefined
+      ? calculateG4loDisplacementFixture(parsedHorizontal, parsedVertical)
+      : null;
   const prompt = fixture
     ? makePrompt(fixture.proposed.x, fixture.proposed.y)
     : null;
@@ -237,7 +256,7 @@ export function G4loQuantizedExercise() {
     quantizedFile.size <= 1_048_576 &&
     !busy;
 
-  const stopWorker = (message = "Stopped. No model continues running in the background.") => {
+  const stopWorker = (message = copy.stopped) => {
     workerRef.current?.terminate();
     workerRef.current = null;
     setWorkerReady(false);
@@ -259,7 +278,7 @@ export function G4loQuantizedExercise() {
         setWorkerReady(true);
         setBusy(false);
         setStatus(
-          `Both files passed digest checks. Float reference ${message.referenceDigest.slice(0, 12)}…; 8-bit file ${message.quantizedDigest.slice(0, 12)}….`,
+          `${copy.verified} F32 ${message.referenceDigest.slice(0, 12)}…; 8-bit ${message.quantizedDigest.slice(0, 12)}….`,
         );
         setError(null);
       } else if (message.type === "comparison") {
@@ -268,7 +287,7 @@ export function G4loQuantizedExercise() {
           quantized: message.quantized,
         });
         setBusy(false);
-        setStatus("Both local model runs finished. No network fallback was used.");
+        setStatus(copy.finished);
         setError(null);
       } else {
         setBusy(false);
@@ -282,7 +301,7 @@ export function G4loQuantizedExercise() {
       workerRef.current = null;
       setWorkerReady(false);
       setBusy(false);
-      setError("The local model worker stopped unexpectedly. Select the files and load them again.");
+      setError(copy.unexpectedWorker);
     };
     return worker;
   };
@@ -292,7 +311,7 @@ export function G4loQuantizedExercise() {
     setBusy(true);
     setComparison(null);
     setError(null);
-    setStatus("Reading and verifying the two selected files on this device…");
+    setStatus(copy.reading);
     const worker = createWorker();
     try {
       const [referenceBytes, quantizedBytes] = await Promise.all([
@@ -327,7 +346,7 @@ export function G4loQuantizedExercise() {
       setError(
         cause instanceof Error
           ? cause.message
-          : "The selected model files could not be read.",
+          : copy.readingError,
       );
       setStatus(null);
     }
@@ -336,12 +355,12 @@ export function G4loQuantizedExercise() {
   const compareOutputs = () => {
     if (!workerRef.current || !workerReady || !prompt || busy) return;
     if (new TextEncoder().encode(prompt).byteLength > modelPromptLimitBytes) {
-      setError("The generated model prompt exceeds its 512-byte limit.");
+      setError(copy.promptTooLong);
       return;
     }
     setBusy(true);
     setError(null);
-    setStatus("Running one short, local comparison…");
+    setStatus(copy.running);
     setComparison(null);
     workerRef.current.postMessage({ type: "compare", prompt });
   };
@@ -355,7 +374,7 @@ export function G4loQuantizedExercise() {
     setComparison(null);
   };
   const updateFile = (kind: "reference" | "quantized", file: File | null) => {
-    stopWorker("Files changed. Load both verified files again before running.");
+    stopWorker(copy.filesChanged);
     if (kind === "reference") setReferenceFile(file);
     else setQuantizedFile(file);
   };
@@ -376,54 +395,52 @@ export function G4loQuantizedExercise() {
         <div className="grid gap-8 md:grid-cols-[.82fr_1.18fr] md:gap-12">
           <div>
             <p className="font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">
-              01 / Anchor math exercise
+              {copy.eyebrow}
             </p>
             <h2
               id="g4lo-math-title"
               className="mt-4 font-editorial text-4xl leading-tight tracking-[-.04em] sm:text-5xl"
             >
-              Try the G4LO distance fixture.
+              {copy.title}
             </h2>
             <p className="mt-5 max-w-lg text-base leading-7 text-morgan-muted">
-              Change the horizontal and vertical movement. A small local calculator
-              computes a six-coordinate denominator; the tiny language model gives
-              a separate text continuation.
+              {copy.intro}
             </p>
             <p className="mt-5 border-l-2 border-morgan-yellow pl-4 text-sm leading-6 text-morgan-ink">
-              This is only a geometry fixture. It does not resolve the full G4LO
-              formula, Π, or the numerator, and it cannot write to a ledger.
+              {copy.unresolved}
             </p>
             <a
               href="#g4lo-displacement"
               className="mt-6 inline-flex min-h-12 items-center gap-2 font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
             >
-              Jump to the displacement fields <ArrowDown size={16} />
+              {copy.jump} <ArrowDown size={16} />
             </a>
           </div>
 
           <div className="space-y-8">
             <section
               id="g4lo-displacement"
+      tabIndex={-1}
               className="rounded-sm border border-morgan-line p-4 sm:p-6"
               aria-labelledby="g4lo-input-title"
             >
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                 <div>
                   <p className="font-code text-[11px] uppercase tracking-[.16em] text-morgan-yellow">
-                    Calculator · default is 3–4–5
+                    {copy.calculator}
                   </p>
                   <h3 id="g4lo-input-title" className="mt-2 font-editorial text-3xl">
-                    Enter the movement
+                    {copy.inputTitle}
                   </h3>
                 </div>
                 <p className="max-w-xs text-sm leading-6 text-morgan-muted">
-                  Inputs are limited to ±1,000,000 and six decimal places.
+                  {copy.bounds}
                 </p>
               </div>
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <label className="block text-base font-semibold">
-                  Horizontal displacement, x (metres)
+                  {copy.xLabel}
                   <input
                     className="mt-2 min-h-14 w-full rounded-sm border border-morgan-line bg-morgan-page px-4 font-code text-lg text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
                     type="number"
@@ -437,7 +454,7 @@ export function G4loQuantizedExercise() {
                   />
                 </label>
                 <label className="block text-base font-semibold">
-                  Vertical displacement, y (metres)
+                  {copy.yLabel}
                   <input
                     className="mt-2 min-h-14 w-full rounded-sm border border-morgan-line bg-morgan-page px-4 font-code text-lg text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
                     type="number"
@@ -452,8 +469,7 @@ export function G4loQuantizedExercise() {
                 </label>
               </div>
               <p id="g4lo-input-help" className="mt-3 text-sm leading-6 text-morgan-muted">
-                Base coordinates are (0, 0, 0, 0, 0, 0). Proposed coordinates are
-                (x, y, 0, 0, 0, 0). The other four stay fixed at zero.
+                {copy.coordinateHelp}
               </p>
               {coordinateError && (
                 <p className="mt-3 text-sm text-morgan-yellow" role="alert">
@@ -464,33 +480,66 @@ export function G4loQuantizedExercise() {
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-sm border border-morgan-line bg-morgan-page p-4">
                   <p className="font-code text-[11px] uppercase tracking-[.13em] text-morgan-yellow">
-                    Independent calculation
+                    {copy.calculation}
                   </p>
                   {fixture ? (
                     <p className="mt-2 font-editorial text-3xl" aria-live="polite">
                       {fixture.isNoOp
-                        ? "0 — no movement"
-                        : `Denominator: ${String(fixture.denominator)}`}
+                        ? copy.noMovement
+                        : `${copy.denominator}: ${String(fixture.denominator)}`}
                     </p>
                   ) : (
-                    <p className="mt-2 text-sm text-morgan-muted">Enter valid values to calculate.</p>
+                    <p className="mt-2 text-sm text-morgan-muted">{copy.enterValid}</p>
                   )}
                   {fixture?.isNoOp && (
                     <p className="mt-2 text-sm leading-6 text-morgan-muted">
-                      This is a no-op. No division by zero or further G4LO evaluation occurs.
+                      {copy.zeroDetails}
                     </p>
                   )}
                 </div>
                 <div className="rounded-sm border border-morgan-line bg-morgan-page p-4">
                   <p className="font-code text-[11px] uppercase tracking-[.13em] text-morgan-yellow">
-                    Fixture units and scales
+                    {copy.scales}
                   </p>
                   <p className="mt-2 text-sm leading-6 text-morgan-muted">
-                    x and y use metres. t, d, a, and e use fixture units. Every
-                    scale is 1. The denominator is the square root of the sum of
-                    the six squared normalized deltas.
+                    {copy.scalesDetails}
                   </p>
                 </div>
+              </div>
+              <div className="mt-4 rounded-sm border border-morgan-line bg-morgan-page p-4">
+                <h4 className="font-code text-[11px] uppercase tracking-[.13em] text-morgan-yellow">
+                  {copy.equationTitle}
+                </h4>
+                {mathDisplay === "equation" ? (
+                  <div className="mt-3 overflow-x-auto py-2">
+                    <math
+                      display="block"
+                      role="math"
+                      aria-label={copy.equationAria}
+                      className="min-w-max text-xl"
+                    >
+                      <mrow>
+                        <msub><mi>D</mi><mi>fixture</mi></msub>
+                        <mo>=</mo>
+                        <msqrt>
+                          <mrow>
+                            <msup><mrow><mo>(</mo><mi>x</mi><mo>/</mo><mrow><mn>1</mn><mi>m</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup>
+                            <mo>+</mo>
+                            <msup><mrow><mo>(</mo><mi>y</mi><mo>/</mo><mrow><mn>1</mn><mi>m</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup>
+                            <mo>+</mo><msup><mrow><mo>(</mo><mn>0</mn><mo>/</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></msup>
+                            <mo>+</mo><msup><mrow><mo>(</mo><mn>0</mn><mo>/</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></msup>
+                            <mo>+</mo><msup><mrow><mo>(</mo><mn>0</mn><mo>/</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></msup>
+                            <mo>+</mo><msup><mrow><mo>(</mo><mn>0</mn><mo>/</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></msup>
+                          </mrow>
+                        </msqrt>
+                      </mrow>
+                    </math>
+                  </div>
+                ) : (
+                  <p className="mt-3 text-base leading-7 text-morgan-muted">
+                    {copy.equationWords}
+                  </p>
+                )}
               </div>
             </section>
 
@@ -538,7 +587,7 @@ export function G4loQuantizedExercise() {
                   </a>
                 </div>
               ) : (
-                <p className="mt-4 text-sm text-morgan-yellow" role="status">
+                <p className="mt-4 text-sm text-morgan-yellow" role={manifestError ? "alert" : "status"}>
                   {manifestError ?? "Checking the public model download details…"}
                 </p>
               )}
@@ -580,6 +629,12 @@ export function G4loQuantizedExercise() {
                 limited to 1 MiB. No PyTorch pickle, user prompt storage, remote
                 inference, or fallback is used.
               </p>
+              {(referenceFile?.size ?? 0) > 1_048_576 ||
+              (quantizedFile?.size ?? 0) > 1_048_576 ? (
+                <p className="mt-3 text-sm text-morgan-yellow" role="alert">
+                  Each selected file must be no larger than 1 MiB.
+                </p>
+              ) : null}
 
               <div className="mt-5 flex flex-wrap gap-3">
                 <button
