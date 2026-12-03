@@ -229,6 +229,10 @@ importers:
         version: 3.1.0
 
   artifacts/archon-site:
+    dependencies:
+      '@workspace/archon-inference':
+        specifier: workspace:*
+        version: link:../../lib/archon-inference
     devDependencies:
       '@hookform/resolvers':
         specifier: ^3.10.0

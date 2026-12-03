@@ -1,7 +1,8 @@
 # Archon pilot test matrix
 
-**Status:** Automated CPU coverage exists for the pilot paths. Browser-local
-forward-pass parity and physical-phone measurements are not verified.
+**Status:** Automated CPU coverage and browser-local checkpoint parity exist.
+The built web app shell cold-started offline in headless Chromium; physical
+iPhone installation and energy measurements remain unverified.
 
 ## Keep the pilots separate
 
@@ -20,9 +21,9 @@ report its scores as BPE results or as manual-corpus results.
 | Repeatability | Training tests compare same-seed checkpoint tensors; the versioned BPE golden now runs the same prompt twice and compares raw output and finish status. | Keep settings, checkpoint digest, and tokenizer/codec fixed when comparing runs. |
 | Prompt changes and held-out examples | The frozen 20-pair evidence test set remains separate from the new three-case prompt-sensitivity probe. The probe varies 3 → 0 → missing and keeps box 8 in every prompt. | Run against a completed selected evidence checkpoint and inspect exact expected/actual strings. This does not establish generalization beyond this tiny synthetic task. |
 | Input boundaries | Tests cover empty input, malformed and incomplete UTF-8, repetitive text, reserved IDs, context/output limits, and structured request failures. Existing pending tokenizer/CLI tasks cover additional loader and CLI error cases. | Keep pending boundary tasks distinct; do not call the suite a red-team benchmark. |
-| Stopping and cancellation | BPE inference tests distinguish EOS, output cap, and context stop. Evidence generation reports EOS, output cap, or invalid output. | Cancellation and background-stop behavior need a real local worker/runtime; no cancellation behavior is inferred from a UI component. |
-| Offline-runtime parity | No browser-local forward pass is currently implemented; the offline panel is presentational. | Once a real local runtime exists, use the same checkpoint digest and frozen prompt cases in PyTorch and the local runtime. Compare raw token IDs/output and finish reasons, then repeat after a cold start with networking disabled. |
-| Device and resource measurements | `lib/archon-inference/test/resource-gate.test.ts` covers missing/stale data, failed gates, and rejection of battery-percent-only input. | Measure latency, peak memory, thermal behavior, battery change, cancellation latency, and airplane-mode behavior on actual devices. Record unknowns as unknown; do not synthesize readings or translate battery percentage into energy. |
+| Stopping and cancellation | BPE inference tests distinguish EOS, output cap, and context stop. The local module worker reports EOS, output cap, or invalid UTF-8. UI cancellation and a visibility-change stop both terminate a non-returning test worker. | The real eight-byte pilot completes too quickly to measure cancellation latency; repeat interruption tests on a phone with longer runs. |
+| Offline-runtime parity | Dedicated worker loads a digest-pinned Safetensors bundle, uses a local forward pass with KV cache, and has no inference fetch or remote fallback. The frozen 20-case synthetic split matched PyTorch exactly: 20/20 token sequences and 20/20 finish reasons. A corrupted bundle was rejected. A built app shell cold-started in headless Chromium after network disable; local generation completed from a user-selected file. | Repeat the install/cold-start/airplane-mode test in Safari on the owner’s iPhone. The model file must be selected again; it is not cached. |
+| Device and resource measurements | `lib/archon-inference/test/resource-gate.test.ts` covers missing/stale data, failed gates, and rejection of battery-percent-only input. | The ongoing efficiency objective is to reduce measured energy per generated token. Measure energy per token and per request with suitable instrumentation alongside latency, memory, thermal behavior, cancellation, and airplane-mode behavior. Record unknowns as unknown; never infer energy from battery percentage or synthesize device readings. |
 
 ## Running the checks
 
@@ -32,6 +33,7 @@ From the workspace root:
 ./.pythonlibs/bin/python -m unittest archon.tests.test_golden_inference archon.tests.test_prompt_sensitivity -v
 ./.pythonlibs/bin/python -m unittest archon.tests.test_tokenizer_boundaries archon.tests.test_byte_inference archon.tests.test_evidence_pilot -v
 pnpm --filter @workspace/archon-inference test
+pnpm --filter @workspace/archon-inference exec tsx test/verify_offline_parity.ts
 pnpm run test
 pnpm run typecheck
 PORT=8081 BASE_PATH=/__mockup pnpm run build
@@ -74,8 +76,11 @@ signal. `eos` only means generation stopped.
 
 - Unit tests can verify deterministic code paths and evaluation bookkeeping;
   they do not establish that the tiny model understands language.
-- No local browser forward pass, offline install, or native iPhone runtime is
-  currently verified.
+- Headless Chromium verified the built web app shell and local inference while
+  offline. Native iPhone installation, Safari background behavior, quantization,
+  and device measurements are not verified.
+- The local offline page has no owner identity binding and does not host a model
+  download URL; the user must supply the bundle as a local file.
 - A passing resource-gate fixture is not a battery-admission result.
 - User-facing or persisted test reports must not contain private prompts,
   training records, credentials, or hidden reasoning.

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "test-0-0-known",
+    "prompt": "shelf 100 contains 0 cans. cans?"
+  },
+  {
+    "id": "test-0-0-missing",
+    "prompt": "shelf 100 contains unlisted cans. cans?"
+  },
+  {
+    "id": "test-0-1-known",
+    "prompt": "shelf 101 contains 15 cans! cans?"
+  },
+  {
+    "id": "test-0-1-missing",
+    "prompt": "shelf 101 contains ? cans! cans?"
+  },
+  {
+    "id": "test-0-2-known",
+    "prompt": "shelf 102 contains 18 cans cans?"
+  },
+  {
+    "id": "test-0-2-missing",
+    "prompt": "shelf 102 contains unspecified cans cans?"
+  },
+  {
+    "id": "test-0-3-known",
+    "prompt": "shelf 103 contains 13 cans; cans?"
+  },
+  {
+    "id": "test-0-3-missing",
+    "prompt": "shelf 103 contains — cans; cans?"
+  },
+  {
+    "id": "test-0-4-known",
+    "prompt": "shelf 104 contains 8 cans. cans?"
+  },
+  {
+    "id": "test-0-4-missing",
+    "prompt": "shelf 104 contains unlisted cans. cans?"
+  },
+  {
+    "id": "test-1-0-known",
+    "prompt": "bolts 0. bin 100. how many bolts?"
+  },
+  {
+    "id": "test-1-0-missing",
+    "prompt": "bolts unlisted. bin 100. how many bolts?"
+  },
+  {
+    "id": "test-1-1-known",
+    "prompt": "bolts 12! bin 101. how many bolts?"
+  },
+  {
+    "id": "test-1-1-missing",
+    "prompt": "bolts ?! bin 101. how many bolts?"
+  },
+  {
+    "id": "test-1-2-known",
+    "prompt": "bolts 7 bin 102. how many bolts?"
+  },
+  {
+    "id": "test-1-2-missing",
+    "prompt": "bolts unspecified bin 102. how many bolts?"
+  },
+  {
+    "id": "test-1-3-known",
+    "prompt": "bolts 10; bin 103. how many bolts?"
+  },
+  {
+    "id": "test-1-3-missing",
+    "prompt": "bolts —; bin 103. how many bolts?"
+  },
+  {
+    "id": "test-1-4-known",
+    "prompt": "bolts 14. bin 104. how many bolts?"
+  },
+  {
+    "id": "test-1-4-missing",
+    "prompt": "bolts unlisted. bin 104. how many bolts?"
+  }
+]

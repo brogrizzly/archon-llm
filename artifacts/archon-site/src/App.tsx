@@ -2,6 +2,7 @@ import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github,
 import { useEffect, useRef, useState } from 'react';
 import { PublicDemo } from '@/components/public-demo';
 import { EvidencePilotPreview } from '@/components/evidence-pilot-preview';
+import { OfflinePilotExperience } from '@/components/offline-pilot-experience';
 import { ProjectExplainer } from '@/components/project-explainer';
 
 const repo = 'https://github.com/brogrizzly/archon-llm';
@@ -32,6 +33,12 @@ function App() {
       if (target instanceof HTMLElement) target.focus({ preventScroll: true });
     });
   };
+  const focusOfflineLab = () => {
+    requestAnimationFrame(() => {
+      const target = document.getElementById('offline-model-lab');
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+    });
+  };
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (!hash) return;
@@ -44,7 +51,10 @@ function App() {
     requestAnimationFrame(() => {
       const target = document.getElementById(targetId);
       target?.scrollIntoView({ block: 'start' });
-      if (targetId === 'evidence-pilot' && target instanceof HTMLElement) {
+      if (
+        (targetId === 'evidence-pilot' || targetId === 'offline-model-lab') &&
+        target instanceof HTMLElement
+      ) {
         target.focus({ preventScroll: true });
       }
     });
@@ -70,11 +80,12 @@ function App() {
           <a className="nav-link" href="#approach">How it works</a>
           <a className="nav-link" href="#research">Read the research</a>
           <a className="nav-link" href="#use-archon">Try the demos</a>
+          <a className="nav-link" href="#offline-model-lab" onClick={focusOfflineLab} data-testid="link-offline-lab-nav">Offline lab</a>
           <a className="button-primary inline-flex items-center gap-2 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-medium text-morgan-ink transition-colors focus-visible:outline-offset-4" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer" data-testid="link-readme-nav">Read the project <ArrowUpRight size={15} /></a>
         </nav>
         <button type="button" ref={menuButtonRef} aria-controls="mobile-navigation" className="grid h-12 w-12 place-items-center rounded-full border border-morgan-line md:hidden" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} data-testid="button-menu">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         {menuOpen && <nav id="mobile-navigation" aria-label="Mobile navigation" className="absolute left-4 right-4 top-[76px] flex flex-col gap-1 rounded-xl border border-morgan-line bg-morgan-panel p-3 shadow-xl md:hidden">
-          {[['Start here', '#plain-language'], ['How it works', '#approach'], ['Read the research', '#research'], ['Try the demos', '#use-archon'], ['Count-reading experiment', '#evidence-pilot'], ['Project overview', `${repo}/blob/main/README.md`]].map(([label, href]) => <a key={label} className="rounded-lg px-4 py-3 text-sm hover:bg-morgan-blue" href={href} onClick={() => { closeMenu(); if (href === '#evidence-pilot') focusEvidencePilot(); }}>{label}</a>)}
+          {[['Start here', '#plain-language'], ['How it works', '#approach'], ['Read the research', '#research'], ['Try the demos', '#use-archon'], ['Count-reading experiment', '#evidence-pilot'], ['Offline model lab', '#offline-model-lab'], ['Project overview', `${repo}/blob/main/README.md`]].map(([label, href]) => <a key={label} className="rounded-lg px-4 py-3 text-sm hover:bg-morgan-blue" href={href} onClick={() => { closeMenu(); if (href === '#evidence-pilot') focusEvidencePilot(); if (href === '#offline-model-lab') focusOfflineLab(); }} data-testid={`link-mobile-${label.toLowerCase().replaceAll(' ', '-')}`}>{label}</a>)}
         </nav>}
       </header>
 
@@ -85,9 +96,14 @@ function App() {
               <p className="mb-6 inline-flex items-center gap-2 font-code text-[12px] uppercase tracking-[.2em] text-morgan-cyan"><span className="h-2 w-2 rounded-full bg-morgan-yellow" /> Open-source project · early experiments</p>
               <h1 id="hero-title" className="hero-title font-editorial text-[clamp(3.5rem,7.6vw,7rem)] leading-[.91] tracking-[-.055em]">A language model<br /><em className="font-normal text-morgan-cyan">you can inspect.</em></h1>
               <p className="mt-7 max-w-[490px] text-[17px] leading-[1.75] text-morgan-muted md:text-[19px]">Archon is an early project exploring how to build a language model. Anchor is its math foundation. We share the experiments and their limits so you can see what works—and what does not.</p>
+              <div className="mt-6 max-w-[490px] border-l-2 border-morgan-yellow pl-4" data-testid="energy-per-token-goal">
+                <p className="font-code text-[11px] uppercase tracking-[.18em] text-morgan-yellow">Core design goal</p>
+                <p className="mt-2 text-sm leading-6 text-morgan-muted">Use less measured energy for every token Archon generates. We’ll measure it on each device; battery life is not yet proven.</p>
+              </div>
               <div className="mt-9 flex flex-wrap gap-3">
                 <a href="#plain-language" className="button-primary inline-flex items-center gap-3 rounded-sm bg-morgan-yellow px-6 py-4 text-sm font-semibold text-morgan-ink" data-testid="link-beginner-guide">Start with the simple guide <ArrowDownRight size={16} /></a>
                 <a href="#use-archon" className="button-secondary inline-flex items-center gap-3 rounded-sm border border-morgan-line px-6 py-4 text-sm font-semibold" data-testid="link-try-demos">Try a model demo <ArrowDownRight size={16} /></a>
+                <a href="#offline-model-lab" onClick={focusOfflineLab} className="button-secondary inline-flex items-center gap-3 rounded-sm border border-morgan-line px-6 py-4 text-sm font-semibold text-morgan-cyan" data-testid="link-offline-lab-top">Open the offline model bench <ArrowDownRight size={16} /></a>
               </div>
             </div>
             <figure className="bigfoot-stage relative mx-auto w-full max-w-[560px]">
@@ -115,6 +131,8 @@ function App() {
             {[['01', 'Open by default'], ['02', 'Math in the open'], ['03', 'Evidence over claims'], ['04', 'Human-readable status']].map(([n, label]) => <div className="flex items-baseline gap-3" key={n}><span className="font-code text-[12px] text-morgan-yellow">{n}</span><span className="text-[12px] text-morgan-muted md:text-sm">{label}</span></div>)}
           </div>
         </section>
+
+        <OfflinePilotExperience />
 
         <ProjectExplainer />
 
@@ -157,7 +175,7 @@ function App() {
                 ['Full-size model', 'Not built. The proposed larger design is still a plan.'],
                 ['Small experiments', 'Three runs tested short count questions. The selected run got both answers right in 5 of 10 question pairs.'],
                 ['Website demos', 'One demo continues text; a separate experiment reads one count from a note. Neither is a general assistant.'],
-                ['Offline use', 'A design goal only. Phone, battery, heat, and offline behavior have not been verified.'],
+                ['Offline use', 'The built browser shell can launch offline after caching. Physical iPhone behavior, battery, heat, and energy per token have not been measured.'],
               ].map(([label, value]) => <div className="grid gap-2 py-4 sm:grid-cols-[170px_1fr] sm:gap-5" key={label}><span className="text-base font-semibold">{label}</span><span className="text-base leading-6 text-morgan-muted">{value}</span></div>)}
             </div>
           </div>
@@ -192,6 +210,7 @@ function App() {
             <EvidencePilotPreview />
           </div>
         </section>
+
       </main>
 
       <footer className="bg-morgan-blue text-morgan-ink">

@@ -8,8 +8,8 @@ export type OfflinePilotBundleState = {
 };
 
 export type OfflinePilotResult = {
-  text: string;
-  finishReason: string;
+  text: string | null;
+  finishReason: "eos" | "cap" | "invalid_output";
   tokenCount: number;
 };
 
@@ -26,6 +26,8 @@ export type OfflinePilotPanelProps = {
   running: boolean;
   result: OfflinePilotResult | null;
   error: string;
+  mathCheckResult: string;
+  offlineShellStatus: string;
   gate: OfflinePilotGate;
   onRun(): void;
   onCancel(): void;
@@ -47,13 +49,21 @@ export function OfflinePilotPanel({
   running,
   result,
   error,
+  mathCheckResult,
+  offlineShellStatus,
   gate,
   onRun,
   onCancel,
   onMathCheck,
 }: OfflinePilotPanelProps) {
   const promptBytes = new TextEncoder().encode(prompt).byteLength;
-  const canRun = bundleState.status === "ready" && !running && prompt.trim().length > 0;
+  const modelInputBytes = new TextEncoder().encode(`${prompt}\nA:`).byteLength;
+  const promptTooLong = modelInputBytes > 87;
+  const canRun =
+    bundleState.status === "ready" &&
+    !running &&
+    prompt.trim().length > 0 &&
+    !promptTooLong;
 
   function handleBundleChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -63,7 +73,7 @@ export function OfflinePilotPanel({
 
   return (
     <section
-      aria-labelledby="offline-pilot-title"
+      aria-labelledby="offline-model-lab"
       className="border-t border-morgan-line px-5 py-7 sm:px-8 sm:py-9 md:px-10 md:py-11"
       data-testid="offline-pilot-panel"
     >
@@ -73,7 +83,7 @@ export function OfflinePilotPanel({
             Owner-operated lab · local browser pilot
           </p>
           <h3
-            id="offline-pilot-title"
+            id="offline-model-lab"
             tabIndex={-1}
             className="mt-2 font-editorial text-3xl tracking-[-.035em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow sm:text-4xl"
           >
@@ -86,8 +96,30 @@ export function OfflinePilotPanel({
       </header>
 
       <p className="mt-4 max-w-3xl text-sm leading-6 text-morgan-muted">
-        Load the tiny UTF-8 evidence model from a local <code className="font-code text-morgan-ink">.safetensors</code> file and run a bounded manual test in this browser. Prompts and weights stay in this browser; they are not uploaded. All runs are read-only: no ledger writes, tools, or remote fallback.
+        Load the pinned UTF-8 evidence model from a local <code className="font-code text-morgan-ink">.safetensors</code> file and run a bounded manual test in this browser. The model file and prompt stay on this device; this page does not upload them or use remote inference. No account check or model download is provided here—the approved file must already be on your device and is not included in the website or cached for offline use.
       </p>
+      <p
+        className="mt-3 max-w-3xl border-l-2 border-morgan-cyan pl-3 text-sm leading-6 text-morgan-muted"
+        role="status"
+        aria-live="polite"
+        data-testid="status-offline-shell"
+      >
+        {offlineShellStatus}
+      </p>
+      <details className="mt-4 max-w-3xl border-l-2 border-morgan-cyan pl-4">
+        <summary className="min-h-12 cursor-pointer py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+          iPhone offline setup
+        </summary>
+        <ol className="list-decimal space-y-2 pb-4 pl-5 text-sm leading-6 text-morgan-muted">
+          <li>After an owner-approved publish, open the site in Safari and add it to the Home Screen.</li>
+          <li>Save the approved model file separately in Files; this website does not contain it.</li>
+          <li>Open the installed page once while online so the app files can be cached.</li>
+          <li>For a later offline run, open the installed page, choose the file from Files, then run a short prompt.</li>
+        </ol>
+        <p className="pb-4 text-sm leading-6 text-morgan-muted">
+          Re-select the model file after reopening the page. The browser keeps it only in memory; it is not stored by this app.
+        </p>
+      </details>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3" aria-label="Model limits">
         <div className="border border-morgan-line bg-morgan-page p-3">
@@ -106,13 +138,16 @@ export function OfflinePilotPanel({
       <p className="mt-3 text-sm leading-6 text-morgan-muted">
         Experimental only. These small synthetic results do not establish general capability, production readiness, or device safety.
       </p>
+      <p className="mt-2 text-sm leading-6 text-morgan-muted">
+        This version has a 96-token context and generates at most 8 UTF-8 byte tokens per run. It is a tiny supervised pilot, not a general-purpose language model.
+      </p>
 
       <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)]">
         <div className="space-y-5">
           <div className="border border-morgan-line bg-morgan-page p-4 sm:p-5">
             <h4 className="font-semibold text-morgan-ink">1. Choose a local bundle</h4>
             <p className="mt-2 text-sm leading-6 text-morgan-muted">
-              Select the model file on this device. The browser pilot checks it before a run.
+              Select the approved model file on this device. The browser checks its exact size, digest, architecture, tensor shapes, and UTF-8 codec before enabling a run.
             </p>
             <label
               htmlFor="offline-pilot-bundle"
@@ -186,6 +221,9 @@ export function OfflinePilotPanel({
             <p className="mt-3 text-sm leading-6 text-morgan-muted">
               A manual test status is not a battery-safety finding or approval for unattended use.
             </p>
+            <p className="mt-3 text-sm leading-6 text-morgan-muted">
+              Long-term goal: use less measured energy per generated token. This preview has no energy sensor; speed and battery percentage are not energy-per-token measurements.
+            </p>
           </aside>
         </div>
 
@@ -206,11 +244,21 @@ export function OfflinePilotPanel({
               data-testid="input-offline-pilot-prompt"
             />
             <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-morgan-muted">
-              <span id="offline-pilot-prompt-note">UTF-8 length, measured locally</span>
+              <span id="offline-pilot-prompt-note">
+                Prompt plus the fixed answer cue must fit the 87-byte input budget.
+              </span>
               <span id="offline-pilot-byte-count" className="font-code text-morgan-ink">
-                {promptBytes} bytes
+                {promptBytes} prompt bytes · {modelInputBytes}/87 with cue
               </span>
             </div>
+            <p className="mt-2 text-sm leading-6 text-morgan-muted">
+              The starter prompt’s expected answer is 12. If you edit it, note a new expected answer yourself; this bench does not score automatically.
+            </p>
+            {promptTooLong && (
+              <p className="mt-2 text-sm text-morgan-yellow" role="alert">
+                This prompt exceeds the verified model's input limit.
+              </p>
+            )}
 
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {running ? (
@@ -273,6 +321,17 @@ export function OfflinePilotPanel({
             </p>
           )}
 
+          {mathCheckResult && (
+            <p
+              className="mt-4 border-l-2 border-morgan-cyan pl-4 text-sm leading-6 text-morgan-muted"
+              role="status"
+              aria-live="polite"
+              data-testid="status-offline-math-check"
+            >
+              {mathCheckResult}
+            </p>
+          )}
+
           {result && (
             <section
               aria-labelledby="offline-pilot-result-title"
@@ -284,13 +343,26 @@ export function OfflinePilotPanel({
                 <h4 id="offline-pilot-result-title" className="font-semibold text-morgan-ink">
                   Actual model output
                 </h4>
-                <span className="font-code text-xs text-morgan-muted">{result.tokenCount} tokens</span>
+                <span className="font-code text-xs text-morgan-muted">{result.tokenCount} output byte tokens</span>
               </div>
-              <pre className="mt-4 min-h-14 whitespace-pre-wrap break-words border border-morgan-line bg-morgan-panel p-3 font-code text-base leading-7 text-morgan-cyan">
-                {result.text || "(empty output)"}
-              </pre>
+              {result.text === null ? (
+                <p className="mt-4 border border-morgan-line bg-morgan-panel p-3 text-sm leading-6 text-morgan-ink">
+                  The generated token sequence was not valid complete UTF-8.
+                </p>
+              ) : (
+                <pre className="mt-4 min-h-14 whitespace-pre-wrap break-words border border-morgan-line bg-morgan-panel p-3 font-code text-base leading-7 text-morgan-cyan">
+                  {result.text || "(empty output)"}
+                </pre>
+              )}
               <p className="mt-3 text-sm leading-6 text-morgan-muted">
-                Finish reason: <span className="font-code text-morgan-ink">{result.finishReason}</span>
+                Finish reason:{" "}
+                <span className="font-code text-morgan-ink">
+                  {result.finishReason === "eos"
+                    ? "EOS — the model stopped; the answer was not verified."
+                    : result.finishReason === "cap"
+                      ? "Output limit — the 8-byte-token cap was reached."
+                      : "Invalid UTF-8 output — the generated bytes could not be decoded."}
+                </span>
               </p>
               <p className="mt-3 text-sm leading-6 text-morgan-muted">
                 Output is displayed as returned; it is not verified or endorsed.

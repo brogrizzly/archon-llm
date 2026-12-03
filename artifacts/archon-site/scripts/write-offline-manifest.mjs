@@ -1,0 +1,74 @@
+import { createHash } from "node:crypto";
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const outputDir = path.join(siteDir, "dist", "public");
+const serviceWorkerPath = path.join(outputDir, "service-worker.js");
+const manifestPath = path.join(outputDir, "precache-manifest.json");
+
+async function listFiles(directory, prefix = "") {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const relative = path.posix.join(prefix, entry.name);
+    const absolute = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...(await listFiles(absolute, relative)));
+    } else if (
+      entry.isFile() &&
+      relative !== "service-worker.js" &&
+      relative !== "precache-manifest.json" &&
+      !relative.endsWith(".map")
+    ) {
+      if (/\.(safetensors|pt|pth|pkl|pickle)$/i.test(relative)) {
+        throw new Error(`Model or serialized weights must not be served: ${relative}`);
+      }
+      files.push(relative);
+    }
+  }
+  return files;
+}
+
+const files = (await listFiles(outputDir)).sort();
+if (!files.includes("index.html") || !files.includes("manifest.webmanifest")) {
+  throw new Error("The offline app shell is missing its page or manifest.");
+}
+if (!files.some((file) => /^assets\/offline-inference-worker-[^/]+\.js$/.test(file))) {
+  throw new Error("The local inference worker is missing from the offline app shell.");
+}
+
+const entries = await Promise.all(
+  files.map(async (file) => {
+    const content = await readFile(path.join(outputDir, file));
+    return `${file}:${createHash("sha256").update(content).digest("hex")}`;
+  }),
+);
+const version = createHash("sha256").update(entries.join("\n")).digest("hex");
+const html = await readFile(path.join(outputDir, "index.html"), "utf8");
+if (
+  !/href="[^"]*\/manifest\.webmanifest"/.test(html) ||
+  !/href="[^"]*\/favicon\.svg"/.test(html)
+) {
+  throw new Error("The manifest or icon URL is malformed for the configured base path.");
+}
+await writeFile(
+  manifestPath,
+  `${JSON.stringify({ version, files }, null, 2)}\n`,
+  "utf8",
+);
+
+const serviceWorker = await readFile(serviceWorkerPath, "utf8");
+if (!serviceWorker.includes("__ARCHON_CACHE_VERSION__")) {
+  throw new Error("The service-worker cache-version placeholder is missing.");
+}
+await writeFile(
+  serviceWorkerPath,
+  serviceWorker.replaceAll("__ARCHON_CACHE_VERSION__", version),
+  "utf8",
+);
+
+console.log(
+  `Wrote offline app manifest for ${files.length} first-party files; model weights excluded.`,
+);

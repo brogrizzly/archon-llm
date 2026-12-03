@@ -6,8 +6,10 @@ included in the
 [owner-authorized reproducibility release](https://github.com/brogrizzly/archon-llm/releases/tag/owner-authorized-pilot-2026-12-03).
 The original `archon/private-install/` workspace copy remains ignored.
 
-**Status:** Private tensor export verified; browser-local inference and phone
-installation are not yet implemented.
+**Status:** The pinned tensor bundle, browser-local forward pass, offline app
+shell, corruption rejection, and frozen PyTorch token-parity check are
+implemented and verified in headless Chromium on Linux. iPhone installation,
+native runtime, and physical energy measurements remain unverified.
 
 ## Verified workspace artifact
 
@@ -73,14 +75,16 @@ Run from the workspace root:
 ./.pythonlibs/bin/python -m unittest archon.tests.test_private_bundle -v
 pnpm --filter @workspace/anchor-core test
 pnpm --filter @workspace/archon-inference test
+pnpm --filter @workspace/archon-inference exec tsx test/verify_offline_parity.ts
 git check-ignore -v archon/private-install/archon-seed11.safetensors archon/private-install/archon-seed11.manifest.json
 ```
 
-Observed: bundle export and verification succeeded; the two private-bundle
-unit tests passed; Anchor core passed 16/16 tests including both new geometry
-fixture tests; inference/resource-gate passed 14/14 tests including all four
-resource-gate tests. The Python runtime printed its existing warning that NumPy
-is not installed; all requested PyTorch checks passed.
+The original private-bundle milestone passed export and verification; the
+two private-bundle tests passed. The latest workspace test/build run passed
+Anchor core 16/16, inference 20/20 (including four resource-gate tests), and
+the Python suite 77/77. The standalone PyTorch/browser parity command matched
+20/20 token sequences and 20/20 finish reasons. The PyTorch runtime reports
+that NumPy is not installed; these CPU checks still passed.
 
 ## References and limits
 
@@ -90,8 +94,91 @@ is not installed; all requested PyTorch checks passed.
 - [`evidence-pilot-evaluation.md`](evidence-pilot-evaluation.md) — measured synthetic-data results; seed 11 got 5/10 complete held-out pairs and did not meet the stated target.
 - [`archon-first-device-validation.md`](archon-first-device-validation.md) — target-phone and required device checks.
 
-No browser-local forward pass, offline PWA shell, private download route,
-authenticated owner identity, 20-case browser/PyTorch token-parity run,
-background/cancellation worker, or physical iPhone test is claimed by this
-milestone. No public deployment was changed and no model weights were placed
-in website assets.
+## Browser-local runtime and app shell
+
+The unpublished website preview now has a dedicated module worker that reads a
+user-selected `.safetensors` file, verifies the exact 218,840-byte length,
+1-MiB ceiling, SHA-256, model metadata, 20 tensor names/shapes/ranges, and UTF-8
+codec before enabling inference. The approved bundle is not downloaded from the
+site and is not part of its served files. The current page has no owner identity
+binding; the control is not an authenticated owner-only page. It is safe to
+keep the weights outside served assets, and the UI makes the user select a
+local file.
+
+The worker implements the fixed 54,096-parameter seed-11 architecture in
+TypeScript with a local KV cache. It accepts at most 87 UTF-8 bytes including
+the fixed answer cue, uses a 96-token context, and emits at most 8 byte tokens.
+It has no network request or remote inference fallback. The page does not store
+the selected bundle or prompt; reopening the page requires selecting the file
+again. The UI has one active job, an explicit cancel control, and terminates the
+worker on cancellation or a page-background visibility event. Output remains
+read-only and has no tool or Anchor ledger access.
+
+The built app shell has a versioned service worker. It caches only the
+first-party website files and local inference worker; the build step fails if a
+model or pickle file is found in served output. The service worker does not
+cache API responses or the selected bundle. In the current live development
+preview, this service worker is not registered; an installed production build
+requires a later owner-approved publish. No publish was performed here.
+
+## Browser measurements
+
+The frozen 20 synthetic cases were run through the PyTorch reference and the
+browser-compatible implementation using the same selected checkpoint:
+
+| Measurement | Observed |
+| --- | --- |
+| PyTorch | `2.15.0+cpu` |
+| Source checkpoint SHA-256 | `53cd70d88815fe5ddaa214fb228acb5c231acc7c9617b66bbf7503eb542a7a89` |
+| Safetensors SHA-256 | `12acd8ccfdcc3a71fa85c8d8d59668bba12db0951624f5c6987461ae60ed4a38` |
+| Frozen synthetic cases | 20 |
+| Exact generated token sequences | 20/20 |
+| Finish reasons | 20/20 |
+| Mismatches | 0 |
+
+Reproduce the comparison from the workspace root with:
+
+```sh
+pnpm --filter @workspace/archon-inference exec tsx test/verify_offline_parity.ts
+```
+
+The reference helper uses only the project-authored frozen test split and the
+selected seed-11 checkpoint. It keeps prompts and outputs in process memory and
+prints only case mismatches plus aggregate results. A one-byte-corrupted copy
+of the approved bundle is rejected with a SHA-256 mismatch before activation.
+
+A production Vite preview build was also opened in headless Chromium 155 at
+390 × 844 CSS pixels. After the service worker activated and cached the app
+shell, networking was disabled, the page was reloaded, and the local bundle was
+selected again. The page loaded from cache and produced a real local result for
+the short prompt `record sample | tiles 12 | bin 7. tile count?`: `unknown`,
+with EOS, 7 output byte tokens. The stated count was 12, so this was a wrong
+answer, not a successful capability result. Browser layout width matched the
+390-pixel viewport, the direct anchor focused the offline heading, and the
+result region used a polite live announcement.
+
+The same browser check exercised cancel and background-stop UI handling with a
+deliberately non-returning fake worker. The real eight-byte pilot finishes too
+quickly for a reliable manual cancel race. This confirms the UI calls
+`terminate()` and clears the result; it does not measure cancellation latency
+on an iPhone. No real phone was used.
+
+An attempted static URL under `archon/private-install/` returned the website
+shell (`200 text/html`), not the Safetensors bytes. The actual bundle is absent
+from both the build output and the precache manifest. This is not an
+authentication check; no download route or account binding exists.
+
+## Remaining device work
+
+- Install from a future owner-approved production URL in iPhone Safari, then
+  verify the first-party app shell survives a cold airplane-mode launch.
+- Load the file from iOS Files and test real backgrounding, cancellation,
+  memory pressure, battery, and thermal behavior on the owner’s iPhone 14 Plus.
+- Measure joules or watt-hours per generated byte token and per completed
+  request with suitable instrumentation. Response time and battery percentage
+  are not substitutes for energy measurements.
+- Quantization has not been implemented. The current bundle stores F32 tensors;
+  it is not a 4-bit release or a native standalone iOS application.
+
+No public deployment was changed and no model weights were placed in website
+assets.

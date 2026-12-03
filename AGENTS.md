@@ -39,7 +39,9 @@ foundation. The checked-in inference checkpoint is a 94,528-parameter pipeline
 pilot. The proposed 2,013,399,040-parameter architecture is not approved or
 trained. The HUD remains a visual prototype with no connected model runtime.
 The unpublished website preview has a separate, read-only connection to the
-bundled smoke-test pilot.
+bundled smoke-test pilot and an experimental browser-local direct UTF-8
+evidence bench. The latter accepts a user-selected, digest-pinned Safetensors
+bundle; it has no model download route or owner identity binding.
 
 Current documented intent includes local development, reproducibility, testing,
 and an unpublished workspace preview limited to the bundled smoke-test pilot.
@@ -143,14 +145,20 @@ review by qualified counsel.
 
 ### 6. Transparency and machine identification — Partial
 
-- The HUD remains a prototype without a model runtime. The website preserves
-  the public CC0 BPE smoke-test preview and adds a separate unpublished,
-  read-only workspace preview for the selected direct UTF-8 evidence
-  checkpoint (seed 11), with a 96-token context and an 8-byte output cap.
+- The HUD remains a visual prototype without a connected model runtime. The
+  website preserves the public CC0 BPE smoke-test preview and adds a separate,
+  experimental browser-local preview for the selected direct UTF-8 evidence
+  checkpoint (seed 11), with a 96-token context and an 8-byte output cap. The
+  local file is not served or included in the website build.
 - Both previews identify their output and state their limitations. The new
   evidence pilot scores 5/10 held-out pairs on seed 11 and is below its
   first-pass threshold. Neither preview is a production or general-purpose
   inference service.
+- The built web shell caches first-party static assets only. Its local model
+  worker has no inference network call or remote fallback. Headless Chromium
+  matched the local forward pass to PyTorch on all 20 frozen synthetic cases
+  and completed one offline reload/run; physical iPhone behavior and energy
+  per-token measurements remain unverified.
 - Watermarking or C2PA provenance is not implemented; evaluate applicability
   before making a product claim.
 

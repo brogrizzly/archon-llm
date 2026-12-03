@@ -1,7 +1,8 @@
 # Archon first-device validation plan
 
-**Status:** Target and acceptance plan recorded; device measurements and mobile
-runtime validation have not been performed.
+**Status:** A seed-11 browser-local runtime and offline web-app shell are
+implemented and were checked in headless Chromium. Physical iPhone installation,
+runtime, and measurements have not been performed.
 
 ## First target
 
@@ -34,6 +35,17 @@ Older iPads become secondary targets after the phone demonstration succeeds.
 
 ## Staged demonstration
 
+### Current browser-only evidence
+
+The built website shell cold-started offline in headless Chromium 155 at
+390 × 844 CSS pixels. The seed-11 local bundle was reselected from the local
+filesystem, and the module worker completed a real forward pass while browser
+networking was disabled. The result was `unknown` for a prompt containing a
+stated count of 12; it was wrong and does not demonstrate useful capability.
+This is browser evidence only, not an iPhone Safari installation or native
+application. The website has no owner-login binding and does not serve the model
+bundle; the user selects a local file.
+
 ### 1. Record the device baseline
 
 Before installation, record available storage, OS version, battery health,
@@ -44,11 +56,20 @@ percentage.
 ### 2. Prove the local runtime
 
 Install a build that can load the independently trained byte pilot and perform
-real local inference on the iPhone. Verify airplane-mode inference after
-installation. Record the exact app build, runtime/backend, checkpoint digest,
-codec version, and whether the run was native or browser-based.
+real local inference on the iPhone. The current prototype is browser-based; the
+approved model is not bundled into the website and must be selected from Files.
+Verify airplane-mode inference after installation. Record the exact app build,
+runtime/backend, checkpoint digest, codec version, and whether the run was
+native or browser-based.
 
 ### 3. Measure bounded inference
+
+The primary efficiency objective is to reduce measured energy consumed per
+generated token. No numeric threshold has been set yet. For every result, record
+the checkpoint, prompt set, context/output caps, tokenizer, runtime, device, and
+how EOS is counted. The direct UTF-8 pilot's generated data tokens are byte IDs;
+do not compare its raw energy-per-token number with a differently tokenized
+model without stating that difference.
 
 Use declared, reproducible prompts and bounded context/output sizes. Measure:
 
@@ -57,16 +78,17 @@ Use declared, reproducible prompts and bounded context/output sizes. Measure:
 - Cancellation latency and interface responsiveness while generating.
 - Sustained performance over repeated runs, with charging and ambient
   conditions recorded; include thermal observations when available.
-- Battery change over a declared interval; report energy per completed task
-  only when measured with suitable instrumentation. Label estimates and
-  unavailable measurements.
+- Energy per generated token and per completed request, but only when measured
+  with suitable instrumentation. Also record battery change over a declared
+  interval; label estimates and unavailable measurements.
 - Strict UTF-8 completion, output validity, and task results for the exact
   checkpoint and runtime.
 - Offline use after installation and recovery from interruption or backgrounding.
 - Clear failure behavior under resource exhaustion, with no silent cloud fallback.
 
-Do not turn battery percentage into joules. Keep measured hardware energy
-separate from Anchor's `e` coordinate.
+Do not turn battery percentage into joules or call a battery percentage change
+an energy-per-token measurement. Keep measured hardware energy separate from
+Anchor's `e` coordinate.
 
 ### 4. Connect proposals to Anchor safely
 

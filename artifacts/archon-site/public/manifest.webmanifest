@@ -1,0 +1,18 @@
+{
+  "name": "Archon Offline Lab",
+  "short_name": "Archon Lab",
+  "description": "An experimental local model bench for bounded, read-only inference.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17151f",
+  "theme_color": "#352879",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
