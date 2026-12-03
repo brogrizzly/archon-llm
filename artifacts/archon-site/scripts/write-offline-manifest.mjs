@@ -38,8 +38,12 @@ async function listFiles(directory, prefix = "") {
 }
 
 const files = (await listFiles(outputDir)).sort();
-if (!files.includes("index.html") || !files.includes("manifest.webmanifest")) {
-  throw new Error("The offline app shell is missing its page or manifest.");
+if (
+  !files.includes("index.html") ||
+  !files.includes("manifest.webmanifest") ||
+  !files.includes("apple-touch-icon.png")
+) {
+  throw new Error("The offline app shell is missing its page, manifest, or iPhone icon.");
 }
 if (!files.some((file) => /^assets\/offline-inference-worker-[^/]+\.js$/.test(file))) {
   throw new Error("The local inference worker is missing from the offline app shell.");
@@ -54,8 +58,9 @@ const entries = await Promise.all(
 const version = createHash("sha256").update(entries.join("\n")).digest("hex");
 const html = await readFile(path.join(outputDir, "index.html"), "utf8");
 if (
-  !/href="[^"]*\/manifest\.webmanifest"/.test(html) ||
-  !/href="[^"]*\/favicon\.svg"/.test(html)
+  !/href="[^"]*manifest\.webmanifest"/.test(html) ||
+  !/href="[^"]*favicon\.svg"/.test(html) ||
+  !/href="[^"]*apple-touch-icon\.png"/.test(html)
 ) {
   throw new Error("The manifest or icon URL is malformed for the configured base path.");
 }

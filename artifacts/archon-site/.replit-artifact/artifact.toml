@@ -12,7 +12,7 @@ paths = [ "/" ]
 localPort = 22435
 
 [services.development]
-run = "pnpm --filter @workspace/archon-site run dev"
+run = "pnpm --filter @workspace/archon-site run build && pnpm --filter @workspace/archon-site run package:offline && pnpm --filter @workspace/archon-site run serve"
 
 [services.production]
 build = [ "pnpm", "--filter", "@workspace/archon-site", "run", "build" ]

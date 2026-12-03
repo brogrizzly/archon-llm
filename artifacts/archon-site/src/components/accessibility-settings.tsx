@@ -59,7 +59,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Deaf or hard-of-hearing visitors: this site uses text; no sound is needed.",
     scope:
-      "The entry page and G4LO exercise switch languages; research and other demos remain in English.",
+      "The entry page, beginner guide, AI glossary, and G4LO exercise switch languages; research and other demos remain in English.",
   },
   "en-GB": {
     open: "Accessibility settings",
@@ -78,7 +78,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Deaf or hard-of-hearing visitors: this site uses text; no sound is needed.",
     scope:
-      "The entry page and G4LO exercise switch languages; research and other demos remain in English.",
+      "The entry page, beginner guide, AI glossary, and G4LO exercise switch languages; research and other demos remain in English.",
   },
   es: {
     open: "Ajustes de accesibilidad",
@@ -97,7 +97,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Personas sordas o con dificultades auditivas: este sitio usa texto; no necesita sonido.",
     scope:
-      "La entrada y el ejercicio G4LO cambian de idioma; la investigación y otras demos siguen en inglés.",
+      "La entrada, la guía para principiantes, el glosario de IA y el ejercicio G4LO cambian de idioma; la investigación y otras demos siguen en inglés.",
   },
   fr: {
     open: "Paramètres d’accessibilité",
@@ -116,7 +116,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Personnes sourdes ou malentendantes : le site utilise du texte ; aucun son n’est nécessaire.",
     scope:
-      "La page d’accueil et l’exercice G4LO changent de langue ; les recherches et les autres démos restent en anglais.",
+      "La page d’accueil, le guide pour débuter, le glossaire de l’IA et l’exercice G4LO changent de langue ; les recherches et les autres démos restent en anglais.",
   },
   ja: {
     open: "アクセシビリティ設定",
@@ -135,7 +135,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "聴覚に障害のある方へ：このサイトはテキストを使用し、音声は必要ありません。",
     scope:
-      "トップページとG4LO演習は切り替えに対応しています。研究資料と他のデモは英語です。",
+      "トップページ、初心者向けガイド、AI 用語集、G4LO 演習は言語を切り替えられます。研究資料と他のデモは英語です。",
   },
   ko: {
     open: "접근성 설정",
@@ -154,7 +154,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "청각 장애가 있는 방문자: 이 사이트는 텍스트를 사용하며 소리가 필요하지 않습니다.",
     scope:
-      "첫 화면과 G4LO 연습은 선택한 언어로 바뀝니다. 연구 자료와 다른 데모는 영어입니다.",
+      "첫 화면, 초보자 안내, AI 용어집, G4LO 연습은 선택한 언어로 바뀝니다. 연구 자료와 다른 데모는 영어입니다.",
   },
   uk: {
     open: "Налаштування доступності",
@@ -173,7 +173,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Для глухих і слабкочуючих відвідувачів: сайт використовує текст, звук не потрібен.",
     scope:
-      "Головна сторінка та вправа G4LO перемикаються мовами; дослідження й інші демо залишаються англійською.",
+      "Головна сторінка, посібник для початківців, словник ШІ та вправа G4LO перемикаються мовами; дослідження й інші демо залишаються англійською.",
   },
 } as const;
 

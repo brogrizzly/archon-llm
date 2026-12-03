@@ -8,7 +8,9 @@ import { ArrowDown, Download, LoaderCircle, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAccessibilityPreferences } from "./accessibility-settings";
 import { getG4loCopy } from "./g4lo-copy";
+import { getPwaInstallCopy } from "./pwa-install-copy";
 import { FixtureEquation } from "./fixture-equation";
+import type { OfflineShellReadiness } from "@/hooks/use-offline-shell-readiness";
 
 type BundleRecord = PublicBpeBundleExpectation & {
   readonly file: string;
@@ -143,14 +145,19 @@ function OutputCard({
   subtitle,
   output,
   copy,
+  testId,
 }: {
   title: string;
   subtitle: string;
   output?: ModelOutput;
   copy: ReturnType<typeof getG4loCopy>;
+  testId: string;
 }) {
   return (
-    <article className="min-w-0 rounded-sm border border-morgan-line bg-morgan-page p-4 sm:p-5">
+    <article
+      className="min-w-0 rounded-sm border border-morgan-line bg-morgan-page p-4 sm:p-5"
+      data-testid={testId}
+    >
       <h4 className="font-editorial text-2xl">{title}</h4>
       <p className="mt-1 text-sm leading-6 text-morgan-muted">{subtitle}</p>
       {output ? (
@@ -160,7 +167,7 @@ function OutputCard({
           </p>
           <p
             className="mt-2 min-h-16 overflow-wrap-anywhere whitespace-pre-wrap rounded-sm border border-morgan-line p-3 font-code text-base leading-7 text-morgan-ink"
-            aria-label={`${title} raw model continuation`}
+            aria-label={`${title} ${copy.rawOutput}`}
           >
             {output.text === null
               ? "[invalid UTF-8 output]"
@@ -179,9 +186,14 @@ function OutputCard({
   );
 }
 
-export function G4loQuantizedExercise() {
+export function G4loQuantizedExercise({
+  offlineShellReadiness,
+}: {
+  offlineShellReadiness: OfflineShellReadiness;
+}) {
   const { language, mathDisplay } = useAccessibilityPreferences();
   const copy = getG4loCopy(language);
+  const installCopy = getPwaInstallCopy(language);
   const [manifest, setManifest] = useState<BundleManifest | null>(null);
   const [manifestError, setManifestError] = useState<string | null>(null);
   const [horizontal, setHorizontal] = useState("3");
@@ -543,6 +555,48 @@ export function G4loQuantizedExercise() {
               <p className="mt-3 text-sm leading-6 text-morgan-muted">
                 {copy.modelIntro}
               </p>
+              <div className="mt-5 grid gap-3 md:grid-cols-2">
+                <p
+                  className="border-l-2 border-morgan-cyan bg-morgan-page p-4 text-sm leading-6 text-morgan-muted"
+                  role="status"
+                  aria-live="polite"
+                  data-testid="offline-app-status"
+                >
+                  <strong className="text-morgan-ink">{installCopy.appStatus}</strong>{" "}
+                  {installCopy.appStates[offlineShellReadiness]}
+                </p>
+                <p
+                  className="border-l-2 border-morgan-yellow bg-morgan-page p-4 text-sm leading-6 text-morgan-muted"
+                  role="status"
+                  aria-live="polite"
+                  data-testid="model-files-status"
+                >
+                  <strong className="text-morgan-ink">{installCopy.modelStatus}</strong>{" "}
+                  {workerReady
+                    ? installCopy.modelLoaded
+                    : installCopy.modelNotLoaded}
+                </p>
+              </div>
+              <p className="mt-3 text-sm leading-6 text-morgan-muted">
+                {installCopy.modelFilesNote}
+              </p>
+
+              <details className="mt-5 border-y border-morgan-line py-3">
+                <summary
+                  id="iphone-install-guide"
+                  className="flex min-h-12 cursor-pointer items-center font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+                >
+                  {installCopy.title}
+                </summary>
+                <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                  {installCopy.intro}
+                </p>
+                <ol className="mt-3 list-decimal space-y-2 pb-3 pl-6 text-sm leading-6 text-morgan-muted">
+                  {installCopy.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </details>
 
               {manifest ? (
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -610,6 +664,7 @@ export function G4loQuantizedExercise() {
                     type="file"
                     accept=".safetensors"
                     aria-describedby="g4lo-file-help"
+                    data-testid="input-g4lo-reference-file"
                     onChange={(event) =>
                       updateFile("reference", event.target.files?.[0] ?? null)
                     }
@@ -622,6 +677,7 @@ export function G4loQuantizedExercise() {
                     type="file"
                     accept=".safetensors"
                     aria-describedby="g4lo-file-help"
+                    data-testid="input-g4lo-quantized-file"
                     onChange={(event) =>
                       updateFile("quantized", event.target.files?.[0] ?? null)
                     }
@@ -646,6 +702,7 @@ export function G4loQuantizedExercise() {
                   className="button-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-semibold text-morgan-ink disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={!canLoad}
                   onClick={() => void loadSelectedModels()}
+                  data-testid="button-g4lo-load-models"
                 >
                   {busy && !workerReady ? <LoaderCircle className="animate-spin" size={16} /> : null}
                   {copy.loadBoth}
@@ -655,6 +712,7 @@ export function G4loQuantizedExercise() {
                   className="button-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-morgan-line px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={!workerReady || !fixture || busy}
                   onClick={compareOutputs}
+                  data-testid="button-g4lo-compare"
                 >
                   {busy && workerReady ? <LoaderCircle className="animate-spin" size={16} /> : null}
                   {copy.compare}
@@ -690,18 +748,37 @@ export function G4loQuantizedExercise() {
 
               {comparison && (
                 <div className="mt-6" aria-live="polite">
+                  <div
+                    className="mb-4 border-l-2 border-morgan-cyan bg-morgan-page p-4"
+                    role="status"
+                    data-testid="geometry-reference-result"
+                  >
+                    <h4 className="font-code text-[11px] uppercase tracking-[.13em] text-morgan-yellow">
+                      {installCopy.geometryTitle}
+                    </h4>
+                    <p className="mt-2 font-editorial text-2xl">
+                      {fixture?.isNoOp
+                        ? copy.noMovement
+                        : `${copy.denominator}: ${String(fixture?.denominator)}`}
+                    </p>
+                    <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                      {installCopy.geometryNote}
+                    </p>
+                  </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <OutputCard
                       title={copy.outputReference}
                       subtitle={copy.outputSubtitle}
                       output={comparison.reference}
                       copy={copy}
+                      testId="output-f32-reference"
                     />
                     <OutputCard
                       title={copy.outputQuantized}
                       subtitle={copy.outputSubtitle}
                       output={comparison.quantized}
                       copy={copy}
+                      testId="output-int8-experimental"
                     />
                   </div>
                   <p className="mt-4 border-l-2 border-morgan-yellow pl-4 text-sm leading-6 text-morgan-ink">

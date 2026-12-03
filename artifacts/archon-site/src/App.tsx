@@ -10,7 +10,9 @@ import { PublicDemo } from '@/components/public-demo';
 import { EvidencePilotPreview } from '@/components/evidence-pilot-preview';
 import { G4loQuantizedExercise } from '@/components/g4lo-quantized-exercise';
 import { OfflinePilotExperience } from '@/components/offline-pilot-experience';
+import { getPwaInstallCopy } from '@/components/pwa-install-copy';
 import { ProjectExplainer } from '@/components/project-explainer';
+import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 
 const repo = 'https://github.com/brogrizzly/archon-llm';
 const docs = [
@@ -43,6 +45,8 @@ const homeCopy: Record<SiteLanguage, {
   tryDemo: string;
   offline: string;
   g4loCta: string;
+  launchMenu: string;
+  launchExercise: string;
   principles: string[];
   mobileCount: string;
   mobileProject: string;
@@ -61,6 +65,8 @@ const homeCopy: Record<SiteLanguage, {
     guide: 'Start with the simple guide', tryDemo: 'Try a model demo',
     offline: 'Open the offline model bench / beach',
     g4loCta: 'Open the G4LO math exercise',
+    launchMenu: 'Launch menu',
+    launchExercise: 'Archon + G4LO exercise',
     principles: ['Open by default', 'Math in the open', 'Evidence over claims', 'Human-readable status'],
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
   },
@@ -78,6 +84,8 @@ const homeCopy: Record<SiteLanguage, {
     guide: 'Start with the simple guide', tryDemo: 'Try a model demo',
     offline: 'Open the offline model bench / beach',
     g4loCta: 'Open the G4LO maths exercise',
+    launchMenu: 'Launch menu',
+    launchExercise: 'Archon + G4LO exercise',
     principles: ['Open by default', 'Maths in the open', 'Evidence over claims', 'Human-readable status'],
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
   },
@@ -95,6 +103,8 @@ const homeCopy: Record<SiteLanguage, {
     guide: 'Guía sencilla', tryDemo: 'Probar una demo',
     offline: 'Abrir el banco / playa sin conexión',
     g4loCta: 'Abrir ejercicio de matemáticas G4LO',
+    launchMenu: 'Menú de inicio',
+    launchExercise: 'Ejercicio Archon + G4LO',
     principles: ['Abierto por defecto', 'Matemáticas visibles', 'Evidencia antes que afirmaciones', 'Estado comprensible'],
     mobileCount: 'Experimento de conteo', mobileProject: 'Resumen del proyecto',
   },
@@ -112,6 +122,8 @@ const homeCopy: Record<SiteLanguage, {
     guide: 'Lire le guide simple', tryDemo: 'Essayer une démo',
     offline: 'Ouvrir le banc / la plage hors ligne',
     g4loCta: 'Ouvrir l’exercice de maths G4LO',
+    launchMenu: 'Menu de lancement',
+    launchExercise: 'Exercice Archon + G4LO',
     principles: ['Ouvert par défaut', 'Maths accessibles', 'Des preuves, pas des promesses', 'État compréhensible'],
     mobileCount: 'Expérience de comptage', mobileProject: 'Présentation du projet',
   },
@@ -129,6 +141,8 @@ const homeCopy: Record<SiteLanguage, {
     guide: 'やさしいガイドを読む', tryDemo: 'モデルのデモを試す',
     offline: 'オフライン実験を開く',
     g4loCta: 'G4LO 数学演習を開く',
+    launchMenu: '起動メニュー',
+    launchExercise: 'Archon + G4LO 演習',
     principles: ['基本は公開', '数学を公開', '主張より証拠', '状態をわかりやすく'],
     mobileCount: '数え上げ実験', mobileProject: 'プロジェクト概要',
   },
@@ -146,6 +160,8 @@ const homeCopy: Record<SiteLanguage, {
     guide: '쉬운 안내부터 보기', tryDemo: '모델 데모 사용하기',
     offline: '오프라인 실험 열기',
     g4loCta: 'G4LO 수학 연습 열기',
+    launchMenu: '실행 메뉴',
+    launchExercise: 'Archon + G4LO 연습',
     principles: ['기본은 공개', '수학 공개', '주장보다 근거', '이해하기 쉬운 상태'],
     mobileCount: '개수 읽기 실험', mobileProject: '프로젝트 개요',
   },
@@ -163,6 +179,8 @@ const homeCopy: Record<SiteLanguage, {
     guide: 'Почати з простого пояснення', tryDemo: 'Спробувати демо моделі',
     offline: 'Відкрити офлайн-лабораторію',
     g4loCta: 'Відкрити математичну вправу G4LO',
+    launchMenu: 'Меню запуску',
+    launchExercise: 'Вправа Archon + G4LO',
     principles: ['Відкритість за замовчуванням', 'Відкрита математика', 'Докази замість гучних заяв', 'Зрозумілий стан'],
     mobileCount: 'Експеримент із підрахунком', mobileProject: 'Огляд проєкту',
   },
@@ -192,8 +210,13 @@ function Mark() {
 function AppContent() {
   const { language } = useAccessibilityPreferences();
   const text = homeCopy[language];
+  const pwaCopy = getPwaInstallCopy(language);
+  const offlineShellReadiness = useOfflineShellReadiness();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [launchMenuOpen, setLaunchMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const launchButtonRef = useRef<HTMLButtonElement>(null);
+  const launchMenuRef = useRef<HTMLDivElement>(null);
   const closeMenu = () => setMenuOpen(false);
   const focusEvidencePilot = () => {
     requestAnimationFrame(() => {
@@ -226,7 +249,7 @@ function AppContent() {
       const target = document.getElementById(targetId);
       target?.scrollIntoView({ block: 'start' });
       if (
-        (targetId === 'evidence-pilot' || targetId === 'offline-model-lab' || targetId === 'g4lo-math') &&
+        (targetId === 'evidence-pilot' || targetId === 'offline-model-lab' || targetId === 'g4lo-math' || targetId === 'iphone-install-guide') &&
         target instanceof HTMLElement
       ) {
         target.focus({ preventScroll: true });
@@ -234,33 +257,91 @@ function AppContent() {
     });
   }, []);
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !launchMenuOpen) return;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
+        if (launchMenuOpen) {
+          setLaunchMenuOpen(false);
+          launchButtonRef.current?.focus();
+        } else {
+          setMenuOpen(false);
+          menuButtonRef.current?.focus();
+        }
       }
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [menuOpen]);
+  }, [menuOpen, launchMenuOpen]);
+  useEffect(() => {
+    if (!launchMenuOpen) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !launchMenuRef.current?.contains(event.target)
+      ) {
+        setLaunchMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [launchMenuOpen]);
   return (
     <div id="top" className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{text.skip}</a>
-      <header className="site-header relative z-20 mx-auto flex max-w-[1440px] items-center justify-between px-5 py-5 md:px-12 lg:px-[7.4%]">
+      <header className="site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%] 2xl:flex-nowrap">
         <Mark />
-        <AccessibilitySettings />
-        <nav aria-label={text.mainNavigation} className="hidden items-center gap-4 2xl:flex">
-          <a className="nav-link" href="#plain-language">{text.start}</a>
-          <a className="nav-link" href="#approach">{text.how}</a>
-          <a className="nav-link" href="#research">{text.research}</a>
-          <a className="nav-link" href="#use-archon">{text.demos}</a>
-          <a className="nav-link" href="#g4lo-math" onClick={focusG4loMath}>{text.g4lo}</a>
-          <a className="nav-link" href="#offline-model-lab" onClick={focusOfflineLab} data-testid="link-offline-lab-nav">{text.offline}</a>
-          <a className="button-primary inline-flex items-center gap-2 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-medium text-morgan-ink transition-colors focus-visible:outline-offset-4" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer" data-testid="link-readme-nav">{text.readProject} <ArrowUpRight size={15} /></a>
-        </nav>
-        <button type="button" ref={menuButtonRef} aria-controls="mobile-navigation" className="grid h-12 w-12 place-items-center rounded-full border border-morgan-line 2xl:hidden" aria-label={menuOpen ? text.menuClose : text.menuOpen} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} data-testid="button-menu">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
-        {menuOpen && <nav id="mobile-navigation" aria-label={text.mobileNavigation} className="absolute left-4 right-4 top-[76px] flex flex-col gap-1 rounded-xl border border-morgan-line bg-morgan-panel p-3 shadow-xl 2xl:hidden">
+        <div className="order-2 ml-auto flex shrink-0 items-center gap-2 2xl:order-3">
+          <AccessibilitySettings />
+          <button type="button" ref={menuButtonRef} aria-controls="mobile-navigation" className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-morgan-line 2xl:hidden" aria-label={menuOpen ? text.menuClose : text.menuOpen} aria-expanded={menuOpen} onClick={() => { setLaunchMenuOpen(false); setMenuOpen(!menuOpen); }} data-testid="button-menu">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
+        </div>
+        <div className="order-3 flex w-full items-center justify-between gap-5 2xl:order-2 2xl:ml-auto 2xl:w-auto">
+          <div ref={launchMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              ref={launchButtonRef}
+              aria-controls="launch-menu-panel"
+              aria-expanded={launchMenuOpen}
+              className="inline-flex min-h-12 items-center gap-2 whitespace-nowrap rounded-sm border border-morgan-line px-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+              onClick={() => {
+                setMenuOpen(false);
+                setLaunchMenuOpen((open) => !open);
+              }}
+              data-testid="button-launch-menu"
+            >
+              <span>{text.launchMenu}</span>
+              <ArrowDownRight size={15} aria-hidden="true" />
+            </button>
+            {launchMenuOpen && (
+              <nav
+                id="launch-menu-panel"
+                aria-label={text.launchMenu}
+                className="absolute left-0 top-[calc(100%+8px)] z-30 w-[min(20rem,calc(100vw-2rem))] rounded-sm border border-morgan-line bg-morgan-panel p-2 shadow-xl"
+              >
+                <a
+                  href="#g4lo-math"
+                  className="flex min-h-12 items-center rounded-sm px-4 py-3 text-sm font-semibold text-morgan-ink hover:bg-morgan-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+                  onClick={() => {
+                    setLaunchMenuOpen(false);
+                    focusG4loMath();
+                  }}
+                  data-testid="link-launch-exercise"
+                >
+                  {text.launchExercise}
+                </a>
+              </nav>
+            )}
+          </div>
+          <nav aria-label={text.mainNavigation} className="hidden items-center gap-4 2xl:flex">
+            <a className="nav-link" href="#plain-language">{text.start}</a>
+            <a className="nav-link" href="#approach">{text.how}</a>
+            <a className="nav-link" href="#research">{text.research}</a>
+            <a className="nav-link" href="#use-archon">{text.demos}</a>
+            <a className="nav-link" href="#g4lo-math" onClick={focusG4loMath}>{text.g4lo}</a>
+            <a className="nav-link" href="#offline-model-lab" onClick={focusOfflineLab} data-testid="link-offline-lab-nav">{text.offline}</a>
+            <a className="button-primary inline-flex items-center gap-2 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-medium text-morgan-ink transition-colors focus-visible:outline-offset-4" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer" data-testid="link-readme-nav">{text.readProject} <ArrowUpRight size={15} /></a>
+          </nav>
+        </div>
+        {menuOpen && <nav id="mobile-navigation" aria-label={text.mobileNavigation} className="absolute left-4 right-4 top-full mt-2 flex flex-col gap-1 rounded-xl border border-morgan-line bg-morgan-panel p-3 shadow-xl 2xl:hidden">
           {[
             { id: 'start', label: text.start, href: '#plain-language' },
             { id: 'how', label: text.how, href: '#approach' },
@@ -318,10 +399,12 @@ function AppContent() {
           </div>
         </section>
 
-        <G4loQuantizedExercise />
+        <G4loQuantizedExercise offlineShellReadiness={offlineShellReadiness} />
 
         <div lang="en">
-        <OfflinePilotExperience />
+        <OfflinePilotExperience
+          offlineShellStatus={pwaCopy.appStates[offlineShellReadiness]}
+        />
 
         <ProjectExplainer />
 
