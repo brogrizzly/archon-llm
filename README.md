@@ -115,3 +115,23 @@ are released under CC0 1.0; source code remains under MIT.
 The project code is licensed under the MIT License; see [`LICENSE`](LICENSE).
 The pilot corpus has a separate declaration in
 [`archon/data/README.md`](archon/data/README.md).
+
+## First offline iPhone pilot
+
+The Scriptable import runs the public 94,528-parameter BPE smoke-test model
+in a local web view. Each tap runs one prompt with a maximum of eight generated
+tokens. The import includes the original floating-point weights. Seed 11 belongs
+to the separate counting experiment.
+
+Build and check the import from the repository root:
+
+```sh
+python3 scripts/iphone/build.py Archon-Offline-Pilot.scriptable
+node scripts/iphone/check.mjs Archon-Offline-Pilot.scriptable
+```
+
+On iPhone, install Scriptable, save the import in Files, then share it to
+Scriptable and run **Archon Offline Pilot**. Try `Answer:` in Airplane Mode.
+The expected output is `"acal o o "`, including the final space. This checks
+one known answer. The automated check uses a simulated app interface. Physical
+phone behavior, battery use and temperature still need measurement.
