@@ -4,13 +4,17 @@ import vm from "node:vm";
 import {Worker} from "node:worker_threads";
 import assert from "node:assert/strict";
 const pkg = JSON.parse(fs.readFileSync(process.argv[2]));
-async function trial(stopAfter, count = 1) {
+async function trial(stopAfter, count = 1, repeatChoice = 0, plugged = false) {
   let report, dismiss, samples = 0;
   const workers = [];
+  let ticks = 0;
+  const saved = [];
+  const files = {documentsDirectory:()=>"/local",joinPath:(a,b)=>a+"/"+b,fileExists:()=>true,
+    writeString:(_path,data)=>saved.push(JSON.parse(data))};
   class Alert {
     addAction() {} addCancelAction() {} addTextField() {}
     textFieldValue() { return "music playing"; }
-    presentAlert() { return this.title === "Concurrent Archon instances" ? count-1 : 0; }
+    presentAlert() { return this.title === "Concurrent Archon instances" ? count-1 : this.title === "Archon inference load test" ? repeatChoice : 0; }
   }
   class WebView {
     constructor() {
@@ -34,6 +38,8 @@ async function trial(stopAfter, count = 1) {
     loadHTML() {}
     present() { return new Promise(resolve => {dismiss=resolve;}); }
     async evaluateJavaScript(code) {
+      if (repeatChoice && code === "performance.now()") return ticks++ * 310000;
+      if (repeatChoice === 4 && code.startsWith("setTimeout(")) return true;
       if (this.primary && code.startsWith("sample(") && samples++ === stopAfter) {
         if (this.worker) code = "window.stopped=true;" + code;
         else this.context.stopped = true;
@@ -52,11 +58,24 @@ async function trial(stopAfter, count = 1) {
     }
   }
   await vm.runInNewContext("(async()=>{"+pkg.script+"})()",{Alert,WebView,Date,
-    Device:{batteryLevel:()=>-1,systemVersion:()=>"test-os",screenBrightness:()=>1,volume:()=>1,isCharging:()=>false,isFullyCharged:()=>false},
+    FileManager:{local:()=>files}, Device:{isDischarging:()=>!plugged,batteryLevel:()=>repeatChoice ? (ticks >= 6 ? 0.80 : 1) : -1,systemVersion:()=>"test-os",screenBrightness:()=>1,volume:()=>1,isCharging:()=>false,isFullyCharged:()=>false},
     Script:{complete(){}},Pasteboard:{copyString(text){report = JSON.parse(text);}}});
   await Promise.all(workers.map(worker => worker.terminate()));
+  if (repeatChoice) {
+    assert.deepEqual(saved.at(-1),report);
+    assert.equal(report.stop,plugged ? "unplugged state unconfirmed" : "80% cutoff reached");
+    if (!plugged) {
+      assert.ok(saved.some(r => r.stop === "in progress" && r.blocks.length > 0));
+      assert.equal(report.blocks.reduce((n,b)=>n+b.requests,0),report.requests);
+      assert.equal(report.requests > 0,repeatChoice === 3);
+    }
+  }
   return report;
 }
+await trial(Infinity,1,3);
+await trial(Infinity,1,4);
+await trial(Infinity,1,3,true);
+console.log("Repeat inference and idle trials, block saves, battery cutoff and unplugged check passed.");
 const stopped = await trial(10);
 assert.equal(stopped.requests,10,JSON.stringify(stopped));
 assert.equal(stopped.inputTokens,560);

@@ -160,3 +160,21 @@ each instance's completed work. The report measures overlapping request interval
 common time axis. The OS determines how to schedule them on CPU cores. Brightness and
 system volume are start/end settings. Ambient sunlight, headphone sound level and
 other apps' CPU use are unmeasured.
+
+### Whole-phone discharge trials
+
+Start your music on the iPhone speaker, set brightness and volume, unplug and
+keep Scriptable open. Select **Repeat · Archon until 80%** for one model, or
+**Repeat · idle until 80%** for a music-and-screen baseline. Match starting
+charge across trials. Playback, audio route and ambient conditions are set by
+the operator. Each trial runs continuously and saves a local checkpoint about
+every ten minutes. The endpoint is the first sampled charge at or below 80%.
+A stop, background event or interrupted power condition ends the trial early.
+
+Each launch writes its own timestamped JSON in Scriptable's local documents
+directory under `Archon battery trials`. **Copy last repeat report** retrieves
+the latest saved result, including the last completed block if iOS interrupted
+the run. Compare elapsed time for the same observed charge interval across
+independent trials after recharging. The run reports completed inference work
+and whole-phone battery percentage. Energy attribution to individual phone
+components remains unmeasured.
