@@ -1,6 +1,6 @@
 // Fixed architecture of the published, 94,528-parameter BPE checkpoint.
 // Process one token at a time, retaining earlier keys and values within this run.
-function generate(prompt, tensors, merges) {
+function generate(prompt, tensors, merges, stats) {
   if (!prompt.trim()) throw Error("Enter a short prompt.");
   if (!prompt.isWellFormed()) throw Error("The prompt contains incomplete Unicode.");
   const raw = new TextEncoder().encode(prompt);
@@ -79,6 +79,7 @@ function generate(prompt, tensors, merges) {
     }
     return x;
   }
+  if (stats) Object.assign(stats, {inputTokens: tokens.length, outputTokens: 0});
   let state;
   for (let pos = 0; pos < tokens.length; pos++) state = forward(tokens[pos], pos);
   const bytes = [];
@@ -87,6 +88,7 @@ function generate(prompt, tensors, merges) {
     const id = logits.indexOf(Math.max(...logits));
     if (id === 257) break;
     if (!pieces[id]) throw Error("The model generated an invalid text token.");
+    if (stats) stats.outputTokens++;
     bytes.push(...pieces[id]);
     state = forward(id, tokens.length);
     tokens.push(id);

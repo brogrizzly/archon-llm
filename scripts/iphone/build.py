@@ -1,10 +1,15 @@
 """Build a self-contained Scriptable import from the pinned public CC0 checkpoint."""
+import argparse
 import base64
 import hashlib
 import json
 from pathlib import Path
-import sys
 from zipfile import ZipFile
+
+parser = argparse.ArgumentParser()
+parser.add_argument("output", type=Path)
+parser.add_argument("--load-test", action="store_true")
+args = parser.parse_args()
 
 HERE = Path(__file__).resolve().parent
 PILOT = HERE.parents[1] / "archon/checkpoints/pilot-smoke-test"
@@ -47,4 +52,9 @@ Script.complete();
 """.replace("ENGINE_SOURCE", json.dumps(engine))
 package = {"name": "Archon Offline Pilot", "icon": {"color": "deep-blue", "glyph": "seedling"},
            "always_run_in_app": True, "share_sheet_inputs": [], "script": script}
-Path(sys.argv[1]).write_text(json.dumps(package))
+if args.load_test:
+    package["name"] = "Archon Inference Load Test"
+    package["script"] = (HERE / "load-test.js").read_text().replace(
+        "ENGINE_SOURCE", json.dumps(engine)
+    )
+args.output.write_text(json.dumps(package))
