@@ -87,7 +87,7 @@ export function OfflinePilotPanel({
             tabIndex={-1}
             className="mt-2 font-editorial text-3xl tracking-[-.035em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow sm:text-4xl"
           >
-            Offline model bench
+            Offline model bench / beach
           </h3>
         </div>
         <span className="w-fit border border-morgan-line px-3 py-2 font-code text-xs text-morgan-muted">
