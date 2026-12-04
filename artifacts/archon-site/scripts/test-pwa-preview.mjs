@@ -349,9 +349,10 @@ try {
     const launch = document.querySelector('[data-testid="button-launch-menu"]').getBoundingClientRect();
     const bibliographyNote = [...document.querySelectorAll("#research p")]
       .map((paragraph) => paragraph.innerText)
-      .find((text) => text.includes("4LO is private")) || "";
-    const bibliographyLink = [...document.querySelectorAll("#research a")]
-      .find((link) => link.innerText.includes("Archon’s Works Cited"));
+      .find((text) => text.includes("The 4LO repository is private")) || "";
+    const bibliographyLink = document.querySelector(
+      '#research a[href$="docs/works-cited.md"]',
+    );
     return {
       ids,
       allSectionsPresent: elements.every(Boolean),
@@ -362,6 +363,10 @@ try {
       bibliographyNote,
       bibliographyLinkText: bibliographyLink?.innerText || "",
       bibliographyLinkHref: bibliographyLink?.href || "",
+      worksCitedPosition: [...document.querySelectorAll("#research .research-link")]
+        .findIndex((link) => link.href.endsWith("docs/works-cited.md")),
+      worksCitedLinkCount: [...document.querySelectorAll("#research .research-link")]
+        .filter((link) => link.href.endsWith("docs/works-cited.md")).length,
       noPrivateRepositoryLink: ![...document.querySelectorAll("#research a")]
         .some((link) => link.href.includes("github.com/brogrizzly/4lo/")),
       bigfootAtBottom:
@@ -373,12 +378,16 @@ try {
   assert.equal(readingPath.oneLaunchMenu, true);
   assert.equal(readingPath.noSeparateHamburger, true);
   assert.equal(readingPath.accessAndLaunchControlsShareRow, true);
-  assert.match(readingPath.bibliographyNote, /4LO is private/);
-  assert.match(readingPath.bibliographyLinkText, /Archon’s Works Cited \(MLA 9\)/);
+  assert.match(readingPath.bibliographyNote, /The 4LO repository is private/);
+  assert.match(readingPath.bibliographyNote, /selected original sources in its own Works Cited/);
+  assert.match(readingPath.bibliographyNote, /formula math for one specific problem/);
+  assert.match(readingPath.bibliographyLinkText, /Archon Works Cited/);
   assert.equal(
     readingPath.bibliographyLinkHref,
     "https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md",
   );
+  assert.equal(readingPath.worksCitedPosition, 1);
+  assert.equal(readingPath.worksCitedLinkCount, 1);
   assert.equal(readingPath.noPrivateRepositoryLink, true);
   assert.equal(readingPath.bigfootAtBottom, true);
 
