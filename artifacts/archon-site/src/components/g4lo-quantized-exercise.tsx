@@ -1002,8 +1002,13 @@ export function G4loQuantizedExercise({
       );
       setStorageMessage("Saved files passed the local SHA-256 checks.");
     } catch (cause) {
+      workerRef.current?.terminate();
+      workerRef.current = null;
       modelLoadStartedAtRef.current = null;
       setWorkerReady(false);
+      setBusy(false);
+      setComparison(null);
+      setStatus(null);
       setError(
         cause instanceof Error
           ? cause.message

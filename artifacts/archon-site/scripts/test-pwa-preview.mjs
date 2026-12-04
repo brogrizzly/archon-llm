@@ -46,7 +46,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function waitFor(fn, description, timeoutMs = 60_000) {
+async function waitFor(fn, description, timeoutMs = 60_000, pollMs = 250) {
   const deadline = Date.now() + timeoutMs;
   let last;
   while (Date.now() < deadline) {
@@ -56,7 +56,7 @@ async function waitFor(fn, description, timeoutMs = 60_000) {
     } catch {
       // The page or debugging endpoint may not be ready yet.
     }
-    await sleep(250);
+    await sleep(pollMs);
   }
   throw new Error(`Timed out waiting for ${description}; last=${JSON.stringify(last)}`);
 }
@@ -383,6 +383,15 @@ try {
     );
     const modelManifestResponse = await fetch(modelManifestUrl);
     const modelManifest = await modelManifestResponse.json();
+    const buildInfoUrl = new URL('build-info.json', modelManifestUrl);
+    const buildInfoResponse = await fetch(buildInfoUrl, { cache: 'no-store' });
+    const buildInfoText = await buildInfoResponse.text();
+    let buildInfo;
+    try {
+      buildInfo = JSON.parse(buildInfoText);
+    } catch {
+      throw new Error(`build-info.json was not valid JSON: ${buildInfoText.slice(0, 160)}`);
+    }
     const modelBundleChecks = await Promise.all(
       Object.entries(modelManifest.files).map(async ([kind, record]) => {
         const response = await fetch(new URL(record.file, modelManifestUrl));
@@ -412,14 +421,27 @@ try {
       labels,
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
-      initialModelStatus: document.querySelector('[data-testid="model-files-status"]').innerText
-      ,modelBundleChecks
+      initialModelStatus: document.querySelector('[data-testid="model-files-status"]').innerText,
+      buildInfo: {
+        status: buildInfoResponse.status,
+        type: buildInfoResponse.headers.get('content-type'),
+        version: buildInfo.version,
+        commit: buildInfo.commit,
+      },
+      modelBundleChecks,
     };
   })()`);
   assert.equal(pwaMetadata.name, "Archon");
   assert.equal(pwaMetadata.display, "standalone");
   assert.equal(pwaMetadata.iconStatus, 200);
   assert.match(pwaMetadata.iconType, /image\/png/);
+  assert.equal(pwaMetadata.buildInfo.status, 200);
+  assert.match(pwaMetadata.buildInfo.type ?? "", /application\/json/i);
+  assert.equal(typeof pwaMetadata.buildInfo.version, "string");
+  assert.match(
+    pwaMetadata.buildInfo.commit,
+    /^[a-f0-9]{12}(?:-working-tree)?$/,
+  );
   assert.ok(
     pwaMetadata.documentWidth <= pwaMetadata.viewportWidth,
     `Mobile layout overflows horizontally (${pwaMetadata.documentWidth}px > ${pwaMetadata.viewportWidth}px).`,
@@ -432,6 +454,11 @@ try {
   assert.equal(pwaMetadata.modelBundleChecks.length, 2);
   for (const model of pwaMetadata.modelBundleChecks) {
     assert.equal(model.status, 200);
+    assert.doesNotMatch(
+      model.type ?? "",
+      /text\/html/i,
+      `Model endpoint returned HTML instead of a binary: ${JSON.stringify(model)}`,
+    );
     assert.ok(
       model.type === "" ||
         /application\/octet-stream|application\/x-safetensors/.test(model.type),
@@ -610,6 +637,96 @@ try {
   assert.match(onlineComparison.geometry, /Denominator: 5/);
   assert.match(onlineComparison.reference, /Raw model continuation/i);
   assert.match(onlineComparison.experimental8bit, /Raw model continuation/i);
+
+  const { page: backgroundPage, targetId: backgroundTarget } = await newPage({
+    url: baseUrl,
+  });
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `Boolean(document.querySelector('#g4lo-math') && navigator.serviceWorker.controller)`,
+      ),
+    "background-stop test page and cached app shell",
+  );
+  await backgroundPage.evaluate(`location.hash = '#g4lo-math'`);
+  await loadSavedAndCompare(backgroundPage);
+  await backgroundPage.evaluate(`(() => {
+    window.__archonWorkerTerminationCount = 0;
+    const originalTerminate = Worker.prototype.terminate;
+    Worker.prototype.terminate = function(...args) {
+      window.__archonWorkerTerminationCount += 1;
+      return originalTerminate.apply(this, args);
+    };
+    document.querySelector('[data-testid="button-launch-menu"]').click();
+    document.querySelector('[data-testid="link-launch-benchmark"]').click();
+  })()`);
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `location.hash === '#benchmark-lab' &&
+         document.activeElement?.id === 'benchmark-lab'`,
+      ),
+    "background-stop page reached Benchmark Lab",
+  );
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="benchmark-mode-endurance"]').click()`,
+  );
+  await sleep(100);
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="benchmark-count-100"]').click()`,
+  );
+  await sleep(100);
+  const backgroundTermination = await backgroundPage.evaluate(`(() => {
+    const start = document.querySelector('[data-testid="benchmark-start"]');
+    if (!start || start.disabled) throw new Error('Endurance run did not become startable.');
+    start.click();
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => window.__archonVisibilityState,
+    });
+    window.__archonVisibilityState = 'hidden';
+    document.dispatchEvent(new Event('visibilitychange'));
+    return true;
+  })()`);
+  assert.equal(backgroundTermination, true);
+  const backgroundStopResult = await waitFor(
+    () =>
+      backgroundPage.evaluate(`(() => {
+        const status = document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '';
+        const records = [...document.querySelectorAll('[data-testid^="benchmark-record-"]')];
+        const stopped = records.find((record) => /stopped/i.test(record.innerText));
+        return status.toLowerCase().includes('stopped when the page went into the background') &&
+          stopped && window.__archonWorkerTerminationCount > 0
+          ? {
+              status,
+              terminationCalls: window.__archonWorkerTerminationCount,
+              record: stopped.innerText,
+              compareDisabled: document.querySelector('[data-testid="button-g4lo-compare"]').disabled,
+              loadSavedEnabled: !document.querySelector('[data-testid="button-g4lo-load-saved"]').disabled
+            }
+          : null;
+      })()`),
+    "backgrounding stopped the benchmark and terminated its worker",
+    60_000,
+    10,
+  );
+  assert.match(backgroundStopResult.record, /stopped/i);
+  assert.equal(backgroundStopResult.compareDisabled, true);
+  assert.equal(backgroundStopResult.loadSavedEnabled, true);
+  await backgroundPage.evaluate(`(() => {
+    window.__archonVisibilityState = 'visible';
+    document.dispatchEvent(new Event('visibilitychange'));
+  })()`);
+  await sleep(100);
+  assert.equal(
+    await backgroundPage.evaluate(
+      `document.querySelector('[data-testid="button-g4lo-compare"]').disabled`,
+    ),
+    true,
+    "returning to the foreground must not restart inference automatically",
+  );
+  await browser.send("Target.closeTarget", { targetId: backgroundTarget });
+  backgroundPage.close();
 
   await onlinePage.evaluate(
     `document.querySelector('[data-testid="button-launch-menu"]').click()`,
@@ -922,6 +1039,64 @@ try {
   assert.equal(offlineHistory.count, 3);
   assert.equal(offlineHistory.manual, true);
 
+  await offlinePage.evaluate(`(async () => {
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('archon-public-bpe-models', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const transaction = database.transaction('verified-bundles', 'readwrite');
+    const store = transaction.objectStore('verified-bundles');
+    const request = store.get('quantized');
+    const record = await new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    if (!record?.data || record.data.byteLength === 0) {
+      database.close();
+      throw new Error('No saved experimental model bytes were available to corrupt.');
+    }
+    new Uint8Array(record.data)[0] ^= 1;
+    store.put(record);
+    await new Promise((resolve, reject) => {
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+    database.close();
+  })()`);
+  await offlinePage.evaluate(`(() => {
+    window.__archonWorkerTerminationCount = 0;
+    const originalTerminate = Worker.prototype.terminate;
+    Worker.prototype.terminate = function(...args) {
+      window.__archonWorkerTerminationCount += 1;
+      return originalTerminate.apply(this, args);
+    };
+    document.querySelector('[data-testid="button-g4lo-load-saved"]').click();
+  })()`);
+  const corruptRecoveryFailure = await waitFor(
+    () =>
+      offlinePage.evaluate(`(() => {
+        const error = document.querySelector('[role="alert"]')?.innerText || '';
+        return /SHA-256 check/i.test(error) &&
+          window.__archonWorkerTerminationCount > 0
+          ? {
+              error,
+              terminationCalls: window.__archonWorkerTerminationCount,
+              compareDisabled: document.querySelector('[data-testid="button-g4lo-compare"]').disabled,
+              status: document.querySelector('[data-testid="public-model-storage-status"]').innerText
+            }
+          : null;
+      })()`),
+    "corrupt saved model rejected and loaded worker stopped",
+  );
+  assert.equal(corruptRecoveryFailure.compareDisabled, true);
+  assert.match(corruptRecoveryFailure.status, /not loaded/i);
+  const corruptRecoverySuccess = await loadAndCompare(offlinePage);
+  assert.match(corruptRecoverySuccess.geometry, /Denominator: 5/);
+  assert.match(corruptRecoverySuccess.reference, /Raw model continuation/i);
+  assert.match(corruptRecoverySuccess.experimental8bit, /Raw model continuation/i);
+
   console.log(
     JSON.stringify(
       {
@@ -930,6 +1105,7 @@ try {
         baseUrl,
         onlinePwaMetadata: pwaMetadata,
         publicModelBundles: pwaMetadata.modelBundleChecks,
+        buildInfo: pwaMetadata.buildInfo,
         readingPath,
         accessibilitySettings: {
           accessibleName: accessibilityName,
@@ -947,6 +1123,7 @@ try {
           escapeRestoredFocus,
         },
         onlineComparison,
+        backgroundStop: backgroundStopResult,
         benchmarkLab: {
           validationRecord,
           validationOutputs,
@@ -959,6 +1136,11 @@ try {
         cacheSummary,
         freshOfflineTab: offlineInitialState,
         offlineComparison,
+        corruptSavedModel: {
+          rejected: corruptRecoveryFailure,
+          reloadedFromFiles: true,
+          recoveredComparison: corruptRecoverySuccess,
+        },
         physicalIphone: "not tested",
       },
       null,
