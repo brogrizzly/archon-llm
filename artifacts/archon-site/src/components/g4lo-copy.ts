@@ -64,7 +64,7 @@ type G4loCopy = {
 
 export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
   "en-US": {
-    eyebrow: "01 / Anchor math exercise",
+    eyebrow: "Deeper math · Anchor exercise",
     title: "Try the G4LO distance fixture.",
     intro: "Change horizontal and vertical movement. A separate calculator finds the six-coordinate denominator; the tiny language model produces a different, unchecked text candidate.",
     unresolved: "This is only a geometry fixture. It does not resolve the full G4LO formula, Π, or the numerator, and it cannot write to a ledger.",
@@ -124,7 +124,7 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "Each selected file must be no larger than 1 MiB.",
   },
   "en-GB": {
-    eyebrow: "01 / Anchor maths exercise",
+    eyebrow: "Deeper maths · Anchor exercise",
     title: "Try the G4LO distance fixture.",
     intro: "Change horizontal and vertical movement. A separate calculator finds the six-coordinate denominator; the tiny language model produces a different, unchecked text candidate.",
     unresolved: "This is only a geometry fixture. It does not resolve the full G4LO formula, Π, or the numerator, and it cannot write to a ledger.",
@@ -184,7 +184,7 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "Each selected file must be no larger than 1 MiB.",
   },
   es: {
-    eyebrow: "01 / Ejercicio de matemáticas Anchor",
+    eyebrow: "Matemáticas más avanzadas · Ejercicio Anchor",
     title: "Prueba el ejemplo de distancia G4LO.",
     intro: "Cambia el movimiento horizontal y vertical. Una calculadora independiente obtiene el denominador de seis coordenadas; el pequeño modelo de lenguaje genera un texto separado y no verificado.",
     unresolved: "Este es solo un ejemplo geométrico. No resuelve la fórmula completa de G4LO, Π ni el numerador, y no puede escribir en un registro.",
@@ -244,7 +244,7 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "Cada archivo debe ocupar como máximo 1 MiB.",
   },
   fr: {
-    eyebrow: "01 / Exercice de maths Anchor",
+    eyebrow: "Maths plus avancées · Exercice Anchor",
     title: "Essayez le cas de distance G4LO.",
     intro: "Modifiez les déplacements horizontal et vertical. Un calcul indépendant trouve le dénominateur à six coordonnées ; le petit modèle produit séparément un texte non vérifié.",
     unresolved: "Ce cas est uniquement géométrique. Il ne définit pas toute la formule G4LO, Π ou le numérateur et ne peut pas écrire dans un registre.",
@@ -304,7 +304,7 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "Chaque fichier doit faire au maximum 1 Mio.",
   },
   ja: {
-    eyebrow: "01 / Anchor 数学演習",
+    eyebrow: "発展数学 · Anchor 演習",
     title: "G4LO 距離の例を試す",
     intro: "横方向と縦方向の移動を変更してください。独立した計算機が6座標の分母を求め、小さな言語モデルは別の未検証テキスト候補を生成します。",
     unresolved: "これは幾何の例だけです。G4LO の完全な式、Π、分子の意味は未確定で、台帳にも書き込みません。",
@@ -364,7 +364,7 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "各ファイルは1 MiB以下にしてください。",
   },
   ko: {
-    eyebrow: "01 / Anchor 수학 연습",
+    eyebrow: "심화 수학 · Anchor 연습",
     title: "G4LO 거리 예제를 사용해 보기",
     intro: "가로와 세로 이동량을 바꿔 보세요. 별도의 계산기가 6개 좌표의 분모를 구하고, 작은 언어 모델은 검증되지 않은 별도의 텍스트 후보를 생성합니다.",
     unresolved: "이것은 기하 예제일 뿐입니다. 전체 G4LO 공식, Π, 분자의 의미는 아직 정해지지 않았으며 원장에 기록하지 않습니다.",
@@ -424,7 +424,7 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "각 파일은 1MiB 이하여야 합니다.",
   },
   uk: {
-    eyebrow: "01 / Математична вправа Anchor",
+    eyebrow: "Поглиблена математика · вправа Anchor",
     title: "Спробуйте приклад відстані G4LO.",
     intro: "Змініть горизонтальне й вертикальне переміщення. Окремий калькулятор обчислює знаменник для шести координат; мала мовна модель створює окремий, неперевірений текстовий варіант.",
     unresolved: "Це лише геометричний приклад. Він не визначає повну формулу G4LO, Π чи чисельник і не записує дані до реєстру.",

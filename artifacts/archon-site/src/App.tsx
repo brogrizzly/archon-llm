@@ -26,9 +26,6 @@ const docs = [
 const homeCopy: Record<SiteLanguage, {
   skip: string;
   mainNavigation: string;
-  mobileNavigation: string;
-  menuOpen: string;
-  menuClose: string;
   bigfootAlt: string;
   start: string;
   how: string;
@@ -52,8 +49,7 @@ const homeCopy: Record<SiteLanguage, {
   mobileProject: string;
 }> = {
   'en-US': {
-    skip: 'Skip to content', mainNavigation: 'Main navigation', mobileNavigation: 'Mobile navigation',
-    menuOpen: 'Open navigation menu', menuClose: 'Close navigation menu',
+    skip: 'Skip to content', mainNavigation: 'Main navigation',
     bigfootAlt: 'Bigfoot carries the Morgan Company surfboard with a pink moth on its tip.',
     start: 'Start here', how: 'How it works', research: 'Read the research', demos: 'Try the demos',
     g4lo: 'G4LO math', readProject: 'Read the project',
@@ -71,8 +67,7 @@ const homeCopy: Record<SiteLanguage, {
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
   },
   'en-GB': {
-    skip: 'Skip to content', mainNavigation: 'Main navigation', mobileNavigation: 'Mobile navigation',
-    menuOpen: 'Open navigation menu', menuClose: 'Close navigation menu',
+    skip: 'Skip to content', mainNavigation: 'Main navigation',
     bigfootAlt: 'Bigfoot carries the Morgan Company surfboard with a pink moth on its tip.',
     start: 'Start here', how: 'How it works', research: 'Read the research', demos: 'Try the demos',
     g4lo: 'G4LO maths', readProject: 'Read the project',
@@ -90,8 +85,7 @@ const homeCopy: Record<SiteLanguage, {
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
   },
   es: {
-    skip: 'Saltar al contenido', mainNavigation: 'Navegación principal', mobileNavigation: 'Navegación móvil',
-    menuOpen: 'Abrir menú de navegación', menuClose: 'Cerrar menú de navegación',
+    skip: 'Saltar al contenido', mainNavigation: 'Navegación principal',
     bigfootAlt: 'Bigfoot lleva la tabla de surf de Morgan Company con una polilla rosa en la punta.',
     start: 'Empieza aquí', how: 'Cómo funciona', research: 'Leer la investigación', demos: 'Probar las demos',
     g4lo: 'Matemáticas G4LO', readProject: 'Leer el proyecto',
@@ -109,8 +103,7 @@ const homeCopy: Record<SiteLanguage, {
     mobileCount: 'Experimento de conteo', mobileProject: 'Resumen del proyecto',
   },
   fr: {
-    skip: 'Aller au contenu', mainNavigation: 'Navigation principale', mobileNavigation: 'Navigation mobile',
-    menuOpen: 'Ouvrir le menu de navigation', menuClose: 'Fermer le menu de navigation',
+    skip: 'Aller au contenu', mainNavigation: 'Navigation principale',
     bigfootAlt: 'Bigfoot porte la planche de surf de Morgan Company avec un papillon rose à son extrémité.',
     start: 'Commencer ici', how: 'Fonctionnement', research: 'Lire la recherche', demos: 'Essayer les démos',
     g4lo: 'Maths G4LO', readProject: 'Lire le projet',
@@ -128,8 +121,7 @@ const homeCopy: Record<SiteLanguage, {
     mobileCount: 'Expérience de comptage', mobileProject: 'Présentation du projet',
   },
   ja: {
-    skip: '本文へ移動', mainNavigation: 'メインナビゲーション', mobileNavigation: 'モバイルナビゲーション',
-    menuOpen: 'ナビゲーションメニューを開く', menuClose: 'ナビゲーションメニューを閉じる',
+    skip: '本文へ移動', mainNavigation: 'メインナビゲーション',
     bigfootAlt: 'Bigfoot が先端にピンクの蛾がいる Morgan Company のサーフボードを運んでいます。',
     start: 'はじめに', how: '仕組み', research: '研究を読む', demos: 'デモを試す',
     g4lo: 'G4LO 数学', readProject: 'プロジェクトを読む',
@@ -147,8 +139,7 @@ const homeCopy: Record<SiteLanguage, {
     mobileCount: '数え上げ実験', mobileProject: 'プロジェクト概要',
   },
   ko: {
-    skip: '본문으로 건너뛰기', mainNavigation: '주요 탐색', mobileNavigation: '모바일 탐색',
-    menuOpen: '탐색 메뉴 열기', menuClose: '탐색 메뉴 닫기',
+    skip: '본문으로 건너뛰기', mainNavigation: '주요 탐색',
     bigfootAlt: 'Bigfoot이 끝에 분홍색 나방이 있는 Morgan Company 서핑보드를 들고 있습니다.',
     start: '여기서 시작', how: '작동 방식', research: '연구 읽기', demos: '데모 사용하기',
     g4lo: 'G4LO 수학', readProject: '프로젝트 읽기',
@@ -166,8 +157,7 @@ const homeCopy: Record<SiteLanguage, {
     mobileCount: '개수 읽기 실험', mobileProject: '프로젝트 개요',
   },
   uk: {
-    skip: 'Перейти до вмісту', mainNavigation: 'Головна навігація', mobileNavigation: 'Мобільна навігація',
-    menuOpen: 'Відкрити меню навігації', menuClose: 'Закрити меню навігації',
+    skip: 'Перейти до вмісту', mainNavigation: 'Головна навігація',
     bigfootAlt: 'Бігфут несе дошку для серфінгу Morgan Company із рожевим метеликом на кінці.',
     start: 'Почніть тут', how: 'Як це працює', research: 'Читати дослідження', demos: 'Спробувати демо',
     g4lo: 'Математика G4LO', readProject: 'Читати проєкт',
@@ -212,12 +202,9 @@ function AppContent() {
   const text = homeCopy[language];
   const pwaCopy = getPwaInstallCopy(language);
   const offlineShellReadiness = useOfflineShellReadiness();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [launchMenuOpen, setLaunchMenuOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const launchButtonRef = useRef<HTMLButtonElement>(null);
   const launchMenuRef = useRef<HTMLDivElement>(null);
-  const closeMenu = () => setMenuOpen(false);
   const focusEvidencePilot = () => {
     requestAnimationFrame(() => {
       const target = document.getElementById('evidence-pilot');
@@ -257,21 +244,16 @@ function AppContent() {
     });
   }, []);
   useEffect(() => {
-    if (!menuOpen && !launchMenuOpen) return;
+    if (!launchMenuOpen) return;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        if (launchMenuOpen) {
-          setLaunchMenuOpen(false);
-          launchButtonRef.current?.focus();
-        } else {
-          setMenuOpen(false);
-          menuButtonRef.current?.focus();
-        }
+        setLaunchMenuOpen(false);
+        launchButtonRef.current?.focus();
       }
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [menuOpen, launchMenuOpen]);
+  }, [launchMenuOpen]);
   useEffect(() => {
     if (!launchMenuOpen) return;
     const closeOutside = (event: PointerEvent) => {
@@ -288,76 +270,70 @@ function AppContent() {
   return (
     <div id="top" className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{text.skip}</a>
-      <header className="site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%] 2xl:flex-nowrap">
+      <header className="site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%]">
         <Mark />
-        <div className="order-2 ml-auto flex shrink-0 items-center gap-2 2xl:order-3">
+        <div className="order-2 ml-auto flex shrink-0 items-center gap-2">
           <AccessibilitySettings />
-          <button type="button" ref={menuButtonRef} aria-controls="mobile-navigation" className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-morgan-line 2xl:hidden" aria-label={menuOpen ? text.menuClose : text.menuOpen} aria-expanded={menuOpen} onClick={() => { setLaunchMenuOpen(false); setMenuOpen(!menuOpen); }} data-testid="button-menu">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
-        </div>
-        <div className="order-3 flex w-full items-center justify-between gap-5 2xl:order-2 2xl:ml-auto 2xl:w-auto">
-          <div ref={launchMenuRef} className="relative shrink-0">
-            <button
-              type="button"
-              ref={launchButtonRef}
-              aria-controls="launch-menu-panel"
-              aria-expanded={launchMenuOpen}
-              className="inline-flex min-h-12 items-center gap-2 whitespace-nowrap rounded-sm border border-morgan-line px-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
-              onClick={() => {
-                setMenuOpen(false);
-                setLaunchMenuOpen((open) => !open);
-              }}
-              data-testid="button-launch-menu"
+        <div ref={launchMenuRef} className="relative shrink-0">
+          <button
+            type="button"
+            ref={launchButtonRef}
+            aria-controls="launch-menu-panel"
+            aria-expanded={launchMenuOpen}
+            className="inline-flex min-h-12 items-center gap-2 whitespace-nowrap rounded-sm border border-morgan-line px-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+            onClick={() => setLaunchMenuOpen((open) => !open)}
+            data-testid="button-launch-menu"
+          >
+            <span>{text.launchMenu}</span>
+            {launchMenuOpen ? (
+              <X size={17} aria-hidden="true" />
+            ) : (
+              <Menu size={17} aria-hidden="true" />
+            )}
+          </button>
+          {launchMenuOpen && (
+            <nav
+              id="launch-menu-panel"
+              aria-label={text.mainNavigation}
+              className="absolute right-0 top-[calc(100%+8px)] z-30 max-h-[min(70vh,36rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-sm border border-morgan-line bg-morgan-panel p-2 shadow-xl"
+              data-testid="launch-menu-panel"
             >
-              <span>{text.launchMenu}</span>
-              <ArrowDownRight size={15} aria-hidden="true" />
-            </button>
-            {launchMenuOpen && (
-              <nav
-                id="launch-menu-panel"
-                aria-label={text.launchMenu}
-                className="absolute left-0 top-[calc(100%+8px)] z-30 w-[min(20rem,calc(100vw-2rem))] rounded-sm border border-morgan-line bg-morgan-panel p-2 shadow-xl"
-              >
+              {[
+                { id: "start", label: text.start, href: "#plain-language" },
+                { id: "how", label: text.how, href: "#approach" },
+                { id: "demos", label: text.demos, href: "#use-archon" },
+                { id: "research", label: text.research, href: "#research" },
+                { id: "offline", label: text.offline, href: "#offline-model-lab" },
+                { id: "exercise", label: text.launchExercise, href: "#g4lo-math" },
+                { id: "count", label: text.mobileCount, href: "#evidence-pilot" },
+                { id: "project", label: text.mobileProject, href: `${repo}/blob/main/README.md`, external: true },
+              ].map(({ id, label, href, external }) => (
                 <a
-                  href="#g4lo-math"
+                  key={id}
+                  href={href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noreferrer" : undefined}
                   className="flex min-h-12 items-center rounded-sm px-4 py-3 text-sm font-semibold text-morgan-ink hover:bg-morgan-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
                   onClick={() => {
                     setLaunchMenuOpen(false);
-                    focusG4loMath();
+                    if (href === "#evidence-pilot") focusEvidencePilot();
+                    if (href === "#offline-model-lab") focusOfflineLab();
+                    if (href === "#g4lo-math") focusG4loMath();
                   }}
-                  data-testid="link-launch-exercise"
+                  data-testid={id === "exercise" ? "link-launch-exercise" : `link-launch-${id}`}
                 >
-                  {text.launchExercise}
+                  {label}
                 </a>
-              </nav>
-            )}
-          </div>
-          <nav aria-label={text.mainNavigation} className="hidden items-center gap-4 2xl:flex">
-            <a className="nav-link" href="#plain-language">{text.start}</a>
-            <a className="nav-link" href="#approach">{text.how}</a>
-            <a className="nav-link" href="#research">{text.research}</a>
-            <a className="nav-link" href="#use-archon">{text.demos}</a>
-            <a className="nav-link" href="#g4lo-math" onClick={focusG4loMath}>{text.g4lo}</a>
-            <a className="nav-link" href="#offline-model-lab" onClick={focusOfflineLab} data-testid="link-offline-lab-nav">{text.offline}</a>
-            <a className="button-primary inline-flex items-center gap-2 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-medium text-morgan-ink transition-colors focus-visible:outline-offset-4" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer" data-testid="link-readme-nav">{text.readProject} <ArrowUpRight size={15} /></a>
-          </nav>
+              ))}
+            </nav>
+          )}
         </div>
-        {menuOpen && <nav id="mobile-navigation" aria-label={text.mobileNavigation} className="absolute left-4 right-4 top-full mt-2 flex flex-col gap-1 rounded-xl border border-morgan-line bg-morgan-panel p-3 shadow-xl 2xl:hidden">
-          {[
-            { id: 'start', label: text.start, href: '#plain-language' },
-            { id: 'how', label: text.how, href: '#approach' },
-            { id: 'research', label: text.research, href: '#research' },
-            { id: 'demos', label: text.demos, href: '#use-archon' },
-            { id: 'g4lo', label: text.g4lo, href: '#g4lo-math' },
-            { id: 'count', label: text.mobileCount, href: '#evidence-pilot' },
-            { id: 'offline', label: text.offline, href: '#offline-model-lab' },
-            { id: 'project', label: text.mobileProject, href: `${repo}/blob/main/README.md` },
-          ].map(({ id, label, href }) => <a key={id} className="rounded-lg px-4 py-3 text-sm hover:bg-morgan-blue" href={href} onClick={() => { closeMenu(); if (href === '#evidence-pilot') focusEvidencePilot(); if (href === '#offline-model-lab') focusOfflineLab(); if (href === '#g4lo-math') focusG4loMath(); }} data-testid={`link-mobile-${id}`}>{label}</a>)}
-        </nav>}
+        </div>
       </header>
 
       <main id="main" tabIndex={-1}>
-        <section className="hero-section relative mx-auto max-w-[1440px] px-5 pb-16 pt-9 md:px-12 md:pb-24 md:pt-14 lg:px-[7.4%]" aria-labelledby="hero-title">
-          <div className="relative grid items-center gap-12 md:grid-cols-[1.1fr_.9fr] md:gap-8">
+        <section className="hero-section relative mx-auto max-w-[1440px] px-5 pb-12 pt-9 md:px-12 md:pb-16 md:pt-14 lg:px-[7.4%]" aria-labelledby="hero-title">
+          <div className="relative">
             <div className="max-w-[720px]">
               <p className="mb-6 inline-flex items-center gap-2 font-code text-[12px] uppercase tracking-[.2em] text-morgan-cyan"><span className="h-2 w-2 rounded-full bg-morgan-yellow" /> {text.badge}</p>
               <h1 id="hero-title" className="hero-title font-editorial text-[clamp(3.5rem,7.6vw,7rem)] leading-[.91] tracking-[-.055em]">{text.title.split('|')[0]}<br /><em className="font-normal text-morgan-cyan">{text.title.split('|')[1]}</em></h1>
@@ -369,45 +345,17 @@ function AppContent() {
               <div className="mt-9 flex flex-wrap gap-3">
                 <a href="#plain-language" className="button-primary inline-flex items-center gap-3 rounded-sm bg-morgan-yellow px-6 py-4 text-sm font-semibold text-morgan-ink" data-testid="link-beginner-guide">{text.guide} <ArrowDownRight size={16} /></a>
                 <a href="#use-archon" className="button-secondary inline-flex items-center gap-3 rounded-sm border border-morgan-line px-6 py-4 text-sm font-semibold" data-testid="link-try-demos">{text.tryDemo} <ArrowDownRight size={16} /></a>
-                <a href="#offline-model-lab" onClick={focusOfflineLab} className="button-secondary inline-flex items-center gap-3 rounded-sm border border-morgan-line px-6 py-4 text-sm font-semibold text-morgan-cyan" data-testid="link-offline-lab-top">{text.offline} <ArrowDownRight size={16} /></a>
-                <a href="#g4lo-math" onClick={focusG4loMath} className="button-secondary inline-flex items-center gap-3 rounded-sm border border-morgan-line px-6 py-4 text-sm font-semibold text-morgan-cyan" data-testid="link-g4lo-math-top">{text.g4loCta} <ArrowDownRight size={16} /></a>
               </div>
             </div>
-            <figure className="bigfoot-stage relative mx-auto w-full max-w-[560px]">
-              <div className="stage-heading font-code" aria-hidden="true"><span>MORGAN / FIELD NOTES</span><span>01</span></div>
-              <div className="stage-moon" aria-hidden="true" />
-              <div className="stage-stars" aria-hidden="true"><span>+</span><span>+</span><span>+</span></div>
-              <picture>
-                <source
-                  media="(prefers-reduced-motion: no-preference)"
-                  srcSet={`${import.meta.env.BASE_URL}images/brand/Morgan-Moth-Takeoff.gif`}
-                />
-                <img
-                  className="bigfoot-art relative z-10 mx-auto w-full"
-                  src={`${import.meta.env.BASE_URL}images/brand/Morgan-Moth-Still.webp`}
-                  width="600"
-                  height="400"
-                  fetchPriority="high"
-                  alt={text.bigfootAlt}
-                />
-              </picture>
-              <figcaption className="stage-caption relative z-10 font-code">The people behind Archon <span>Morgan</span></figcaption>
-            </figure>
           </div>
           <div className="mt-14 grid grid-cols-2 gap-4 border-t border-morgan-line pt-5 md:mt-20 md:grid-cols-4 md:gap-8">
             {text.principles.map((label, index) => <div className="flex items-baseline gap-3" key={index}><span className="font-code text-[12px] text-morgan-yellow">0{index + 1}</span><span className="text-[12px] text-morgan-muted md:text-sm">{label}</span></div>)}
           </div>
         </section>
 
-        <G4loQuantizedExercise offlineShellReadiness={offlineShellReadiness} />
-
-        <div lang="en">
-        <OfflinePilotExperience
-          offlineShellStatus={pwaCopy.appStates[offlineShellReadiness]}
-        />
-
         <ProjectExplainer />
 
+        <div lang="en">
         <section id="approach" className="scroll-mt-8 bg-morgan-blue text-morgan-ink" aria-labelledby="approach-title">
           <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 md:grid-cols-[.8fr_1.2fr] md:px-12 md:py-24 lg:px-[7.4%]">
             <div>
@@ -425,22 +373,9 @@ function AppContent() {
           </div>
         </section>
 
-        <section id="research" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="research-title">
-          <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end">
-            <div><p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">02 / Read more</p><h2 id="research-title" className="font-editorial text-5xl tracking-[-.045em] md:text-6xl">Project documents.</h2></div>
-            <p className="max-w-[350px] text-base leading-6 text-morgan-muted">Open the original notes, math, and experiment records on GitHub.</p>
-          </div>
-          <div className="border-t border-morgan-line">
-            {docs.map(({ number, title, detail, href, icon: Icon }) => <a key={number} href={href} target="_blank" rel="noreferrer" className="research-link group grid grid-cols-[34px_1fr_auto] items-center gap-4 border-b border-morgan-line py-5 md:grid-cols-[60px_1fr_1fr_30px] md:gap-5 md:py-6" data-testid={`link-doc-${number}`}>
-              <span className="font-code text-[13px] text-morgan-yellow">{number}</span><span className="font-editorial text-[23px] md:text-[27px]">{title}</span><span className="hidden text-base text-morgan-muted md:block">{detail}</span><span className="grid h-10 w-10 place-items-center rounded-full border border-morgan-line"><Icon className="hidden h-4 w-4 md:block" /><ArrowUpRight className="h-4 w-4 md:hidden" /></span>
-            </a>)}
-          </div>
-          <div className="mt-6 flex items-center gap-2 text-sm text-morgan-muted"><Github size={16} /> These links open GitHub in a new tab.</div>
-        </section>
-
         <section className="border-y border-morgan-line bg-morgan-panel" aria-labelledby="status-title">
           <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 md:grid-cols-[.8fr_1.2fr] md:px-12 md:py-20 lg:px-[7.4%]">
-            <div><p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">03 / Current status</p><h2 id="status-title" className="font-editorial text-5xl tracking-[-.04em]">What exists today.</h2><p className="mt-5 max-w-sm text-base leading-6 text-morgan-muted">A quick summary of what is built, what is still an experiment, and what has not been tested.</p></div>
+            <div><p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">02 / Current status</p><h2 id="status-title" className="font-editorial text-5xl tracking-[-.04em]">What exists today.</h2><p className="mt-5 max-w-sm text-base leading-6 text-morgan-muted">A quick summary of what is built, what is still an experiment, and what has not been tested.</p></div>
             <div className="divide-y divide-morgan-line border-y border-morgan-line">
               {[
                 ['Anchor math', 'The original formula is documented. Some terms still need definitions before it can run as software.'],
@@ -451,6 +386,19 @@ function AppContent() {
               ].map(([label, value]) => <div className="grid gap-2 py-4 sm:grid-cols-[170px_1fr] sm:gap-5" key={label}><span className="text-base font-semibold">{label}</span><span className="text-base leading-6 text-morgan-muted">{value}</span></div>)}
             </div>
           </div>
+        </section>
+
+        <section id="research" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="research-title">
+          <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end">
+            <div><p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">03 / Read more</p><h2 id="research-title" className="font-editorial text-5xl tracking-[-.045em] md:text-6xl">Project documents.</h2></div>
+            <p className="max-w-[350px] text-base leading-6 text-morgan-muted">Open the original notes, math, and experiment records on GitHub.</p>
+          </div>
+          <div className="border-t border-morgan-line">
+            {docs.map(({ number, title, detail, href, icon: Icon }) => <a key={number} href={href} target="_blank" rel="noreferrer" className="research-link group grid grid-cols-[34px_1fr_auto] items-center gap-4 border-b border-morgan-line py-5 md:grid-cols-[60px_1fr_1fr_30px] md:gap-5 md:py-6" data-testid={`link-doc-${number}`}>
+              <span className="font-code text-[13px] text-morgan-yellow">{number}</span><span className="font-editorial text-[23px] md:text-[27px]">{title}</span><span className="hidden text-base text-morgan-muted md:block">{detail}</span><span className="grid h-10 w-10 place-items-center rounded-full border border-morgan-line"><Icon className="hidden h-4 w-4 md:block" /><ArrowUpRight className="h-4 w-4 md:hidden" /></span>
+            </a>)}
+          </div>
+          <div className="mt-6 flex items-center gap-2 text-sm text-morgan-muted"><Github size={16} /> These links open GitHub in a new tab.</div>
         </section>
 
         <section id="use-archon" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="use-title">
@@ -483,7 +431,14 @@ function AppContent() {
           </div>
         </section>
 
+        <OfflinePilotExperience
+          offlineShellStatus={pwaCopy.appStates[offlineShellReadiness]}
+        />
+
         </div>
+
+        <G4loQuantizedExercise offlineShellReadiness={offlineShellReadiness} />
+
       </main>
 
       <footer lang="en" className="bg-morgan-blue text-morgan-ink">
@@ -496,6 +451,39 @@ function AppContent() {
           <p className="mt-4 max-w-3xl text-sm leading-5 text-morgan-muted">Morgan artwork is owner-provided brand art for the developers behind Archon; it does not imply a legal entity. Project status is stated as documented, not as a performance or capability claim.</p>
         </div>
       </footer>
+
+      <section
+        id="morgan-field-notes"
+        className="border-y border-morgan-line bg-morgan-panel"
+        aria-labelledby="morgan-field-notes-title"
+      >
+        <div className="mx-auto grid max-w-[1440px] items-center gap-8 px-5 py-12 md:grid-cols-[.7fr_1.3fr] md:px-12 md:py-16 lg:px-[7.4%]">
+          <div>
+            <p className="font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">Morgan / Field notes</p>
+            <h2 id="morgan-field-notes-title" className="mt-3 font-editorial text-4xl leading-tight tracking-[-.04em]">The people behind Archon.</h2>
+          </div>
+          <figure className="bigfoot-stage relative mx-auto w-full max-w-[560px]">
+            <div className="stage-heading font-code" aria-hidden="true"><span>MORGAN / FIELD NOTES</span><span>01</span></div>
+            <div className="stage-moon" aria-hidden="true" />
+            <div className="stage-stars" aria-hidden="true"><span>+</span><span>+</span><span>+</span></div>
+            <picture>
+              <source
+                media="(prefers-reduced-motion: no-preference)"
+                srcSet={`${import.meta.env.BASE_URL}images/brand/Morgan-Moth-Takeoff.gif`}
+              />
+              <img
+                className="bigfoot-art relative z-10 mx-auto w-full"
+                src={`${import.meta.env.BASE_URL}images/brand/Morgan-Moth-Still.webp`}
+                width="600"
+                height="400"
+                loading="lazy"
+                alt={text.bigfootAlt}
+              />
+            </picture>
+            <figcaption className="stage-caption relative z-10 font-code">The people behind Archon <span>Morgan</span></figcaption>
+          </figure>
+        </div>
+      </section>
     </div>
   );
 }

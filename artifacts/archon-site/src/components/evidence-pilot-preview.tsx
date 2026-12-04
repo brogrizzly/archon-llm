@@ -53,6 +53,48 @@ function apiErrorMessage(error: unknown): string {
   return "The count-reading experiment could not finish. Please try again.";
 }
 
+function isEvidencePilotResults(value: unknown): value is EvidencePilotResults {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const results = value as Record<string, unknown>;
+  const topLevelNumbers = [
+    "test_pair_count",
+    "test_answer_count",
+    "complete_pair_mean",
+    "complete_pair_min",
+    "complete_pair_max",
+    "seeds_meeting_first_pass",
+  ];
+  return (
+    Array.isArray(results.seeds) &&
+    results.seeds.length === 3 &&
+    topLevelNumbers.every(
+      (field) =>
+        typeof results[field] === "number" &&
+        Number.isFinite(results[field]),
+    ) &&
+    results.seeds.every((seed) => {
+      if (!seed || typeof seed !== "object" || Array.isArray(seed)) return false;
+      const numericFields = [
+        "seed",
+        "selection_step",
+        "validation_answer_token_loss",
+        "start_correct_answers",
+        "start_complete_pairs",
+        "start_empty_outputs",
+        "start_invented_counts",
+        "selected_correct_answers",
+        "selected_complete_pairs",
+        "selected_empty_outputs",
+        "selected_invented_counts",
+      ];
+      const row = seed as Record<string, unknown>;
+      return numericFields.every(
+        (field) => typeof row[field] === "number" && Number.isFinite(row[field]),
+      );
+    })
+  );
+}
+
 function finishLabel(result: EvidencePilotOutput): string {
   switch (result.finish_status) {
     case "eos":
@@ -496,7 +538,15 @@ export function EvidencePilotPreview() {
           files are needed to show them.
         </p>
       )}
-      {resultsQuery.data && <SeedResults results={resultsQuery.data} />}
+      {resultsQuery.data && isEvidencePilotResults(resultsQuery.data) && (
+        <SeedResults results={resultsQuery.data} />
+      )}
+      {resultsQuery.data && !isEvidencePilotResults(resultsQuery.data) && (
+        <p role="alert" className="mt-7 text-sm leading-6 text-morgan-muted">
+          The saved three-run results could not be read in this preview. No
+          scores are shown.
+        </p>
+      )}
     </section>
   );
 }
