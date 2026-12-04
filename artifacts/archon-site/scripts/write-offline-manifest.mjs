@@ -1,16 +1,72 @@
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const workspaceRoot = path.resolve(siteDir, "../..");
 const outputDir = path.join(siteDir, "dist", "public");
 const serviceWorkerPath = path.join(outputDir, "service-worker.js");
 const manifestPath = path.join(outputDir, "precache-manifest.json");
+const buildInfoPath = path.join(outputDir, "build-info.json");
 const publicModelDownloads = new Set([
   "models/archon-bpe-reference-f32.safetensors",
   "models/archon-bpe-experimental-int8-rowwise.safetensors",
 ]);
+
+const packageInfo = JSON.parse(
+  await readFile(path.join(siteDir, "package.json"), "utf8"),
+);
+let commit = "unavailable";
+try {
+  commit = execFileSync("git", ["rev-parse", "--short=12", "HEAD"], {
+    cwd: workspaceRoot,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
+  const dirty = execFileSync("git", ["status", "--porcelain"], {
+    cwd: workspaceRoot,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
+  if (dirty) commit = `${commit}-working-tree`;
+} catch {
+  // A source archive without Git metadata still gets an explicit unavailable marker.
+}
+await writeFile(
+  buildInfoPath,
+  `${JSON.stringify({ version: packageInfo.version, commit }, null, 2)}\n`,
+  "utf8",
+);
+
+const publicModelManifest = JSON.parse(
+  await readFile(
+    path.join(outputDir, "models/archon-bpe-manifest.json"),
+    "utf8",
+  ),
+);
+for (const record of [
+  publicModelManifest.files?.reference,
+  publicModelManifest.files?.quantized,
+]) {
+  if (
+    !record ||
+    typeof record.file !== "string" ||
+    !publicModelDownloads.has(`models/${record.file}`) ||
+    !Number.isSafeInteger(record.bytes) ||
+    typeof record.sha256 !== "string"
+  ) {
+    throw new Error("Public model manifest contains an unsupported file record.");
+  }
+  const modelBytes = await readFile(path.join(outputDir, "models", record.file));
+  const digest = createHash("sha256").update(modelBytes).digest("hex");
+  if (modelBytes.byteLength !== record.bytes || digest !== record.sha256) {
+    throw new Error(
+      `Public model file failed its declared size or SHA-256 check: ${record.file}`,
+    );
+  }
+}
 
 async function listFiles(directory, prefix = "") {
   const entries = await readdir(directory, { withFileTypes: true });

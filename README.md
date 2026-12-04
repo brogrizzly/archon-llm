@@ -120,6 +120,36 @@ The generated downloads are kept out of Git and the app's automatic offline
 cache. They are not proof of on-device speed, accuracy, battery life, or energy
 use.
 
+The unpublished website preview has a keyboard-reachable Benchmark Lab. Its
+quick, paired-comparison, three-case validation, and 20/50/100-run endurance
+tests use the loaded public model files in a browser worker. Recovery and
+physical-device stress are clearly manual-only; the browser does not read
+battery or temperature. Users may explicitly save the verified public weights
+in local IndexedDB for an offline app-shell relaunch; the browser can clear that
+storage, so keep a Files backup. Benchmark results remain in page memory until
+the user chooses **Export JSON**. A separate checkbox can save new records to
+append-only IndexedDB history in this browser (maximum 200 records / 2 MiB),
+with explicit load and delete controls. That local history is not encrypted or
+account-bound and may contain prompts, raw outputs, and manually entered device
+notes. Exports also contain this information and are never uploaded by Archon.
+Browser timings, file sizes, and any available whole-page memory/resource
+measurements are reported separately from physical-device battery or thermal
+measurements.
+
+Run the expanded host-side quantization check with:
+
+```sh
+./.pythonlibs/bin/python -m archon.export_public_bpe_bundles
+./.pythonlibs/bin/python -m archon.verify_public_bpe_bundles \
+  --json-out docs/public-bpe-quantization-eval.json
+```
+
+The synthetic suite compares 100 fixed prompts across five families. Its
+changed-output count measures disagreement between F32 and experimental INT8,
+not which model answered correctly. See
+[`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
+for the observed result and device limits.
+
 ## License
 
 The project code is licensed under the MIT License; see [`LICENSE`](LICENSE).

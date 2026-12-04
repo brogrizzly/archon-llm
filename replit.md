@@ -61,17 +61,29 @@ general-purpose weights, or release checkpoint exists.
 
 The unpublished website also has a manual browser-local comparison between
 data-only F32 and experimental row-wise INT8 exports of the public BPE pilot.
-Create the downloadable `.safetensors` files explicitly with
-`./.pythonlibs/bin/python -m archon.export_public_bpe_bundles`; they are ignored
-by Git and excluded from the service-worker cache. Read
+Its Benchmark Lab runs only after a user action, uses one worker job at a time,
+and offers bounded quick, comparison, validation, 20/50/100-run endurance, and
+device-stress inference. Recovery checks and physical-device observations are
+manual. Results include browser timing, token counts, file sizes, and memory or
+resource-timing fields only where the browser exposes them. A session export is
+user-triggered and can contain prompts and raw outputs. Saving new records to
+local IndexedDB is a separate opt-in (200 records / 2 MiB maximum), with
+explicit load and delete actions; it is unencrypted, not account-bound, and is
+not uploaded. The 100-prompt host comparison is synthetic output-agreement evidence,
+not a correctness score. Create the downloadable `.safetensors` files explicitly
+with `./.pythonlibs/bin/python -m archon.export_public_bpe_bundles`; they are ignored
+by Git and excluded from the service-worker cache. A user may save verified
+public files to IndexedDB for a later offline shell relaunch; the browser can
+evict them, so retain a Files backup. Read
 [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
 for measured host results and limits. Do not claim physical-device timing,
 battery life, thermal behavior, or energy savings.
 
 The workspace preview is installable as a standalone web app. Its offline
-service worker caches the app shell, not the model weights; visitors must save
-and select the model files separately after each relaunch. Safari Home Screen
-installation and physical-iPhone behavior remain unverified.
+service worker caches the app shell, not model weights. After setup, visitors
+may explicitly load previously saved and re-verified public weights without
+reselecting them. Safari Home Screen installation and physical-iPhone behavior
+remain unverified.
 
 ## User preferences
 

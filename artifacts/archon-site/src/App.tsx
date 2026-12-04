@@ -44,6 +44,7 @@ const homeCopy: Record<SiteLanguage, {
   g4loCta: string;
   launchMenu: string;
   launchExercise: string;
+  benchmark: string;
   principles: string[];
   mobileCount: string;
   mobileProject: string;
@@ -64,6 +65,7 @@ const homeCopy: Record<SiteLanguage, {
     g4loCta: 'Open the G4LO math exercise',
     launchMenu: 'Launch menu',
     launchExercise: 'Archon + G4LO exercise',
+    benchmark: 'Benchmark Lab',
     principles: ['Open by default', 'Math in the open', 'Evidence over claims', 'Human-readable status'],
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
     bibliographyScope: 'The 4LO repository is private, so Archon cites selected original sources in its own Works Cited. G4LO here means the formula math for one specific problem—not the whole 4LO project.',
@@ -83,6 +85,7 @@ const homeCopy: Record<SiteLanguage, {
     g4loCta: 'Open the G4LO maths exercise',
     launchMenu: 'Launch menu',
     launchExercise: 'Archon + G4LO exercise',
+    benchmark: 'Benchmark Lab',
     principles: ['Open by default', 'Maths in the open', 'Evidence over claims', 'Human-readable status'],
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
     bibliographyScope: 'The 4LO repository is private, so Archon cites selected original sources in its own Works Cited. G4LO here means the formula maths for one specific problem—not the whole 4LO project.',
@@ -102,6 +105,7 @@ const homeCopy: Record<SiteLanguage, {
     g4loCta: 'Abrir ejercicio de matemáticas G4LO',
     launchMenu: 'Menú de inicio',
     launchExercise: 'Ejercicio Archon + G4LO',
+    benchmark: 'Laboratorio de pruebas',
     principles: ['Abierto por defecto', 'Matemáticas visibles', 'Evidencia antes que afirmaciones', 'Estado comprensible'],
     mobileCount: 'Experimento de conteo', mobileProject: 'Resumen del proyecto',
     bibliographyScope: 'El repositorio de 4LO es privado. Las obras citadas de Archon incluyen una selección de esa bibliografía y enlaces a las publicaciones originales. Aquí, G4LO es la fórmula matemática de un solo problema, no todo el proyecto 4LO.',
@@ -121,6 +125,7 @@ const homeCopy: Record<SiteLanguage, {
     g4loCta: 'Ouvrir l’exercice de maths G4LO',
     launchMenu: 'Menu de lancement',
     launchExercise: 'Exercice Archon + G4LO',
+    benchmark: 'Laboratoire de test',
     principles: ['Ouvert par défaut', 'Maths accessibles', 'Des preuves, pas des promesses', 'État compréhensible'],
     mobileCount: 'Expérience de comptage', mobileProject: 'Présentation du projet',
     bibliographyScope: 'Le dépôt 4LO est privé. Les sources citées par Archon comprennent une sélection de cette bibliographie et des liens vers les publications originales. Ici, G4LO désigne les mathématiques de la formule pour un seul problème, pas tout le projet 4LO.',
@@ -140,6 +145,7 @@ const homeCopy: Record<SiteLanguage, {
     g4loCta: 'G4LO 数学演習を開く',
     launchMenu: '起動メニュー',
     launchExercise: 'Archon + G4LO 演習',
+    benchmark: 'ベンチマーク',
     principles: ['基本は公開', '数学を公開', '主張より証拠', '状態をわかりやすく'],
     mobileCount: '数え上げ実験', mobileProject: 'プロジェクト概要',
     bibliographyScope: '4LO のリポジトリは非公開です。Archon の引用文献には、4LO の参考文献から選んだ資料と原著へのリンクを掲載しています。ここでの G4LO は 1 つの課題に関する数式であり、4LO 全体ではありません。',
@@ -159,6 +165,7 @@ const homeCopy: Record<SiteLanguage, {
     g4loCta: 'G4LO 수학 연습 열기',
     launchMenu: '실행 메뉴',
     launchExercise: 'Archon + G4LO 연습',
+    benchmark: '벤치마크 실험실',
     principles: ['기본은 공개', '수학 공개', '주장보다 근거', '이해하기 쉬운 상태'],
     mobileCount: '개수 읽기 실험', mobileProject: '프로젝트 개요',
     bibliographyScope: '4LO 저장소는 비공개입니다. Archon 인용 문헌에는 4LO 참고 문헌에서 고른 자료와 원문 링크가 포함되어 있습니다. 여기서 G4LO는 한 가지 문제의 수식이며, 4LO 전체를 뜻하지 않습니다.',
@@ -178,6 +185,7 @@ const homeCopy: Record<SiteLanguage, {
     g4loCta: 'Відкрити математичну вправу G4LO',
     launchMenu: 'Меню запуску',
     launchExercise: 'Вправа Archon + G4LO',
+    benchmark: 'Лабораторія тестування',
     principles: ['Відкритість за замовчуванням', 'Відкрита математика', 'Докази замість гучних заяв', 'Зрозумілий стан'],
     mobileCount: 'Експеримент із підрахунком', mobileProject: 'Огляд проєкту',
     bibliographyScope: 'Репозиторій 4LO є приватним. У списку джерел Archon наведено вибрані праці з бібліографії 4LO та посилання на оригінальні публікації. Тут G4LO — це математика формули для однієї проблеми, а не весь проєкт 4LO.',
@@ -231,6 +239,12 @@ function AppContent() {
       if (target instanceof HTMLElement) target.focus({ preventScroll: true });
     });
   };
+  const focusBenchmarkLab = () => {
+    requestAnimationFrame(() => {
+      const target = document.getElementById('benchmark-lab');
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+    });
+  };
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (!hash) return;
@@ -244,7 +258,7 @@ function AppContent() {
       const target = document.getElementById(targetId);
       target?.scrollIntoView({ block: 'start' });
       if (
-        (targetId === 'evidence-pilot' || targetId === 'offline-model-lab' || targetId === 'g4lo-math' || targetId === 'iphone-install-guide') &&
+        (targetId === 'evidence-pilot' || targetId === 'offline-model-lab' || targetId === 'g4lo-math' || targetId === 'iphone-install-guide' || targetId === 'benchmark-lab') &&
         target instanceof HTMLElement
       ) {
         target.focus({ preventScroll: true });
@@ -313,6 +327,7 @@ function AppContent() {
                 { id: "research", label: text.research, href: "#research" },
                 { id: "offline", label: text.offline, href: "#offline-model-lab" },
                 { id: "exercise", label: text.launchExercise, href: "#g4lo-math" },
+                { id: "benchmark", label: text.benchmark, href: "#benchmark-lab" },
                 { id: "count", label: text.mobileCount, href: "#evidence-pilot" },
                 { id: "project", label: text.mobileProject, href: `${repo}/blob/main/README.md`, external: true },
               ].map(({ id, label, href, external }) => (
@@ -327,6 +342,7 @@ function AppContent() {
                     if (href === "#evidence-pilot") focusEvidencePilot();
                     if (href === "#offline-model-lab") focusOfflineLab();
                     if (href === "#g4lo-math") focusG4loMath();
+                    if (href === "#benchmark-lab") focusBenchmarkLab();
                   }}
                   data-testid={id === "exercise" ? "link-launch-exercise" : `link-launch-${id}`}
                 >

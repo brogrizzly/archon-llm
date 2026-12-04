@@ -10,7 +10,26 @@ import { useAccessibilityPreferences } from "./accessibility-settings";
 import { getG4loCopy } from "./g4lo-copy";
 import { getPwaInstallCopy } from "./pwa-install-copy";
 import { FixtureEquation } from "./fixture-equation";
+import {
+  BenchmarkLab,
+  type BenchmarkMode,
+  type BenchmarkProfile,
+  type ManualDeviceObservations,
+} from "./benchmark-lab";
 import type { OfflineShellReadiness } from "@/hooks/use-offline-shell-readiness";
+import {
+  getPublicBpeStorageStatus,
+  readVerifiedPublicBpeBundles,
+  removeSavedPublicBpeBundles,
+  saveVerifiedPublicBpeBundles,
+  type PublicBpeStorageStatus,
+} from "@/lib/public-model-storage";
+import {
+  appendBenchmarkHistoryRecord,
+  getBenchmarkHistoryCount,
+  readBenchmarkHistory,
+  removeBenchmarkHistory,
+} from "@/lib/benchmark-history";
 
 type BundleRecord = PublicBpeBundleExpectation & {
   readonly file: string;
@@ -25,6 +44,7 @@ type BundleManifest = {
   readonly seed: number;
   readonly source_checkpoint_sha256: string;
   readonly tokenizer_sha256: string;
+  readonly architecture: Readonly<Record<string, number>>;
   readonly files: {
     readonly reference: BundleRecord;
     readonly quantized: BundleRecord;
@@ -35,6 +55,8 @@ type ModelOutput = {
   readonly text: string | null;
   readonly finishReason: string;
   readonly tokenCount: number;
+  readonly generationDurationMs?: number;
+  readonly firstTokenMs?: number | null;
 };
 
 type Comparison = {
@@ -42,13 +64,156 @@ type Comparison = {
   readonly quantized: ModelOutput;
 };
 
+type BenchmarkCase = {
+  readonly id: string;
+  readonly prompt: string;
+  readonly expectedDenominator?: number;
+  readonly reference: ModelOutput;
+  readonly quantized: ModelOutput;
+  readonly referenceFirstTokenMs: number | null;
+  readonly quantizedFirstTokenMs: number | null;
+  readonly referenceGenerationDurationMs: number;
+  readonly quantizedGenerationDurationMs: number;
+};
+
+type BenchmarkRecord = {
+  readonly id: string;
+  readonly mode: BenchmarkMode | "manual-control";
+  readonly status: "complete" | "failed" | "stopped";
+  readonly timestamp: string;
+  readonly profile: BenchmarkProfile;
+  readonly durationTargetMinutes: 1 | 5 | 10 | 15 | 30;
+  readonly manualObservations: ManualDeviceObservations;
+  readonly completedRuns: number;
+  readonly requestedRuns: number;
+  readonly durationMs: number;
+  readonly referenceTokenCount: number;
+  readonly quantizedTokenCount: number;
+  readonly referenceTokensPerSecond: number | null;
+  readonly quantizedTokensPerSecond: number | null;
+  readonly changedOutputs: number | null;
+  readonly referenceMeanMs: number | null;
+  readonly referenceMedianMs: number | null;
+  readonly referenceMaximumMs: number | null;
+  readonly quantizedMeanMs: number | null;
+  readonly quantizedMedianMs: number | null;
+  readonly quantizedMaximumMs: number | null;
+  readonly referenceMeanFirstTokenMs: number | null;
+  readonly referenceMedianFirstTokenMs: number | null;
+  readonly quantizedMeanFirstTokenMs: number | null;
+  readonly quantizedMedianFirstTokenMs: number | null;
+  readonly workerInitializationMs: number | null;
+  readonly modelLoadDurationMs: number | null;
+  readonly referenceFileBytes: number | null;
+  readonly quantizedFileBytes: number | null;
+  readonly runtimeHeapBeforeBytes: number | null;
+  readonly runtimeHeapAfterBytes: number | null;
+  readonly pageResourceEntriesAdded: number | null;
+  readonly cases: readonly BenchmarkCase[];
+  readonly error?: string;
+};
+
+function isBenchmarkRecord(value: unknown): value is BenchmarkRecord {
+  if (!value || typeof value !== "object") return false;
+  const record = value as Partial<BenchmarkRecord>;
+  return (
+    typeof record.id === "string" &&
+    typeof record.timestamp === "string" &&
+    typeof record.completedRuns === "number" &&
+    typeof record.requestedRuns === "number" &&
+    Array.isArray(record.cases) &&
+    (record.status === "complete" ||
+      record.status === "failed" ||
+      record.status === "stopped") &&
+    (record.mode === "manual-control" ||
+      record.mode === "quick" ||
+      record.mode === "comparison" ||
+      record.mode === "validation" ||
+      record.mode === "endurance" ||
+      record.mode === "recovery" ||
+      record.mode === "device-stress") &&
+    (record.profile === "idle-control" ||
+      record.profile === "controlled-inference" ||
+      record.profile === "maximum-concurrent" ||
+      record.profile === "offline-stress") &&
+    typeof record.manualObservations === "object" &&
+    record.manualObservations !== null &&
+    [
+      record.manualObservations.startBatteryPercent,
+      record.manualObservations.endBatteryPercent,
+      record.manualObservations.screenBrightnessPercent,
+      record.manualObservations.concurrentApplications,
+      record.manualObservations.musicPlayback,
+      record.manualObservations.temperatureObservations,
+      record.manualObservations.responsiveness,
+      record.manualObservations.elapsedMinutes,
+      record.manualObservations.deviceDescription,
+    ].every((field) => typeof field === "string") &&
+    [record.manualObservations.windowStartedAfterPairs, record.manualObservations.windowFinishedAfterPairs].every(
+      (field) => field === null || (typeof field === "number" && Number.isFinite(field)),
+    ) &&
+    record.cases.every(
+      (item) =>
+        typeof item === "object" &&
+        item !== null &&
+        typeof item.id === "string" &&
+        typeof item.prompt === "string" &&
+        typeof item.reference === "object" &&
+        item.reference !== null &&
+        (typeof item.reference.text === "string" ||
+          item.reference.text === null) &&
+        typeof item.quantized === "object" &&
+        item.quantized !== null &&
+        (typeof item.quantized.text === "string" ||
+          item.quantized.text === null),
+    )
+  );
+}
+
 type WorkerMessage =
+  | { readonly type: "ready" }
   | {
       readonly type: "loaded";
       readonly referenceDigest: string;
       readonly quantizedDigest: string;
     }
-  | { readonly type: "comparison"; readonly reference: ModelOutput; readonly quantized: ModelOutput }
+  | {
+      readonly type: "comparison";
+      readonly reference: ModelOutput;
+      readonly quantized: ModelOutput;
+      readonly referenceDurationMs: number;
+      readonly quantizedDurationMs: number;
+      readonly referenceFirstTokenMs: number | null;
+      readonly quantizedFirstTokenMs: number | null;
+    }
+  | {
+      readonly type: "benchmark-progress";
+      readonly id: string;
+      readonly completedRuns: number;
+      readonly requestedRuns: number;
+    }
+  | {
+      readonly type: "benchmark-complete";
+      readonly id: string;
+      readonly status: "complete" | "stopped";
+      readonly mode:
+        | "quick"
+        | "comparison"
+        | "validation"
+        | "endurance"
+        | "device-stress";
+      readonly requestedRuns: number;
+      readonly completedRuns: number;
+      readonly durationMs: number;
+      readonly referenceDurationMs: number[];
+      readonly quantizedDurationMs: number[];
+      readonly referenceFirstTokenMs: Array<number | null>;
+      readonly quantizedFirstTokenMs: Array<number | null>;
+      readonly referenceTokenCount: number;
+      readonly quantizedTokenCount: number;
+      readonly changedOutputs: number;
+      readonly cases: BenchmarkCase[];
+    }
   | { readonly type: "error"; readonly phase: "load" | "run"; readonly message: string };
 
 type ComparisonWorker = Worker & {
@@ -74,7 +239,12 @@ function parseManifest(value: unknown): BundleManifest {
     manifest.tokenizer_sha256 !== PUBLIC_BPE_BUNDLE_PINS.tokenizerSha256 ||
     !files ||
     !files.reference ||
-    !files.quantized
+    !files.quantized ||
+    !manifest.architecture ||
+    typeof manifest.architecture !== "object" ||
+    Object.values(manifest.architecture).some(
+      (value) => typeof value !== "number" || !Number.isFinite(value),
+    )
   ) {
     throw new Error("The public model download manifest is incomplete or unsupported.");
   }
@@ -122,6 +292,37 @@ function makePrompt(horizontal: number, vertical: number): string {
 
 function readableSize(bytes: number): string {
   return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+function mean(values: readonly number[]): number | null {
+  return values.length
+    ? values.reduce((total, value) => total + value, 0) / values.length
+    : null;
+}
+
+function median(values: readonly number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((left, right) => left - right);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2
+    ? sorted[middle]
+    : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function maximum(values: readonly number[]): number | null {
+  return values.length ? Math.max(...values) : null;
+}
+
+function rate(tokens: number, durationMs: number): number | null {
+  return durationMs > 0 ? (tokens * 1000) / durationMs : null;
+}
+
+function readRuntimeHeapBytes(): number | null {
+  const performanceWithMemory = performance as Performance & {
+    memory?: { usedJSHeapSize?: number };
+  };
+  const value = performanceWithMemory.memory?.usedJSHeapSize;
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
 function finishDescription(
@@ -178,6 +379,15 @@ function OutputCard({
           <p className="mt-3 text-sm leading-6 text-morgan-muted">
             {finishDescription(output.finishReason, copy)} Generated {output.tokenCount} tokens.
           </p>
+          {output.generationDurationMs !== undefined ? (
+            <p className="mt-2 text-xs leading-5 text-morgan-muted">
+              This browser run: {output.generationDurationMs.toFixed(2)} ms total;{" "}
+              {output.firstTokenMs === null || output.firstTokenMs === undefined
+                ? "first token not recorded"
+                : `${output.firstTokenMs.toFixed(2)} ms to first token`}
+              . No energy or battery measurement.
+            </p>
+          ) : null}
         </>
       ) : (
         <p className="mt-4 text-sm text-morgan-muted">{copy.noOutput}</p>
@@ -205,7 +415,147 @@ export function G4loQuantizedExercise({
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [comparison, setComparison] = useState<Comparison | null>(null);
+  const [savedBundles, setSavedBundles] = useState<PublicBpeStorageStatus[]>([]);
+  const [keepModelsOnDevice, setKeepModelsOnDevice] = useState(false);
+  const [storageBusy, setStorageBusy] = useState(false);
+  const [storageMessage, setStorageMessage] = useState<string | null>(null);
+  const [benchmarkMode, setBenchmarkMode] = useState<BenchmarkMode>("quick");
+  const [benchmarkRunCount, setBenchmarkRunCount] = useState(20);
+  const [benchmarkRunning, setBenchmarkRunning] = useState(false);
+  const [benchmarkPaused, setBenchmarkPaused] = useState(false);
+  const [benchmarkProgress, setBenchmarkProgress] = useState<{
+    completedRuns: number;
+    requestedRuns: number;
+  } | null>(null);
+  const [benchmarkRecords, setBenchmarkRecords] = useState<BenchmarkRecord[]>([]);
+  const [benchmarkError, setBenchmarkError] = useState<string | null>(null);
+  const [benchmarkProfile, setBenchmarkProfile] =
+    useState<BenchmarkProfile>("controlled-inference");
+  const [benchmarkDurationMinutes, setBenchmarkDurationMinutes] = useState<
+    1 | 5 | 10 | 15 | 30
+  >(5);
+  const [manualDeviceObservations, setManualDeviceObservations] =
+    useState<ManualDeviceObservations>({
+      startBatteryPercent: "",
+      endBatteryPercent: "",
+      screenBrightnessPercent: "",
+      concurrentApplications: "",
+      musicPlayback: "",
+      temperatureObservations: "",
+      responsiveness: "",
+      elapsedMinutes: "",
+      deviceDescription: "",
+      windowStartedAfterPairs: null,
+      windowFinishedAfterPairs: null,
+    });
+  const [keepHistoryOnDevice, setKeepHistoryOnDevice] = useState(false);
+  const [savedHistoryCount, setSavedHistoryCount] = useState(0);
+  const [historyStatus, setHistoryStatus] = useState<string | null>(null);
+  const [buildInfo, setBuildInfo] = useState({
+    version: "unavailable",
+    commit: "unavailable",
+  });
+  const [networkOnline, setNetworkOnline] = useState(
+    typeof navigator === "undefined" ? false : navigator.onLine,
+  );
+  const activeBenchmarkRef = useRef<{
+    id: string;
+    mode: BenchmarkMode;
+    startedAt: number;
+    requestedRuns: number;
+    completedRuns: number;
+    profile: BenchmarkProfile;
+    durationTargetMinutes: 1 | 5 | 10 | 15 | 30;
+    manualObservations: ManualDeviceObservations;
+    workerInitializationMs: number | null;
+    modelLoadDurationMs: number | null;
+    referenceFileBytes: number | null;
+    quantizedFileBytes: number | null;
+    runtimeHeapBeforeBytes: number | null;
+    pageResourceEntriesBefore: number | null;
+  } | null>(null);
+  const keepHistoryOnDeviceRef = useRef(false);
+  const workerInitializationStartedAtRef = useRef<number | null>(null);
+  const workerInitializationMsRef = useRef<number | null>(null);
+  const modelLoadStartedAtRef = useRef<number | null>(null);
+  const modelLoadDurationMsRef = useRef<number | null>(null);
   const workerRef = useRef<ComparisonWorker | null>(null);
+
+  const appendBenchmarkRecord = (record: BenchmarkRecord) => {
+    setBenchmarkRecords((records) => [record, ...records]);
+    if (!keepHistoryOnDeviceRef.current) return;
+    void appendBenchmarkHistoryRecord(record)
+      .then(() => getBenchmarkHistoryCount())
+      .then((count) => {
+        setSavedHistoryCount(count);
+        setHistoryStatus(
+          `Saved result. ${count} saved result${count === 1 ? "" : "s"} in this browser's append-only history.`,
+        );
+      })
+      .catch((cause: unknown) => {
+        setHistoryStatus(
+          cause instanceof Error
+            ? cause.message
+            : "The result remains in this page but could not be saved to local history.",
+        );
+      });
+  };
+
+  const recordInterruptedBenchmark = (
+    reason: string,
+    status: "stopped" | "failed" = "stopped",
+  ) => {
+    const activeRun = activeBenchmarkRef.current;
+    if (!activeRun) return;
+    activeBenchmarkRef.current = null;
+    appendBenchmarkRecord({
+        id: activeRun.id,
+        mode: activeRun.mode,
+        status,
+        timestamp: new Date().toISOString(),
+        profile: activeRun.profile,
+        durationTargetMinutes: activeRun.durationTargetMinutes,
+        manualObservations: activeRun.manualObservations,
+        completedRuns: activeRun.completedRuns,
+        requestedRuns: activeRun.requestedRuns,
+        durationMs: Math.max(0, performance.now() - activeRun.startedAt),
+        referenceTokenCount: 0,
+        quantizedTokenCount: 0,
+        referenceTokensPerSecond: null,
+        quantizedTokensPerSecond: null,
+        changedOutputs: null,
+        referenceMeanMs: null,
+        referenceMedianMs: null,
+        referenceMaximumMs: null,
+        quantizedMeanMs: null,
+        quantizedMedianMs: null,
+        quantizedMaximumMs: null,
+        referenceMeanFirstTokenMs: null,
+        referenceMedianFirstTokenMs: null,
+        quantizedMeanFirstTokenMs: null,
+        quantizedMedianFirstTokenMs: null,
+        workerInitializationMs: activeRun.workerInitializationMs,
+        modelLoadDurationMs: activeRun.modelLoadDurationMs,
+        referenceFileBytes: activeRun.referenceFileBytes,
+        quantizedFileBytes: activeRun.quantizedFileBytes,
+        runtimeHeapBeforeBytes: activeRun.runtimeHeapBeforeBytes,
+        runtimeHeapAfterBytes: readRuntimeHeapBytes(),
+        pageResourceEntriesAdded:
+          activeRun.pageResourceEntriesBefore === null
+            ? null
+            : Math.max(
+                0,
+                performance.getEntriesByType("resource").length -
+                  activeRun.pageResourceEntriesBefore,
+              ),
+        cases: [],
+        error: reason,
+    });
+    setBenchmarkRunning(false);
+    setBenchmarkPaused(false);
+    setBenchmarkProgress(null);
+    setBenchmarkError(status === "failed" ? reason : null);
+  };
 
   useEffect(() => {
     let active = true;
@@ -232,8 +582,86 @@ export function G4loQuantizedExercise({
   }, []);
 
   useEffect(() => {
+    let active = true;
+    void getBenchmarkHistoryCount()
+      .then((count) => {
+        if (active) setSavedHistoryCount(count);
+      })
+      .catch((cause: unknown) => {
+        if (active) {
+          setHistoryStatus(
+            cause instanceof Error
+              ? cause.message
+              : "Local result history is unavailable in this browser.",
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${import.meta.env.BASE_URL}build-info.json`, { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Build information is not available.");
+        return (await response.json()) as { version?: unknown; commit?: unknown };
+      })
+      .then((info) => {
+        if (active) {
+          setBuildInfo({
+            version: typeof info.version === "string" ? info.version : "unavailable",
+            commit: typeof info.commit === "string" ? info.commit : "unavailable",
+          });
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setBuildInfo({ version: "unavailable", commit: "unavailable" });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const updateNetwork = () => setNetworkOnline(navigator.onLine);
+    window.addEventListener("online", updateNetwork);
+    window.addEventListener("offline", updateNetwork);
+    return () => {
+      window.removeEventListener("online", updateNetwork);
+      window.removeEventListener("offline", updateNetwork);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void getPublicBpeStorageStatus()
+      .then((status) => {
+        if (active) setSavedBundles(status);
+      })
+      .catch((cause: unknown) => {
+        if (active) {
+          setStorageMessage(
+            cause instanceof Error
+              ? cause.message
+              : "Local model storage is unavailable in this browser.",
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const stopWhenHidden = () => {
       if (document.visibilityState !== "hidden" || !workerRef.current) return;
+      recordInterruptedBenchmark(
+        "Stopped because the page moved to the background.",
+      );
       workerRef.current.terminate();
       workerRef.current = null;
       setWorkerReady(false);
@@ -267,9 +695,11 @@ export function G4loQuantizedExercise({
     quantizedFile !== null &&
     referenceFile.size <= 1_048_576 &&
     quantizedFile.size <= 1_048_576 &&
-    !busy;
+    !busy &&
+    !benchmarkRunning;
 
   const stopWorker = (message = copy.stopped) => {
+    recordInterruptedBenchmark(message);
     workerRef.current?.terminate();
     workerRef.current = null;
     setWorkerReady(false);
@@ -279,8 +709,14 @@ export function G4loQuantizedExercise({
     setError(null);
   };
 
-  const createWorker = () => {
+  const createWorker = (
+    saveAfterVerification: {
+      readonly reference: ArrayBuffer;
+      readonly quantized: ArrayBuffer;
+    } | null = null,
+  ) => {
     workerRef.current?.terminate();
+    workerInitializationStartedAtRef.current = performance.now();
     const worker = new Worker(
       new URL("../workers/public-bpe-comparison-worker.ts", import.meta.url),
       { type: "module" },
@@ -289,25 +725,177 @@ export function G4loQuantizedExercise({
     worker.onmessage = (event) => {
       if (workerRef.current !== worker) return;
       const message = event.data;
-      if (message.type === "loaded") {
+      if (message.type === "ready") {
+        if (workerInitializationStartedAtRef.current !== null) {
+          workerInitializationMsRef.current =
+            performance.now() - workerInitializationStartedAtRef.current;
+          workerInitializationStartedAtRef.current = null;
+        }
+      } else if (message.type === "loaded") {
+        if (modelLoadStartedAtRef.current !== null) {
+          modelLoadDurationMsRef.current =
+            performance.now() - modelLoadStartedAtRef.current;
+          modelLoadStartedAtRef.current = null;
+        }
         setWorkerReady(true);
         setBusy(false);
         setStatus(
           `${copy.verified} F32 ${message.referenceDigest.slice(0, 12)}…; 8-bit ${message.quantizedDigest.slice(0, 12)}….`,
         );
         setError(null);
+        if (saveAfterVerification && manifest) {
+          setStorageBusy(true);
+          setStorageMessage("Saving verified public files on this device…");
+          void saveVerifiedPublicBpeBundles(saveAfterVerification, {
+            reference: manifest.files.reference,
+            quantized: manifest.files.quantized,
+          })
+            .then((saved) => {
+              if (workerRef.current !== worker) return;
+              setSavedBundles(saved);
+              setStorageMessage(
+                "Both verified public model files are saved in this browser. They are not part of the service-worker cache.",
+              );
+            })
+            .catch((cause: unknown) => {
+              if (workerRef.current !== worker) return;
+              setStorageMessage(
+                cause instanceof Error
+                  ? cause.message
+                  : "The verified model files could not be saved on this device.",
+              );
+            })
+            .finally(() => {
+              setStorageBusy(false);
+            });
+        }
       } else if (message.type === "comparison") {
         setComparison({
-          reference: message.reference,
-          quantized: message.quantized,
+          reference: {
+            ...message.reference,
+            generationDurationMs: message.referenceDurationMs,
+            firstTokenMs: message.referenceFirstTokenMs,
+          },
+          quantized: {
+            ...message.quantized,
+            generationDurationMs: message.quantizedDurationMs,
+            firstTokenMs: message.quantizedFirstTokenMs,
+          },
         });
         setBusy(false);
         setStatus(copy.finished);
         setError(null);
+      } else if (message.type === "benchmark-progress") {
+        const activeRun = activeBenchmarkRef.current;
+        if (activeRun && activeRun.id === message.id) {
+          activeRun.completedRuns = message.completedRuns;
+        }
+        setBenchmarkProgress({
+          completedRuns: message.completedRuns,
+          requestedRuns: message.requestedRuns,
+        });
+      } else if (message.type === "benchmark-complete") {
+        const referenceFirstTokenMeasurements =
+          message.referenceFirstTokenMs.filter(
+            (value: number | null): value is number =>
+              typeof value === "number" && Number.isFinite(value),
+          );
+        const quantizedFirstTokenMeasurements =
+          message.quantizedFirstTokenMs.filter(
+            (value: number | null): value is number =>
+              typeof value === "number" && Number.isFinite(value),
+          );
+        const referenceDurationTotal = message.referenceDurationMs.reduce(
+          (total: number, value: number) => total + value,
+          0,
+        );
+        const quantizedDurationTotal = message.quantizedDurationMs.reduce(
+          (total: number, value: number) => total + value,
+          0,
+        );
+        const activeRun = activeBenchmarkRef.current;
+        const matchedRun =
+          activeRun && activeRun.id === message.id ? activeRun : null;
+        const record: BenchmarkRecord = {
+          id: message.id,
+          mode: message.mode,
+          status: message.status,
+          timestamp: new Date().toISOString(),
+          profile: matchedRun ? matchedRun.profile : "controlled-inference",
+          durationTargetMinutes: matchedRun
+            ? matchedRun.durationTargetMinutes
+            : benchmarkDurationMinutes,
+          manualObservations: matchedRun
+            ? matchedRun.manualObservations
+            : manualDeviceObservations,
+          completedRuns: message.completedRuns,
+          requestedRuns: message.requestedRuns,
+          durationMs: message.durationMs,
+          referenceTokenCount: message.referenceTokenCount,
+          quantizedTokenCount: message.quantizedTokenCount,
+          referenceTokensPerSecond: rate(
+            message.referenceTokenCount,
+            referenceDurationTotal,
+          ),
+          quantizedTokensPerSecond: rate(
+            message.quantizedTokenCount,
+            quantizedDurationTotal,
+          ),
+          changedOutputs: message.changedOutputs,
+          referenceMeanMs: mean(message.referenceDurationMs),
+          referenceMedianMs: median(message.referenceDurationMs),
+          referenceMaximumMs: maximum(message.referenceDurationMs),
+          quantizedMeanMs: mean(message.quantizedDurationMs),
+          quantizedMedianMs: median(message.quantizedDurationMs),
+          quantizedMaximumMs: maximum(message.quantizedDurationMs),
+          referenceMeanFirstTokenMs: mean(referenceFirstTokenMeasurements),
+          referenceMedianFirstTokenMs: median(referenceFirstTokenMeasurements),
+          quantizedMeanFirstTokenMs: mean(quantizedFirstTokenMeasurements),
+          quantizedMedianFirstTokenMs: median(quantizedFirstTokenMeasurements),
+          workerInitializationMs: matchedRun
+            ? matchedRun.workerInitializationMs
+            : workerInitializationMsRef.current,
+          modelLoadDurationMs: matchedRun
+            ? matchedRun.modelLoadDurationMs
+            : modelLoadDurationMsRef.current,
+          referenceFileBytes: manifest?.files.reference.bytes ?? null,
+          quantizedFileBytes: manifest?.files.quantized.bytes ?? null,
+          runtimeHeapBeforeBytes: matchedRun
+            ? matchedRun.runtimeHeapBeforeBytes
+            : null,
+          runtimeHeapAfterBytes: readRuntimeHeapBytes(),
+          pageResourceEntriesAdded:
+            matchedRun &&
+            matchedRun.pageResourceEntriesBefore !== null
+              ? Math.max(
+                  0,
+                  performance.getEntriesByType("resource").length -
+                    matchedRun.pageResourceEntriesBefore,
+                )
+              : null,
+          cases: message.cases,
+        };
+        activeBenchmarkRef.current = null;
+        appendBenchmarkRecord(record);
+        setBenchmarkRunning(false);
+        setBenchmarkPaused(false);
+        setBenchmarkProgress(null);
+        setBenchmarkError(null);
+        setStatus(
+          message.status === "complete"
+            ? "Benchmark finished. Output agreement is not a correctness score."
+            : "Benchmark stopped between local inference runs.",
+        );
       } else {
+        if (activeBenchmarkRef.current) {
+          recordInterruptedBenchmark(message.message, "failed");
+        }
         setBusy(false);
+        setBenchmarkRunning(false);
+        setBenchmarkProgress(null);
         setWorkerReady(false);
         setError(message.message);
+        setBenchmarkError(message.message);
         setStatus(null);
       }
     };
@@ -315,8 +903,10 @@ export function G4loQuantizedExercise({
       if (workerRef.current !== worker) return;
       worker.terminate();
       workerRef.current = null;
+      recordInterruptedBenchmark(copy.unexpectedWorker, "failed");
       setWorkerReady(false);
       setBusy(false);
+      setBenchmarkRunning(false);
       setError(copy.unexpectedWorker);
     };
     return worker;
@@ -329,13 +919,20 @@ export function G4loQuantizedExercise({
     setComparison(null);
     setError(null);
     setStatus(copy.reading);
-    const worker = createWorker();
+    modelLoadStartedAtRef.current = performance.now();
+    let worker: ComparisonWorker | null = null;
     try {
       const [referenceBytes, quantizedBytes] = await Promise.all([
         referenceFile.arrayBuffer(),
         quantizedFile.arrayBuffer(),
       ]);
-      if (workerRef.current !== worker) return;
+      const saveAfterVerification = keepModelsOnDevice
+        ? {
+            reference: referenceBytes.slice(0),
+            quantized: quantizedBytes.slice(0),
+          }
+        : null;
+      worker = createWorker(saveAfterVerification);
       const referenceExpectation: PublicBpeBundleExpectation = {
         bytes: manifest.files.reference.bytes,
         sha256: manifest.files.reference.sha256,
@@ -357,20 +954,88 @@ export function G4loQuantizedExercise({
         [referenceBytes, quantizedBytes],
       );
     } catch (cause) {
-      worker.terminate();
-      workerRef.current = null;
+      worker?.terminate();
+      if (workerRef.current === worker) workerRef.current = null;
       setBusy(false);
       setError(
         cause instanceof Error
           ? cause.message
           : copy.readingError,
       );
+      modelLoadStartedAtRef.current = null;
       setStatus(null);
     }
   };
 
+  const loadSavedModels = async () => {
+    if (!manifest || busy || benchmarkRunning || savedBundles.length !== 2) return;
+    setStorageBusy(true);
+    setStorageMessage("Checking saved files on this device…");
+    setError(null);
+    modelLoadStartedAtRef.current = performance.now();
+    try {
+      const saved = await readVerifiedPublicBpeBundles({
+        reference: manifest.files.reference,
+        quantized: manifest.files.quantized,
+      });
+      const worker = createWorker();
+      setBusy(true);
+      setWorkerReady(false);
+      setComparison(null);
+      setStatus(copy.reading);
+      worker.postMessage(
+        {
+          type: "load",
+          referenceBytes: saved.reference.data.slice(0),
+          quantizedBytes: saved.quantized.data.slice(0),
+          referenceExpectation: {
+            bytes: manifest.files.reference.bytes,
+            sha256: manifest.files.reference.sha256,
+            quantization: manifest.files.reference.quantization,
+          },
+          quantizedExpectation: {
+            bytes: manifest.files.quantized.bytes,
+            sha256: manifest.files.quantized.sha256,
+            quantization: manifest.files.quantized.quantization,
+          },
+        },
+      );
+      setStorageMessage("Saved files passed the local SHA-256 checks.");
+    } catch (cause) {
+      modelLoadStartedAtRef.current = null;
+      setWorkerReady(false);
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Saved model files could not be loaded.",
+      );
+      setStorageMessage("Saved model files were not loaded.");
+    } finally {
+      setStorageBusy(false);
+    }
+  };
+
+  const removeSavedModels = async () => {
+    if (busy || benchmarkRunning || storageBusy) return;
+    setStorageBusy(true);
+    try {
+      await removeSavedPublicBpeBundles();
+      setSavedBundles([]);
+      setStorageMessage("Saved public model files were removed from this browser.");
+      setKeepModelsOnDevice(false);
+    } catch (cause) {
+      setStorageMessage(
+        cause instanceof Error
+          ? cause.message
+          : "Saved model files could not be removed.",
+      );
+    } finally {
+      setStorageBusy(false);
+    }
+  };
+
   const compareOutputs = () => {
-    if (!workerRef.current || !workerReady || !prompt || busy) return;
+    if (!workerRef.current || !workerReady || !prompt || busy || benchmarkRunning) return;
     if (new TextEncoder().encode(prompt).byteLength > modelPromptLimitBytes) {
       setError(copy.promptTooLong);
       return;
@@ -396,12 +1061,289 @@ export function G4loQuantizedExercise({
     else setQuantizedFile(file);
   };
 
+  const benchmarkManualReason =
+    benchmarkProfile === "idle-control"
+      ? "Profile A is a manual idle control. Do not run model inference; save the battery and time observations on their own."
+      : benchmarkMode === "recovery"
+      ? "Recovery checks are verified with the offline cold-relaunch browser suite and the later iPhone checklist. This mode does not pretend to suspend or restart your device."
+      : benchmarkMode === "device-stress"
+        ? "This starts real, bounded local F32/8-bit inference. Record brightness, other apps, music, elapsed time, and your own temperature or responsiveness observations; this browser cannot read those measurements."
+        : null;
+  const canStartBenchmark =
+    workerReady &&
+    !busy &&
+    !benchmarkRunning &&
+    benchmarkProfile !== "idle-control" &&
+    benchmarkMode !== "recovery";
+
+  const startBenchmark = () => {
+    if (!canStartBenchmark || !workerRef.current || !prompt) return;
+    const validationCases = [
+      {
+        id: "g4lo-3-4-5",
+        prompt: makePrompt(3, 4),
+        expectedDenominator: 5,
+      },
+      {
+        id: "g4lo-zero-no-op",
+        prompt: makePrompt(0, 0),
+        expectedDenominator: 0,
+      },
+      {
+        id: "g4lo-small-displacement",
+        prompt: makePrompt(0.000001, 0),
+        expectedDenominator: 0.000001,
+      },
+    ];
+    const prompts =
+      benchmarkMode === "validation"
+        ? validationCases
+        : [
+            {
+              id: "current-g4lo-fixture",
+              prompt,
+              expectedDenominator: fixture?.denominator,
+            },
+          ];
+    const requestedRuns =
+      benchmarkMode === "quick" || benchmarkMode === "comparison"
+        ? 1
+        : benchmarkMode === "validation"
+          ? validationCases.length
+          : benchmarkMode === "endurance" ||
+              benchmarkMode === "device-stress"
+            ? benchmarkRunCount
+            : 0;
+    const id = `archon-run-${Date.now()}-${benchmarkRecords.length + 1}`;
+    activeBenchmarkRef.current = {
+      id,
+      mode: benchmarkMode,
+      startedAt: performance.now(),
+      requestedRuns,
+      completedRuns: 0,
+      profile: benchmarkProfile,
+      durationTargetMinutes: benchmarkDurationMinutes,
+      manualObservations: { ...manualDeviceObservations },
+      workerInitializationMs: workerInitializationMsRef.current,
+      modelLoadDurationMs: modelLoadDurationMsRef.current,
+      referenceFileBytes: manifest?.files.reference.bytes ?? null,
+      quantizedFileBytes: manifest?.files.quantized.bytes ?? null,
+      runtimeHeapBeforeBytes: readRuntimeHeapBytes(),
+      pageResourceEntriesBefore: performance.getEntriesByType("resource").length,
+    };
+    setBenchmarkRunning(true);
+    setBenchmarkPaused(false);
+    setBenchmarkProgress({ completedRuns: 0, requestedRuns });
+    setBenchmarkError(null);
+    setError(null);
+    setStatus("Starting one local benchmark job. No request is sent to a server.");
+    workerRef.current.postMessage({
+      type: "benchmark",
+      id,
+      mode: benchmarkMode,
+      runs: requestedRuns,
+      prompts,
+    });
+  };
+
+  const pauseBenchmark = () => {
+    if (!benchmarkRunning || !workerRef.current) return;
+    workerRef.current.postMessage({
+      type: "benchmark-control",
+      action: "pause",
+    });
+    setBenchmarkPaused(true);
+  };
+
+  const resumeBenchmark = () => {
+    if (!benchmarkRunning || !workerRef.current) return;
+    workerRef.current.postMessage({
+      type: "benchmark-control",
+      action: "resume",
+    });
+    setBenchmarkPaused(false);
+  };
+
+  const stopBenchmark = () => {
+    if (!benchmarkRunning || !workerRef.current) return;
+    workerRef.current.postMessage({
+      type: "benchmark-control",
+      action: "stop",
+    });
+  };
+
+  const resetBenchmarkControls = () => {
+    if (benchmarkRunning) return;
+    setBenchmarkError(null);
+    setBenchmarkProgress(null);
+    setBenchmarkMode("quick");
+    setBenchmarkRunCount(20);
+    // Reset returns run controls to defaults; saved observations and run records stay intact.
+  };
+
+  const saveManualObservation = () => {
+    const id = `archon-manual-${Date.now()}-${benchmarkRecords.length + 1}`;
+    const elapsed = Number(manualDeviceObservations.elapsedMinutes);
+    appendBenchmarkRecord({
+        id,
+        mode: "manual-control",
+        status: "complete",
+        timestamp: new Date().toISOString(),
+        profile: benchmarkProfile,
+        durationTargetMinutes: benchmarkDurationMinutes,
+        manualObservations: { ...manualDeviceObservations },
+        completedRuns: 0,
+        requestedRuns: 0,
+        durationMs:
+          manualDeviceObservations.elapsedMinutes.trim() !== "" &&
+          Number.isFinite(elapsed) &&
+          elapsed >= 0
+            ? elapsed * 60_000
+            : 0,
+        referenceTokenCount: 0,
+        quantizedTokenCount: 0,
+        referenceTokensPerSecond: null,
+        quantizedTokensPerSecond: null,
+        changedOutputs: null,
+        referenceMeanMs: null,
+        referenceMedianMs: null,
+        referenceMaximumMs: null,
+        quantizedMeanMs: null,
+        quantizedMedianMs: null,
+        quantizedMaximumMs: null,
+        referenceMeanFirstTokenMs: null,
+        referenceMedianFirstTokenMs: null,
+        quantizedMeanFirstTokenMs: null,
+        quantizedMedianFirstTokenMs: null,
+        workerInitializationMs: null,
+        modelLoadDurationMs: null,
+        referenceFileBytes: null,
+        quantizedFileBytes: null,
+        runtimeHeapBeforeBytes: null,
+        runtimeHeapAfterBytes: null,
+        pageResourceEntriesAdded: null,
+        cases: [],
+        error: "Manual observation only; no model inference or hardware telemetry was measured by the browser.",
+    });
+  };
+
+  const changeHistoryPreference = (enabled: boolean) => {
+    keepHistoryOnDeviceRef.current = enabled;
+    setKeepHistoryOnDevice(enabled);
+    setHistoryStatus(
+      enabled
+        ? "New run records will be saved locally, including prompts, raw outputs, and manual device notes."
+        : "New run records will stay in this page unless exported.",
+    );
+  };
+
+  const loadSavedHistory = async () => {
+    setHistoryStatus("Reading the saved local history…");
+    try {
+      const saved = await readBenchmarkHistory();
+      if (!saved.every(isBenchmarkRecord)) {
+        throw new Error("Saved history contains a record with an unsupported format.");
+      }
+      const existingIds = new Set(benchmarkRecords.map((record) => record.id));
+      const newRecords = saved.filter((record) => !existingIds.has(record.id));
+      setBenchmarkRecords((records) => [
+        ...newRecords.reverse(),
+        ...records,
+      ]);
+      setHistoryStatus(
+        newRecords.length
+          ? `Loaded ${newRecords.length} saved result${newRecords.length === 1 ? "" : "s"} into this page.`
+          : "Saved history is already loaded in this page.",
+      );
+    } catch (cause) {
+      setHistoryStatus(
+        cause instanceof Error
+          ? cause.message
+          : "Saved benchmark history could not be loaded.",
+      );
+    }
+  };
+
+  const deleteSavedHistory = async () => {
+    if (!window.confirm("Delete the saved benchmark history from this browser?")) {
+      return;
+    }
+    try {
+      await removeBenchmarkHistory();
+      setSavedHistoryCount(0);
+      keepHistoryOnDeviceRef.current = false;
+      setKeepHistoryOnDevice(false);
+      setHistoryStatus(
+        "Saved local history was deleted. Results already shown in this page remain until you leave.",
+      );
+    } catch (cause) {
+      setHistoryStatus(
+        cause instanceof Error
+          ? cause.message
+          : "Saved benchmark history could not be deleted.",
+      );
+    }
+  };
+
+  const exportBenchmarkRecords = () => {
+    if (benchmarkRecords.length === 0 || !manifest) return;
+    const report = {
+      format: "archon-local-benchmark-export-v1",
+      exportedAt: new Date().toISOString(),
+      build: buildInfo,
+      model: {
+        name: "Public CC0 BPE smoke-test pilot",
+        parameterCount: manifest.parameter_count,
+        seed: manifest.seed,
+        architecture: manifest.architecture,
+        sourceCheckpointSha256: manifest.source_checkpoint_sha256,
+        tokenizerSha256: manifest.tokenizer_sha256,
+        referenceSha256: manifest.files.reference.sha256,
+        experimentalInt8Sha256: manifest.files.quantized.sha256,
+      },
+      runtime: {
+        userAgent: navigator.userAgent,
+        platform: navigator.platform,
+        hardwareConcurrency: navigator.hardwareConcurrency ?? null,
+        deviceMemoryGiB:
+          (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? null,
+        measurementScope:
+          "Whole-page heap and page resource-timing deltas are browser diagnostics, not a full worker/OS memory or network audit.",
+      },
+      currentManualProtocol: {
+        profile: benchmarkProfile,
+        targetDurationMinutes: benchmarkDurationMinutes,
+        observations: { ...manualDeviceObservations },
+      },
+      note:
+        "User-triggered local export. The cases may include prompts and raw model outputs. They are not uploaded by Archon. This is an output-comparison record, not evidence of correctness, device energy, battery, or thermal performance.",
+      records: benchmarkRecords,
+    };
+    const contents = new Blob([`${JSON.stringify(report, null, 2)}\n`], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(contents);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `archon-benchmark-session-${new Date()
+      .toISOString()
+      .replaceAll(":", "-")}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  };
+
   const changedCompletion =
     comparison !== null &&
     (comparison.reference.text !== comparison.quantized.text ||
       comparison.reference.finishReason !== comparison.quantized.finishReason);
+  const storageMessageIsError =
+    storageMessage !== null &&
+    /could not|failed|wrong|exceed|unavailable|does not match|must be saved/i.test(
+      storageMessage,
+    );
 
   return (
+    <>
     <section
       id="g4lo-math"
               tabIndex={-1}
@@ -466,7 +1408,7 @@ export function G4loQuantizedExercise({
                     min="-1000000"
                     max="1000000"
                     value={horizontal}
-                    disabled={busy}
+                    disabled={busy || benchmarkRunning}
                     aria-describedby="g4lo-input-help"
                     onChange={(event) => updateHorizontal(event.target.value)}
                   />
@@ -481,7 +1423,7 @@ export function G4loQuantizedExercise({
                     min="-1000000"
                     max="1000000"
                     value={vertical}
-                    disabled={busy}
+                    disabled={busy || benchmarkRunning}
                     aria-describedby="g4lo-input-help"
                     onChange={(event) => updateVertical(event.target.value)}
                   />
@@ -636,6 +1578,69 @@ export function G4loQuantizedExercise({
               <p className="mt-4 text-sm leading-6 text-morgan-muted">
                 {copy.downloadInstructions}
               </p>
+              <section
+                lang="en"
+                className="mt-5 border border-morgan-line bg-morgan-page p-4"
+                aria-labelledby="local-model-storage-title"
+                data-testid="public-model-storage"
+              >
+                <h4
+                  id="local-model-storage-title"
+                  className="font-code text-[11px] uppercase tracking-[.13em] text-morgan-yellow"
+                >
+                  Keep public files on this device
+                </h4>
+                <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                  This saves only the two public CC0 model files in this
+                  browser’s private site storage. The files are checked before
+                  saving and checked again before use. The browser may clear
+                  local storage; keep your original downloads as a backup.
+                </p>
+                <label className="mt-3 flex min-h-12 items-center gap-3 text-sm font-semibold">
+                  <input
+                    type="checkbox"
+                    className="h-5 w-5 accent-morgan-yellow"
+                    checked={keepModelsOnDevice}
+                    onChange={(event) =>
+                      setKeepModelsOnDevice(event.currentTarget.checked)
+                    }
+                    disabled={busy || benchmarkRunning || storageBusy}
+                    data-testid="checkbox-keep-public-models"
+                  />
+                  Save both files after they pass verification
+                </label>
+                <p
+                  className="mt-3 text-sm leading-6 text-morgan-muted"
+                  role={storageMessageIsError ? "alert" : "status"}
+                  aria-live={storageMessageIsError ? "assertive" : "polite"}
+                  data-testid="public-model-storage-status"
+                >
+                  {storageMessage ??
+                    (savedBundles.length === 2
+                      ? "Two model files are saved on this device; they are not loaded yet."
+                      : "No model files are saved on this device.")}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    className="inline-flex min-h-12 items-center justify-center border border-morgan-cyan px-4 py-2 text-sm font-semibold text-morgan-cyan disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={() => void loadSavedModels()}
+                    disabled={busy || benchmarkRunning || storageBusy || !manifest || savedBundles.length !== 2}
+                    data-testid="button-g4lo-load-saved"
+                  >
+                    {storageBusy ? "Checking…" : "Load saved files"}
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-flex min-h-12 items-center justify-center border border-morgan-line px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={() => void removeSavedModels()}
+                    disabled={busy || benchmarkRunning || storageBusy || savedBundles.length === 0}
+                    data-testid="button-g4lo-remove-saved"
+                  >
+                    Remove saved files
+                  </button>
+                </div>
+              </section>
               <details lang="en" className="mt-4 border border-morgan-line p-4">
                 <summary className="min-h-12 cursor-pointer py-2 font-semibold focus-visible:outline focus-visible:outline-morgan-yellow">
                   Download the offline exercise and read iPhone setup limits
@@ -710,7 +1715,7 @@ export function G4loQuantizedExercise({
                 <button
                   type="button"
                   className="button-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-morgan-line px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={!workerReady || !fixture || busy}
+                  disabled={!workerReady || !fixture || busy || benchmarkRunning}
                   onClick={compareOutputs}
                   data-testid="button-g4lo-compare"
                 >
@@ -848,5 +1853,67 @@ export function G4loQuantizedExercise({
         </div>
       </div>
     </section>
+    <BenchmarkLab
+      buildVersion={buildInfo.version}
+      buildCommit={buildInfo.commit}
+      modelIdentity={
+        manifest
+          ? `Archon BPE · seed ${manifest.seed} · ${manifest.parameter_count.toLocaleString()} parameters`
+          : "Public BPE pilot · checking identity"
+      }
+      networkOnline={networkOnline}
+      modelReady={workerReady}
+      canStart={canStartBenchmark}
+      manualReason={benchmarkManualReason}
+      running={benchmarkRunning}
+      paused={benchmarkPaused}
+      mode={benchmarkMode}
+      runCount={benchmarkRunCount}
+      profile={benchmarkProfile}
+      durationMinutes={benchmarkDurationMinutes}
+      manualObservations={manualDeviceObservations}
+      records={benchmarkRecords}
+      error={benchmarkError}
+      progress={benchmarkProgress}
+      onModeChange={setBenchmarkMode}
+      onRunCountChange={setBenchmarkRunCount}
+      onProfileChange={setBenchmarkProfile}
+      onDurationChange={setBenchmarkDurationMinutes}
+      onManualObservationChange={(key, value) =>
+        setManualDeviceObservations((observations) => ({
+          ...observations,
+          [key]: value,
+        }))
+      }
+      onCaptureObservationWindow={(boundary) => {
+        const pairCount = benchmarkRecords.reduce(
+          (total, record) => total + record.completedRuns,
+          0,
+        );
+        setManualDeviceObservations((observations) =>
+          boundary === "start"
+            ? {
+                ...observations,
+                windowStartedAfterPairs: pairCount,
+                windowFinishedAfterPairs: null,
+              }
+            : { ...observations, windowFinishedAfterPairs: pairCount },
+        );
+      }}
+      keepHistoryOnDevice={keepHistoryOnDevice}
+      savedHistoryCount={savedHistoryCount}
+      historyStatus={historyStatus}
+      onKeepHistoryChange={changeHistoryPreference}
+      onLoadHistory={() => void loadSavedHistory()}
+      onRemoveHistory={() => void deleteSavedHistory()}
+      onStart={startBenchmark}
+      onPause={pauseBenchmark}
+      onResume={resumeBenchmark}
+      onStop={stopBenchmark}
+      onReset={resetBenchmarkControls}
+      onExport={exportBenchmarkRecords}
+      onAddManualRecord={saveManualObservation}
+    />
+    </>
   );
 }
