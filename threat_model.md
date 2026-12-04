@@ -28,6 +28,18 @@ runtime.
   are pinned in the browser runtime. The F32 file is the reference; the
   experimental row-wise INT8 file stores per-row scales. This does not include
   the private seed-11 evidence weights.
+- **Explicitly saved public model files** — only the two pinned, public CC0
+  files may be copied to this site's IndexedDB, and only after digest
+  verification. They are checked again on read before model activation. A user
+  can remove them; browser storage can be evicted, so it is not the only backup.
+- **Benchmark session records and exports** — records live in page memory by
+  default. A user may opt in to append-only history in this browser's
+  IndexedDB, capped at 200 records and 2 MiB; the record can include prompts,
+  raw outputs, and manually entered battery/device observations. The person can
+  load or delete that local history. It is not encrypted, account-bound, or
+  uploaded by Archon; same-origin code and anyone with access to this browser
+  profile may be able to read it. A user-triggered JSON download can also
+  contain the same details plus browser/runtime identifiers and model settings.
 - **Accessibility preferences** — language, maths display, text size and
   contrast are stored only in this browser's local storage. They contain no
   prompts or model output and are not sent to the API. The translated interface
@@ -70,7 +82,14 @@ runtime.
   downloadable without authentication by design; the private seed-11 file is
   not served. The built service worker caches the shell and small model
   manifest, excludes model weights and API responses, and never caches a model
-  file after download.
+  file after download. One IndexedDB database contains only the two verified
+  public bundles. A separate, opt-in benchmark-history database can contain
+  prompts, raw outputs, and manual device observations; it uses append-only
+  IDs, a 200-record/2-MiB cap, a user-triggered load, and a user-triggered
+  delete action. It is not encrypted or tied to an owner identity. The browser worker accepts
+  one explicit job at a time, caps prompts at 512 UTF-8 bytes, context at 64
+  tokens, generated text at 16 tokens, and benchmark requests at 100 model
+  pairs. It stops when cancelled or the page is backgrounded.
   A manually downloaded offline-exercise ZIP contains only the built first-party
   static shell, its fixed JavaScript runtime, the two public BPE files, and setup
   instructions. It is not an iOS application or an authentication boundary.
@@ -129,19 +148,26 @@ incident process is configured.
 Prompts and raw output may contain user-provided text. The inference
 documentation prohibits logging either; the preview's request logger records
 only method, path, and status. The evidence route does not persist prompts or
-outputs. Audit records must be protected if a host stores them. Do not capture
-hidden chain-of-thought. No retrieval store or external inference service is
-configured in this path.
+outputs. Benchmark history is separate from server logs: it remains in page
+memory unless the user explicitly enables local IndexedDB history or downloads
+JSON. Opted-in local history is unencrypted and accessible to same-origin code
+and browser-profile users; users should not save sensitive prompts or device
+notes. A size cap, duplicate-ID rejection, and delete control limit retention,
+but do not provide confidentiality or a formal retention schedule. Do not
+capture hidden chain-of-thought. No retrieval store or external inference
+service is configured in this path.
 
 ### Denial of Service
 
 The local inference boundary has request, prompt, token, and context limits.
 The browser comparison accepts one explicit user-triggered job at a time,
 validates two files capped at one MiB each, limits context to 64 tokens and
-generation to 16 tokens, and stops when cancelled or backgrounded. The evidence
-preview serializes inference to one local request and applies a 30-second
-timeout; this is not production rate limiting or service-level resource
-control. Keep the experimental routes inside the workspace preview.
+generation to 16 tokens, and stops when cancelled or backgrounded. The
+Benchmark Lab caps a request at 100 model pairs; longer device-stress and
+recovery observations are manual-only and do not read hardware telemetry.
+The evidence preview serializes inference to one local request and applies a
+30-second timeout; this is not production rate limiting or service-level
+resource control. Keep the experimental routes inside the workspace preview.
 
 ### Elevation of Privilege
 
@@ -160,5 +186,9 @@ enabling it.
 - Keep authorization independent of the model and revalidate immediately
   before state changes.
 - Do not log prompts, raw outputs, credentials, or hidden reasoning traces.
+- Keep benchmark-history persistence opt-in, local, append-only, bounded, and
+  deletable; do not imply it is encrypted or owner-authenticated.
 - Document an owner, retention policy, access controls, incident process, and
-  deployment-specific risk assessment before enabling telemetry or persistence.
+  deployment-specific risk assessment before enabling telemetry or persistent
+  user prompts/outputs. The current user-selected model-file storage is limited
+  to public CC0 model bytes.

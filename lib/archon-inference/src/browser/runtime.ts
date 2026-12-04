@@ -1404,7 +1404,11 @@ function decodeOutput(
 export function generateLocalOutput(
   model: ArchonBrowserModel,
   prompt: string,
+  options: {
+    readonly onFirstToken?: (durationMs: number) => void;
+  } = {},
 ): LocalGenerationResult {
+  const startedAt = performance.now();
   const promptIds = encodePrompt(model, prompt);
   const { caches, logits: initialLogits } = prefill(model, promptIds);
   let logits = initialLogits;
@@ -1413,6 +1417,9 @@ export function generateLocalOutput(
 
   for (let index = 0; index < model.maxGeneratedTokens; index += 1) {
     const tokenId = argmax(logits);
+    if (index === 0) {
+      options.onFirstToken?.(performance.now() - startedAt);
+    }
     if (tokenId === model.tokenizer.eosId) {
       finishReason = "eos";
       break;

@@ -73,6 +73,16 @@ describe("browser-local Archon runtime", () => {
     assert.equal(first.tokenCount, 0);
   });
 
+  it("reports first-token latency only when the caller requests it", () => {
+    const measurements: number[] = [];
+    const result = generateLocalOutput(makeSyntheticModel("eos"), "short note", {
+      onFirstToken: (durationMs) => measurements.push(durationMs),
+    });
+    assert.equal(measurements.length, 1);
+    assert.ok(Number.isFinite(measurements[0]) && measurements[0] >= 0);
+    assert.equal(result.finishReason, "eos");
+  });
+
   it("stops at the eight-byte cap without appending an EOS token", () => {
     const result = generateLocalOutput(makeSyntheticModel("cap"), "short note");
 

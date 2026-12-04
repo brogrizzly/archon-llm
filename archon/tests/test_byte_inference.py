@@ -47,6 +47,26 @@ class ByteInferenceTests(unittest.TestCase):
         self.assertEqual(text, "€")
         self.assertEqual(finish_reason, "eos")
 
+    def test_step_observer_receives_greedy_tokens_and_prefixed_logits(self) -> None:
+        model = ScriptedModel([ord("A"), self.codec.eos_id])
+        trace: list[tuple[int, torch.Tensor, torch.Tensor]] = []
+
+        text, finish_reason = generate_text(
+            model,
+            self.codec,
+            "prompt",
+            2,
+            on_step=lambda logits, token_id, context: trace.append(
+                (token_id, logits.clone(), context.clone())
+            ),
+        )
+
+        self.assertEqual((text, finish_reason), ("A", "eos"))
+        self.assertEqual([token_id for token_id, _, _ in trace], [ord("A"), self.codec.eos_id])
+        self.assertEqual(len(trace[0][2]), len(self.codec.encode("prompt")) - 1)
+        self.assertEqual(len(trace[1][2]), len(self.codec.encode("prompt")))
+        self.assertEqual(int(trace[0][1].argmax().item()), ord("A"))
+
     def test_malformed_generated_bytes_are_rejected(self) -> None:
         model = ScriptedModel([0xE2, ord("("), 0xA1, self.codec.eos_id])
 

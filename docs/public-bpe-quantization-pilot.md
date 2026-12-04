@@ -24,8 +24,10 @@ declared as an alias. The unique model parameter count remains 94,528.
 Both files contain tensor data and string metadata only. The browser does not
 load PyTorch pickle files, execute downloaded model code, or fetch a replacement
 model. Generated `.safetensors` files are excluded from Git and from the
-service-worker precache. The owner must tap each download and choose both local
-files before the browser will load them.
+service-worker precache. The owner selects both files explicitly. They can
+optionally be copied into this site's IndexedDB after verification, then
+re-verified and loaded with **Load saved files** after an offline relaunch.
+Browser storage can still be cleared; keep a backup in Files.
 
 For matrix row `r`, the exporter sets `s[r] = max(abs(W[r])) / 127`
 (or 1 for an all-zero row), rounds `W[r] / s[r]` to the nearest integer,
@@ -99,7 +101,7 @@ element against its source value, with maximum absolute rounding error no more
 than half that row's scale (plus `1e-6` tolerance). It also checked that
 non-matrix tensors remained exactly equal.
 
-The frozen host comparison used 20 project-authored coordinate prompts,
+The original frozen host baseline used 20 project-authored coordinate prompts,
 greedy generation capped at 16 tokens, and the two actual exported files.
 Nineteen raw completions were identical; one changed:
 
@@ -117,13 +119,50 @@ Nineteen raw completions were identical; one changed:
 These are poor, repetitive model continuations, not verified arithmetic
 answers. The one changed completion shows that quantization changed the model's
 text on one of these test prompts; it does not establish that either model is
-more accurate. The complete 20-case record, including every prompt, raw string,
-finish status, and denominator, is in
+more accurate. The original 20-case record remains preserved in Git history.
+
+The expanded, versioned `archon-public-bpe-standardized-prompt-suite-v1`
+contains 100 project-authored prompts: 20 G4LO displacement fixtures, 20 short
+count prompts, 20 Japanese/Korean/French/Spanish/Ukrainian prompts, 20 UTF-8 and
+punctuation prompts, and 20 progressively longer inputs. Each prompt fits the
+64-token context and 512-byte request limit. On the same CPU and actual bundles,
+greedy generation changed **23 of 100** raw completions and matched on 77.
+This is still output agreement only, not correctness or language-quality
+evidence. The full 100-case record—including exact prompts, outputs, finish
+statuses, token IDs, first-token identities and EOS probabilities, and input
+sizes—is in
 [`public-bpe-quantization-eval.json`](public-bpe-quantization-eval.json).
+
+Additional measurements from the same host run:
+
+- Greedy token sequences were exactly identical for 77/100 prompts. Across
+  1,319 aligned generated positions, 1,042 token IDs matched (79.00%). Position
+  agreement is not a quality score.
+- At each reference-generated prefix, comparing the two models on the same
+  input tokens gave mean full-logit cosine similarity **0.999979**, mean top-5
+  Jaccard overlap **0.93845**, and mean top-5-union Jensen–Shannon divergence
+  **0.0000946 nats**. The top-5 probabilities are renormalized only over the
+  union of both top-five token sets; this is not full-vocabulary KL.
+- On the checkpoint's seven held-out public-corpus documents (399 predicted
+  tokens), F32 perplexity was **151.63** and the dequantized INT8 weights were
+  **151.76**. This small language-modeling check uses the original training
+  objective and a fixed held-out split; it is not a general language-quality
+  result.
+- The data files were **384,120 bytes** (F32) and **108,472 bytes** (row-wise
+  INT8). The current browser runtime restores INT8 values to float weights for
+  inference; it does not yet use integer matrix-multiply kernels. The browser
+  Benchmark Lab measures local load time, first-token and total generation
+  times, token throughput, and model-file sizes. Optional heap and page
+  resource-timing readings are explicitly labelled as partial browser metrics.
+  None of these host or browser metrics establishes iPhone speed, energy per
+  token, battery life, or thermal behavior.
 
 The browser-runtime tests load the same exported files, verify them, and match
 the host PyTorch strings on the 3–4–5 and changed 0.000001 cases. A modified
-copy is rejected before inference.
+copy is rejected before inference. The browser suite now also checks that the
+served download URLs return the exact pinned bytes and hashes, saves both
+verified public files to IndexedDB, opens a fresh offline browser tab, reloads
+the saved files without reselecting, and runs real local inference there.
 
 ## Workspace browser and build checks
 
@@ -140,9 +179,25 @@ Observed in a real browser at 390 × 844 CSS pixels:
   Initial 3,4 input gave the independent denominator 5; 0,0 gave the explicit
   zero-motion no-op.
 - The actual public model downloads had their pinned lengths and digests. Both
-  were selected as browser `File` objects and passed the real loading handler.
+  were selected as browser `File` objects and passed the real loading handler,
+  then were written to IndexedDB only after verification.
   Clicking the comparison control produced the expected raw outputs for both
   3,4 and 0.000001,0, including the INT8 change and 16-token finish.
+- A fresh Chromium tab with network disabled loaded the cached app shell,
+  loaded the separately saved files from IndexedDB, checked the hashes again,
+  and ran real model inference beside the independent denominator. The model
+  files were not present in the service-worker cache.
+- Launch menu reached the Benchmark Lab and focused its heading. The real
+  validation mode ran three F32/8-bit pairs (3–4–5, zero, and tiny displacement)
+  and displayed expected geometry separately from each actual model output.
+  Endurance controls paused, resumed, and stopped a 20-pair run. Export JSON
+  downloaded the session's prompts and raw outputs only after the user clicked
+  Export; no request to an external host was observed during inference. An
+  opt-in, append-only browser history stores at most 200 records / 2 MiB, with
+  explicit load and delete actions. A fresh offline tab loaded these saved
+  records. Device profiles and manual battery observations are separate from
+  actual model timing; the profile A idle control blocks model inference.
+  Battery percentage points are not joules or direct energy measurements.
 - Result containers used a polite live region. This checks markup and DOM
   updates, not a physical screen-reader announcement.
 
@@ -152,12 +207,10 @@ reload and a final 390px screenshot showed the corrected layout. A 320px
 default-settings reflow check also found no page-level horizontal overflow.
 The equation has its own keyboard-focusable horizontal scroll region.
 
-The browser test's main-window fetch/XHR recorder observed no requests during
-a repeated comparison. It did **not** disable browser networking and did not
-instrument the worker. No-network inference is therefore supported by worker
-source inspection and host runtime tests, not by a browser-level offline test.
-No installed offline cold start, native pinch-to-zoom, VoiceOver, or combined
-320px enlarged-text/high-contrast check was performed in this pass.
+The offline comparison above did run with browser networking disabled, but it
+was Chromium on the host, not Safari or an installed iPhone Home Screen app.
+No native pinch-to-zoom, VoiceOver, or physical-device storage eviction test
+was performed.
 
 `PORT=8081 BASE_PATH=/ pnpm run build` passed the 19 Anchor tests, 22 inference
 tests and 80 Python tests, full typechecks, and package builds. After the layout
@@ -182,7 +235,9 @@ shown separately.
 
 ## What this does not prove
 
-- The active Replit workspace preview still requires the internet.
+- Opening the hosted preview for the first time still requires internet. Its
+  cached standalone web-app shell and user-saved public weights can run in an
+  offline Chromium relaunch after setup.
 - The downloaded files have not been installed or run on a physical iPhone.
 - No iPhone load time, tokens/second, energy per token, battery life, or thermal
   behavior has been measured.

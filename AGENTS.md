@@ -109,10 +109,19 @@ review by qualified counsel.
 - GDPR Articles 17 and 25 are candidate review topics, not completed rights,
   erasure, or privacy-by-design assessments.
 - The inference library returns audit records that can contain model output;
-  it does not persist them. Do not log prompts or raw model output. Do not
-  collect hidden reasoning traces.
-- Before adding data collection or persistence, define purpose, lawful basis,
-  minimization, access, retention, deletion/erasure, and incident controls.
+  it does not persist them. The public BPE Benchmark Lab keeps run records in
+  page memory by default. A separate user opt-in can persist append-only
+  benchmark records in this browser's IndexedDB (maximum 200 records / 2 MiB),
+  including prompts, raw output, and manual device observations. A user can
+  explicitly load or delete that local history. It is not encrypted,
+  account-bound, or uploaded by Archon. JSON export is also user-triggered and
+  may contain the same information plus browser/runtime identifiers and model
+  settings. Do not log prompts or raw model output. Do not collect hidden
+  reasoning traces.
+- Before expanding this local prototype's data collection or persistence,
+  define purpose, lawful basis, minimization, access, retention, deletion/
+  erasure, and incident controls. The browser history is opt-in, size-bounded,
+  and deletable but has no encryption, identity binding, or automatic expiry.
   GDPR applicability and obligations require a use-case-specific review.
 
 ### 4. Technical documentation and architecture — Partial
@@ -156,24 +165,32 @@ review by qualified counsel.
   from automatic service-worker caching. The private direct UTF-8 evidence
   checkpoint (seed 11) remains a user-selected local file, with a 96-token
   context and an 8-byte output cap; it is not served or included in the build.
-- The public BPE quantization comparison used 20 fixed project-authored prompts
-  on host PyTorch CPU: 19 raw completions matched and one changed. Browser
-  runtime tests match PyTorch on the 3–4–5 and changed 0.000001 prompts. This
-  is not a quality result. The direct UTF-8 evidence pilot scores 5/10
+- The original public BPE quantization comparison used 20 fixed
+  project-authored prompts on host PyTorch CPU: 19 raw completions matched and
+  one changed. The expanded 100-prompt suite compares five synthetic prompt
+  families on the same host CPU; 23 raw completions changed and 77 matched.
+  Browser runtime tests match PyTorch on the 3–4–5 and changed 0.000001
+  prompts. These are output-agreement counts, not quality results. The direct UTF-8 evidence pilot scores 5/10
   held-out pairs on seed 11 and is below its first-pass threshold. Neither is
   a production or general-purpose inference service.
 - The built web shell caches first-party app assets and a small public model
-  manifest, but not the `.safetensors` downloads. The manual local model worker
-  has no inference network call, telemetry, or remote fallback. Prior
+  manifest, but not the `.safetensors` downloads. A visitor may explicitly save
+  verified public F32/INT8 files in site-local IndexedDB; the page verifies
+  them again before loading them after relaunch. Browser storage may be cleared,
+  so the UI recommends a Files backup. The manual local model worker has no
+  inference network call, telemetry, or remote fallback. Prior
   headless-Chromium evidence matched the private seed-11 forward pass to
   PyTorch on 20 frozen synthetic cases and completed one offline reload/run.
 - The current workspace preview also declares a standalone web app, supplies
   iPhone Home Screen instructions, and separates app-shell readiness from
   model-file readiness. A fresh offline Chromium 155 tab at 390 × 844 loaded
   the cached shell, followed Launch menu to G4LO by keyboard, and ran both
-  public bundles beside the independent denominator-5 fixture. The weights
-  were not cached and must be selected again after relaunch. This does not
-  verify Safari installation, VoiceOver, or a physical iPhone.
+  public bundles beside the independent denominator-5 fixture. The offline
+  browser suite now saves the public bundles, opens a fresh network-disabled
+  tab, loads them from IndexedDB without selecting files again, and runs real
+  local inference. The Benchmark Lab also runs its actual three-case validation,
+  pause/resume/stop controls, and user-requested JSON export in Chromium. This
+  does not verify Safari installation, VoiceOver, or a physical iPhone.
   Physical iPhone behavior, timing, energy per token, battery, and heat remain
   unverified.
 - Watermarking or C2PA provenance is not implemented; evaluate applicability
@@ -231,7 +248,7 @@ review by qualified counsel.
 | Malformed or adversarial model output crosses into Anchor | Strict schema parsing; invalid output is rejected | Add a dedicated adversarial benchmark |
 | Unresolved math semantics produce an unauthorized state change | Anchor fails closed; trusted human authorization is required; no production authorizer is configured | Resolve semantics and review policies before enabling commits |
 | Stale or invalid resource readings admit optional work | Resource gate checks units, freshness, uncertainty, and required gates | Connect only a reviewed telemetry source; test deployment-specific thresholds |
-| Prompt or model output leaks through logs or audit storage | Library does not persist audit records; documentation prohibits prompt/raw-output logging | Add privacy-reviewed retention/access controls before persistence |
+| Prompt or model output is exposed through browser history | Benchmark history is memory-only by default; persistent history requires opt-in, is capped at 200 records / 2 MiB, is local-only, and has an explicit delete action | Review browser-profile access, retention, and disclosure before recommending storage of sensitive prompts or notes |
 | New training data has unclear rights or provenance | Owner confirmed rights for the 49-record CC0 release; provenance and license are recorded with it | Block future ingestion or release until source-level rights, provenance, filtering, and manifest are reviewed |
 
 This is a qualitative register. Likelihood/severity scores are intentionally not

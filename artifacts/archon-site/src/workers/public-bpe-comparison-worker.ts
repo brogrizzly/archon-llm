@@ -14,8 +14,32 @@ type WorkerRequest =
       quantizedExpectation: PublicBpeBundleExpectation;
     }
   | { type: "compare"; prompt: string };
+type BenchMode =
+  | "quick"
+  | "comparison"
+  | "validation"
+  | "endurance"
+  | "device-stress";
+type BenchmarkPrompt = {
+  id: string;
+  prompt: string;
+  expectedDenominator?: number;
+};
+type BenchmarkRequest = {
+  type: "benchmark";
+  id: string;
+  mode: BenchMode;
+  runs: number;
+  prompts: BenchmarkPrompt[];
+};
+type WorkerControl = {
+  type: "benchmark-control";
+  action: "pause" | "resume" | "stop";
+};
+type AllWorkerRequests = WorkerRequest | BenchmarkRequest | WorkerControl;
 
 type WorkerResponse =
+  | { type: "ready" }
   | {
       type: "loaded";
       referenceDigest: string;
@@ -33,12 +57,44 @@ type WorkerResponse =
         finishReason: string;
         tokenCount: number;
       };
+      referenceDurationMs: number;
+      quantizedDurationMs: number;
+      referenceFirstTokenMs: number | null;
+      quantizedFirstTokenMs: number | null;
+    }
+  | { type: "benchmark-progress"; id: string; completedRuns: number; requestedRuns: number }
+  | {
+      type: "benchmark-complete";
+      id: string;
+      status: "complete" | "stopped";
+      mode: BenchMode;
+      requestedRuns: number;
+      completedRuns: number;
+      durationMs: number;
+      referenceDurationMs: number[];
+      quantizedDurationMs: number[];
+      referenceFirstTokenMs: Array<number | null>;
+      quantizedFirstTokenMs: Array<number | null>;
+      referenceTokenCount: number;
+      quantizedTokenCount: number;
+      changedOutputs: number;
+      cases: Array<{
+        id: string;
+        prompt: string;
+        expectedDenominator?: number;
+        reference: { text: string | null; finishReason: string; tokenCount: number };
+        quantized: { text: string | null; finishReason: string; tokenCount: number };
+        referenceFirstTokenMs: number | null;
+        quantizedFirstTokenMs: number | null;
+        referenceGenerationDurationMs: number;
+        quantizedGenerationDurationMs: number;
+      }>;
     }
   | { type: "error"; phase: "load" | "run"; message: string };
 
 type WorkerScope = {
   onmessage:
-    | ((event: MessageEvent<WorkerRequest>) => void | Promise<void>)
+    | ((event: MessageEvent<AllWorkerRequests>) => void | Promise<void>)
     | null;
   postMessage(message: WorkerResponse): void;
 };
@@ -47,8 +103,36 @@ const workerScope = globalThis as unknown as WorkerScope;
 let models: { reference: ArchonBrowserModel; quantized: ArchonBrowserModel } | null =
   null;
 let busy = false;
+let benchmarkPaused = false;
+let benchmarkStopped = false;
+
+function yieldToWorkerMessages(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+function runTimedGeneration(model: ArchonBrowserModel, prompt: string) {
+  let firstTokenMs: number | null = null;
+  const startedAt = performance.now();
+  const output = generateLocalOutput(model, prompt, {
+    onFirstToken: (durationMs) => {
+      firstTokenMs = durationMs;
+    },
+  });
+  return {
+    output,
+    durationMs: performance.now() - startedAt,
+    firstTokenMs,
+  };
+}
 
 workerScope.onmessage = async (event) => {
+  if (event.data.type === "benchmark-control") {
+    if (event.data.action === "pause") benchmarkPaused = true;
+    if (event.data.action === "resume") benchmarkPaused = false;
+    if (event.data.action === "stop") benchmarkStopped = true;
+    return;
+  }
+
   if (busy) {
     workerScope.postMessage({
       type: "error",
@@ -87,7 +171,125 @@ workerScope.onmessage = async (event) => {
       });
       return;
     }
+
+    if (event.data.type === "benchmark") {
+      const request = event.data;
+      if (
+        !["quick", "comparison", "validation", "endurance", "device-stress"].includes(request.mode) ||
+        !Number.isSafeInteger(request.runs) ||
+        request.runs < 1 ||
+        request.runs > 100 ||
+        request.prompts.length < 1 ||
+        request.prompts.length > 100 ||
+        request.prompts.some(
+          (item) =>
+            typeof item.prompt !== "string" ||
+            new TextEncoder().encode(item.prompt).byteLength > 512,
+        )
+      ) {
+        workerScope.postMessage({
+          type: "error",
+          phase: "run",
+          message: "Benchmark settings exceed the supported local limits.",
+        });
+        return;
+      }
+
+      benchmarkPaused = false;
+      benchmarkStopped = false;
+      const startedAt = performance.now();
+      const referenceDurationMs: number[] = [];
+      const quantizedDurationMs: number[] = [];
+      const referenceFirstTokenMs: Array<number | null> = [];
+      const quantizedFirstTokenMs: Array<number | null> = [];
+      const cases: Array<{
+        id: string;
+        prompt: string;
+        expectedDenominator?: number;
+        reference: { text: string | null; finishReason: string; tokenCount: number };
+        quantized: { text: string | null; finishReason: string; tokenCount: number };
+        referenceFirstTokenMs: number | null;
+        quantizedFirstTokenMs: number | null;
+        referenceGenerationDurationMs: number;
+        quantizedGenerationDurationMs: number;
+      }> = [];
+      let referenceTokenCount = 0;
+      let quantizedTokenCount = 0;
+      let changedOutputs = 0;
+      let completedRuns = 0;
+
+      for (let index = 0; index < request.runs; index += 1) {
+        while (benchmarkPaused && !benchmarkStopped) {
+          await yieldToWorkerMessages();
+        }
+        if (benchmarkStopped) break;
+
+        const promptCase = request.prompts[index % request.prompts.length];
+        const referenceRun = runTimedGeneration(models.reference, promptCase.prompt);
+        const reference = referenceRun.output;
+        referenceDurationMs.push(referenceRun.durationMs);
+        referenceFirstTokenMs.push(referenceRun.firstTokenMs);
+        const quantizedRun = runTimedGeneration(models.quantized, promptCase.prompt);
+        const quantized = quantizedRun.output;
+        quantizedDurationMs.push(quantizedRun.durationMs);
+        quantizedFirstTokenMs.push(quantizedRun.firstTokenMs);
+        referenceTokenCount += reference.tokenCount;
+        quantizedTokenCount += quantized.tokenCount;
+        const changed =
+          reference.text !== quantized.text ||
+          reference.finishReason !== quantized.finishReason;
+        if (changed) changedOutputs += 1;
+        cases.push({
+          id: promptCase.id,
+          prompt: promptCase.prompt,
+          expectedDenominator: promptCase.expectedDenominator,
+          reference: {
+            text: reference.text,
+            finishReason: reference.finishReason,
+            tokenCount: reference.tokenCount,
+          },
+          quantized: {
+            text: quantized.text,
+            finishReason: quantized.finishReason,
+            tokenCount: quantized.tokenCount,
+          },
+          referenceFirstTokenMs: referenceRun.firstTokenMs,
+          quantizedFirstTokenMs: quantizedRun.firstTokenMs,
+          referenceGenerationDurationMs: referenceRun.durationMs,
+          quantizedGenerationDurationMs: quantizedRun.durationMs,
+        });
+        completedRuns += 1;
+        workerScope.postMessage({
+          type: "benchmark-progress",
+          id: request.id,
+          completedRuns,
+          requestedRuns: request.runs,
+        });
+        await yieldToWorkerMessages();
+      }
+
+      workerScope.postMessage({
+        type: "benchmark-complete",
+        id: request.id,
+        status: benchmarkStopped ? "stopped" : "complete",
+        mode: request.mode,
+        requestedRuns: request.runs,
+        completedRuns,
+        durationMs: performance.now() - startedAt,
+        referenceDurationMs,
+        quantizedDurationMs,
+        referenceFirstTokenMs,
+        quantizedFirstTokenMs,
+        referenceTokenCount,
+        quantizedTokenCount,
+        changedOutputs,
+        cases,
+      });
+      return;
+    }
+
     if (
+      event.data.type !== "compare" ||
       typeof event.data.prompt !== "string" ||
       new TextEncoder().encode(event.data.prompt).byteLength > 512
     ) {
@@ -98,8 +300,10 @@ workerScope.onmessage = async (event) => {
       });
       return;
     }
-    const reference = generateLocalOutput(models.reference, event.data.prompt);
-    const quantized = generateLocalOutput(models.quantized, event.data.prompt);
+    const referenceRun = runTimedGeneration(models.reference, event.data.prompt);
+    const reference = referenceRun.output;
+    const quantizedRun = runTimedGeneration(models.quantized, event.data.prompt);
+    const quantized = quantizedRun.output;
     workerScope.postMessage({
       type: "comparison",
       reference: {
@@ -112,6 +316,10 @@ workerScope.onmessage = async (event) => {
         finishReason: quantized.finishReason,
         tokenCount: quantized.tokenCount,
       },
+      referenceDurationMs: referenceRun.durationMs,
+      quantizedDurationMs: quantizedRun.durationMs,
+      referenceFirstTokenMs: referenceRun.firstTokenMs,
+      quantizedFirstTokenMs: quantizedRun.firstTokenMs,
     });
   } catch (error) {
     models = null;
@@ -127,3 +335,5 @@ workerScope.onmessage = async (event) => {
     busy = false;
   }
 };
+
+workerScope.postMessage({ type: "ready" });

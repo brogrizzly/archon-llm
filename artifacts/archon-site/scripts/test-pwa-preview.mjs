@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,7 +46,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function waitFor(fn, description, timeoutMs = 60_000) {
+async function waitFor(fn, description, timeoutMs = 60_000, pollMs = 250) {
   const deadline = Date.now() + timeoutMs;
   let last;
   while (Date.now() < deadline) {
@@ -56,7 +56,7 @@ async function waitFor(fn, description, timeoutMs = 60_000) {
     } catch {
       // The page or debugging endpoint may not be ready yet.
     }
-    await sleep(250);
+    await sleep(pollMs);
   }
   throw new Error(`Timed out waiting for ${description}; last=${JSON.stringify(last)}`);
 }
@@ -82,6 +82,7 @@ class Cdp {
     this.socket = new WebSocket(url);
     this.nextId = 0;
     this.pending = new Map();
+    this.events = [];
     this.ready = new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error("CDP connection timed out")), 10_000);
       this.socket.addEventListener("open", () => {
@@ -95,7 +96,10 @@ class Cdp {
     });
     this.socket.addEventListener("message", (event) => {
       const message = JSON.parse(String(event.data));
-      if (message.id === undefined) return;
+      if (message.id === undefined) {
+        this.events.push(message);
+        return;
+      }
       const entry = this.pending.get(message.id);
       if (!entry) return;
       this.pending.delete(message.id);
@@ -199,6 +203,27 @@ async function selectFile(page, selector, filePath) {
   });
 }
 
+async function loadComparisonFromModels(page) {
+  await page.evaluate(
+    `document.querySelector('[data-testid="button-g4lo-compare"]').click()`,
+  );
+  await waitFor(
+    () =>
+      page.evaluate(
+        `Boolean(document.querySelector('[data-testid="output-f32-reference"]') &&
+         document.querySelector('[data-testid="output-int8-experimental"]') &&
+         document.querySelector('[data-testid="geometry-reference-result"]'))`,
+      ),
+    "both model outputs and independent geometry result",
+  );
+  return page.evaluate(`({
+    geometry: document.querySelector('[data-testid="geometry-reference-result"]').innerText,
+    reference: document.querySelector('[data-testid="output-f32-reference"]').innerText,
+    experimental8bit: document.querySelector('[data-testid="output-int8-experimental"]').innerText,
+    completionNotice: document.querySelector('[data-testid="geometry-reference-result"]').parentElement.innerText
+  })`);
+}
+
 async function loadAndCompare(page) {
   await selectFile(
     page,
@@ -217,6 +242,10 @@ async function loadAndCompare(page) {
       ),
     "both local model files selected",
   );
+  await page.evaluate(`(() => {
+    const checkbox = document.querySelector('[data-testid="checkbox-keep-public-models"]');
+    if (checkbox && !checkbox.checked) checkbox.click();
+  })()`);
   await page.evaluate(
     `document.querySelector('[data-testid="button-g4lo-load-models"]').click()`,
   );
@@ -252,24 +281,73 @@ async function loadAndCompare(page) {
     /passed their digest checks/i,
     `Model verification did not succeed: ${JSON.stringify(verification)}`,
   );
+  const savedStatus = await waitFor(
+    () =>
+      page.evaluate(
+        `document.querySelector('[data-testid="public-model-storage-status"]')?.innerText
+          .includes('Both verified public model files are saved')`,
+      ),
+    "verified public models saved to IndexedDB",
+  );
+  assert.equal(savedStatus, true);
+  const savedBundleAudit = await page.evaluate(`(async () => {
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('archon-public-bpe-models', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const records = await new Promise((resolve, reject) => {
+      const request = database.transaction('verified-bundles', 'readonly')
+        .objectStore('verified-bundles').getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    database.close();
+    return Promise.all(records.map(async (record) => {
+      const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', record.data))]
+        .map((byte) => byte.toString(16).padStart(2, '0')).join('');
+      return {
+        kind: record.kind,
+        bytes: record.data.byteLength,
+        declaredBytes: record.bytes,
+        digest,
+        declaredDigest: record.sha256,
+      };
+    }));
+  })()`);
+  assert.equal(savedBundleAudit.length, 2);
+  for (const bundle of savedBundleAudit) {
+    assert.equal(bundle.bytes, bundle.declaredBytes);
+    assert.equal(bundle.digest, bundle.declaredDigest);
+  }
+  return loadComparisonFromModels(page);
+}
+
+async function loadSavedAndCompare(page) {
+  const selectedFileCount = await page.evaluate(
+    `[...document.querySelectorAll('input[type="file"]')]
+      .reduce((count, input) => count + (input.files?.length || 0), 0)`,
+  );
+  assert.equal(selectedFileCount, 0, "Offline relaunch should not require file reselection.");
+  await waitFor(
+    () =>
+      page.evaluate(
+        `!document.querySelector('[data-testid="button-g4lo-load-saved"]').disabled`,
+      ),
+    "saved public model files available after relaunch",
+  );
   await page.evaluate(
-    `document.querySelector('[data-testid="button-g4lo-compare"]').click()`,
+    `document.querySelector('[data-testid="button-g4lo-load-saved"]').click()`,
   );
   await waitFor(
     () =>
       page.evaluate(
-        `Boolean(document.querySelector('[data-testid="output-f32-reference"]') &&
-         document.querySelector('[data-testid="output-int8-experimental"]') &&
-         document.querySelector('[data-testid="geometry-reference-result"]'))`,
+        `document.querySelector('[data-testid="model-files-status"]')?.innerText
+          .toLowerCase().includes('loaded for this session')`,
       ),
-    "both model outputs and independent geometry result",
+    "saved files loaded and digest-verified after offline relaunch",
   );
-  return page.evaluate(`({
-    geometry: document.querySelector('[data-testid="geometry-reference-result"]').innerText,
-    reference: document.querySelector('[data-testid="output-f32-reference"]').innerText,
-    experimental8bit: document.querySelector('[data-testid="output-int8-experimental"]').innerText,
-    completionNotice: document.querySelector('[data-testid="geometry-reference-result"]').parentElement.innerText
-  })`);
+  return loadComparisonFromModels(page);
 }
 
 try {
@@ -299,6 +377,38 @@ try {
     const manifest = await (await fetch(manifestUrl)).json();
     const iconUrl = document.querySelector('link[rel="apple-touch-icon"]').href;
     const iconResponse = await fetch(iconUrl);
+    const modelManifestUrl = new URL(
+      'models/archon-bpe-manifest.json',
+      new URL('.', document.querySelector('link[rel="manifest"]').href),
+    );
+    const modelManifestResponse = await fetch(modelManifestUrl);
+    const modelManifest = await modelManifestResponse.json();
+    const buildInfoUrl = new URL('build-info.json', modelManifestUrl);
+    const buildInfoResponse = await fetch(buildInfoUrl, { cache: 'no-store' });
+    const buildInfoText = await buildInfoResponse.text();
+    let buildInfo;
+    try {
+      buildInfo = JSON.parse(buildInfoText);
+    } catch {
+      throw new Error(`build-info.json was not valid JSON: ${buildInfoText.slice(0, 160)}`);
+    }
+    const modelBundleChecks = await Promise.all(
+      Object.entries(modelManifest.files).map(async ([kind, record]) => {
+        const response = await fetch(new URL(record.file, modelManifestUrl));
+        const data = await response.arrayBuffer();
+        const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))]
+          .map((byte) => byte.toString(16).padStart(2, '0')).join('');
+        return {
+          kind,
+          status: response.status,
+          type: response.headers.get('content-type'),
+          bytes: data.byteLength,
+          expectedBytes: record.bytes,
+          sha256: digest,
+          expectedSha256: record.sha256,
+        };
+      }),
+    );
     const labels = [...document.querySelectorAll('input[type="number"], input[type="file"]')]
       .map((input) => input.labels?.[0]?.innerText.trim() || input.getAttribute('aria-label') || '');
     return {
@@ -311,13 +421,27 @@ try {
       labels,
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
-      initialModelStatus: document.querySelector('[data-testid="model-files-status"]').innerText
+      initialModelStatus: document.querySelector('[data-testid="model-files-status"]').innerText,
+      buildInfo: {
+        status: buildInfoResponse.status,
+        type: buildInfoResponse.headers.get('content-type'),
+        version: buildInfo.version,
+        commit: buildInfo.commit,
+      },
+      modelBundleChecks,
     };
   })()`);
   assert.equal(pwaMetadata.name, "Archon");
   assert.equal(pwaMetadata.display, "standalone");
   assert.equal(pwaMetadata.iconStatus, 200);
   assert.match(pwaMetadata.iconType, /image\/png/);
+  assert.equal(pwaMetadata.buildInfo.status, 200);
+  assert.match(pwaMetadata.buildInfo.type ?? "", /application\/json/i);
+  assert.equal(typeof pwaMetadata.buildInfo.version, "string");
+  assert.match(
+    pwaMetadata.buildInfo.commit,
+    /^[a-f0-9]{12}(?:-working-tree)?$/,
+  );
   assert.ok(
     pwaMetadata.documentWidth <= pwaMetadata.viewportWidth,
     `Mobile layout overflows horizontally (${pwaMetadata.documentWidth}px > ${pwaMetadata.viewportWidth}px).`,
@@ -327,6 +451,22 @@ try {
   assert.ok(pwaMetadata.labels.some((label) => label.includes("F32 reference")));
   assert.ok(pwaMetadata.labels.some((label) => label.includes("experimental 8-bit")));
   assert.match(pwaMetadata.initialModelStatus, /Not verified/);
+  assert.equal(pwaMetadata.modelBundleChecks.length, 2);
+  for (const model of pwaMetadata.modelBundleChecks) {
+    assert.equal(model.status, 200);
+    assert.doesNotMatch(
+      model.type ?? "",
+      /text\/html/i,
+      `Model endpoint returned HTML instead of a binary: ${JSON.stringify(model)}`,
+    );
+    assert.ok(
+      model.type === "" ||
+        /application\/octet-stream|application\/x-safetensors/.test(model.type),
+      `Unexpected Safetensors response type: ${JSON.stringify(model.type)}`,
+    );
+    assert.equal(model.bytes, model.expectedBytes);
+    assert.equal(model.sha256, model.expectedSha256);
+  }
 
   const readingPath = await onlinePage.evaluate(`(() => {
     const ids = [
@@ -338,6 +478,7 @@ try {
       "use-archon",
       "offline-model-lab",
       "g4lo-math",
+      "benchmark-lab",
       "morgan-field-notes",
     ];
     const elements = ids.map((id) => document.getElementById(id));
@@ -497,6 +638,313 @@ try {
   assert.match(onlineComparison.reference, /Raw model continuation/i);
   assert.match(onlineComparison.experimental8bit, /Raw model continuation/i);
 
+  const { page: backgroundPage, targetId: backgroundTarget } = await newPage({
+    url: baseUrl,
+  });
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `Boolean(document.querySelector('#g4lo-math') && navigator.serviceWorker.controller)`,
+      ),
+    "background-stop test page and cached app shell",
+  );
+  await backgroundPage.evaluate(`location.hash = '#g4lo-math'`);
+  await loadSavedAndCompare(backgroundPage);
+  await backgroundPage.evaluate(`(() => {
+    window.__archonWorkerTerminationCount = 0;
+    const originalTerminate = Worker.prototype.terminate;
+    Worker.prototype.terminate = function(...args) {
+      window.__archonWorkerTerminationCount += 1;
+      return originalTerminate.apply(this, args);
+    };
+    document.querySelector('[data-testid="button-launch-menu"]').click();
+    document.querySelector('[data-testid="link-launch-benchmark"]').click();
+  })()`);
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `location.hash === '#benchmark-lab' &&
+         document.activeElement?.id === 'benchmark-lab'`,
+      ),
+    "background-stop page reached Benchmark Lab",
+  );
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="benchmark-mode-endurance"]').click()`,
+  );
+  await sleep(100);
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="benchmark-count-100"]').click()`,
+  );
+  await sleep(100);
+  const backgroundTermination = await backgroundPage.evaluate(`(() => {
+    const start = document.querySelector('[data-testid="benchmark-start"]');
+    if (!start || start.disabled) throw new Error('Endurance run did not become startable.');
+    start.click();
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => window.__archonVisibilityState,
+    });
+    window.__archonVisibilityState = 'hidden';
+    document.dispatchEvent(new Event('visibilitychange'));
+    return true;
+  })()`);
+  assert.equal(backgroundTermination, true);
+  const backgroundStopResult = await waitFor(
+    () =>
+      backgroundPage.evaluate(`(() => {
+        const status = document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '';
+        const records = [...document.querySelectorAll('[data-testid^="benchmark-record-"]')];
+        const stopped = records.find((record) => /stopped/i.test(record.innerText));
+        return status.toLowerCase().includes('stopped when the page went into the background') &&
+          stopped && window.__archonWorkerTerminationCount > 0
+          ? {
+              status,
+              terminationCalls: window.__archonWorkerTerminationCount,
+              record: stopped.innerText,
+              compareDisabled: document.querySelector('[data-testid="button-g4lo-compare"]').disabled,
+              loadSavedEnabled: !document.querySelector('[data-testid="button-g4lo-load-saved"]').disabled
+            }
+          : null;
+      })()`),
+    "backgrounding stopped the benchmark and terminated its worker",
+    60_000,
+    10,
+  );
+  assert.match(backgroundStopResult.record, /stopped/i);
+  assert.equal(backgroundStopResult.compareDisabled, true);
+  assert.equal(backgroundStopResult.loadSavedEnabled, true);
+  await backgroundPage.evaluate(`(() => {
+    window.__archonVisibilityState = 'visible';
+    document.dispatchEvent(new Event('visibilitychange'));
+  })()`);
+  await sleep(100);
+  assert.equal(
+    await backgroundPage.evaluate(
+      `document.querySelector('[data-testid="button-g4lo-compare"]').disabled`,
+    ),
+    true,
+    "returning to the foreground must not restart inference automatically",
+  );
+  await browser.send("Target.closeTarget", { targetId: backgroundTarget });
+  backgroundPage.close();
+
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-launch-menu"]').click()`,
+  );
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="link-launch-benchmark"]').click()`,
+  );
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `location.hash === '#benchmark-lab' &&
+         document.activeElement?.id === 'benchmark-lab'`,
+      ),
+    "Launch menu navigation and keyboard focus to Benchmark Lab",
+  );
+  const benchmarkNetworkStart = onlinePage.events.length;
+  await onlinePage.evaluate(`(() => {
+    document.querySelector('[data-testid="benchmark-keep-history"]').click();
+    const profile = document.querySelector('[data-testid="benchmark-profile"]');
+    profile.value = 'idle-control';
+    profile.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  assert.equal(
+    await onlinePage.evaluate(
+      `document.querySelector('[data-testid="benchmark-start"]').disabled`,
+    ),
+    true,
+    "idle-control profile must not launch model inference",
+  );
+  await onlinePage.evaluate(`(() => {
+    const profile = document.querySelector('[data-testid="benchmark-profile"]');
+    profile.value = 'controlled-inference';
+    profile.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector('[data-testid="benchmark-device-protocol"]').open = true;
+    document.querySelector('[data-testid="benchmark-observation-start"]').click();
+  })()`);
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="benchmark-mode-validation"]').click()`,
+  );
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="benchmark-start"]').click()`,
+  );
+  const validationRecord = await waitFor(
+    () =>
+      onlinePage.evaluate(`(() => {
+        const record = document.querySelector('[data-testid^="benchmark-record-"]');
+        if (!record?.querySelector('[data-testid^="benchmark-details-"]')) return null;
+        return {
+          text: record.innerText,
+          caseCount: record.querySelectorAll('[data-testid^="benchmark-case-"]').length
+        };
+      })()`),
+    "three real local validation pairs",
+    120_000,
+  );
+  assert.match(validationRecord.text, /complete/i);
+  assert.match(validationRecord.text, /3 \/ 3/);
+  assert.equal(validationRecord.caseCount, 3);
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid^="benchmark-details-"]')?.click()`,
+  );
+  const validationOutputs = await onlinePage.evaluate(`(() => ({
+    cases: [...document.querySelectorAll('[data-testid^="benchmark-case-"]')]
+      .map((item) => item.innerText),
+    exportEnabled: !document.querySelector('[data-testid="benchmark-export"]').disabled
+  }))()`);
+  assert.match(validationOutputs.cases.join(" "), /Independent fixture expectation:\s*5/);
+  assert.match(validationOutputs.cases.join(" "), /Independent fixture expectation:\s*0/);
+  assert.match(validationOutputs.cases.join(" "), /Independent fixture expectation:\s*0\.000001/);
+  assert.match(validationOutputs.cases.join(" "), /F32 actual output/);
+  assert.match(validationOutputs.cases.join(" "), /8-bit actual output/);
+  assert.equal(validationOutputs.exportEnabled, true);
+  await onlinePage.evaluate(`(() => {
+    const setValue = (selector, value) => {
+      const input = document.querySelector(selector);
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
+        .set.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    setValue('[data-testid="manual-startBatteryPercent"]', '90');
+    setValue('[data-testid="manual-endBatteryPercent"]', '80');
+    setValue('[data-testid="manual-elapsedMinutes"]', '5');
+    document.querySelector('[data-testid="benchmark-observation-finish"]').click();
+  })()`);
+  const manualObservationResult = await onlinePage.evaluate(`(() => ({
+    text: document.querySelector('[data-testid="benchmark-device-protocol"]').innerText,
+    pairWindow: document.querySelector('[data-testid="benchmark-device-protocol"]')
+      .innerText.includes('This window contains 3 paired runs.')
+  }))()`);
+  assert.match(manualObservationResult.text, /10\.0 percentage points/);
+  assert.match(manualObservationResult.text, /120\.00 pp\/hour/);
+  assert.match(manualObservationResult.text, /0\.30 pairs\/pp/);
+  assert.equal(manualObservationResult.pairWindow, true);
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="benchmark-add-manual-record"]').click()`,
+  );
+
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="benchmark-mode-endurance"]').click()`,
+  );
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="benchmark-count-100"]').click()`,
+  );
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="benchmark-start"]').click()`,
+  );
+  const enduranceProgress = await waitFor(
+    () =>
+      onlinePage.evaluate(`(() => {
+        const text = document.querySelector('[data-testid="benchmark-status"]')?.innerText || '';
+        return text.includes('of 100 runs') ? text : null;
+      })()`),
+    "endurance run start status",
+  );
+  assert.match(enduranceProgress, /of 100 runs/);
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `Boolean(document.querySelector('[data-testid="benchmark-pause"]'))`,
+      ),
+    "endurance pause control",
+  );
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="benchmark-pause"]').click()`,
+  );
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.querySelector('[data-testid="benchmark-status"]')?.innerText.includes('paused')`,
+      ),
+    "benchmark pause state",
+  );
+  const resumeThenStop = await onlinePage.evaluate(`(() => {
+    const resume = document.querySelector('[data-testid="benchmark-resume"]');
+    const stop = document.querySelector('[data-testid="benchmark-stop"]');
+    const stopWasEnabled = !stop.disabled;
+    resume.click();
+    const resumeStatus = document.querySelector('[data-testid="benchmark-status"]').innerText;
+    stop.click();
+    return { resumeClicked: true, stopClicked: true, stopWasEnabled, resumeStatus };
+  })()`);
+  assert.equal(resumeThenStop.resumeClicked, true);
+  assert.equal(resumeThenStop.stopClicked, true);
+  assert.equal(resumeThenStop.stopWasEnabled, true);
+  const stoppedBenchmarkRecord = await waitFor(
+    () =>
+      onlinePage.evaluate(`(() => {
+        const records = [...document.querySelectorAll('[data-testid^="benchmark-record-"]')];
+        if (records.length < 3) return null;
+        return records[0].innerText.split('\\n')
+          .map((line) => line.trim().toLowerCase())
+          .find((line) => ['complete', 'stopped', 'failed'].includes(line)) || null;
+      })()`),
+    "benchmark completion record after the stop request",
+  );
+  assert.equal(
+    stoppedBenchmarkRecord,
+    "stopped",
+    `Stop request should preserve a stopped run, got ${stoppedBenchmarkRecord}.`,
+  );
+  const savedHistoryStatus = await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.querySelector('[data-testid="benchmark-history-status"]')?.innerText.includes('3 saved results')`,
+      ),
+    "three opt-in append-only history records",
+  );
+  await browser.send("Browser.setDownloadBehavior", {
+    behavior: "allow",
+    downloadPath: profile,
+  });
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="benchmark-export"]').click()`,
+  );
+  const exportedFile = await waitFor(async () => {
+    const files = await readdir(profile);
+    return files.find(
+      (name) =>
+        name.startsWith("archon-benchmark-session-") && name.endsWith(".json"),
+    );
+  }, "user-requested benchmark JSON export");
+  const exportedReport = JSON.parse(
+    await readFile(path.join(profile, exportedFile), "utf8"),
+  );
+  assert.equal(exportedReport.format, "archon-local-benchmark-export-v1");
+  assert.equal(exportedReport.records.length, 3);
+  assert.ok(exportedReport.records.some((record) => record.cases.length === 3));
+  assert.ok(
+    exportedReport.records.some(
+      (record) =>
+        record.mode === "manual-control" &&
+        record.manualObservations.windowStartedAfterPairs === 0 &&
+        record.manualObservations.windowFinishedAfterPairs === 3 &&
+        record.manualObservations.startBatteryPercent === "90" &&
+        record.manualObservations.endBatteryPercent === "80",
+    ),
+  );
+  assert.ok(
+    exportedReport.records.some(
+      (record) =>
+        record.referenceMeanFirstTokenMs !== null &&
+        record.referenceFileBytes > 0 &&
+        record.modelLoadDurationMs >= 0 &&
+        record.workerInitializationMs >= 0,
+    ),
+  );
+  assert.match(exportedReport.note, /not uploaded/i);
+  const benchmarkNetworkRequests = onlinePage.events
+    .slice(benchmarkNetworkStart)
+    .filter((event) => event.method === "Network.requestWillBeSent")
+    .map((event) => event.params?.request?.url)
+    .filter(Boolean);
+  const previewOrigin = new URL(baseUrl).origin;
+  assert.ok(
+    benchmarkNetworkRequests.every((url) => new URL(url).origin === previewOrigin),
+    `Benchmark inference attempted an external network request: ${JSON.stringify(benchmarkNetworkRequests)}`,
+  );
+
   const cacheSummary = await onlinePage.evaluate(`(async () => {
     const names = await caches.keys();
     const cachedUrls = [];
@@ -543,6 +991,7 @@ try {
   })`);
   assert.match(offlineInitialState.appStatus.toLowerCase(), /ready for offline launch/);
   assert.match(offlineInitialState.modelStatus, /Not verified/);
+  assert.equal(offlineInitialState.online, false);
   assert.equal(offlineInitialState.hash, "");
   assert.match(offlineInitialState.heading, /language model/i);
 
@@ -560,10 +1009,93 @@ try {
       ),
     "offline Launch menu navigation and focus",
   );
-  const offlineComparison = await loadAndCompare(offlinePage);
+  const offlineComparison = await loadSavedAndCompare(offlinePage);
   assert.match(offlineComparison.geometry, /Denominator: 5/);
   assert.match(offlineComparison.reference, /Raw model continuation/i);
   assert.match(offlineComparison.experimental8bit, /Raw model continuation/i);
+  await offlinePage.evaluate(`location.hash = '#benchmark-lab'`);
+  await waitFor(
+    () =>
+      offlinePage.evaluate(
+        `document.querySelector('[data-testid="benchmark-history-status"]')?.innerText.includes('3 saved result')`,
+      ),
+    "detect saved benchmark history after offline relaunch",
+  );
+  await offlinePage.evaluate(
+    `document.querySelector('[data-testid="benchmark-load-history"]').click()`,
+  );
+  const offlineHistory = await waitFor(
+    () =>
+      offlinePage.evaluate(`(() => {
+        const records = [...document.querySelectorAll('[data-testid^="benchmark-record-"]')];
+        return records.length ? {
+          count: records.length,
+          manual: records.some((record) => record.innerText.includes('Manual observation')),
+          status: document.querySelector('[data-testid="benchmark-history-status"]').innerText
+        } : null;
+      })()`),
+    "load the user's opted-in benchmark history after a fresh offline relaunch",
+  );
+  assert.equal(offlineHistory.count, 3);
+  assert.equal(offlineHistory.manual, true);
+
+  await offlinePage.evaluate(`(async () => {
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('archon-public-bpe-models', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const transaction = database.transaction('verified-bundles', 'readwrite');
+    const store = transaction.objectStore('verified-bundles');
+    const request = store.get('quantized');
+    const record = await new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    if (!record?.data || record.data.byteLength === 0) {
+      database.close();
+      throw new Error('No saved experimental model bytes were available to corrupt.');
+    }
+    new Uint8Array(record.data)[0] ^= 1;
+    store.put(record);
+    await new Promise((resolve, reject) => {
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+    database.close();
+  })()`);
+  await offlinePage.evaluate(`(() => {
+    window.__archonWorkerTerminationCount = 0;
+    const originalTerminate = Worker.prototype.terminate;
+    Worker.prototype.terminate = function(...args) {
+      window.__archonWorkerTerminationCount += 1;
+      return originalTerminate.apply(this, args);
+    };
+    document.querySelector('[data-testid="button-g4lo-load-saved"]').click();
+  })()`);
+  const corruptRecoveryFailure = await waitFor(
+    () =>
+      offlinePage.evaluate(`(() => {
+        const error = document.querySelector('[role="alert"]')?.innerText || '';
+        return /SHA-256 check/i.test(error) &&
+          window.__archonWorkerTerminationCount > 0
+          ? {
+              error,
+              terminationCalls: window.__archonWorkerTerminationCount,
+              compareDisabled: document.querySelector('[data-testid="button-g4lo-compare"]').disabled,
+              status: document.querySelector('[data-testid="public-model-storage-status"]').innerText
+            }
+          : null;
+      })()`),
+    "corrupt saved model rejected and loaded worker stopped",
+  );
+  assert.equal(corruptRecoveryFailure.compareDisabled, true);
+  assert.match(corruptRecoveryFailure.status, /not loaded/i);
+  const corruptRecoverySuccess = await loadAndCompare(offlinePage);
+  assert.match(corruptRecoverySuccess.geometry, /Denominator: 5/);
+  assert.match(corruptRecoverySuccess.reference, /Raw model continuation/i);
+  assert.match(corruptRecoverySuccess.experimental8bit, /Raw model continuation/i);
 
   console.log(
     JSON.stringify(
@@ -572,7 +1104,9 @@ try {
         browser: browserInfo.Browser,
         baseUrl,
         onlinePwaMetadata: pwaMetadata,
-      readingPath,
+        publicModelBundles: pwaMetadata.modelBundleChecks,
+        buildInfo: pwaMetadata.buildInfo,
+        readingPath,
         accessibilitySettings: {
           accessibleName: accessibilityName,
           controls: accessibilityControls,
@@ -589,9 +1123,24 @@ try {
           escapeRestoredFocus,
         },
         onlineComparison,
+        backgroundStop: backgroundStopResult,
+        benchmarkLab: {
+          validationRecord,
+          validationOutputs,
+          manualObservationResult,
+          savedHistoryStatus,
+          exportedRecordCount: exportedReport.records.length,
+          offlineHistory,
+          enduranceControls: "pause, resume, stop",
+        },
         cacheSummary,
         freshOfflineTab: offlineInitialState,
         offlineComparison,
+        corruptSavedModel: {
+          rejected: corruptRecoveryFailure,
+          reloadedFromFiles: true,
+          recoveredComparison: corruptRecoverySuccess,
+        },
         physicalIphone: "not tested",
       },
       null,

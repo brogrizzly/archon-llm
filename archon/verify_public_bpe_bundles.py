@@ -12,8 +12,10 @@ import sys
 from typing import Any
 
 import torch
+from torch.nn import functional as F
 
 from archon.config import ModelConfig
+from archon.data_pipeline import load_and_split
 from archon.export_public_bpe_bundles import (
     DEFAULT_OUTPUT_DIR,
     EXPECTED_PARAMETER_COUNT,
@@ -23,9 +25,11 @@ from archon.export_public_bpe_bundles import (
     SOURCE_DIR,
     SOURCE_TOKENIZER_SHA256,
     TIED_ALIASES,
+    WORKSPACE,
 )
 from archon.inference import generate_text
 from archon.model import ArchonDecoder
+from archon.train import digest_texts, score_entries
 
 CASES = (
     (3.0, 4.0),
@@ -49,6 +53,79 @@ CASES = (
     (1.25, 2.5),
     (0.000001, 0.0),
 )
+
+STANDARD_PROMPT_GROUPS = {
+    "short-count": (
+        "How many apples are in box 8: three?",
+        "Count the objects. There are 7.",
+        "The box contains 4 apples. Count them.",
+        "In bin 2 there are 9 pears. How many?",
+        "Count 12 items in the note.",
+        "Which count is stated: 5 or unknown?",
+        "One box has 6 apples; state the count.",
+        "Note says 8 in box 3. Give the count.",
+        "Number of items: 2. Answer with a number.",
+        "Count? The record says 11 apples.",
+        "Box 4 has zero apples. Count?",
+        "How many are recorded? 14 are in box 1.",
+        "Find the stated count: five apples.",
+        "Count the apples in box 6: 10.",
+        "The note records 13 apples in box 7.",
+        "Give only the count: 15 apples.",
+        "Box 9 contains 16 pears. How many?",
+        "Count in box 10: 17 apples.",
+        "The record says 18 apples in box 4.",
+        "How many? There are 19 apples in box 2.",
+    ),
+    "multilingual": (
+        "箱8のりんごは3個。数は？",
+        "상자 8에 사과 3개. 몇 개인가요?",
+        "Boîte 8 : 3 pommes. Combien ?",
+        "Caja 8: 3 manzanas. ¿Cuántas?",
+        "У коробці 8 є 3 яблука. Скільки?",
+        "箱3に梨が4個。数は？",
+        "상자 2에 배 5개. 몇 개인가요?",
+        "Boîte 2 : 5 poires. Combien ?",
+        "Caja 2: 5 peras. ¿Cuántas?",
+        "У коробці 2 є 5 груш. Скільки?",
+        "箱1にりんごはゼロ。数は？",
+        "상자 1에 사과 0개. 몇 개인가요?",
+        "Boîte 1 : 0 pomme. Combien ?",
+        "Caja 1: 0 manzanas. ¿Cuántas?",
+        "У коробці 1 є 0 яблук. Скільки?",
+        "箱9に桃が7個。数は？",
+        "상자 9에 복숭아 7개. 몇 개인가요?",
+        "Boîte 9 : 7 pêches. Combien ?",
+        "Caja 9: 7 melocotones. ¿Cuántas?",
+        "У коробці 9 є 7 персиків. Скільки?",
+    ),
+    "utf8-and-punctuation": (
+        "3 apples in box 8 — how many?",
+        "3 apples in box 8: “count?”",
+        "3 apples in box 8… answer count?",
+        "3 apples in box 8 — count!?",
+        "3 apples in box 8; count: 3.",
+        "3 apples in box 8 / count = ?",
+        "3 apples in box 8 • count?",
+        "3 apples in box 8 → count?",
+        "3 apples in box 8 ✅ count?",
+        "3 apples in box 8 😊 count?",
+        "café: 3 apples in box 8. Count?",
+        "naïve note: 3 apples in box 8.",
+        "3 apples in box 8; é count?",
+        "3 apples in box 8; 中文数目?",
+        "3 apples in box 8; Україна: скільки?",
+        "3 apples in box 8; Ελληνικά: πόσα?",
+        "3 apples in box 8; עברית: כמה?",
+        "3 apples in box 8; العربية: كم؟",
+        "3 apples in box 8; a\\tb count?",
+        "3 apples in box 8; line\\nbreak count?",
+    ),
+    "variable-length": tuple(
+        ("3 " * repeat_count) + "count?"
+        for repeat_count in range(1, 21)
+    ),
+}
 
 
 def _format_coordinate(value: float) -> str:
@@ -213,6 +290,61 @@ def _verify_bundle(
     return restored
 
 
+def _compare_top_k_logits(
+    reference_logits: torch.Tensor,
+    quantized_logits: torch.Tensor,
+    k: int = 5,
+    eos_id: int = 257,
+) -> dict[str, float]:
+    reference_logits = reference_logits.float().flatten()
+    quantized_logits = quantized_logits.float().flatten()
+    reference_top = torch.topk(reference_logits, min(k, reference_logits.numel()))
+    quantized_top = torch.topk(quantized_logits, min(k, quantized_logits.numel()))
+    reference_ids = set(reference_top.indices.tolist())
+    quantized_ids = set(quantized_top.indices.tolist())
+    overlap = len(reference_ids & quantized_ids) / max(1, len(reference_ids | quantized_ids))
+
+    reference_probs = F.softmax(reference_logits, dim=-1)
+    quantized_probs = F.softmax(quantized_logits, dim=-1)
+    union = torch.tensor(
+        sorted(reference_ids | quantized_ids),
+        dtype=torch.long,
+    )
+    reference_top_probs = reference_probs[union]
+    quantized_top_probs = quantized_probs[union]
+    reference_top_probs = reference_top_probs / reference_top_probs.sum().clamp_min(1e-12)
+    quantized_top_probs = quantized_top_probs / quantized_top_probs.sum().clamp_min(1e-12)
+    midpoint = (reference_top_probs + quantized_top_probs) / 2
+    epsilon = 1e-12
+    js_divergence = 0.5 * (
+        reference_top_probs
+        * (
+            reference_top_probs.clamp_min(epsilon).log()
+            - midpoint.clamp_min(epsilon).log()
+        )
+    ).sum() + 0.5 * (
+        quantized_top_probs
+        * (
+            quantized_top_probs.clamp_min(epsilon).log()
+            - midpoint.clamp_min(epsilon).log()
+        )
+    ).sum()
+    cosine = F.cosine_similarity(
+        reference_logits.unsqueeze(0),
+        quantized_logits.unsqueeze(0),
+        dim=-1,
+    ).item()
+    return {
+        "top5_jaccard_overlap": float(overlap),
+        "top5_union_jensen_shannon_nats": float(js_divergence.item()),
+        "full_logit_cosine_similarity": float(cosine),
+        "reference_top_token_id": int(reference_top.indices[0].item()),
+        "quantized_top_token_id": int(quantized_top.indices[0].item()),
+        "reference_eos_probability": float(reference_probs[eos_id].item()),
+        "quantized_eos_probability": float(quantized_probs[eos_id].item()),
+    }
+
+
 def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
     manifest_path = bundle_dir / "archon-bpe-manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -229,6 +361,9 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
         SOURCE_DIR / "inference.pt",
         map_location="cpu",
         weights_only=True,
+    )
+    source_manifest = json.loads(
+        (SOURCE_DIR / "manifest.json").read_text(encoding="utf-8")
     )
     source_state = source["model_state"]
     if _sha256(SOURCE_DIR / "inference.pt") != SOURCE_CHECKPOINT_SHA256:
@@ -258,28 +393,137 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
     from archon.tokenizer import load_text_codec
 
     codec = load_text_codec(tokenizer)
+    torch.set_num_threads(1)
+    torch.use_deterministic_algorithms(True)
+    config = json.loads((WORKSPACE / "archon/configs/pilot.json").read_text(encoding="utf-8"))
+    splits = load_and_split(
+        WORKSPACE / config["data"]["path"],
+        seed=config["seed"],
+        train_fraction=config["data"]["train_fraction"],
+        validation_fraction=config["data"]["validation_fraction"],
+        test_fraction=config["data"]["test_fraction"],
+    )
+    test_split_digest = digest_texts(splits.test)
+    expected_test_split_digest = source_manifest.get("split_sha256", {}).get("test")
+    if test_split_digest != expected_test_split_digest:
+        raise ValueError("Held-out test split does not match the checkpoint manifest.")
+    held_out_perplexity: dict[str, Any] = {}
+    record_ids = list(range(1, len(splits.test) + 1))
+    for variant in ("reference", "quantized"):
+        held_out_perplexity[variant] = score_entries(
+            models[variant],
+            codec,
+            splits.test,
+            record_ids,
+            ModelConfig(**manifest["architecture"]).context_length,
+            torch.device("cpu"),
+        )
+
+    prompt_cases: list[tuple[str, str, str, float | None]] = [
+        (
+            f"g4lo-{case_id:02d}",
+            "g4lo-displacement",
+            build_prompt(horizontal, vertical),
+            math.sqrt(horizontal**2 + vertical**2),
+        )
+        for case_id, (horizontal, vertical) in enumerate(CASES, start=1)
+    ]
+    for family, prompts in STANDARD_PROMPT_GROUPS.items():
+        prompt_cases.extend(
+            (f"{family}-{case_id:02d}", family, prompt, None)
+            for case_id, prompt in enumerate(prompts, start=1)
+        )
+
     output_cases: list[dict[str, Any]] = []
     changed = 0
-    for case_id, (horizontal, vertical) in enumerate(CASES, start=1):
-        prompt = build_prompt(horizontal, vertical)
-        expected_denominator = math.sqrt(horizontal**2 + vertical**2)
-        float_output, float_finish = generate_text(models["reference"], codec, prompt, 16)
-        quantized_output, quantized_finish = generate_text(models["quantized"], codec, prompt, 16)
+    prompt_family_counts: dict[str, int] = {}
+    token_positions = 0
+    matching_token_positions = 0
+    exact_token_sequences = 0
+    top5_overlaps: list[float] = []
+    top5_js_divergences: list[float] = []
+    logit_cosines: list[float] = []
+    for case_id, family, prompt, expected_denominator in prompt_cases:
+        reference_trace: list[tuple[torch.Tensor, int, torch.Tensor]] = []
+        reference_output, float_finish = generate_text(
+            models["reference"],
+            codec,
+            prompt,
+            16,
+            on_step=lambda logits, token_id, context: reference_trace.append(
+                (logits.cpu(), token_id, context.cpu())
+            ),
+        )
+        quantized_trace: list[tuple[torch.Tensor, int, torch.Tensor]] = []
+        # Use the reference's exact prefix at each position so the logit
+        # comparison is not confounded by an earlier changed generated token.
+        position_metrics: list[dict[str, float]] = []
+        for reference_logits, _, context in reference_trace:
+            with torch.inference_mode():
+                quantized_logits = models["quantized"](
+                    context.reshape(1, -1)
+                )[0, -1, :].cpu()
+            position_metrics.append(
+                _compare_top_k_logits(
+                    reference_logits,
+                    quantized_logits,
+                    eos_id=codec.eos_id,
+                )
+            )
+        reference_token_ids = [token_id for _, token_id, _ in reference_trace]
+        # Capture the experimental model's own greedy token sequence separately.
+        quantized_output, quantized_finish = generate_text(
+            models["quantized"],
+            codec,
+            prompt,
+            16,
+            on_step=lambda logits, token_id, context: quantized_trace.append(
+                (logits.cpu(), token_id, context.cpu())
+            ),
+        )
+        quantized_token_ids = [token_id for _, token_id, _ in quantized_trace]
+        compared_positions = max(len(reference_token_ids), len(quantized_token_ids))
+        matching_positions = sum(
+            left == right
+            for left, right in zip(reference_token_ids, quantized_token_ids)
+        )
+        token_positions += compared_positions
+        matching_token_positions += matching_positions
+        exact_token_sequences += int(reference_token_ids == quantized_token_ids)
+        top5_overlaps.extend(metric["top5_jaccard_overlap"] for metric in position_metrics)
+        top5_js_divergences.extend(
+            metric["top5_union_jensen_shannon_nats"] for metric in position_metrics
+        )
+        logit_cosines.extend(
+            metric["full_logit_cosine_similarity"] for metric in position_metrics
+        )
+        first_metrics = position_metrics[0] if position_metrics else None
         changed_case = (
-            float_output != quantized_output or float_finish != quantized_finish
+            reference_output != quantized_output or float_finish != quantized_finish
         )
         changed += int(changed_case)
+        prompt_family_counts[family] = prompt_family_counts.get(family, 0) + 1
         output_cases.append(
             {
-                "id": f"g4lo-{case_id:02d}",
-                "horizontal": horizontal,
-                "vertical": vertical,
+                "id": case_id,
+                "family": family,
                 "prompt": prompt,
                 "fixture_denominator": expected_denominator,
-                "float32_raw": float_output,
+                "input_token_count": len(codec.encode(prompt)[:-1]),
+                "input_utf8_bytes": len(prompt.encode("utf-8")),
+                "float32_raw": reference_output,
                 "float32_finish": float_finish,
                 "int8_raw": quantized_output,
                 "int8_finish": quantized_finish,
+                "float32_token_ids": reference_token_ids,
+                "int8_token_ids": quantized_token_ids,
+                "float32_first_token_id": (
+                    reference_token_ids[0] if reference_token_ids else None
+                ),
+                "int8_first_token_id": (
+                    quantized_token_ids[0] if quantized_token_ids else None
+                ),
+                "first_token_logit_comparison": first_metrics,
                 "completion_changed": changed_case,
             }
         )
@@ -290,9 +534,50 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
         "tokenizer_sha256": SOURCE_TOKENIZER_SHA256,
         "torch_version": torch.__version__,
         "parameter_count": EXPECTED_PARAMETER_COUNT,
+        "prompt_suite": "archon-public-bpe-standardized-prompt-suite-v1",
         "case_count": len(output_cases),
         "changed_completion_count": changed,
         "unchanged_completion_count": len(output_cases) - changed,
+        "prompt_family_counts": prompt_family_counts,
+        "token_level_comparison": {
+            "exact_token_sequence_agreement": exact_token_sequences,
+            "cases": len(output_cases),
+            "matched_token_positions": matching_token_positions,
+            "compared_token_positions": token_positions,
+            "position_agreement_fraction": (
+                matching_token_positions / token_positions if token_positions else None
+            ),
+        },
+        "same_reference_prefix_logit_comparison": {
+            "method": (
+                "At every generated reference prefix, compare F32 and INT8 logits "
+                "for the same input tokens; top-5 distributions are renormalized "
+                "over the union of their top-five token IDs."
+            ),
+            "positions": len(top5_overlaps),
+            "mean_top5_jaccard_overlap": (
+                sum(top5_overlaps) / len(top5_overlaps) if top5_overlaps else None
+            ),
+            "mean_top5_union_jensen_shannon_nats": (
+                sum(top5_js_divergences) / len(top5_js_divergences)
+                if top5_js_divergences
+                else None
+            ),
+            "mean_full_logit_cosine_similarity": (
+                sum(logit_cosines) / len(logit_cosines) if logit_cosines else None
+            ),
+        },
+        "held_out_test_perplexity": {
+            "test_split_sha256": test_split_digest,
+            "test_document_count": len(splits.test),
+            "reference": held_out_perplexity["reference"],
+            "quantized": held_out_perplexity["quantized"],
+            "interpretation": (
+                "Next-token perplexity on the checkpoint's seven held-out public "
+                "pilot-corpus documents. This tiny corpus metric is not a "
+                "general-language quality score."
+            ),
+        },
         "bundles": bundle_info,
         "comparison_cases": output_cases,
         "scope": (

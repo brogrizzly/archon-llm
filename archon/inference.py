@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
-from typing import Any
+from typing import Any, Callable
 
 import torch
 
@@ -142,6 +142,7 @@ def generate_text(
     tokenizer: TextCodec,
     prompt: str,
     max_new_tokens: int,
+    on_step: Callable[[torch.Tensor, int, torch.Tensor], None] | None = None,
 ) -> tuple[str, str]:
     if not isinstance(prompt, str) or not prompt.strip():
         raise InferenceFailure("INVALID_REQUEST", "Prompt must be non-empty text.")
@@ -176,7 +177,10 @@ def generate_text(
             if token_ids.shape[1] >= model.config.context_length:
                 finish_reason = "context_limit"
                 break
-            next_token = int(model(token_ids)[:, -1, :].argmax(dim=-1).item())
+            logits = model(token_ids)[:, -1, :]
+            next_token = int(logits.argmax(dim=-1).item())
+            if on_step is not None:
+                on_step(logits[0].detach(), next_token, token_ids[0].detach())
             if next_token == eos_id:
                 finish_reason = "eos"
                 try:

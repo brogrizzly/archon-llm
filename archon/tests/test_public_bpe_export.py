@@ -57,17 +57,64 @@ class PublicBpeBundleExportTests(unittest.TestCase):
 
     def test_actual_exported_bundles_round_trip_and_match_the_saved_host_comparison(self) -> None:
         self.assertEqual(self.report["status"], "verified")
-        self.assertEqual(self.report["case_count"], 20)
-        self.assertEqual(self.report["changed_completion_count"], 1)
-        self.assertEqual(self.report["unchanged_completion_count"], 19)
+        self.assertEqual(self.report["prompt_suite"], "archon-public-bpe-standardized-prompt-suite-v1")
+        self.assertEqual(self.report["case_count"], 100)
+        self.assertEqual(
+            self.report["prompt_family_counts"],
+            {
+                "g4lo-displacement": 20,
+                "short-count": 20,
+                "multilingual": 20,
+                "utf8-and-punctuation": 20,
+                "variable-length": 20,
+            },
+        )
+        self.assertEqual(
+            self.report["changed_completion_count"]
+            + self.report["unchanged_completion_count"],
+            100,
+        )
+        self.assertGreaterEqual(self.report["changed_completion_count"], 1)
+        token_metrics = self.report["token_level_comparison"]
+        self.assertEqual(token_metrics["cases"], 100)
+        self.assertGreater(token_metrics["compared_token_positions"], 0)
+        self.assertGreaterEqual(token_metrics["position_agreement_fraction"], 0)
+        self.assertLessEqual(token_metrics["position_agreement_fraction"], 1)
+        logit_metrics = self.report["same_reference_prefix_logit_comparison"]
+        self.assertGreater(logit_metrics["positions"], 0)
+        self.assertGreaterEqual(logit_metrics["mean_top5_jaccard_overlap"], 0)
+        self.assertLessEqual(logit_metrics["mean_top5_jaccard_overlap"], 1)
+        self.assertTrue(
+            torch.isfinite(
+                torch.tensor(logit_metrics["mean_full_logit_cosine_similarity"])
+            )
+        )
+        self.assertGreaterEqual(
+            logit_metrics["mean_top5_union_jensen_shannon_nats"], 0
+        )
+        held_out = self.report["held_out_test_perplexity"]
+        self.assertEqual(held_out["test_document_count"], 7)
+        self.assertGreater(held_out["reference"]["target_tokens"], 0)
+        self.assertGreater(held_out["quantized"]["target_tokens"], 0)
+        self.assertGreater(held_out["reference"]["perplexity"], 0)
+        self.assertGreater(held_out["quantized"]["perplexity"], 0)
         changed = [
             case
             for case in self.report["comparison_cases"]
             if case["completion_changed"]
         ]
-        self.assertEqual([case["id"] for case in changed], ["g4lo-20"])
-        self.assertEqual(changed[0]["float32_finish"], "max_new_tokens")
-        self.assertEqual(changed[0]["int8_finish"], "max_new_tokens")
+        changed_geometry = [
+            case for case in changed if case["family"] == "g4lo-displacement"
+        ]
+        self.assertEqual([case["id"] for case in changed_geometry], ["g4lo-20"])
+        self.assertEqual(changed_geometry[0]["float32_finish"], "max_new_tokens")
+        self.assertEqual(changed_geometry[0]["int8_finish"], "max_new_tokens")
+        self.assertTrue(
+            all(case["input_utf8_bytes"] <= 512 for case in self.report["comparison_cases"])
+        )
+        self.assertTrue(
+            all(case["input_token_count"] < 64 for case in self.report["comparison_cases"])
+        )
 
     def test_corrupted_bundle_is_rejected_by_its_saved_digest(self) -> None:
         reference_record = self.manifest["files"]["reference"]
