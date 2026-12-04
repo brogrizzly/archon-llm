@@ -532,6 +532,59 @@ try {
   assert.equal(readingPath.noPrivateRepositoryLink, true);
   assert.equal(readingPath.bigfootAtBottom, true);
 
+  const mascotStart = await onlinePage.evaluate(`(() => {
+    const header = document.querySelector('.site-header');
+    const track = document.querySelector('[data-testid="header-mascot-track"]');
+    const image = document.querySelector('[data-testid="header-mascot"]');
+    const headerRect = header.getBoundingClientRect();
+    const trackRect = track.getBoundingClientRect();
+    const style = getComputedStyle(image);
+    return {
+      present: Boolean(image && image.complete && image.naturalWidth > 0),
+      source: image.currentSrc,
+      trackHeight: trackRect.height,
+      trackWidth: trackRect.width,
+      headerTop: headerRect.top,
+      headerHeight: headerRect.height,
+      animationName: style.animationName,
+      iterationCount: style.animationIterationCount,
+    };
+  })()`);
+  assert.equal(mascotStart.present, true);
+  assert.match(mascotStart.source, /runway-msc-bigfoot-decal-144/);
+  assert.equal(mascotStart.trackHeight, 48);
+  assert.ok(mascotStart.trackWidth >= 76);
+  assert.equal(mascotStart.animationName, "archon-mascot-cross");
+  assert.equal(mascotStart.iterationCount, "1");
+  await sleep(3_300);
+  const mascotEnd = await onlinePage.evaluate(`(() => {
+    const header = document.querySelector('.site-header');
+    const track = document.querySelector('[data-testid="header-mascot-track"]');
+    const image = document.querySelector('[data-testid="header-mascot"]');
+    const headerRect = header.getBoundingClientRect();
+    const trackRect = track.getBoundingClientRect();
+    const imageRect = image.getBoundingClientRect();
+    return {
+      headerTop: headerRect.top,
+      headerHeight: headerRect.height,
+      opacity: getComputedStyle(image).opacity,
+      imageLeft: imageRect.left,
+      trackRight: trackRect.right,
+    };
+  })()`);
+  assert.equal(mascotEnd.headerTop, mascotStart.headerTop);
+  assert.equal(mascotEnd.headerHeight, mascotStart.headerHeight);
+  assert.equal(mascotEnd.opacity, "0");
+  assert.ok(mascotEnd.imageLeft >= mascotEnd.trackRight);
+  await onlinePage.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
+  const reducedMotionMascotHidden = await onlinePage.evaluate(
+    `getComputedStyle(document.querySelector('[data-testid="header-mascot-track"]')).display === 'none'`,
+  );
+  assert.equal(reducedMotionMascotHidden, true);
+  await onlinePage.send("Emulation.setEmulatedMedia", { features: [] });
+
   const accessibilityName = await onlinePage.evaluate(
     `document.querySelector('[data-testid="button-accessibility-settings"]')?.getAttribute('aria-label')`,
   );

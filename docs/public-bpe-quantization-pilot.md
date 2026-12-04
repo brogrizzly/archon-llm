@@ -239,16 +239,17 @@ ARCHON_PREVIEW_URL=https://archon-llm.replit.app \
   pnpm --filter @workspace/archon-site run test:pwa
 ```
 
-The production command is a release gate, not evidence until it is actually run
-after the owner publishes. In the pre-publish audit for this sprint, all three
-public endpoints returned HTTP 200 with `text/html; charset=utf-8`, 2,433 bytes,
-and SHA-256
+## Initial pre-publish check — historical
+
+This records the pre-publish observation only; it is superseded by the
+post-publish production audit below. Before publication, all three public
+endpoints returned HTTP 200 with `text/html; charset=utf-8`, 2,433 bytes, and SHA-256
 `1104ad9806547cf8e87b39168967b0b85d9e99a4377121b103e3dd34df3a942b`:
 `/build-info.json`, `/models/archon-bpe-reference-f32.safetensors`, and
 `/models/archon-bpe-experimental-int8-rowwise.safetensors`. The model endpoints
 therefore served HTML, not the expected 384,120-byte F32 or 108,472-byte
 row-wise INT8 bundles. The public `Last-Modified` was 3 December 2026. No
-production publish was performed as part of this workspace update.
+production publish was performed as part of that workspace update.
 
 ## Consolidation regression results
 
@@ -263,19 +264,51 @@ Observed in the workspace on 4 December 2026:
 - `PORT=8081 BASE_PATH=/__mockup pnpm run build`: passed all tests and
   typechecks, then built all packages. Vite emitted its non-fatal large-chunk
   warning for the website bundle.
-- `pnpm --filter @workspace/archon-site run test:pwa`: passed in Chrome
-  155.0.8059.79 at 390 × 844 CSS pixels. The preview returned valid
-  `application/json` build info and both exact model lengths/digests. It ran a
-  real offline relaunch and local model comparison, stopped an active worker
-  after a simulated hidden-page event (one `terminate()` call, 0/100 pairs
-  completed), rejected a corrupted saved model, and recovered after selecting
-  the original files.
+- `pnpm --filter @workspace/archon-site run test:pwa`: passed against the
+  workspace preview and, after publication, against production in Chrome
+  155.0.8059.79 at 390 × 844 CSS pixels. Production build-info was valid JSON
+  and identified commit `76fbdddbef74`; both binary responses matched their
+  expected sizes and digests.
 
-These are workspace preview/build results, not production deployment tests. The
-app's production build creates the JSON file and both verified downloads in the
-same static output directory. After the owner publishes, run the production
-command above and require valid JSON, both exact sizes/hashes, and a successful
-fresh offline browser relaunch before starting physical-iPhone acceptance.
+## Production and offline audit
+
+The public site at <https://archon-llm.replit.app> was rechecked on 4 December
+2026. This post-publish result supersedes the earlier same-day observation of
+HTML fallbacks:
+
+| Response | Status/type | Bytes | SHA-256 or identity |
+| --- | --- | ---: | --- |
+| `/build-info.json` | 200 `application/json` | 53 | Build `76fbdddbef74`, version `0.0.0` |
+| F32 reference | 200 `application/octet-stream` | 384,120 | `755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69` |
+| Experimental row-wise INT8 | 200 `application/octet-stream` | 108,472 | `675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd` |
+
+The production browser suite verified the Launch menu, keyboard focus into
+G4LO, and the three-case Benchmark Lab. On the tiny-displacement example, the
+F32 and INT8 outputs differed; both remain poor repetitive continuations and
+stopped at the 16-token limit. The expected geometry was independently shown
+beside the raw model output.
+
+The service worker cached 14 first-party app-shell files, not model weights.
+After explicitly saving the verified public files in the test browser's
+IndexedDB, a fresh network-disabled tab loaded them and ran local inference.
+Changing a stored byte caused SHA-256 rejection, worker termination, and a
+disabled comparison; reselecting the original verified files restored the
+comparison. A simulated hidden-page event stopped the worker once at 0/100
+benchmark runs and did not restart it when the page became visible. The
+Chromium test used a temporary local browser profile; it did not write to
+production storage.
+
+`manifest.webmanifest` is served as `text/plain`; Chrome parsed the manifest and
+the browser suite passed, but iPhone Safari installation compatibility remains
+open. No physical-iPhone installation, VoiceOver, OS-level suspension, thermal
+measurement, or battery/energy measurement was performed.
+
+Run the production browser audit again after a future deployment with:
+
+```sh
+ARCHON_PREVIEW_URL=https://archon-llm.replit.app \
+  pnpm --filter @workspace/archon-site run test:pwa
+```
 
 ## G4LO fixture boundary
 
@@ -303,14 +336,16 @@ shown separately.
 - The file-size reduction is measured; phone memory use and energy savings are
   not inferred from it.
 - The PWA app shell and weights must be saved separately before an approved
-  installed build can be tried offline.
-- The public deployment has not passed the production asset gate yet; its
-  observed 200 responses were HTML fallbacks, not usable model downloads.
+  installed build can be tried offline; the production browser checks verified
+  this separation only in Chromium.
+- Safari compatibility with the manifest's `text/plain` response, VoiceOver,
+  and all physical-device checks remain open.
 
-After production passes, the next device test should use the same recorded prompt on the F32 reference
-and INT8 bundle, then measure load time, generation time per token, energy per
-generated token, memory, and device temperature on that specific device. Do not
-substitute battery percentage for an energy measurement.
+The next priority is the staged physical-iPhone acceptance, not another training
+run. Use the same recorded prompt on F32 and INT8, then measure load time,
+generation time per token, memory, and device resource proxies. Measure energy
+per generated token only with suitable instrumentation. Battery percentage is
+not an energy measurement.
 
 ## Runtime reference material
 
