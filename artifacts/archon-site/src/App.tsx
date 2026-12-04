@@ -19,7 +19,7 @@ const docs = [
   { number: '01', title: 'Project overview', detail: 'What the project is building', href: `${repo}/blob/main/README.md`, icon: BookOpen },
   { number: '02', title: 'Anchor math', detail: 'The original formula and open questions', href: `${repo}/blob/main/docs/anchor-mathematics.md`, icon: FileText },
   { number: '03', title: 'Project documents', detail: 'Plans, experiments, and model notes', href: `${repo}/tree/main/docs`, icon: FileText },
-  { number: '04', title: '4LO math review', detail: 'A read-only review of related math', href: `${repo}/blob/main/docs/4lo-math-scan.md`, icon: FileText },
+  { number: '04', title: 'G4LO formula review', detail: 'One issue-specific formula, not the whole 4LO project', href: `${repo}/blob/main/docs/4lo-math-scan.md`, icon: FileText },
   { number: '05', title: 'Sources and credit', detail: 'Works Cited in MLA 9 style', href: `${repo}/blob/main/docs/works-cited.md`, icon: BookOpen },
 ];
 
@@ -47,6 +47,8 @@ const homeCopy: Record<SiteLanguage, {
   principles: string[];
   mobileCount: string;
   mobileProject: string;
+  bibliographyScope: string;
+  fullBibliography: string;
 }> = {
   'en-US': {
     skip: 'Skip to content', mainNavigation: 'Main navigation',
@@ -65,6 +67,8 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO exercise',
     principles: ['Open by default', 'Math in the open', 'Evidence over claims', 'Human-readable status'],
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
+    bibliographyScope: '4LO is private. Archon’s Works Cited includes selected sources from its bibliography. G4LO here is the formula math for one issue—not the whole 4LO project.',
+    fullBibliography: 'Read Archon’s Works Cited (MLA 9)',
   },
   'en-GB': {
     skip: 'Skip to content', mainNavigation: 'Main navigation',
@@ -83,6 +87,8 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO exercise',
     principles: ['Open by default', 'Maths in the open', 'Evidence over claims', 'Human-readable status'],
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
+    bibliographyScope: '4LO is private. Archon’s Works Cited includes selected sources from its bibliography. G4LO here is the formula maths for one issue—not the whole 4LO project.',
+    fullBibliography: 'Read Archon’s Works Cited (MLA 9)',
   },
   es: {
     skip: 'Saltar al contenido', mainNavigation: 'Navegación principal',
@@ -101,6 +107,8 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Ejercicio Archon + G4LO',
     principles: ['Abierto por defecto', 'Matemáticas visibles', 'Evidencia antes que afirmaciones', 'Estado comprensible'],
     mobileCount: 'Experimento de conteo', mobileProject: 'Resumen del proyecto',
+    bibliographyScope: '4LO es privado. Las obras citadas de Archon incluyen fuentes seleccionadas de su bibliografía. Aquí, G4LO es la fórmula matemática de un solo tema, no todo el proyecto 4LO.',
+    fullBibliography: 'Leer las obras citadas de Archon (MLA 9)',
   },
   fr: {
     skip: 'Aller au contenu', mainNavigation: 'Navigation principale',
@@ -119,6 +127,8 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Exercice Archon + G4LO',
     principles: ['Ouvert par défaut', 'Maths accessibles', 'Des preuves, pas des promesses', 'État compréhensible'],
     mobileCount: 'Expérience de comptage', mobileProject: 'Présentation du projet',
+    bibliographyScope: '4LO est privé. Les sources citées par Archon incluent une sélection de sa bibliographie. Ici, G4LO désigne les mathématiques de la formule pour un seul problème, pas tout le projet 4LO.',
+    fullBibliography: 'Lire les sources citées par Archon (MLA 9)',
   },
   ja: {
     skip: '本文へ移動', mainNavigation: 'メインナビゲーション',
@@ -137,6 +147,8 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO 演習',
     principles: ['基本は公開', '数学を公開', '主張より証拠', '状態をわかりやすく'],
     mobileCount: '数え上げ実験', mobileProject: 'プロジェクト概要',
+    bibliographyScope: '4LO は非公開です。Archon の引用文献には、その参考文献から選んだ資料を掲載しています。ここでの G4LO は 1 つの課題に関する数式であり、4LO 全体ではありません。',
+    fullBibliography: 'Archon の引用文献を読む（MLA 9）',
   },
   ko: {
     skip: '본문으로 건너뛰기', mainNavigation: '주요 탐색',
@@ -155,6 +167,8 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO 연습',
     principles: ['기본은 공개', '수학 공개', '주장보다 근거', '이해하기 쉬운 상태'],
     mobileCount: '개수 읽기 실험', mobileProject: '프로젝트 개요',
+    bibliographyScope: '4LO는 비공개입니다. Archon 인용 문헌에는 4LO 참고 문헌에서 고른 자료가 포함되어 있습니다. 여기서 G4LO는 한 가지 문제의 수식이며, 4LO 전체를 뜻하지 않습니다.',
+    fullBibliography: 'Archon 인용 문헌 읽기 (MLA 9)',
   },
   uk: {
     skip: 'Перейти до вмісту', mainNavigation: 'Головна навігація',
@@ -173,6 +187,8 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Вправа Archon + G4LO',
     principles: ['Відкритість за замовчуванням', 'Відкрита математика', 'Докази замість гучних заяв', 'Зрозумілий стан'],
     mobileCount: 'Експеримент із підрахунком', mobileProject: 'Огляд проєкту',
+    bibliographyScope: '4LO є приватним. Список джерел Archon містить вибрані праці з його бібліографії. Тут G4LO — це математика формули для однієї проблеми, а не весь проєкт 4LO.',
+    fullBibliography: 'Читати список джерел Archon (MLA 9)',
   },
 };
 
@@ -391,7 +407,18 @@ function AppContent() {
         <section id="research" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="research-title">
           <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end">
             <div><p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">03 / Read more</p><h2 id="research-title" className="font-editorial text-5xl tracking-[-.045em] md:text-6xl">Project documents.</h2></div>
-            <p className="max-w-[350px] text-base leading-6 text-morgan-muted">Open the original notes, math, and experiment records on GitHub.</p>
+            <div className="max-w-[400px] text-base leading-6 text-morgan-muted">
+              <p>Open the original notes, math, and experiment records on GitHub.</p>
+              <p className="mt-3">{text.bibliographyScope}</p>
+              <a
+                className="footer-link mt-2 inline-flex min-h-10 items-center font-semibold text-morgan-ink underline underline-offset-4"
+                href={`${repo}/blob/main/docs/works-cited.md`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {text.fullBibliography} <ArrowUpRight className="ml-1" size={16} />
+              </a>
+            </div>
           </div>
           <div className="border-t border-morgan-line">
             {docs.map(({ number, title, detail, href, icon: Icon }) => <a key={number} href={href} target="_blank" rel="noreferrer" className="research-link group grid grid-cols-[34px_1fr_auto] items-center gap-4 border-b border-morgan-line py-5 md:grid-cols-[60px_1fr_1fr_30px] md:gap-5 md:py-6" data-testid={`link-doc-${number}`}>

@@ -1,5 +1,9 @@
 # Works Cited (MLA 9)
 
+The 4LO repository is private; links to its source files require repository
+access. The selected books and papers below are cited separately with their
+own public source links.
+
 4LO Studios LLC. “4LO Studios Hybrid Commercial License.” *4lo*, GitHub,
 https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/docs/LICENSE.md.
 Accessed 30 Oct. 2026.
@@ -65,18 +69,46 @@ G4LO. “MathCore.ts.” *4lo*, GitHub,
 https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/src/core/mathcore/MathCore.ts.
 Accessed 30 Oct. 2026.
 
+G4LO. “G4LO // Master Bibliography.” *4lo*, private GitHub repository,
+commit 62edfb6ad70897fa15ae87cec543641ba05eec18. Accessed 3 Dec. 2026.
+
+Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. *Deep Learning*. MIT
+Press, 2016, https://www.deeplearningbook.org/.
+
 International Organization for Standardization and International
 Electrotechnical Commission. *Information Technology—Artificial
 Intelligence—Management System*. ISO/IEC 42001:2023, 2023,
 https://www.iso.org/standard/42001. Accessed 30 Oct. 2026.
 
+Landauer, Rolf. “Irreversibility and Heat Generation in the Computing Process.”
+*IBM Journal of Research and Development*, vol. 5, no. 3, July 1961,
+pp. 183–91. https://doi.org/10.1147/rd.53.0183.
+
 National Institute of Standards and Technology. *Artificial Intelligence Risk
 Management Framework (AI RMF 1.0)*. NIST AI 100-1, 26 Jan. 2023,
 https://doi.org/10.6028/NIST.AI.100-1. Accessed 30 Oct. 2026.
 
+Shannon, Claude E. “A Mathematical Theory of Communication.” *The Bell System
+Technical Journal*, vol. 27, no. 3, July 1948, pp. 379–423.
+https://doi.org/10.1002/j.1538-7305.1948.tb01338.x.
+
+Strang, Gilbert. *Linear Algebra and Learning from Data*. Wellesley-Cambridge
+Press, 2019,
+https://wellesleycambridge.com/books/linear-algebra-and-learning-from-data.
+
+Vaswani, Ashish, et al. “Attention Is All You Need.” *Advances in Neural
+Information Processing Systems*, vol. 30, 2017. arXiv,
+https://arxiv.org/abs/1706.03762.
+
+Wiener, Norbert. *Cybernetics: Or Control and Communication in the Animal and
+the Machine*. 2nd ed., MIT Press, 2019. Originally published 1948.
+https://doi.org/10.7551/mitpress/11810.001.0001.
+
 ## Project-source credit
 
-The G4LO formula and coordinate meanings preserved in
+4LO is the broader project and repository. In this Archon work, G4LO refers to
+the formula mathematics for one issue, not the whole 4LO project or its
+bibliography. The formula and coordinate meanings preserved in
 [`anchor-mathematics.md`](anchor-mathematics.md) were supplied by the project
 owner. The public author name and any earlier source history for that material
 have not been specified in this repository. Do not attribute the G4LO formula
@@ -84,3 +116,9 @@ to Euclid; the Euclid citation above is only for Book I, Proposition 47.
 
 The repository review in [`4lo-math-scan.md`](4lo-math-scan.md) is a summary of
 the commit-pinned G4LO sources listed above; no 4LO code was copied into it.
+The curated context and source-selection notes are in
+[`4lo-bibliography-review.md`](4lo-bibliography-review.md). The works cited
+there provide historical and technical context; their inclusion does not mean
+they were Archon training data or direct sources for the issue-specific formula.
+The source 4LO bibliography is private; its selected works are separately cited
+above so Archon's bibliography does not depend on access to that repository.

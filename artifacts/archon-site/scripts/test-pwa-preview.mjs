@@ -347,6 +347,11 @@ try {
     );
     const access = document.querySelector('[data-testid="button-accessibility-settings"]').getBoundingClientRect();
     const launch = document.querySelector('[data-testid="button-launch-menu"]').getBoundingClientRect();
+    const bibliographyNote = [...document.querySelectorAll("#research p")]
+      .map((paragraph) => paragraph.innerText)
+      .find((text) => text.includes("4LO is private")) || "";
+    const bibliographyLink = [...document.querySelectorAll("#research a")]
+      .find((link) => link.innerText.includes("Archon’s Works Cited"));
     return {
       ids,
       allSectionsPresent: elements.every(Boolean),
@@ -354,6 +359,11 @@ try {
       oneLaunchMenu: document.querySelectorAll('[data-testid="button-launch-menu"]').length === 1,
       noSeparateHamburger: !document.querySelector('[data-testid="button-menu"]'),
       accessAndLaunchControlsShareRow: Math.abs(access.top - launch.top) < 4,
+      bibliographyNote,
+      bibliographyLinkText: bibliographyLink?.innerText || "",
+      bibliographyLinkHref: bibliographyLink?.href || "",
+      noPrivateRepositoryLink: ![...document.querySelectorAll("#research a")]
+        .some((link) => link.href.includes("github.com/brogrizzly/4lo/")),
       bigfootAtBottom:
         document.querySelector("#top")?.lastElementChild?.id === "morgan-field-notes",
     };
@@ -363,6 +373,13 @@ try {
   assert.equal(readingPath.oneLaunchMenu, true);
   assert.equal(readingPath.noSeparateHamburger, true);
   assert.equal(readingPath.accessAndLaunchControlsShareRow, true);
+  assert.match(readingPath.bibliographyNote, /4LO is private/);
+  assert.match(readingPath.bibliographyLinkText, /Archon’s Works Cited \(MLA 9\)/);
+  assert.equal(
+    readingPath.bibliographyLinkHref,
+    "https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md",
+  );
+  assert.equal(readingPath.noPrivateRepositoryLink, true);
   assert.equal(readingPath.bigfootAtBottom, true);
 
   const accessibilityName = await onlinePage.evaluate(
