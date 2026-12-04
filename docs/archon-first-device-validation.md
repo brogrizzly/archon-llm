@@ -4,6 +4,13 @@
 implemented and were checked in headless Chromium. Physical iPhone installation,
 runtime, and measurements have not been performed.
 
+**Website release gate:** The public Archon website exists at
+<https://archon-llm.replit.app>, but the production responses checked before the
+current consolidation returned the HTML app shell for `build-info.json` and
+both model-download URLs. Do not begin phone acceptance from those responses.
+The workspace build must first be published by the owner and pass the live
+asset check in [`public-bpe-quantization-pilot.md`](public-bpe-quantization-pilot.md).
+
 ## First target
 
 | Field | Current record |
@@ -112,6 +119,33 @@ In a test-only ledger, approve and commit exactly one test-note change, restart
 the application, then verify that the committed state is recovered and its
 record remains verifiable. Confirm that cancellation, invalid output,
 resource-gate failure, or missing approval cannot create a commit.
+
+## Website Home Screen acceptance after the release gate
+
+These are physical-iPhone checks, not evidence supplied by the Chromium suite.
+After the public production asset check passes:
+
+1. Open the HTTPS site in Safari while online and use **Share → Add to Home
+   Screen**. Launch the saved icon once online; wait for the app-shell status to
+   say it is ready for offline launch.
+2. Download both public model files from the exercise, select them in the page,
+   opt in to saving them, and wait for the size and SHA-256 checks to pass.
+   The app shell and model weights are separate storage steps.
+3. Run the 3–4–5 example in the original and experimental model columns. Record
+   each raw response and finish reason beside the independent geometry result;
+   do not interpret repeated text as verified arithmetic.
+4. Quit the Home Screen app, enable Airplane Mode, relaunch it, and repeat the
+   example. Confirm no remote fallback, then test background/resume and
+   cancellation. A return to the foreground must not restart a stopped job.
+5. Record the exact phone/OS, browser build, site commit, model-file digests,
+   available storage, battery baseline, and only the measurements actually
+   exposed by iOS. Measure battery/thermal/energy independently; never infer
+   energy per token from the file size or battery percentage.
+
+If any model download, cache, offline load, or checksum check fails, stop and
+record the observed failure before attempting inference. Do not claim an
+installed offline model until both the shell and model files have been tested
+on that phone.
 
 ## HUD and accessibility requirements
 

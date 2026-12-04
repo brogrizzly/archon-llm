@@ -84,3 +84,22 @@ The separate seed-11 evidence bundle remains private to the workspace and is
 not part of these public BPE downloads. Host comparison results and hashes are
 recorded in [`public-bpe-quantization-pilot.md`](public-bpe-quantization-pilot.md).
 No physical-phone timing, energy, battery, or thermal result is claimed.
+
+## INT8 storage is not INT8 computation
+
+The experimental download stores selected matrix weights as signed INT8 values
+plus one floating-point scale per row. The current worker expands those values
+back to floating-point weights before the forward pass and uses floating-point
+activations. This reduces download/storage size, but it is not an integer
+matrix-multiply path and does not establish lower runtime memory, latency, or
+energy use.
+
+The proposed next path is to preserve the current checkpoint and add no
+parameters: first implement a bounded integer-weight kernel that reads packed
+INT8 rows and their scales without materializing a full floating-point copy;
+use safe wider accumulators and keep normalization/unsupported operations in
+their declared precision. Then compare every result against the existing F32
+reference on the frozen prompts, reject corrupted or incompatible bundles, and
+measure peak memory, latency, and energy on actual target hardware. Activation
+quantization is a separate later experiment, only if measurements justify it.
+No quantized compute kernel is implemented by this sprint.

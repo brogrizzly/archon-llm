@@ -1,13 +1,14 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 3 December 2026
+**Status:** Working draft; updated 4 December 2026
 **Scope:** Archon model project, Anchor integration library, and Archon HUD prototype
 
 This document is an operating guide and evidence index for contributors and
 coding agents. It is not legal advice, not a completed risk assessment, not a
-conformity assessment, and not a claim that Archon complies with any law or standard. The
-project is a prototype: no approved Archon v0.0 base model, production
-inference service, or deployment context exists.
+conformity assessment, and not a claim that Archon complies with any law or
+standard. The project is a prototype: no approved Archon v0.0 base model or
+production inference service exists. A public website deployment does exist;
+the intended model-use context and deployment geography are not approved.
 
 ## Instructions for contributors and agents
 
@@ -38,18 +39,21 @@ Archon is an independent language-model project; Anchor is its mathematical
 foundation. The checked-in inference checkpoint is a 94,528-parameter pipeline
 pilot. The proposed 2,013,399,040-parameter architecture is not approved or
 trained. The HUD remains a visual prototype with no connected model runtime.
-The unpublished website preview includes the public BPE smoke-test endpoint, a
-manual browser-local comparison of public F32 and experimental row-wise INT8
-BPE bundles, and a separate direct UTF-8 evidence bench. The public BPE files
-are CC0, data-only downloads with pinned hashes and are not automatically
-cached. The private seed-11 evidence bundle remains outside served assets and
-is only accepted as a user-selected file; the page has no owner identity
-binding.
+The public website includes a public BPE smoke-test endpoint, a manual
+browser-local comparison of public F32 and experimental row-wise INT8 BPE
+bundles, and a separate direct UTF-8 evidence bench in the workspace preview.
+The public BPE files are CC0, data-only downloads with pinned hashes and are not
+automatically cached. At the start of the 4 December deployment-consolidation
+work, production returned the HTML shell instead of build-info JSON and both
+model files; the workspace build still needs a user-approved publish and live
+asset verification. The private seed-11 evidence bundle remains outside served
+assets and is only accepted as a user-selected file; the page has no owner
+identity binding.
 
 Current documented intent includes local development, reproducibility, testing,
-and an unpublished workspace preview for the public BPE and direct UTF-8 pilots.
-No production deployment context, geographic scope, or intended downstream use
-has been approved. Candidate legal review topics
+and a public website plus workspace preview for the public BPE and direct UTF-8
+pilots. There is no hosted model-inference service. No model deployment context,
+geographic scope, or intended downstream use has been approved. Candidate legal review topics
 include EU AI Act Articles 5, 6, 9–15, 50, 53, 72–73 and Annexes III, IV, and XI;
 GDPR Articles 17 and 25; NIST AI RMF; and ISO/IEC 42001. Applicability,
 classification, and Article 5 screening have not been assessed. Do not label
@@ -158,7 +162,7 @@ review by qualified counsel.
 ### 6. Transparency and machine identification — Partial
 
 - The HUD remains a visual prototype without a connected model runtime. The
-  website includes the public CC0 BPE smoke-test preview and a separate,
+  website includes the public CC0 BPE smoke-test and a separate,
   manual browser-local comparison using F32 reference and experimental
   row-wise INT8 Safetensors copies of the same 94,528-parameter pilot. The
   download files are public CC0, data-only, pinned by SHA-256, and excluded
@@ -221,9 +225,9 @@ review by qualified counsel.
 
 ### 9. Post-market monitoring and incident response — Not applicable now
 
-- There is no production deployment, public inference service, or operational
-  telemetry for Archon, so post-market monitoring and incident reporting
-  procedures are not in place.
+- A public static website deployment exists, but there is no public inference
+  service or operational model telemetry for Archon. Post-market monitoring and
+  incident reporting procedures for an inference product are not in place.
 - Reassess before any release. The source brief's suggested 24–72-hour response
   window is not adopted as a legal deadline; establish any internal target only
   after legal and operational review.

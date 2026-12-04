@@ -120,7 +120,7 @@ The generated downloads are kept out of Git and the app's automatic offline
 cache. They are not proof of on-device speed, accuracy, battery life, or energy
 use.
 
-The unpublished website preview has a keyboard-reachable Benchmark Lab. Its
+The Archon website has a keyboard-reachable Benchmark Lab. Its
 quick, paired-comparison, three-case validation, and 20/50/100-run endurance
 tests use the loaded public model files in a browser worker. Recovery and
 physical-device stress are clearly manual-only; the browser does not read
@@ -135,6 +135,14 @@ notes. Exports also contain this information and are never uploaded by Archon.
 Browser timings, file sizes, and any available whole-page memory/resource
 measurements are reported separately from physical-device battery or thermal
 measurements.
+
+The workspace build is newer than the currently published website. In the
+pre-publish check for this consolidation, the public build-info and both model
+download URLs returned the HTML app shell instead of JSON or Safetensors. Do not
+use the public download links as verified until the updated build is published
+and the live URL passes the asset checks in
+[`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md).
+The public page is a website, not a hosted inference service.
 
 Run the expanded host-side quantization check with:
 
