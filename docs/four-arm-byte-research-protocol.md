@@ -8,6 +8,13 @@ priority and is a prerequisite to research implementation.
 weight-storage choices without increasing model size, changing the website
 runtime, or making a general language-capability claim.
 
+**Research context:** [Research Review 001](research-review-001.md) summarizes
+the owner-supplied proposal, its cited literature, and the limits on transferring
+literature or device claims to Archon. The source citations are in
+[`works-cited.md`](works-cited.md). This protocol's primary efficiency objective
+is measured energy per generated token; energy per completed task is reported
+separately. Neither may be inferred from file size or battery percentage.
+
 **Current production checkpoint:** `76fbdddbef746345c23cb3cc39f01be6d10bf4c4`
 The production identity and browser checks are recorded in the
 [public BPE quantization report](public-bpe-quantization-pilot.md) and
