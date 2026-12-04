@@ -20,6 +20,9 @@ its mathematical foundation.
   the [three-seed pilot and offline-device paper](docs/three-seed-pilot-and-offline-device-paper.md).
 - [`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) — the planned
   next representation and device-validation direction.
+- [`docs/four-arm-byte-research-protocol.md`](docs/four-arm-byte-research-protocol.md) —
+  a proposed, not-yet-run BPE/UTF-8-byte research design, gated on physical
+  iPhone acceptance.
 - [`docs/private-offline-milestone.md`](docs/private-offline-milestone.md) —
   Safetensors integrity, browser-local inference parity, and remaining phone
   checks.
@@ -136,13 +139,17 @@ Browser timings, file sizes, and any available whole-page memory/resource
 measurements are reported separately from physical-device battery or thermal
 measurements.
 
-The workspace build is newer than the currently published website. In the
-pre-publish check for this consolidation, the public build-info and both model
-download URLs returned the HTML app shell instead of JSON or Safetensors. Do not
-use the public download links as verified until the updated build is published
-and the live URL passes the asset checks in
-[`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md).
-The public page is a website, not a hosted inference service.
+The public website at <https://archon-llm.replit.app> was audited after
+publication on 4 December 2026. Its build-info reports commit
+`76fbdddbef74`; the production F32 and INT8 downloads match the recorded sizes
+and SHA-256 hashes. The production Chromium check also passed app-shell caching,
+explicit IndexedDB model storage, offline relaunch, damaged-model rejection,
+and a simulated hidden-page stop. This remains a website with browser-local
+inference, not a hosted inference service. The manifest is served as
+`text/plain`, so iPhone Safari installation compatibility remains unverified.
+See [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
+and [`docs/archon-first-device-validation.md`](docs/archon-first-device-validation.md)
+for evidence and the still-open physical-phone checks.
 
 Run the expanded host-side quantization check with:
 

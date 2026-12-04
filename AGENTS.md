@@ -43,12 +43,14 @@ The public website includes a public BPE smoke-test endpoint, a manual
 browser-local comparison of public F32 and experimental row-wise INT8 BPE
 bundles, and a separate direct UTF-8 evidence bench in the workspace preview.
 The public BPE files are CC0, data-only downloads with pinned hashes and are not
-automatically cached. At the start of the 4 December deployment-consolidation
-work, production returned the HTML shell instead of build-info JSON and both
-model files; the workspace build still needs a user-approved publish and live
-asset verification. The private seed-11 evidence bundle remains outside served
-assets and is only accepted as a user-selected file; the page has no owner
-identity binding.
+automatically cached. The initial pre-publish check on 4 December returned the
+HTML shell for the build-info and model URLs; after publication, the production
+site identified commit `76fbdddbef74` and served the expected JSON and pinned
+model bytes. Its production Chromium PWA audit passed offline storage/relaunch
+and corruption checks. `manifest.webmanifest` is served as `text/plain`;
+Safari compatibility and all physical-phone checks remain open. The private
+seed-11 evidence bundle remains outside served assets and is only accepted as a
+user-selected file; the page has no owner identity binding.
 
 Current documented intent includes local development, reproducibility, testing,
 and a public website plus workspace preview for the public BPE and direct UTF-8
@@ -185,18 +187,18 @@ review by qualified counsel.
   inference network call, telemetry, or remote fallback. Prior
   headless-Chromium evidence matched the private seed-11 forward pass to
   PyTorch on 20 frozen synthetic cases and completed one offline reload/run.
-- The current workspace preview also declares a standalone web app, supplies
-  iPhone Home Screen instructions, and separates app-shell readiness from
-  model-file readiness. A fresh offline Chromium 155 tab at 390 × 844 loaded
-  the cached shell, followed Launch menu to G4LO by keyboard, and ran both
-  public bundles beside the independent denominator-5 fixture. The offline
-  browser suite now saves the public bundles, opens a fresh network-disabled
-  tab, loads them from IndexedDB without selecting files again, and runs real
-  local inference. The Benchmark Lab also runs its actual three-case validation,
-  pause/resume/stop controls, and user-requested JSON export in Chromium. This
-  does not verify Safari installation, VoiceOver, or a physical iPhone.
-  Physical iPhone behavior, timing, energy per token, battery, and heat remain
-  unverified.
+- The published website declares a standalone web app, supplies iPhone Home
+  Screen instructions, and separates app-shell readiness from model-file
+  readiness. The production audit identified commit `76fbdddbef74`, fetched
+  both exact model bundles, and passed in headless Chromium 155 at 390 × 844.
+  The service worker cached 14 first-party shell files but not the weights;
+  verified files were explicitly stored in temporary-browser IndexedDB and
+  loaded in a fresh offline tab. Corrupt saved weights failed SHA-256 and
+  recovered after reselecting valid files. A simulated hidden-page event called
+  `Worker.terminate()` and did not auto-resume. The actual iPhone Safari install,
+  VoiceOver, OS suspension, thermal behavior, energy/token, battery, and storage
+  eviction remain unverified; the manifest's `text/plain` MIME needs a physical
+  Safari compatibility check.
 - Watermarking or C2PA provenance is not implemented; evaluate applicability
   before making a product claim.
 

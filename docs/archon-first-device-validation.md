@@ -4,12 +4,14 @@
 implemented and were checked in headless Chromium. Physical iPhone installation,
 runtime, and measurements have not been performed.
 
-**Website release gate:** The public Archon website exists at
-<https://archon-llm.replit.app>, but the production responses checked before the
-current consolidation returned the HTML app shell for `build-info.json` and
-both model-download URLs. Do not begin phone acceptance from those responses.
-The workspace build must first be published by the owner and pass the live
-asset check in [`public-bpe-quantization-pilot.md`](public-bpe-quantization-pilot.md).
+**Website release gate:** Passed in the production browser audit on 4 December
+2026. <https://archon-llm.replit.app> identifies build `76fbdddbef74`, and both
+model downloads match their pinned lengths and SHA-256 values. Chrome 155
+verified app-shell caching, explicit IndexedDB weight storage, offline relaunch,
+corrupt-file rejection/recovery, and a simulated hidden-page worker stop. The
+manifest is served as `text/plain`; Safari installation is not verified. See
+[`public-bpe-quantization-pilot.md`](public-bpe-quantization-pilot.md) for the
+full measurements. The physical-iPhone checks below remain required.
 
 ## First target
 

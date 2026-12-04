@@ -27,9 +27,12 @@ not silently decide the math.
 ## Next pilot: direct UTF-8 bytes
 
 Plan: [UTF-8 byte direction](docs/utf8-byte-direction.md).
+Research protocol: [four-arm BPE/byte study](docs/four-arm-byte-research-protocol.md).
 
 - [x] Select direct UTF-8 bytes as the next representation direction.
 - [x] Implement and test a versioned codec with strict framing and UTF-8 decoding.
+- [ ] Complete the first physical iPhone acceptance before implementing or
+  running the next research experiment.
 - [ ] Train a separate byte-model pilot from random initialization while
   preserving the BPE pilot as the reproducible baseline.
 - [ ] Compare held-out results, sequence lengths, memory, latency, and energy
@@ -63,17 +66,42 @@ language ability.
 - [x] Browser acceptance checks cover JSON build info, binary download hashes,
   offline shell launch, persistent model storage, corrupt-save rejection, and
   background worker termination.
-- [ ] Publish the verified workspace build and rerun those checks against the
-  public production URL. The pre-publish production endpoints returned HTML,
-  not build info or model bytes; workspace verification alone does not close
-  this gate.
+- [x] Publish the verified workspace build and rerun those checks against the
+  public production URL. On 4 December, production identified commit
+  `76fbdddbef74` and served both pinned model binaries.
+- [x] Run the production Chromium PWA/offline audit: app shell cached, weights
+  saved separately in IndexedDB, offline relaunch and inference completed,
+  corrupt saved bytes rejected, simulated background event stopped the worker.
 - [ ] Complete Safari Home Screen, airplane-mode relaunch, VoiceOver, background
   suspension, storage-recovery, and device-budget checks on the owner's iPhone.
+  The `manifest.webmanifest` MIME type is `text/plain`; verify Safari behavior
+  and correct the MIME type if the physical install check requires it.
 - [ ] Implement and validate a memory-efficient INT8 compute kernel. INT8 file
   storage currently dequantizes to floating point before inference; do not
   claim integer compute or energy savings.
 - [ ] Measure energy per generated token on actual target hardware. Keep this
   primary efficiency goal separate from model-file size and battery percentage.
+
+## Next research sprint: four controlled arms
+
+Protocol: [Four-arm BPE and direct-byte research](docs/four-arm-byte-research-protocol.md).
+
+**Status:** Documentation only. No experiments were run or implemented in this
+checkpoint. Physical iPhone acceptance is the priority and gates research
+implementation.
+
+- [x] Preserve the earlier BPE agreement results, direct-byte seed failures,
+  four arm definitions, and measurement requirements in a research protocol.
+- [ ] Complete physical iPhone acceptance before research implementation.
+- [ ] Pre-register rights-cleared matched data, splits, task templates, seeds,
+  model/parameter budgets, and compute budgets.
+- [ ] Diagnose prior direct-byte failures by task family against the 9/10
+  held-out complete-pair target.
+- [ ] Run BPE F32, BPE INT8, direct UTF-8 F32, and direct UTF-8 INT8 as paired
+  arms; report neural-only and MathCore-assisted outcomes separately.
+- [ ] Report actual device resource measurements and distinguish weight
+  storage from dequantized floating-point and genuine quantized computation.
+- [ ] Do not scale toward the proposed 2B candidate as part of this sprint.
 
 ## Open release
 

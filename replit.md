@@ -36,6 +36,8 @@ Archon is an open-source language-model project; Anchor is the name for its math
 - `anchor/` — Anchor mathematics source of truth and future implementation
 - `archon/` — model specification and future implementation
 - `docs/` — project brief, math worksheet, and model card
+- `docs/four-arm-byte-research-protocol.md` — planned BPE/direct-byte study;
+  physical iPhone acceptance is a prerequisite to implementation
 - `AGENTS.md` — contributor governance, current evidence, and open controls
 - `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work
@@ -75,13 +77,15 @@ correctness score. Create the downloadable `.safetensors` files explicitly with
 by Git and excluded from the service-worker cache. A user may save verified
 public files to IndexedDB for a later offline shell relaunch; the browser can
 evict them, so retain a Files backup. The website has no hosted inference
-service. The currently published build is behind the workspace: before this
-consolidation, its build-info and model download URLs all returned the HTML
-shell. Republish and verify the production URLs before treating public downloads
-as usable. Read
+service. The production site was verified on 4 December 2026 as build
+`76fbdddbef74`; build-info returned JSON and both model downloads matched their
+pinned sizes and hashes. Chromium verified offline relaunch, saved-model
+corruption rejection, and a simulated hidden-page stop. `manifest.webmanifest`
+is served as `text/plain`; iPhone Safari installation and physical-device
+acceptance are still unverified. Read
 [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
-for measured host results and limits. Do not claim physical-device timing,
-battery life, thermal behavior, or energy savings.
+for measured host/production results and limits. Do not claim physical-device
+timing, battery life, thermal behavior, or energy savings.
 
 The workspace preview is installable as a standalone web app. Its offline
 service worker caches the app shell, not model weights. After setup, visitors
