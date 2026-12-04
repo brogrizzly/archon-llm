@@ -17,10 +17,10 @@ import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 const repo = 'https://github.com/brogrizzly/archon-llm';
 const docs = [
   { number: '01', title: 'Project overview', detail: 'What the project is building', href: `${repo}/blob/main/README.md`, icon: BookOpen },
-  { number: '02', title: 'Anchor math', detail: 'The original formula and open questions', href: `${repo}/blob/main/docs/anchor-mathematics.md`, icon: FileText },
-  { number: '03', title: 'Project documents', detail: 'Plans, experiments, and model notes', href: `${repo}/tree/main/docs`, icon: FileText },
-  { number: '04', title: 'G4LO formula review', detail: 'One issue-specific formula, not the whole 4LO project', href: `${repo}/blob/main/docs/4lo-math-scan.md`, icon: FileText },
-  { number: '05', title: 'Sources and credit', detail: 'Works Cited in MLA 9 style', href: `${repo}/blob/main/docs/works-cited.md`, icon: BookOpen },
+  { number: '02', title: 'Archon Works Cited', detail: 'Selected works and original sources · MLA 9', href: `${repo}/blob/main/docs/works-cited.md`, icon: BookOpen },
+  { number: '03', title: 'Anchor math', detail: 'The original formula and open questions', href: `${repo}/blob/main/docs/anchor-mathematics.md`, icon: FileText },
+  { number: '04', title: 'Project documents', detail: 'Plans, experiments, and model notes', href: `${repo}/tree/main/docs`, icon: FileText },
+  { number: '05', title: 'G4LO formula review', detail: 'One issue-specific formula, not the whole 4LO project', href: `${repo}/blob/main/docs/4lo-math-scan.md`, icon: FileText },
 ];
 
 const homeCopy: Record<SiteLanguage, {
@@ -48,7 +48,6 @@ const homeCopy: Record<SiteLanguage, {
   mobileCount: string;
   mobileProject: string;
   bibliographyScope: string;
-  fullBibliography: string;
 }> = {
   'en-US': {
     skip: 'Skip to content', mainNavigation: 'Main navigation',
@@ -67,8 +66,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO exercise',
     principles: ['Open by default', 'Math in the open', 'Evidence over claims', 'Human-readable status'],
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
-    bibliographyScope: '4LO is private. Archon’s Works Cited includes selected sources from its bibliography. G4LO here is the formula math for one issue—not the whole 4LO project.',
-    fullBibliography: 'Read Archon’s Works Cited (MLA 9)',
+    bibliographyScope: 'The 4LO repository is private, so Archon cites selected original sources in its own Works Cited. G4LO here means the formula math for one specific problem—not the whole 4LO project.',
   },
   'en-GB': {
     skip: 'Skip to content', mainNavigation: 'Main navigation',
@@ -87,8 +85,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO exercise',
     principles: ['Open by default', 'Maths in the open', 'Evidence over claims', 'Human-readable status'],
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
-    bibliographyScope: '4LO is private. Archon’s Works Cited includes selected sources from its bibliography. G4LO here is the formula maths for one issue—not the whole 4LO project.',
-    fullBibliography: 'Read Archon’s Works Cited (MLA 9)',
+    bibliographyScope: 'The 4LO repository is private, so Archon cites selected original sources in its own Works Cited. G4LO here means the formula maths for one specific problem—not the whole 4LO project.',
   },
   es: {
     skip: 'Saltar al contenido', mainNavigation: 'Navegación principal',
@@ -107,8 +104,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Ejercicio Archon + G4LO',
     principles: ['Abierto por defecto', 'Matemáticas visibles', 'Evidencia antes que afirmaciones', 'Estado comprensible'],
     mobileCount: 'Experimento de conteo', mobileProject: 'Resumen del proyecto',
-    bibliographyScope: '4LO es privado. Las obras citadas de Archon incluyen fuentes seleccionadas de su bibliografía. Aquí, G4LO es la fórmula matemática de un solo tema, no todo el proyecto 4LO.',
-    fullBibliography: 'Leer las obras citadas de Archon (MLA 9)',
+    bibliographyScope: 'El repositorio de 4LO es privado. Las obras citadas de Archon incluyen una selección de esa bibliografía y enlaces a las publicaciones originales. Aquí, G4LO es la fórmula matemática de un solo problema, no todo el proyecto 4LO.',
   },
   fr: {
     skip: 'Aller au contenu', mainNavigation: 'Navigation principale',
@@ -127,8 +123,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Exercice Archon + G4LO',
     principles: ['Ouvert par défaut', 'Maths accessibles', 'Des preuves, pas des promesses', 'État compréhensible'],
     mobileCount: 'Expérience de comptage', mobileProject: 'Présentation du projet',
-    bibliographyScope: '4LO est privé. Les sources citées par Archon incluent une sélection de sa bibliographie. Ici, G4LO désigne les mathématiques de la formule pour un seul problème, pas tout le projet 4LO.',
-    fullBibliography: 'Lire les sources citées par Archon (MLA 9)',
+    bibliographyScope: 'Le dépôt 4LO est privé. Les sources citées par Archon comprennent une sélection de cette bibliographie et des liens vers les publications originales. Ici, G4LO désigne les mathématiques de la formule pour un seul problème, pas tout le projet 4LO.',
   },
   ja: {
     skip: '本文へ移動', mainNavigation: 'メインナビゲーション',
@@ -147,8 +142,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO 演習',
     principles: ['基本は公開', '数学を公開', '主張より証拠', '状態をわかりやすく'],
     mobileCount: '数え上げ実験', mobileProject: 'プロジェクト概要',
-    bibliographyScope: '4LO は非公開です。Archon の引用文献には、その参考文献から選んだ資料を掲載しています。ここでの G4LO は 1 つの課題に関する数式であり、4LO 全体ではありません。',
-    fullBibliography: 'Archon の引用文献を読む（MLA 9）',
+    bibliographyScope: '4LO のリポジトリは非公開です。Archon の引用文献には、4LO の参考文献から選んだ資料と原著へのリンクを掲載しています。ここでの G4LO は 1 つの課題に関する数式であり、4LO 全体ではありません。',
   },
   ko: {
     skip: '본문으로 건너뛰기', mainNavigation: '주요 탐색',
@@ -167,8 +161,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO 연습',
     principles: ['기본은 공개', '수학 공개', '주장보다 근거', '이해하기 쉬운 상태'],
     mobileCount: '개수 읽기 실험', mobileProject: '프로젝트 개요',
-    bibliographyScope: '4LO는 비공개입니다. Archon 인용 문헌에는 4LO 참고 문헌에서 고른 자료가 포함되어 있습니다. 여기서 G4LO는 한 가지 문제의 수식이며, 4LO 전체를 뜻하지 않습니다.',
-    fullBibliography: 'Archon 인용 문헌 읽기 (MLA 9)',
+    bibliographyScope: '4LO 저장소는 비공개입니다. Archon 인용 문헌에는 4LO 참고 문헌에서 고른 자료와 원문 링크가 포함되어 있습니다. 여기서 G4LO는 한 가지 문제의 수식이며, 4LO 전체를 뜻하지 않습니다.',
   },
   uk: {
     skip: 'Перейти до вмісту', mainNavigation: 'Головна навігація',
@@ -187,8 +180,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Вправа Archon + G4LO',
     principles: ['Відкритість за замовчуванням', 'Відкрита математика', 'Докази замість гучних заяв', 'Зрозумілий стан'],
     mobileCount: 'Експеримент із підрахунком', mobileProject: 'Огляд проєкту',
-    bibliographyScope: '4LO є приватним. Список джерел Archon містить вибрані праці з його бібліографії. Тут G4LO — це математика формули для однієї проблеми, а не весь проєкт 4LO.',
-    fullBibliography: 'Читати список джерел Archon (MLA 9)',
+    bibliographyScope: 'Репозиторій 4LO є приватним. У списку джерел Archon наведено вибрані праці з бібліографії 4LO та посилання на оригінальні публікації. Тут G4LO — це математика формули для однієї проблеми, а не весь проєкт 4LO.',
   },
 };
 
@@ -410,14 +402,6 @@ function AppContent() {
             <div className="max-w-[400px] text-base leading-6 text-morgan-muted">
               <p>Open the original notes, math, and experiment records on GitHub.</p>
               <p className="mt-3">{text.bibliographyScope}</p>
-              <a
-                className="footer-link mt-2 inline-flex min-h-10 items-center font-semibold text-morgan-ink underline underline-offset-4"
-                href={`${repo}/blob/main/docs/works-cited.md`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {text.fullBibliography} <ArrowUpRight className="ml-1" size={16} />
-              </a>
             </div>
           </div>
           <div className="border-t border-morgan-line">
