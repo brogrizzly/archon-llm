@@ -30,6 +30,9 @@ its mathematical foundation.
 - [`threat_model.md`](threat_model.md) — prototype trust boundaries and
   security guarantees.
 - [`docs/works-cited.md`](docs/works-cited.md) — MLA 9 reference and source credit.
+- [`docs/4lo-bibliography-review.md`](docs/4lo-bibliography-review.md) — a
+  curated map of 4LO's wider AI, math, systems, and energy references, distinct
+  from Archon's issue-specific G4LO formula.
 
 ## Current status
 
