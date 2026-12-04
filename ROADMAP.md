@@ -52,9 +52,28 @@ language ability.
 | Repeatability | Seeded training and a pinned golden exist. The golden now also repeats the same prompt and checks identical raw output and finish reason. |
 | Prompt changes and held-out examples | Frozen test pairs remain the benchmark; a separately frozen 3 → 0 → missing-count probe now checks a changed prompt with box 8 retained. Score it only as narrow count extraction. |
 | Input boundaries | Empty, malformed UTF-8, repetitive text, reserved token IDs, output limits, and context limits have unit coverage. Additional pending tokenizer/CLI cases remain tracked separately. |
-| Stopping and cancellation | EOS, token-cap, and context-stop paths are tested. Cancellation and background-stop checks wait for an actual local runtime that supports them. |
-| Offline-runtime parity | Not yet verified. A parity result requires a real local forward pass, the same checkpoint and frozen cases, and a recorded comparison with PyTorch. |
+| Stopping and cancellation | EOS, token-cap, context-stop, and user cancellation are tested. The website browser suite also checks worker termination and no automatic restart after a simulated hidden-page event; physical iOS suspension still needs device evidence. |
+| Offline-runtime parity | The public BPE browser runtime matches the host PyTorch output on two frozen prompts and runs from saved model files in an offline Chromium tab. Full 20-case parity and iPhone Safari parity remain unverified. |
 | Device and resource measurements | Missing/stale resource data defers admission in existing tests. Phone latency, memory, temperature, battery, and airplane-mode behavior require actual device measurements; tests must not simulate these readings. |
+
+## Website delivery and phone acceptance
+
+- [x] Build-time generation pins `build-info.json` and checks the public
+  Safetensors sizes and hashes; model weights remain outside the app-shell cache.
+- [x] Browser acceptance checks cover JSON build info, binary download hashes,
+  offline shell launch, persistent model storage, corrupt-save rejection, and
+  background worker termination.
+- [ ] Publish the verified workspace build and rerun those checks against the
+  public production URL. The pre-publish production endpoints returned HTML,
+  not build info or model bytes; workspace verification alone does not close
+  this gate.
+- [ ] Complete Safari Home Screen, airplane-mode relaunch, VoiceOver, background
+  suspension, storage-recovery, and device-budget checks on the owner's iPhone.
+- [ ] Implement and validate a memory-efficient INT8 compute kernel. INT8 file
+  storage currently dequantizes to floating point before inference; do not
+  claim integer compute or energy savings.
+- [ ] Measure energy per generated token on actual target hardware. Keep this
+  primary efficiency goal separate from model-file size and battery percentage.
 
 ## Open release
 

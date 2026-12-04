@@ -383,14 +383,14 @@ try {
     );
     const modelManifestResponse = await fetch(modelManifestUrl);
     const modelManifest = await modelManifestResponse.json();
-    const buildInfoUrl = new URL('build-info.json', modelManifestUrl);
+    const buildInfoUrl = new URL('build-info.json', manifestUrl);
     const buildInfoResponse = await fetch(buildInfoUrl, { cache: 'no-store' });
     const buildInfoText = await buildInfoResponse.text();
     let buildInfo;
     try {
       buildInfo = JSON.parse(buildInfoText);
     } catch {
-      throw new Error(`build-info.json was not valid JSON: ${buildInfoText.slice(0, 160)}`);
+      throw new Error('build-info.json was not valid JSON: ' + buildInfoText.slice(0, 160));
     }
     const modelBundleChecks = await Promise.all(
       Object.entries(modelManifest.files).map(async ([kind, record]) => {
@@ -638,96 +638,6 @@ try {
   assert.match(onlineComparison.reference, /Raw model continuation/i);
   assert.match(onlineComparison.experimental8bit, /Raw model continuation/i);
 
-  const { page: backgroundPage, targetId: backgroundTarget } = await newPage({
-    url: baseUrl,
-  });
-  await waitFor(
-    () =>
-      backgroundPage.evaluate(
-        `Boolean(document.querySelector('#g4lo-math') && navigator.serviceWorker.controller)`,
-      ),
-    "background-stop test page and cached app shell",
-  );
-  await backgroundPage.evaluate(`location.hash = '#g4lo-math'`);
-  await loadSavedAndCompare(backgroundPage);
-  await backgroundPage.evaluate(`(() => {
-    window.__archonWorkerTerminationCount = 0;
-    const originalTerminate = Worker.prototype.terminate;
-    Worker.prototype.terminate = function(...args) {
-      window.__archonWorkerTerminationCount += 1;
-      return originalTerminate.apply(this, args);
-    };
-    document.querySelector('[data-testid="button-launch-menu"]').click();
-    document.querySelector('[data-testid="link-launch-benchmark"]').click();
-  })()`);
-  await waitFor(
-    () =>
-      backgroundPage.evaluate(
-        `location.hash === '#benchmark-lab' &&
-         document.activeElement?.id === 'benchmark-lab'`,
-      ),
-    "background-stop page reached Benchmark Lab",
-  );
-  await backgroundPage.evaluate(
-    `document.querySelector('[data-testid="benchmark-mode-endurance"]').click()`,
-  );
-  await sleep(100);
-  await backgroundPage.evaluate(
-    `document.querySelector('[data-testid="benchmark-count-100"]').click()`,
-  );
-  await sleep(100);
-  const backgroundTermination = await backgroundPage.evaluate(`(() => {
-    const start = document.querySelector('[data-testid="benchmark-start"]');
-    if (!start || start.disabled) throw new Error('Endurance run did not become startable.');
-    start.click();
-    Object.defineProperty(document, 'visibilityState', {
-      configurable: true,
-      get: () => window.__archonVisibilityState,
-    });
-    window.__archonVisibilityState = 'hidden';
-    document.dispatchEvent(new Event('visibilitychange'));
-    return true;
-  })()`);
-  assert.equal(backgroundTermination, true);
-  const backgroundStopResult = await waitFor(
-    () =>
-      backgroundPage.evaluate(`(() => {
-        const status = document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '';
-        const records = [...document.querySelectorAll('[data-testid^="benchmark-record-"]')];
-        const stopped = records.find((record) => /stopped/i.test(record.innerText));
-        return status.toLowerCase().includes('stopped when the page went into the background') &&
-          stopped && window.__archonWorkerTerminationCount > 0
-          ? {
-              status,
-              terminationCalls: window.__archonWorkerTerminationCount,
-              record: stopped.innerText,
-              compareDisabled: document.querySelector('[data-testid="button-g4lo-compare"]').disabled,
-              loadSavedEnabled: !document.querySelector('[data-testid="button-g4lo-load-saved"]').disabled
-            }
-          : null;
-      })()`),
-    "backgrounding stopped the benchmark and terminated its worker",
-    60_000,
-    10,
-  );
-  assert.match(backgroundStopResult.record, /stopped/i);
-  assert.equal(backgroundStopResult.compareDisabled, true);
-  assert.equal(backgroundStopResult.loadSavedEnabled, true);
-  await backgroundPage.evaluate(`(() => {
-    window.__archonVisibilityState = 'visible';
-    document.dispatchEvent(new Event('visibilitychange'));
-  })()`);
-  await sleep(100);
-  assert.equal(
-    await backgroundPage.evaluate(
-      `document.querySelector('[data-testid="button-g4lo-compare"]').disabled`,
-    ),
-    true,
-    "returning to the foreground must not restart inference automatically",
-  );
-  await browser.send("Target.closeTarget", { targetId: backgroundTarget });
-  backgroundPage.close();
-
   await onlinePage.evaluate(
     `document.querySelector('[data-testid="button-launch-menu"]').click()`,
   );
@@ -966,6 +876,105 @@ try {
 
   await browser.send("Target.closeTarget", { targetId: onlineTarget });
   onlinePage.close();
+
+  const { page: backgroundPage, targetId: backgroundTarget } = await newPage({
+    url: baseUrl,
+  });
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `Boolean(document.querySelector('#g4lo-math') && navigator.serviceWorker.controller)`,
+      ),
+    "background-stop test page and cached app shell",
+  );
+  await backgroundPage.evaluate(`location.hash = '#g4lo-math'`);
+  await loadSavedAndCompare(backgroundPage);
+  await backgroundPage.evaluate(`(() => {
+    window.__archonWorkerTerminationCount = 0;
+    const originalTerminate = Worker.prototype.terminate;
+    Worker.prototype.terminate = function(...args) {
+      window.__archonWorkerTerminationCount += 1;
+      return originalTerminate.apply(this, args);
+    };
+    document.querySelector('[data-testid="button-launch-menu"]').click();
+  })()`);
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `Boolean(document.querySelector('[data-testid="link-launch-benchmark"]'))`,
+      ),
+    "Benchmark Lab link opened in Launch menu",
+  );
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="link-launch-benchmark"]').click()`,
+  );
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `location.hash === '#benchmark-lab' &&
+         document.activeElement?.id === 'benchmark-lab'`,
+      ),
+    "background-stop page reached Benchmark Lab",
+  );
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="benchmark-mode-endurance"]').click()`,
+  );
+  await sleep(100);
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="benchmark-count-100"]').click()`,
+  );
+  await sleep(100);
+  const backgroundTermination = await backgroundPage.evaluate(`(() => {
+    const start = document.querySelector('[data-testid="benchmark-start"]');
+    if (!start || start.disabled) throw new Error('Endurance run did not become startable.');
+    start.click();
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => window.__archonVisibilityState,
+    });
+    window.__archonVisibilityState = 'hidden';
+    document.dispatchEvent(new Event('visibilitychange'));
+    return true;
+  })()`);
+  assert.equal(backgroundTermination, true);
+  const backgroundStopResult = await waitFor(
+    () =>
+      backgroundPage.evaluate(`(() => {
+        const status = document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '';
+        const records = [...document.querySelectorAll('[data-testid^="benchmark-record-"]')];
+        const stopped = records.find((record) => /stopped/i.test(record.innerText));
+        return status.toLowerCase().includes('stopped when the page went into the background') &&
+          stopped && window.__archonWorkerTerminationCount > 0
+          ? {
+              status,
+              terminationCalls: window.__archonWorkerTerminationCount,
+              record: stopped.innerText,
+              compareDisabled: document.querySelector('[data-testid="button-g4lo-compare"]').disabled,
+              loadSavedEnabled: !document.querySelector('[data-testid="button-g4lo-load-saved"]').disabled
+            }
+          : null;
+      })()`),
+    "backgrounding stopped the benchmark and terminated its worker",
+    60_000,
+    10,
+  );
+  assert.match(backgroundStopResult.record, /stopped/i);
+  assert.equal(backgroundStopResult.compareDisabled, true);
+  assert.equal(backgroundStopResult.loadSavedEnabled, true);
+  await backgroundPage.evaluate(`(() => {
+    window.__archonVisibilityState = 'visible';
+    document.dispatchEvent(new Event('visibilitychange'));
+  })()`);
+  await sleep(100);
+  assert.equal(
+    await backgroundPage.evaluate(
+      `document.querySelector('[data-testid="button-g4lo-compare"]').disabled`,
+    ),
+    true,
+    "returning to the foreground must not restart inference automatically",
+  );
+  await browser.send("Target.closeTarget", { targetId: backgroundTarget });
+  backgroundPage.close();
 
   const { page: offlinePage, targetId: offlineTarget } = await newPage({
     url: baseUrl,

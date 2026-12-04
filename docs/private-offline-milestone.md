@@ -96,7 +96,7 @@ that NumPy is not installed; these CPU checks still passed.
 
 ## Browser-local runtime and app shell
 
-The unpublished website preview now has a dedicated module worker that reads a
+The Archon website preview has a dedicated module worker that reads a
 user-selected `.safetensors` file, verifies the exact 218,840-byte length,
 1-MiB ceiling, SHA-256, model metadata, 20 tensor names/shapes/ranges, and UTF-8
 codec before enabling inference. The approved bundle is not downloaded from the
@@ -117,9 +117,11 @@ read-only and has no tool or Anchor ledger access.
 The built app shell has a versioned service worker. It caches only the
 first-party website files and local inference worker; the build step fails if a
 model or pickle file is found in served output. The service worker does not
-cache API responses or the selected bundle. In the current live development
-preview, this service worker is not registered; an installed production build
-requires a later owner-approved publish. No publish was performed here.
+cache API responses or the selected bundle. This is a browser-local private-file
+path, separate from the public website's CC0 BPE downloads. It is not an
+authenticated owner-only route. The website's published build is a separate
+artifact; this private model remains unserved and no private weights are
+included in the public site.
 
 ## Browser measurements
 

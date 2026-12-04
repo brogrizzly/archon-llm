@@ -1,8 +1,8 @@
 # Public BPE F32 and INT8 comparison pilot
 
-**Status:** Host-verified experiment; not a mobile-device result  
-**Checkpoint:** Public CC0 BPE smoke-test pilot, seed 7331, 94,528 parameters  
-**Date:** 3 December 2026
+**Status:** Host-verified experiment; production re-publish and mobile-device checks remain open
+**Checkpoint:** Public CC0 BPE smoke-test pilot, seed 7331, 94,528 parameters
+**Date:** 4 December 2026
 
 ## What was exported
 
@@ -187,10 +187,25 @@ Observed in a real browser at 390 × 844 CSS pixels:
   loaded the separately saved files from IndexedDB, checked the hashes again,
   and ran real model inference beside the independent denominator. The model
   files were not present in the service-worker cache.
+- A separate browser tab ran an actual 100-run benchmark, received a simulated
+  hidden-page visibility event, and observed the worker's real `terminate()`
+  method call. The run was recorded as stopped, the comparison became
+  unavailable, and restoring visibility did not restart it. This verifies the
+  page handler in Chromium; it does not reproduce iOS memory pressure or an
+  operating-system kill.
+- The browser suite changed one saved INT8 byte in IndexedDB. Loading the
+  damaged record failed its SHA-256 check, stopped the loaded worker, and
+  disabled comparison. Selecting the original files again passed verification
+  and restored local generation. The corrupt bytes existed only in the
+  temporary test browser profile.
 - Launch menu reached the Benchmark Lab and focused its heading. The real
   validation mode ran three F32/8-bit pairs (3–4–5, zero, and tiny displacement)
   and displayed expected geometry separately from each actual model output.
-  Endurance controls paused, resumed, and stopped a 20-pair run. Export JSON
+  Endurance controls started, paused, resumed, and stopped a 100-run capped
+  session; this is not a sustained phone-performance result. A separate
+  page-background test terminated a running worker and did not restart it on
+  return to the foreground. Corrupt IndexedDB bytes failed SHA-256 validation,
+  stopped the worker, and recovered after reselecting verified files. Export JSON
   downloaded the session's prompts and raw outputs only after the user clicked
   Export; no request to an external host was observed during inference. An
   opt-in, append-only browser history stores at most 200 records / 2 MiB, with
@@ -212,11 +227,55 @@ was Chromium on the host, not Safari or an installed iPhone Home Screen app.
 No native pinch-to-zoom, VoiceOver, or physical-device storage eviction test
 was performed.
 
-`PORT=8081 BASE_PATH=/ pnpm run build` passed the 19 Anchor tests, 22 inference
-tests and 80 Python tests, full typechecks, and package builds. After the layout
-and download-link edits the website typecheck/build and archive host check
-were run again successfully. The build emitted non-fatal source-map/comment
-and bundle-size warnings; no physical device performance is implied.
+The consolidated browser test also checks that `build-info.json` is served as
+valid JSON with a 12-character build revision, and that each model endpoint
+returns the pinned byte count and SHA-256 rather than the HTML fallback page.
+Run it against the workspace preview after the build, and against production
+after publishing:
+
+```sh
+pnpm --filter @workspace/archon-site run test:pwa
+ARCHON_PREVIEW_URL=https://archon-llm.replit.app \
+  pnpm --filter @workspace/archon-site run test:pwa
+```
+
+The production command is a release gate, not evidence until it is actually run
+after the owner publishes. In the pre-publish audit for this sprint, all three
+public endpoints returned HTTP 200 with `text/html; charset=utf-8`, 2,433 bytes,
+and SHA-256
+`1104ad9806547cf8e87b39168967b0b85d9e99a4377121b103e3dd34df3a942b`:
+`/build-info.json`, `/models/archon-bpe-reference-f32.safetensors`, and
+`/models/archon-bpe-experimental-int8-rowwise.safetensors`. The model endpoints
+therefore served HTML, not the expected 384,120-byte F32 or 108,472-byte
+row-wise INT8 bundles. The public `Last-Modified` was 3 December 2026. No
+production publish was performed as part of this workspace update.
+
+## Consolidation regression results
+
+Observed in the workspace on 4 December 2026:
+
+- `pnpm run test`: Anchor 21/21, inference 23/23, and Python 82/82; 126
+  unit tests passed, zero failed, zero skipped. The candidate parameter
+  validator and the website-copy check also passed; the copy check covered
+  seven locales and 84 glossary entries.
+- `pnpm run typecheck`: passed across workspace libraries, site, API, sandbox,
+  and scripts.
+- `PORT=8081 BASE_PATH=/__mockup pnpm run build`: passed all tests and
+  typechecks, then built all packages. Vite emitted its non-fatal large-chunk
+  warning for the website bundle.
+- `pnpm --filter @workspace/archon-site run test:pwa`: passed in Chrome
+  155.0.8059.79 at 390 × 844 CSS pixels. The preview returned valid
+  `application/json` build info and both exact model lengths/digests. It ran a
+  real offline relaunch and local model comparison, stopped an active worker
+  after a simulated hidden-page event (one `terminate()` call, 0/100 pairs
+  completed), rejected a corrupted saved model, and recovered after selecting
+  the original files.
+
+These are workspace preview/build results, not production deployment tests. The
+app's production build creates the JSON file and both verified downloads in the
+same static output directory. After the owner publishes, run the production
+command above and require valid JSON, both exact sizes/hashes, and a successful
+fresh offline browser relaunch before starting physical-iPhone acceptance.
 
 ## G4LO fixture boundary
 
@@ -245,8 +304,10 @@ shown separately.
   not inferred from it.
 - The PWA app shell and weights must be saved separately before an approved
   installed build can be tried offline.
+- The public deployment has not passed the production asset gate yet; its
+  observed 200 responses were HTML fallbacks, not usable model downloads.
 
-The next device test should use the same recorded prompt on the F32 reference
+After production passes, the next device test should use the same recorded prompt on the F32 reference
 and INT8 bundle, then measure load time, generation time per token, energy per
 generated token, memory, and device temperature on that specific device. Do not
 substitute battery percentage for an energy measurement.
