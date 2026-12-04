@@ -13,6 +13,7 @@ const componentSource = await readFile(
   path.join(packageRoot, "src/components/project-explainer.tsx"),
   "utf8",
 );
+const appSource = await readFile(path.join(packageRoot, "src/App.tsx"), "utf8");
 const pwaSource = await readFile(
   path.join(packageRoot, "src/components/pwa-install-copy.ts"),
   "utf8",
@@ -100,6 +101,14 @@ for (const controlLabel of [
 ]) {
   assert.ok(componentSource.includes(controlLabel), `Demo label missing: ${controlLabel}`);
 }
+assert.ok(appSource.includes('data-testid="conversation-starter"'));
+assert.ok(appSource.includes("A conversation starter · not a product pitch"));
+assert.ok(
+  appSource.includes(
+    "I’m building Archon to make on-device AI inspectable. Here’s a tiny demo that shows what the model said, what the math actually proves, and where they disagree. Would that help your team debug anything?",
+  ),
+  "The homepage must preserve the owner’s conversation-first invitation",
+);
 
 console.log(
   `Passed: ${locales.length} locales, ${locales.length * englishTerms.length} one-sentence glossary entries, three beginner steps, and five iPhone setup steps per locale.`,
