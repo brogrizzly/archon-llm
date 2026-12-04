@@ -18,6 +18,8 @@ its mathematical foundation.
   tokenizer/model training code.
 - [`docs/`](docs/) — project scope, model card, pilot evaluation, roadmap, and
   the [three-seed pilot and offline-device paper](docs/three-seed-pilot-and-offline-device-paper.md).
+- [`docs/brand-assets.md`](docs/brand-assets.md) — approved local Morgan Software
+  & Systems artwork and future header-mascot behavior.
 - [`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) — the planned
   next representation and device-validation direction.
 - [`docs/four-arm-byte-research-protocol.md`](docs/four-arm-byte-research-protocol.md) —
