@@ -554,9 +554,9 @@ html { scroll-behavior: auto; }
 .site-header { border-bottom: 1px solid var(--morgan-line); }
 .header-mascot-track {
   position: relative;
-  flex: 1 1 76px;
-  min-width: 76px;
-  height: 48px;
+  flex: 1 1 88px;
+  min-width: 88px;
+  height: 52px;
   overflow: hidden;
   pointer-events: none;
 }
@@ -564,18 +564,18 @@ html { scroll-behavior: auto; }
   position: absolute;
   top: 50%;
   left: 0;
-  width: 72px;
-  height: 42px;
+  width: 84px;
+  height: 48px;
   object-fit: contain;
   opacity: 0;
   transform: translateY(-50%);
-  animation: archon-mascot-cross 2.6s 450ms ease-in-out 1 both;
+  animation: archon-mascot-cross 5s 1s ease-in-out 1 both;
 }
 @keyframes archon-mascot-cross {
-  0% { left: 0; opacity: 0; }
-  10% { opacity: 1; }
+  0% { left: 0; opacity: 1; }
+  15% { left: 0; opacity: 1; }
   88% { opacity: 1; }
-  100% { left: calc(100% + 72px); opacity: 0; }
+  100% { left: calc(100% + 84px); opacity: 0; }
 }
 .brand-mark { color: var(--c64-white); min-height: 48px; }
 .brand-monogram { border: 1px solid var(--c64-cyan); color: var(--c64-cyan); background: var(--c64-blue); box-shadow: 3px 3px 0 var(--c64-dark-grey); }
@@ -616,5 +616,5 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   .release-aside { border-left: 0; border-top: 1px solid var(--c64-light-blue); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .header-mascot-track { display: none; }
+  .header-mascot { left: 0; opacity: 1; }
 }
