@@ -548,15 +548,17 @@ try {
       headerHeight: headerRect.height,
       animationName: style.animationName,
       iterationCount: style.animationIterationCount,
+      opacity: style.opacity,
     };
   })()`);
   assert.equal(mascotStart.present, true);
   assert.match(mascotStart.source, /runway-msc-bigfoot-decal-144/);
-  assert.equal(mascotStart.trackHeight, 48);
-  assert.ok(mascotStart.trackWidth >= 76);
+  assert.equal(mascotStart.trackHeight, 52);
+  assert.ok(mascotStart.trackWidth >= 88);
   assert.equal(mascotStart.animationName, "archon-mascot-cross");
   assert.equal(mascotStart.iterationCount, "1");
-  await sleep(3_300);
+  assert.equal(mascotStart.opacity, "1");
+  await sleep(6_300);
   const mascotEnd = await onlinePage.evaluate(`(() => {
     const header = document.querySelector('.site-header');
     const track = document.querySelector('[data-testid="header-mascot-track"]');
@@ -579,10 +581,19 @@ try {
   await onlinePage.send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   });
-  const reducedMotionMascotHidden = await onlinePage.evaluate(
-    `getComputedStyle(document.querySelector('[data-testid="header-mascot-track"]')).display === 'none'`,
-  );
-  assert.equal(reducedMotionMascotHidden, true);
+  const reducedMotionMascot = await onlinePage.evaluate(`(() => {
+    const track = document.querySelector('[data-testid="header-mascot-track"]');
+    const image = document.querySelector('[data-testid="header-mascot"]');
+    const style = getComputedStyle(image);
+    return {
+      trackVisible: getComputedStyle(track).display !== 'none',
+      imageVisible: style.opacity === '1',
+      animationDisabled: style.animationName === 'none',
+    };
+  })()`);
+  assert.equal(reducedMotionMascot.trackVisible, true);
+  assert.equal(reducedMotionMascot.imageVisible, true);
+  assert.equal(reducedMotionMascot.animationDisabled, true);
   await onlinePage.send("Emulation.setEmulatedMedia", { features: [] });
 
   const accessibilityName = await onlinePage.evaluate(

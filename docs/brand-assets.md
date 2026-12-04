@@ -26,7 +26,7 @@ PNG is not imported or included in the website build.
   header lane left to right once, and then stays hidden. It does not loop.
 - The lane reserves its space before the animation starts, preventing movement
   of the header controls or page content.
-- `prefers-reduced-motion: reduce` hides the transient mascot and skips motion.
+- `prefers-reduced-motion: reduce` shows the mascot as a still and skips motion.
 - The mascot is decorative and non-interactive; it has no external network
   dependency.
 
