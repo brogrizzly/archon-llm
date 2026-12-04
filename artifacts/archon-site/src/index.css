@@ -552,6 +552,31 @@ html { scroll-behavior: auto; }
 .archon-site button { cursor: pointer; }
 .archon-site svg { flex-shrink: 0; }
 .site-header { border-bottom: 1px solid var(--morgan-line); }
+.header-mascot-track {
+  position: relative;
+  flex: 1 1 76px;
+  min-width: 76px;
+  height: 48px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.header-mascot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 72px;
+  height: 42px;
+  object-fit: contain;
+  opacity: 0;
+  transform: translateY(-50%);
+  animation: archon-mascot-cross 2.6s 450ms ease-in-out 1 both;
+}
+@keyframes archon-mascot-cross {
+  0% { left: 0; opacity: 0; }
+  10% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: calc(100% + 72px); opacity: 0; }
+}
 .brand-mark { color: var(--c64-white); min-height: 48px; }
 .brand-monogram { border: 1px solid var(--c64-cyan); color: var(--c64-cyan); background: var(--c64-blue); box-shadow: 3px 3px 0 var(--c64-dark-grey); }
 .nav-link { display: inline-flex; align-items: center; min-height: 48px; color: var(--c64-light-grey); font-size: 1rem; }
@@ -589,4 +614,7 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   .hero-section .button-primary, .hero-section .button-secondary { width: 100%; justify-content: space-between; }
   .bigfoot-stage { max-width: 430px; }
   .release-aside { border-left: 0; border-top: 1px solid var(--c64-light-blue); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-mascot-track { display: none; }
 }
