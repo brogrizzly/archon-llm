@@ -85,11 +85,15 @@ language ability.
 ## Next research sprint: four controlled arms
 
 Protocol: [Four-arm BPE and direct-byte research](docs/four-arm-byte-research-protocol.md).
+Sources and goals: [Research Review 001](docs/research-review-001.md).
 
 **Status:** Documentation only. No experiments were run or implemented in this
 checkpoint. Physical iPhone acceptance is the priority and gates research
 implementation.
 
+- [ ] Continue reducing measured energy per generated token on target devices.
+  Report energy per completed task separately; do not infer energy from model
+  size, file size, or battery percentage.
 - [x] Preserve the earlier BPE agreement results, direct-byte seed failures,
   four arm definitions, and measurement requirements in a research protocol.
 - [ ] Complete physical iPhone acceptance before research implementation.

@@ -25,6 +25,9 @@ its mathematical foundation.
 - [`docs/four-arm-byte-research-protocol.md`](docs/four-arm-byte-research-protocol.md) —
   a proposed, not-yet-run BPE/UTF-8-byte research design, gated on physical
   iPhone acceptance.
+- [`docs/research-review-001.md`](docs/research-review-001.md) — curated sources,
+  research goals, and limits on transferring literature or device claims to
+  Archon.
 - [`docs/private-offline-milestone.md`](docs/private-offline-milestone.md) —
   Safetensors integrity, browser-local inference parity, and remaining phone
   checks.

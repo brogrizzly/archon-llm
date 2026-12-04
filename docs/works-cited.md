@@ -8,6 +8,11 @@ own public source links.
 https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/docs/LICENSE.md.
 Accessed 30 Oct. 2026.
 
+Dettmers, Tim, et al. “LLM.int8(): 8-bit Matrix Multiplication for Transformers
+at Scale.” *Advances in Neural Information Processing Systems*, vol. 35, 2022,
+pp. 30318–30332. arXiv, https://arxiv.org/abs/2208.07339. Accessed 4 Dec.
+2026.
+
 Euclid. “Book I, Proposition 47.” *The Thirteen Books of Euclid’s Elements*,
 translated with introduction and commentary by Thomas L. Heath, vol. 1,
 Cambridge UP, 1908. *Euclid E-Texts*, Trinity College Dublin,
@@ -84,9 +89,26 @@ Landauer, Rolf. “Irreversibility and Heat Generation in the Computing Process.
 *IBM Journal of Research and Development*, vol. 5, no. 3, July 1961,
 pp. 183–91. https://doi.org/10.1147/rd.53.0183.
 
+Morgan Software Company. *Archon Research Review 001: Resource-Efficient,
+Direct UTF-8, Quantized Edge Language Modeling Supported by Independent
+Deterministic Mathematics*. Unpublished research proposal, 4 Dec. 2026.
+Reviewed source notes: [`research-review-001.md`](research-review-001.md).
+
 National Institute of Standards and Technology. *Artificial Intelligence Risk
 Management Framework (AI RMF 1.0)*. NIST AI 100-1, 26 Jan. 2023,
 https://doi.org/10.6028/NIST.AI.100-1. Accessed 30 Oct. 2026.
+
+Pagnoni, Artidoro, et al. “Byte Latent Transformer: Patches Scale Better Than
+Tokens.” *Proceedings of the 63rd Annual Meeting of the Association for
+Computational Linguistics (Volume 1: Long Papers)*, 2025, pp. 9238–9258.
+Association for Computational Linguistics,
+https://doi.org/10.18653/v1/2025.acl-long.453. Accessed 4 Dec. 2026.
+
+Sennrich, Rico, Barry Haddow, and Alexandra Birch. “Neural Machine Translation
+of Rare Words with Subword Units.” *Proceedings of the 54th Annual Meeting of
+the Association for Computational Linguistics (Volume 1: Long Papers)*, 2016,
+pp. 1715–1725. Association for Computational Linguistics,
+https://doi.org/10.18653/v1/P16-1162. Accessed 4 Dec. 2026.
 
 Shannon, Claude E. “A Mathematical Theory of Communication.” *The Bell System
 Technical Journal*, vol. 27, no. 3, July 1948, pp. 379–423.
@@ -103,6 +125,11 @@ https://arxiv.org/abs/1706.03762.
 Wiener, Norbert. *Cybernetics: Or Control and Communication in the Animal and
 the Machine*. 2nd ed., MIT Press, 2019. Originally published 1948.
 https://doi.org/10.7551/mitpress/11810.001.0001.
+
+Xue, Linting, et al. “ByT5: Towards a Token-Free Future with Pre-trained
+Byte-to-Byte Models.” *Transactions of the Association for Computational
+Linguistics*, vol. 10, 2022, pp. 291–306. MIT Press,
+https://doi.org/10.1162/tacl_a_00461. Accessed 4 Dec. 2026.
 
 ## Project-source credit
 
