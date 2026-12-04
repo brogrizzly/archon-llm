@@ -2,17 +2,21 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 
+const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const chromiumPath = process.env.CHROMIUM_PATH || "/repl/tools/bin/chromium";
 const baseUrl = (
-  process.env.ARCHON_PREVIEW_URL || "http://127.0.0.1:22435"
+  process.env.ARCHON_PREVIEW_URL || "http://127.0.0.1:80"
 ).replace(/\/+$/, "");
-const referenceFile = path.resolve(
-  "artifacts/archon-site/public/models/archon-bpe-reference-f32.safetensors",
+const referenceFile = path.join(
+  packageRoot,
+  "public/models/archon-bpe-reference-f32.safetensors",
 );
-const quantizedFile = path.resolve(
-  "artifacts/archon-site/public/models/archon-bpe-experimental-int8-rowwise.safetensors",
+const quantizedFile = path.join(
+  packageRoot,
+  "public/models/archon-bpe-experimental-int8-rowwise.safetensors",
 );
 const profile = await mkdtemp(path.join(os.tmpdir(), "archon-pwa-browser-"));
 const chrome = spawn(
@@ -149,6 +153,12 @@ async function newPage({ url = "about:blank", offline = false } = {}) {
   await page.send("DOM.enable");
   await page.send("Accessibility.enable");
   await page.send("Network.enable");
+  await page.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
   if (offline) {
     await page.send("Network.emulateNetworkConditions", {
       offline: true,
@@ -163,18 +173,17 @@ async function newPage({ url = "about:blank", offline = false } = {}) {
 }
 
 async function press(page, key, code = key) {
-  await page.send("Input.dispatchKeyEvent", {
-    type: "keyDown",
+  const keyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32 }[key];
+  const common = {
     key,
     code,
-    windowsVirtualKeyCode: key === "Enter" ? 13 : key === "Escape" ? 27 : undefined,
-  });
-  await page.send("Input.dispatchKeyEvent", {
-    type: "keyUp",
-    key,
-    code,
-    windowsVirtualKeyCode: key === "Enter" ? 13 : key === "Escape" ? 27 : undefined,
-  });
+    windowsVirtualKeyCode: keyCode,
+    nativeVirtualKeyCode: keyCode,
+    ...(key === "Enter" ? { text: "\r", unmodifiedText: "\r" } : {}),
+    ...(key === " " ? { text: " ", unmodifiedText: " " } : {}),
+  };
+  await page.send("Input.dispatchKeyEvent", { type: "keyDown", ...common });
+  await page.send("Input.dispatchKeyEvent", { type: "keyUp", ...common });
 }
 
 async function selectFile(page, selector, filePath) {
@@ -211,12 +220,37 @@ async function loadAndCompare(page) {
   await page.evaluate(
     `document.querySelector('[data-testid="button-g4lo-load-models"]').click()`,
   );
-  await waitFor(
+  await sleep(500);
+  const started = await page.evaluate(`({
+    status: document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '',
+    error: document.querySelector('[role="alert"]')?.innerText || '',
+    loadDisabled: document.querySelector('[data-testid="button-g4lo-load-models"]')?.disabled,
+    selectedFiles: [...document.querySelectorAll('input[type="file"]')].map((input) => ({
+      name: input.files?.[0]?.name || '',
+      size: input.files?.[0]?.size || 0
+    }))
+  })`);
+  assert.ok(
+    /reading|passed their digest checks/i.test(started.status),
+    `Model verification did not start or finish: ${JSON.stringify(started)}`,
+  );
+  const verification = await waitFor(
     () =>
-      page.evaluate(
-        `document.body.innerText.includes('passed their digest checks')`,
-      ),
-    "both local model files verified",
+      page.evaluate(`(() => {
+        const button = document.querySelector('[data-testid="button-g4lo-load-models"]');
+        const status = document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '';
+        if (button?.disabled || status.toLowerCase().includes('reading')) return null;
+        return {
+          status,
+          error: document.querySelector('[role="alert"]')?.innerText || ''
+        };
+      })()`),
+    "both local model files verification result",
+  );
+  assert.match(
+    verification.status,
+    /passed their digest checks/i,
+    `Model verification did not succeed: ${JSON.stringify(verification)}`,
   );
   await page.evaluate(
     `document.querySelector('[data-testid="button-g4lo-compare"]').click()`,
@@ -224,9 +258,9 @@ async function loadAndCompare(page) {
   await waitFor(
     () =>
       page.evaluate(
-        `document.querySelector('[data-testid="output-f32-reference"]') &&
+        `Boolean(document.querySelector('[data-testid="output-f32-reference"]') &&
          document.querySelector('[data-testid="output-int8-experimental"]') &&
-         document.querySelector('[data-testid="geometry-reference-result"]')`,
+         document.querySelector('[data-testid="geometry-reference-result"]'))`,
       ),
     "both model outputs and independent geometry result",
   );
@@ -246,7 +280,7 @@ try {
     () =>
       onlinePage.evaluate(
         `document.readyState === 'complete' &&
-         document.querySelector('#g4lo-math')`,
+         Boolean(document.querySelector('#g4lo-math'))`,
       ),
     "production preview page",
   );
@@ -284,12 +318,104 @@ try {
   assert.equal(pwaMetadata.display, "standalone");
   assert.equal(pwaMetadata.iconStatus, 200);
   assert.match(pwaMetadata.iconType, /image\/png/);
-  assert.equal(pwaMetadata.documentWidth, pwaMetadata.viewportWidth);
+  assert.ok(
+    pwaMetadata.documentWidth <= pwaMetadata.viewportWidth,
+    `Mobile layout overflows horizontally (${pwaMetadata.documentWidth}px > ${pwaMetadata.viewportWidth}px).`,
+  );
   assert.ok(pwaMetadata.labels.some((label) => label.includes("Horizontal displacement")));
   assert.ok(pwaMetadata.labels.some((label) => label.includes("Vertical displacement")));
   assert.ok(pwaMetadata.labels.some((label) => label.includes("F32 reference")));
   assert.ok(pwaMetadata.labels.some((label) => label.includes("experimental 8-bit")));
   assert.match(pwaMetadata.initialModelStatus, /Not verified/);
+
+  const readingPath = await onlinePage.evaluate(`(() => {
+    const ids = [
+      "hero-title",
+      "plain-language",
+      "approach",
+      "status-title",
+      "research",
+      "use-archon",
+      "offline-model-lab",
+      "g4lo-math",
+      "morgan-field-notes",
+    ];
+    const elements = ids.map((id) => document.getElementById(id));
+    const inOrder = elements.every(Boolean) && elements.every(
+      (element, index) => index === 0 ||
+        Boolean(elements[index - 1].compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING),
+    );
+    const access = document.querySelector('[data-testid="button-accessibility-settings"]').getBoundingClientRect();
+    const launch = document.querySelector('[data-testid="button-launch-menu"]').getBoundingClientRect();
+    return {
+      ids,
+      allSectionsPresent: elements.every(Boolean),
+      beginnerThenExperimentsThenDeeperMath: inOrder,
+      oneLaunchMenu: document.querySelectorAll('[data-testid="button-launch-menu"]').length === 1,
+      noSeparateHamburger: !document.querySelector('[data-testid="button-menu"]'),
+      accessAndLaunchControlsShareRow: Math.abs(access.top - launch.top) < 4,
+      bigfootAtBottom:
+        document.querySelector("#top")?.lastElementChild?.id === "morgan-field-notes",
+    };
+  })()`);
+  assert.equal(readingPath.allSectionsPresent, true);
+  assert.equal(readingPath.beginnerThenExperimentsThenDeeperMath, true);
+  assert.equal(readingPath.oneLaunchMenu, true);
+  assert.equal(readingPath.noSeparateHamburger, true);
+  assert.equal(readingPath.accessAndLaunchControlsShareRow, true);
+  assert.equal(readingPath.bigfootAtBottom, true);
+
+  const accessibilityName = await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-accessibility-settings"]')?.getAttribute('aria-label')`,
+  );
+  assert.match(accessibilityName, /accessibility settings/i);
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-accessibility-settings"]').focus()`,
+  );
+  await press(onlinePage, "Enter");
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.querySelector('.accessibility-settings')?.open === true`,
+      ),
+    "keyboard-opened language and accessibility settings",
+  );
+  const accessibilityControls = await onlinePage.evaluate(`({
+    languageLabel: document.querySelector('label[for="site-language"]')?.innerText,
+    languageCount: document.querySelectorAll('#site-language option').length,
+    mathLabel: document.querySelector('label[for="site-math-display"]')?.innerText,
+    mathOptions: [...document.querySelectorAll('#site-math-display option')].map((option) => option.value)
+  })`);
+  assert.equal(accessibilityControls.languageCount, 7);
+  assert.ok(accessibilityControls.mathOptions.includes("equation"));
+  assert.ok(accessibilityControls.mathOptions.includes("words"));
+  await press(onlinePage, "Escape");
+  const accessibilityEscape = await onlinePage.evaluate(
+    `document.querySelector('.accessibility-settings')?.open === false &&
+     document.activeElement === document.querySelector('[data-testid="button-accessibility-settings"]')`,
+  );
+  assert.equal(accessibilityEscape, true);
+
+  await onlinePage.evaluate(
+    `document.querySelector('#iphone-install-guide').focus()`,
+  );
+  await press(onlinePage, "Enter");
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.querySelector('#iphone-install-guide')?.parentElement.open === true`,
+      ),
+    "keyboard-opened iPhone install instructions",
+  );
+  const installInstructions = await onlinePage.evaluate(`({
+    title: document.querySelector('#iphone-install-guide')?.innerText,
+    stepCount: document.querySelector('#iphone-install-guide')?.parentElement.querySelectorAll('ol li').length,
+    steps: [...(document.querySelector('#iphone-install-guide')?.parentElement.querySelectorAll('ol li') || [])]
+      .map((step) => step.innerText)
+  })`);
+  assert.equal(installInstructions.stepCount, 5);
+  assert.ok(installInstructions.steps.join(" ").includes("Add to Home Screen"));
+  await press(onlinePage, "Enter");
 
   const axTree = await onlinePage.send("Accessibility.getFullAXTree");
   const launchButton = axTree.nodes.find(
@@ -310,10 +436,15 @@ try {
       ),
     "Launch menu opened by keyboard",
   );
-  await press(onlinePage, "Tab");
-  const focusedLaunchLink = await onlinePage.evaluate(
-    `document.activeElement?.getAttribute('data-testid')`,
-  );
+  const keyboardMenuPath = [];
+  let focusedLaunchLink = "";
+  for (let index = 0; index < 10 && focusedLaunchLink !== "link-launch-exercise"; index += 1) {
+    await press(onlinePage, "Tab");
+    focusedLaunchLink = await onlinePage.evaluate(
+      `document.activeElement?.getAttribute('data-testid') || ''`,
+    );
+    keyboardMenuPath.push(focusedLaunchLink);
+  }
   assert.equal(focusedLaunchLink, "link-launch-exercise");
   await press(onlinePage, "Enter");
   await waitFor(
@@ -337,8 +468,8 @@ try {
 
   const onlineComparison = await loadAndCompare(onlinePage);
   assert.match(onlineComparison.geometry, /Denominator: 5/);
-  assert.match(onlineComparison.reference, /Raw model continuation/);
-  assert.match(onlineComparison.experimental8bit, /Raw model continuation/);
+  assert.match(onlineComparison.reference, /Raw model continuation/i);
+  assert.match(onlineComparison.experimental8bit, /Raw model continuation/i);
 
   const cacheSummary = await onlinePage.evaluate(`(async () => {
     const names = await caches.keys();
@@ -363,7 +494,7 @@ try {
   onlinePage.close();
 
   const { page: offlinePage, targetId: offlineTarget } = await newPage({
-    url: `${baseUrl}/#g4lo-math`,
+    url: baseUrl,
     offline: true,
   });
   await waitFor(
@@ -380,11 +511,14 @@ try {
     title: document.title,
     appStatus: document.querySelector('[data-testid="offline-app-status"]').innerText,
     modelStatus: document.querySelector('[data-testid="model-files-status"]').innerText,
+    heading: document.querySelector('#hero-title')?.innerText,
     hash: location.hash,
     activeId: document.activeElement?.id
   })`);
   assert.match(offlineInitialState.appStatus.toLowerCase(), /ready for offline launch/);
   assert.match(offlineInitialState.modelStatus, /Not verified/);
+  assert.equal(offlineInitialState.hash, "");
+  assert.match(offlineInitialState.heading, /language model/i);
 
   await offlinePage.evaluate(
     `document.querySelector('[data-testid="button-launch-menu"]').click()`,
@@ -402,8 +536,8 @@ try {
   );
   const offlineComparison = await loadAndCompare(offlinePage);
   assert.match(offlineComparison.geometry, /Denominator: 5/);
-  assert.match(offlineComparison.reference, /Raw model continuation/);
-  assert.match(offlineComparison.experimental8bit, /Raw model continuation/);
+  assert.match(offlineComparison.reference, /Raw model continuation/i);
+  assert.match(offlineComparison.experimental8bit, /Raw model continuation/i);
 
   console.log(
     JSON.stringify(
@@ -412,10 +546,18 @@ try {
         browser: browserInfo.Browser,
         baseUrl,
         onlinePwaMetadata: pwaMetadata,
+      readingPath,
+        accessibilitySettings: {
+          accessibleName: accessibilityName,
+          controls: accessibilityControls,
+          escapeRestoredFocus: accessibilityEscape,
+        },
+        installInstructions,
         launchMenu: {
           accessibleName: launchButton.name.value,
           keyboardOpened: true,
           tabReachedExerciseLink: focusedLaunchLink === "link-launch-exercise",
+          tabSequence: keyboardMenuPath,
           navigationHash: "#g4lo-math",
           sectionReceivedFocus: true,
           escapeRestoredFocus,

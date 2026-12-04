@@ -167,6 +167,13 @@ review by qualified counsel.
   has no inference network call, telemetry, or remote fallback. Prior
   headless-Chromium evidence matched the private seed-11 forward pass to
   PyTorch on 20 frozen synthetic cases and completed one offline reload/run.
+- The current workspace preview also declares a standalone web app, supplies
+  iPhone Home Screen instructions, and separates app-shell readiness from
+  model-file readiness. A fresh offline Chromium 155 tab at 390 × 844 loaded
+  the cached shell, followed Launch menu to G4LO by keyboard, and ran both
+  public bundles beside the independent denominator-5 fixture. The weights
+  were not cached and must be selected again after relaunch. This does not
+  verify Safari installation, VoiceOver, or a physical iPhone.
   Physical iPhone behavior, timing, energy per token, battery, and heat remain
   unverified.
 - Watermarking or C2PA provenance is not implemented; evaluate applicability

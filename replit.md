@@ -8,6 +8,8 @@ Archon is an open-source language-model project; Anchor is the name for its math
 - `pnpm run test` — TypeScript suites, candidate validation, Python tests, and golden checks
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — tests + typecheck + all workspace package builds
+- `pnpm --filter @workspace/archon-site run test:pwa` — run the active website preview's headless browser checks
+- `pnpm --filter @workspace/archon-site run package:offline` — package the offline exercise after a website build
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
@@ -65,6 +67,11 @@ by Git and excluded from the service-worker cache. Read
 [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
 for measured host results and limits. Do not claim physical-device timing,
 battery life, thermal behavior, or energy savings.
+
+The workspace preview is installable as a standalone web app. Its offline
+service worker caches the app shell, not the model weights; visitors must save
+and select the model files separately after each relaunch. Safari Home Screen
+installation and physical-iPhone behavior remain unverified.
 
 ## User preferences
 

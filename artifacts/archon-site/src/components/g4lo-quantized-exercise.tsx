@@ -727,7 +727,7 @@ export function G4loQuantizedExercise({
                   </button>
                 )}
               </div>
-              <p className="mt-3 text-sm leading-6 text-morgan-muted" role="status" aria-live="polite">
+              <p className="mt-3 text-sm leading-6 text-morgan-muted" role="status" aria-live="polite" data-testid="g4lo-model-status-message">
                 {status ?? copy.noOutput}
               </p>
               {error && (
