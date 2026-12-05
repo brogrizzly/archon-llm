@@ -1,0 +1,60 @@
+# Archon math and evidence reference
+
+The matching static page is `artifacts/archon-site/public/math/index.html`,
+served from the website preview at `/math/`. It is plain semantic HTML with
+inline MathML and visible text formulas; it does not require JavaScript,
+external fonts, or a network connection to read.
+
+Each math card uses the same five questions:
+
+1. **Explain** — what the idea means in ordinary language.
+2. **Define** — the symbols, units, and assumptions.
+3. **Calculate** — a worked example, or an explicit reason no result is valid.
+4. **Test** — the exact software evidence and what it does and does not check.
+5. **Disclose** — the limits, missing inputs, and unverified claims.
+
+The page covers sampled electrical energy, optional thermal recovery,
+G4LO's documented six-field state surface, the incomplete Anchor formula,
+the bounded Day 26 correlated-authority prototype, and Archon's model-count
+evidence. It deliberately keeps the two geometry examples distinct:
+
+- The two-dimensional illustration `(0, 0) mm` to `(3, 4) mm` has Euclidean
+  length `5 mm`.
+- The website's separate six-coordinate normalized fixture uses declared
+  `1 m` scales for x/y and returns the dimensionless value `5` for `(3 m, 4 m)`.
+
+Neither example evaluates the full G4LO/Anchor formula. Its numerator,
+`Π` operator, threshold semantics, and other execution rules remain open.
+
+## Related records
+
+- [Canonical glossary](archon-math-glossary.md)
+- [Epistemic ledger](archon-epistemic-ledger.md)
+- [Anchor mathematics specification](anchor-mathematics.md)
+- [Pinned G4LO math scan](4lo-math-scan.md)
+- [Works Cited](works-cited.md)
+- [2B candidate parameter ledger](archon-2b-parameter-ledger.md)
+- [Golden inference test](../archon/tests/test_golden_inference.py)
+- [Golden inference fixture](../archon/tests/golden/pilot-smoke-inference.json)
+- [Candidate validator](../archon/validate_candidate.py)
+
+## Status snapshot
+
+On 5 December 2026, the Archon workspace ran the CPU golden inference test
+(`1` passed), loaded the public pilot with PyTorch `2.15.0+cpu`, and reported
+`94,528` parameters with model digest
+`34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593`.
+The candidate validator matched the formula, meta-device module graph, and
+declared `2,013,399,040` count; it still reported
+`candidate-not-approved`. The full-size candidate was not allocated or trained.
+
+The pinned Day 26 G4LO source document reports `16` test files and `152`
+passing tests at its stated implementation checkpoint. Those tests were not
+run in the Archon workspace and are recorded as source-reported, not
+independently verified here. The same source marks its prototype
+`SOFTWARE_MODEL_ONLY`, `physicalValidation: false`, and
+`requiresReplication: true`.
+
+Physical iPhone performance, battery use, thermal state, VoiceOver behavior,
+and any complete G4LO formula result remain unverified. No claim on this page
+changes those boundaries.

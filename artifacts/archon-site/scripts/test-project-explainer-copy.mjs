@@ -18,6 +18,14 @@ const pwaSource = await readFile(
   path.join(packageRoot, "src/components/pwa-install-copy.ts"),
   "utf8",
 );
+const g4loSource = await readFile(
+  path.join(packageRoot, "src/components/g4lo-copy.ts"),
+  "utf8",
+);
+const equationSource = await readFile(
+  path.join(packageRoot, "src/components/fixture-equation.tsx"),
+  "utf8",
+);
 function loadCopy(sourceText) {
   const compiledSource = ts.transpile(sourceText, {
     module: ts.ModuleKind.CommonJS,
@@ -36,6 +44,7 @@ function loadCopy(sourceText) {
 
 const copy = loadCopy(source).projectExplainerCopy;
 const installCopy = loadCopy(pwaSource).pwaInstallCopy;
+const g4loCopy = loadCopy(g4loSource).g4loCopy;
 const locales = ["en-US", "en-GB", "es", "fr", "ja", "ko", "uk"];
 const englishTerms = [
   "Model",
@@ -62,6 +71,24 @@ for (const locale of locales) {
   assert.equal(installCopy[locale].steps.length, 5, `${locale}: iPhone setup steps`);
   assert.equal(Object.keys(installCopy[locale].appStates).length, 6);
   assert.ok(installCopy[locale].title && installCopy[locale].modelFilesNote);
+  assert.ok(
+    !/(?:\bvalues\b|\bvalores\b|\bvaleurs\b|個の値|개 값|значень)/i.test(
+      `${strings.textModel} ${strings.countModel}`,
+    ),
+    `${locale}: parameter counts must not be called raw values`,
+  );
+  for (const key of [
+    "intro",
+    "coordinateHelp",
+    "scalesDetails",
+    "equationAria",
+    "equationWords",
+    "workedExample",
+    "fixtureEvidence",
+    "unresolved",
+  ]) {
+    assert.ok(g4loCopy[locale][key], `${locale}: missing G4LO explanation ${key}`);
+  }
 
   for (const entry of strings.glossary) {
     assert.ok(entry.term && entry.definition, `${locale}: empty glossary entry`);
@@ -83,6 +110,22 @@ assert.ok(
   installCopy["en-US"].steps.join(" ").includes("Compare model outputs"),
   "Offline instructions must retain the real compare button label",
 );
+assert.match(copy["en-US"].glossary[6].definition, /training and validation/);
+assert.match(copy["en-US"].glossary[6].definition, /exactly match/);
+assert.match(copy["en-US"].glossary[8].definition, /model-specific/);
+assert.match(copy["en-US"].glossary[8].definition, /fixed number of characters/);
+assert.match(copy["en-US"].pairRule, /exactly matches/);
+assert.match(copy["en-GB"].pairRule, /exactly matches/);
+assert.match(copy["en-US"].runsSummary, /5 of its 10 held-out pairs/);
+assert.match(copy["en-US"].columns[2], /Validation answer loss/);
+assert.match(g4loCopy["en-US"].equationTitle, /Proposed normalized/);
+assert.match(g4loCopy["en-US"].scalesDetails, /dimensionless/);
+assert.match(g4loCopy["en-US"].workedExample, /3–4–5/);
+assert.match(g4loCopy["en-US"].fixtureEvidence, /Five host tests/);
+assert.match(g4loCopy["en-US"].unresolved, /not the full G4LO formula/);
+assert.match(equationSource, /deltaCoordinate/);
+assert.match(equationSource, /squareRatio\("t", "t"\)/);
+assert.match(equationSource, /fontSize: "1\.25em"/);
 for (const anchor of [
   'id="plain-language"',
   'href="#evidence-pilot"',

@@ -4,7 +4,17 @@ function mathNode(tag: string, ...children: ReactNode[]) {
   return createElement(tag, null, ...children);
 }
 
-function squareRatio(numerator: string, unit: string) {
+function deltaCoordinate(axis: string) {
+  return mathNode("mrow", mathNode("mi", "Δ"), mathNode("mi", axis));
+}
+
+function scaleUnit(axis: string) {
+  return axis === "m"
+    ? mathNode("mi", "m")
+    : mathNode("msub", mathNode("mi", "u"), mathNode("mi", axis));
+}
+
+function squareRatio(axis: string, unitAxis: string) {
   return mathNode(
     "msup",
     mathNode(
@@ -12,8 +22,8 @@ function squareRatio(numerator: string, unit: string) {
       mathNode("mo", "("),
       mathNode(
         "mfrac",
-        mathNode(numerator === "0" ? "mn" : "mi", numerator),
-        mathNode("mrow", mathNode("mn", "1"), unit ? mathNode("mi", unit) : null),
+        deltaCoordinate(axis),
+        mathNode("mrow", mathNode("mn", "1"), scaleUnit(unitAxis)),
       ),
       mathNode("mo", ")"),
     ),
@@ -26,7 +36,10 @@ export function FixtureEquation({ description }: { description: string }) {
   const terms = [
     squareRatio("x", "m"),
     squareRatio("y", "m"),
-    ...Array.from({ length: 4 }, () => squareRatio("0", "")),
+    squareRatio("t", "t"),
+    squareRatio("d", "d"),
+    squareRatio("a", "a"),
+    squareRatio("e", "e"),
   ];
   const sum = terms.flatMap((term, index) =>
     index === 0 ? [term] : [mathNode("mo", "+"), term],
@@ -37,7 +50,8 @@ export function FixtureEquation({ description }: { description: string }) {
       display: "block",
       role: "math",
       "aria-label": description,
-      className: "min-w-max text-xl",
+      className: "min-w-max",
+      style: { fontSize: "1.25em" },
     },
     mathNode(
       "mrow",

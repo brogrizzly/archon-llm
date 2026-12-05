@@ -2155,8 +2155,50 @@ export function G4loQuantizedExercise({
 
           <div className="min-w-0 space-y-8">
             <section
+              className="min-w-0 rounded-sm border border-morgan-line p-4 sm:p-6"
+              aria-labelledby="g4lo-equation-title"
+            >
+              <h3
+                id="g4lo-equation-title"
+                className="font-code text-[11px] uppercase tracking-[.13em] text-morgan-yellow"
+              >
+                {copy.equationTitle}
+              </h3>
+              {mathDisplay === "equation" ? (
+                <div
+                  className="mt-3 w-full max-w-full overflow-x-auto py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+                  tabIndex={0}
+                  role="region"
+                  aria-label={copy.equationTitle}
+                  data-testid="fixture-equation-scroll-region"
+                >
+                  <FixtureEquation description={copy.equationAria} />
+                </div>
+              ) : null}
+              <p className="mt-3 text-base leading-7 text-morgan-muted">
+                {copy.equationWords}
+              </p>
+              <p
+                id="g4lo-input-help"
+                className="mt-3 text-sm leading-6 text-morgan-muted"
+              >
+                {copy.coordinateHelp}
+              </p>
+              <p className="mt-3 text-sm leading-6 text-morgan-muted">
+                <strong className="text-morgan-ink">{copy.scales}:</strong>{" "}
+                {copy.scalesDetails}
+              </p>
+              <p className="mt-3 text-sm leading-6 text-morgan-muted">
+                {copy.workedExample}
+              </p>
+              <p className="mt-3 text-sm leading-6 text-morgan-muted">
+                {copy.fixtureEvidence}
+              </p>
+            </section>
+
+            <section
               id="g4lo-displacement"
-      tabIndex={-1}
+              tabIndex={-1}
               className="min-w-0 rounded-sm border border-morgan-line p-4 sm:p-6"
               aria-labelledby="g4lo-input-title"
             >
@@ -2206,61 +2248,30 @@ export function G4loQuantizedExercise({
                   />
                 </label>
               </div>
-              <p id="g4lo-input-help" className="mt-3 text-sm leading-6 text-morgan-muted">
-                {copy.coordinateHelp}
-              </p>
               {coordinateError && (
                 <p className="mt-3 text-sm text-morgan-yellow" role="alert">
                   {coordinateError}
                 </p>
               )}
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-sm border border-morgan-line bg-morgan-page p-4">
-                  <p className="font-code text-[11px] uppercase tracking-[.13em] text-morgan-yellow">
-                    {copy.calculation}
-                  </p>
-                  {fixture ? (
-                    <p className="mt-2 font-editorial text-3xl" aria-live="polite">
-                      {fixture.isNoOp
-                        ? copy.noMovement
-                        : `${copy.denominator}: ${String(fixture.denominator)}`}
-                    </p>
-                  ) : (
-                    <p className="mt-2 text-sm text-morgan-muted">{copy.enterValid}</p>
-                  )}
-                  {fixture?.isNoOp && (
-                    <p className="mt-2 text-sm leading-6 text-morgan-muted">
-                      {copy.zeroDetails}
-                    </p>
-                  )}
-                </div>
-                <div className="rounded-sm border border-morgan-line bg-morgan-page p-4">
-                  <p className="font-code text-[11px] uppercase tracking-[.13em] text-morgan-yellow">
-                    {copy.scales}
-                  </p>
-                  <p className="mt-2 text-sm leading-6 text-morgan-muted">
-                    {copy.scalesDetails}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-4 rounded-sm border border-morgan-line bg-morgan-page p-4">
-                <h4 className="font-code text-[11px] uppercase tracking-[.13em] text-morgan-yellow">
-                  {copy.equationTitle}
-                </h4>
-                {mathDisplay === "equation" ? (
-                  <div
-                    className="mt-3 max-w-full overflow-x-auto py-2 focus-visible:outline focus-visible:outline-morgan-yellow"
-                    tabIndex={0}
-                    role="region"
-                    aria-label={copy.equationTitle}
-                  >
-                    <FixtureEquation description={copy.equationAria} />
-                  </div>
-                ) : null}
-                <p className="mt-3 text-base leading-7 text-morgan-muted">
-                  {copy.equationWords}
+              <div className="mt-5 rounded-sm border border-morgan-line bg-morgan-page p-4">
+                <p className="font-code text-[11px] uppercase tracking-[.13em] text-morgan-yellow">
+                  {copy.calculation}
                 </p>
+                {fixture ? (
+                  <p className="mt-2 font-editorial text-3xl" aria-live="polite">
+                    {fixture.isNoOp
+                      ? copy.noMovement
+                      : `${copy.denominator}: ${String(fixture.denominator)}`}
+                  </p>
+                ) : (
+                  <p className="mt-2 text-sm text-morgan-muted">{copy.enterValid}</p>
+                )}
+                {fixture?.isNoOp && (
+                  <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                    {copy.zeroDetails}
+                  </p>
+                )}
               </div>
             </section>
 

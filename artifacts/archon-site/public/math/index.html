@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="dark">
+    <title>Archon math and evidence guide</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --black: #000000;
+        --panel: #111111;
+        --cream: #f5f0df;
+        --muted: #d0d0c8;
+        --teal: #70a4b2;
+        --coral: #c28673;
+        --lime: #b8c76f;
+        --line: #444444;
+        --link: #b8c76f;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: clamp(1rem, 1rem + 0.2vw, 1.15rem);
+        line-height: 1.7;
+        background: var(--black);
+        color: var(--cream);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: auto; }
+      body { margin: 0; min-width: 0; background: var(--black); color: var(--cream); }
+      a { color: var(--link); text-decoration-thickness: 0.09em; text-underline-offset: 0.2em; }
+      a:hover { color: var(--cream); }
+      a:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
+        outline: 3px solid var(--lime);
+        outline-offset: 4px;
+      }
+      h1, h2, h3, h4 { line-height: 1.2; text-wrap: balance; }
+      h1 { max-width: 18ch; margin: 0.5rem 0 1rem; font-size: clamp(2.3rem, 9vw, 4.5rem); letter-spacing: -0.045em; }
+      h2 { margin: 0; font-size: clamp(1.7rem, 6vw, 2.5rem); letter-spacing: -0.025em; }
+      h3 { margin: 0 0 0.45rem; color: var(--lime); font-size: 1.05rem; }
+      h4 { margin: 1.4rem 0 0.35rem; color: var(--teal); font-size: 1rem; }
+      p { margin: 0.5rem 0 0; }
+      ul, ol { padding-inline-start: 1.35rem; }
+      li + li { margin-top: 0.4rem; }
+      code, pre, .eyebrow { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+      code { overflow-wrap: anywhere; color: var(--cream); }
+      .skip-link {
+        position: absolute; z-index: 5; inset: 0 auto auto 0;
+        transform: translateY(-150%); padding: 0.75rem 1rem;
+        background: var(--lime); color: var(--black);
+      }
+      .skip-link:focus { transform: translateY(0); }
+      .wrap { width: min(100% - 2rem, 74rem); margin-inline: auto; }
+      .site-header { border-bottom: 1px solid var(--line); }
+      .header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
+      .brand { color: var(--cream); font-weight: 750; text-decoration: none; letter-spacing: -0.04em; }
+      .brand span { color: var(--lime); }
+      .intro { padding-block: clamp(2.5rem, 8vw, 5rem); }
+      .eyebrow { color: var(--teal); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; }
+      .lede { max-width: 65ch; color: var(--muted); font-size: 1.1em; }
+      .plain-note {
+        margin-top: 1.5rem; padding: 1rem 1.1rem;
+        border-left: 4px solid var(--coral); background: var(--panel);
+      }
+      nav.contents { margin-top: 1.5rem; }
+      nav.contents ul { display: flex; flex-wrap: wrap; gap: 0.45rem 1.25rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+      main { padding-bottom: 4rem; }
+      .math-card, .ledger-card, .glossary-card, .status-card {
+        min-width: 0;
+        margin-top: 1.25rem; padding: clamp(1rem, 4vw, 2rem);
+        border: 1px solid var(--line); background: var(--panel);
+      }
+      .math-card > header { margin-bottom: 1.2rem; }
+      .math-card > header p { max-width: 70ch; color: var(--muted); }
+      .five-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
+      .part { min-width: 0; padding-top: 0.85rem; border-top: 1px solid var(--line); }
+      .part p, .part li { max-width: 76ch; }
+      .equation-region, .table-region {
+        width: 100%; min-width: 0; max-width: 100%; margin-top: 0.8rem; padding: 0.9rem;
+        overflow-x: auto; overscroll-behavior-inline: contain;
+        border: 1px solid var(--teal); background: #070b0c;
+        scrollbar-color: var(--teal) var(--panel);
+      }
+      .equation-region math { display: block; width: max-content; min-width: 100%; margin: 0.25rem 0 0.6rem; font-size: 1.2em; }
+      .equation-region pre {
+        width: max-content; min-width: 100%; margin: 0.4rem 0 0;
+        overflow: visible; color: var(--cream); font-size: 1em; line-height: 1.7;
+        white-space: pre;
+      }
+      .scroll-hint { color: var(--muted); font-size: 0.88em; }
+      .callout { padding: 0.8rem 1rem; border-left: 4px solid var(--teal); background: #071013; }
+      .caution { border-color: var(--coral); }
+      .status-tag {
+        display: inline-block; margin-top: 0.6rem; padding: 0.1rem 0.5rem;
+        border: 1px solid var(--teal); border-radius: 0.15rem; color: var(--teal);
+        font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font-size: 0.78em; font-weight: 700; letter-spacing: 0.04em;
+      }
+      details { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
+      summary { width: fit-content; cursor: pointer; color: var(--lime); font-weight: 700; }
+      details > div, details > p, details > ul { margin-top: 0.75rem; }
+      dl { display: grid; grid-template-columns: minmax(10rem, 0.6fr) minmax(0, 1.4fr); gap: 0; margin: 0; }
+      dt, dd { margin: 0; padding: 0.75rem 0; border-top: 1px solid var(--line); }
+      dt { padding-right: 1rem; color: var(--teal); font-weight: 700; }
+      dd { color: var(--muted); }
+      table { width: 100%; border-collapse: collapse; min-width: 44rem; font-size: 0.92em; }
+      th, td { padding: 0.7rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+      th { color: var(--lime); background: #171717; }
+      td { color: var(--muted); }
+      .footer { margin-top: 2rem; padding-block: 2rem; border-top: 1px solid var(--line); color: var(--muted); }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.2rem; }
+
+      @media (max-width: 36rem) {
+        .wrap { width: min(100% - 1.25rem, 74rem); }
+        .header-row { align-items: flex-start; flex-direction: column; }
+        dl { grid-template-columns: 1fr; }
+        dt { padding-bottom: 0; border-bottom: 0; }
+        dd { padding-top: 0.25rem; }
+        table { min-width: 40rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the math and evidence</a>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="brand" href="../" aria-label="Return to Archon home">archon<span>.</span></a>
+        <a href="../">Back to the Archon homepage</a>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">A readable, static reference</p>
+        <h1 id="page-title">Archon math and evidence</h1>
+        <p class="lede">Plain English comes first. Each card then names its symbols and units, works an example, points to the test evidence, and says what the result cannot prove.</p>
+        <p class="plain-note"><strong>Important:</strong> a correct calculation is not the same as a correct model answer or a measurement from a real phone. The full Anchor formula is not ready to calculate.</p>
+        <nav class="contents" aria-label="On this page">
+          <strong>Jump to:</strong>
+          <ul>
+            <li><a href="#energy">Energy</a></li>
+            <li><a href="#thermal">Thermal recovery</a></li>
+            <li><a href="#state-vector">G4LO state</a></li>
+            <li><a href="#anchor">Anchor formula</a></li>
+            <li><a href="#authority">Correlated authority</a></li>
+            <li><a href="#model-evidence">Model evidence</a></li>
+            <li><a href="#glossary">Glossary</a></li>
+            <li><a href="#ledger">Evidence ledger</a></li>
+          </ul>
+        </nav>
+      </section>
+
+      <section id="energy" class="math-card" aria-labelledby="energy-title">
+        <header>
+          <p class="eyebrow">01 / Power and energy</p>
+          <h2 id="energy-title">Adding energy from readings</h2>
+          <span class="status-tag">UNIT CHECKED · SOURCE REVIEWED</span>
+        </header>
+        <div class="five-parts">
+          <section class="part">
+            <h3>Explain</h3>
+            <p>Voltage and current give power at a reading. To estimate energy between readings, the reviewed G4LO code averages the power at each end of each time interval, then adds those interval amounts.</p>
+          </section>
+          <section class="part">
+            <h3>Define</h3>
+            <ul>
+              <li><code>Vᵢ</code> is voltage in volts (V); <code>Iᵢ</code> is current in amperes (A).</li>
+              <li><code>Pᵢ = Vᵢ × |Iᵢ|</code> is power magnitude in watts (W).</li>
+              <li><code>τᵢ</code> is a timestamp in milliseconds (ms); timestamps must increase.</li>
+              <li><code>E</code> is energy in watt-hours (Wh).</li>
+            </ul>
+          </section>
+          <section class="part">
+            <h3>Calculate</h3>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable sampled-energy equation; use the left and right arrow keys if needed">
+              <math display="block" aria-label="Energy in watt-hours is approximately the sum of each interval's average endpoint power times the interval duration in milliseconds, divided by 3,600,000.">
+                <mrow>
+                  <msub><mi>E</mi><mtext>Wh</mtext></msub><mo>≈</mo>
+                  <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>m</mi><mo>−</mo><mn>2</mn></mrow></munderover>
+                  <mfrac><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>+</mo><msub><mi>P</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><mn>2</mn></mfrac>
+                  <mo>×</mo><mfrac><mrow><msub><mi>τ</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>τ</mi><mi>i</mi></msub></mrow><mn>3,600,000</mn></mfrac>
+                </mrow>
+              </math>
+              <pre>E_Wh ≈ Σ[i=0..m-2] ((P_i + P_(i+1)) / 2) × (τ_(i+1) - τ_i)_ms / 3,600,000</pre>
+              <p class="scroll-hint">The equation may scroll sideways in this box; focus it and use the left/right arrow keys. The page itself does not scroll sideways.</p>
+            </div>
+            <p>For constant power, <code>5 W × 1,800,000 ms ÷ 3,600,000 = 2.5 Wh</code>. This is arithmetic, not a device measurement.</p>
+            <p>For a continuous model with time measured in seconds, the separate expression is <code>E_Wh = (1/3600) ∫ P_W(t) dt_s</code>. Do not mix seconds with the sampled millisecond sum.</p>
+          </section>
+          <section class="part">
+            <h3>Test</h3>
+            <p>The pinned G4LO source uses the trapezoidal mean and divides watt-milliseconds by <code>3,600,000</code>. Integration computes energy and peaks; the separate proof-record step then applies configured power, per-run energy, and thermal ceilings. Its test source checks constant 12 V × 2 A for one hour as 24 Wh and a 0-to-24 W ramp for one hour as 12 Wh; those private G4LO tests were not run in this Archon workspace.</p>
+          </section>
+          <section class="part">
+            <h3>Disclose</h3>
+            <p>The source uses absolute current, so its result is power and energy magnitude; it does not preserve charge/discharge direction and cannot establish net battery discharge. It also does not prove sensor calibration or battery life.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="thermal" class="math-card" aria-labelledby="thermal-title">
+        <header>
+          <p class="eyebrow">02 / Recovery rule</p>
+          <h2 id="thermal-title">A software thermal-recovery gate</h2>
+          <span class="status-tag">OPTIONAL INPUT · NOT A PHONE READING</span>
+        </header>
+        <div class="five-parts">
+          <section class="part">
+            <h3>Explain</h3>
+            <p>The Day 26 G4LO engine calls a run recovered only when enough time has passed since the prior run and a supplied temperature is at or below the configured recovery limit.</p>
+          </section>
+          <section class="part">
+            <h3>Define</h3>
+            <ul>
+              <li><code>t_finish</code> and <code>t_now</code> are timestamps in milliseconds.</li>
+              <li><code>t_min</code> is the minimum wait in milliseconds.</li>
+              <li><code>T_now</code> and <code>T_recovery</code> are temperatures in degrees Celsius (°C).</li>
+            </ul>
+          </section>
+          <section class="part">
+            <h3>Calculate</h3>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable thermal recovery rule">
+              <math display="block" aria-label="Elapsed time equals current time minus finish time; recovered is true only when elapsed time is non-negative and at least the minimum and current temperature is no greater than the recovery temperature.">
+                <mrow>
+                  <mi>elapsed</mi><mo>=</mo><msub><mi>t</mi><mtext>now</mtext></msub><mo>−</mo><msub><mi>t</mi><mtext>finish</mtext></msub>
+                  <mo>;</mo><mspace width="0.6em"/>
+                  <mi>recovered</mi><mo>=</mo>
+                  <mo>(</mo><mi>elapsed</mi><mo>≥</mo><msub><mi>t</mi><mtext>min</mtext></msub><mo>)</mo>
+                  <mo>∧</mo><mo>(</mo><msub><mi>T</mi><mtext>now</mtext></msub><mo>≤</mo><msub><mi>T</mi><mtext>recovery</mtext></msub><mo>)</mo>
+                  <mo>∧</mo><mo>(</mo><mi>elapsed</mi><mo>≥</mo><mn>0</mn><mo>)</mo>
+                </mrow>
+              </math>
+              <pre>elapsed_ms = now_ms - finish_ms
+recovered = elapsed_ms >= min_recovery_ms
+            AND current_temp_C <= recovery_temp_C
+            AND elapsed_ms >= 0</pre>
+            </div>
+            <p>Example: finish at <code>10,000 ms</code>, check at <code>75,000 ms</code>, minimum wait <code>60,000 ms</code>, current temperature <code>31.2 °C</code>, limit <code>32 °C</code>. Elapsed time is <code>65,000 ms</code>; both checks pass for these supplied numbers.</p>
+          </section>
+          <section class="part">
+            <h3>Test</h3>
+            <p>The pinned Day 26 test source includes a passing time-and-temperature case plus cases that fail when it is too hot or the wait is too short. The Archon resource gate is separate: it accepts a caller-provided <code>thermalOk</code> value and defers on missing or stale required readings.</p>
+          </section>
+          <section class="part">
+            <h3>Disclose</h3>
+            <p>In the G4LO proof-record method, recovery is checked only when the optional recovery state is supplied; missing supplied evidence fails that check, while omitting the optional state skips it. Archon does not connect this rule to a phone sensor. This website has no native iPhone temperature or thermal-state reading, and no physical thermal measurement was made.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="state-vector" class="math-card" aria-labelledby="state-title">
+        <header>
+          <p class="eyebrow">03 / G4LO state surface</p>
+          <h2 id="state-title">Six documented state fields</h2>
+          <span class="status-tag">SOURCE MEANINGS · UNITS OPEN</span>
+        </header>
+        <div class="five-parts">
+          <section class="part">
+            <h3>Explain</h3>
+            <p>The pinned G4LO interface document describes six fields for showing workstation state. They are design labels, not six validated sensor readings.</p>
+          </section>
+          <section class="part">
+            <h3>Define</h3>
+            <p><code>S=(x,y,t,d,a,e)</code>: x and y are workstation position; t is session continuity; d is data/ledger state; a is attention burden; e is human energy cost. The source does not specify numerical encodings or compatible units for these fields.</p>
+          </section>
+          <section class="part">
+            <h3>Calculate</h3>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable six-field G4LO state notation">
+              <math display="block" aria-label="S equals the ordered tuple x, y, t, d, a, e.">
+                <mrow><mi>S</mi><mo>=</mo><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>d</mi><mo>,</mo><mi>a</mi><mo>,</mo><mi>e</mi><mo>)</mo></mrow>
+              </math>
+              <pre>S = (x, y, t, d, a, e)</pre>
+            </div>
+            <p>Illustrative geometry only: if a point moves from <code>(0,0) mm</code> to <code>(3,4) mm</code>, its 2-D Euclidean distance is <code>√(3²+4²)=5 mm</code>. Archon's website fixture is different: with x/y scales of <code>1 m</code>, it returns a dimensionless normalized value of <code>5</code> for <code>(3 m,4 m)</code>.</p>
+          </section>
+          <section class="part">
+            <h3>Test</h3>
+            <p>The Archon host fixture uses <code>Math.hypot</code> for its separately declared normalized denominator and has five tests for 3–4–5, zero displacement, bounds, and invalid input. Those tests do not assign meanings or units to G4LO's other fields.</p>
+          </section>
+          <section class="part">
+            <h3>Disclose</h3>
+            <p>The pinned source separately describes seven interface layers. It does not use the phrase “6+1 architecture”; the two counts are not combined here. The state fields have no confirmed physical units or numeric measurement contract.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="anchor" class="math-card" aria-labelledby="anchor-title">
+        <header>
+          <p class="eyebrow">04 / Anchor formula</p>
+          <h2 id="anchor-title">Recorded, but not executable yet</h2>
+          <span class="status-tag">INCOMPLETE · NO FULL RESULT</span>
+        </header>
+        <div class="five-parts">
+          <section class="part">
+            <h3>Explain</h3>
+            <p>The supplied expression combines participant terms, divides by a six-coordinate norm, then applies an operator named <code>Π</code>. Several rules needed to produce a unique answer are still missing.</p>
+          </section>
+          <section class="part">
+            <h3>Define</h3>
+            <p>The original source expression is preserved exactly in the <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/anchor-mathematics.md">Anchor mathematics specification</a>; it uses <code>n → 11</code>, a sum over <code>i</code>, six numerator coordinates, and six denominator deltas.</p>
+          </section>
+          <section class="part">
+            <h3>Calculate</h3>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable plain-text source formula; use the left and right arrow keys if needed">
+              <pre>G4LO = lim(n → 11) Π(Σ(i=1..n) (x_i, y_i, t_i, d_i, a_i, e_i)
+                    / sqrt(Δx_i² + Δy_i² + Δt_i² + Δd_i² + Δa_i² + Δe_i²))</pre>
+              <p>The denominator-only Archon fixture is not a calculation of this expression. No full numeric output is shown.</p>
+              <p class="scroll-hint">Focus this box and use the left/right arrow keys if the formula does not fit.</p>
+            </div>
+          </section>
+          <section class="part">
+            <h3>Test</h3>
+            <p>The five Archon geometry tests verify only a bounded denominator fixture. They do not test the full equation, numerator, `Π`, or a state commit.</p>
+          </section>
+          <section class="part">
+            <h3>Disclose</h3>
+            <p>`Π`, numerator meaning and units, the meaning of the limit, threshold rules, and several coordinate encodings remain unresolved. Anchor must not invent a result or turn the fixture into a proof.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="authority" class="math-card" aria-labelledby="authority-title">
+        <header>
+          <p class="eyebrow">05 / G4LO Day 26 prototype</p>
+          <h2 id="authority-title">Agreement is not independence</h2>
+          <span class="status-tag">BOUNDED PROTOTYPE · NOT A PROBABILITY</span>
+        </header>
+        <div class="five-parts">
+          <section class="part">
+            <h3>Explain</h3>
+            <p>If several reports share the same evidence source or lineage, counting each as an independent confirmation can exaggerate support. The prototype groups reports using available structural provenance.</p>
+          </section>
+          <section class="part">
+            <h3>Define</h3>
+            <ul>
+              <li><code>N</code>: raw observations; <code>N_eff</code>: number of structural evidence clusters.</li>
+              <li><code>κ=N_eff/N</code> and <code>E=1−κ</code> are descriptive compression and echo fractions.</li>
+              <li><code>Q</code>: configured quorum; the bounded gate checks <code>N_eff ≥ Q</code>.</li>
+            </ul>
+          </section>
+          <section class="part">
+            <h3>Calculate</h3>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable structural evidence equations">
+              <math display="block" aria-label="Zero is less than or equal to effective evidence count, which is less than or equal to raw count; kappa equals effective count divided by raw count; echo fraction equals one minus kappa.">
+                <mrow>
+                  <mn>0</mn><mo>≤</mo><msub><mi>N</mi><mtext>eff</mtext></msub><mo>≤</mo><mi>N</mi>
+                  <mo>;</mo><mspace width="0.5em"/>
+                  <mi>κ</mi><mo>=</mo><msub><mi>N</mi><mtext>eff</mtext></msub><mo>/</mo><mi>N</mi>
+                  <mo>;</mo><mspace width="0.5em"/>
+                  <mi>E</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>κ</mi>
+                </mrow>
+              </math>
+              <pre>0 ≤ N_eff ≤ N
+kappa = N_eff / N
+echo_fraction = 1 - kappa
+gate: N_eff >= Q</pre>
+            </div>
+            <p>For eleven reports from one shared root, the source document's example gives <code>N=11</code> and <code>N_eff=1</code>; the prototype treats them as one structural evidence line.</p>
+          </section>
+          <section class="part">
+            <h3>Test</h3>
+            <p>The pinned source implementation clusters configured shared lineage dimensions, exposes an indeterminate result when required evidence is missing, and keeps authorization separate from proposal count. Its formula document reports 16 Day 26 test files and 152 passes; that historical count was not rerun in Archon.</p>
+          </section>
+          <section class="part">
+            <h3>Disclose</h3>
+            <p>Structural clusters do not prove statistical independence, truth, safety, or malicious-use prevention. <code>κ</code> and <code>E</code> are not probabilities or calibrated risk. The source keeps promotion human-only and marks the prototype software-model-only, replication required, and not physically validated.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="model-evidence" class="math-card" aria-labelledby="model-title">
+        <header>
+          <p class="eyebrow">06 / Model evidence</p>
+          <h2 id="model-title">A parameter count is not a trained model</h2>
+          <span class="status-tag">COUNT VERIFIED · CANDIDATE UNAPPROVED</span>
+        </header>
+        <div class="five-parts">
+          <section class="part">
+            <h3>Explain</h3>
+            <p>A parameter count is the number of learned scalar slots in a model shape. It does not say whether the weights are trained, capable, fast, small on disk, or safe to use.</p>
+          </section>
+          <section class="part">
+            <h3>Define</h3>
+            <p>The checked candidate has 32 layers, hidden size 2,048, intermediate size 8,192, 16 query heads, 4 key/value heads of width 128, vocabulary size 32,768, and tied input/output embeddings.</p>
+          </section>
+          <section class="part">
+            <h3>Calculate</h3>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable candidate parameter total">
+              <math display="block" aria-label="One billion nine hundred forty-six million two hundred eighty-eight thousand one hundred twenty-eight block parameters, plus two thousand forty-eight final normalization parameters, plus sixty-seven million one hundred eight thousand eight hundred sixty-four shared embedding parameters, equals two billion thirteen million three hundred ninety-nine thousand forty parameters.">
+                <mrow>
+                  <mn>1,946,288,128</mn><mo>+</mo><mn>2,048</mn><mo>+</mo><mn>67,108,864</mn><mo>=</mo><mn>2,013,399,040</mn>
+                </mrow>
+              </math>
+              <pre>block parameters + final norm + shared embedding
+1,946,288,128 + 2,048 + 67,108,864 = 2,013,399,040</pre>
+            </div>
+            <p>The checked-in candidate stays <code>candidate-not-approved</code>; the validator uses a meta-device graph and does not train or allocate a full 2B model.</p>
+          </section>
+          <section class="part">
+            <h3>Test</h3>
+            <p>On 5 December 2026, <code>./.pythonlibs/bin/python -m archon.validate_candidate</code> matched the analytical formula, module graph, and declared count. The same date's CPU golden test passed 1 test for the 94,528-parameter public smoke-test checkpoint using PyTorch <code>2.15.0+cpu</code>; digest <code>34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593</code>.</p>
+          </section>
+          <section class="part">
+            <h3>Disclose</h3>
+            <p>The 94,528-parameter pilot is tiny and not a general assistant. The 2B candidate is not approved or trained. A CPU golden checks repeatable output for one fixture, not language quality or physical-device performance.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="glossary" class="glossary-card" aria-labelledby="glossary-title">
+        <p class="eyebrow">Quick definitions</p>
+        <h2 id="glossary-title">Glossary</h2>
+        <p>Each definition is one sentence; open the notes below for qualifications.</p>
+        <dl>
+          <dt>Archon</dt><dd>Archon is an early language-model research project with small experimental pilots, not a general-purpose model.</dd>
+          <dt>Anchor</dt><dd>Anchor is Archon's proposed deterministic foundation and policy-binding layer, while its full execution formula remains incomplete.</dd>
+          <dt>Model</dt><dd>A model is a parameterized computation that maps supplied context to scores or generated output.</dd>
+          <dt>Training</dt><dd>Training adjusts model parameters from examples using a stated objective and update procedure.</dd>
+          <dt>Prompt</dt><dd>A prompt is the text and context supplied to a model before inference.</dd>
+          <dt>Inference</dt><dd>Inference is running a loaded model to calculate scores or generate output.</dd>
+          <dt>Checkpoint</dt><dd>A checkpoint is a saved model state and the configuration needed to reload it, not proof that it is approved or useful.</dd>
+          <dt>Seed</dt><dd>A seed is a starting value for pseudo-random choices that supports repeatable experiments but does not guarantee identical results across all software and hardware.</dd>
+          <dt>Held-out test pair</dt><dd>A held-out test pair is one prompt and expected answer kept out of training and validation for final task-specific scoring.</dd>
+          <dt>Token</dt><dd>A token is a model-specific encoded unit, so its count is not the same as characters or bytes.</dd>
+          <dt>UTF-8 byte</dt><dd>A UTF-8 byte is one 8-bit part of a text encoding, and a single visible character may use multiple bytes.</dd>
+          <dt>EOS</dt><dd>EOS is an end-of-sequence marker showing that generation stopped, not that the answer is correct.</dd>
+          <dt>Experimental quantized runtime</dt><dd>Archon's browser pilot stores an experimental row-wise INT8 weight file but dequantizes its values for floating-point computation, so it is not genuine integer arithmetic.</dd>
+          <dt>G4LO</dt><dd>G4LO is a separate bounded, local-first, human-governed design whose pinned source describes a six-field state surface and, separately, seven interface layers.</dd>
+          <dt>6+1 architecture</dt><dd>The phrase “6+1 architecture” is not in the pinned G4LO sources reviewed; those sources separately describe six state fields and seven interface layers.</dd>
+          <dt>MathCore</dt><dd>MathCore is G4LO's software validation layer for checking bounded proposals and recording decisions, not a guarantee of physical truth.</dd>
+          <dt>Ledger</dt><dd>A Ledger is an append-only event or evidence history intended to support replay, while its name alone does not guarantee tamper-proof storage or true claims.</dd>
+          <dt>Triangle Doctrine</dt><dd>The Triangle Doctrine says Probability proposes, MathCore validates, the Ledger remembers, a Human authorizes, and Reality has the last word.</dd>
+        </dl>
+        <details>
+          <summary>Advanced glossary notes and evidence categories</summary>
+          <div>
+            <p>“Established mathematics” covers standard identities and unit conversions; “implemented” means a current code path exists; “source-reported” means a pinned source document states a result that was not rerun here; “proposed” means a design is not an approved implementation; “physical validation” requires actual device observations.</p>
+            <p>For the candidate parameter derivation and model-specific limits, see the <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-2b-parameter-ledger.md">parameter ledger</a> and <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/model-card.md">model card</a>.</p>
+          </div>
+        </details>
+      </section>
+
+      <section id="ledger" class="ledger-card" aria-labelledby="ledger-title">
+        <p class="eyebrow">What the evidence supports</p>
+        <h2 id="ledger-title">Epistemic ledger</h2>
+        <p>“Verified” below means the cited check supports that narrow statement, not every claim that might be associated with it.</p>
+        <div class="table-region" tabindex="0" role="region" aria-label="Scrollable evidence ledger table">
+          <table>
+            <thead>
+              <tr><th scope="col">Statement</th><th scope="col">Status</th><th scope="col">Limit</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">5 W for 1,800,000 ms is 2.5 Wh</th><td>Calculated example</td><td>Not a device measurement.</td></tr>
+              <tr><th scope="row">The 94,528-parameter checkpoint matches its CPU golden</th><td>Verified in this workspace</td><td>One deterministic fixture, not a quality benchmark.</td></tr>
+              <tr><th scope="row">The proposed 2,013,399,040 parameter count matches its checked layout</th><td>Verified count; candidate not approved</td><td>Not full allocation, training, or deployment.</td></tr>
+              <tr><th scope="row">G4LO Day 26 reports 152 tests passed</th><td>Source-reported</td><td>Not rerun in this Archon workspace.</td></tr>
+              <tr><th scope="row">The complete Anchor formula returns a validated result</th><td>Unresolved</td><td>Π, numerator, limit, unit, and policy semantics remain open.</td></tr>
+              <tr><th scope="row">iPhone battery, thermal state, or energy per token is measured</th><td>Not verified</td><td>No physical iPhone testing in this work.</td></tr>
+              <tr><th scope="row">INT8 file means integer model computation</th><td>False for current browser runtime</td><td>Weights are dequantized for floating-point operations.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details>
+          <summary>Open source and test references</summary>
+          <div>
+            <ul>
+              <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/anchor-mathematics.md">Anchor formula specification and denominator fixture</a></li>
+              <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-2b-parameter-ledger.md">2B candidate parameter derivation</a></li>
+              <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/archon/tests/test_golden_inference.py">94,528-parameter CPU golden test</a></li>
+              <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/archon/tests/golden/pilot-smoke-inference.json">Golden prompt, completion, and digest</a></li>
+              <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/archon/validate_candidate.py">Candidate parameter validator</a></li>
+              <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/4lo-math-scan.md">Archon's pinned G4LO source review</a></li>
+              <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md">Archon Works Cited</a></li>
+              <li><a href="https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/docs/EUCLIDEAN_PASS.md">Pinned G4LO state and interface-layer source (repository access required)</a></li>
+              <li><a href="https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/src/core/mathcore/EnergyProofEngine.ts">Pinned G4LO energy and thermal implementation (repository access required)</a></li>
+              <li><a href="https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/docs/DAY_26_CORRELATED_AUTHORITY_PROTOTYPE_FORMULA.md">G4LO Day 26 protocol source (repository access required)</a></li>
+            </ul>
+            <p>The private G4LO source revision reviewed was <code>62edfb6ad70897fa15ae87cec543641ba05eec18</code>. Its formula document records the 152-test result at implementation checkpoint <code>1044661d9f7d5758464bdb04bf148f73d3b7e28b</code>; the Archon workspace did not execute those tests.</p>
+            <p>Archon commands run for the local evidence: <code>./.pythonlibs/bin/python -m unittest archon.tests.test_golden_inference -v</code> and <code>./.pythonlibs/bin/python -m archon.validate_candidate</code>.</p>
+          </div>
+        </details>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-links">
+          <a href="../">Archon homepage</a>
+          <a href="https://github.com/brogrizzly/archon-llm/blob/main/README.md">Project README</a>
+          <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md">Works Cited</a>
+          <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/4lo-math-scan.md">G4LO source review</a>
+        </div>
+        <p>Static reference page; equations and explanations remain available without JavaScript. Physical iPhone VoiceOver behavior is not verified by this browser preview.</p>
+      </footer>
+    </main>
+  </body>
+</html>
