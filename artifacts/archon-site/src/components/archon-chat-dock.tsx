@@ -102,12 +102,14 @@ export function ArchonChatDock({
           type="button"
           className="archon-chat-launch"
           onClick={() => onOpenChange(true)}
+          aria-label="Open local chat"
           aria-expanded={false}
           aria-controls={`${instanceId}-panel`}
           data-testid="button-chat-open"
         >
           <span className="archon-chat-launch-mark" aria-hidden="true">A</span>
-          <span>Open local chat</span>
+          <span className="archon-chat-launch-label">Open local chat</span>
+          <span className="archon-chat-launch-label-short" aria-hidden="true">Chat</span>
           <span className="archon-chat-live-dot" aria-hidden="true" />
         </button>
       ) : (
@@ -145,8 +147,12 @@ export function ArchonChatDock({
               Experimental 8-bit weight storage; this browser runtime dequantizes weights to floating-point values for computation.
             </p>
             <p id={speechWarningId} className="archon-chat-warning">
-              Browser speech recognition may send audio to your browser or its vendor, and may not work offline.
+              Browser speech recognition may send audio to your browser or its vendor and may not work offline. Archon does not store that audio.
             </p>
+            <nav className="archon-chat-nav" aria-label="Related Archon tests">
+              <a href="#g4lo-math" className="archon-chat-link">G4LO math check</a>
+              <a href="#benchmark-lab" className="archon-chat-link">Timing and manual battery tests</a>
+            </nav>
             {!modelReady && (
               <p className="archon-chat-note">
                 Load both verified model files in the{" "}
@@ -348,6 +354,7 @@ export function ArchonChatDock({
           border: 1px solid var(--chat-cyan); color: var(--chat-yellow);
           font-family: var(--app-font-mono, monospace); font-size: .85rem;
         }
+        .archon-chat-launch-label-short { display: none; }
         .archon-chat-live-dot { display: inline-block; width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--chat-yellow); }
         .archon-chat-live-dot.is-offline { background: var(--chat-line); }
         .archon-chat-panel {
@@ -369,6 +376,7 @@ export function ArchonChatDock({
         .archon-chat-note strong { color: var(--chat-cyan); }
         .archon-chat-link { color: var(--chat-yellow); text-decoration: underline; text-underline-offset: 3px; }
         .archon-chat-warning { border-left: 2px solid var(--chat-yellow); padding-left: .6rem; }
+        .archon-chat-nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .76rem; }
         .archon-chat-status { min-height: 38px; padding: .55rem 1rem; color: var(--chat-yellow); font-family: var(--app-font-mono, monospace); font-size: .76rem; }
         .archon-chat-error { margin: 0 .8rem .5rem; border-left: 3px solid #d38a79; background: rgb(211 138 121 / .1); padding: .55rem .65rem; color: #f0b4a1; font-size: .85rem; }
         .archon-chat-transcript { display: flex; min-height: 92px; flex: 1 1 auto; flex-direction: column; gap: .7rem; overflow-y: auto; overscroll-behavior: contain; padding: .25rem 1rem .8rem; }
@@ -412,6 +420,9 @@ export function ArchonChatDock({
         @keyframes archon-chat-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         @media (max-width: 520px) {
           .archon-chat-dock { right: max(.65rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); }
+          .archon-chat-launch { min-height: 48px; gap: .45rem; padding: .45rem .6rem; }
+          .archon-chat-launch-label { display: none; }
+          .archon-chat-launch-label-short { display: inline; }
           .archon-chat-panel { width: calc(100vw - 1.3rem); max-height: min(780px, calc(100dvh - 1.3rem - env(safe-area-inset-top))); }
           .archon-chat-shortcut { display: none; }
           .archon-chat-actions { justify-content: space-between; }

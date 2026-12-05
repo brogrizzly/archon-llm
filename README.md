@@ -31,6 +31,9 @@ its mathematical foundation.
 - [`docs/private-offline-milestone.md`](docs/private-offline-milestone.md) —
   Safetensors integrity, browser-local inference parity, and remaining phone
   checks.
+- [`docs/archon-iphone-chat-dock.md`](docs/archon-iphone-chat-dock.md) —
+  the workspace-only local chat dock, privacy controls, browser tests, and
+  physical iPhone acceptance steps.
 - [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md) —
   F32 versus experimental INT8 files, host output changes, and phone-test limits.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
@@ -155,6 +158,18 @@ inference, not a hosted inference service. The manifest is served as
 See [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
 and [`docs/archon-first-device-validation.md`](docs/archon-first-device-validation.md)
 for evidence and the still-open physical-phone checks.
+
+The unpublished workspace preview also has an **Open local chat** dock in the
+G4LO exercise. After the two public model files are verified, it runs the
+experimental INT8-weight BPE pilot in the browser worker, with a 512-byte input,
+64-token context, and 16-token output cap. It has no remote inference fallback.
+The weights are stored as INT8 but calculations currently use dequantized
+floating-point values; this is not true integer compute. Optional browser speech
+requires separate consent and may send audio to the browser/vendor. Native
+textarea paste and iPhone keyboard dictation remain distinct. The dock is not
+published, and physical Safari, VoiceOver, microphone, battery, and thermal
+acceptance remain open. See
+[`docs/archon-iphone-chat-dock.md`](docs/archon-iphone-chat-dock.md).
 
 Run the expanded host-side quantization check with:
 

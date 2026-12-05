@@ -93,6 +93,18 @@ may explicitly load previously saved and re-verified public weights without
 reselecting them. Safari Home Screen installation and physical-iPhone behavior
 remain unverified.
 
+The unpublished workspace preview now includes an **Open local chat** dock in
+the G4LO module. It uses the existing verified public BPE model worker, the
+experimental row-wise INT8 weight bundle, and no remote fallback. The runtime
+currently dequantizes weights for floating-point computation. Prompt/output
+limits are 512 UTF-8 bytes / 64 context tokens / 16 generated tokens. Browser
+speech is a separate opt-in that may be handled by the browser or its vendor;
+native textarea paste and OS keyboard dictation are not disabled. Chat text is
+page-memory-only; its explicit JSON export contains metadata, not prompt or
+reply text. This is not Anchor's immutable state Ledger. Read
+[`docs/archon-iphone-chat-dock.md`](docs/archon-iphone-chat-dock.md). Do not
+claim production publication or physical-phone acceptance from browser tests.
+
 ## User preferences
 
 _Populate as you build — explicit user instructions worth remembering across sessions._

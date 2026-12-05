@@ -431,6 +431,15 @@ async function loadSavedAndCompare(page) {
 }
 
 async function openChat(page) {
+  const launcher = await page.evaluate(`(() => {
+    const button = document.querySelector('[data-testid="button-chat-open"]');
+    return {
+      accessibleName: button.getAttribute('aria-label'),
+      visibleLabel: button.querySelector('.archon-chat-launch-label-short')?.innerText,
+      width: Math.round(button.getBoundingClientRect().width),
+      height: Math.round(button.getBoundingClientRect().height),
+    };
+  })()`);
   await page.evaluate(
     `document.querySelector('[data-testid="button-chat-open"]').click()`,
   );
@@ -441,7 +450,7 @@ async function openChat(page) {
       ),
     "Archon chat panel opened",
   );
-  return page.evaluate(`({
+  const panel = await page.evaluate(`({
     title: document.querySelector('[data-testid="panel-archon-chat"] h2')?.innerText,
     focusTag: document.activeElement?.tagName,
     focusText: document.activeElement?.innerText,
@@ -450,6 +459,7 @@ async function openChat(page) {
     localOnly: /does not send your prompt to a remote model/i.test(document.querySelector('[data-testid="panel-archon-chat"]').innerText),
     modelReady: document.querySelector('[data-testid="status-model-ready"]')?.innerText
   })`);
+  return { ...panel, launcher };
 }
 
 async function waitForChatReply(page) {
@@ -829,11 +839,34 @@ try {
   const chatNetworkEventStart = onlinePage.events.length;
   const chatOpen = await openChat(onlinePage);
   assert.equal(chatOpen.title, "Archon chat");
+  assert.equal(chatOpen.launcher.accessibleName, "Open local chat");
+  assert.equal(chatOpen.launcher.visibleLabel, "Chat");
+  assert.ok(chatOpen.launcher.width <= 130, "The phone launcher should not obscure the full-width entry CTA.");
+  assert.ok(chatOpen.launcher.height >= 44);
   assert.equal(chatOpen.focusTag, "H2", "Opening chat should move keyboard focus into the panel.");
   assert.match(chatOpen.modelReady, /Local model ready/i);
   assert.equal(chatOpen.inputFontSize, "16px", "iPhone text input must avoid browser zoom.");
   assert.ok(chatOpen.sendHeight >= 44, "Touch controls must be at least 44 CSS pixels tall.");
   assert.equal(chatOpen.localOnly, true);
+  await onlinePage.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
+  const chatReducedMotion = await onlinePage.evaluate(`({
+    animation: getComputedStyle(document.querySelector('[data-testid="panel-archon-chat"]')).animationName,
+    transition: getComputedStyle(document.querySelector('[data-testid="panel-archon-chat"]')).transitionDuration
+  })`);
+  assert.equal(chatReducedMotion.animation, "none");
+  assert.equal(chatReducedMotion.transition, "0s");
+  const chatAxTree = await onlinePage.send("Accessibility.getFullAXTree");
+  assert.ok(
+    chatAxTree.nodes.some(
+      (node) =>
+        node.role?.value === "log" &&
+        node.name?.value === "Conversation",
+    ),
+    "The transcript should expose a screen-reader live log.",
+  );
+  await onlinePage.send("Emulation.setEmulatedMedia", { features: [] });
   const chatTabPath = [];
   let chatInputFocused = false;
   for (let index = 0; index < 10 && !chatInputFocused; index += 1) {
@@ -863,6 +896,19 @@ try {
   );
   assert.equal(promptClearedAfterAck, true, "The prompt should clear only after the worker replies.");
 
+  await onlinePage.evaluate(`(() => {
+    const nativeWrite = navigator.clipboard?.writeText?.bind(navigator.clipboard) ??
+      (async () => { throw new Error('clipboard unavailable'); });
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.__archonClipboardText = text;
+          return nativeWrite(text);
+        }
+      }
+    });
+  })()`);
   await clickElement(
     onlinePage,
     '.archon-chat-message.is-assistant [data-testid^="button-copy-message-"]',
@@ -875,6 +921,8 @@ try {
     "explicit per-message copy success announcement",
   );
   assert.equal(copySucceeded, true);
+  const copiedText = await onlinePage.evaluate("window.__archonClipboardText");
+  assert.equal(copiedText, onlineChatReply.text, "Copy should pass the exact assistant text to the browser clipboard.");
   await onlinePage.evaluate(`(() => {
     const nativeWrite = navigator.clipboard?.writeText?.bind(navigator.clipboard) ??
       (async () => { throw new Error('clipboard unavailable'); });
@@ -941,6 +989,52 @@ try {
   assert.equal(JSON.stringify(exportedChatLedger).includes(chatPrompt), false);
   assert.equal(JSON.stringify(exportedChatLedger).includes(onlineChatReply.text), false);
 
+  const longContextPrompt =
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{};':,./<>?".repeat(2);
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="input-chat-prompt"]').focus()`,
+  );
+  await onlinePage.send("Input.insertText", { text: longContextPrompt });
+  assert.equal(
+    await onlinePage.evaluate(
+      `document.querySelector('[data-testid="button-chat-submit"]').disabled`,
+    ),
+    false,
+    "A prompt within the byte cap can still be rejected by the model token context.",
+  );
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-chat-submit"]').click()`,
+  );
+  const contextError = await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.querySelector('[data-testid="status-chat-error"]')?.innerText || ''`,
+      ),
+    "model context boundary error",
+  );
+  assert.match(contextError, /model context is 64/i);
+  const preservedContextDraft = await onlinePage.evaluate(`({
+    value: document.querySelector('[data-testid="input-chat-prompt"]').value,
+    modelReady: document.querySelector('[data-testid="status-model-ready"]').innerText
+  })`);
+  assert.equal(preservedContextDraft.value, longContextPrompt);
+  assert.match(preservedContextDraft.modelReady, /Local model ready/);
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-chat-clear"]').click()`,
+  );
+  const pasteEvent = await onlinePage.evaluate(`(() => {
+    const input = document.querySelector('[data-testid="input-chat-prompt"]');
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: new DataTransfer(),
+    });
+    input.dispatchEvent(event);
+    return { tagName: input.tagName, defaultPrevented: event.defaultPrevented };
+  })()`);
+  assert.equal(pasteEvent.tagName, "TEXTAREA");
+  assert.equal(pasteEvent.defaultPrevented, false, "The app must not block the browser's native paste event.");
+
   const speechDisabledBeforeConsent = await onlinePage.evaluate(
     `document.querySelector('[data-testid="button-speech-toggle"]').disabled`,
   );
@@ -999,12 +1093,12 @@ try {
   const speechLedger = JSON.parse(
     await readFile(path.join(profile, speechLedgerFile), "utf8"),
   );
-  assert.equal(speechLedger.records.length, 2);
-  assert.equal(speechLedger.records[1].source, "web-speech");
+  assert.equal(speechLedger.records.length, 1);
+  assert.equal(speechLedger.records[0].source, "web-speech");
   assert.equal(JSON.stringify(speechLedger).includes(speechPrompt), false);
-  assert.equal("prompt" in speechLedger.records[1], false);
-  assert.equal("output" in speechLedger.records[1], false);
-  assert.equal("text" in speechLedger.records[1], false);
+  assert.equal("prompt" in speechLedger.records[0], false);
+  assert.equal("output" in speechLedger.records[0], false);
+  assert.equal("text" in speechLedger.records[0], false);
 
   await onlinePage.evaluate(`(() => {
     document.querySelector('[data-testid="button-speech-toggle"]').click();
@@ -1621,15 +1715,19 @@ try {
         onlineComparison,
         chatDock: {
           panel: chatOpen,
+          reducedMotion: chatReducedMotion,
+          transcriptInAccessibilityTree: true,
           keyboardTabPath: chatTabPath,
           rawOutput: onlineChatReply,
           promptClearedAfterAck,
           copySucceeded,
           copyFailureAnnounced: copyFailure,
+          clipboardWritePayloadExact: copiedText === onlineChatReply.text,
+          pasteEventNotBlocked: !pasteEvent.defaultPrevented,
           exportedRecords: exportedChatLedger.records.length,
           metadataContainsPromptOrOutput: false,
           speechPromptOutput: speechChatReply,
-          speechMetadataSource: speechLedger.records[1].source,
+          speechMetadataSource: speechLedger.records[0].source,
           watchdogAndStaleCallbackCheck: speechTimeout,
           cleared: chatCleared,
           focusRestoredOnClose: chatFocusRestored,
@@ -1668,16 +1766,30 @@ try {
   throw error;
 } finally {
   browser.close();
-  chrome.kill("SIGTERM");
-  await new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      chrome.kill("SIGKILL");
-      resolve();
-    }, 5_000);
-    chrome.once("exit", () => {
-      clearTimeout(timer);
-      resolve();
+  if (chrome.exitCode === null && chrome.signalCode === null) {
+    await new Promise((resolve) => {
+      const finish = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(() => {
+        if (chrome.exitCode === null && chrome.signalCode === null) {
+          try {
+            chrome.kill("SIGKILL");
+          } catch {
+            // Chromium may exit between the state check and signal.
+          }
+        }
+        finish();
+      }, 5_000);
+      chrome.once("exit", finish);
+      try {
+        chrome.kill("SIGTERM");
+      } catch {
+        finish();
+      }
+      if (chrome.exitCode !== null || chrome.signalCode !== null) finish();
     });
-  });
+  }
   await rm(profile, { recursive: true, force: true });
 }
