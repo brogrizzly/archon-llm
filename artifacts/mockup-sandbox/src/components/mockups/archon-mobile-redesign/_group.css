@@ -1,0 +1,30 @@
+:root {
+  --c64-black: #000000;
+  --c64-white: #ffffff;
+  --c64-red: #68372b;
+  --c64-light-red: #9a6759;
+  --c64-cyan: #70a4b2;
+  --c64-blue: #352879;
+  --c64-yellow: #b8c76f;
+  --c64-light-blue: #6c5eb5;
+  --c64-dark-grey: #444444;
+  --c64-light-grey: #959595;
+  --morgan-page: var(--c64-black);
+  --morgan-panel: var(--c64-black);
+  --morgan-ink: var(--c64-white);
+  --morgan-muted: var(--c64-light-grey);
+  --morgan-line: var(--c64-dark-grey);
+  --app-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --app-font-serif: Georgia, "Times New Roman", serif;
+  --app-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--c64-black); }
+body { margin: 0; background: var(--c64-black); color: var(--c64-white); font-family: var(--app-font-sans); }
+.font-code { font-family: var(--app-font-mono); }
+.font-editorial { font-family: var(--app-font-serif); }
+.archon-site { min-height: 100dvh; color: var(--morgan-ink); background: var(--morgan-page); line-height: 1.65; }
+.archon-site a, .archon-site button { color: inherit; font: inherit; }
+.archon-site :focus-visible { outline: 3px solid var(--c64-yellow); outline-offset: 4px; }
