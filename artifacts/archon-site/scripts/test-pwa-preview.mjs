@@ -848,12 +848,23 @@ try {
     assert.equal(model.sha256, model.expectedSha256);
   }
 
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `Boolean(document.querySelector('[data-testid="logo-morgan-company"]')?.complete &&
+                 document.querySelector('[data-testid="logo-morgan-company"]')?.naturalWidth > 0)`,
+      ),
+    "Morgan Company logo loaded from the local project asset",
+  );
+
   const readingPath = await onlinePage.evaluate(`(() => {
     const ids = [
       "hero-title",
       "plain-language",
       "approach",
       "use-archon",
+      "public-demo",
+      "evidence-pilot",
       "research",
       "offline-model-lab",
       "g4lo-math",
@@ -867,6 +878,9 @@ try {
     );
     const access = document.querySelector('[data-testid="button-accessibility-settings"]').getBoundingClientRect();
     const launch = document.querySelector('[data-testid="button-launch-menu"]').getBoundingClientRect();
+    const guideLink = document.querySelector('[data-testid="link-beginner-guide"]');
+    const textDemoLink = document.querySelector('[data-testid="link-text-model-demo"]');
+    const companyLogo = document.querySelector('[data-testid="logo-morgan-company"]');
     const bibliographyNote = [...document.querySelectorAll("#research p")]
       .map((paragraph) => paragraph.textContent?.trim() || "")
       .find((text) => text.includes("The 4LO repository is private")) || "";
@@ -891,9 +905,20 @@ try {
       g4loUnresolvedDetailsCollapsed: document.querySelector('[data-testid="g4lo-unresolved-details"]')?.open === false,
       defaultMathDisplay: document.querySelector("#site-math-display")?.value,
       storyLinks: {
-        evidence: document.querySelector('[data-testid="link-story-evidence"]')?.getAttribute("href"),
         math: document.querySelector('[data-testid="link-story-math"]')?.getAttribute("href"),
         docs: document.querySelector('[data-testid="link-story-docs"]')?.getAttribute("href")
+      },
+      heroLinks: {
+        guide: guideLink?.getAttribute("href"),
+        textDemo: textDemoLink?.getAttribute("href"),
+        distinctDestinations: guideLink?.getAttribute("href") !== textDemoLink?.getAttribute("href"),
+      },
+      modelDemoHasGenerator: Boolean(
+        document.querySelector('#public-demo [data-testid="button-run-public-demo"]'),
+      ),
+      companyLogo: {
+        loaded: Boolean(companyLogo?.complete && companyLogo.naturalWidth > 0),
+        source: companyLogo?.getAttribute("src") || "",
       },
       oneLaunchMenu: document.querySelectorAll('[data-testid="button-launch-menu"]').length === 1,
       noSeparateHamburger: !document.querySelector('[data-testid="button-menu"]'),
@@ -924,10 +949,17 @@ try {
   assert.equal(readingPath.g4loUnresolvedDetailsCollapsed, true);
   assert.equal(readingPath.defaultMathDisplay, "words");
   assert.deepEqual(readingPath.storyLinks, {
-    evidence: "#evidence-pilot",
     math: "/math/",
     docs: "#research",
   });
+  assert.deepEqual(readingPath.heroLinks, {
+    guide: "#plain-language",
+    textDemo: "#public-demo",
+    distinctDestinations: true,
+  });
+  assert.equal(readingPath.modelDemoHasGenerator, true);
+  assert.equal(readingPath.companyLogo.loaded, true);
+  assert.match(readingPath.companyLogo.source, /morgan-company-logo\.webp/);
   assert.equal(readingPath.oneLaunchMenu, true);
   assert.equal(readingPath.noSeparateHamburger, true);
   assert.equal(readingPath.accessAndLaunchControlsShareRow, true);
@@ -941,7 +973,7 @@ try {
   );
   assert.equal(readingPath.worksCitedPosition, 1);
   assert.equal(readingPath.worksCitedLinkCount, 1);
-  assert.match(readingPath.anchorMathLinkText, /Anchor math/);
+  assert.match(readingPath.anchorMathLinkText, /Anchor formula notes/);
   assert.match(readingPath.parameterLedgerLinkText, /2B candidate parameter count/);
   assert.equal(
     readingPath.parameterLedgerLinkHref,
@@ -950,6 +982,46 @@ try {
   assert.equal(readingPath.noPrivateRepositoryLink, true);
   assert.equal(readingPath.bigfootAtBottom, true);
 
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="link-text-model-demo"]').click()`,
+  );
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `location.hash === '#public-demo' &&
+         document.activeElement?.id === 'public-demo'`,
+      ),
+    "hero link reached and focused the real text-generation form",
+  );
+  await clickElement(onlinePage, '[data-testid="button-run-public-demo"]');
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `Boolean(document.querySelector('[data-testid="result-public-demo"]') ||
+                 document.querySelector('[data-testid="status-public-demo-error"]'))`,
+      ),
+    "bounded public text-model result",
+  );
+  const publicDemoRun = await onlinePage.evaluate(`(() => ({
+    prompt: document.querySelector('[data-testid="input-public-demo-prompt"]')?.value || "",
+    resultVisible: Boolean(document.querySelector('[data-testid="result-public-demo"]')),
+    generatedText: document.querySelector('[data-testid="text-public-demo-response"]')?.textContent || "",
+    finishReason: document.querySelector('[data-testid="result-public-demo"] p:last-child')?.textContent || "",
+    error: document.querySelector('[data-testid="status-public-demo-error"]')?.textContent || ""
+  }))()`);
+  assert.equal(publicDemoRun.error, "", `The text-generation demo failed: ${publicDemoRun.error}`);
+  assert.equal(publicDemoRun.resultVisible, true);
+  assert.ok(publicDemoRun.prompt.length > 0);
+  assert.ok(publicDemoRun.finishReason.length > 0);
+  console.log("Verified actual public model demo:", JSON.stringify(publicDemoRun));
+
+  await onlinePage.evaluate(`(() => {
+    const image = document.querySelector('[data-testid="header-mascot"]');
+    image.style.animation = 'none';
+    void image.offsetWidth;
+    image.style.animation = '';
+  })()`);
+  await sleep(1_100);
   const mascotStart = await onlinePage.evaluate(`(() => {
     const header = document.querySelector('.site-header');
     const track = document.querySelector('[data-testid="header-mascot-track"]');
@@ -1225,6 +1297,19 @@ try {
     `document.querySelector('[data-testid="link-launch-math-reference"]')?.href || ''`,
   );
   assert.equal(launchMathReferenceHref, homepageMathLink.href);
+  const launchDestinations = await onlinePage.evaluate(`(() => {
+    const links = [...document.querySelectorAll('#launch-menu-panel a')];
+    const destinations = links.map((link) => link.getAttribute('href'));
+    return {
+      destinations,
+      unique: new Set(destinations).size === destinations.length,
+      textDemo: document.querySelector('[data-testid="link-launch-text-demo"]')?.getAttribute('href'),
+      countTest: document.querySelector('[data-testid="link-launch-count"]')?.getAttribute('href'),
+    };
+  })()`);
+  assert.equal(launchDestinations.unique, true, "Launch menu entries should lead to distinct destinations.");
+  assert.equal(launchDestinations.textDemo, "#public-demo");
+  assert.equal(launchDestinations.countTest, "#evidence-pilot");
   const keyboardMenuPath = [];
   let focusedLaunchLink = "";
   for (let index = 0; index < 10 && focusedLaunchLink !== "link-launch-exercise"; index += 1) {

@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 
-const EXAMPLE_PROMPT = "What does a pilot test?";
+const EXAMPLE_PROMPT = "A small language model";
 const MAX_PROMPT_BYTES = 8_192;
 const promptSchema = z.object({
   prompt: z
@@ -115,19 +115,21 @@ export function PublicDemo() {
   return (
     <div className="grid min-w-0 md:grid-cols-[minmax(0,1fr)_320px]">
       <section
-        className="min-w-0 px-5 py-7 sm:px-8 sm:py-9 md:px-10 md:py-11"
+        id="public-demo"
+        tabIndex={-1}
+        className="scroll-mt-8 min-w-0 px-5 py-7 sm:px-8 sm:py-9 md:px-10 md:py-11"
         aria-labelledby="public-demo-prompt-title"
       >
         <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="mb-2 font-code text-[12px] uppercase tracking-[.16em] text-morgan-yellow">
-              Small text-generation demo
+              Public model · runs on Replit
             </p>
             <h3
               id="public-demo-prompt-title"
               className="font-editorial text-3xl tracking-[-.035em] sm:text-4xl"
             >
-              Try a short prompt
+              Generate text with Archon
             </h3>
           </div>
           <span className="rounded-sm border border-morgan-line px-3 py-2 font-code text-xs text-morgan-muted">
@@ -136,9 +138,10 @@ export function PublicDemo() {
         </div>
 
         <p className="mb-6 max-w-2xl text-sm leading-6 text-morgan-muted">
-          This very small model predicts what text might come next. It is an
-          experiment, not a reliable assistant: it may repeat itself, stop
-          early, or be wrong. It cannot use tools or take actions.
+          Enter a short opening and the model will continue it. This is real
+          generation from the public 94,528-parameter pilot. It runs on Replit,
+          not on your phone, and needs the internet. It is not an assistant: it
+          may repeat itself, stop early, or produce text that makes no sense.
         </p>
 
         <Form {...form}>
@@ -160,7 +163,7 @@ export function PublicDemo() {
                       {...field}
                       rows={3}
                       maxLength={MAX_PROMPT_BYTES}
-                      placeholder="Example: What does a pilot test?"
+                      placeholder="Example: A small language model"
                       data-testid="input-public-demo-prompt"
                       className="min-h-28 resize-y rounded-sm border-morgan-line bg-morgan-page px-4 py-3 text-base leading-6 text-morgan-ink placeholder:text-morgan-muted focus-visible:ring-morgan-cyan"
                     />
@@ -182,7 +185,7 @@ export function PublicDemo() {
                 data-testid="button-run-public-demo"
                 className="inline-flex min-h-12 w-full items-center justify-center rounded-sm border border-morgan-yellow bg-morgan-yellow px-5 py-3 text-sm font-semibold text-morgan-blue transition-colors hover:bg-morgan-cyan disabled:cursor-wait disabled:opacity-60 sm:w-auto"
               >
-                {generation.isPending ? "Generating text…" : "Generate a response"}
+                {generation.isPending ? "Generating text…" : "Generate text"}
               </button>
               <button
                 type="button"
@@ -230,7 +233,7 @@ export function PublicDemo() {
                 id="public-demo-result-title"
                 className="text-sm font-semibold text-morgan-ink"
               >
-                Model response
+                Generated text
               </h4>
               <span className="font-code text-xs text-morgan-muted">
                 model ID {result.model_digest.slice(0, 12)}
@@ -263,7 +266,7 @@ export function PublicDemo() {
         <p className="font-code text-[12px] uppercase tracking-[.16em] text-morgan-yellow">
           About this model
         </p>
-        <h3 className="mt-4 font-editorial text-3xl">Small text model</h3>
+        <h3 className="mt-4 font-editorial text-3xl">A small text predictor</h3>
         <dl className="mt-6 divide-y divide-morgan-line border-y border-morgan-line">
           <div className="py-4">
             <dt className="text-xs text-morgan-muted">Training run</dt>

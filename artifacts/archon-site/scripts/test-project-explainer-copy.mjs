@@ -14,6 +14,10 @@ const componentSource = await readFile(
   "utf8",
 );
 const appSource = await readFile(path.join(packageRoot, "src/App.tsx"), "utf8");
+const publicDemoSource = await readFile(
+  path.join(packageRoot, "src/components/public-demo.tsx"),
+  "utf8",
+);
 const offlinePanelSource = await readFile(
   path.join(packageRoot, "src/components/offline-pilot-panel.tsx"),
   "utf8",
@@ -170,10 +174,18 @@ assert.ok(
 );
 assert.match(appSource, /What changes when AI has to fit one phone’s memory/);
 assert.match(appSource, /Battery is truth/);
-assert.match(appSource, /The model predicts\.<br \/>People decide\./);
-assert.match(appSource, /data-testid="link-story-evidence"/);
+assert.match(appSource, /People stay in charge\./);
 assert.match(appSource, /data-testid="link-story-math"/);
 assert.match(appSource, /data-testid="link-story-docs"/);
+assert.match(appSource, /data-testid="link-text-model-demo"/);
+assert.match(appSource, /href="#public-demo"/);
+assert.match(appSource, /images\/brand\/morgan-company-logo\.webp/);
+assert.match(publicDemoSource, /id="public-demo"/);
+assert.match(publicDemoSource, /Generate text with Archon/);
+assert.match(publicDemoSource, /runs on Replit/);
+assert.match(publicDemoSource, /Generate text/);
+assert.doesNotMatch(appSource, /Go to the count-reading demo|Try a model demo/);
+assert.doesNotMatch(appSource, /link-try-demos/);
 assert.match(appSource, /Technical deep dives/);
 assert.doesNotMatch(appSource, /what the math actually proves/i);
 assert.doesNotMatch(appSource, /id="status-title"/);

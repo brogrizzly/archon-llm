@@ -60,7 +60,7 @@ type ProjectExplainerCopy = {
 
 export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = {
   "en-US": {
-    eyebrow: "Start here · beginner guide",
+    eyebrow: "Beginner guide · one example",
     title: "Archon, explained like I’m five",
     example: "Imagine a note that says, “There are 3 apples in box 8.” Ask how many apples, and the expected answer is “3.” If the note does not say how many apples, the expected answer is “unknown.” Archon practices reading notes like this, but it can still get either answer wrong.",
     runtimeLabel: "Where Archon runs today and its design goal",
@@ -133,7 +133,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
     metrics: ["Seed", "Update step", "Loss", "Answers", "Pairs"],
   },
   "en-GB": {
-    eyebrow: "Start here · beginner guide",
+    eyebrow: "Beginner guide · one example",
     title: "Archon, explained like I’m five",
     example: "Imagine a note that says, “There are 3 apples in box 8.” Ask how many apples, and the expected answer is “3.” If the note does not say how many apples, the expected answer is “unknown.” Archon practises reading notes like this, but it can still get either answer wrong.",
     runtimeLabel: "Where Archon runs today and its design goal",
@@ -206,7 +206,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
     metrics: ["Seed", "Update step", "Loss", "Answers", "Pairs"],
   },
   es: {
-    eyebrow: "Empieza aquí · guía para principiantes",
+    eyebrow: "Guía para principiantes · un ejemplo",
     title: "Archon explicado como si tuviera cinco años",
     example: "Imagina una nota que dice: «Hay 3 manzanas en la caja 8». Si preguntas cuántas manzanas hay, la respuesta esperada es «3». Si la nota no indica la cantidad, la respuesta esperada es «desconocido». Archon practica la lectura de notas así, pero aún puede equivocarse en cualquiera de las dos respuestas.",
     runtimeLabel: "Dónde funciona Archon hoy y cuál es su objetivo",
@@ -279,7 +279,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
     metrics: ["Semilla", "Paso", "Pérdida", "Respuestas", "Pares"],
   },
   fr: {
-    eyebrow: "Commencer ici · guide pour débuter",
+    eyebrow: "Guide pour débuter · un exemple",
     title: "Archon expliqué comme si j’avais cinq ans",
     example: "Imaginez une note qui dit : « Il y a 3 pommes dans la boîte 8. » Si vous demandez combien il y a de pommes, la réponse attendue est « 3 ». Si la note ne donne pas la quantité, la réponse attendue est « inconnu ». Archon s’entraîne à lire ce type de note, mais peut encore se tromper dans les deux cas.",
     runtimeLabel: "Où Archon fonctionne aujourd’hui et son objectif",
@@ -352,7 +352,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
     metrics: ["Graine", "Étape", "Perte", "Réponses", "Paires"],
   },
   ja: {
-    eyebrow: "まずはこちら · 初心者向けガイド",
+    eyebrow: "初心者向けガイド · 具体例",
     title: "Archon をやさしく説明すると",
     example: "「8番の箱にりんごが3個あります」と書かれたメモを想像してください。りんごの数を聞かれたとき、期待される答えは「3」です。メモに数が書かれていなければ、期待される答えは「不明」です。Archon はこのようなメモを読む練習をしますが、どちらの答えも間違えることがあります。",
     runtimeLabel: "現在の Archon の実行場所と設計目標",
@@ -425,7 +425,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
     metrics: ["シード", "更新回数", "損失", "回答", "ペア"],
   },
   ko: {
-    eyebrow: "먼저 읽기 · 초보자 안내",
+    eyebrow: "초보자 안내 · 구체적인 예시",
     title: "아주 쉽게 설명하는 Archon",
     example: "“8번 상자에 사과가 3개 있습니다”라고 적힌 메모를 떠올려 보세요. 사과가 몇 개인지 물으면 기대되는 답은 “3”입니다. 메모에 개수가 없으면 기대되는 답은 “알 수 없음”입니다. Archon은 이런 메모를 읽는 연습을 하지만 두 답을 모두 틀릴 수 있습니다.",
     runtimeLabel: "현재 Archon이 실행되는 곳과 설계 목표",
@@ -498,7 +498,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
     metrics: ["시드", "업데이트 단계", "손실", "답", "쌍"],
   },
   uk: {
-    eyebrow: "Почніть тут · посібник для початківців",
+    eyebrow: "Пояснення для початківців · приклад",
     title: "Archon простими словами",
     example: "Уявіть записку: «У коробці 8 лежать 3 яблука». Якщо запитати, скільки там яблук, очікувана відповідь — «3». Якщо кількість у записці не вказана, очікувана відповідь — «невідомо». Archon тренується читати такі записки, але може помилитися в обох випадках.",
     runtimeLabel: "Де зараз працює Archon і якою є мета розробки",
