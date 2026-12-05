@@ -11,6 +11,10 @@ import { getG4loCopy } from "./g4lo-copy";
 import { getPwaInstallCopy } from "./pwa-install-copy";
 import { FixtureEquation } from "./fixture-equation";
 import {
+  ArchonChatDock,
+  type ArchonChatMessage,
+} from "./archon-chat-dock";
+import {
   BenchmarkLab,
   type BenchmarkMode,
   type BenchmarkProfile,
@@ -30,6 +34,14 @@ import {
   readBenchmarkHistory,
   removeBenchmarkHistory,
 } from "@/lib/benchmark-history";
+import {
+  createChatLedgerEntry,
+  exportChatLedgerJson,
+  MAX_CHAT_LEDGER_ENTRIES,
+  type ArchonChatLedgerEntry,
+  type ChatInputSource,
+  type ChatRunOutcome,
+} from "@/lib/archon-chat-ledger";
 
 type BundleRecord = PublicBpeBundleExpectation & {
   readonly file: string;
@@ -187,6 +199,16 @@ type WorkerMessage =
       readonly quantizedFirstTokenMs: number | null;
     }
   | {
+      readonly type: "chat-result";
+      readonly requestId: string;
+      readonly text: string | null;
+      readonly finishReason: string;
+      readonly tokenCount: number;
+      readonly durationMs: number;
+      readonly firstTokenMs: number | null;
+      readonly modelDigest: string;
+    }
+  | {
       readonly type: "benchmark-progress";
       readonly id: string;
       readonly completedRuns: number;
@@ -222,6 +244,45 @@ type ComparisonWorker = Worker & {
 
 const manifestUrl = `${import.meta.env.BASE_URL}models/archon-bpe-manifest.json`;
 const modelPromptLimitBytes = 512;
+const speechWatchdogMs = 45_000;
+
+type SpeechRecognitionResultLike = {
+  readonly isFinal?: boolean;
+  readonly 0?: { readonly transcript?: string };
+};
+
+type SpeechResultEventLike = Event & {
+  readonly results: ArrayLike<SpeechRecognitionResultLike>;
+};
+
+type SpeechErrorEventLike = Event & { readonly error?: string };
+
+type BrowserSpeechRecognition = {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  maxAlternatives: number;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechResultEventLike) => void) | null;
+  onerror: ((event: SpeechErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+};
+
+type BrowserSpeechRecognitionConstructor = new () => BrowserSpeechRecognition;
+
+function getBrowserSpeechRecognitionConstructor():
+  | BrowserSpeechRecognitionConstructor
+  | null {
+  if (typeof window === "undefined") return null;
+  const speechWindow = window as Window & {
+    SpeechRecognition?: BrowserSpeechRecognitionConstructor;
+    webkitSpeechRecognition?: BrowserSpeechRecognitionConstructor;
+  };
+  return speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition ?? null;
+}
 
 function parseManifest(value: unknown): BundleManifest {
   if (!value || typeof value !== "object") {
@@ -341,6 +402,51 @@ function finishDescription(
   }
 }
 
+function chatOutcomeFromFinishReason(reason: string): ChatRunOutcome {
+  if (
+    reason === "eos" ||
+    reason === "max_new_tokens" ||
+    reason === "invalid_output"
+  ) {
+    return reason;
+  }
+  return "runtime_error";
+}
+
+async function copyTextFromExplicitGesture(text: string): Promise<void> {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {
+      // Try the selection-based fallback while still inside the user's gesture.
+    }
+  }
+
+  const activeElement =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+  const temporaryInput = document.createElement("textarea");
+  temporaryInput.value = text;
+  temporaryInput.readOnly = true;
+  temporaryInput.setAttribute("aria-hidden", "true");
+  temporaryInput.tabIndex = -1;
+  temporaryInput.style.position = "fixed";
+  temporaryInput.style.left = "-10000px";
+  temporaryInput.style.top = "0";
+  document.body.append(temporaryInput);
+  temporaryInput.select();
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } finally {
+    temporaryInput.remove();
+    activeElement?.focus();
+  }
+  if (!copied) throw new Error("Clipboard write was rejected.");
+}
+
 function OutputCard({
   title,
   subtitle,
@@ -458,6 +564,21 @@ export function G4loQuantizedExercise({
   const [networkOnline, setNetworkOnline] = useState(
     typeof navigator === "undefined" ? false : navigator.onLine,
   );
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatDraft, setChatDraft] = useState("");
+  const [chatMessages, setChatMessages] = useState<ArchonChatMessage[]>([]);
+  const [chatLedger, setChatLedger] = useState<ArchonChatLedgerEntry[]>([]);
+  const [chatStatus, setChatStatus] = useState(
+    "Chat stays in this page. Export includes metadata only, never prompt or reply text.",
+  );
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [speechConsent, setSpeechConsent] = useState(false);
+  const [speechListening, setSpeechListening] = useState(false);
+  const [speechStatus, setSpeechStatus] = useState(
+    getBrowserSpeechRecognitionConstructor()
+      ? "Optional browser speech is off until you consent."
+      : "Speech recognition is not available in this browser.",
+  );
   const activeBenchmarkRef = useRef<{
     id: string;
     mode: BenchmarkMode;
@@ -480,6 +601,16 @@ export function G4loQuantizedExercise({
   const modelLoadStartedAtRef = useRef<number | null>(null);
   const modelLoadDurationMsRef = useRef<number | null>(null);
   const workerRef = useRef<ComparisonWorker | null>(null);
+  const activeChatRef = useRef<{
+    requestId: string;
+    ledgerId: string;
+    prompt: string;
+  } | null>(null);
+  const chatInputSourceRef = useRef<ChatInputSource>("unknown");
+  const chatRequestSequenceRef = useRef(0);
+  const speechSessionSequenceRef = useRef(0);
+  const speechRecognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+  const speechWatchdogRef = useRef<number | null>(null);
 
   const appendBenchmarkRecord = (record: BenchmarkRecord) => {
     setBenchmarkRecords((records) => [record, ...records]);
@@ -556,6 +687,176 @@ export function G4loQuantizedExercise({
     setBenchmarkProgress(null);
     setBenchmarkError(status === "failed" ? reason : null);
   };
+
+  const updateChatLedgerEntry = (
+    id: string,
+    update: Partial<ArchonChatLedgerEntry>,
+  ) => {
+    setChatLedger((records) =>
+      records.map((record) =>
+        record.id === id ? { ...record, ...update } : record,
+      ),
+    );
+  };
+
+  const finishActiveChat = (
+    outcome: ChatRunOutcome,
+    message: string,
+    errorMessage?: string,
+  ) => {
+    const activeChat = activeChatRef.current;
+    if (!activeChat) return;
+    activeChatRef.current = null;
+    updateChatLedgerEntry(activeChat.ledgerId, { outcome });
+    setBusy(false);
+    setChatStatus(message);
+    if (errorMessage) setChatError(errorMessage);
+  };
+
+  const clearSpeechWatchdog = () => {
+    if (speechWatchdogRef.current !== null) {
+      window.clearTimeout(speechWatchdogRef.current);
+      speechWatchdogRef.current = null;
+    }
+  };
+
+  const stopBrowserSpeech = (message: string, abort = true) => {
+    speechSessionSequenceRef.current += 1;
+    clearSpeechWatchdog();
+    const recognition = speechRecognitionRef.current;
+    speechRecognitionRef.current = null;
+    setSpeechListening(false);
+    setSpeechStatus(message);
+    if (recognition) {
+      try {
+        if (abort) recognition.abort();
+        else recognition.stop();
+      } catch {
+        // The recognition session may already have ended.
+      }
+    }
+  };
+
+  const startBrowserSpeech = () => {
+    const Recognition = getBrowserSpeechRecognitionConstructor();
+    if (!speechConsent || !Recognition) {
+      setSpeechStatus(
+        Recognition
+          ? "Turn on consent before starting browser speech."
+          : "Speech recognition is not available in this browser.",
+      );
+      return;
+    }
+    if (speechRecognitionRef.current) {
+      stopBrowserSpeech("Stopped listening. Review the draft before running it.");
+      return;
+    }
+
+    const recognition = new Recognition();
+    const sessionId = ++speechSessionSequenceRef.current;
+    chatInputSourceRef.current = "unknown";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.lang =
+      language === "en-GB"
+        ? "en-GB"
+        : language === "es"
+          ? "es-ES"
+          : language === "fr"
+            ? "fr-FR"
+            : language === "ja"
+              ? "ja-JP"
+              : language === "ko"
+                ? "ko-KR"
+                : language === "uk"
+                  ? "uk-UA"
+                  : "en-US";
+    speechRecognitionRef.current = recognition;
+    setSpeechListening(true);
+    setSpeechStatus("Starting browser speech. You can stop it at any time.");
+
+    const finishWithError = (message: string) => {
+      if (speechSessionSequenceRef.current !== sessionId) return;
+      speechSessionSequenceRef.current += 1;
+      clearSpeechWatchdog();
+      speechRecognitionRef.current = null;
+      setSpeechListening(false);
+      setSpeechStatus(message);
+    };
+
+    recognition.onstart = () => {
+      if (speechSessionSequenceRef.current === sessionId) {
+        setSpeechStatus("Listening. Speech is not sent to Archon’s model worker.");
+      }
+    };
+    recognition.onresult = (event) => {
+      if (speechSessionSequenceRef.current !== sessionId) return;
+      const transcript = Array.from(event.results)
+        .filter((result) => result.isFinal !== false)
+        .map((result) => result[0]?.transcript ?? "")
+        .join(" ")
+        .trim();
+      if (transcript) {
+        chatInputSourceRef.current = "web-speech";
+        setChatDraft(transcript);
+        setChatError(null);
+        setSpeechStatus("Speech text captured. Review or edit it, then press RUN.");
+      }
+    };
+    recognition.onerror = () =>
+      finishWithError(
+        "Browser speech recognition failed. Check microphone permission, or type instead.",
+      );
+    recognition.onend = () => {
+      if (speechSessionSequenceRef.current !== sessionId) return;
+      const hadText = chatInputSourceRef.current === "web-speech";
+      speechSessionSequenceRef.current += 1;
+      clearSpeechWatchdog();
+      speechRecognitionRef.current = null;
+      setSpeechListening(false);
+      setSpeechStatus(
+        hadText
+          ? "Speech text captured. Review or edit it, then press RUN."
+          : "No speech text received. Try again or type a prompt.",
+      );
+    };
+
+    speechWatchdogRef.current = window.setTimeout(() => {
+      finishWithError(
+        "Browser speech recognition timed out. The draft was not sent; try again or type.",
+      );
+      try {
+        recognition.abort();
+      } catch {
+        // A timed-out recognizer may already have stopped.
+      }
+    }, speechWatchdogMs);
+
+    try {
+      recognition.start();
+    } catch {
+      finishWithError(
+        "Browser speech could not start. Check microphone permission, or type instead.",
+      );
+    }
+  };
+
+  useEffect(
+    () => () => {
+      speechSessionSequenceRef.current += 1;
+      if (speechWatchdogRef.current !== null) {
+        window.clearTimeout(speechWatchdogRef.current);
+      }
+      try {
+        speechRecognitionRef.current?.abort();
+      } catch {
+        // Ignore a recognizer already stopped during unmount.
+      }
+      speechRecognitionRef.current = null;
+    },
+    [],
+  );
 
   useEffect(() => {
     let active = true;
@@ -658,9 +959,19 @@ export function G4loQuantizedExercise({
 
   useEffect(() => {
     const stopWhenHidden = () => {
-      if (document.visibilityState !== "hidden" || !workerRef.current) return;
+      if (document.visibilityState !== "hidden") return;
+      if (speechRecognitionRef.current) {
+        stopBrowserSpeech(
+          "Listening stopped because the page moved to the background.",
+        );
+      }
+      if (!workerRef.current) return;
       recordInterruptedBenchmark(
         "Stopped because the page moved to the background.",
+      );
+      finishActiveChat(
+        "stopped_background",
+        "Generation stopped because the page moved to the background. Load the model files again to continue.",
       );
       workerRef.current.terminate();
       workerRef.current = null;
@@ -689,6 +1000,20 @@ export function G4loQuantizedExercise({
     ? makePrompt(fixture.proposed.x, fixture.proposed.y)
     : null;
   const coordinateError = horizontalResult.error ?? verticalResult.error;
+  const chatPromptByteCount = new TextEncoder().encode(chatDraft).byteLength;
+  const chatValidationError =
+    chatPromptByteCount > modelPromptLimitBytes
+      ? "Prompt is over the 512-byte limit. Shorten it before running."
+      : chatLedger.length >= MAX_CHAT_LEDGER_ENTRIES
+        ? "This page has reached 200 metadata records. Export them or clear the chat to start a new session."
+        : null;
+  const chatCanSend =
+    workerReady &&
+    !busy &&
+    !benchmarkRunning &&
+    !storageBusy &&
+    chatDraft.trim().length > 0 &&
+    !chatValidationError;
   const canLoad =
     manifest !== null &&
     referenceFile !== null &&
@@ -700,6 +1025,7 @@ export function G4loQuantizedExercise({
 
   const stopWorker = (message = copy.stopped) => {
     recordInterruptedBenchmark(message);
+    finishActiveChat("stopped_user", "Generation stopped. The prompt remains in the input.");
     workerRef.current?.terminate();
     workerRef.current = null;
     setWorkerReady(false);
@@ -785,6 +1111,43 @@ export function G4loQuantizedExercise({
         setBusy(false);
         setStatus(copy.finished);
         setError(null);
+      } else if (message.type === "chat-result") {
+        const activeChat = activeChatRef.current;
+        if (!activeChat || activeChat.requestId !== message.requestId) return;
+        activeChatRef.current = null;
+        const outcome = chatOutcomeFromFinishReason(message.finishReason);
+        updateChatLedgerEntry(activeChat.ledgerId, {
+          outcome,
+          inferenceDurationMs: message.durationMs,
+          firstTokenMs: message.firstTokenMs,
+          generatedTokenCount: message.tokenCount,
+          modelDigest: message.modelDigest,
+        });
+        setChatMessages((messages) => [
+          ...messages,
+          {
+            id: `${message.requestId}-assistant`,
+            ledgerId: activeChat.ledgerId,
+            role: "assistant",
+            text:
+              message.text === null
+                ? "[No valid text output: invalid UTF-8.]"
+                : message.text.length === 0
+                  ? "[Empty model output: zero text bytes.]"
+                  : message.text,
+            detail: `Finish: ${message.finishReason}. ${message.tokenCount} tokens; ${message.durationMs.toFixed(2)} ms total; ${
+              message.firstTokenMs === null
+                ? "first-token time unavailable"
+                : `${message.firstTokenMs.toFixed(2)} ms to first token`
+            }. EOS means generation stopped; it does not verify the answer.`,
+          },
+        ]);
+        setChatDraft((draft) => (draft === activeChat.prompt ? "" : draft));
+        setBusy(false);
+        setChatError(null);
+        setChatStatus(
+          `Local generation finished (${message.finishReason}). Output is a model guess, not a verified answer. The prompt clears only after a runtime response.`,
+        );
       } else if (message.type === "benchmark-progress") {
         const activeRun = activeBenchmarkRef.current;
         if (activeRun && activeRun.id === message.id) {
@@ -887,13 +1250,20 @@ export function G4loQuantizedExercise({
             : "Benchmark stopped between local inference runs.",
         );
       } else {
+        if (activeChatRef.current) {
+          finishActiveChat(
+            message.phase === "load" ? "worker_error" : "runtime_error",
+            "No model reply was received. The prompt remains in the input.",
+            message.message,
+          );
+        }
         if (activeBenchmarkRef.current) {
           recordInterruptedBenchmark(message.message, "failed");
         }
         setBusy(false);
         setBenchmarkRunning(false);
         setBenchmarkProgress(null);
-        setWorkerReady(false);
+        if (message.phase === "load") setWorkerReady(false);
         setError(message.message);
         setBenchmarkError(message.message);
         setStatus(null);
@@ -904,6 +1274,11 @@ export function G4loQuantizedExercise({
       worker.terminate();
       workerRef.current = null;
       recordInterruptedBenchmark(copy.unexpectedWorker, "failed");
+      finishActiveChat(
+        "worker_error",
+        "The local worker stopped unexpectedly. The prompt remains in the input.",
+        copy.unexpectedWorker,
+      );
       setWorkerReady(false);
       setBusy(false);
       setBenchmarkRunning(false);
@@ -1050,6 +1425,135 @@ export function G4loQuantizedExercise({
     setStatus(copy.running);
     setComparison(null);
     workerRef.current.postMessage({ type: "compare", prompt });
+  };
+
+  const submitChat = () => {
+    const currentWorker = workerRef.current;
+    if (
+      !currentWorker ||
+      !workerReady ||
+      busy ||
+      benchmarkRunning ||
+      storageBusy ||
+      activeChatRef.current
+    ) {
+      setChatError("The local model is not ready for another job.");
+      return;
+    }
+    const promptText = chatDraft;
+    const promptBytes = new TextEncoder().encode(promptText).byteLength;
+    if (promptText.trim().length === 0) {
+      setChatError("Enter a short prompt before running the model.");
+      return;
+    }
+    if (promptBytes > modelPromptLimitBytes) {
+      setChatError("Prompt is over the 512-byte limit. Shorten it before running.");
+      return;
+    }
+    if (chatLedger.length >= MAX_CHAT_LEDGER_ENTRIES) {
+      setChatError("Export or clear the metadata before starting a new session.");
+      return;
+    }
+    const requestId = `chat-${Date.now()}-${++chatRequestSequenceRef.current}`;
+    const ledgerId = requestId;
+    const modelDigest =
+      manifest?.files.quantized.sha256 ?? "unavailable";
+    const entry = createChatLedgerEntry({
+      id: ledgerId,
+      timestamp: new Date().toISOString(),
+      source: chatInputSourceRef.current,
+      prompt: promptText,
+      connectivityHint:
+        typeof navigator === "undefined"
+          ? "unknown"
+          : navigator.onLine
+            ? "online"
+            : "offline",
+      modelDigest,
+    });
+    activeChatRef.current = { requestId, ledgerId, prompt: promptText };
+    chatInputSourceRef.current = "unknown";
+    setChatLedger((records) => [...records, entry]);
+    setChatMessages((messages) => [
+      ...messages,
+      {
+        id: `${requestId}-user`,
+        ledgerId,
+        role: "user",
+        text: promptText,
+      },
+    ]);
+    setChatError(null);
+    setChatStatus("Running the verified local 8-bit-weight model; there is no remote fallback.");
+    setBusy(true);
+    try {
+      currentWorker.postMessage({ type: "chat", requestId, prompt: promptText });
+    } catch {
+      finishActiveChat(
+        "worker_error",
+        "The local worker could not accept the prompt. It remains in the input.",
+        "The local inference worker could not accept this request.",
+      );
+    }
+  };
+
+  const copyChatMessage = async (messageId: string) => {
+    const message = chatMessages.find((item) => item.id === messageId);
+    if (!message) return;
+    try {
+      await copyTextFromExplicitGesture(message.text);
+      setChatMessages((messages) =>
+        messages.map((item) =>
+          item.id === messageId ? { ...item, copyStatus: "copied" } : item,
+        ),
+      );
+      if (message.ledgerId) {
+        updateChatLedgerEntry(message.ledgerId, { copyOutcome: "copied" });
+      }
+    } catch {
+      setChatMessages((messages) =>
+        messages.map((item) =>
+          item.id === messageId ? { ...item, copyStatus: "error" } : item,
+        ),
+      );
+      if (message.ledgerId) {
+        updateChatLedgerEntry(message.ledgerId, { copyOutcome: "failed" });
+      }
+    }
+  };
+
+  const exportChatLedger = () => {
+    if (chatLedger.length === 0 || busy) return;
+    const json = exportChatLedgerJson({
+      exportedAt: new Date().toISOString(),
+      buildVersion: buildInfo.version,
+      buildCommit: buildInfo.commit,
+      modelDigest: manifest?.files.quantized.sha256 ?? "unavailable",
+      records: chatLedger,
+    });
+    const url = URL.createObjectURL(
+      new Blob([json], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `archon-chat-metadata-${new Date()
+      .toISOString()
+      .replaceAll(":", "-")}.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  };
+
+  const clearChat = () => {
+    if (activeChatRef.current) return;
+    if (speechRecognitionRef.current) {
+      stopBrowserSpeech("Speech stopped. The draft and conversation were cleared.");
+    }
+    setChatMessages([]);
+    setChatLedger([]);
+    setChatDraft("");
+    setChatError(null);
+    setChatStatus("Conversation and in-memory metadata cleared from this page.");
+    chatInputSourceRef.current = "unknown";
   };
 
   const updateHorizontal = (value: string) => {
@@ -1858,6 +2362,52 @@ export function G4loQuantizedExercise({
         </div>
       </div>
     </section>
+    <ArchonChatDock
+      open={chatOpen}
+      onOpenChange={(open) => {
+        setChatOpen(open);
+        if (!open && speechRecognitionRef.current) {
+          stopBrowserSpeech("Listening stopped when Archon chat closed.");
+        }
+      }}
+      messages={chatMessages}
+      draft={chatDraft}
+      onDraftChange={(draft) => {
+        chatInputSourceRef.current = "unknown";
+        setChatDraft(draft);
+        setChatError(null);
+      }}
+      onSubmit={submitChat}
+      onClear={clearChat}
+      onExportLedger={exportChatLedger}
+      onCopy={(messageId) => void copyChatMessage(messageId)}
+      ledgerCount={chatLedger.length}
+      canSend={chatCanSend}
+      busy={busy}
+      modelReady={workerReady}
+      status={chatStatus}
+      error={chatError ?? chatValidationError}
+      promptByteCount={chatPromptByteCount}
+      promptByteLimit={modelPromptLimitBytes}
+      speechSupported={Boolean(getBrowserSpeechRecognitionConstructor())}
+      speechConsent={speechConsent}
+      listening={speechListening}
+      speechStatus={speechStatus}
+      onSpeechConsentChange={(consented) => {
+        setSpeechConsent(consented);
+        if (!consented) {
+          stopBrowserSpeech("Browser speech consent is off.");
+          chatInputSourceRef.current = "unknown";
+        }
+      }}
+      onSpeechToggle={() => {
+        if (speechListening) {
+          stopBrowserSpeech("Stopped listening. Review the draft before running.");
+        } else {
+          startBrowserSpeech();
+        }
+      }}
+    />
     <BenchmarkLab
       buildVersion={buildInfo.version}
       buildCommit={buildInfo.commit}

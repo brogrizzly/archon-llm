@@ -157,6 +157,23 @@ async function newPage({ url = "about:blank", offline = false } = {}) {
   await page.send("DOM.enable");
   await page.send("Accessibility.enable");
   await page.send("Network.enable");
+  await page.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `(() => {
+      class TestSpeechRecognition {
+        start() {
+          window.__archonFakeSpeech = this;
+          this.onstart?.();
+        }
+        stop() { this.onend?.(); }
+        abort() { this.onend?.(); }
+        emit(text) {
+          this.onresult?.({ results: [{ isFinal: true, 0: { transcript: text } }] });
+          this.onend?.();
+        }
+      }
+      window.SpeechRecognition = TestSpeechRecognition;
+    })();`,
+  });
   await page.send("Emulation.setDeviceMetricsOverride", {
     width: 390,
     height: 844,
@@ -190,6 +207,39 @@ async function press(page, key, code = key) {
   await page.send("Input.dispatchKeyEvent", { type: "keyUp", ...common });
 }
 
+async function pressControlEnter(page) {
+  await page.send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Control",
+    code: "ControlLeft",
+    windowsVirtualKeyCode: 17,
+    nativeVirtualKeyCode: 17,
+  });
+  await page.send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Enter",
+    code: "Enter",
+    windowsVirtualKeyCode: 13,
+    nativeVirtualKeyCode: 13,
+    modifiers: 2,
+  });
+  await page.send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Enter",
+    code: "Enter",
+    windowsVirtualKeyCode: 13,
+    nativeVirtualKeyCode: 13,
+    modifiers: 2,
+  });
+  await page.send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Control",
+    code: "ControlLeft",
+    windowsVirtualKeyCode: 17,
+    nativeVirtualKeyCode: 17,
+  });
+}
+
 async function selectFile(page, selector, filePath) {
   const { root } = await page.send("DOM.getDocument", { depth: -1 });
   const { nodeId } = await page.send("DOM.querySelector", {
@@ -200,6 +250,36 @@ async function selectFile(page, selector, filePath) {
   await page.send("DOM.setFileInputFiles", {
     files: [filePath],
     nodeId,
+  });
+}
+
+async function clickElement(page, selector) {
+  const box = await page.evaluate(`(() => {
+    const element = document.querySelector(${JSON.stringify(selector)});
+    if (!element) return null;
+    element.scrollIntoView({ block: 'center', inline: 'nearest' });
+    const rect = element.getBoundingClientRect();
+    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+  })()`);
+  assert.ok(box, `Clickable element not found: ${selector}`);
+  await page.send("Input.dispatchMouseEvent", {
+    type: "mouseMoved",
+    x: box.x,
+    y: box.y,
+  });
+  await page.send("Input.dispatchMouseEvent", {
+    type: "mousePressed",
+    x: box.x,
+    y: box.y,
+    button: "left",
+    clickCount: 1,
+  });
+  await page.send("Input.dispatchMouseEvent", {
+    type: "mouseReleased",
+    x: box.x,
+    y: box.y,
+    button: "left",
+    clickCount: 1,
   });
 }
 
@@ -350,7 +430,51 @@ async function loadSavedAndCompare(page) {
   return loadComparisonFromModels(page);
 }
 
+async function openChat(page) {
+  await page.evaluate(
+    `document.querySelector('[data-testid="button-chat-open"]').click()`,
+  );
+  await waitFor(
+    () =>
+      page.evaluate(
+        `Boolean(document.querySelector('[data-testid="panel-archon-chat"]'))`,
+      ),
+    "Archon chat panel opened",
+  );
+  return page.evaluate(`({
+    title: document.querySelector('[data-testid="panel-archon-chat"] h2')?.innerText,
+    focusTag: document.activeElement?.tagName,
+    focusText: document.activeElement?.innerText,
+    inputFontSize: getComputedStyle(document.querySelector('[data-testid="input-chat-prompt"]')).fontSize,
+    sendHeight: Math.round(document.querySelector('[data-testid="button-chat-submit"]').getBoundingClientRect().height),
+    localOnly: /does not send your prompt to a remote model/i.test(document.querySelector('[data-testid="panel-archon-chat"]').innerText),
+    modelReady: document.querySelector('[data-testid="status-model-ready"]')?.innerText
+  })`);
+}
+
+async function waitForChatReply(page) {
+  return waitFor(
+    () =>
+      page.evaluate(`(() => {
+        const assistant = [...document.querySelectorAll('.archon-chat-message.is-assistant')].at(-1);
+        const detail = assistant?.querySelector('[data-testid^="detail-chat-message-"]');
+        return assistant && detail ? {
+          text: assistant.querySelector('.archon-chat-message-text')?.textContent || '',
+          detail: detail.textContent || '',
+          role: assistant.querySelector('.archon-chat-role')?.textContent || '',
+          copyButton: Boolean(assistant.querySelector('[data-testid^="button-copy-message-"]')),
+        } : null;
+      })()`),
+    "actual local chat response and finish details",
+    120_000,
+  );
+}
+
 try {
+  await browser.send("Browser.grantPermissions", {
+    origin: baseUrl,
+    permissions: ["clipboardReadWrite"],
+  });
   const { page: onlinePage, targetId: onlineTarget } = await newPage({
     url: baseUrl,
   });
@@ -702,6 +826,247 @@ try {
   assert.match(onlineComparison.reference, /Raw model continuation/i);
   assert.match(onlineComparison.experimental8bit, /Raw model continuation/i);
 
+  const chatNetworkEventStart = onlinePage.events.length;
+  const chatOpen = await openChat(onlinePage);
+  assert.equal(chatOpen.title, "Archon chat");
+  assert.equal(chatOpen.focusTag, "H2", "Opening chat should move keyboard focus into the panel.");
+  assert.match(chatOpen.modelReady, /Local model ready/i);
+  assert.equal(chatOpen.inputFontSize, "16px", "iPhone text input must avoid browser zoom.");
+  assert.ok(chatOpen.sendHeight >= 44, "Touch controls must be at least 44 CSS pixels tall.");
+  assert.equal(chatOpen.localOnly, true);
+  const chatTabPath = [];
+  let chatInputFocused = false;
+  for (let index = 0; index < 10 && !chatInputFocused; index += 1) {
+    await press(onlinePage, "Tab");
+    const focusTestId = await onlinePage.evaluate(
+      `document.activeElement?.getAttribute('data-testid') || ''`,
+    );
+    chatTabPath.push(focusTestId);
+    chatInputFocused = focusTestId === "input-chat-prompt";
+  }
+  assert.equal(chatInputFocused, true, `Keyboard must reach prompt field: ${chatTabPath.join(", ")}`);
+  const chatPrompt = "Hi 👋 PRIVATE-DOCK-TEST-6A9";
+  await onlinePage.send("Input.insertText", { text: chatPrompt });
+  const chatDraftBytes = await onlinePage.evaluate(`({
+    value: document.querySelector('[data-testid="input-chat-prompt"]').value,
+    byteCount: document.querySelector('[data-testid="status-prompt-byte-count"]').innerText
+  })`);
+  assert.equal(chatDraftBytes.value, chatPrompt, "Unicode text should remain intact in the native textarea.");
+  assert.match(chatDraftBytes.byteCount, /^\d+ \/ 512 bytes$/);
+  await pressControlEnter(onlinePage);
+  const onlineChatReply = await waitForChatReply(onlinePage);
+  assert.equal(onlineChatReply.role, "ARCHON / RAW OUTPUT");
+  assert.match(onlineChatReply.detail, /Finish:/);
+  assert.match(onlineChatReply.detail, /EOS means generation stopped/);
+  const promptClearedAfterAck = await onlinePage.evaluate(
+    `document.querySelector('[data-testid="input-chat-prompt"]').value === ''`,
+  );
+  assert.equal(promptClearedAfterAck, true, "The prompt should clear only after the worker replies.");
+
+  await clickElement(
+    onlinePage,
+    '.archon-chat-message.is-assistant [data-testid^="button-copy-message-"]',
+  );
+  const copySucceeded = await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.querySelector('.archon-chat-message.is-assistant [data-testid^="status-copy-message-"]')?.innerText.includes('Copied to clipboard')`,
+      ),
+    "explicit per-message copy success announcement",
+  );
+  assert.equal(copySucceeded, true);
+  await onlinePage.evaluate(`(() => {
+    const nativeWrite = navigator.clipboard?.writeText?.bind(navigator.clipboard) ??
+      (async () => { throw new Error('clipboard unavailable'); });
+    const nativeExec = typeof document.execCommand === 'function'
+      ? document.execCommand.bind(document)
+      : () => false;
+    window.__archonClipboardShouldFail = true;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          if (window.__archonClipboardShouldFail) throw new Error('simulated clipboard denial');
+          return nativeWrite(text);
+        }
+      }
+    });
+    document.execCommand = (command) =>
+      window.__archonClipboardShouldFail ? false : nativeExec(command);
+    document.querySelector('.archon-chat-message.is-user [data-testid^="button-copy-message-"]').click();
+  })()`);
+  const copyFailure = await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.querySelector('.archon-chat-message.is-user [data-testid^="status-copy-message-"]')?.innerText.includes('Copy failed')`,
+      ),
+    "explicit copy failure announcement",
+  );
+  assert.equal(copyFailure, true);
+  await onlinePage.evaluate(`(() => {
+    window.__archonClipboardShouldFail = false;
+  })()`);
+  await clickElement(
+    onlinePage,
+    '.archon-chat-message.is-assistant [data-testid^="button-copy-message-"]',
+  );
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.querySelector('.archon-chat-message.is-assistant [data-testid^="status-copy-message-"]')?.innerText.includes('Copied to clipboard')`,
+      ),
+    "copy retry success after a denied clipboard write",
+  );
+
+  await browser.send("Browser.setDownloadBehavior", {
+    behavior: "allow",
+    downloadPath: profile,
+  });
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-chat-export-ledger"]').click()`,
+  );
+  const chatLedgerFile = await waitFor(async () => {
+    const files = await readdir(profile);
+    return files.find(
+      (name) => name.startsWith("archon-chat-metadata-") && name.endsWith(".json"),
+    );
+  }, "user-requested metadata-only chat JSON export");
+  const exportedChatLedger = JSON.parse(
+    await readFile(path.join(profile, chatLedgerFile), "utf8"),
+  );
+  assert.equal(exportedChatLedger.records.length, 1);
+  assert.equal(exportedChatLedger.records[0].source, "unknown");
+  assert.equal(exportedChatLedger.records[0].copyOutcome, "copied");
+  assert.equal(exportedChatLedger.records[0].characterUnit, "unicode-code-points");
+  assert.equal(JSON.stringify(exportedChatLedger).includes(chatPrompt), false);
+  assert.equal(JSON.stringify(exportedChatLedger).includes(onlineChatReply.text), false);
+
+  const speechDisabledBeforeConsent = await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-speech-toggle"]').disabled`,
+  );
+  assert.equal(speechDisabledBeforeConsent, true);
+  await onlinePage.evaluate(`(() => {
+    const nativeSetTimeout = window.setTimeout.bind(window);
+    const nativeClearTimeout = window.clearTimeout.bind(window);
+    window.setTimeout = (callback, delay, ...args) => {
+      if (delay === 45000) {
+        window.__archonSpeechWatchdog = callback;
+        return 987654;
+      }
+      return nativeSetTimeout(callback, delay, ...args);
+    };
+    window.clearTimeout = (handle) => {
+      if (handle === 987654) {
+        window.__archonSpeechWatchdog = null;
+        return;
+      }
+      nativeClearTimeout(handle);
+    };
+    document.querySelector('[data-testid="input-speech-consent"]').click();
+    document.querySelector('[data-testid="button-speech-toggle"]').click();
+  })()`);
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.querySelector('[data-testid="status-speech"]')?.innerText.includes('Listening')`,
+      ),
+    "explicitly consented web speech session",
+  );
+  const speechPrompt = "Count 3 apples in box 8.";
+  await onlinePage.evaluate(
+    `window.__archonFakeSpeech.emit(${JSON.stringify(speechPrompt)})`,
+  );
+  const speechDraft = await onlinePage.evaluate(`({
+    value: document.querySelector('[data-testid="input-chat-prompt"]').value,
+    status: document.querySelector('[data-testid="status-speech"]').innerText
+  })`);
+  assert.equal(speechDraft.value, speechPrompt);
+  assert.match(speechDraft.status, /Review or edit it/);
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-chat-submit"]').click()`,
+  );
+  const speechChatReply = await waitForChatReply(onlinePage);
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-chat-export-ledger"]').click()`,
+  );
+  const speechLedgerFile = await waitFor(async () => {
+    const files = await readdir(profile);
+    const candidates = files.filter(
+      (name) => name.startsWith("archon-chat-metadata-") && name.endsWith(".json"),
+    );
+    return candidates.length > 1 ? candidates.at(-1) : null;
+  }, "updated speech-source metadata export");
+  const speechLedger = JSON.parse(
+    await readFile(path.join(profile, speechLedgerFile), "utf8"),
+  );
+  assert.equal(speechLedger.records.length, 2);
+  assert.equal(speechLedger.records[1].source, "web-speech");
+  assert.equal(JSON.stringify(speechLedger).includes(speechPrompt), false);
+  assert.equal("prompt" in speechLedger.records[1], false);
+  assert.equal("output" in speechLedger.records[1], false);
+  assert.equal("text" in speechLedger.records[1], false);
+
+  await onlinePage.evaluate(`(() => {
+    document.querySelector('[data-testid="button-speech-toggle"]').click();
+  })()`);
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `typeof window.__archonSpeechWatchdog === 'function'`,
+      ),
+    "speech watchdog armed before recognition",
+  );
+  await onlinePage.evaluate(`window.__archonSpeechWatchdog()`);
+  const speechTimeout = await onlinePage.evaluate(`({
+    status: document.querySelector('[data-testid="status-speech"]').innerText,
+    listening: document.querySelector('[data-testid="button-speech-toggle"]').getAttribute('aria-pressed'),
+    draft: document.querySelector('[data-testid="input-chat-prompt"]').value
+  })`);
+  assert.match(speechTimeout.status, /timed out/i);
+  assert.equal(speechTimeout.listening, "false");
+  assert.equal(speechTimeout.draft, "", "Late speech callbacks must not restore a stale transcript.");
+  await onlinePage.evaluate(
+    `window.__archonFakeSpeech.emit("STALE-TRANSCRIPT-MUST-NOT-APPEAR")`,
+  );
+  assert.equal(
+    await onlinePage.evaluate(
+      `document.querySelector('[data-testid="input-chat-prompt"]').value`,
+    ),
+    "",
+    "Callbacks from the timed-out speech session must be ignored.",
+  );
+
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-chat-clear"]').click()`,
+  );
+  const chatCleared = await onlinePage.evaluate(`({
+    messages: document.querySelectorAll('.archon-chat-message').length,
+    count: document.querySelector('[data-testid="button-chat-export-ledger"]').innerText,
+    draft: document.querySelector('[data-testid="input-chat-prompt"]').value
+  })`);
+  assert.equal(chatCleared.messages, 0);
+  assert.match(chatCleared.count, /Export metadata \(0\)/);
+  assert.equal(chatCleared.draft, "");
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-chat-close"]').click()`,
+  );
+  const chatFocusRestored = await onlinePage.evaluate(
+    `document.activeElement === document.querySelector('[data-testid="button-chat-open"]')`,
+  );
+  assert.equal(chatFocusRestored, true);
+  const chatNetworkRequests = onlinePage.events
+    .slice(chatNetworkEventStart)
+    .filter((event) => event.method === "Network.requestWillBeSent")
+    .map((event) => event.params.request.url);
+  const chatExternalRequests = chatNetworkRequests.filter((url) => {
+    try {
+      return new URL(url).origin !== new URL(baseUrl).origin;
+    } catch {
+      return true;
+    }
+  });
+  assert.deepEqual(chatExternalRequests, [], "Chat and its speech test must not call a third-party endpoint.");
+
   await onlinePage.evaluate(
     `document.querySelector('[data-testid="button-launch-menu"]').click()`,
   );
@@ -962,6 +1327,43 @@ try {
     };
     document.querySelector('[data-testid="button-launch-menu"]').click();
   })()`);
+  await openChat(backgroundPage);
+  const backgroundPrompt = "Stop this local job when hidden.";
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="input-chat-prompt"]').focus()`,
+  );
+  await backgroundPage.send("Input.insertText", { text: backgroundPrompt });
+  await backgroundPage.evaluate(`(() => {
+    document.querySelector('[data-testid="button-chat-submit"]').click();
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => window.__archonVisibilityState,
+    });
+    window.__archonVisibilityState = 'hidden';
+    document.dispatchEvent(new Event('visibilitychange'));
+  })()`);
+  const backgroundChatStop = await waitFor(
+    () =>
+      backgroundPage.evaluate(`(() => {
+        const status = document.querySelector('[data-testid="status-chat-live"]')?.innerText || '';
+        const prompt = document.querySelector('[data-testid="input-chat-prompt"]')?.value || '';
+        return /stopped because the page moved to the background/i.test(status) &&
+          prompt === ${JSON.stringify(backgroundPrompt)} &&
+          window.__archonWorkerTerminationCount > 0
+          ? { status, prompt, terminationCalls: window.__archonWorkerTerminationCount }
+          : null;
+      })()`),
+    "backgrounding stops chat generation and preserves its draft",
+  );
+  assert.equal(backgroundChatStop.prompt, backgroundPrompt);
+  await backgroundPage.evaluate(`(() => {
+    window.__archonVisibilityState = 'visible';
+    document.dispatchEvent(new Event('visibilitychange'));
+  })()`);
+  await loadSavedAndCompare(backgroundPage);
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="button-chat-close"]').click()`,
+  );
   await waitFor(
     () =>
       backgroundPage.evaluate(
@@ -1086,6 +1488,27 @@ try {
   assert.match(offlineComparison.geometry, /Denominator: 5/);
   assert.match(offlineComparison.reference, /Raw model continuation/i);
   assert.match(offlineComparison.experimental8bit, /Raw model continuation/i);
+  const offlineChatOpen = await openChat(offlinePage);
+  assert.match(offlineChatOpen.modelReady, /Local model ready/i);
+  await offlinePage.evaluate(
+    `document.querySelector('[data-testid="input-chat-prompt"]').focus()`,
+  );
+  const offlinePrompt = "One offline local generation.";
+  await offlinePage.send("Input.insertText", { text: offlinePrompt });
+  await offlinePage.evaluate(
+    `document.querySelector('[data-testid="button-chat-submit"]').click()`,
+  );
+  const offlineChatReply = await waitForChatReply(offlinePage);
+  assert.ok(offlineChatReply.text.length > 0);
+  assert.equal(
+    await offlinePage.evaluate("navigator.onLine"),
+    false,
+    "The offline chat query must run while the browser is offline.",
+  );
+  assert.match(offlineChatReply.detail, /Finish:/);
+  await offlinePage.evaluate(
+    `document.querySelector('[data-testid="button-chat-close"]').click()`,
+  );
   await offlinePage.evaluate(`location.hash = '#benchmark-lab'`);
   await waitFor(
     () =>
@@ -1196,6 +1619,24 @@ try {
           escapeRestoredFocus,
         },
         onlineComparison,
+        chatDock: {
+          panel: chatOpen,
+          keyboardTabPath: chatTabPath,
+          rawOutput: onlineChatReply,
+          promptClearedAfterAck,
+          copySucceeded,
+          copyFailureAnnounced: copyFailure,
+          exportedRecords: exportedChatLedger.records.length,
+          metadataContainsPromptOrOutput: false,
+          speechPromptOutput: speechChatReply,
+          speechMetadataSource: speechLedger.records[1].source,
+          watchdogAndStaleCallbackCheck: speechTimeout,
+          cleared: chatCleared,
+          focusRestoredOnClose: chatFocusRestored,
+          networkRequestsDuringChat: chatNetworkRequests,
+          backgroundStop: backgroundChatStop,
+          offlineRawOutput: offlineChatReply,
+        },
         backgroundStop: backgroundStopResult,
         benchmarkLab: {
           validationRecord,

@@ -452,6 +452,24 @@ function AppContent() {
                   <p className="mt-4 max-w-3xl text-base leading-7 text-morgan-muted">
                     The first demo continues text. The second tries to find one count in a note. Both are small experiments—not general-purpose assistants—and this preview needs the internet.
                   </p>
+                  <aside
+                    className="mt-6 max-w-3xl border-l-4 border-morgan-yellow bg-morgan-blue px-4 py-4 sm:px-5"
+                    aria-labelledby="conversation-starter-title"
+                    data-testid="conversation-starter"
+                  >
+                    <h3
+                      id="conversation-starter-title"
+                      className="font-code text-xs font-semibold uppercase tracking-[.14em] text-morgan-yellow"
+                    >
+                      A conversation starter · not a product pitch
+                    </h3>
+                    <blockquote className="mt-2 text-base leading-7 text-morgan-ink">
+                      “I’m building Archon to make on-device AI inspectable. Here’s a tiny demo that shows what the model said, what the math actually proves, and where they disagree. Would that help your team debug anything?”
+                    </blockquote>
+                    <p className="mt-2 text-sm leading-6 text-morgan-ink">
+                      The goal is to learn what would help, not to sell a product.
+                    </p>
+                  </aside>
                 </div>
                 <a
                   href="#evidence-pilot"

@@ -13,7 +13,8 @@ type WorkerRequest =
       referenceExpectation: PublicBpeBundleExpectation;
       quantizedExpectation: PublicBpeBundleExpectation;
     }
-  | { type: "compare"; prompt: string };
+  | { type: "compare"; prompt: string }
+  | { type: "chat"; requestId: string; prompt: string };
 type BenchMode =
   | "quick"
   | "comparison"
@@ -61,6 +62,16 @@ type WorkerResponse =
       quantizedDurationMs: number;
       referenceFirstTokenMs: number | null;
       quantizedFirstTokenMs: number | null;
+    }
+  | {
+      type: "chat-result";
+      requestId: string;
+      text: string | null;
+      finishReason: string;
+      tokenCount: number;
+      durationMs: number;
+      firstTokenMs: number | null;
+      modelDigest: string;
     }
   | { type: "benchmark-progress"; id: string; completedRuns: number; requestedRuns: number }
   | {
@@ -168,6 +179,35 @@ workerScope.onmessage = async (event) => {
         type: "error",
         phase: "run",
         message: "Load both verified model files before comparing outputs.",
+      });
+      return;
+    }
+
+    if (event.data.type === "chat") {
+      if (
+        typeof event.data.requestId !== "string" ||
+        event.data.requestId.length < 1 ||
+        event.data.requestId.length > 128 ||
+        typeof event.data.prompt !== "string" ||
+        new TextEncoder().encode(event.data.prompt).byteLength > 512
+      ) {
+        workerScope.postMessage({
+          type: "error",
+          phase: "run",
+          message: "The local prompt must be text no longer than 512 UTF-8 bytes.",
+        });
+        return;
+      }
+      const run = runTimedGeneration(models.quantized, event.data.prompt);
+      workerScope.postMessage({
+        type: "chat-result",
+        requestId: event.data.requestId,
+        text: run.output.text,
+        finishReason: run.output.finishReason,
+        tokenCount: run.output.tokenCount,
+        durationMs: run.durationMs,
+        firstTokenMs: run.firstTokenMs,
+        modelDigest: models.quantized.bundleSha256,
       });
       return;
     }
@@ -322,7 +362,7 @@ workerScope.onmessage = async (event) => {
       quantizedFirstTokenMs: quantizedRun.firstTokenMs,
     });
   } catch (error) {
-    models = null;
+    if (event.data.type === "load") models = null;
     workerScope.postMessage({
       type: "error",
       phase: event.data.type === "load" ? "load" : "run",
