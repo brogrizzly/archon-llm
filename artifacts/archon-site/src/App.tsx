@@ -226,14 +226,15 @@ function Mark() {
     <a href="#top" className="brand-mark inline-flex items-center gap-3" aria-label={homeLabel} data-testid="link-archon-home">
       <span className="brand-monogram grid h-10 w-10 place-items-center font-code text-[15px]">A</span>
       <span className="text-[17px] font-semibold tracking-[-.04em]">archon<span className="text-morgan-yellow">.</span></span>
-      <img
-        src={`${import.meta.env.BASE_URL}images/brand/morgan-company-logo.webp`}
-        alt="Morgan Company"
-        width="120"
-        height="80"
-        className="ml-2 h-[68px] w-[102px] shrink-0 object-contain sm:h-20 sm:w-[120px]"
-        data-testid="logo-morgan-company"
-      />
+      <span className="header-mascot-track" aria-hidden="true" data-testid="header-mascot-track">
+        <img
+          className="header-mascot"
+          src={runwayBigfootDecal}
+          alt=""
+          draggable={false}
+          data-testid="header-mascot"
+        />
+      </span>
     </a>
   );
 }
@@ -325,15 +326,6 @@ function AppContent() {
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{text.skip}</a>
       <header className="site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%]">
         <Mark />
-        <div className="header-mascot-track" aria-hidden="true" data-testid="header-mascot-track">
-          <img
-            className="header-mascot"
-            src={runwayBigfootDecal}
-            alt=""
-            draggable={false}
-            data-testid="header-mascot"
-          />
-        </div>
         <div className="order-2 ml-auto flex shrink-0 items-center gap-2">
           <AccessibilitySettings />
         <div ref={launchMenuRef} className="relative shrink-0">
