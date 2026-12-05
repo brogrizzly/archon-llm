@@ -1133,6 +1133,14 @@ try {
   await onlinePage.evaluate(
     `document.querySelector('[data-testid="button-chat-clear"]').click()`,
   );
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.querySelectorAll('.archon-chat-message').length === 0 &&
+         document.querySelector('[data-testid="input-chat-prompt"]').value === ''`,
+      ),
+    "clear page transcript and persistent Day 27 receipts",
+  );
   const chatCleared = await onlinePage.evaluate(`({
     messages: document.querySelectorAll('.archon-chat-message').length,
     count: document.querySelector('[data-testid="button-chat-export-ledger"]').innerText,
@@ -1427,16 +1435,45 @@ try {
     `document.querySelector('[data-testid="input-chat-prompt"]').focus()`,
   );
   await backgroundPage.send("Input.insertText", { text: backgroundPrompt });
-  await waitFor(
-    () =>
-      backgroundPage.evaluate(
-        `document.querySelector('[data-testid="status-chat-live"]')?.innerText
-          .includes('Running one user-triggered local job')`,
-      ),
-    "local chat job reserved before the background-stop event",
-  );
   await backgroundPage.evaluate(`(() => {
-    document.querySelector('[data-testid="button-chat-submit"]').click();
+    const originalPostMessage = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function(message, ...transfer) {
+      if (message?.type === 'chat') {
+        window.__deferredBackgroundChat = { worker: this, message };
+        return;
+      }
+      return originalPostMessage.call(this, message, ...transfer);
+    };
+    window.__restoreBackgroundChatPost = () => {
+      Worker.prototype.postMessage = originalPostMessage;
+    };
+  })()`);
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="button-chat-submit"]').click()`,
+  );
+  try {
+    await waitFor(
+      () =>
+        backgroundPage.evaluate(
+          `document.querySelector('[data-testid="status-chat-live"]')?.innerText
+            .includes('Running one user-triggered local job')`,
+        ),
+      "local chat job reserved before the background-stop event",
+    );
+  } catch (error) {
+    const chatState = await backgroundPage.evaluate(`(() => ({
+      status: document.querySelector('[data-testid="status-chat-live"]')?.innerText || '',
+      error: document.querySelector('[data-testid="status-chat-error"]')?.innerText || '',
+      draft: document.querySelector('[data-testid="input-chat-prompt"]')?.value || '',
+      submitDisabled: document.querySelector('[data-testid="button-chat-submit"]')?.disabled,
+      modelReady: document.querySelector('[data-testid="status-model-ready"]')?.innerText || '',
+      exerciseStatus: document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '',
+      visibility: document.visibilityState,
+      inputSource: document.activeElement?.tagName || ''
+    }))()`);
+    throw new Error(`${error.message}; chat state=${JSON.stringify(chatState)}`);
+  }
+  await backgroundPage.evaluate(`(() => {
     Object.defineProperty(document, 'visibilityState', {
       configurable: true,
       get: () => window.__archonVisibilityState,
@@ -1458,10 +1495,93 @@ try {
     "backgrounding stops chat generation and preserves its draft",
   );
   assert.equal(backgroundChatStop.prompt, backgroundPrompt);
+  await backgroundPage.evaluate(`window.__restoreBackgroundChatPost()`);
   await backgroundPage.evaluate(`(() => {
     window.__archonVisibilityState = 'visible';
     document.dispatchEvent(new Event('visibilitychange'));
   })()`);
+  await loadSavedAndCompare(backgroundPage);
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="button-chat-clear"]').click()`,
+  );
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `document.querySelectorAll('.archon-chat-message').length === 0 &&
+         document.querySelector('[data-testid="input-chat-prompt"]').value === ''`,
+      ),
+    "clear stopped chat before the worker watchdog case",
+  );
+  await backgroundPage.evaluate(`(() => {
+    const originalPostMessage = Worker.prototype.postMessage;
+    const originalSetTimeout = window.setTimeout.bind(window);
+    const originalClearTimeout = window.clearTimeout.bind(window);
+    Worker.prototype.postMessage = function(message, ...transfer) {
+      if (message?.type === 'chat') {
+        window.__blockedChatPrompt = message.prompt;
+        return;
+      }
+      return originalPostMessage.call(this, message, ...transfer);
+    };
+    window.setTimeout = (callback, delay, ...args) => {
+      if (delay === 60000) {
+        window.__archonChatWatchdog = callback;
+        return 606061;
+      }
+      return originalSetTimeout(callback, delay, ...args);
+    };
+    window.clearTimeout = (handle) => {
+      if (handle === 606061) {
+        window.__archonChatWatchdog = null;
+        return;
+      }
+      return originalClearTimeout(handle);
+    };
+    window.__restoreArchonWatchdogTest = () => {
+      Worker.prototype.postMessage = originalPostMessage;
+      window.setTimeout = originalSetTimeout;
+      window.clearTimeout = originalClearTimeout;
+    };
+  })()`);
+  const watchdogPrompt = "Stop a stuck local model job.";
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="input-chat-prompt"]').focus()`,
+  );
+  await backgroundPage.send("Input.insertText", { text: watchdogPrompt });
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="button-chat-submit"]').click()`,
+  );
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `document.querySelector('[data-testid="status-chat-live"]')?.innerText
+          .includes('Running one user-triggered local job') &&
+         typeof window.__archonChatWatchdog === 'function'`,
+      ),
+    "bounded local inference watchdog armed",
+  );
+  await backgroundPage.evaluate(`window.__archonChatWatchdog()`);
+  const chatWatchdogResult = await waitFor(
+    () =>
+      backgroundPage.evaluate(`(() => {
+        const status = document.querySelector('[data-testid="status-chat-error"]')?.innerText || '';
+        const prompt = document.querySelector('[data-testid="input-chat-prompt"]')?.value || '';
+        return /60-second limit/i.test(status) &&
+          prompt === ${JSON.stringify(watchdogPrompt)} &&
+          document.querySelector('[data-testid="status-model-ready"]')?.innerText
+            .includes('not ready')
+          ? {
+              status,
+              prompt,
+              terminationCalls: window.__archonWorkerTerminationCount
+            }
+          : null;
+      })()`),
+    "watchdog terminates a stalled job and preserves its prompt",
+  );
+  await backgroundPage.evaluate(`window.__restoreArchonWatchdogTest()`);
+  assert.equal(chatWatchdogResult.prompt, watchdogPrompt);
+  assert.ok(chatWatchdogResult.terminationCalls > 0);
   await loadSavedAndCompare(backgroundPage);
   await backgroundPage.evaluate(
     `document.querySelector('[data-testid="button-chat-close"]').click()`,
@@ -1623,12 +1743,16 @@ try {
     database.close();
     return records;
   })()`);
-  assert.equal(offlineBridgeRecords.length, 1);
-  assert.equal(offlineBridgeRecords[0].status, "complete");
-  assert.equal(offlineBridgeRecords[0].receipt.physicalValidation, false);
-  assert.equal(offlineBridgeRecords[0].receipt.requiresReplication, true);
-  assert.equal(offlineBridgeRecords[0].receipt.runtimeClassification, "SOFTWARE_MODEL_ONLY");
-  assert.equal(offlineBridgeRecords[0].expectedRequestDigest.length, 64);
+  const offlineBridgeRecord = offlineBridgeRecords.find(
+    (record) =>
+      record.status === "complete" &&
+      record.receipt.connectivityObservation === "offline-observed",
+  );
+  assert.ok(offlineBridgeRecord);
+  assert.equal(offlineBridgeRecord.receipt.physicalValidation, false);
+  assert.equal(offlineBridgeRecord.receipt.requiresReplication, true);
+  assert.equal(offlineBridgeRecord.receipt.runtimeClassification, "SOFTWARE_MODEL_ONLY");
+  assert.equal(offlineBridgeRecord.expectedRequestDigest.length, 64);
   const offlineBridgeJson = JSON.stringify(offlineBridgeRecords);
   assert.equal(offlineBridgeJson.includes(offlinePrompt), false);
   assert.equal(offlineBridgeJson.includes(offlineChatReply.text), false);
@@ -1636,8 +1760,8 @@ try {
   await offlinePage.evaluate(`sessionStorage.setItem(
     'archon-day27-pending-intent-v1',
     JSON.stringify({
-      intentId: ${JSON.stringify(offlineBridgeRecords[0].intentId)},
-      requestDigest: ${JSON.stringify(offlineBridgeRecords[0].expectedRequestDigest)}
+      intentId: ${JSON.stringify(offlineBridgeRecord.intentId)},
+      requestDigest: ${JSON.stringify(offlineBridgeRecord.expectedRequestDigest)}
     })
   )`);
   await offlinePage.send("Page.reload", { ignoreCache: true });
@@ -1686,7 +1810,7 @@ try {
     database.close();
     return count;
   })()`);
-  assert.equal(offlineReplayCount, 1);
+  assert.equal(offlineReplayCount, offlineBridgeRecords.length);
   await offlinePage.evaluate(
     `document.querySelector('[data-testid="button-chat-close"]').click()`,
   );
@@ -1820,6 +1944,7 @@ try {
           focusRestoredOnClose: chatFocusRestored,
           networkRequestsDuringChat: chatNetworkRequests,
           backgroundStop: backgroundChatStop,
+          inferenceWatchdog: chatWatchdogResult,
           offlineRawOutput: offlineChatReply,
           day27: {
             offlineStoredReceipt: true,

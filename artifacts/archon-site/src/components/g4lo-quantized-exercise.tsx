@@ -254,6 +254,10 @@ const modelPromptLimitBytes = 512;
 const speechWatchdogMs = 45_000;
 const chatWorkerWatchdogMs = 60_000;
 
+function isPageHidden(): boolean {
+  return document.visibilityState === "hidden";
+}
+
 type SpeechRecognitionResultLike = {
   readonly isFinal?: boolean;
   readonly 0?: { readonly transcript?: string };
@@ -1587,7 +1591,7 @@ export function G4loQuantizedExercise({
       });
       if (
         submissionGeneration !== chatSubmissionGenerationRef.current ||
-        document.visibilityState === "hidden"
+        isPageHidden()
       ) {
         chatSubmissionLockRef.current = false;
         setBusy(false);
@@ -1618,7 +1622,7 @@ export function G4loQuantizedExercise({
       const started = await bridge.start(envelope);
       if (
         submissionGeneration !== chatSubmissionGenerationRef.current ||
-        document.visibilityState === "hidden"
+        isPageHidden()
       ) {
         if (started.status === "started") {
           await bridge.markWorkerFailure(started.requestId);

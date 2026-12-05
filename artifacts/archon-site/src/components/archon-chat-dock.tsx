@@ -177,7 +177,7 @@ export function ArchonChatDock({
             aria-atomic="true"
             data-testid="status-chat-live"
           >
-            {busy ? "A local model job is in progress…" : status}
+            {busy ? `A local model task is in progress. ${status}` : status}
           </div>
 
           {error && (
