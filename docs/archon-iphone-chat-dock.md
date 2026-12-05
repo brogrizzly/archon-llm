@@ -50,6 +50,12 @@ storage, not genuine integer arithmetic. The checkpoint remains unchanged.
   encrypted, owner-authenticated, or tamper-proof. It cannot authorize or
   commit any state change.
 
+The bounded Day 27 follow-up adds a separate local proposal receipt and
+idempotency layer. It persists digest/receipt metadata only, not prompt or
+output text. Its maturity and privacy limits are documented in
+[`archon-day27-mobile-bridge.md`](archon-day27-mobile-bridge.md); it is not an
+Anchor Ledger or a ProofGate decision.
+
 ## G4LO and timing boundary
 
 The existing G4LO module separately displays the real model's candidate beside

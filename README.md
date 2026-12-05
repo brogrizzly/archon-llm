@@ -34,6 +34,9 @@ its mathematical foundation.
 - [`docs/archon-iphone-chat-dock.md`](docs/archon-iphone-chat-dock.md) —
   the workspace-only local chat dock, privacy controls, browser tests, and
   physical iPhone acceptance steps.
+- [`docs/archon-day27-mobile-bridge.md`](docs/archon-day27-mobile-bridge.md) —
+  the bounded prompt envelope and local proposal receipt, including its
+  idempotency, privacy, and physical-validation limits.
 - [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md) —
   F32 versus experimental INT8 files, host output changes, and phone-test limits.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a

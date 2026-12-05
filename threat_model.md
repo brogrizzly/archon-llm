@@ -58,6 +58,16 @@ the production deployment.
   transcript, output, and G4LO coordinates. This feature does not persist chat
   or write to Anchor's state Ledger. The export file is user-managed and can
   be copied or retained outside the app.
+- **Day 27 proposal receipts** — one opaque per-intent ID and full request
+  digest bind each local inference to a verified model identity; IndexedDB
+  atomically deduplicates submissions and stores the receipt, not prompt or
+  output plaintext. The digest is unkeyed and may be guessable for short
+  prompts, so this prototype must not be used for sensitive text. Records are
+  local, capped at 200, and have no owner identity binding; explicit Clear
+  removes them, and browser storage may be evicted. No telemetry is added.
+  Browser code has no access to Anchor's Node-only Vault or file Ledger. An
+  optional injected Vault is tested against the existing AES-GCM implementation
+  but is not configured in the browser.
 - **Optional browser speech** — off by default and only started after explicit
   consent. Browser/vendor speech processing may be remote and may not work
   offline. Archon does not store audio; this is not a guarantee about browser
