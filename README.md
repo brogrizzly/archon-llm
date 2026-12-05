@@ -18,6 +18,18 @@ its mathematical foundation.
   tokenizer/model training code.
 - [`docs/`](docs/) — project scope, model card, pilot evaluation, roadmap, and
   the [three-seed pilot and offline-device paper](docs/three-seed-pilot-and-offline-device-paper.md).
+- [`docs/anchor-mathematics.md`](docs/anchor-mathematics.md) — the supplied
+  G4LO formula, the separate normalized 3–4–5 test fixture, and unresolved
+  meanings.
+- [`docs/archon-math-reference.md`](docs/archon-math-reference.md) — the
+  static-safe, five-part math cards and evidence boundaries, also available
+  from the website at `/math/`.
+- [`docs/archon-math-glossary.md`](docs/archon-math-glossary.md) — the
+  canonical one-sentence glossary for Archon, Anchor, G4LO, and the pilot.
+- [`docs/archon-epistemic-ledger.md`](docs/archon-epistemic-ledger.md) — what
+  is established, implemented, source-reported, proposed, or still unverified.
+- [`docs/archon-2b-parameter-ledger.md`](docs/archon-2b-parameter-ledger.md) —
+  the checked parameter count for an unapproved, untrained model proposal.
 - [`docs/brand-assets.md`](docs/brand-assets.md) — approved local Morgan Software
   & Systems artwork and future header-mascot behavior.
 - [`docs/utf8-byte-direction.md`](docs/utf8-byte-direction.md) — the planned

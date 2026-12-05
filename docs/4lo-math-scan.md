@@ -49,6 +49,57 @@ they do not establish that every formula is implemented or empirically valid.
   equations are bounded engineering gates, not a production consensus proof
   (G4LO, “Day 26 Correlated Authority Prototype Formula”).
 
+### State surface, energy, and thermal recovery
+
+The pinned `docs/EUCLIDEAN_PASS.md` defines the six displayed fields as
+`S=(x,y,t,d,a,e)`: x/y are workstation position, t is session continuity, d
+is data/ledger state, a is attention burden, and e is human energy cost. It
+does not provide numeric encodings or compatible units for those values. The
+same document separately describes seven interface layers. The phrase
+“6+1 architecture” was not found in the pinned source and should not be used
+as a verified architecture name.
+
+The pinned `src/core/mathcore/EnergyProofEngine.ts` calculates each sampled
+power value as `voltageV * abs(currentA)` and integrates adjacent samples using
+the trapezoidal mean multiplied by the timestamp difference in milliseconds,
+divided by `3,600,000` to obtain Wh. This is a magnitude calculation: taking
+absolute current removes charge/discharge direction, so it cannot establish
+net battery discharge. `generateEnergyProofRecord` applies configured power,
+per-run energy, and thermal ceilings after the integration result is
+calculated.
+
+The same source exposes `validateThermalRecovery`. Its Day 26 proof-record
+path evaluates recovery only when a recovery state is supplied. The rule
+requires non-negative elapsed time meeting `minimumRecoveryMs` and a supplied
+temperature at or below `recoveryTemperatureC`. Missing supplied state fails
+the recovery evaluation; omitting the optional state skips that gate. This is
+not wired to an Archon browser sensor. Archon's resource gate accepts a
+caller-supplied `thermalOk` boolean and does not read iPhone thermal state or
+temperature.
+
+### Correlated authority and reported test counts
+
+The pinned Day 26 formula and `prototypes/day26/correlatedAuthority.ts`
+describe a bounded structural provenance heuristic. The implementation
+clusters observations using configured shared lineage dimensions and returns
+an effective evidence count based on cluster count. Its formula document
+defines `κ=N_eff/N` and `E=1−κ` as descriptive quantities, explicitly not as
+probability, statistical independence, calibrated risk, or production
+consensus. Authorization is a separate conjunction of explicit capability,
+authorization evidence, allowed authority source, proposal provenance, and
+no self-grant; promotion remains human-only.
+
+The pinned formula document reports **16 Day 26 test files / 152 tests
+passed** at its stated implementation checkpoint. This count is source-reported
+and was not reproduced in the Archon workspace. The same document reports
+broader repository test/build issues and labels the prototype
+`SOFTWARE_MODEL_ONLY`, `physicalValidation: false`, and
+`requiresReplication: true`; see the pinned Day 26 document in
+[`works-cited.md`](works-cited.md).
+
+These source notes do not modify G4LO or make its private test suite part of
+Archon's verified test results.
+
 ### Implementation cautions
 
 - `calculateL2NormDelta` in `beltMath.ts` implements an L2-style distance over
@@ -78,6 +129,22 @@ they do not establish that every formula is implemented or empirically valid.
   24 July 2026 scan. Treat that report as a dated diagnostic, not as proof that
   the current repository has been exhaustively checked (G4LO, “Equation
   Binding Report”).
+
+## What these sources establish for Archon
+
+At the pinned commit above, the selected 4LO basis presents the L2 norm as a
+standard way to measure vector length. That supports the mathematical operation
+used in Archon's small geometry fixture; it does **not** derive or define the
+owner-supplied G4LO formula. The six-coordinate normalization, scales, and
+zero-reference setup belong to Archon's separate test fixture.
+
+Archon's host-side fixture tests check the expected 3–4–5 result and the
+zero-displacement no-op, along with input and boundary cases. They are evidence
+about that TypeScript calculation only. They do not validate `Π`, the original
+numerator, a complete G4LO result, the language model's text, or any physical
+device behavior. See
+[`anchor-mathematics.md`](anchor-mathematics.md) for the exact equation,
+proposed fixture, units, test boundary, and unresolved terms.
 
 ## Attribution and use in Archon
 

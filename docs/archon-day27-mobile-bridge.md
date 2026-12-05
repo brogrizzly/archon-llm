@@ -15,6 +15,10 @@ Anchor state Ledger.
   keyboard dictation. It reports `native-paste` only when the browser exposes
   an `insertFromPaste` input event. OS dictation and other unobservable input
   paths remain `unknown`.
+- A local chat job has a 60-second watchdog. If the worker stalls, it is
+  terminated, the runtime returns to not-ready, and the draft remains available
+  for a user retry. A page-background event during envelope preparation or
+  execution stops the submission and prevents auto-resume.
 - Optional browser speech remains off until explicit consent. The browser or
   its speech vendor may process audio remotely. Speech text is inserted into
   the editable draft and is never auto-submitted.

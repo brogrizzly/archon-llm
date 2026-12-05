@@ -143,7 +143,13 @@ class Cdp {
 
 const browser = new Cdp(browserInfo.webSocketDebuggerUrl);
 
-async function newPage({ url = "about:blank", offline = false } = {}) {
+async function newPage({
+  url = "about:blank",
+  offline = false,
+  disableJavaScript = false,
+  width = 390,
+  height = 844,
+} = {}) {
   const { targetId } = await browser.send("Target.createTarget", {
     url: "about:blank",
   });
@@ -157,26 +163,28 @@ async function newPage({ url = "about:blank", offline = false } = {}) {
   await page.send("DOM.enable");
   await page.send("Accessibility.enable");
   await page.send("Network.enable");
-  await page.send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `(() => {
-      class TestSpeechRecognition {
-        start() {
-          window.__archonFakeSpeech = this;
-          this.onstart?.();
+  if (!disableJavaScript) {
+    await page.send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `(() => {
+        class TestSpeechRecognition {
+          start() {
+            window.__archonFakeSpeech = this;
+            this.onstart?.();
+          }
+          stop() { this.onend?.(); }
+          abort() { this.onend?.(); }
+          emit(text) {
+            this.onresult?.({ results: [{ isFinal: true, 0: { transcript: text } }] });
+            this.onend?.();
+          }
         }
-        stop() { this.onend?.(); }
-        abort() { this.onend?.(); }
-        emit(text) {
-          this.onresult?.({ results: [{ isFinal: true, 0: { transcript: text } }] });
-          this.onend?.();
-        }
-      }
-      window.SpeechRecognition = TestSpeechRecognition;
-    })();`,
-  });
+        window.SpeechRecognition = TestSpeechRecognition;
+      })();`,
+    });
+  }
   await page.send("Emulation.setDeviceMetricsOverride", {
-    width: 390,
-    height: 844,
+    width,
+    height,
     deviceScaleFactor: 1,
     mobile: true,
   });
@@ -189,12 +197,22 @@ async function newPage({ url = "about:blank", offline = false } = {}) {
       connectionType: "none",
     });
   }
+  if (disableJavaScript) {
+    await page.send("Emulation.setScriptExecutionDisabled", { value: true });
+  }
   if (url !== "about:blank") await page.send("Page.navigate", { url });
   return { page, targetId };
 }
 
 async function press(page, key, code = key) {
-  const keyCode = { Enter: 13, Escape: 27, Tab: 9, " ": 32 }[key];
+  const keyCode = {
+    Enter: 13,
+    Escape: 27,
+    Tab: 9,
+    " ": 32,
+    ArrowRight: 39,
+    ArrowLeft: 37,
+  }[key];
   const common = {
     key,
     code,
@@ -480,6 +498,10 @@ async function waitForChatReply(page) {
   );
 }
 
+let staticMathPage;
+let staticMathTarget;
+let staticMathAudit;
+
 try {
   await browser.send("Browser.grantPermissions", {
     origin: baseUrl,
@@ -505,6 +527,182 @@ try {
       ),
     "offline app shell ready and controlling the page",
   );
+
+  const homepageMathLink = await onlinePage.evaluate(`(() => {
+    const link = document.querySelector('[data-testid="link-math-reference"]');
+    return link ? { label: link.innerText.trim(), href: link.href } : null;
+  })()`);
+  assert.ok(homepageMathLink, "Homepage must link to the math and evidence reference.");
+  assert.match(new URL(homepageMathLink.href).pathname, /\/math\/$/);
+
+  const { page: staticPage, targetId: staticTarget } = await newPage({
+    disableJavaScript: true,
+    width: 375,
+  });
+  staticMathPage = staticPage;
+  staticMathTarget = staticTarget;
+  const navigationEventStart = staticMathPage.events.length;
+  await staticMathPage.send("Page.navigate", { url: homepageMathLink.href });
+  await waitFor(
+    () => staticMathPage.events.slice(navigationEventStart).some(
+      (event) => event.method === "Page.loadEventFired",
+    ),
+    "static math page loaded with page script execution disabled",
+  );
+  await staticMathPage.send("Emulation.setScriptExecutionDisabled", { value: false });
+  staticMathAudit = await waitFor(
+    () =>
+      staticMathPage.evaluate(`(() => {
+        if (document.readyState !== 'complete') return null;
+        return {
+          title: document.title,
+          path: location.pathname,
+          scriptCount: document.scripts.length,
+          stylesheetCount: document.querySelectorAll('link[rel="stylesheet"]').length,
+          mainLandmark: Boolean(document.querySelector('main#main')),
+          heading: document.querySelector('h1')?.innerText,
+          cardCount: document.querySelectorAll('section.math-card').length,
+          mathCount: document.querySelectorAll('math').length,
+          equationRegions: document.querySelectorAll('.equation-region[tabindex="0"][role="region"][aria-label]').length,
+          hasEvidenceLedger: Boolean(document.querySelector('#ledger table')),
+          has2Point5Wh: document.body.innerText.includes('2.5 Wh'),
+          hasUnknownFormulaTerms: /Π/.test(document.body.innerText) &&
+            /numerator meaning/.test(document.body.innerText),
+          background: getComputedStyle(document.documentElement).backgroundColor,
+          viewportWidth: window.innerWidth,
+          documentWidth: document.documentElement.scrollWidth
+        };
+      })()`),
+    "static math content rendered without page JavaScript",
+  );
+  assert.equal(staticMathAudit.scriptCount, 0);
+  assert.equal(staticMathAudit.stylesheetCount, 0);
+  assert.equal(staticMathAudit.mainLandmark, true);
+  assert.equal(staticMathAudit.cardCount, 6);
+  assert.ok(staticMathAudit.mathCount >= 5);
+  assert.equal(staticMathAudit.equationRegions, 6);
+  assert.equal(staticMathAudit.hasEvidenceLedger, true);
+  assert.equal(staticMathAudit.has2Point5Wh, true);
+  assert.equal(staticMathAudit.hasUnknownFormulaTerms, true);
+
+  const glossaryKeyboard = await staticMathPage.evaluate(`(() => {
+    const summary = document.querySelector('#glossary details summary');
+    summary?.focus();
+    return {
+      focused: document.activeElement === summary,
+      openBefore: summary?.parentElement.open ?? false
+    };
+  })()`);
+  assert.equal(glossaryKeyboard.focused, true);
+  assert.equal(glossaryKeyboard.openBefore, false);
+  await press(staticMathPage, "Enter");
+  const glossaryOpenedByKeyboard = await staticMathPage.evaluate(
+    `document.querySelector('#glossary details')?.open === true`,
+  );
+  assert.equal(glossaryOpenedByKeyboard, true);
+
+  const staticMathAx = await staticMathPage.send("Accessibility.getFullAXTree");
+  assert.ok(
+    staticMathAx.nodes.some(
+      (node) =>
+        node.role?.value === "region" &&
+        node.name?.value?.includes("Scrollable sampled-energy equation"),
+    ),
+    "The scrollable equation must expose a named region to assistive technology.",
+  );
+  const equationScrollStart = await staticMathPage.evaluate(`(() => {
+    const regions = [...document.querySelectorAll('.equation-region')];
+    const region = regions.find((element) => element.scrollWidth > element.clientWidth + 2);
+    if (!region) {
+      return {
+        noneScrollable: true,
+        measurements: regions.map((element) => ({
+          label: element.getAttribute('aria-label'),
+          clientWidth: element.clientWidth,
+          scrollWidth: element.scrollWidth,
+          preWidth: element.querySelector('pre')?.getBoundingClientRect().width,
+          textWidth: element.querySelector('pre')?.scrollWidth
+        }))
+      };
+    }
+    region.scrollLeft = 0;
+    region.focus();
+    return {
+      noneScrollable: false,
+      label: region.getAttribute('aria-label'),
+      active: document.activeElement === region,
+      clientWidth: region.clientWidth,
+      scrollWidth: region.scrollWidth,
+      scrollLeft: region.scrollLeft
+    };
+  })()`);
+  assert.equal(
+    equationScrollStart.noneScrollable,
+    false,
+    `An equation should scroll inside its own focusable region: ${JSON.stringify(equationScrollStart.measurements)}`,
+  );
+  assert.equal(equationScrollStart.active, true);
+  await press(staticMathPage, "ArrowRight");
+  await sleep(50);
+  const equationScrollAfterArrow = await staticMathPage.evaluate(`(() => {
+    const region = document.activeElement;
+    return region?.classList.contains('equation-region') ? region.scrollLeft : null;
+  })()`);
+  assert.ok(equationScrollAfterArrow > 0, "ArrowRight should scroll the focused equation region.");
+
+  const widthAudits = [];
+  for (const width of [375, 390, 430]) {
+    await staticMathPage.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    const audit = await staticMathPage.evaluate(`(() => ({
+      viewport: window.innerWidth,
+      pageWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      hasUsableTextSize: parseFloat(getComputedStyle(document.body).fontSize) >= 16
+    }))()`);
+    assert.ok(audit.pageWidth <= width + 1, `Page overflowed at ${width}px: ${JSON.stringify(audit)}`);
+    assert.ok(audit.bodyWidth <= width + 1, `Body overflowed at ${width}px: ${JSON.stringify(audit)}`);
+    assert.equal(audit.hasUsableTextSize, true);
+    widthAudits.push({
+      requestedWidth: width,
+      ...audit,
+      label: "phone viewport",
+    });
+  }
+  const largeTextAudit = await staticMathPage.evaluate(`(() => {
+    document.documentElement.style.fontSize = '200%';
+    const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const bodyFontSize = parseFloat(getComputedStyle(document.body).fontSize);
+    return {
+      rootFontSize,
+      bodyFontSize,
+      viewport: window.innerWidth,
+      pageWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth
+    };
+  })()`);
+  assert.ok(largeTextAudit.rootFontSize >= 30, `200% text scale was not applied: ${JSON.stringify(largeTextAudit)}`);
+  assert.ok(largeTextAudit.bodyFontSize >= 30);
+  assert.ok(largeTextAudit.pageWidth <= largeTextAudit.viewport + 1);
+  assert.ok(largeTextAudit.bodyWidth <= largeTextAudit.viewport + 1);
+  staticMathAudit = {
+    ...staticMathAudit,
+    homepageMathLink,
+    scriptExecutionDisabledDuringLoad: true,
+    glossaryOpenedByKeyboard,
+    equationKeyboardScroll: {
+      region: equationScrollStart.label,
+      start: equationScrollStart.scrollLeft,
+      end: equationScrollAfterArrow,
+      accessibilityTreeNamedRegion: true,
+    },
+    widthAudits,
+    largeTextAudit: { ...largeTextAudit, label: "200% root-font scaling, Chromium test override" },
+  };
 
   const pwaMetadata = await onlinePage.evaluate(`(async () => {
     const manifestUrl = document.querySelector('link[rel="manifest"]').href;
@@ -628,6 +826,12 @@ try {
     const bibliographyLink = document.querySelector(
       '#research a[href$="docs/works-cited.md"]',
     );
+    const anchorMathLink = document.querySelector(
+      '#research a[href$="docs/anchor-mathematics.md"]',
+    );
+    const parameterLedgerLink = document.querySelector(
+      '#research a[href$="docs/archon-2b-parameter-ledger.md"]',
+    );
     return {
       ids,
       allSectionsPresent: elements.every(Boolean),
@@ -638,6 +842,9 @@ try {
       bibliographyNote,
       bibliographyLinkText: bibliographyLink?.innerText || "",
       bibliographyLinkHref: bibliographyLink?.href || "",
+      anchorMathLinkText: anchorMathLink?.innerText || "",
+      parameterLedgerLinkText: parameterLedgerLink?.innerText || "",
+      parameterLedgerLinkHref: parameterLedgerLink?.href || "",
       worksCitedPosition: [...document.querySelectorAll("#research .research-link")]
         .findIndex((link) => link.href.endsWith("docs/works-cited.md")),
       worksCitedLinkCount: [...document.querySelectorAll("#research .research-link")]
@@ -663,6 +870,12 @@ try {
   );
   assert.equal(readingPath.worksCitedPosition, 1);
   assert.equal(readingPath.worksCitedLinkCount, 1);
+  assert.match(readingPath.anchorMathLinkText, /Anchor math/);
+  assert.match(readingPath.parameterLedgerLinkText, /2B candidate parameter count/);
+  assert.equal(
+    readingPath.parameterLedgerLinkHref,
+    "https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-2b-parameter-ledger.md",
+  );
   assert.equal(readingPath.noPrivateRepositoryLink, true);
   assert.equal(readingPath.bigfootAtBottom, true);
 
@@ -761,6 +974,114 @@ try {
   );
   assert.equal(accessibilityEscape, true);
 
+  await onlinePage.evaluate(`(() => {
+    const control = document.querySelector('#site-math-display');
+    control.value = 'words';
+    control.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`!document.querySelector('math')`),
+    "words-only math display",
+  );
+  const wordsOnlyMath = await onlinePage.evaluate(`({
+    equationHidden: !document.querySelector('math'),
+    wordsVisible: [...document.querySelectorAll('#g4lo-math p')]
+      .some((paragraph) => paragraph.innerText.includes('delta x divided by one metre'))
+  })`);
+  assert.equal(wordsOnlyMath.equationHidden, true);
+  assert.equal(wordsOnlyMath.wordsVisible, true);
+
+  await onlinePage.evaluate(`(() => {
+    const mathControl = document.querySelector('#site-math-display');
+    mathControl.value = 'equation';
+    mathControl.dispatchEvent(new Event('change', { bubbles: true }));
+    const textControl = document.querySelector('#site-text-size');
+    textControl.value = 'large';
+    textControl.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.documentElement.dataset.textSize === 'large' &&
+         Boolean(document.querySelector('[data-testid="fixture-equation-scroll-region"] math'))`,
+      ),
+    "equation mode and larger text",
+  );
+  await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 195,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  const narrowMath = await onlinePage.evaluate(`(() => {
+    const region = document.querySelector('[data-testid="fixture-equation-scroll-region"]');
+    const math = region?.querySelector('math');
+    const regionRect = region?.getBoundingClientRect();
+    return {
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      regionWidth: regionRect?.width,
+      regionClientWidth: region?.clientWidth,
+      regionScrollWidth: region?.scrollWidth,
+      regionTabIndex: region?.tabIndex,
+      regionLabel: region?.getAttribute('aria-label'),
+      mathLabel: math?.getAttribute('aria-label'),
+      mathFontSize: math ? getComputedStyle(math).fontSize : null,
+      textSize: document.documentElement.dataset.textSize,
+    };
+  })()`);
+  assert.ok(
+    narrowMath.documentWidth <= narrowMath.viewportWidth,
+    `Large-text narrow layout overflows (${narrowMath.documentWidth}px > ${narrowMath.viewportWidth}px).`,
+  );
+  assert.ok(narrowMath.regionWidth <= narrowMath.viewportWidth);
+  assert.ok(narrowMath.regionScrollWidth >= narrowMath.regionClientWidth);
+  assert.ok(narrowMath.regionTabIndex >= 0);
+  assert.match(narrowMath.regionLabel, /normalized six-coordinate denominator/i);
+  assert.match(narrowMath.mathLabel, /delta x divided by one metre/i);
+  assert.ok(Number.parseFloat(narrowMath.mathFontSize) > 20);
+  await onlinePage.evaluate(`(() => {
+    const region = document.querySelector('[data-testid="fixture-equation-scroll-region"]');
+    region.scrollLeft = 0;
+    region.focus();
+  })()`);
+  for (let index = 0; index < 5; index += 1) {
+    await press(onlinePage, "ArrowRight");
+  }
+  const keyboardEquationScroll = await onlinePage.evaluate(`({
+    scrollLeft: document.querySelector('[data-testid="fixture-equation-scroll-region"]')?.scrollLeft,
+    focused: document.activeElement?.getAttribute('data-testid') === 'fixture-equation-scroll-region'
+  })`);
+  assert.equal(keyboardEquationScroll.focused, true);
+  assert.ok(
+    keyboardEquationScroll.scrollLeft > 0,
+    `The narrow equation region must scroll by keyboard: ${JSON.stringify({ narrowMath, keyboardEquationScroll })}`,
+  );
+  const equationTree = await onlinePage.send("Accessibility.getFullAXTree");
+  assert.ok(
+    equationTree.nodes.some(
+      (node) =>
+        node.role?.value === "math" &&
+        node.name?.value?.includes("delta x divided by one metre"),
+    ),
+    "The equation must expose its spoken formula in the browser accessibility tree.",
+  );
+  await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await onlinePage.evaluate(`(() => {
+    const control = document.querySelector('#site-text-size');
+    control.value = 'standard';
+    control.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.documentElement.dataset.textSize === 'standard'`),
+    "standard text reset",
+  );
+
   await onlinePage.evaluate(
     `document.querySelector('#iphone-install-guide').focus()`,
   );
@@ -801,6 +1122,10 @@ try {
       ),
     "Launch menu opened by keyboard",
   );
+  const launchMathReferenceHref = await onlinePage.evaluate(
+    `document.querySelector('[data-testid="link-launch-math-reference"]')?.href || ''`,
+  );
+  assert.equal(launchMathReferenceHref, homepageMathLink.href);
   const keyboardMenuPath = [];
   let focusedLaunchLink = "";
   for (let index = 0; index < 10 && focusedLaunchLink !== "link-launch-exercise"; index += 1) {
@@ -832,7 +1157,7 @@ try {
   assert.equal(escapeRestoredFocus, true);
 
   const onlineComparison = await loadAndCompare(onlinePage);
-  assert.match(onlineComparison.geometry, /Denominator: 5/);
+  assert.match(onlineComparison.geometry, /Normalized denominator \(unitless\): 5/);
   assert.match(onlineComparison.reference, /Raw model continuation/i);
   assert.match(onlineComparison.experimental8bit, /Raw model continuation/i);
 
@@ -1133,6 +1458,14 @@ try {
   await onlinePage.evaluate(
     `document.querySelector('[data-testid="button-chat-clear"]').click()`,
   );
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `document.querySelectorAll('.archon-chat-message').length === 0 &&
+         document.querySelector('[data-testid="input-chat-prompt"]').value === ''`,
+      ),
+    "clear page transcript and persistent Day 27 receipts",
+  );
   const chatCleared = await onlinePage.evaluate(`({
     messages: document.querySelectorAll('.archon-chat-message').length,
     count: document.querySelector('[data-testid="button-chat-export-ledger"]').innerText,
@@ -1427,16 +1760,45 @@ try {
     `document.querySelector('[data-testid="input-chat-prompt"]').focus()`,
   );
   await backgroundPage.send("Input.insertText", { text: backgroundPrompt });
-  await waitFor(
-    () =>
-      backgroundPage.evaluate(
-        `document.querySelector('[data-testid="status-chat-live"]')?.innerText
-          .includes('Running one user-triggered local job')`,
-      ),
-    "local chat job reserved before the background-stop event",
-  );
   await backgroundPage.evaluate(`(() => {
-    document.querySelector('[data-testid="button-chat-submit"]').click();
+    const originalPostMessage = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function(message, ...transfer) {
+      if (message?.type === 'chat') {
+        window.__deferredBackgroundChat = { worker: this, message };
+        return;
+      }
+      return originalPostMessage.call(this, message, ...transfer);
+    };
+    window.__restoreBackgroundChatPost = () => {
+      Worker.prototype.postMessage = originalPostMessage;
+    };
+  })()`);
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="button-chat-submit"]').click()`,
+  );
+  try {
+    await waitFor(
+      () =>
+        backgroundPage.evaluate(
+          `document.querySelector('[data-testid="status-chat-live"]')?.innerText
+            .includes('Running one user-triggered local job')`,
+        ),
+      "local chat job reserved before the background-stop event",
+    );
+  } catch (error) {
+    const chatState = await backgroundPage.evaluate(`(() => ({
+      status: document.querySelector('[data-testid="status-chat-live"]')?.innerText || '',
+      error: document.querySelector('[data-testid="status-chat-error"]')?.innerText || '',
+      draft: document.querySelector('[data-testid="input-chat-prompt"]')?.value || '',
+      submitDisabled: document.querySelector('[data-testid="button-chat-submit"]')?.disabled,
+      modelReady: document.querySelector('[data-testid="status-model-ready"]')?.innerText || '',
+      exerciseStatus: document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '',
+      visibility: document.visibilityState,
+      inputSource: document.activeElement?.tagName || ''
+    }))()`);
+    throw new Error(`${error.message}; chat state=${JSON.stringify(chatState)}`);
+  }
+  await backgroundPage.evaluate(`(() => {
     Object.defineProperty(document, 'visibilityState', {
       configurable: true,
       get: () => window.__archonVisibilityState,
@@ -1458,10 +1820,93 @@ try {
     "backgrounding stops chat generation and preserves its draft",
   );
   assert.equal(backgroundChatStop.prompt, backgroundPrompt);
+  await backgroundPage.evaluate(`window.__restoreBackgroundChatPost()`);
   await backgroundPage.evaluate(`(() => {
     window.__archonVisibilityState = 'visible';
     document.dispatchEvent(new Event('visibilitychange'));
   })()`);
+  await loadSavedAndCompare(backgroundPage);
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="button-chat-clear"]').click()`,
+  );
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `document.querySelectorAll('.archon-chat-message').length === 0 &&
+         document.querySelector('[data-testid="input-chat-prompt"]').value === ''`,
+      ),
+    "clear stopped chat before the worker watchdog case",
+  );
+  await backgroundPage.evaluate(`(() => {
+    const originalPostMessage = Worker.prototype.postMessage;
+    const originalSetTimeout = window.setTimeout.bind(window);
+    const originalClearTimeout = window.clearTimeout.bind(window);
+    Worker.prototype.postMessage = function(message, ...transfer) {
+      if (message?.type === 'chat') {
+        window.__blockedChatPrompt = message.prompt;
+        return;
+      }
+      return originalPostMessage.call(this, message, ...transfer);
+    };
+    window.setTimeout = (callback, delay, ...args) => {
+      if (delay === 60000) {
+        window.__archonChatWatchdog = callback;
+        return 606061;
+      }
+      return originalSetTimeout(callback, delay, ...args);
+    };
+    window.clearTimeout = (handle) => {
+      if (handle === 606061) {
+        window.__archonChatWatchdog = null;
+        return;
+      }
+      return originalClearTimeout(handle);
+    };
+    window.__restoreArchonWatchdogTest = () => {
+      Worker.prototype.postMessage = originalPostMessage;
+      window.setTimeout = originalSetTimeout;
+      window.clearTimeout = originalClearTimeout;
+    };
+  })()`);
+  const watchdogPrompt = "Stop a stuck local model job.";
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="input-chat-prompt"]').focus()`,
+  );
+  await backgroundPage.send("Input.insertText", { text: watchdogPrompt });
+  await backgroundPage.evaluate(
+    `document.querySelector('[data-testid="button-chat-submit"]').click()`,
+  );
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `document.querySelector('[data-testid="status-chat-live"]')?.innerText
+          .includes('Running one user-triggered local job') &&
+         typeof window.__archonChatWatchdog === 'function'`,
+      ),
+    "bounded local inference watchdog armed",
+  );
+  await backgroundPage.evaluate(`window.__archonChatWatchdog()`);
+  const chatWatchdogResult = await waitFor(
+    () =>
+      backgroundPage.evaluate(`(() => {
+        const status = document.querySelector('[data-testid="status-chat-error"]')?.innerText || '';
+        const prompt = document.querySelector('[data-testid="input-chat-prompt"]')?.value || '';
+        return /60-second limit/i.test(status) &&
+          prompt === ${JSON.stringify(watchdogPrompt)} &&
+          document.querySelector('[data-testid="status-model-ready"]')?.innerText
+            .includes('not ready')
+          ? {
+              status,
+              prompt,
+              terminationCalls: window.__archonWorkerTerminationCount
+            }
+          : null;
+      })()`),
+    "watchdog terminates a stalled job and preserves its prompt",
+  );
+  await backgroundPage.evaluate(`window.__restoreArchonWatchdogTest()`);
+  assert.equal(chatWatchdogResult.prompt, watchdogPrompt);
+  assert.ok(chatWatchdogResult.terminationCalls > 0);
   await loadSavedAndCompare(backgroundPage);
   await backgroundPage.evaluate(
     `document.querySelector('[data-testid="button-chat-close"]').click()`,
@@ -1587,7 +2032,7 @@ try {
     "offline Launch menu navigation and focus",
   );
   const offlineComparison = await loadSavedAndCompare(offlinePage);
-  assert.match(offlineComparison.geometry, /Denominator: 5/);
+  assert.match(offlineComparison.geometry, /Normalized denominator \(unitless\): 5/);
   assert.match(offlineComparison.reference, /Raw model continuation/i);
   assert.match(offlineComparison.experimental8bit, /Raw model continuation/i);
   const offlineChatOpen = await openChat(offlinePage);
@@ -1623,12 +2068,16 @@ try {
     database.close();
     return records;
   })()`);
-  assert.equal(offlineBridgeRecords.length, 1);
-  assert.equal(offlineBridgeRecords[0].status, "complete");
-  assert.equal(offlineBridgeRecords[0].receipt.physicalValidation, false);
-  assert.equal(offlineBridgeRecords[0].receipt.requiresReplication, true);
-  assert.equal(offlineBridgeRecords[0].receipt.runtimeClassification, "SOFTWARE_MODEL_ONLY");
-  assert.equal(offlineBridgeRecords[0].expectedRequestDigest.length, 64);
+  const offlineBridgeRecord = offlineBridgeRecords.find(
+    (record) =>
+      record.status === "complete" &&
+      record.receipt.connectivityObservation === "offline-observed",
+  );
+  assert.ok(offlineBridgeRecord);
+  assert.equal(offlineBridgeRecord.receipt.physicalValidation, false);
+  assert.equal(offlineBridgeRecord.receipt.requiresReplication, true);
+  assert.equal(offlineBridgeRecord.receipt.runtimeClassification, "SOFTWARE_MODEL_ONLY");
+  assert.equal(offlineBridgeRecord.expectedRequestDigest.length, 64);
   const offlineBridgeJson = JSON.stringify(offlineBridgeRecords);
   assert.equal(offlineBridgeJson.includes(offlinePrompt), false);
   assert.equal(offlineBridgeJson.includes(offlineChatReply.text), false);
@@ -1636,8 +2085,8 @@ try {
   await offlinePage.evaluate(`sessionStorage.setItem(
     'archon-day27-pending-intent-v1',
     JSON.stringify({
-      intentId: ${JSON.stringify(offlineBridgeRecords[0].intentId)},
-      requestDigest: ${JSON.stringify(offlineBridgeRecords[0].expectedRequestDigest)}
+      intentId: ${JSON.stringify(offlineBridgeRecord.intentId)},
+      requestDigest: ${JSON.stringify(offlineBridgeRecord.expectedRequestDigest)}
     })
   )`);
   await offlinePage.send("Page.reload", { ignoreCache: true });
@@ -1646,7 +2095,7 @@ try {
     "offline relaunch for Day 27 replay check",
   );
   const replayComparison = await loadSavedAndCompare(offlinePage);
-  assert.match(replayComparison.geometry, /Denominator: 5/);
+  assert.match(replayComparison.geometry, /Normalized denominator \(unitless\): 5/);
   await openChat(offlinePage);
   await offlinePage.evaluate(
     `document.querySelector('[data-testid="input-chat-prompt"]').focus()`,
@@ -1686,7 +2135,7 @@ try {
     database.close();
     return count;
   })()`);
-  assert.equal(offlineReplayCount, 1);
+  assert.equal(offlineReplayCount, offlineBridgeRecords.length);
   await offlinePage.evaluate(
     `document.querySelector('[data-testid="button-chat-close"]').click()`,
   );
@@ -1770,7 +2219,7 @@ try {
   assert.equal(corruptRecoveryFailure.compareDisabled, true);
   assert.match(corruptRecoveryFailure.status, /not loaded/i);
   const corruptRecoverySuccess = await loadAndCompare(offlinePage);
-  assert.match(corruptRecoverySuccess.geometry, /Denominator: 5/);
+  assert.match(corruptRecoverySuccess.geometry, /Normalized denominator \(unitless\): 5/);
   assert.match(corruptRecoverySuccess.reference, /Raw model continuation/i);
   assert.match(corruptRecoverySuccess.experimental8bit, /Raw model continuation/i);
 
@@ -1780,6 +2229,7 @@ try {
         status: "passed",
         browser: browserInfo.Browser,
         baseUrl,
+        staticMathReference: staticMathAudit,
         onlinePwaMetadata: pwaMetadata,
         publicModelBundles: pwaMetadata.modelBundleChecks,
         buildInfo: pwaMetadata.buildInfo,
@@ -1792,6 +2242,7 @@ try {
         installInstructions,
         launchMenu: {
           accessibleName: launchButton.name.value,
+          mathReferenceHref: launchMathReferenceHref,
           keyboardOpened: true,
           tabReachedExerciseLink: focusedLaunchLink === "link-launch-exercise",
           tabSequence: keyboardMenuPath,
@@ -1820,6 +2271,7 @@ try {
           focusRestoredOnClose: chatFocusRestored,
           networkRequestsDuringChat: chatNetworkRequests,
           backgroundStop: backgroundChatStop,
+          inferenceWatchdog: chatWatchdogResult,
           offlineRawOutput: offlineChatReply,
           day27: {
             offlineStoredReceipt: true,
@@ -1853,6 +2305,10 @@ try {
       2,
     ),
   );
+  if (staticMathTarget) {
+    await browser.send("Target.closeTarget", { targetId: staticMathTarget });
+    staticMathPage?.close();
+  }
   await browser.send("Target.closeTarget", { targetId: offlineTarget });
   offlinePage.close();
 } catch (error) {

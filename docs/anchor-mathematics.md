@@ -6,6 +6,20 @@
 
 **Authority:** The supplied formula is preserved below. The operational notes are not a replacement for it.
 
+## Read this first
+
+In plain English, the supplied expression combines six values for each
+participant, divides them by a square-root measure of coordinate changes, adds
+the participant terms, and applies an operator written as `Π`. It is a
+mathematical sketch, not a complete calculation recipe: the coordinate units
+and encodings, the numerator, `Π`, and the meaning of the limit are not settled.
+
+The square root of a sum of squared coordinates is a standard Euclidean norm.
+That established fact does not establish the owner-supplied G4LO expression or
+its application. The pinned 4LO foundation also describes the standard L2
+norm; it does not derive this formula. See the
+[pinned-source review](4lo-math-scan.md).
+
 ## 1. Source formula
 
 Original LaTeX, preserved as supplied:
@@ -22,18 +36,28 @@ $$
 
 The rendering is for readability only. Keep the source equation unchanged.
 
-## 2. Intended coordinate meanings
+Read the notation literally, without filling its gaps: `i` labels a term,
+`n` is the upper summation index and value approached by the limit notation,
+and `Π` is an operator whose meaning is not supplied here. The formula does
+not give all six coordinates compatible units, define the `Δ` terms, specify
+the numerator's units, or say what `Π` returns. The limit notation does not by
+itself mean “run at most eleven times.”
 
-The supplied outline assigns these meanings to the six coordinates:
+## 2. Symbols and intended coordinate meanings
 
-| Symbol | Supplied meaning | Still required before calculation |
+The project outline gives these intended meanings, but not measurement rules:
+
+| Symbol | Supplied or proposed meaning | What remains open |
 | --- | --- | --- |
-| `x` | Workstation position: horizontal | Coordinate frame, origin, unit, and encoding |
-| `y` | Workstation position: vertical | Coordinate frame, origin, unit, and encoding |
-| `t` | Session continuity | A deterministic numeric encoding, unit, and reference |
-| `d` | Data and ledger state | A deterministic numeric encoding and reference; a digest alone is not an ordered numeric coordinate |
-| `a` | Attention burden | An explicit source, unit, encoding, and authorization rule |
-| `e` | Human energy cost | An explicit source, unit, encoding, and authorization rule |
+| `i` | Index of a participant term | The source does not define participant identity |
+| `n` | Upper summation index; the expression writes `n → 11` | Whether this is a limit, a cap, or another rule |
+| `x`, `y` | Horizontal and vertical workstation position | Coordinate frame, origin, unit, and encoding |
+| `t` | Session continuity | Numeric encoding, unit, and reference |
+| `d` | Data and ledger state | Numeric encoding and reference; a digest alone is not an ordered numeric coordinate |
+| `a` | Attention burden | Source, unit, encoding, and authorization rule |
+| `e` | Human energy cost | Source, unit, encoding, and authorization rule |
+| `Δx`, `Δy`, `Δt`, `Δd`, `Δa`, `Δe` | Coordinate changes in the denominator | The supplied formula does not define these; the proposed contract below does |
+| `Π` | An operator applied after summation | Its domain, output, and verification rules |
 
 The meanings above come from the supplied outline; they do not define
 measurement procedures. Anchor must not infer attention or energy values from
@@ -80,6 +104,44 @@ the same unit as its coordinate. The coordinate encoding, frame, scale, and
 their versions must be pinned for an evaluation. No default scales or silent
 unit conversions are permitted. The formula itself is not being edited by this
 notation.
+
+### Worked example: the bounded website fixture
+
+Plain English: the fixture compares a proposed point with an all-zero
+reference, divides each coordinate change by a declared scale, then measures
+the Euclidean length of those six normalized changes. This is a project-proposed
+test rule, not the supplied G4LO formula.
+
+For this fixture only, let the reference be
+\((0,0,0,0,0,0)\), the proposal be \((x,y,0,0,0,0)\), and the scale vector be
+\((1\,\mathrm{m},1\,\mathrm{m},1u_t,1u_d,1u_a,1u_e)\). Here \(u_t,u_d,u_a,u_e\)
+are separate, arbitrary test units; their coordinates are fixed at zero and
+are not physical measurements. The displayed denominator is dimensionless:
+
+\[
+D_{\mathrm{fixture}} =
+\sqrt{
+\left(\frac{\Delta x}{1\,\mathrm{m}}\right)^2+
+\left(\frac{\Delta y}{1\,\mathrm{m}}\right)^2+
+\left(\frac{\Delta t}{1u_t}\right)^2+
+\left(\frac{\Delta d}{1u_d}\right)^2+
+\left(\frac{\Delta a}{1u_a}\right)^2+
+\left(\frac{\Delta e}{1u_e}\right)^2
+}.
+\]
+
+With \(x=3\,\mathrm{m}\), \(y=4\,\mathrm{m}\), and the other four changes
+zero, the normalized vector is \((3,4,0,0,0,0)\), so
+\(D_{\mathrm{fixture}}=\sqrt{3^2+4^2}=5\). With all six changes zero, the
+software returns a no-op result of zero instead of evaluating the wider G4LO
+expression.
+
+The TypeScript fixture calculates the six-coordinate norm with `Math.hypot`.
+Five host-side tests check the 3–4–5 result, zero-displacement no-op,
+negative and fractional inputs, invalid inputs and bounds, and the documented
+maximum input. Run them with `pnpm --filter @workspace/anchor-core test`.
+These tests verify this software fixture only; they do not validate the model's
+text, the full G4LO formula, or physical-device behavior.
 
 ### Unresolved numerator semantics
 
@@ -211,8 +273,18 @@ Euclid has been provided, so they are not attributed to Euclid. The MLA 9
 reference and source-credit note are in
 [`works-cited.md`](works-cited.md).
 
+## 10. Evidence boundary
+
+- **Established mathematics:** the Euclidean norm and the 3–4–5 right-triangle
+  relation.
+- **Project proposal:** normalizing six coordinate changes by declared scales
+  for the website fixture.
+- **Software evidence:** the host-side fixture tests listed above.
+- **Physical validation:** none; no iPhone measurement or physical test is
+  claimed.
+
 ## Version history
 
 | Version | Status | Summary |
 | --- | --- | --- |
-| 0.1 | Proposed, incomplete | Preserves the supplied equation; records coordinate meanings and fail-closed execution boundaries; leaves `Pi`, numerator interpretation, and numeric policy unresolved. |
+| 0.1 | Proposed, incomplete | Preserves the supplied equation; records coordinate meanings, a separate tested denominator fixture, and fail-closed boundaries; leaves `Pi`, numerator interpretation, and numeric policy unresolved. |

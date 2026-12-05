@@ -623,7 +623,10 @@ export class IndexedDbDay27Persistence implements Day27Persistence {
         };
         const countRequest = store.count();
         countRequest.onsuccess = () => {
-          if (countRequest.result >= DAY27_PROTOTYPE.maximumStoredReceipts) {
+          if (
+            countRequest.result >= DAY27_PROTOTYPE.maximumStoredReceipts &&
+            !existing
+          ) {
             failureMessage = "Local proposal receipt storage is full. Clear its records before starting another intent.";
             transaction.abort();
             return;

@@ -6,6 +6,14 @@
 
 **Claimed trainable parameters:** 2,013,399,040
 
+## Plain-English summary
+
+This number counts the trainable scalar parameter slots in a proposed model
+shape. One parameter is one learned number. The input embedding and output
+projection share the same parameter object, so that shared matrix is counted
+once. The unit is a **parameter count**: it is not a file size, a memory
+estimate, an operation count, or evidence that a model has been trained.
+
 This document derives the candidate's parameter count from its checked-in
 configuration and the current `ArchonDecoder` module graph. It is a shape and
 weight-accounting check, not evidence that the candidate has been initialized
@@ -28,6 +36,14 @@ The configuration also specifies context length 4,096, RoPE, two pre-RMSNorm
 scales per transformer block plus a final RMSNorm, SwiGLU, and bias-free linear
 layers. The head geometry is consistent: \(D=H_qd_h=16\cdot128=2{,}048\).
 Grouped-query key/value width is \(K=H_{kv}d_h=4\cdot128=512\).
+
+Here \(L\), \(D\), \(F\), \(H_q\), \(H_{kv}\), \(d_h\), and \(V\) are counts of
+layers, hidden features, feed-forward features, query heads, key/value heads,
+features per head, and vocabulary entries. \(T\) is a 0-or-1 switch for tied
+input/output embeddings; this uppercase \(T\) is unrelated to the lowercase
+time coordinate \(t\) in the G4LO document. These are architecture dimensions,
+not physical measurements; the final answer is a count of scalar parameter
+slots.
 
 ## 2. Per-layer derivation
 
@@ -107,6 +123,11 @@ model graph by `archon.validate_candidate`.
 
 ## 4. General formula and exact total
 
+In plain English, count the parameters in one transformer block and multiply
+by the number of blocks, then add the final normalization and the vocabulary
+embedding matrix. If input and output embeddings are tied, count their shared
+matrix once; if they are untied, count two matrices.
+
 For this bias-free architecture, define \(Q=H_qd_h\), \(K=H_{kv}d_h\), and let
 \(T\in\{0,1\}\) indicate input/output embedding tying. The total is:
 
@@ -127,6 +148,11 @@ P_{\mathrm{total}}
 &=\boxed{2{,}013{,}399{,}040}.
 \end{aligned}
 \]
+
+In plain numbers, the worked sum is
+**1,946,288,128 block parameters + 2,048 final-normalization parameters +
+67,108,864 shared embedding parameters = 2,013,399,040 parameters**.
+Because the embeddings are tied, the output head adds no second copy.
 
 If input and output embeddings were **untied** (\(T=0\)), the output head would
 add another \(VD=67{,}108{,}864\) parameters, producing
@@ -152,13 +178,14 @@ add another \(VD=67{,}108{,}864\) parameters, producing
 Run from the repository root:
 
 ```sh
-python -m archon.validate_candidate
+./.pythonlibs/bin/python -m archon.validate_candidate
 ```
 
 The validator compares the analytical formula, the PyTorch module graph on the
 `meta` device, and the configuration's claimed count without allocating
-full-size tensors. The candidate remains `candidate-not-approved` even when all
-three counts match.
+full-size tensors. A passing comparison is software evidence that those three
+counts agree; it does not instantiate or train the full model. The candidate
+remains `candidate-not-approved` even when all three counts match.
 
 Sources of truth:
 
