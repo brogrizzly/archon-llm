@@ -564,6 +564,7 @@ try {
           cardCount: document.querySelectorAll('section.math-card').length,
           mathCount: document.querySelectorAll('math').length,
           equationRegions: document.querySelectorAll('.equation-region[tabindex="0"][role="region"][aria-label]').length,
+          hasTrainingMath: Boolean(document.querySelector('#training-math')),
           hasEvidenceLedger: Boolean(document.querySelector('#ledger table')),
           has2Point5Wh: document.body.innerText.includes('2.5 Wh'),
           hasUnknownFormulaTerms: /Π/.test(document.body.innerText) &&
@@ -580,7 +581,8 @@ try {
   assert.equal(staticMathAudit.mainLandmark, true);
   assert.equal(staticMathAudit.cardCount, 6);
   assert.ok(staticMathAudit.mathCount >= 5);
-  assert.equal(staticMathAudit.equationRegions, 6);
+  assert.equal(staticMathAudit.equationRegions, 9);
+  assert.equal(staticMathAudit.hasTrainingMath, true);
   assert.equal(staticMathAudit.hasEvidenceLedger, true);
   assert.equal(staticMathAudit.has2Point5Wh, true);
   assert.equal(staticMathAudit.hasUnknownFormulaTerms, true);
@@ -600,6 +602,22 @@ try {
     `document.querySelector('#glossary details')?.open === true`,
   );
   assert.equal(glossaryOpenedByKeyboard, true);
+  const trainingDetailsFocus = await staticMathPage.evaluate(`(() => {
+    const details = document.querySelector('#training-math');
+    const summary = details?.querySelector('summary');
+    summary?.focus();
+    return {
+      focused: document.activeElement === summary,
+      openBefore: details?.open ?? false
+    };
+  })()`);
+  assert.equal(trainingDetailsFocus.focused, true);
+  assert.equal(trainingDetailsFocus.openBefore, false);
+  await press(staticMathPage, "Enter");
+  const trainingDetailsOpenedByKeyboard = await staticMathPage.evaluate(
+    `document.querySelector('#training-math')?.open === true`,
+  );
+  assert.equal(trainingDetailsOpenedByKeyboard, true);
 
   const staticMathAx = await staticMathPage.send("Accessibility.getFullAXTree");
   assert.ok(
@@ -609,6 +627,14 @@ try {
         node.name?.value?.includes("Scrollable sampled-energy equation"),
     ),
     "The scrollable equation must expose a named region to assistive technology.",
+  );
+  assert.ok(
+    staticMathAx.nodes.some(
+      (node) =>
+        node.role?.value === "region" &&
+        node.name?.value?.includes("sigmoid weight-gradient equation"),
+    ),
+    "The backpropagation equation must expose its own named region.",
   );
   const equationScrollStart = await staticMathPage.evaluate(`(() => {
     const regions = [...document.querySelectorAll('.equation-region')];
@@ -649,6 +675,22 @@ try {
     return region?.classList.contains('equation-region') ? region.scrollLeft : null;
   })()`);
   assert.ok(equationScrollAfterArrow > 0, "ArrowRight should scroll the focused equation region.");
+  const backpropScrollStart = await staticMathPage.evaluate(`(() => {
+    const region = document.querySelector('[data-testid="backprop-equation-scroll"]');
+    if (!region) return null;
+    region.focus();
+    return {
+      active: document.activeElement === region,
+      clientWidth: region.clientWidth,
+      scrollWidth: region.scrollWidth,
+      tabIndex: region.tabIndex,
+      label: region.getAttribute('aria-label')
+    };
+  })()`);
+  assert.ok(backpropScrollStart, "The backpropagation equation region must exist.");
+  assert.equal(backpropScrollStart.active, true);
+  assert.equal(backpropScrollStart.tabIndex, 0);
+  assert.ok(backpropScrollStart.scrollWidth >= backpropScrollStart.clientWidth);
 
   const widthAudits = [];
   for (const width of [375, 390, 430]) {
@@ -694,11 +736,17 @@ try {
     homepageMathLink,
     scriptExecutionDisabledDuringLoad: true,
     glossaryOpenedByKeyboard,
+    trainingDetailsOpenedByKeyboard,
     equationKeyboardScroll: {
       region: equationScrollStart.label,
       start: equationScrollStart.scrollLeft,
       end: equationScrollAfterArrow,
       accessibilityTreeNamedRegion: true,
+    },
+    backpropEquationKeyboardScroll: {
+      region: backpropScrollStart.label,
+      tabIndex: backpropScrollStart.tabIndex,
+      namedAccessibilityRegion: true,
     },
     widthAudits,
     largeTextAudit: { ...largeTextAudit, label: "200% root-font scaling, Chromium test override" },

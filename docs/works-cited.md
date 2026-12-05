@@ -95,6 +95,10 @@ Electrotechnical Commission. *Information Technology—Artificial
 Intelligence—Management System*. ISO/IEC 42001:2023, 2023,
 https://www.iso.org/standard/42001. Accessed 30 Oct. 2026.
 
+Kingma, Diederik P., and Jimmy Ba. “Adam: A Method for Stochastic
+Optimization.” *International Conference on Learning Representations*, 2015.
+arXiv, https://doi.org/10.48550/arXiv.1412.6980. Accessed 5 Dec. 2026.
+
 Landauer, Rolf. “Irreversibility and Heat Generation in the Computing Process.”
 *IBM Journal of Research and Development*, vol. 5, no. 3, July 1961,
 pp. 183–91. https://doi.org/10.1147/rd.53.0183.
@@ -108,11 +112,20 @@ National Institute of Standards and Technology. *Artificial Intelligence Risk
 Management Framework (AI RMF 1.0)*. NIST AI 100-1, 26 Jan. 2023,
 https://doi.org/10.6028/NIST.AI.100-1. Accessed 30 Oct. 2026.
 
+Nielsen, Michael A. “How the Backpropagation Algorithm Works.” *Neural
+Networks and Deep Learning*, chapter 2, Engineering LibreTexts,
+https://eng.libretexts.org/Bookshelves/Computer_Science/Applied_Programming/Neural_Networks_and_Deep_Learning_(Nielsen)/02%3A_How_the_Backpropagation_Algorithm_Works.
+Accessed 5 Dec. 2026.
+
 Pagnoni, Artidoro, et al. “Byte Latent Transformer: Patches Scale Better Than
 Tokens.” *Proceedings of the 63rd Annual Meeting of the Association for
 Computational Linguistics (Volume 1: Long Papers)*, 2025, pp. 9238–9258.
 Association for Computational Linguistics,
 https://doi.org/10.18653/v1/2025.acl-long.453. Accessed 4 Dec. 2026.
+
+Ruder, Sebastian. “An Overview of Gradient Descent Optimization Algorithms.”
+*arXiv*, arXiv:1609.04747, 15 June 2017,
+https://doi.org/10.48550/arXiv.1609.04747. Accessed 5 Dec. 2026.
 
 Sennrich, Rico, Barry Haddow, and Alexandra Birch. “Neural Machine Translation
 of Rare Words with Subword Units.” *Proceedings of the 54th Annual Meeting of
@@ -123,6 +136,10 @@ https://doi.org/10.18653/v1/P16-1162. Accessed 4 Dec. 2026.
 Shannon, Claude E. “A Mathematical Theory of Communication.” *The Bell System
 Technical Journal*, vol. 27, no. 3, July 1948, pp. 379–423.
 https://doi.org/10.1002/j.1538-7305.1948.tb01338.x.
+
+Stanford University. “Backpropagation, Intuitions.” *CS231n: Convolutional
+Neural Networks for Visual Recognition*, https://cs231n.github.io/optimization-2/.
+Accessed 5 Dec. 2026.
 
 Strang, Gilbert. *Linear Algebra and Learning from Data*. Wellesley-Cambridge
 Press, 2019,

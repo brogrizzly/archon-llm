@@ -17,6 +17,14 @@ const referenceDoc = await readFile(
   path.resolve(packageRoot, "../../docs/archon-math-reference.md"),
   "utf8",
 );
+const trainingDoc = await readFile(
+  path.resolve(packageRoot, "../../docs/archon-training-math.md"),
+  "utf8",
+);
+const worksCited = await readFile(
+  path.resolve(packageRoot, "../../docs/works-cited.md"),
+  "utf8",
+);
 
 assert.doesNotMatch(html, /<script\b/i, "Static math page must not need JavaScript.");
 assert.doesNotMatch(html, /<link\b[^>]*rel=["']stylesheet/i);
@@ -89,6 +97,21 @@ assert.match(ledger, /source-reported, not independently verified/i);
 assert.match(ledger, /candidate-not-approved/);
 assert.match(ledger, /clamping behavior/);
 assert.match(referenceDoc, /five questions/);
+assert.match(referenceDoc, /archon-training-math\.md/);
+assert.match(html, /Advanced: how training computes weight updates/);
+assert.match(html, /column-batch matrix-gradient equations/);
+assert.match(html, /not literally a signal-to-noise ratio/);
+assert.match(trainingDoc, /stores each batch example as a \*\*column\*\*/);
+assert.match(trainingDoc, /AdamW/);
+assert.match(trainingDoc, /not literally a signal-to-noise ratio/);
+for (const source of [
+  "https://cs231n.github.io/optimization-2/",
+  "https://doi.org/10.48550/arXiv.1609.04747",
+  "https://doi.org/10.48550/arXiv.1412.6980",
+]) {
+  assert.ok(worksCited.includes(source), `Works Cited is missing ${source}`);
+}
+assert.match(worksCited, /Nielsen, Michael A\./);
 
 console.log(
   `Static math reference: ${cardIds.length} five-part cards, ${glossaryEntries.length} one-sentence glossary entries, ${mathCount} labelled MathML equations, no JavaScript dependency.`,

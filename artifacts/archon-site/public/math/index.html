@@ -411,6 +411,80 @@ gate: N_eff >= Q</pre>
             <p>The 94,528-parameter pilot is tiny and not a general assistant. The 2B candidate is not approved or trained. A CPU golden checks repeatable output for one fixture, not language quality or physical-device performance.</p>
           </section>
         </div>
+        <details id="training-math">
+          <summary>Advanced: how training computes weight updates</summary>
+          <div>
+            <p>In a forward pass, the network produces an output and a loss function compares it with the target. Backpropagation then follows the chain rule backward to estimate how each weight affected that loss; if a value feeds multiple paths, their gradient contributions are added. An optimizer uses those gradients to choose a parameter update.</p>
+            <h3>One sigmoid unit: the chain rule</h3>
+            <p>For the teaching example <code>z = wx + b</code> and <code>a = σ(z)</code>, the sigmoid's local derivative is <code>a(1−a)</code>.</p>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable sigmoid weight-gradient equation; use the left and right arrow keys if needed" data-testid="backprop-equation-scroll">
+              <math display="block" aria-label="The loss gradient with respect to weight w equals the loss gradient with respect to activation a, times a times one minus a, times input x.">
+                <mrow>
+                  <mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><mi>w</mi></mrow></mfrac>
+                  <mo>=</mo>
+                  <mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><mi>a</mi></mrow></mfrac>
+                  <mo>×</mo><mi>a</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo>)</mo><mo>×</mo><mi>x</mi>
+                </mrow>
+              </math>
+              <pre>z = w x + b
+a = sigmoid(z)
+∂L/∂w = (∂L/∂a) × a(1-a) × x</pre>
+              <p class="scroll-hint">Focus this box and use the left/right arrow keys if the equation does not fit.</p>
+            </div>
+            <p>For one small example, choose <code>x=2</code>, <code>w=0</code>, <code>b=0</code>, target <code>y=1</code>, and binary cross-entropy <code>L=−ln(a)</code>. Then <code>z=0</code>, <code>a=0.5</code>, <code>∂L/∂a=−2</code>, and <code>∂L/∂w=(−2)×0.25×2=−1</code>. With SGD learning rate <code>η=0.1</code>, the update is <code>w_new=0−0.1×(−1)=0.1</code>. These are dimensionless teaching values, not an Archon model measurement.</p>
+            <h3>Matrix layout matters</h3>
+            <p>With each batch example stored as a column, let <code>W</code> have shape <code>d_out × d_in</code>, <code>X</code> have shape <code>d_in × batch</code>, and <code>D=WX</code>. If <code>G=∂L/∂D</code>, the matching gradients are:</p>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable column-batch matrix-gradient equations">
+              <math display="block" aria-label="For D equals W times X, the gradient of L with respect to W equals G times the transpose of X, and the gradient with respect to X equals the transpose of W times G.">
+                <mrow>
+                  <mi>D</mi><mo>=</mo><mi>W</mi><mi>X</mi><mo>;</mo>
+                  <mspace width="0.5em"/>
+                  <mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><mi>W</mi></mrow></mfrac><mo>=</mo><mi>G</mi><msup><mi>X</mi><mi>T</mi></msup><mo>;</mo>
+                  <mspace width="0.5em"/>
+                  <mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><mi>X</mi></mrow></mfrac><mo>=</mo><msup><mi>W</mi><mi>T</mi></msup><mi>G</mi>
+                </mrow>
+              </math>
+              <pre>D = W X
+∂L/∂W = G Xᵀ
+∂L/∂X = Wᵀ G</pre>
+              <p class="scroll-hint">Row-batch code uses a different layout and corresponding transposes.</p>
+            </div>
+            <h3>Optimizers choose the step</h3>
+            <p>Plain SGD subtracts a learning-rate-scaled gradient. Momentum and RMSProp keep running summaries; Adam tracks first and second moments and corrects their early bias.</p>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable SGD and Adam update equations">
+              <math display="block" aria-label="The SGD update is theta at step t equals theta at step t minus one minus learning rate eta times gradient g at step t.">
+                <mrow><msub><mi>θ</mi><mi>t</mi></msub><mo>=</mo><msub><mi>θ</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><mi>η</mi><msub><mi>g</mi><mi>t</mi></msub></mrow>
+              </math>
+              <math display="block" aria-label="The Adam update is theta at step t equals theta at step t minus one minus alpha times bias-corrected first moment divided by square root of bias-corrected second moment plus epsilon.">
+                <mrow>
+                  <msub><mi>θ</mi><mi>t</mi></msub><mo>=</mo><msub><mi>θ</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub>
+                  <mo>−</mo><mi>α</mi>
+                  <mfrac>
+                    <msub><mover accent="true"><mi>m</mi><mo>^</mo></mover><mi>t</mi></msub>
+                    <mrow><msqrt><msub><mover accent="true"><mi>v</mi><mo>^</mo></mover><mi>t</mi></msub></msqrt><mo>+</mo><mi>ε</mi></mrow>
+                  </mfrac>
+                </mrow>
+              </math>
+              <pre>g_t = ∇θ J(θ_(t-1))
+SGD: θ_t = θ_(t-1) - η g_t
+Momentum:
+  u_t = γ u_(t-1) + η g_t
+  θ_t = θ_(t-1) - u_t
+RMSProp:
+  s_t = ρ s_(t-1) + (1-ρ) (g_t ⊙ g_t)
+  θ_t = θ_(t-1) - η g_t / (sqrt(s_t) + ε)
+Adam:
+  m_t = β₁ m_(t-1) + (1-β₁) g_t
+  v_t = β₂ v_(t-1) + (1-β₂) (g_t ⊙ g_t)
+  m̂_t = m_t / (1-β₁^t)
+  v̂_t = v_t / (1-β₂^t)
+  θ_t = θ_(t-1) - α m̂_t / (sqrt(v̂_t) + ε)</pre>
+              <p><code>θ</code> is the parameter vector; <code>g</code> is its loss gradient; <code>η</code> and <code>α</code> are learning rates; <code>u</code> is momentum velocity; <code>γ</code> and <code>ρ</code> are decay settings; <code>s</code> tracks squared gradients; <code>β₁</code> and <code>β₂</code> control Adam's moments; and <code>ε</code> is a small stabilizer. A gradient is loss change per unit parameter change; its units depend on the parameterization, not battery measurements. Tensor squares and products here are element-wise. Exact equations can vary by implementation.</p>
+            </div>
+            <p><strong>Archon's actual training code uses mean next-token cross-entropy and AdamW</strong>, not this toy sigmoid or vanilla Adam update. See the <a href="https://github.com/brogrizzly/archon-llm/blob/main/archon/train.py">training implementation</a>. The gradient ratio in Adam is not literally a signal-to-noise ratio and does not guarantee smaller updates near an optimum.</p>
+            <p>Read the <a href="https://cs231n.github.io/optimization-2/">Stanford CS231n notes</a>, <a href="https://eng.libretexts.org/Bookshelves/Computer_Science/Applied_Programming/Neural_Networks_and_Deep_Learning_(Nielsen)/02%3A_How_the_Backpropagation_Algorithm_Works">Nielsen's backpropagation chapter</a>, <a href="https://doi.org/10.48550/arXiv.1609.04747">Ruder's optimizer survey</a>, and <a href="https://doi.org/10.48550/arXiv.1412.6980">Kingma and Ba's Adam paper</a>; full entries are in the <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md">Works Cited</a>.</p>
+          </div>
+        </details>
       </section>
 
       <section id="glossary" class="glossary-card" aria-labelledby="glossary-title">
