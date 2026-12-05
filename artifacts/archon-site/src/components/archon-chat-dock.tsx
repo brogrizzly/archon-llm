@@ -1,9 +1,12 @@
 import { useEffect, useId, useRef } from "react";
 import { Clipboard, Mic, MicOff, Send, Trash2, X } from "lucide-react";
+import type { MobileInputModality } from "@/prototypes/day27/mobile-prompt-bridge";
 
 export type ArchonChatMessage = {
   id: string;
   ledgerId?: string;
+  receiptId?: string;
+  rawOutput?: string | null;
   role: "user" | "assistant";
   text: string;
   detail?: string;
@@ -16,6 +19,7 @@ export interface ArchonChatDockProps {
   messages: ArchonChatMessage[];
   draft: string;
   onDraftChange: (draft: string) => void;
+  onPromptModality: (modality: MobileInputModality) => void;
   onSubmit: () => void;
   onClear: () => void;
   onExportLedger: () => void;
@@ -42,6 +46,7 @@ export function ArchonChatDock({
   messages,
   draft,
   onDraftChange,
+  onPromptModality,
   onSubmit,
   onClear,
   onExportLedger,
@@ -145,6 +150,9 @@ export function ArchonChatDock({
             </p>
             <p className="archon-chat-note">
               Experimental 8-bit weight storage; this browser runtime dequantizes weights to floating-point values for computation.
+            </p>
+            <p className="archon-chat-warning">
+              Local receipts save full SHA-256 digests, not prompt text. A digest is not secrecy: do not enter sensitive prompts.
             </p>
             <p id={speechWarningId} className="archon-chat-warning">
               Browser speech recognition may send audio to your browser or its vendor and may not work offline. Archon does not store that audio.
@@ -269,7 +277,15 @@ export function ArchonChatDock({
               id={promptId}
               className="archon-chat-textarea"
               value={draft}
-              onChange={(event) => onDraftChange(event.currentTarget.value)}
+              onChange={(event) => {
+                const nativeEvent = event.nativeEvent as InputEvent;
+                onPromptModality(
+                  nativeEvent.inputType === "insertFromPaste"
+                    ? "native-paste"
+                    : "unknown",
+                );
+                onDraftChange(event.currentTarget.value);
+              }}
               onKeyDown={handlePromptKeyDown}
               placeholder="Write a prompt…"
               rows={3}
@@ -281,7 +297,7 @@ export function ArchonChatDock({
               <span id={`${instanceId}-byte-count`} data-testid="status-prompt-byte-count">
                 {promptByteCount} / {promptByteLimit} bytes
               </span>
-              <span>Paste and keyboard dictation work in this text field.</span>
+              <span>Typing, paste, and keyboard dictation use this native field. The source stays unknown unless the browser reports paste or optional speech.</span>
             </div>
             <div className="archon-chat-actions">
               <button

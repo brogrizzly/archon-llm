@@ -49,6 +49,13 @@ genuine quantized arithmetic. Chat prompts and replies stay in page memory; the
 separate opt-in browser speech feature may send audio to a browser/vendor. Its
 explicit metadata export omits prompt and reply text and is not Anchor's state
 Ledger. See `docs/archon-iphone-chat-dock.md`.
+The isolated Day 27 follow-up adds opaque per-intent IDs, canonical UTF-8
+request digests, and metadata-only proposal receipts in browser IndexedDB. It
+does not import or commit through Anchor, create a ProofGate result, or
+authenticate an owner. Digests are not confidentiality; sensitive prompts
+remain out of scope. Maturity stays `HYPOTHESIZED` /
+`BOUNDED_PROTOTYPE`, `SOFTWARE_MODEL_ONLY`, physical validation false, and
+replication required. See `docs/archon-day27-mobile-bridge.md`.
 The public BPE files are CC0, data-only downloads with pinned hashes and are not
 automatically cached. The initial pre-publish check on 4 December returned the
 HTML shell for the build-info and model URLs; after publication, the production

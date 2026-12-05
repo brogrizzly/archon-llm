@@ -104,6 +104,10 @@ page-memory-only; its explicit JSON export contains metadata, not prompt or
 reply text. This is not Anchor's immutable state Ledger. Read
 [`docs/archon-iphone-chat-dock.md`](docs/archon-iphone-chat-dock.md). Do not
 claim production publication or physical-phone acceptance from browser tests.
+The isolated Day 27 bridge stores only digest-bound proposal receipts in
+IndexedDB; it is not an Anchor Ledger, does not authorize state changes, and
+must not receive sensitive prompts. Read
+[`docs/archon-day27-mobile-bridge.md`](docs/archon-day27-mobile-bridge.md).
 
 ## User preferences
 

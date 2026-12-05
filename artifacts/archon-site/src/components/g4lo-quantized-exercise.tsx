@@ -42,6 +42,13 @@ import {
   type ChatInputSource,
   type ChatRunOutcome,
 } from "@/lib/archon-chat-ledger";
+import {
+  Day27MobilePromptBridge,
+  IndexedDbDay27Persistence,
+  type Day27RuntimeIdentity,
+  type MobilePromptEnvelope,
+  type WorkerProposalResponse,
+} from "@/prototypes/day27/mobile-prompt-bridge";
 
 type BundleRecord = PublicBpeBundleExpectation & {
   readonly file: string;
@@ -245,6 +252,7 @@ type ComparisonWorker = Worker & {
 const manifestUrl = `${import.meta.env.BASE_URL}models/archon-bpe-manifest.json`;
 const modelPromptLimitBytes = 512;
 const speechWatchdogMs = 45_000;
+const chatWorkerWatchdogMs = 60_000;
 
 type SpeechRecognitionResultLike = {
   readonly isFinal?: boolean;
@@ -601,16 +609,27 @@ export function G4loQuantizedExercise({
   const modelLoadStartedAtRef = useRef<number | null>(null);
   const modelLoadDurationMsRef = useRef<number | null>(null);
   const workerRef = useRef<ComparisonWorker | null>(null);
+  const verifiedRuntimeIdentityRef = useRef<Day27RuntimeIdentity | null>(null);
+  const day27BridgeRef = useRef<Day27MobilePromptBridge | null>(null);
+  if (!day27BridgeRef.current) {
+    day27BridgeRef.current = new Day27MobilePromptBridge(
+      new IndexedDbDay27Persistence(),
+      () => verifiedRuntimeIdentityRef.current,
+    );
+  }
+  const chatSubmissionLockRef = useRef(false);
+  const chatSubmissionGenerationRef = useRef(0);
   const activeChatRef = useRef<{
     requestId: string;
     ledgerId: string;
     prompt: string;
+    envelope: MobilePromptEnvelope;
   } | null>(null);
   const chatInputSourceRef = useRef<ChatInputSource>("unknown");
-  const chatRequestSequenceRef = useRef(0);
   const speechSessionSequenceRef = useRef(0);
   const speechRecognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const speechWatchdogRef = useRef<number | null>(null);
+  const chatWorkerWatchdogRef = useRef<number | null>(null);
   const speechHasTranscriptRef = useRef(false);
 
   const appendBenchmarkRecord = (record: BenchmarkRecord) => {
@@ -707,7 +726,13 @@ export function G4loQuantizedExercise({
   ) => {
     const activeChat = activeChatRef.current;
     if (!activeChat) return;
+    if (chatWorkerWatchdogRef.current !== null) {
+      window.clearTimeout(chatWorkerWatchdogRef.current);
+      chatWorkerWatchdogRef.current = null;
+    }
     activeChatRef.current = null;
+    chatSubmissionLockRef.current = false;
+    void day27BridgeRef.current?.markWorkerFailure(activeChat.requestId);
     updateChatLedgerEntry(activeChat.ledgerId, { outcome });
     setBusy(false);
     setChatStatus(message);
@@ -851,6 +876,10 @@ export function G4loQuantizedExercise({
       if (speechWatchdogRef.current !== null) {
         window.clearTimeout(speechWatchdogRef.current);
       }
+      if (chatWorkerWatchdogRef.current !== null) {
+        window.clearTimeout(chatWorkerWatchdogRef.current);
+        chatWorkerWatchdogRef.current = null;
+      }
       try {
         speechRecognitionRef.current?.abort();
       } catch {
@@ -963,12 +992,22 @@ export function G4loQuantizedExercise({
   useEffect(() => {
     const stopWhenHidden = () => {
       if (document.visibilityState !== "hidden") return;
+      chatSubmissionGenerationRef.current += 1;
       if (speechRecognitionRef.current) {
         stopBrowserSpeech(
           "Listening stopped because the page moved to the background.",
         );
       }
-      if (!workerRef.current) return;
+      if (!workerRef.current) {
+        if (chatSubmissionLockRef.current) {
+          chatSubmissionLockRef.current = false;
+          setBusy(false);
+          setChatStatus(
+            "Submission stopped before inference because the page moved to the background. The prompt remains in the input.",
+          );
+        }
+        return;
+      }
       recordInterruptedBenchmark(
         "Stopped because the page moved to the background.",
       );
@@ -978,6 +1017,7 @@ export function G4loQuantizedExercise({
       );
       workerRef.current.terminate();
       workerRef.current = null;
+      verifiedRuntimeIdentityRef.current = null;
       setWorkerReady(false);
       setBusy(false);
       setComparison(null);
@@ -1031,6 +1071,7 @@ export function G4loQuantizedExercise({
     finishActiveChat("stopped_user", "Generation stopped. The prompt remains in the input.");
     workerRef.current?.terminate();
     workerRef.current = null;
+    verifiedRuntimeIdentityRef.current = null;
     setWorkerReady(false);
     setBusy(false);
     setComparison(null);
@@ -1066,6 +1107,13 @@ export function G4loQuantizedExercise({
             performance.now() - modelLoadStartedAtRef.current;
           modelLoadStartedAtRef.current = null;
         }
+        verifiedRuntimeIdentityRef.current = {
+          runtimeId: "archon-public-bpe-browser-worker",
+          modelId: "archon-public-bpe-pilot",
+          modelDigest: message.quantizedDigest,
+          weightStorage: "experimental-rowwise-int8",
+          computation: "dequantized-floating-point",
+        };
         setWorkerReady(true);
         setBusy(false);
         setStatus(
@@ -1117,40 +1165,80 @@ export function G4loQuantizedExercise({
       } else if (message.type === "chat-result") {
         const activeChat = activeChatRef.current;
         if (!activeChat || activeChat.requestId !== message.requestId) return;
-        activeChatRef.current = null;
-        const outcome = chatOutcomeFromFinishReason(message.finishReason);
-        updateChatLedgerEntry(activeChat.ledgerId, {
-          outcome,
-          inferenceDurationMs: message.durationMs,
-          firstTokenMs: message.firstTokenMs,
-          generatedTokenCount: message.tokenCount,
-          modelDigest: message.modelDigest,
-        });
-        setChatMessages((messages) => [
-          ...messages,
-          {
-            id: `${message.requestId}-assistant`,
-            ledgerId: activeChat.ledgerId,
-            role: "assistant",
-            text:
-              message.text === null
-                ? "[No valid text output: invalid UTF-8.]"
-                : message.text.length === 0
-                  ? "[Empty model output: zero text bytes.]"
-                  : message.text,
-            detail: `Finish: ${message.finishReason}. ${message.tokenCount} tokens; ${message.durationMs.toFixed(2)} ms total; ${
-              message.firstTokenMs === null
-                ? "first-token time unavailable"
-                : `${message.firstTokenMs.toFixed(2)} ms to first token`
-            }. EOS means generation stopped; it does not verify the answer.`,
-          },
-        ]);
-        setChatDraft((draft) => (draft === activeChat.prompt ? "" : draft));
-        setBusy(false);
-        setChatError(null);
-        setChatStatus(
-          `Local generation finished (${message.finishReason}). Output is a model guess, not a verified answer. The prompt clears only after a runtime response.`,
-        );
+        if (chatWorkerWatchdogRef.current !== null) {
+          window.clearTimeout(chatWorkerWatchdogRef.current);
+          chatWorkerWatchdogRef.current = null;
+        }
+        void (async () => {
+          try {
+            const receipt = await day27BridgeRef.current!.complete({
+              requestId: message.requestId,
+              text: message.text,
+              finishReason: message.finishReason,
+              tokenCount: message.tokenCount,
+              modelDigest: message.modelDigest,
+            } satisfies WorkerProposalResponse);
+            if (activeChatRef.current?.requestId !== message.requestId) return;
+            activeChatRef.current = null;
+            chatSubmissionLockRef.current = false;
+            const outcome = chatOutcomeFromFinishReason(message.finishReason);
+            updateChatLedgerEntry(activeChat.ledgerId, {
+              outcome,
+              inferenceDurationMs: message.durationMs,
+              firstTokenMs: message.firstTokenMs,
+              generatedTokenCount: message.tokenCount,
+              modelDigest: message.modelDigest,
+            });
+            setChatMessages((messages) => [
+              ...messages,
+              {
+                id: `${message.requestId}-assistant`,
+                ledgerId: activeChat.ledgerId,
+                receiptId: receipt.receiptId,
+                rawOutput: message.text,
+                role: "assistant",
+                text:
+                  message.text === null
+                    ? "[No valid text output: invalid UTF-8.]"
+                    : message.text.length === 0
+                      ? "[Empty model output: zero text bytes.]"
+                      : message.text,
+                detail: `Finish: ${message.finishReason}. ${message.tokenCount} tokens; ${message.durationMs.toFixed(2)} ms total; ${
+                  message.firstTokenMs === null
+                    ? "first-token time unavailable"
+                    : `${message.firstTokenMs.toFixed(2)} ms to first token`
+                }. Receipt ${receipt.receiptId.slice(0, 12)}…; offline is an observation, not proof. EOS means generation stopped; it does not verify the answer.`,
+              },
+            ]);
+            setChatDraft((draft) => (draft === activeChat.prompt ? "" : draft));
+            try {
+              const pending = JSON.parse(
+                sessionStorage.getItem("archon-day27-pending-intent-v1") ?? "null",
+              ) as { intentId?: string } | null;
+              if (pending?.intentId === activeChat.envelope.intentId) {
+                sessionStorage.removeItem("archon-day27-pending-intent-v1");
+              }
+            } catch {
+              // Session storage is optional; the durable receipt remains authoritative.
+            }
+            setBusy(false);
+            setChatError(null);
+            setChatStatus(
+              "Local generation finished. A receipt with digests and model identity was saved on this device; prompt and output text were not saved.",
+            );
+          } catch (cause) {
+            if (activeChatRef.current?.requestId !== message.requestId) return;
+            activeChatRef.current = null;
+            chatSubmissionLockRef.current = false;
+            setBusy(false);
+            setChatError(
+              cause instanceof Error
+                ? cause.message
+                : "A trusted local proposal receipt could not be created.",
+            );
+            setChatStatus("The prompt remains available. No model answer was accepted without a matching receipt.");
+          }
+        })();
       } else if (message.type === "benchmark-progress") {
         const activeRun = activeBenchmarkRef.current;
         if (activeRun && activeRun.id === message.id) {
@@ -1276,6 +1364,7 @@ export function G4loQuantizedExercise({
       if (workerRef.current !== worker) return;
       worker.terminate();
       workerRef.current = null;
+      verifiedRuntimeIdentityRef.current = null;
       recordInterruptedBenchmark(copy.unexpectedWorker, "failed");
       finishActiveChat(
         "worker_error",
@@ -1294,6 +1383,7 @@ export function G4loQuantizedExercise({
     if (!canLoad || !manifest || !referenceFile || !quantizedFile) return;
     setBusy(true);
     setWorkerReady(false);
+    verifiedRuntimeIdentityRef.current = null;
     setComparison(null);
     setError(null);
     setStatus(copy.reading);
@@ -1359,6 +1449,7 @@ export function G4loQuantizedExercise({
       const worker = createWorker();
       setBusy(true);
       setWorkerReady(false);
+      verifiedRuntimeIdentityRef.current = null;
       setComparison(null);
       setStatus(copy.reading);
       worker.postMessage(
@@ -1430,7 +1521,7 @@ export function G4loQuantizedExercise({
     workerRef.current.postMessage({ type: "compare", prompt });
   };
 
-  const submitChat = () => {
+  const submitChat = async () => {
     const currentWorker = workerRef.current;
     if (
       !currentWorker ||
@@ -1438,7 +1529,8 @@ export function G4loQuantizedExercise({
       busy ||
       benchmarkRunning ||
       storageBusy ||
-      activeChatRef.current
+      activeChatRef.current ||
+      chatSubmissionLockRef.current
     ) {
       setChatError("The local model is not ready for another job.");
       return;
@@ -1457,46 +1549,174 @@ export function G4loQuantizedExercise({
       setChatError("Export or clear the metadata before starting a new session.");
       return;
     }
-    const requestId = `chat-${Date.now()}-${++chatRequestSequenceRef.current}`;
-    const ledgerId = requestId;
-    const modelDigest =
-      manifest?.files.quantized.sha256 ?? "unavailable";
-    const entry = createChatLedgerEntry({
-      id: ledgerId,
-      timestamp: new Date().toISOString(),
-      source: chatInputSourceRef.current,
-      prompt: promptText,
-      connectivityHint:
+    chatSubmissionLockRef.current = true;
+    const submissionGeneration = chatSubmissionGenerationRef.current;
+    setBusy(true);
+    setChatError(null);
+    try {
+      const bridge = day27BridgeRef.current;
+      if (!bridge) throw new Error("The local proposal bridge is unavailable.");
+      const source = chatInputSourceRef.current;
+      const modality =
+        source === "native-paste" || source === "web-speech" ? source : "unknown";
+      const connectivity =
         typeof navigator === "undefined"
           ? "unknown"
           : navigator.onLine
+            ? "online-observed"
+            : "offline-observed";
+      const pendingKey = "archon-day27-pending-intent-v1";
+      type PendingIntent = { intentId?: string; requestDigest?: string };
+      let pending: PendingIntent | null = null;
+      try {
+        pending = JSON.parse(
+          sessionStorage.getItem(pendingKey) ?? "null",
+        ) as PendingIntent | null;
+      } catch {
+        pending = null;
+      }
+      const proposedIntentId =
+        typeof pending?.intentId === "string"
+          ? pending.intentId
+          : crypto.randomUUID();
+      let envelope = await bridge.makeEnvelope({
+        intentId: proposedIntentId,
+        prompt: promptText,
+        modality,
+        connectivity,
+      });
+      if (
+        submissionGeneration !== chatSubmissionGenerationRef.current ||
+        document.visibilityState === "hidden"
+      ) {
+        chatSubmissionLockRef.current = false;
+        setBusy(false);
+        setChatStatus(
+          "Submission stopped before inference because the page moved to the background. The prompt remains in the input.",
+        );
+        return;
+      }
+      if (pending && pending.requestDigest !== envelope.requestDigest) {
+        envelope = await bridge.makeEnvelope({
+          intentId: crypto.randomUUID(),
+          prompt: promptText,
+          modality,
+          connectivity,
+        });
+      }
+      try {
+        sessionStorage.setItem(
+          pendingKey,
+          JSON.stringify({
+            intentId: envelope.intentId,
+            requestDigest: envelope.requestDigest,
+          }),
+        );
+      } catch {
+        // The digest-bound IndexedDB claim still protects this page session.
+      }
+      const started = await bridge.start(envelope);
+      if (
+        submissionGeneration !== chatSubmissionGenerationRef.current ||
+        document.visibilityState === "hidden"
+      ) {
+        if (started.status === "started") {
+          await bridge.markWorkerFailure(started.requestId);
+        }
+        chatSubmissionLockRef.current = false;
+        setBusy(false);
+        setChatStatus(
+          "Submission stopped before inference because the page moved to the background. The prompt remains in the input.",
+        );
+        return;
+      }
+      if (started.status === "already-complete") {
+        try {
+          sessionStorage.removeItem(pendingKey);
+        } catch {
+          // A later user submission still creates a distinct intent.
+        }
+        setBusy(false);
+        chatSubmissionLockRef.current = false;
+        setChatStatus(
+          "This exact intent already has a local receipt, so it was not run twice. Press RUN again to create a new, intentional submission.",
+        );
+        return;
+      }
+      if (started.status === "in-progress") {
+        setBusy(false);
+        chatSubmissionLockRef.current = false;
+        setChatStatus(
+          "This intent is already running in this browser profile. Its prompt remains in the input.",
+        );
+        return;
+      }
+
+      const requestId = started.requestId;
+      const ledgerId = requestId;
+      const modelDigest = started.envelope.context.expectedModel.digest;
+      const entry = createChatLedgerEntry({
+        id: ledgerId,
+        timestamp: new Date().toISOString(),
+        source,
+        prompt: promptText,
+        connectivityHint:
+          connectivity === "online-observed"
             ? "online"
-            : "offline",
-      modelDigest,
-    });
-    activeChatRef.current = { requestId, ledgerId, prompt: promptText };
-    chatInputSourceRef.current = "unknown";
-    setChatLedger((records) => [...records, entry]);
-    setChatMessages((messages) => [
-      ...messages,
-      {
-        id: `${requestId}-user`,
+            : connectivity === "offline-observed"
+              ? "offline"
+              : "unknown",
+        modelDigest,
+      });
+      activeChatRef.current = {
+        requestId,
         ledgerId,
-        role: "user",
-        text: promptText,
-      },
-    ]);
-    setChatError(null);
-    setChatStatus("Running the verified local 8-bit-weight model; there is no remote fallback.");
-    setBusy(true);
-    try {
-      currentWorker.postMessage({ type: "chat", requestId, prompt: promptText });
-    } catch {
-      finishActiveChat(
-        "worker_error",
-        "The local worker could not accept the prompt. It remains in the input.",
-        "The local inference worker could not accept this request.",
+        prompt: promptText,
+        envelope: started.envelope,
+      };
+      chatInputSourceRef.current = "unknown";
+      setChatLedger((records) => [...records, entry]);
+      setChatMessages((messages) => [
+        ...messages,
+        {
+          id: `${requestId}-user`,
+          ledgerId,
+          role: "user",
+          text: promptText,
+        },
+      ]);
+      setChatStatus(
+        "Running one user-triggered local job. Only opaque receipt metadata is saved; there is no remote fallback.",
       );
+      currentWorker.postMessage({ type: "chat", requestId, prompt: promptText });
+      chatWorkerWatchdogRef.current = window.setTimeout(() => {
+        if (activeChatRef.current?.requestId !== requestId) return;
+        currentWorker.terminate();
+        if (workerRef.current === currentWorker) workerRef.current = null;
+        verifiedRuntimeIdentityRef.current = null;
+        setWorkerReady(false);
+        finishActiveChat(
+          "worker_error",
+          "Local inference timed out and was stopped. The prompt remains in the input; load the model again before retrying.",
+          "The local inference job exceeded its 60-second limit.",
+        );
+      }, chatWorkerWatchdogMs);
+    } catch (cause) {
+      if (activeChatRef.current) {
+        finishActiveChat(
+          "worker_error",
+          "The local worker could not accept this prompt. It remains in the input.",
+        );
+      } else {
+        chatSubmissionLockRef.current = false;
+        setBusy(false);
+      }
+      setChatError(
+        cause instanceof Error
+          ? cause.message
+          : "The local proposal could not be prepared.",
+      );
+      setChatStatus("The prompt remains in the input. No request was sent remotely.");
     }
   };
 
@@ -1514,7 +1734,22 @@ export function G4loQuantizedExercise({
       });
     }
     try {
-      await copyTextFromExplicitGesture(message.text);
+      const copyText =
+        message.role === "assistant" ? message.rawOutput ?? "" : message.text;
+      if (message.role === "assistant") {
+        if (
+          !message.receiptId ||
+          message.rawOutput === undefined ||
+          message.rawOutput === null ||
+          !(await day27BridgeRef.current?.verifyReceiptCopy(
+            message.receiptId,
+            message.rawOutput,
+          ))
+        ) {
+          throw new Error("This model output has no matching local receipt.");
+        }
+      }
+      await copyTextFromExplicitGesture(copyText);
       setChatMessages((messages) =>
         messages.map((item) =>
           item.id === messageId ? { ...item, copyStatus: "copied" } : item,
@@ -1561,12 +1796,28 @@ export function G4loQuantizedExercise({
     if (speechRecognitionRef.current) {
       stopBrowserSpeech("Speech stopped. The draft and conversation were cleared.");
     }
-    setChatMessages([]);
-    setChatLedger([]);
-    setChatDraft("");
-    setChatError(null);
-    setChatStatus("Conversation and in-memory metadata cleared from this page.");
-    chatInputSourceRef.current = "unknown";
+    void day27BridgeRef.current
+      ?.clearLocalReceipts()
+      .then(() => {
+        try {
+          sessionStorage.removeItem("archon-day27-pending-intent-v1");
+        } catch {
+          // The cleared IndexedDB store is authoritative for deduplication.
+        }
+        setChatMessages([]);
+        setChatLedger([]);
+        setChatDraft("");
+        setChatError(null);
+        setChatStatus("Conversation, local proposal receipts, and in-memory metadata cleared.");
+        chatInputSourceRef.current = "unknown";
+      })
+      .catch((cause: unknown) => {
+        setChatError(
+          cause instanceof Error
+            ? cause.message
+            : "Local proposal receipts could not be cleared.",
+        );
+      });
   };
 
   const updateHorizontal = (value: string) => {
@@ -2386,9 +2637,11 @@ export function G4loQuantizedExercise({
       messages={chatMessages}
       draft={chatDraft}
       onDraftChange={(draft) => {
-        chatInputSourceRef.current = "unknown";
         setChatDraft(draft);
         setChatError(null);
+      }}
+      onPromptModality={(modality) => {
+        chatInputSourceRef.current = modality;
       }}
       onSubmit={submitChat}
       onClear={clearChat}

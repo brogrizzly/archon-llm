@@ -1,4 +1,4 @@
-export type ChatInputSource = "unknown" | "web-speech";
+export type ChatInputSource = "unknown" | "native-paste" | "web-speech";
 export type ChatConnectivityHint = "online" | "offline" | "unknown";
 export type ChatCopyOutcome = "not-attempted" | "copied" | "failed";
 export type ChatRunOutcome =

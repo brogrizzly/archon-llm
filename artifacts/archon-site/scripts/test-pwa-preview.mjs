@@ -1427,6 +1427,14 @@ try {
     `document.querySelector('[data-testid="input-chat-prompt"]').focus()`,
   );
   await backgroundPage.send("Input.insertText", { text: backgroundPrompt });
+  await waitFor(
+    () =>
+      backgroundPage.evaluate(
+        `document.querySelector('[data-testid="status-chat-live"]')?.innerText
+          .includes('Running one user-triggered local job')`,
+      ),
+    "local chat job reserved before the background-stop event",
+  );
   await backgroundPage.evaluate(`(() => {
     document.querySelector('[data-testid="button-chat-submit"]').click();
     Object.defineProperty(document, 'visibilityState', {
@@ -1600,6 +1608,85 @@ try {
     "The offline chat query must run while the browser is offline.",
   );
   assert.match(offlineChatReply.detail, /Finish:/);
+  const offlineBridgeRecords = await offlinePage.evaluate(`(async () => {
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('archon-day27-mobile-bridge', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const records = await new Promise((resolve, reject) => {
+      const request = database.transaction('submission-receipts', 'readonly')
+        .objectStore('submission-receipts').getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    database.close();
+    return records;
+  })()`);
+  assert.equal(offlineBridgeRecords.length, 1);
+  assert.equal(offlineBridgeRecords[0].status, "complete");
+  assert.equal(offlineBridgeRecords[0].receipt.physicalValidation, false);
+  assert.equal(offlineBridgeRecords[0].receipt.requiresReplication, true);
+  assert.equal(offlineBridgeRecords[0].receipt.runtimeClassification, "SOFTWARE_MODEL_ONLY");
+  assert.equal(offlineBridgeRecords[0].expectedRequestDigest.length, 64);
+  const offlineBridgeJson = JSON.stringify(offlineBridgeRecords);
+  assert.equal(offlineBridgeJson.includes(offlinePrompt), false);
+  assert.equal(offlineBridgeJson.includes(offlineChatReply.text), false);
+
+  await offlinePage.evaluate(`sessionStorage.setItem(
+    'archon-day27-pending-intent-v1',
+    JSON.stringify({
+      intentId: ${JSON.stringify(offlineBridgeRecords[0].intentId)},
+      requestDigest: ${JSON.stringify(offlineBridgeRecords[0].expectedRequestDigest)}
+    })
+  )`);
+  await offlinePage.send("Page.reload", { ignoreCache: true });
+  await waitFor(
+    () => offlinePage.evaluate(`Boolean(document.querySelector('#g4lo-math'))`),
+    "offline relaunch for Day 27 replay check",
+  );
+  const replayComparison = await loadSavedAndCompare(offlinePage);
+  assert.match(replayComparison.geometry, /Denominator: 5/);
+  await openChat(offlinePage);
+  await offlinePage.evaluate(
+    `document.querySelector('[data-testid="input-chat-prompt"]').focus()`,
+  );
+  await offlinePage.send("Input.insertText", { text: offlinePrompt });
+  await offlinePage.evaluate(
+    `document.querySelector('[data-testid="button-chat-submit"]').click()`,
+  );
+  const replayStatus = await waitFor(
+    () =>
+      offlinePage.evaluate(
+        `document.querySelector('[data-testid="status-chat-live"]')?.innerText
+          .includes('exact intent already has a local receipt')`,
+      ),
+    "same intent deduplicated after an offline page reload",
+  );
+  assert.equal(replayStatus, true);
+  assert.equal(
+    await offlinePage.evaluate(
+      `document.querySelectorAll('.archon-chat-message.is-assistant').length`,
+    ),
+    0,
+    "A completed intent must not trigger a second inference after reload.",
+  );
+  const offlineReplayCount = await offlinePage.evaluate(`(async () => {
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('archon-day27-mobile-bridge', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const count = await new Promise((resolve, reject) => {
+      const request = database.transaction('submission-receipts', 'readonly')
+        .objectStore('submission-receipts').count();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    database.close();
+    return count;
+  })()`);
+  assert.equal(offlineReplayCount, 1);
   await offlinePage.evaluate(
     `document.querySelector('[data-testid="button-chat-close"]').click()`,
   );
@@ -1734,6 +1821,13 @@ try {
           networkRequestsDuringChat: chatNetworkRequests,
           backgroundStop: backgroundChatStop,
           offlineRawOutput: offlineChatReply,
+          day27: {
+            offlineStoredReceipt: true,
+            promptAndOutputPlaintextPersisted: false,
+            replayAfterOfflineReload: replayStatus,
+            repeatedInferenceCount: 0,
+            storedReceiptCount: offlineReplayCount,
+          },
         },
         backgroundStop: backgroundStopResult,
         benchmarkLab: {
