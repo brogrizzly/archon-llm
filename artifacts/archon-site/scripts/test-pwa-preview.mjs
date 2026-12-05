@@ -522,7 +522,7 @@ try {
     () =>
       onlinePage.evaluate(
         `document.querySelector('[data-testid="offline-app-status"]')?.innerText
-          .toLowerCase().includes('ready for offline launch') &&
+          .toLowerCase().includes('can open offline') &&
          Boolean(navigator.serviceWorker.controller)`,
       ),
     "offline app shell ready and controlling the page",
@@ -887,6 +887,9 @@ try {
       detailedReferencesCollapsed: document.querySelector('[data-testid="technical-reference-links"]')?.open === false,
       conversationStarterCollapsed: document.querySelector('[data-testid="conversation-starter"]')?.open === false,
       sourceContextCollapsed: document.querySelector('[data-testid="source-context-details"]')?.open === false,
+      offlinePilotEvidenceCollapsed: document.querySelector('[data-testid="offline-pilot-evidence"]')?.open === false,
+      g4loUnresolvedDetailsCollapsed: document.querySelector('[data-testid="g4lo-unresolved-details"]')?.open === false,
+      defaultMathDisplay: document.querySelector("#site-math-display")?.value,
       storyLinks: {
         evidence: document.querySelector('[data-testid="link-story-evidence"]')?.getAttribute("href"),
         math: document.querySelector('[data-testid="link-story-math"]')?.getAttribute("href"),
@@ -917,6 +920,9 @@ try {
   assert.equal(readingPath.detailedReferencesCollapsed, true);
   assert.equal(readingPath.conversationStarterCollapsed, true);
   assert.equal(readingPath.sourceContextCollapsed, true);
+  assert.equal(readingPath.offlinePilotEvidenceCollapsed, true);
+  assert.equal(readingPath.g4loUnresolvedDetailsCollapsed, true);
+  assert.equal(readingPath.defaultMathDisplay, "words");
   assert.deepEqual(readingPath.storyLinks, {
     evidence: "#evidence-pilot",
     math: "/math/",

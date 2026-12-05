@@ -80,7 +80,7 @@ export function OfflinePilotPanel({
       <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
           <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-cyan">
-            Owner-operated lab · local browser pilot
+            A small local test
           </p>
           <h3
             id="offline-model-lab"
@@ -90,13 +90,10 @@ export function OfflinePilotPanel({
             Offline model bench / beach
           </h3>
         </div>
-        <span className="w-fit border border-morgan-line px-3 py-2 font-code text-xs text-morgan-muted">
-          Experimental · 54,096 parameters
-        </span>
       </header>
 
       <p className="mt-4 max-w-3xl text-sm leading-6 text-morgan-muted">
-        Load the pinned UTF-8 evidence model from a local <code className="font-code text-morgan-ink">.safetensors</code> file and run a bounded manual test in this browser. The model file and prompt stay on this device; this page does not upload them or use remote inference. No account check or model download is provided here—the approved file must already be on your device and is not included in the website or cached for offline use.
+        Choose the approved model file already saved on this device, then run a short test. Your prompt stays in this browser and is not sent to a server. The model is not included on this page, and this page cannot download it.
       </p>
       <p
         className="mt-3 max-w-3xl border-l-2 border-morgan-cyan pl-3 text-sm leading-6 text-morgan-muted"
@@ -105,6 +102,9 @@ export function OfflinePilotPanel({
         data-testid="status-offline-shell"
       >
         {offlineShellStatus}
+      </p>
+      <p className="mt-3 max-w-3xl text-sm leading-6 text-morgan-muted">
+        It got 5 of 10 examples right in one small synthetic test. That does not show general ability or how it will run on an iPhone.
       </p>
       <details className="mt-4 max-w-3xl border-l-2 border-morgan-cyan pl-4">
         <summary className="min-h-12 cursor-pointer py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
@@ -121,26 +121,31 @@ export function OfflinePilotPanel({
         </p>
       </details>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3" aria-label="Model limits">
-        <div className="border border-morgan-line bg-morgan-page p-3">
-          <p className="font-code text-xs uppercase tracking-wide text-morgan-muted">Parameters</p>
-          <p className="mt-1 font-code text-lg text-morgan-ink">54,096</p>
+      <details className="mt-4 max-w-3xl border-y border-morgan-line py-2" data-testid="offline-pilot-evidence">
+        <summary className="flex min-h-12 cursor-pointer items-center font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+          Model and test details
+        </summary>
+        <div className="grid gap-3 pb-3 pt-2 sm:grid-cols-3" aria-label="Model limits">
+          <div className="border border-morgan-line bg-morgan-page p-3">
+            <p className="font-code text-xs uppercase tracking-wide text-morgan-muted">Parameters</p>
+            <p className="mt-1 font-code text-lg text-morgan-ink">54,096</p>
+          </div>
+          <div className="border border-morgan-line bg-morgan-page p-3">
+            <p className="font-code text-xs uppercase tracking-wide text-morgan-muted">Initialization seed</p>
+            <p className="mt-1 font-code text-lg text-morgan-ink">11</p>
+          </div>
+          <div className="border border-morgan-line bg-morgan-page p-3">
+            <p className="font-code text-xs uppercase tracking-wide text-morgan-muted">Synthetic test examples</p>
+            <p className="mt-1 font-code text-lg text-morgan-ink">5 / 10</p>
+          </div>
         </div>
-        <div className="border border-morgan-line bg-morgan-page p-3">
-          <p className="font-code text-xs uppercase tracking-wide text-morgan-muted">Initialization seed</p>
-          <p className="mt-1 font-code text-lg text-morgan-ink">11</p>
-        </div>
-        <div className="border border-morgan-line bg-morgan-page p-3">
-          <p className="font-code text-xs uppercase tracking-wide text-morgan-muted">Paired synthetic test cases</p>
-          <p className="mt-1 font-code text-lg text-morgan-ink">5 / 10</p>
-        </div>
-      </div>
-      <p className="mt-3 text-sm leading-6 text-morgan-muted">
-        Experimental only. These small synthetic results do not establish general capability, production readiness, or device safety.
-      </p>
-      <p className="mt-2 text-sm leading-6 text-morgan-muted">
-        This version has a 96-token context and generates at most 8 UTF-8 byte tokens per run. It is a tiny supervised pilot, not a general-purpose language model.
-      </p>
+        <p className="pb-3 text-sm leading-6 text-morgan-muted">
+          Experimental only. These small synthetic results do not establish general capability, production readiness, or device safety.
+        </p>
+        <p className="pb-3 text-sm leading-6 text-morgan-muted">
+          This version has a 96-token context and generates at most 8 UTF-8 byte tokens per run. It is a tiny supervised pilot, not a general-purpose language model.
+        </p>
+      </details>
 
       <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)]">
         <div className="space-y-5">

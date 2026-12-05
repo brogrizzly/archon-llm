@@ -2143,8 +2143,19 @@ export function G4loQuantizedExercise({
               {copy.intro}
             </p>
             <p className="mt-5 border-l-2 border-morgan-yellow pl-4 text-sm leading-6 text-morgan-ink">
-              {copy.unresolved}
+              {copy.unresolvedSummary}
             </p>
+            <details
+              className="mt-3 border-b border-morgan-line py-2"
+              data-testid="g4lo-unresolved-details"
+            >
+              <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+                {copy.unresolvedDetailsTitle}
+              </summary>
+              <p className="pb-3 text-sm leading-6 text-morgan-muted">
+                {copy.unresolved}
+              </p>
+            </details>
             <a
               href="#g4lo-displacement"
               className="mt-6 inline-flex min-h-12 items-center gap-2 font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"

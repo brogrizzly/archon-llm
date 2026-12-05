@@ -14,6 +14,14 @@ const componentSource = await readFile(
   "utf8",
 );
 const appSource = await readFile(path.join(packageRoot, "src/App.tsx"), "utf8");
+const offlinePanelSource = await readFile(
+  path.join(packageRoot, "src/components/offline-pilot-panel.tsx"),
+  "utf8",
+);
+const accessibilitySource = await readFile(
+  path.join(packageRoot, "src/components/accessibility-settings.tsx"),
+  "utf8",
+);
 const pwaSource = await readFile(
   path.join(packageRoot, "src/components/pwa-install-copy.ts"),
   "utf8",
@@ -86,6 +94,8 @@ for (const locale of locales) {
     "workedExample",
     "fixtureEvidence",
     "unresolved",
+    "unresolvedSummary",
+    "unresolvedDetailsTitle",
   ]) {
     assert.ok(g4loCopy[locale][key], `${locale}: missing G4LO explanation ${key}`);
   }
@@ -119,10 +129,16 @@ assert.match(copy["en-GB"].pairRule, /exactly matches/);
 assert.match(copy["en-US"].runsSummary, /5 of its 10 held-out pairs/);
 assert.match(copy["en-US"].columns[2], /Validation answer loss/);
 assert.match(g4loCopy["en-US"].equationTitle, /Proposed normalized/);
+assert.match(g4loCopy["en-US"].title, /3–4–5/);
+assert.doesNotMatch(g4loCopy["en-US"].intro, /normalized|fixture|denominator/i);
+assert.match(accessibilitySource, /mathDisplay: "words" as MathDisplay/);
+assert.match(accessibilitySource, /saved\.mathDisplay === "equation" \? "equation" : "words"/);
 assert.match(g4loCopy["en-US"].scalesDetails, /dimensionless/);
 assert.match(g4loCopy["en-US"].workedExample, /3–4–5/);
 assert.match(g4loCopy["en-US"].fixtureEvidence, /Five host tests/);
 assert.match(g4loCopy["en-US"].unresolved, /not the full G4LO formula/);
+assert.match(g4loCopy["en-US"].unresolved, /Π, the numerator/);
+assert.doesNotMatch(g4loCopy["en-US"].unresolvedSummary, /Π|numerator|n →/);
 assert.match(equationSource, /deltaCoordinate/);
 assert.match(equationSource, /squareRatio\("t", "t"\)/);
 assert.match(equationSource, /fontSize: "1\.25em"/);
@@ -161,6 +177,12 @@ assert.match(appSource, /data-testid="link-story-docs"/);
 assert.match(appSource, /Technical deep dives/);
 assert.doesNotMatch(appSource, /what the math actually proves/i);
 assert.doesNotMatch(appSource, /id="status-title"/);
+assert.match(
+  offlinePanelSource,
+  /It got 5 of 10 examples right in one small synthetic test/,
+);
+assert.match(offlinePanelSource, /data-testid="offline-pilot-evidence"/);
+assert.match(offlinePanelSource, /Model and test details/);
 assert.ok(
   appSource.indexOf('id="use-archon"') < appSource.indexOf('id="research"'),
   "Visitors should reach the demos before the developer documents.",
