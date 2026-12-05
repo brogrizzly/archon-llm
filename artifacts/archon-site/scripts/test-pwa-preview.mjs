@@ -567,7 +567,7 @@ try {
           hasEvidenceLedger: Boolean(document.querySelector('#ledger table')),
           has2Point5Wh: document.body.innerText.includes('2.5 Wh'),
           hasUnknownFormulaTerms: /Π/.test(document.body.innerText) &&
-            /numerator meaning/.test(document.body.innerText),
+            /numerator(?:'s)? meaning/.test(document.body.innerText),
           background: getComputedStyle(document.documentElement).backgroundColor,
           viewportWidth: window.innerWidth,
           documentWidth: document.documentElement.scrollWidth
@@ -1057,6 +1057,13 @@ try {
     keyboardEquationScroll.scrollLeft > 0,
     `The narrow equation region must scroll by keyboard: ${JSON.stringify({ narrowMath, keyboardEquationScroll })}`,
   );
+  await press(onlinePage, "ArrowLeft");
+  const keyboardEquationScrollBack = await onlinePage.evaluate(`({
+    scrollLeft: document.querySelector('[data-testid="fixture-equation-scroll-region"]')?.scrollLeft,
+    focused: document.activeElement?.getAttribute('data-testid') === 'fixture-equation-scroll-region'
+  })`);
+  assert.equal(keyboardEquationScrollBack.focused, true);
+  assert.ok(keyboardEquationScrollBack.scrollLeft < keyboardEquationScroll.scrollLeft);
   const equationTree = await onlinePage.send("Accessibility.getFullAXTree");
   assert.ok(
     equationTree.nodes.some(
@@ -1066,6 +1073,27 @@ try {
     ),
     "The equation must expose its spoken formula in the browser accessibility tree.",
   );
+  if (process.env.ARCHON_MATH_ONLY === "1") {
+    console.log(JSON.stringify({
+      status: "passed",
+      staticMathReference: staticMathAudit,
+      interactiveGeometry: {
+        viewportWidth: narrowMath.viewportWidth,
+        documentWidth: narrowMath.documentWidth,
+        regionWidth: narrowMath.regionWidth,
+        regionScrollWidth: narrowMath.regionScrollWidth,
+        textSize: narrowMath.textSize,
+        mathFontSize: narrowMath.mathFontSize,
+        arrowRightScroll: keyboardEquationScroll.scrollLeft,
+        arrowLeftScroll: keyboardEquationScrollBack.scrollLeft,
+        spokenEquationInAccessibilityTree: true,
+      },
+      physicalIphone: "not tested",
+    }, null, 2));
+    throw Object.assign(new Error("Math-only browser checks completed."), {
+      code: "ARCHON_MATH_ONLY_COMPLETE",
+    });
+  }
   await onlinePage.send("Emulation.setDeviceMetricsOverride", {
     width: 390,
     height: 844,
@@ -2312,8 +2340,12 @@ try {
   await browser.send("Target.closeTarget", { targetId: offlineTarget });
   offlinePage.close();
 } catch (error) {
-  console.error(chromeStderr.slice(-4000));
-  throw error;
+  if (error?.code === "ARCHON_MATH_ONLY_COMPLETE") {
+    // The focused math-browser run finished; let the shared cleanup run.
+  } else {
+    console.error(chromeStderr.slice(-4000));
+    throw error;
+  }
 } finally {
   browser.close();
   if (chrome.exitCode === null && chrome.signalCode === null) {
@@ -2341,5 +2373,13 @@ try {
       if (chrome.exitCode !== null || chrome.signalCode !== null) finish();
     });
   }
-  await rm(profile, { recursive: true, force: true });
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      await rm(profile, { recursive: true, force: true });
+      break;
+    } catch (error) {
+      if (error?.code !== "ENOTEMPTY" || attempt === 4) throw error;
+      await sleep(100);
+    }
+  }
 }

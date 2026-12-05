@@ -2170,6 +2170,28 @@ export function G4loQuantizedExercise({
                   tabIndex={0}
                   role="region"
                   aria-label={copy.equationTitle}
+                  onKeyDown={(event) => {
+                    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") {
+                      return;
+                    }
+                    const maximumScroll =
+                      event.currentTarget.scrollWidth -
+                      event.currentTarget.clientWidth;
+                    if (maximumScroll <= 0) return;
+                    event.preventDefault();
+                    const direction = event.key === "ArrowRight" ? 1 : -1;
+                    const step = Math.max(
+                      32,
+                      Math.round(event.currentTarget.clientWidth * 0.7),
+                    );
+                    event.currentTarget.scrollLeft = Math.max(
+                      0,
+                      Math.min(
+                        maximumScroll,
+                        event.currentTarget.scrollLeft + direction * step,
+                      ),
+                    );
+                  }}
                   data-testid="fixture-equation-scroll-region"
                 >
                   <FixtureEquation description={copy.equationAria} />

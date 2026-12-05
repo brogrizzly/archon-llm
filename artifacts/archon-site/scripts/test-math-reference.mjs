@@ -74,15 +74,20 @@ assert.match(html, /charge\/discharge direction/);
 assert.match(html, /recovery state is supplied/);
 assert.match(html, /31\.2 °C/);
 assert.match(html, /S=\(x,y,t,d,a,e\)/);
+assert.match(html, /<code>m<\/code> is the number of timestamped readings/);
+assert.match(html, /<code>N<\/code> must be greater than zero/);
 assert.match(html, /seven interface layers/);
 assert.match(html, /6\+1 architecture/);
 assert.match(html, /Π/);
+assert.match(html, /numeric precision/);
+assert.match(html, /clamping behavior/);
 assert.match(html, /2,013,399,040/);
 assert.match(html, /94,528-parameter/);
 assert.match(html, /not rerun in Archon/);
 assert.match(html, /physical iPhone/i);
 assert.match(ledger, /source-reported, not independently verified/i);
 assert.match(ledger, /candidate-not-approved/);
+assert.match(ledger, /clamping behavior/);
 assert.match(referenceDoc, /five questions/);
 
 console.log(

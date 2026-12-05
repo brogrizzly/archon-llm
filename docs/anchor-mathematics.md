@@ -57,7 +57,7 @@ The project outline gives these intended meanings, but not measurement rules:
 | `a` | Attention burden | Source, unit, encoding, and authorization rule |
 | `e` | Human energy cost | Source, unit, encoding, and authorization rule |
 | `Δx`, `Δy`, `Δt`, `Δd`, `Δa`, `Δe` | Coordinate changes in the denominator | The supplied formula does not define these; the proposed contract below does |
-| `Π` | An operator applied after summation | Its domain, output, and verification rules |
+| `Π` | An operator applied after summation | Its domain, output, numeric precision, clamping behavior, and verification rules |
 
 The meanings above come from the supplied outline; they do not define
 measurement procedures. Anchor must not infer attention or energy values from
@@ -161,7 +161,8 @@ equation executable.
 
 The supplied outline explicitly leaves `Pi` to be specified and notes that
 other G4LO material has used it for both projection and proof records. This
-specification chooses neither meaning.
+specification chooses neither meaning. Its numeric precision and any
+clamping behavior are also unspecified.
 
 Any implementation that reaches this operator must return an explicit
 `UNRESOLVED_PI` result until a versioned definition establishes its domain,

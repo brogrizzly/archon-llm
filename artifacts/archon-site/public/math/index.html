@@ -171,6 +171,7 @@
               <li><code>Vᵢ</code> is voltage in volts (V); <code>Iᵢ</code> is current in amperes (A).</li>
               <li><code>Pᵢ = Vᵢ × |Iᵢ|</code> is power magnitude in watts (W).</li>
               <li><code>τᵢ</code> is a timestamp in milliseconds (ms); timestamps must increase.</li>
+              <li><code>m</code> is the number of timestamped readings in this sampled sum.</li>
               <li><code>E</code> is energy in watt-hours (Wh).</li>
             </ul>
           </section>
@@ -318,7 +319,7 @@ recovered = elapsed_ms >= min_recovery_ms
           </section>
           <section class="part">
             <h3>Disclose</h3>
-            <p>`Π`, numerator meaning and units, the meaning of the limit, threshold rules, and several coordinate encodings remain unresolved. Anchor must not invent a result or turn the fixture into a proof.</p>
+            <p><code>Π</code>'s definition and numeric precision, the numerator's meaning and units, the limit, threshold rules, and any clamping behavior remain unresolved. Anchor must not invent a result or turn the fixture into a proof.</p>
           </section>
         </div>
       </section>
@@ -338,6 +339,7 @@ recovered = elapsed_ms >= min_recovery_ms
             <h3>Define</h3>
             <ul>
               <li><code>N</code>: raw observations; <code>N_eff</code>: number of structural evidence clusters.</li>
+              <li><code>N</code> must be greater than zero for <code>κ</code> to be defined.</li>
               <li><code>κ=N_eff/N</code> and <code>E=1−κ</code> are descriptive compression and echo fractions.</li>
               <li><code>Q</code>: configured quorum; the bounded gate checks <code>N_eff ≥ Q</code>.</li>
             </ul>
@@ -385,7 +387,7 @@ gate: N_eff >= Q</pre>
           </section>
           <section class="part">
             <h3>Define</h3>
-            <p>The checked candidate has 32 layers, hidden size 2,048, intermediate size 8,192, 16 query heads, 4 key/value heads of width 128, vocabulary size 32,768, and tied input/output embeddings.</p>
+            <p>The checked candidate has 32 layers, hidden size 2,048, intermediate size 8,192, 16 query heads and 4 key/value heads, each with head width 128, vocabulary size 32,768, and tied input/output embeddings.</p>
           </section>
           <section class="part">
             <h3>Calculate</h3>
@@ -416,7 +418,7 @@ gate: N_eff >= Q</pre>
         <h2 id="glossary-title">Glossary</h2>
         <p>Each definition is one sentence; open the notes below for qualifications.</p>
         <dl>
-          <dt>Archon</dt><dd>Archon is an early language-model research project with small experimental pilots, not a general-purpose model.</dd>
+          <dt>Archon</dt><dd>Archon is an early language-model project whose small browser pilot stores experimental row-wise INT8 weights but computes in floating point, so it is not a general-purpose model.</dd>
           <dt>Anchor</dt><dd>Anchor is Archon's proposed deterministic foundation and policy-binding layer, while its full execution formula remains incomplete.</dd>
           <dt>Model</dt><dd>A model is a parameterized computation that maps supplied context to scores or generated output.</dd>
           <dt>Training</dt><dd>Training adjusts model parameters from examples using a stated objective and update procedure.</dd>
