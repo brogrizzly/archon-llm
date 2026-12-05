@@ -853,9 +853,8 @@ try {
       "hero-title",
       "plain-language",
       "approach",
-      "status-title",
-      "research",
       "use-archon",
+      "research",
       "offline-model-lab",
       "g4lo-math",
       "benchmark-lab",
@@ -869,7 +868,7 @@ try {
     const access = document.querySelector('[data-testid="button-accessibility-settings"]').getBoundingClientRect();
     const launch = document.querySelector('[data-testid="button-launch-menu"]').getBoundingClientRect();
     const bibliographyNote = [...document.querySelectorAll("#research p")]
-      .map((paragraph) => paragraph.innerText)
+      .map((paragraph) => paragraph.textContent?.trim() || "")
       .find((text) => text.includes("The 4LO repository is private")) || "";
     const bibliographyLink = document.querySelector(
       '#research a[href$="docs/works-cited.md"]',
@@ -878,12 +877,21 @@ try {
       '#research a[href$="docs/anchor-mathematics.md"]',
     );
     const parameterLedgerLink = document.querySelector(
-      '#research a[href$="docs/archon-2b-parameter-ledger.md"]',
+      '#research [data-testid="link-doc-06"]',
     );
     return {
       ids,
       allSectionsPresent: elements.every(Boolean),
-      beginnerThenExperimentsThenDeeperMath: inOrder,
+      beginnerToDemoToSources: inOrder,
+      noStandaloneStatusPanel: !document.querySelector("#status-title"),
+      detailedReferencesCollapsed: document.querySelector('[data-testid="technical-reference-links"]')?.open === false,
+      conversationStarterCollapsed: document.querySelector('[data-testid="conversation-starter"]')?.open === false,
+      sourceContextCollapsed: document.querySelector('[data-testid="source-context-details"]')?.open === false,
+      storyLinks: {
+        evidence: document.querySelector('[data-testid="link-story-evidence"]')?.getAttribute("href"),
+        math: document.querySelector('[data-testid="link-story-math"]')?.getAttribute("href"),
+        docs: document.querySelector('[data-testid="link-story-docs"]')?.getAttribute("href")
+      },
       oneLaunchMenu: document.querySelectorAll('[data-testid="button-launch-menu"]').length === 1,
       noSeparateHamburger: !document.querySelector('[data-testid="button-menu"]'),
       accessAndLaunchControlsShareRow: Math.abs(access.top - launch.top) < 4,
@@ -891,7 +899,7 @@ try {
       bibliographyLinkText: bibliographyLink?.innerText || "",
       bibliographyLinkHref: bibliographyLink?.href || "",
       anchorMathLinkText: anchorMathLink?.innerText || "",
-      parameterLedgerLinkText: parameterLedgerLink?.innerText || "",
+      parameterLedgerLinkText: parameterLedgerLink?.textContent?.trim() || "",
       parameterLedgerLinkHref: parameterLedgerLink?.href || "",
       worksCitedPosition: [...document.querySelectorAll("#research .research-link")]
         .findIndex((link) => link.href.endsWith("docs/works-cited.md")),
@@ -904,7 +912,16 @@ try {
     };
   })()`);
   assert.equal(readingPath.allSectionsPresent, true);
-  assert.equal(readingPath.beginnerThenExperimentsThenDeeperMath, true);
+  assert.equal(readingPath.beginnerToDemoToSources, true);
+  assert.equal(readingPath.noStandaloneStatusPanel, true);
+  assert.equal(readingPath.detailedReferencesCollapsed, true);
+  assert.equal(readingPath.conversationStarterCollapsed, true);
+  assert.equal(readingPath.sourceContextCollapsed, true);
+  assert.deepEqual(readingPath.storyLinks, {
+    evidence: "#evidence-pilot",
+    math: "/math/",
+    docs: "#research",
+  });
   assert.equal(readingPath.oneLaunchMenu, true);
   assert.equal(readingPath.noSeparateHamburger, true);
   assert.equal(readingPath.accessAndLaunchControlsShareRow, true);

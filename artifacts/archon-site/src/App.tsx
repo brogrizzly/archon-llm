@@ -26,6 +26,31 @@ const docs = [
   { number: '06', title: '2B candidate parameter count', detail: 'An exact count for a proposed, untrained architecture', href: `${repo}/blob/main/docs/archon-2b-parameter-ledger.md`, icon: FileText },
 ];
 
+function DocumentLinks({ items }: { items: typeof docs }) {
+  return (
+    <>
+      {items.map(({ number, title, detail, href, icon: Icon }) => (
+        <a
+          key={number}
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          className="research-link group grid grid-cols-[34px_1fr_auto] items-center gap-4 border-b border-morgan-line py-5 md:grid-cols-[60px_1fr_1fr_30px] md:gap-5 md:py-6"
+          data-testid={`link-doc-${number}`}
+        >
+          <span className="font-code text-[13px] text-morgan-yellow">{number}</span>
+          <span className="font-editorial text-[23px] md:text-[27px]">{title}</span>
+          <span className="hidden text-base text-morgan-muted md:block">{detail}</span>
+          <span className="grid h-10 w-10 place-items-center rounded-full border border-morgan-line">
+            <Icon className="hidden h-4 w-4 md:block" />
+            <ArrowUpRight className="h-4 w-4 md:hidden" />
+          </span>
+        </a>
+      ))}
+    </>
+  );
+}
+
 const homeCopy: Record<SiteLanguage, {
   skip: string;
   mainNavigation: string;
@@ -59,11 +84,11 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Bigfoot carries the Morgan Company surfboard with a pink moth on its tip.',
     start: 'Start here', how: 'How it works', research: 'Read the research', demos: 'Try the demos',
     g4lo: 'G4LO math', readProject: 'Read the project',
-    badge: 'Open-source project · early experiments',
+    badge: 'Independent experiment · iPhone-first question',
     title: 'A language model|you can inspect.',
-    intro: 'Archon is an early project exploring how to build a language model. Anchor is its math foundation. We share the experiments and their limits so you can see what works—and what does not.',
-    goal: 'Core design goal',
-    goalText: 'Use less measured energy for every token Archon generates. We’ll measure it on each device; battery life is not yet proven.',
+    intro: 'What changes when AI has to fit one phone’s memory, heat, and battery instead of leaning on a data center? I’m exploring that question independently with Archon. These are small experiments you can inspect—not a finished assistant.',
+    goal: 'Battery is truth',
+    goalText: 'The aim is to use less energy for each small piece of text Archon generates. We have not measured this on an iPhone.',
     guide: 'Start with the simple guide', tryDemo: 'Try a model demo',
     offline: 'Open the offline model bench / beach',
     g4loCta: 'Open the G4LO math exercise',
@@ -71,7 +96,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO exercise',
     benchmark: 'Benchmark Lab',
     mathReference: 'Math and evidence reference',
-    principles: ['Open by default', 'Math in the open', 'Evidence over claims', 'Human-readable status'],
+    principles: ['Independent experiment', 'iPhone-first question', 'People decide', 'Show the limits'],
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
     bibliographyScope: 'The 4LO repository is private, so Archon cites selected original sources in its own Works Cited. G4LO here means the formula math for one specific problem—not the whole 4LO project.',
   },
@@ -80,11 +105,11 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Bigfoot carries the Morgan Company surfboard with a pink moth on its tip.',
     start: 'Start here', how: 'How it works', research: 'Read the research', demos: 'Try the demos',
     g4lo: 'G4LO maths', readProject: 'Read the project',
-    badge: 'Open-source project · early experiments',
+    badge: 'Independent experiment · iPhone-first question',
     title: 'A language model|you can inspect.',
-    intro: 'Archon is an early project exploring how to build a language model. Anchor is its maths foundation. We share the experiments and their limits so you can see what works—and what does not.',
-    goal: 'Core design goal',
-    goalText: 'Use less measured energy for every token Archon generates. We’ll measure it on each device; battery life is not yet proven.',
+    intro: 'What changes when AI has to fit one phone’s memory, heat, and battery instead of leaning on a data centre? I’m exploring that question independently with Archon. These are small experiments you can inspect—not a finished assistant.',
+    goal: 'Battery is truth',
+    goalText: 'The aim is to use less energy for each small piece of text Archon generates. We have not measured this on an iPhone.',
     guide: 'Start with the simple guide', tryDemo: 'Try a model demo',
     offline: 'Open the offline model bench / beach',
     g4loCta: 'Open the G4LO maths exercise',
@@ -92,7 +117,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO exercise',
     benchmark: 'Benchmark Lab',
     mathReference: 'Maths and evidence reference',
-    principles: ['Open by default', 'Maths in the open', 'Evidence over claims', 'Human-readable status'],
+    principles: ['Independent experiment', 'iPhone-first question', 'People decide', 'Show the limits'],
     mobileCount: 'Count-reading experiment', mobileProject: 'Project overview',
     bibliographyScope: 'The 4LO repository is private, so Archon cites selected original sources in its own Works Cited. G4LO here means the formula maths for one specific problem—not the whole 4LO project.',
   },
@@ -101,11 +126,11 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Bigfoot lleva la tabla de surf de Morgan Company con una polilla rosa en la punta.',
     start: 'Empieza aquí', how: 'Cómo funciona', research: 'Leer la investigación', demos: 'Probar las demos',
     g4lo: 'Matemáticas G4LO', readProject: 'Leer el proyecto',
-    badge: 'Proyecto de código abierto · experimentos iniciales',
+    badge: 'Experimento independiente · pregunta centrada en iPhone',
     title: 'Un modelo de lenguaje|que puedes revisar.',
-    intro: 'Archon es un proyecto inicial que explora cómo crear un modelo de lenguaje. Anchor es su fundamento matemático. Compartimos los experimentos y sus límites para mostrar qué funciona y qué no.',
-    goal: 'Objetivo principal de diseño',
-    goalText: 'Reducir la energía medida por cada token que genera Archon. La mediremos en cada dispositivo; aún no se ha demostrado la duración de la batería.',
+    intro: '¿Qué cambia cuando la IA debe ajustarse a la memoria, el calor y la batería de un solo teléfono, en vez de depender de un centro de datos? Exploro esa pregunta de forma independiente con Archon. Son experimentos pequeños que puedes revisar, no un asistente terminado.',
+    goal: 'La batería dice la verdad',
+    goalText: 'La meta es usar menos energía por cada pequeño fragmento de texto que genera Archon. Aún no hemos medido esto en un iPhone.',
     guide: 'Guía sencilla', tryDemo: 'Probar una demo',
     offline: 'Abrir el banco / playa sin conexión',
     g4loCta: 'Abrir ejercicio de matemáticas G4LO',
@@ -113,7 +138,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Ejercicio Archon + G4LO',
     benchmark: 'Laboratorio de pruebas',
     mathReference: 'Guía de matemáticas y evidencias',
-    principles: ['Abierto por defecto', 'Matemáticas visibles', 'Evidencia antes que afirmaciones', 'Estado comprensible'],
+    principles: ['Experimento independiente', 'Pregunta centrada en iPhone', 'Las personas deciden', 'Mostrar los límites'],
     mobileCount: 'Experimento de conteo', mobileProject: 'Resumen del proyecto',
     bibliographyScope: 'El repositorio de 4LO es privado. Las obras citadas de Archon incluyen una selección de esa bibliografía y enlaces a las publicaciones originales. Aquí, G4LO es la fórmula matemática de un solo problema, no todo el proyecto 4LO.',
   },
@@ -122,11 +147,11 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Bigfoot porte la planche de surf de Morgan Company avec un papillon rose à son extrémité.',
     start: 'Commencer ici', how: 'Fonctionnement', research: 'Lire la recherche', demos: 'Essayer les démos',
     g4lo: 'Maths G4LO', readProject: 'Lire le projet',
-    badge: 'Projet open source · premières expériences',
+    badge: 'Expérience indépendante · approche iPhone d’abord',
     title: 'Un modèle de langage|que vous pouvez examiner.',
-    intro: 'Archon est un projet préliminaire qui explore la création d’un modèle de langage. Anchor en est le fondement mathématique. Nous partageons les expériences et leurs limites pour montrer ce qui fonctionne ou non.',
-    goal: 'Objectif de conception principal',
-    goalText: 'Réduire l’énergie mesurée pour chaque jeton généré par Archon. Nous la mesurerons sur chaque appareil ; l’autonomie n’est pas encore démontrée.',
+    intro: 'Que change-t-il quand l’IA doit tenir dans la mémoire, la chaleur et la batterie d’un seul téléphone, plutôt que de s’appuyer sur un centre de données ? J’explore cette question indépendamment avec Archon. Ce sont de petites expériences que l’on peut examiner, pas un assistant terminé.',
+    goal: 'La batterie dit la vérité',
+    goalText: 'Le but est de consommer moins d’énergie pour chaque petit morceau de texte généré par Archon. Nous ne l’avons pas encore mesuré sur iPhone.',
     guide: 'Lire le guide simple', tryDemo: 'Essayer une démo',
     offline: 'Ouvrir le banc / la plage hors ligne',
     g4loCta: 'Ouvrir l’exercice de maths G4LO',
@@ -134,7 +159,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Exercice Archon + G4LO',
     benchmark: 'Laboratoire de test',
     mathReference: 'Référence des maths et des preuves',
-    principles: ['Ouvert par défaut', 'Maths accessibles', 'Des preuves, pas des promesses', 'État compréhensible'],
+    principles: ['Expérience indépendante', 'Question iPhone d’abord', 'Les personnes décident', 'Montrer les limites'],
     mobileCount: 'Expérience de comptage', mobileProject: 'Présentation du projet',
     bibliographyScope: 'Le dépôt 4LO est privé. Les sources citées par Archon comprennent une sélection de cette bibliographie et des liens vers les publications originales. Ici, G4LO désigne les mathématiques de la formule pour un seul problème, pas tout le projet 4LO.',
   },
@@ -143,11 +168,11 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Bigfoot が先端にピンクの蛾がいる Morgan Company のサーフボードを運んでいます。',
     start: 'はじめに', how: '仕組み', research: '研究を読む', demos: 'デモを試す',
     g4lo: 'G4LO 数学', readProject: 'プロジェクトを読む',
-    badge: 'オープンソース · 初期実験',
+    badge: '独立した実験 · iPhoneを起点に考える',
     title: '確認できる|言語モデル。',
-    intro: 'Archon は言語モデルの作り方を探る初期プロジェクトです。Anchor はその数学的基盤です。実験と限界を公開し、何が機能し何が機能しないかを示します。',
-    goal: '設計の主な目標',
-    goalText: 'Archon が生成するトークンごとの実測エネルギーを減らします。各端末で測定する予定ですが、電池の持続時間はまだ実証されていません。',
+    intro: 'AIをデータセンターに頼らず、1台のスマートフォンのメモリ、発熱、バッテリーの範囲で動かすと何が変わるでしょうか。Archonでは、この問いを独立して調べています。完成したアシスタントではなく、確かめられる小さな実験です。',
+    goal: 'バッテリーが現実を示す',
+    goalText: '目標は、Archon が生成する文章の小さな単位ごとに使うエネルギーを減らすことです。iPhone での測定はまだ行っていません。',
     guide: 'やさしいガイドを読む', tryDemo: 'モデルのデモを試す',
     offline: 'オフライン実験を開く',
     g4loCta: 'G4LO 数学演習を開く',
@@ -155,7 +180,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO 演習',
     benchmark: 'ベンチマーク',
     mathReference: '数学と根拠の資料',
-    principles: ['基本は公開', '数学を公開', '主張より証拠', '状態をわかりやすく'],
+    principles: ['独立した実験', 'iPhoneから考える', '人が決める', '限界も示す'],
     mobileCount: '数え上げ実験', mobileProject: 'プロジェクト概要',
     bibliographyScope: '4LO のリポジトリは非公開です。Archon の引用文献には、4LO の参考文献から選んだ資料と原著へのリンクを掲載しています。ここでの G4LO は 1 つの課題に関する数式であり、4LO 全体ではありません。',
   },
@@ -164,11 +189,11 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Bigfoot이 끝에 분홍색 나방이 있는 Morgan Company 서핑보드를 들고 있습니다.',
     start: '여기서 시작', how: '작동 방식', research: '연구 읽기', demos: '데모 사용하기',
     g4lo: 'G4LO 수학', readProject: '프로젝트 읽기',
-    badge: '오픈소스 프로젝트 · 초기 실험',
+    badge: '독립 실험 · 아이폰부터 살펴보기',
     title: '직접 살펴볼 수 있는|언어 모델.',
-    intro: 'Archon은 언어 모델을 만드는 방법을 탐구하는 초기 프로젝트입니다. Anchor는 그 수학적 기반입니다. 무엇이 되고 무엇이 안 되는지 알 수 있도록 실험과 한계를 공개합니다.',
-    goal: '핵심 설계 목표',
-    goalText: 'Archon이 생성하는 토큰당 측정 에너지를 줄입니다. 기기별로 측정할 예정이며 배터리 지속 시간은 아직 입증되지 않았습니다.',
+    intro: 'AI가 데이터센터에 기대지 않고 한 대의 휴대전화 메모리, 발열, 배터리 안에서 작동해야 한다면 무엇이 달라질까요? Archon은 그 질문을 독립적으로 탐구합니다. 완성된 비서가 아니라 직접 살펴볼 수 있는 작은 실험들입니다.',
+    goal: '배터리가 현실을 보여줍니다',
+    goalText: '목표는 Archon이 생성하는 작은 텍스트 단위마다 에너지를 덜 쓰는 것입니다. 아직 아이폰에서 측정하지 않았습니다.',
     guide: '쉬운 안내부터 보기', tryDemo: '모델 데모 사용하기',
     offline: '오프라인 실험 열기',
     g4loCta: 'G4LO 수학 연습 열기',
@@ -176,7 +201,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Archon + G4LO 연습',
     benchmark: '벤치마크 실험실',
     mathReference: '수학 및 근거 안내',
-    principles: ['기본은 공개', '수학 공개', '주장보다 근거', '이해하기 쉬운 상태'],
+    principles: ['독립 실험', '아이폰부터 살펴보기', '사람이 결정합니다', '한계도 보여줍니다'],
     mobileCount: '개수 읽기 실험', mobileProject: '프로젝트 개요',
     bibliographyScope: '4LO 저장소는 비공개입니다. Archon 인용 문헌에는 4LO 참고 문헌에서 고른 자료와 원문 링크가 포함되어 있습니다. 여기서 G4LO는 한 가지 문제의 수식이며, 4LO 전체를 뜻하지 않습니다.',
   },
@@ -185,11 +210,11 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Бігфут несе дошку для серфінгу Morgan Company із рожевим метеликом на кінці.',
     start: 'Почніть тут', how: 'Як це працює', research: 'Читати дослідження', demos: 'Спробувати демо',
     g4lo: 'Математика G4LO', readProject: 'Читати проєкт',
-    badge: 'Відкритий проєкт · перші експерименти',
+    badge: 'Незалежний експеримент · спершу питання iPhone',
     title: 'Мовна модель,|яку можна дослідити.',
-    intro: 'Archon — ранній проєкт, що досліджує створення мовної моделі. Anchor — її математична основа. Ми показуємо експерименти та їхні обмеження, щоб було видно, що працює, а що ні.',
-    goal: 'Головна мета проєктування',
-    goalText: 'Зменшувати виміряну енергію на кожен токен, який генерує Archon. Ми вимірюватимемо її на кожному пристрої; час роботи від батареї ще не підтверджено.',
+    intro: 'Що зміниться, якщо ШІ має вміститися в пам’ять, теплові межі та батарею одного телефона, а не покладатися на центр обробки даних? Я незалежно досліджую це питання в Archon. Це невеликі експерименти, які можна перевірити, а не готовий помічник.',
+    goal: 'Батарея показує правду',
+    goalText: 'Мета — витрачати менше енергії на кожен невеликий фрагмент тексту, який генерує Archon. На iPhone це ще не вимірювали.',
     guide: 'Почати з простого пояснення', tryDemo: 'Спробувати демо моделі',
     offline: 'Відкрити офлайн-лабораторію',
     g4loCta: 'Відкрити математичну вправу G4LO',
@@ -197,7 +222,7 @@ const homeCopy: Record<SiteLanguage, {
     launchExercise: 'Вправа Archon + G4LO',
     benchmark: 'Лабораторія тестування',
     mathReference: 'Довідник із математики та доказів',
-    principles: ['Відкритість за замовчуванням', 'Відкрита математика', 'Докази замість гучних заяв', 'Зрозумілий стан'],
+    principles: ['Незалежний експеримент', 'Спершу питання iPhone', 'Вирішує людина', 'Показуємо межі'],
     mobileCount: 'Експеримент із підрахунком', mobileProject: 'Огляд проєкту',
     bibliographyScope: 'Репозиторій 4LO є приватним. У списку джерел Archon наведено вибрані праці з бібліографії 4LO та посилання на оригінальні публікації. Тут G4LO — це математика формули для однієї проблеми, а не весь проєкт 4LO.',
   },
@@ -404,50 +429,19 @@ function AppContent() {
         <section id="approach" className="scroll-mt-8 bg-morgan-blue text-morgan-ink" aria-labelledby="approach-title">
           <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 md:grid-cols-[.8fr_1.2fr] md:px-12 md:py-24 lg:px-[7.4%]">
             <div>
-              <p className="mb-5 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">01 / How it works</p>
-              <h2 id="approach-title" className="font-editorial text-5xl leading-[1.02] tracking-[-.04em] md:text-6xl">The model<br />and its math.</h2>
+              <p className="mb-5 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">A rule that stays human</p>
+              <h2 id="approach-title" className="font-editorial text-5xl leading-[1.02] tracking-[-.04em] md:text-6xl">The model predicts.<br />People decide.</h2>
             </div>
             <div className="max-w-[650px] md:pt-10">
-              <p className="text-xl leading-[1.6] text-morgan-ink">Archon is the language-model project. Anchor is the separate math foundation that may guide it.</p>
-              <p className="mt-6 max-w-[560px] leading-7 text-morgan-ink">Anchor’s original formula is recorded, but some terms still need clear definitions before it can run as software. We keep the written formula, proposed meanings, and measured results separate.</p>
-              <div className="mt-9 flex items-start gap-4 border-l border-morgan-yellow pl-5">
-                <span className="font-code text-sm text-morgan-yellow">NOTE</span>
-                <p className="max-w-[460px] text-base leading-6 text-morgan-ink">A design on paper is not a trained model. These small experiments are not a general-purpose assistant.</p>
-              </div>
+              <p className="text-xl leading-[1.6] text-morgan-ink">A model prediction is not a fact or an instruction. In the count test, compare it with the expected answer. In the geometry exercise, inspect the calculation separately from the model’s guess.</p>
+              <p className="mt-6 max-w-[560px] leading-7 text-morgan-ink">These small tests show what matched, what missed, and what remains unknown. Archon does not decide what you should do with an answer.</p>
+              <nav className="mt-8 flex flex-wrap gap-3" aria-label="Continue exploring Archon">
+                <a href="#evidence-pilot" onClick={focusEvidencePilot} className="button-primary inline-flex min-h-12 items-center gap-2 rounded-sm bg-morgan-yellow px-4 py-3 text-sm font-semibold text-morgan-ink" data-testid="link-story-evidence">See the count test <ArrowDownRight size={16} /></a>
+                <a href={mathReferenceUrl} className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-morgan-line px-4 py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow" data-testid="link-story-math">Inspect the math <ArrowUpRight size={16} /></a>
+                <a href="#research" className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-morgan-line px-4 py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow" data-testid="link-story-docs">Read the project files <ArrowDownRight size={16} /></a>
+              </nav>
             </div>
           </div>
-        </section>
-
-        <section className="border-y border-morgan-line bg-morgan-panel" aria-labelledby="status-title">
-          <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 md:grid-cols-[.8fr_1.2fr] md:px-12 md:py-20 lg:px-[7.4%]">
-            <div><p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">02 / Current status</p><h2 id="status-title" className="font-editorial text-5xl tracking-[-.04em]">What exists today.</h2><p className="mt-5 max-w-sm text-base leading-6 text-morgan-muted">A quick summary of what is built, what is still an experiment, and what has not been tested.</p></div>
-            <div className="divide-y divide-morgan-line border-y border-morgan-line">
-              {[
-                ['Anchor math', 'The original formula is documented. Some terms still need definitions before it can run as software.'],
-                ['Full-size model', 'Not built. The proposed larger design is still a plan.'],
-                ['Small experiments', 'Three runs tested short count questions. The selected run got both answers right in 5 of 10 question pairs.'],
-                ['Website demos', 'Text generation and the count-reading experiment are joined by a local F32-versus-8-bit BPE comparison. These small pilots are not general assistants.'],
-                ['Offline use', 'Model files can be saved separately for a later installed-app test. This preview still needs the internet; physical iPhone behavior, battery, heat, and energy per token have not been measured.'],
-              ].map(([label, value]) => <div className="grid gap-2 py-4 sm:grid-cols-[170px_1fr] sm:gap-5" key={label}><span className="text-base font-semibold">{label}</span><span className="text-base leading-6 text-morgan-muted">{value}</span></div>)}
-            </div>
-          </div>
-        </section>
-
-        <section id="research" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="research-title">
-          <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end">
-            <div><p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">03 / Read more</p><h2 id="research-title" className="font-editorial text-5xl tracking-[-.045em] md:text-6xl">Project documents.</h2></div>
-            <div className="max-w-[400px] text-base leading-6 text-morgan-muted">
-              <p>Open the original notes, math, and experiment records on GitHub.</p>
-              <p className="mt-3">{text.bibliographyScope}</p>
-              <p className="mt-4"><a className="footer-link font-semibold text-morgan-yellow" href={mathReferenceUrl} data-testid="link-math-reference">{text.mathReference}</a></p>
-            </div>
-          </div>
-          <div className="border-t border-morgan-line">
-            {docs.map(({ number, title, detail, href, icon: Icon }) => <a key={number} href={href} target="_blank" rel="noreferrer" className="research-link group grid grid-cols-[34px_1fr_auto] items-center gap-4 border-b border-morgan-line py-5 md:grid-cols-[60px_1fr_1fr_30px] md:gap-5 md:py-6" data-testid={`link-doc-${number}`}>
-              <span className="font-code text-[13px] text-morgan-yellow">{number}</span><span className="font-editorial text-[23px] md:text-[27px]">{title}</span><span className="hidden text-base text-morgan-muted md:block">{detail}</span><span className="grid h-10 w-10 place-items-center rounded-full border border-morgan-line"><Icon className="hidden h-4 w-4 md:block" /><ArrowUpRight className="h-4 w-4 md:hidden" /></span>
-            </a>)}
-          </div>
-          <div className="mt-6 flex items-center gap-2 text-sm text-morgan-muted"><Github size={16} /> These links open GitHub in a new tab.</div>
         </section>
 
         <section id="use-archon" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="use-title">
@@ -456,32 +450,23 @@ function AppContent() {
               <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                 <div>
                   <p className="mb-3 inline-flex items-center gap-2 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">
-                    <Code2 size={16} /> 04 / Try the demos
+                    <Code2 size={16} /> Try a small test
                   </p>
                   <h2 id="use-title" className="font-editorial text-4xl tracking-[-.045em] sm:text-5xl">
-                    Try two small model demos.
+                    Try a text or count test.
                   </h2>
                   <p className="mt-4 max-w-3xl text-base leading-7 text-morgan-muted">
-                    The first demo continues text. The second tries to find one count in a note. Both are small experiments—not general-purpose assistants—and this preview needs the internet.
+                    One demo continues a short prompt. The other looks for a count in a note. The model can be wrong; this preview needs the internet.
                   </p>
-                  <aside
-                    className="mt-6 max-w-3xl border-l-4 border-morgan-yellow bg-morgan-blue px-4 py-4 sm:px-5"
-                    aria-labelledby="conversation-starter-title"
-                    data-testid="conversation-starter"
-                  >
-                    <h3
-                      id="conversation-starter-title"
-                      className="font-code text-xs font-semibold uppercase tracking-[.14em] text-morgan-yellow"
-                    >
+                  <details className="mt-6 max-w-3xl border-y border-morgan-line py-3" data-testid="conversation-starter">
+                    <summary id="conversation-starter-title" className="flex min-h-12 cursor-pointer items-center font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
                       A conversation starter · not a product pitch
-                    </h3>
-                    <blockquote className="mt-2 text-base leading-7 text-morgan-ink">
-                      “I’m building Archon to make on-device AI inspectable. Here’s a tiny demo that shows what the model said, what the math actually proves, and where they disagree. Would that help your team debug anything?”
+                    </summary>
+                    <blockquote className="border-l-4 border-morgan-yellow bg-morgan-blue px-4 py-4 text-base leading-7 text-morgan-ink sm:px-5">
+                      “I’m building Archon to make on-device AI inspectable. This small demo puts the model’s answer beside an expected result or a separate calculation. Would seeing where they agree—and where they don’t—help your team debug anything?”
                     </blockquote>
-                    <p className="mt-2 text-sm leading-6 text-morgan-ink">
-                      The goal is to learn what would help, not to sell a product.
-                    </p>
-                  </aside>
+                    <p className="mt-2 text-sm leading-6 text-morgan-muted">The goal is to learn what would help, not to sell a product.</p>
+                  </details>
                 </div>
                 <a
                   href="#evidence-pilot"
@@ -496,6 +481,34 @@ function AppContent() {
             <PublicDemo />
             <EvidencePilotPreview />
           </div>
+        </section>
+
+        <section id="research" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="research-title">
+          <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end">
+            <div><p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">Read the source</p><h2 id="research-title" className="font-editorial text-5xl tracking-[-.045em] md:text-6xl">See the work behind the demo.</h2></div>
+            <div className="max-w-[400px] text-base leading-6 text-morgan-muted">
+              <p>Start with the README, follow the sources, or inspect the math and test notes.</p>
+              <details className="mt-4 border-y border-morgan-line py-2" data-testid="source-context-details">
+                <summary className="flex min-h-12 cursor-pointer items-center font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+                  Where the source list came from
+                </summary>
+                <p className="pb-3 text-sm leading-6 text-morgan-muted">{text.bibliographyScope}</p>
+              </details>
+              <p className="mt-4"><a className="footer-link font-semibold text-morgan-yellow" href={mathReferenceUrl} data-testid="link-math-reference">{text.mathReference}</a></p>
+            </div>
+          </div>
+          <div className="border-t border-morgan-line">
+            <DocumentLinks items={docs.slice(0, 4)} />
+          </div>
+          <details className="mt-5 border-y border-morgan-line py-3" data-testid="technical-reference-links">
+            <summary className="flex min-h-12 cursor-pointer items-center font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+              Technical deep dives
+            </summary>
+            <div className="border-t border-morgan-line">
+              <DocumentLinks items={docs.slice(4)} />
+            </div>
+          </details>
+          <div className="mt-6 flex items-center gap-2 text-sm text-morgan-muted"><Github size={16} /> These links open GitHub in a new tab.</div>
         </section>
 
         <OfflinePilotExperience

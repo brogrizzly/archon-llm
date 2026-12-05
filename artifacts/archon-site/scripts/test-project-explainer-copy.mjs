@@ -148,9 +148,22 @@ assert.ok(appSource.includes('data-testid="conversation-starter"'));
 assert.ok(appSource.includes("A conversation starter · not a product pitch"));
 assert.ok(
   appSource.includes(
-    "I’m building Archon to make on-device AI inspectable. Here’s a tiny demo that shows what the model said, what the math actually proves, and where they disagree. Would that help your team debug anything?",
+    "I’m building Archon to make on-device AI inspectable. This small demo puts the model’s answer beside an expected result or a separate calculation. Would seeing where they agree—and where they don’t—help your team debug anything?",
   ),
   "The homepage must preserve the owner’s conversation-first invitation",
+);
+assert.match(appSource, /What changes when AI has to fit one phone’s memory/);
+assert.match(appSource, /Battery is truth/);
+assert.match(appSource, /The model predicts\.<br \/>People decide\./);
+assert.match(appSource, /data-testid="link-story-evidence"/);
+assert.match(appSource, /data-testid="link-story-math"/);
+assert.match(appSource, /data-testid="link-story-docs"/);
+assert.match(appSource, /Technical deep dives/);
+assert.doesNotMatch(appSource, /what the math actually proves/i);
+assert.doesNotMatch(appSource, /id="status-title"/);
+assert.ok(
+  appSource.indexOf('id="use-archon"') < appSource.indexOf('id="research"'),
+  "Visitors should reach the demos before the developer documents.",
 );
 
 console.log(
