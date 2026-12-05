@@ -1,6 +1,9 @@
 # Archon
 
-Archon is an open-source language-model project; Anchor is the name for its mathematical foundation.
+Archon is local-first, human-governed agentic software in development;
+Archon LLM is its probabilistic language-and-reasoning component, and Anchor is
+the deterministic computational foundation. The 5 December 2026 positioning and
+prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 
 ## Run & Operate
 
@@ -76,8 +79,8 @@ correctness score. Create the downloadable `.safetensors` files explicitly with
 `./.pythonlibs/bin/python -m archon.export_public_bpe_bundles`; they are ignored
 by Git and excluded from the service-worker cache. A user may save verified
 public files to IndexedDB for a later offline shell relaunch; the browser can
-evict them, so retain a Files backup. The website has no hosted inference
-service. The production site was verified on 4 December 2026 as build
+evict them, so retain a Files backup. The website has a bounded public smoke-test
+handler, not a general hosted inference service. The production site was verified on 4 December 2026 as build
 `76fbdddbef74`; build-info returned JSON and both model downloads matched their
 pinned sizes and hashes. Chromium verified offline relaunch, saved-model
 corruption rejection, and a simulated hidden-page stop. `manifest.webmanifest`

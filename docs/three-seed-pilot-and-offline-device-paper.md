@@ -26,10 +26,13 @@ owner’s iPhone 14 Plus.
 
 ## 1. Project boundary and experimental method
 
-Archon is the language-model project; Anchor is its separate mathematical
-foundation. The pilot’s next-token training objective does not implement
-Anchor’s G4LO equation. The meaning of `Pi`, the numerator, and several policy
-choices in G4LO remain unresolved; no part of this experiment fills them in.
+Archon is local-first, human-governed agentic software in development; the
+language model is one probabilistic component, and Anchor is the deterministic
+computational foundation. This paper covers only a small model pilot and a
+proposed device path, not a complete agent. The pilot’s next-token training
+objective does not implement Anchor’s G4LO equation. The meaning of `Pi`, the
+numerator, and several policy choices in G4LO remain unresolved; no part of
+this experiment fills them in.
 
 The completed experiment used a two-layer, 94,528-parameter model with a
 train-only byte-BPE tokenizer. The private input archive’s fingerprint and

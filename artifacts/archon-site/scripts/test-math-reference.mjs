@@ -61,10 +61,11 @@ for (const { term, definition } of glossaryEntries) {
 }
 
 const requiredTerms = [
-  "Archon", "Anchor", "Model", "Training", "Prompt", "Inference", "Checkpoint",
+  "Archon", "Archon LLM", "Anchor", "Model", "Training", "Prompt", "Inference", "Checkpoint",
   "Seed", "Held-out test pair", "Token", "UTF-8 byte", "EOS",
-  "Experimental quantized runtime", "G4LO", "6+1 architecture", "MathCore",
-  "Ledger", "Triangle Doctrine",
+  "Experimental quantized runtime", "Independent quantized model", "G4LO",
+  "6+1 architecture", "MathCore", "ProofGate", "Ledger", "Morgan", "BLT",
+  "Triangle Doctrine",
 ];
 for (const term of requiredTerms) {
   assert.ok(glossaryEntries.some((entry) => entry.term === term), `Missing glossary term: ${term}`);

@@ -891,13 +891,21 @@ try {
       '#research a[href$="docs/anchor-mathematics.md"]',
     );
     const parameterLedgerLink = document.querySelector(
-      '#research [data-testid="link-doc-06"]',
+      '#research [data-testid="link-doc-07"]',
+    );
+    const positioningLink = document.querySelector(
+      '#research a[href$="docs/archon-positioning-2026-12-05.md"]',
     );
     return {
       ids,
       allSectionsPresent: elements.every(Boolean),
       beginnerToDemoToSources: inOrder,
       noStandaloneStatusPanel: !document.querySelector("#status-title"),
+      agenticPositioning: {
+        title: document.querySelector("#hero-title")?.textContent?.trim() || "",
+        intro: document.querySelector(".hero-section p.mt-7")?.textContent?.trim() || "",
+        positioningLink: positioningLink?.href || "",
+      },
       detailedReferencesCollapsed: document.querySelector('[data-testid="technical-reference-links"]')?.open === false,
       conversationStarterCollapsed: document.querySelector('[data-testid="conversation-starter"]')?.open === false,
       sourceContextCollapsed: document.querySelector('[data-testid="source-context-details"]')?.open === false,
@@ -942,6 +950,12 @@ try {
   assert.equal(readingPath.allSectionsPresent, true);
   assert.equal(readingPath.beginnerToDemoToSources, true);
   assert.equal(readingPath.noStandaloneStatusPanel, true);
+  assert.match(readingPath.agenticPositioning.title, /Agentic software/);
+  assert.match(readingPath.agenticPositioning.intro, /language model is one component/);
+  assert.equal(
+    readingPath.agenticPositioning.positioningLink,
+    "https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-positioning-2026-12-05.md",
+  );
   assert.equal(readingPath.detailedReferencesCollapsed, true);
   assert.equal(readingPath.conversationStarterCollapsed, true);
   assert.equal(readingPath.sourceContextCollapsed, true);
@@ -965,13 +979,13 @@ try {
   assert.equal(readingPath.accessAndLaunchControlsShareRow, true);
   assert.match(readingPath.bibliographyNote, /The 4LO repository is private/);
   assert.match(readingPath.bibliographyNote, /selected original sources in its own Works Cited/);
-  assert.match(readingPath.bibliographyNote, /formula math for one specific problem/);
+  assert.match(readingPath.bibliographyNote, /G4LO is the broader foundational architecture/);
   assert.match(readingPath.bibliographyLinkText, /Archon Works Cited/);
   assert.equal(
     readingPath.bibliographyLinkHref,
     "https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md",
   );
-  assert.equal(readingPath.worksCitedPosition, 1);
+  assert.equal(readingPath.worksCitedPosition, 2);
   assert.equal(readingPath.worksCitedLinkCount, 1);
   assert.match(readingPath.anchorMathLinkText, /Anchor formula notes/);
   assert.match(readingPath.parameterLedgerLinkText, /2B candidate parameter count/);
