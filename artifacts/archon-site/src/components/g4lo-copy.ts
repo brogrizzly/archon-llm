@@ -5,6 +5,8 @@ type G4loCopy = {
   title: string;
   intro: string;
   unresolved: string;
+  unresolvedSummary: string;
+  unresolvedDetailsTitle: string;
   jump: string;
   calculator: string;
   inputTitle: string;
@@ -66,10 +68,12 @@ type G4loCopy = {
 
 export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
   "en-US": {
-    eyebrow: "Deeper math · Anchor exercise",
-    title: "Try the G4LO denominator test fixture.",
-    intro: "In plain English: the calculator compares each point with an all-zero starting point, divides each change by its declared scale, and measures the straight-line length. The model’s text is a separate, unchecked guess; it is not used in this calculation.",
+    eyebrow: "A small math test",
+    title: "Try the G4LO 3–4–5 example.",
+    intro: "Here’s the idea: start at zero, enter how far the point moved, and the calculator works out one distance using the stated scales. The model’s text is a separate guess and does not affect the result.",
     unresolved: "This is a proposed test fixture, not the full G4LO formula. Π, the numerator, and the n → 11 notation remain unresolved; the exercise cannot write to a ledger.",
+    unresolvedSummary: "This calculation is a small example, not the full formula. Some parts remain unresolved; it does not save or apply changes.",
+    unresolvedDetailsTitle: "What is still unresolved",
     jump: "Jump to the displacement fields",
     calculator: "Calculator · default is 3–4–5",
     inputTitle: "Enter the movement",
@@ -128,10 +132,12 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "Each selected file must be no larger than 1 MiB.",
   },
   "en-GB": {
-    eyebrow: "Deeper maths · Anchor exercise",
-    title: "Try the G4LO denominator test fixture.",
-    intro: "In plain English: the calculator compares each point with an all-zero starting point, divides each change by its declared scale, and measures the straight-line length. The model’s text is a separate, unchecked guess; it is not used in this calculation.",
+    eyebrow: "A small maths test",
+    title: "Try the G4LO 3–4–5 example.",
+    intro: "Here’s the idea: start at zero, enter how far the point moved, and the calculator works out one distance using the stated scales. The model’s text is a separate guess and does not affect the result.",
     unresolved: "This is a proposed test fixture, not the full G4LO formula. Π, the numerator, and the n → 11 notation remain unresolved; the exercise cannot write to a ledger.",
+    unresolvedSummary: "This calculation is a small example, not the full formula. Some parts remain unresolved; it does not save or apply changes.",
+    unresolvedDetailsTitle: "What is still unresolved",
     jump: "Jump to the displacement fields",
     calculator: "Calculator · default is 3–4–5",
     inputTitle: "Enter the movement",
@@ -190,10 +196,12 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "Each selected file must be no larger than 1 MiB.",
   },
   es: {
-    eyebrow: "Matemáticas más avanzadas · Ejercicio Anchor",
-    title: "Prueba el fixture de denominador G4LO.",
-    intro: "En pocas palabras: la calculadora compara cada punto con un punto inicial de seis ceros, divide cada cambio por su escala declarada y calcula la longitud en línea recta. El texto del modelo es una conjetura separada y no verificada; no se usa en este cálculo.",
+    eyebrow: "Una prueba matemática sencilla",
+    title: "Prueba el ejemplo G4LO de 3–4–5.",
+    intro: "La idea es sencilla: empieza en cero, indica cuánto se movió el punto y la calculadora obtiene una distancia con las escalas indicadas. El texto del modelo es una conjetura aparte y no afecta el resultado.",
     unresolved: "Este es un fixture de prueba propuesto, no la fórmula G4LO completa. Π, el numerador y la notación n → 11 siguen sin resolverse; el ejercicio no escribe en ningún registro.",
+    unresolvedSummary: "Este cálculo es un ejemplo pequeño, no la fórmula completa. Algunas partes siguen sin resolverse; no guarda ni aplica cambios.",
+    unresolvedDetailsTitle: "Qué sigue sin resolverse",
     jump: "Ir a los campos de desplazamiento",
     calculator: "Calculadora · ejemplo inicial 3–4–5",
     inputTitle: "Introduce el movimiento",
@@ -252,10 +260,12 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "Cada archivo debe ocupar como máximo 1 MiB.",
   },
   fr: {
-    eyebrow: "Maths plus avancées · Exercice Anchor",
-    title: "Essayez le test de dénominateur G4LO.",
-    intro: "En clair : le calcul compare chaque point à un point de départ composé de six zéros, divise chaque changement par son échelle déclarée, puis calcule la longueur en ligne droite. Le texte du modèle est une supposition séparée et non vérifiée ; il n’entre pas dans ce calcul.",
+    eyebrow: "Un petit test de maths",
+    title: "Essayez l’exemple G4LO 3–4–5.",
+    intro: "L’idée est simple : partez de zéro, indiquez le déplacement, puis le calculateur trouve une distance selon les échelles indiquées. Le texte du modèle est une supposition à part et ne change pas le résultat.",
     unresolved: "Il s’agit d’un test proposé, pas de la formule G4LO complète. Π, le numérateur et la notation n → 11 restent indéfinis ; l’exercice n’écrit rien dans un registre.",
+    unresolvedSummary: "Ce calcul est un petit exemple, pas la formule complète. Certains éléments restent indéfinis ; il n’enregistre ni n’applique de changements.",
+    unresolvedDetailsTitle: "Ce qui reste à définir",
     jump: "Aller aux champs de déplacement",
     calculator: "Calculatrice · exemple initial 3–4–5",
     inputTitle: "Saisir le déplacement",
@@ -314,10 +324,12 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "Chaque fichier doit faire au maximum 1 Mio.",
   },
   ja: {
-    eyebrow: "発展数学 · Anchor 演習",
-    title: "G4LO の分母テスト例を試す",
-    intro: "簡単に言うと、計算機は6つのゼロからなる基準点と提案点を比べ、各変化を宣言したスケールで割り、直線距離を求めます。モデルの文章は別の未検証の推測で、この計算には使いません。",
+    eyebrow: "小さな数学テスト",
+    title: "G4LO の 3–4–5 の例を試す",
+    intro: "考え方は簡単です。ゼロから始め、点がどれだけ動いたかを入力すると、計算機が指定された尺度を使って距離を求めます。モデルの文章は別の推測で、結果には影響しません。",
     unresolved: "これは提案されたテスト用の例で、G4LOの完全な式ではありません。Π、分子、n → 11 の表記は未解決で、この演習は台帳に書き込みません。",
+    unresolvedSummary: "これは式全体ではなく、小さな計算例です。未解決の部分があり、変更を保存したり適用したりしません。",
+    unresolvedDetailsTitle: "未解決の点",
     jump: "変位の入力欄へ移動",
     calculator: "計算機 · 初期値は 3–4–5",
     inputTitle: "移動量を入力",
@@ -376,10 +388,12 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "各ファイルは1 MiB以下にしてください。",
   },
   ko: {
-    eyebrow: "심화 수학 · Anchor 연습",
-    title: "G4LO 분모 테스트 예제 사용하기",
-    intro: "쉽게 말해, 계산기는 여섯 개의 0으로 된 기준점과 제안점을 비교하고 각 변화를 선언된 스케일로 나눈 뒤 직선 길이를 계산합니다. 모델의 텍스트는 별도의 검증되지 않은 추측이며 이 계산에는 사용하지 않습니다.",
+    eyebrow: "간단한 수학 테스트",
+    title: "G4LO 3–4–5 예제 사용하기",
+    intro: "간단히 말해, 0에서 시작해 점이 얼마나 움직였는지 입력하면 계산기가 정해진 기준으로 거리를 구합니다. 모델의 텍스트는 별도의 추측이며 결과에 영향을 주지 않습니다.",
     unresolved: "이것은 제안된 테스트 예제이지 전체 G4LO 공식이 아닙니다. Π, 분자, n → 11 표기는 아직 정해지지 않았으며 이 연습은 원장에 기록하지 않습니다.",
+    unresolvedSummary: "이 계산은 전체 공식이 아닌 작은 예시입니다. 아직 정해지지 않은 부분이 있으며, 변경 사항을 저장하거나 적용하지 않습니다.",
+    unresolvedDetailsTitle: "아직 정해지지 않은 부분",
     jump: "변위 입력란으로 이동",
     calculator: "계산기 · 기본값은 3–4–5",
     inputTitle: "이동량 입력",
@@ -438,10 +452,12 @@ export const g4loCopy: Record<SiteLanguage, G4loCopy> = {
     fileSize: "각 파일은 1MiB 이하여야 합니다.",
   },
   uk: {
-    eyebrow: "Поглиблена математика · вправа Anchor",
-    title: "Спробуйте тестовий знаменник G4LO.",
-    intro: "Простими словами: калькулятор порівнює кожну точку з початковою точкою з шести нулів, ділить кожну зміну на заданий масштаб і знаходить довжину прямої. Текст моделі — окреме неперевірене припущення; у цьому обчисленні він не використовується.",
+    eyebrow: "Невеликий математичний тест",
+    title: "Спробуйте приклад G4LO 3–4–5.",
+    intro: "Ідея проста: почніть із нуля, введіть, наскільки перемістилася точка, і калькулятор обчислить відстань за заданими масштабами. Текст моделі — окреме припущення й не впливає на результат.",
     unresolved: "Це запропонований тестовий приклад, а не повна формула G4LO. Π, чисельник і позначення n → 11 залишаються невизначеними; вправа не записує дані до реєстру.",
+    unresolvedSummary: "Це невеликий приклад розрахунку, а не повна формула. Деякі частини ще не визначені; він не зберігає і не застосовує змін.",
+    unresolvedDetailsTitle: "Що ще не визначено",
     jump: "Перейти до полів переміщення",
     calculator: "Калькулятор · початковий приклад 3–4–5",
     inputTitle: "Введіть переміщення",

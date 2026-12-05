@@ -185,7 +185,7 @@ function readSavedPreferences(): {
 } {
   const defaults = {
     language: "en-US" as SiteLanguage,
-    mathDisplay: "equation" as MathDisplay,
+    mathDisplay: "words" as MathDisplay,
     largeText: false,
     highContrast: false,
   };
@@ -206,7 +206,7 @@ function readSavedPreferences(): {
         saved.language === "uk"
           ? saved.language
           : "en-US",
-      mathDisplay: saved.mathDisplay === "words" ? "words" : "equation",
+      mathDisplay: saved.mathDisplay === "equation" ? "equation" : "words",
       largeText: saved.largeText === true,
       highContrast: saved.highContrast === true,
     };
