@@ -1,19 +1,28 @@
-import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github, Menu, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityProvider,
   AccessibilitySettings,
   useAccessibilityPreferences,
   type SiteLanguage,
 } from '@/components/accessibility-settings';
-import { PublicDemo } from '@/components/public-demo';
-import { EvidencePilotPreview } from '@/components/evidence-pilot-preview';
-import { G4loQuantizedExercise } from '@/components/g4lo-quantized-exercise';
-import { OfflinePilotExperience } from '@/components/offline-pilot-experience';
 import { getPwaInstallCopy } from '@/components/pwa-install-copy';
 import { ProjectExplainer } from '@/components/project-explainer';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
+
+const PublicDemo = lazy(() =>
+  import('@/components/public-demo').then((module) => ({ default: module.PublicDemo })),
+);
+const EvidencePilotPreview = lazy(() =>
+  import('@/components/evidence-pilot-preview').then((module) => ({ default: module.EvidencePilotPreview })),
+);
+const OfflinePilotExperience = lazy(() =>
+  import('@/components/offline-pilot-experience').then((module) => ({ default: module.OfflinePilotExperience })),
+);
+const G4loQuantizedExercise = lazy(() =>
+  import('@/components/g4lo-quantized-exercise').then((module) => ({ default: module.G4loQuantizedExercise })),
+);
 
 const repo = 'https://github.com/brogrizzly/archon-llm';
 const mathReferenceUrl = `${import.meta.env.BASE_URL}math/`;
@@ -26,6 +35,146 @@ const docs = [
   { number: '06', title: 'G4LO formula review', detail: 'One issue-specific formula within a wider environment', href: `${repo}/blob/main/docs/4lo-math-scan.md`, icon: FileText },
   { number: '07', title: '2B candidate parameter count', detail: 'An exact count for a proposed, untrained architecture', href: `${repo}/blob/main/docs/archon-2b-parameter-ledger.md`, icon: FileText },
 ];
+
+type HomePathCopy = {
+  title: string;
+  detail: string;
+};
+
+type HomeStatusCopy = {
+  label: string;
+  value: string;
+  detail: string;
+};
+
+const homePresentation: Record<SiteLanguage, {
+  subtitle: string;
+  destinationsTitle: string;
+  destinations: [HomePathCopy, HomePathCopy, HomePathCopy, HomePathCopy];
+  evidenceTitle: string;
+  evidence: [HomeStatusCopy, HomeStatusCopy, HomeStatusCopy];
+  evidenceNote: string;
+}> = {
+  "en-US": {
+    subtitle: "One device. Open mathematics. Human authority.",
+    destinationsTitle: "Explore Archon",
+    destinations: [
+      { title: "Run Archon", detail: "Hosted text pilot · Replit + internet" },
+      { title: "Explore Anchor", detail: "Math notes · formula unresolved" },
+      { title: "Device Lab", detail: "Browser tests · phone checks manual" },
+      { title: "Inspect Ledger", detail: "Evidence and open questions" },
+    ],
+    evidenceTitle: "Current evidence",
+    evidence: [
+      { label: "INT8 FILE", value: "71.8% smaller", detail: "than the F32 reference" },
+      { label: "2B CANDIDATE", value: "Counted, not trained", detail: "no trained 2B weights" },
+      { label: "PHYSICAL IPHONE", value: "Validation pending", detail: "no phone benchmark" },
+    ],
+    evidenceNote: "The 71.8% figure compares file sizes only. The current browser runtime dequantizes weights for floating-point computation.",
+  },
+  "en-GB": {
+    subtitle: "One device. Open mathematics. Human authority.",
+    destinationsTitle: "Explore Archon",
+    destinations: [
+      { title: "Run Archon", detail: "Hosted text pilot · Replit + internet" },
+      { title: "Explore Anchor", detail: "Maths notes · formula unresolved" },
+      { title: "Device Lab", detail: "Browser tests · phone checks manual" },
+      { title: "Inspect Ledger", detail: "Evidence and open questions" },
+    ],
+    evidenceTitle: "Current evidence",
+    evidence: [
+      { label: "INT8 FILE", value: "71.8% smaller", detail: "than the F32 reference" },
+      { label: "2B CANDIDATE", value: "Counted, not trained", detail: "no trained 2B weights" },
+      { label: "PHYSICAL IPHONE", value: "Validation pending", detail: "no phone benchmark" },
+    ],
+    evidenceNote: "The 71.8% figure compares file sizes only. The current browser runtime dequantises weights for floating-point computation.",
+  },
+  es: {
+    subtitle: "Un dispositivo. Matemáticas abiertas. Autoridad humana.",
+    destinationsTitle: "Explora Archon",
+    destinations: [
+      { title: "Ejecutar Archon", detail: "Texto en Replit · requiere internet" },
+      { title: "Explorar Anchor", detail: "Notas matemáticas · fórmula sin resolver" },
+      { title: "Laboratorio de dispositivos", detail: "Pruebas en navegador · móvil manual" },
+      { title: "Inspeccionar Ledger", detail: "Evidencia y preguntas abiertas" },
+    ],
+    evidenceTitle: "Evidencia actual",
+    evidence: [
+      { label: "ARCHIVO INT8", value: "71,8 % más pequeño", detail: "que la referencia F32" },
+      { label: "CANDIDATO 2B", value: "Contado, no entrenado", detail: "sin pesos 2B entrenados" },
+      { label: "IPHONE FÍSICO", value: "Validación pendiente", detail: "sin pruebas en teléfono" },
+    ],
+    evidenceNote: "El 71,8 % solo compara tamaños de archivo. El navegador convierte los pesos para calcular en coma flotante.",
+  },
+  fr: {
+    subtitle: "Un appareil. Des mathématiques ouvertes. Une autorité humaine.",
+    destinationsTitle: "Explorer Archon",
+    destinations: [
+      { title: "Lancer Archon", detail: "Texte hébergé sur Replit · internet requis" },
+      { title: "Explorer Anchor", detail: "Notes de maths · formule non résolue" },
+      { title: "Laboratoire d’appareils", detail: "Tests navigateur · téléphone manuel" },
+      { title: "Inspecter le Ledger", detail: "Preuves et questions ouvertes" },
+    ],
+    evidenceTitle: "État des preuves",
+    evidence: [
+      { label: "FICHIER INT8", value: "71,8 % plus petit", detail: "que la référence F32" },
+      { label: "CANDIDAT 2B", value: "Compté, non entraîné", detail: "aucun poids 2B entraîné" },
+      { label: "IPHONE PHYSIQUE", value: "Validation en attente", detail: "aucun test sur téléphone" },
+    ],
+    evidenceNote: "Les 71,8 % comparent uniquement la taille des fichiers. Le navigateur reconvertit les poids pour calculer en virgule flottante.",
+  },
+  ja: {
+    subtitle: "一台の端末。公開された数学。人間の権限。",
+    destinationsTitle: "Archonを探る",
+    destinations: [
+      { title: "Archonを実行", detail: "Replit上のテキスト生成 · インターネットが必要" },
+      { title: "Anchorを探る", detail: "数式ノート · 式は未解決" },
+      { title: "端末ラボ", detail: "ブラウザ試験 · 実機試験は未実施" },
+      { title: "Ledgerを確認", detail: "証拠と未解決の質問" },
+    ],
+    evidenceTitle: "現在の証拠",
+    evidence: [
+      { label: "INT8ファイル", value: "71.8%小さい", detail: "F32参照との比較" },
+      { label: "2B候補", value: "数えたが未訓練", detail: "訓練済み2B重みなし" },
+      { label: "実機iPhone", value: "検証待ち", detail: "端末ベンチマークなし" },
+    ],
+    evidenceNote: "71.8%はファイルサイズの比較のみです。現在のブラウザ実行では重みを浮動小数点計算用に変換します。",
+  },
+  ko: {
+    subtitle: "기기 하나. 열린 수학. 인간의 권한.",
+    destinationsTitle: "Archon 둘러보기",
+    destinations: [
+      { title: "Archon 실행", detail: "Replit 호스팅 텍스트 · 인터넷 필요" },
+      { title: "Anchor 살펴보기", detail: "수학 노트 · 공식 미해결" },
+      { title: "기기 실험실", detail: "브라우저 테스트 · 실제 기기 테스트 대기" },
+      { title: "Ledger 확인", detail: "근거와 미해결 질문" },
+    ],
+    evidenceTitle: "현재 근거",
+    evidence: [
+      { label: "INT8 파일", value: "71.8% 더 작음", detail: "F32 기준과 비교" },
+      { label: "2B 후보", value: "개수만 계산, 미훈련", detail: "훈련된 2B 가중치 없음" },
+      { label: "실제 iPhone", value: "검증 대기", detail: "기기 벤치마크 없음" },
+    ],
+    evidenceNote: "71.8%는 파일 크기만 비교한 값입니다. 현재 브라우저 런타임은 계산 전에 가중치를 부동소수점으로 변환합니다.",
+  },
+  uk: {
+    subtitle: "Один пристрій. Відкрита математика. Влада людини.",
+    destinationsTitle: "Дослідити Archon",
+    destinations: [
+      { title: "Запустити Archon", detail: "Текст на Replit · потрібен інтернет" },
+      { title: "Дослідити Anchor", detail: "Математичні нотатки · формулу не розв’язано" },
+      { title: "Лабораторія пристроїв", detail: "Тести в браузері · телефон окремо" },
+      { title: "Перевірити Ledger", detail: "Докази й відкриті питання" },
+    ],
+    evidenceTitle: "Поточні докази",
+    evidence: [
+      { label: "ФАЙЛ INT8", value: "на 71,8 % менший", detail: "за еталон F32" },
+      { label: "КАНДИДАТ 2B", value: "Порахований, не навчений", detail: "ваг 2B після навчання немає" },
+      { label: "ФІЗИЧНИЙ IPHONE", value: "Перевірка очікується", detail: "тесту на телефоні немає" },
+    ],
+    evidenceNote: "71,8 % — це лише порівняння розміру файлів. Поточний браузерний рушій перетворює ваги для обчислень із рухомою комою.",
+  },
+};
 
 function DocumentLinks({ items }: { items: typeof docs }) {
   return (
@@ -78,11 +227,11 @@ const homeCopy: Record<SiteLanguage, {
     skip: 'Skip to content', mainNavigation: 'Main navigation',
     bigfootAlt: 'Bigfoot carries the Morgan Company surfboard with a pink moth on its tip.',
     start: 'Beginner guide', research: 'Sources & project files',
-    badge: 'Independent experiment · iPhone-first question',
-    title: 'Agentic software|you can inspect.',
-    intro: 'What changes when AI has to fit one phone’s memory, heat, and battery? Archon is local-first, human-governed software designed to process information, reason, and propose actions within deterministic rules. Its language model is one component, not the whole system. This preview shows small prototypes—not a complete agent.',
-    goal: 'Battery is truth',
-    goalText: 'The aim is to use less energy for each small piece of text Archon generates. We have not measured this on an iPhone.',
+    badge: 'Independent experiment · iPhone-first',
+    title: 'Intelligence under constraint.',
+    intro: 'Can we build useful AI that runs locally, consumes fewer resources and shows its work?',
+    goal: 'Battery is truth.',
+    goalText: 'Design goal: reduce energy per generated token. No iPhone measurement yet.',
     guide: 'Read the beginner guide', tryDemo: 'Try the text generator',
     offline: 'Open the offline model bench / beach',
     launchMenu: 'Launch menu',
@@ -97,11 +246,11 @@ const homeCopy: Record<SiteLanguage, {
     skip: 'Skip to content', mainNavigation: 'Main navigation',
     bigfootAlt: 'Bigfoot carries the Morgan Company surfboard with a pink moth on its tip.',
     start: 'Beginner guide', research: 'Sources & project files',
-    badge: 'Independent experiment · iPhone-first question',
-    title: 'Agentic software|you can inspect.',
-    intro: 'What changes when AI has to fit one phone’s memory, heat, and battery? Archon is local-first, human-governed software designed to process information, reason, and propose actions within deterministic rules. Its language model is one component, not the whole system. This preview shows small prototypes—not a complete agent.',
-    goal: 'Battery is truth',
-    goalText: 'The aim is to use less energy for each small piece of text Archon generates. We have not measured this on an iPhone.',
+    badge: 'Independent experiment · iPhone-first',
+    title: 'Intelligence under constraint.',
+    intro: 'Can we build useful AI that runs locally, consumes fewer resources and shows its work?',
+    goal: 'Battery is truth.',
+    goalText: 'Design goal: reduce energy per generated token. No iPhone measurement yet.',
     guide: 'Read the beginner guide', tryDemo: 'Try the text generator',
     offline: 'Open the offline model bench / beach',
     launchMenu: 'Launch menu',
@@ -117,10 +266,10 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Bigfoot lleva la tabla de surf de Morgan Company con una polilla rosa en la punta.',
     start: 'Guía para principiantes', research: 'Fuentes y archivos del proyecto',
     badge: 'Experimento independiente · pregunta centrada en iPhone',
-    title: 'Software agéntico|que puedes revisar.',
-    intro: '¿Qué cambia cuando la IA debe caber en la memoria, el calor y la batería de un teléfono? Archon es software local, gobernado por personas, diseñado para procesar información, razonar y proponer acciones bajo reglas deterministas. Su modelo de lenguaje es solo un componente. Esta vista muestra prototipos pequeños, no un agente completo.',
-    goal: 'La batería dice la verdad',
-    goalText: 'La meta es usar menos energía por cada pequeño fragmento de texto que genera Archon. Aún no hemos medido esto en un iPhone.',
+    title: 'Inteligencia bajo límites.',
+    intro: '¿Podemos crear una IA útil que funcione localmente, use menos recursos y muestre cómo llega a sus respuestas?',
+    goal: 'La batería dice la verdad.',
+    goalText: 'Meta de diseño: reducir la energía por token generado. Aún no hay mediciones en iPhone.',
     guide: 'Leer la guía para principiantes', tryDemo: 'Probar el generador de texto',
     offline: 'Abrir el banco / playa sin conexión',
     launchMenu: 'Menú de inicio',
@@ -136,10 +285,10 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Bigfoot porte la planche de surf de Morgan Company avec un papillon rose à son extrémité.',
     start: 'Guide pour débuter', research: 'Sources et fichiers du projet',
     badge: 'Expérience indépendante · approche iPhone d’abord',
-    title: 'Un logiciel agentique|que vous pouvez examiner.',
-    intro: 'Que change-t-il quand l’IA doit tenir dans la mémoire, la chaleur et la batterie d’un seul téléphone ? Archon est un logiciel local, gouverné par l’humain, conçu pour traiter l’information, raisonner et proposer des actions selon des règles déterministes. Son modèle de langage n’est qu’un composant. Cet aperçu montre de petits prototypes, pas un agent complet.',
-    goal: 'La batterie dit la vérité',
-    goalText: 'Le but est de consommer moins d’énergie pour chaque petit morceau de texte généré par Archon. Nous ne l’avons pas encore mesuré sur iPhone.',
+    title: 'Intelligence sous contrainte.',
+    intro: 'Peut-on créer une IA utile qui fonctionne localement, consomme moins de ressources et montre son travail ?',
+    goal: 'La batterie dit la vérité.',
+    goalText: 'Objectif de conception : réduire l’énergie par jeton généré. Pas encore de mesure sur iPhone.',
     guide: 'Lire le guide pour débuter', tryDemo: 'Essayer le générateur de texte',
     offline: 'Ouvrir le banc / la plage hors ligne',
     launchMenu: 'Menu de lancement',
@@ -155,10 +304,10 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Bigfoot が先端にピンクの蛾がいる Morgan Company のサーフボードを運んでいます。',
     start: '初心者向けガイド', research: '出典とプロジェクト資料',
     badge: '独立した実験 · iPhoneを起点に考える',
-    title: '検証できる|エージェント型ソフトウェア。',
-    intro: 'AIを1台のスマートフォンのメモリ、発熱、バッテリーの範囲で動かすと何が変わるでしょうか。Archonは、人が管理するローカル優先のソフトウェアとして、情報を処理し、推論し、決定論的な規則のもとで行動を提案するよう設計されています。言語モデルはその一部です。このプレビューは小さな試作品を示すもので、完成したエージェントではありません。',
-    goal: 'バッテリーが現実を示す',
-    goalText: '目標は、Archon が生成する文章の小さな単位ごとに使うエネルギーを減らすことです。iPhone での測定はまだ行っていません。',
+    title: '制約の中のインテリジェンス。',
+    intro: '役立つAIを端末内で動かし、資源の使用を抑え、その処理を示すことはできるでしょうか。',
+    goal: 'バッテリーが真実を示す。',
+    goalText: '設計目標：生成トークンあたりのエネルギーを減らすこと。iPhoneでの測定はまだありません。',
     guide: '初心者向けガイドを読む', tryDemo: '文章生成を試す',
     offline: 'オフライン実験を開く',
     launchMenu: '起動メニュー',
@@ -174,10 +323,10 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Bigfoot이 끝에 분홍색 나방이 있는 Morgan Company 서핑보드를 들고 있습니다.',
     start: '초보자 안내', research: '출처 및 프로젝트 파일',
     badge: '독립 실험 · 아이폰부터 살펴보기',
-    title: '직접 살펴볼 수 있는|에이전트 소프트웨어.',
-    intro: 'AI가 한 대의 휴대전화 메모리, 발열, 배터리 안에서 작동해야 한다면 무엇이 달라질까요? Archon은 정보를 처리하고 추론하며 결정론적 규칙 안에서 행동을 제안하도록 설계된, 사람이 통제하는 로컬 우선 소프트웨어입니다. 언어 모델은 그 일부일 뿐입니다. 이 미리보기는 작은 실험이며 완성된 에이전트가 아닙니다.',
-    goal: '배터리가 현실을 보여줍니다',
-    goalText: '목표는 Archon이 생성하는 작은 텍스트 단위마다 에너지를 덜 쓰는 것입니다. 아직 아이폰에서 측정하지 않았습니다.',
+    title: '제약 속의 지능.',
+    intro: '유용한 AI를 기기 안에서 실행하고, 자원을 적게 쓰며, 어떻게 답했는지 보여줄 수 있을까요?',
+    goal: '배터리가 진실을 보여줍니다.',
+    goalText: '설계 목표: 생성 토큰당 에너지 사용을 줄이는 것입니다. 아직 iPhone에서 측정하지 않았습니다.',
     guide: '초보자 안내 읽기', tryDemo: '텍스트 생성기 체험하기',
     offline: '오프라인 실험 열기',
     launchMenu: '실행 메뉴',
@@ -193,10 +342,10 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Бігфут несе дошку для серфінгу Morgan Company із рожевим метеликом на кінці.',
     start: 'Пояснення для початківців', research: 'Джерела й файли проєкту',
     badge: 'Незалежний експеримент · спершу питання iPhone',
-    title: 'Агентне програмне забезпечення,|яке можна дослідити.',
-    intro: 'Що зміниться, якщо ШІ має вміститися в пам’ять, теплові межі та батарею одного телефона? Archon — локальне програмне забезпечення під контролем людини, спроєктоване для обробки інформації, міркування й пропонування дій у межах детермінованих правил. Мовна модель — лише один компонент. Цей перегляд показує невеликі прототипи, а не завершеного агента.',
-    goal: 'Батарея показує правду',
-    goalText: 'Мета — витрачати менше енергії на кожен невеликий фрагмент тексту, який генерує Archon. На iPhone це ще не вимірювали.',
+    title: 'Інтелект в умовах обмежень.',
+    intro: 'Чи можна створити корисний ШІ, що працює локально, споживає менше ресурсів і показує свою роботу?',
+    goal: 'Батарея показує правду.',
+    goalText: 'Мета розробки: зменшити енергію на згенерований токен. На iPhone це ще не вимірювали.',
     guide: 'Прочитати пояснення для початківців', tryDemo: 'Спробувати генератор тексту',
     offline: 'Відкрити офлайн-лабораторію',
     launchMenu: 'Меню запуску',
@@ -239,44 +388,60 @@ function Mark() {
   );
 }
 
+function focusWhenRendered(targetId: string) {
+  const focusTarget = () => {
+    const target = document.getElementById(targetId);
+    if (!(target instanceof HTMLElement)) return false;
+    target.scrollIntoView({ block: "start" });
+    target.focus({ preventScroll: true });
+    return true;
+  };
+  if (focusTarget()) return;
+  const observer = new MutationObserver(() => {
+    if (focusTarget()) {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+    }
+  });
+  const timeout = window.setTimeout(() => observer.disconnect(), 10_000);
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
 function AppContent() {
   const { language } = useAccessibilityPreferences();
   const text = homeCopy[language];
+  const presentation = homePresentation[language];
   const pwaCopy = getPwaInstallCopy(language);
   const offlineShellReadiness = useOfflineShellReadiness();
-  const [launchMenuOpen, setLaunchMenuOpen] = useState(false);
-  const launchButtonRef = useRef<HTMLButtonElement>(null);
-  const launchMenuRef = useRef<HTMLDivElement>(null);
-  const focusEvidencePilot = () => {
-    requestAnimationFrame(() => {
-      const target = document.getElementById('evidence-pilot');
-      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
-    });
-  };
+  const [hostedDemoReady, setHostedDemoReady] = useState(() =>
+    typeof window !== "undefined" &&
+    ["#public-demo", "#evidence-pilot"].includes(window.location.hash),
+  );
+  const [offlineLabReady, setOfflineLabReady] = useState(() =>
+    typeof window !== "undefined" &&
+    ["#offline-model-lab", "#iphone-install-guide"].includes(window.location.hash),
+  );
+  const [deviceLabReady, setDeviceLabReady] = useState(() =>
+    typeof window !== "undefined" &&
+    ["#g4lo-math", "#benchmark-lab"].includes(window.location.hash),
+  );
+  const hostedDemoSentinel = useRef<HTMLDivElement>(null);
+  const offlineLabSentinel = useRef<HTMLDivElement>(null);
+  const deviceLabSentinel = useRef<HTMLDivElement>(null);
   const focusTextDemo = () => {
-    requestAnimationFrame(() => {
-      const target = document.getElementById('public-demo');
-      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
-    });
-  };
-  const focusOfflineLab = () => {
-    requestAnimationFrame(() => {
-      const target = document.getElementById('offline-model-lab');
-      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
-    });
-  };
-  const focusG4loMath = () => {
-    requestAnimationFrame(() => {
-      const target = document.getElementById('g4lo-math');
-      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
-    });
+    setHostedDemoReady(true);
+    focusWhenRendered("public-demo");
   };
   const focusBenchmarkLab = () => {
-    requestAnimationFrame(() => {
-      const target = document.getElementById('benchmark-lab');
-      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
-    });
+    setDeviceLabReady(true);
+    focusWhenRendered("benchmark-lab");
   };
+  const homePaths = [
+    { id: "run-archon", href: "#public-demo", activate: focusTextDemo },
+    { id: "explore-anchor", href: `${mathReferenceUrl}#anchor-title` },
+    { id: "device-lab", href: "#benchmark-lab", activate: focusBenchmarkLab },
+    { id: "inspect-ledger", href: `${mathReferenceUrl}#ledger` },
+  ];
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (!hash) return;
@@ -286,41 +451,85 @@ function AppContent() {
     } catch {
       return;
     }
+    if (targetId === "public-demo" || targetId === "evidence-pilot") {
+      setHostedDemoReady(true);
+      focusWhenRendered(targetId);
+      return;
+    }
+    if (targetId === "offline-model-lab" || targetId === "iphone-install-guide") {
+      setOfflineLabReady(true);
+      focusWhenRendered(targetId);
+      return;
+    }
+    if (targetId === "g4lo-math" || targetId === "benchmark-lab") {
+      setDeviceLabReady(true);
+      focusWhenRendered(targetId);
+      return;
+    }
     requestAnimationFrame(() => {
-      const target = document.getElementById(targetId);
-      target?.scrollIntoView({ block: 'start' });
-      if (
-        (targetId === 'public-demo' || targetId === 'evidence-pilot' || targetId === 'offline-model-lab' || targetId === 'g4lo-math' || targetId === 'iphone-install-guide' || targetId === 'benchmark-lab') &&
-        target instanceof HTMLElement
-      ) {
-        target.focus({ preventScroll: true });
-      }
+      document.getElementById(targetId)?.scrollIntoView({ block: "start" });
     });
   }, []);
   useEffect(() => {
-    if (!launchMenuOpen) return;
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setLaunchMenuOpen(false);
-        launchButtonRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [launchMenuOpen]);
+    if (hostedDemoReady) return;
+    const sentinel = hostedDemoSentinel.current;
+    if (!sentinel) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setHostedDemoReady(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setHostedDemoReady(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "120px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hostedDemoReady]);
   useEffect(() => {
-    if (!launchMenuOpen) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        !launchMenuRef.current?.contains(event.target)
-      ) {
-        setLaunchMenuOpen(false);
-      }
-    };
-    document.addEventListener('pointerdown', closeOutside);
-    return () => document.removeEventListener('pointerdown', closeOutside);
-  }, [launchMenuOpen]);
+    if (offlineLabReady) return;
+    const sentinel = offlineLabSentinel.current;
+    if (!sentinel) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setOfflineLabReady(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setOfflineLabReady(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "120px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [offlineLabReady]);
+  useEffect(() => {
+    if (deviceLabReady) return;
+    const sentinel = deviceLabSentinel.current;
+    if (!sentinel) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setDeviceLabReady(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setDeviceLabReady(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "120px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [deviceLabReady]);
   return (
     <div id="top" className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{text.skip}</a>
@@ -328,83 +537,59 @@ function AppContent() {
         <Mark />
         <div className="order-2 ml-auto flex shrink-0 items-center gap-2">
           <AccessibilitySettings />
-        <div ref={launchMenuRef} className="relative shrink-0">
-          <button
-            type="button"
-            ref={launchButtonRef}
-            aria-controls="launch-menu-panel"
-            aria-expanded={launchMenuOpen}
-            className="inline-flex min-h-12 items-center gap-2 whitespace-nowrap rounded-sm border border-morgan-line px-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
-            onClick={() => setLaunchMenuOpen((open) => !open)}
-            data-testid="button-launch-menu"
-          >
-            <span>{text.launchMenu}</span>
-            {launchMenuOpen ? (
-              <X size={17} aria-hidden="true" />
-            ) : (
-              <Menu size={17} aria-hidden="true" />
-            )}
-          </button>
-          {launchMenuOpen && (
-            <nav
-              id="launch-menu-panel"
-              aria-label={text.mainNavigation}
-              className="absolute right-0 top-[calc(100%+8px)] z-30 max-h-[min(70vh,36rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-sm border border-morgan-line bg-morgan-panel p-2 shadow-xl"
-              data-testid="launch-menu-panel"
-            >
-              {[
-                { id: "start", label: text.start, href: "#plain-language" },
-                { id: "text-demo", label: text.tryDemo, href: "#public-demo" },
-                { id: "count", label: text.mobileCount, href: "#evidence-pilot" },
-                { id: "research", label: text.research, href: "#research" },
-                { id: "math-reference", label: text.mathReference, href: mathReferenceUrl },
-                { id: "exercise", label: text.launchExercise, href: "#g4lo-math" },
-                { id: "offline", label: text.offline, href: "#offline-model-lab" },
-                { id: "benchmark", label: text.benchmark, href: "#benchmark-lab" },
-              ].map(({ id, label, href }) => (
-                <a
-                  key={id}
-                  href={href}
-                  className="flex min-h-12 items-center rounded-sm px-4 py-3 text-sm font-semibold text-morgan-ink hover:bg-morgan-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
-                  onClick={() => {
-                    setLaunchMenuOpen(false);
-                    if (href === "#public-demo") focusTextDemo();
-                    if (href === "#evidence-pilot") focusEvidencePilot();
-                    if (href === "#offline-model-lab") focusOfflineLab();
-                    if (href === "#g4lo-math") focusG4loMath();
-                    if (href === "#benchmark-lab") focusBenchmarkLab();
-                  }}
-                  data-testid={id === "exercise" ? "link-launch-exercise" : `link-launch-${id}`}
-                >
-                  {label}
-                </a>
-              ))}
-            </nav>
-          )}
-        </div>
         </div>
       </header>
 
       <main id="main" tabIndex={-1}>
-        <section className="hero-section relative mx-auto max-w-[1440px] px-5 pb-12 pt-9 md:px-12 md:pb-16 md:pt-14 lg:px-[7.4%]" aria-labelledby="hero-title">
-          <div className="relative">
-            <div className="max-w-[720px]">
-              <p className="mb-6 inline-flex items-center gap-2 font-code text-[12px] uppercase tracking-[.2em] text-morgan-cyan"><span className="h-2 w-2 rounded-full bg-morgan-yellow" /> {text.badge}</p>
-              <h1 id="hero-title" className="hero-title font-editorial text-[clamp(3.5rem,7.6vw,7rem)] leading-[.91] tracking-[-.055em]">{text.title.split('|')[0]}<br /><em className="font-normal text-morgan-cyan">{text.title.split('|')[1]}</em></h1>
-              <p className="mt-7 max-w-[490px] text-[17px] leading-[1.75] text-morgan-muted md:text-[19px]">{text.intro}</p>
-              <div className="mt-6 max-w-[490px] border-l-2 border-morgan-yellow pl-4" data-testid="energy-per-token-goal">
-                <p className="font-code text-[11px] uppercase tracking-[.18em] text-morgan-yellow">{text.goal}</p>
-                <p className="mt-2 text-sm leading-6 text-morgan-muted">{text.goalText}</p>
-              </div>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <a href="#plain-language" className="button-primary inline-flex items-center gap-3 rounded-sm bg-morgan-yellow px-6 py-4 text-sm font-semibold text-morgan-ink" data-testid="link-beginner-guide">{text.guide} <ArrowDownRight size={16} /></a>
-                <a href="#public-demo" onClick={focusTextDemo} className="button-secondary inline-flex items-center gap-3 rounded-sm border border-morgan-line px-6 py-4 text-sm font-semibold" data-testid="link-text-model-demo">{text.tryDemo} <ArrowDownRight size={16} /></a>
-              </div>
+        <section className="hero-section relative mx-auto max-w-[1440px] px-5 pb-8 pt-7 md:px-12 md:pb-12 md:pt-12 lg:px-[7.4%]" aria-labelledby="hero-title" data-testid="home-hero">
+          <div className="home-intro">
+            <p className="home-kicker font-code"><span aria-hidden="true" />{text.badge}</p>
+            <h1 id="hero-title" className="hero-title">{text.title}</h1>
+            <p className="home-subtitle" data-testid="home-subtitle">{presentation.subtitle}</p>
+            <p className="home-question" data-testid="home-question">{text.intro}</p>
+            <div className="energy-goal" data-testid="energy-per-token-goal">
+              <p className="energy-goal-title font-code">{text.goal}</p>
+              <p className="energy-goal-copy">{text.goalText}</p>
             </div>
           </div>
-          <div className="mt-14 grid grid-cols-2 gap-4 border-t border-morgan-line pt-5 md:mt-20 md:grid-cols-4 md:gap-8">
-            {text.principles.map((label, index) => <div className="flex items-baseline gap-3" key={index}><span className="font-code text-[12px] text-morgan-yellow">0{index + 1}</span><span className="text-[12px] text-morgan-muted md:text-sm">{label}</span></div>)}
-          </div>
+
+          <nav id="home-destinations" className="home-destinations" aria-label={text.mainNavigation} data-testid="home-destinations">
+            {homePaths.map((path, index) => {
+              const destination = presentation.destinations[index];
+              return (
+                <a
+                  key={path.id}
+                  href={path.href}
+                  onClick={path.activate}
+                  className={`home-destination home-destination-${path.id}`}
+                  data-testid={`link-home-${path.id}`}
+                >
+                  <span className="home-destination-index font-code" aria-hidden="true">0{index + 1}</span>
+                  <span className="home-destination-copy">
+                    <strong>{destination.title}</strong>
+                    <small>{destination.detail}</small>
+                  </span>
+                  <ArrowUpRight className="home-destination-arrow" size={17} aria-hidden="true" />
+                </a>
+              );
+            })}
+          </nav>
+
+          <section className="home-evidence" aria-labelledby="home-evidence-title" data-testid="home-evidence-status">
+            <div className="home-evidence-heading">
+              <h2 id="home-evidence-title" className="font-code">{presentation.evidenceTitle}</h2>
+              <span className="font-code" aria-hidden="true">03 / STATUS</span>
+            </div>
+            <dl className="home-evidence-list">
+              {presentation.evidence.map((item) => (
+                <div className="home-evidence-item" key={item.label}>
+                  <dt className="font-code">{item.label}</dt>
+                  <dd><strong>{item.value}</strong><span>{item.detail}</span></dd>
+                </div>
+              ))}
+            </dl>
+            <p className="home-evidence-note">{presentation.evidenceNote}</p>
+          </section>
         </section>
 
         <ProjectExplainer />
@@ -454,8 +639,18 @@ function AppContent() {
                 </div>
               </div>
             </div>
-            <PublicDemo />
-            <EvidencePilotPreview />
+            <div ref={hostedDemoSentinel} data-testid="lazy-hosted-demo">
+              {hostedDemoReady ? (
+                <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the hosted text demo…</div>}>
+                  <PublicDemo />
+                  <EvidencePilotPreview />
+                </Suspense>
+              ) : (
+                <div className="lab-load-placeholder" role="status">
+                  The hosted text demo loads when you reach it. It needs the internet; model files are not fetched here.
+                </div>
+              )}
+            </div>
           </div>
         </section>
 
@@ -487,13 +682,33 @@ function AppContent() {
           <div className="mt-6 flex items-center gap-2 text-sm text-morgan-muted"><Github size={16} /> These links open GitHub in a new tab.</div>
         </section>
 
-        <OfflinePilotExperience
-          offlineShellStatus={pwaCopy.appStates[offlineShellReadiness]}
-        />
+        <div ref={offlineLabSentinel} data-testid="lazy-offline-lab">
+          {offlineLabReady ? (
+            <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading offline setup…</div>}>
+              <OfflinePilotExperience
+                offlineShellStatus={pwaCopy.appStates[offlineShellReadiness]}
+              />
+            </Suspense>
+          ) : (
+            <div className="lab-load-placeholder" role="status">
+              Offline setup and saved-model controls load when you reach this section. Model files remain a separate, explicit choice.
+            </div>
+          )}
+        </div>
 
         </div>
 
-        <G4loQuantizedExercise offlineShellReadiness={offlineShellReadiness} />
+        <div ref={deviceLabSentinel} data-testid="lazy-device-lab">
+          {deviceLabReady ? (
+            <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the device lab…</div>}>
+              <G4loQuantizedExercise offlineShellReadiness={offlineShellReadiness} />
+            </Suspense>
+          ) : (
+            <div className="lab-load-placeholder" role="status">
+              The local inference, math, chat and benchmark tools load when you reach this section. Model weights are never loaded automatically.
+            </div>
+          )}
+        </div>
 
       </main>
 
