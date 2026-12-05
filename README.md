@@ -1,7 +1,18 @@
 # Archon
 
-Archon is an open-source language-model project. **Anchor** is the name for
-its mathematical foundation.
+Archon is local-first, human-governed agentic software in development. It is
+designed to process information, reason, propose actions, and operate within
+deterministic, mathematically defined constraints. Its probabilistic language
+and reasoning engine, **Archon LLM**, is one component—not the entire system.
+**Anchor** is the deterministic computational foundation.
+
+> **Public description:** Archon is agentic software built around the principle
+> that artificial intelligence should be inspectable, resource-aware,
+> mathematically constrained, and accountable to the human operating it.
+
+This is the intended architecture, not a claim that a complete agent exists.
+See the [5 December 2026 positioning checkpoint](docs/archon-positioning-2026-12-05.md)
+for current implementation boundaries.
 
 > **Status: prototype.** This repository contains a small independently
 > initialized BPE pipeline pilot and a separate direct UTF-8 synthetic
@@ -26,6 +37,9 @@ its mathematical foundation.
   from the website at `/math/`.
 - [`docs/archon-math-glossary.md`](docs/archon-math-glossary.md) — the
   canonical one-sentence glossary for Archon, Anchor, G4LO, and the pilot.
+- [`docs/archon-positioning-2026-12-05.md`](docs/archon-positioning-2026-12-05.md) —
+  owner-approved system identity, component roles, design objectives, and
+  prototype limits.
 - [`docs/archon-epistemic-ledger.md`](docs/archon-epistemic-ledger.md) — what
   is established, implemented, source-reported, proposed, or still unverified.
 - [`docs/archon-2b-parameter-ledger.md`](docs/archon-2b-parameter-ledger.md) —
@@ -58,13 +72,13 @@ its mathematical foundation.
 - [`docs/works-cited.md`](docs/works-cited.md) — MLA 9 reference and source credit.
 - [`docs/4lo-bibliography-review.md`](docs/4lo-bibliography-review.md) — a
   curated map of 4LO's wider AI, math, systems, and energy references, distinct
-  from Archon's issue-specific G4LO formula.
+  from Archon's bounded formula exercise within the wider G4LO environment.
 
 ## Current status
 
 | Area | Status |
 | --- | --- |
-| Project name and relationship | Archon is the model project; Anchor is its math |
+| Project name and relationship | Archon is agentic software in development; Archon LLM is one component and Anchor is its deterministic foundation |
 | Anchor formula | G4LO formula supplied; `Pi`, numerator semantics, and numeric policy unresolved |
 | Large architecture | Candidate count 2,013,399,040 matches the config and implementation; not approved or trained |
 | Small training pipeline | Reproducible two-layer CPU pilot, independent byte-BPE tokenizer, random initialization |

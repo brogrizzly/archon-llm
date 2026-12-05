@@ -1,7 +1,7 @@
 # Archon Agent Governance and Build Record
 
 **Status:** Working draft; updated 5 December 2026
-**Scope:** Archon model project, Anchor integration library, and Archon HUD prototype
+**Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
 coding agents. It is not legal advice, not a completed risk assessment, not a
@@ -35,10 +35,15 @@ the intended model-use context and deployment geography are not approved.
 
 ## Scope and classification
 
-Archon is an independent language-model project; Anchor is its mathematical
-foundation. The checked-in inference checkpoint is a 94,528-parameter pipeline
-pilot. The proposed 2,013,399,040-parameter architecture is not approved or
-trained. The HUD remains a visual prototype with no connected model runtime.
+Archon is local-first, human-governed agentic software in development; Archon
+LLM is its probabilistic language-and-reasoning component, and Anchor is the
+deterministic computational foundation. This is the intended architecture, not
+a claim that a complete agent is implemented. See
+`docs/archon-positioning-2026-12-05.md` for the owner-approved description and
+component status. The checked-in inference checkpoint is a 94,528-parameter
+pipeline pilot. The proposed 2,013,399,040-parameter architecture is not
+approved or trained. The HUD remains a visual prototype with no connected model
+runtime.
 The public website includes a public BPE smoke-test endpoint, a manual
 browser-local comparison of public F32 and experimental row-wise INT8 BPE
 bundles, and a separate direct UTF-8 evidence bench in the workspace preview.
@@ -68,7 +73,8 @@ user-selected file; the page has no owner identity binding.
 
 Current documented intent includes local development, reproducibility, testing,
 and a public website plus workspace preview for the public BPE and direct UTF-8
-pilots. There is no hosted model-inference service. No model deployment context,
+pilots. The website's public BPE smoke-test handler is bounded; there is no
+general hosted model-inference service. No model deployment context,
 geographic scope, or intended downstream use has been approved. Candidate legal review topics
 include EU AI Act Articles 5, 6, 9–15, 50, 53, 72–73 and Annexes III, IV, and XI;
 GDPR Articles 17 and 25; NIST AI RMF; and ISO/IEC 42001. Applicability,

@@ -70,7 +70,16 @@ const englishTerms = [
   "Token",
   "UTF-8 byte",
   "EOS",
-  "Archon and Anchor",
+  "Archon",
+  "Archon LLM",
+  "Anchor",
+  "MathCore",
+  "ProofGate",
+  "Ledger",
+  "G4LO",
+  "Morgan",
+  "Independent quantized model",
+  "BLT",
 ];
 
 assert.deepEqual(Object.keys(copy).sort(), [...locales].sort());
@@ -128,6 +137,9 @@ assert.match(copy["en-US"].glossary[6].definition, /training and validation/);
 assert.match(copy["en-US"].glossary[6].definition, /exactly match/);
 assert.match(copy["en-US"].glossary[8].definition, /model-specific/);
 assert.match(copy["en-US"].glossary[8].definition, /fixed number of characters/);
+assert.match(copy["en-US"].glossary[11].definition, /local-first, human-governed agentic software/);
+assert.match(copy["en-US"].glossary[12].definition, /probabilistic language and reasoning engine/);
+assert.match(copy["en-US"].glossary[20].definition, /research candidate/);
 assert.match(copy["en-US"].pairRule, /exactly matches/);
 assert.match(copy["en-GB"].pairRule, /exactly matches/);
 assert.match(copy["en-US"].runsSummary, /5 of its 10 held-out pairs/);
@@ -173,6 +185,10 @@ assert.ok(
   "The homepage must preserve the owner’s conversation-first invitation",
 );
 assert.match(appSource, /What changes when AI has to fit one phone’s memory/);
+assert.match(appSource, /Agentic software\|you can inspect\./);
+assert.match(appSource, /language model is one component/);
+assert.match(appSource, /resource-aware, mathematically constrained/);
+assert.match(appSource, /archon-positioning-2026-12-05\.md/);
 assert.match(appSource, /Battery is truth/);
 assert.match(appSource, /People stay in charge\./);
 assert.match(appSource, /data-testid="link-story-math"/);

@@ -34,11 +34,12 @@ original works without access to 4LO.
 
 ## Keep the project scopes distinct
 
-4LO is the broader existing project and repository. In this Archon work,
-**G4LO is the formula mathematics for one issue**. The current Archon math
-exercise uses a bounded geometry fixture to make part of that work testable;
-it does not stand in for the whole 4LO project or settle the formula's open
-terms.
+4LO is the broader existing project and repository. **G4LO is the foundational
+architecture and human-governed computational environment**; the formula
+mathematics reviewed in this Archon work is one issue-specific part of that
+environment. The current Archon math exercise uses a bounded geometry fixture
+to make one calculation testable; it does not stand in for the whole G4LO
+environment or settle the formula's open terms.
 
 These references are background and attribution, not a claim that all listed
 works support the G4LO expression, that the expression came from a historical

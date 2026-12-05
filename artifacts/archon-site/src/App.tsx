@@ -19,11 +19,12 @@ const repo = 'https://github.com/brogrizzly/archon-llm';
 const mathReferenceUrl = `${import.meta.env.BASE_URL}math/`;
 const docs = [
   { number: '01', title: 'Project overview', detail: 'What the project is building', href: `${repo}/blob/main/README.md`, icon: BookOpen },
-  { number: '02', title: 'Archon Works Cited', detail: 'Selected works and original sources · MLA 9', href: `${repo}/blob/main/docs/works-cited.md`, icon: BookOpen },
-  { number: '03', title: 'Anchor formula notes', detail: 'The original formula; some terms remain unresolved', href: `${repo}/blob/main/docs/anchor-mathematics.md`, icon: FileText },
-  { number: '04', title: 'Project documents', detail: 'Plans, experiments, and model notes', href: `${repo}/tree/main/docs`, icon: FileText },
-  { number: '05', title: 'G4LO formula review', detail: 'One issue-specific formula, not the whole 4LO project', href: `${repo}/blob/main/docs/4lo-math-scan.md`, icon: FileText },
-  { number: '06', title: '2B candidate parameter count', detail: 'An exact count for a proposed, untrained architecture', href: `${repo}/blob/main/docs/archon-2b-parameter-ledger.md`, icon: FileText },
+  { number: '02', title: 'System positioning', detail: 'Component roles, design goals, and current limits', href: `${repo}/blob/main/docs/archon-positioning-2026-12-05.md`, icon: FileText },
+  { number: '03', title: 'Archon Works Cited', detail: 'Selected works and original sources · MLA 9', href: `${repo}/blob/main/docs/works-cited.md`, icon: BookOpen },
+  { number: '04', title: 'Anchor formula notes', detail: 'The original formula; some terms remain unresolved', href: `${repo}/blob/main/docs/anchor-mathematics.md`, icon: FileText },
+  { number: '05', title: 'Project documents', detail: 'Plans, experiments, and model notes', href: `${repo}/tree/main/docs`, icon: FileText },
+  { number: '06', title: 'G4LO formula review', detail: 'One issue-specific formula within a wider environment', href: `${repo}/blob/main/docs/4lo-math-scan.md`, icon: FileText },
+  { number: '07', title: '2B candidate parameter count', detail: 'An exact count for a proposed, untrained architecture', href: `${repo}/blob/main/docs/archon-2b-parameter-ledger.md`, icon: FileText },
 ];
 
 function DocumentLinks({ items }: { items: typeof docs }) {
@@ -78,8 +79,8 @@ const homeCopy: Record<SiteLanguage, {
     bigfootAlt: 'Bigfoot carries the Morgan Company surfboard with a pink moth on its tip.',
     start: 'Beginner guide', research: 'Sources & project files',
     badge: 'Independent experiment · iPhone-first question',
-    title: 'A language model|you can inspect.',
-    intro: 'What changes when AI has to fit one phone’s memory, heat, and battery instead of leaning on a data center? I’m exploring that question independently with Archon. These are small experiments you can inspect—not a finished assistant.',
+    title: 'Agentic software|you can inspect.',
+    intro: 'What changes when AI has to fit one phone’s memory, heat, and battery? Archon is local-first, human-governed software designed to process information, reason, and propose actions within deterministic rules. Its language model is one component, not the whole system. This preview shows small prototypes—not a complete agent.',
     goal: 'Battery is truth',
     goalText: 'The aim is to use less energy for each small piece of text Archon generates. We have not measured this on an iPhone.',
     guide: 'Read the beginner guide', tryDemo: 'Try the text generator',
@@ -90,15 +91,15 @@ const homeCopy: Record<SiteLanguage, {
     mathReference: 'Math guide & test evidence',
     principles: ['Independent experiment', 'iPhone-first question', 'People decide', 'Show the limits'],
     mobileCount: 'Count-reading test',
-    bibliographyScope: 'The 4LO repository is private, so Archon cites selected original sources in its own Works Cited. G4LO here means the formula math for one specific problem—not the whole 4LO project.',
+    bibliographyScope: 'The 4LO repository is private, so Archon cites selected original sources in its own Works Cited. G4LO is the broader foundational architecture; the formula exercise here covers one issue-specific part, not the whole environment.',
   },
   'en-GB': {
     skip: 'Skip to content', mainNavigation: 'Main navigation',
     bigfootAlt: 'Bigfoot carries the Morgan Company surfboard with a pink moth on its tip.',
     start: 'Beginner guide', research: 'Sources & project files',
     badge: 'Independent experiment · iPhone-first question',
-    title: 'A language model|you can inspect.',
-    intro: 'What changes when AI has to fit one phone’s memory, heat, and battery instead of leaning on a data centre? I’m exploring that question independently with Archon. These are small experiments you can inspect—not a finished assistant.',
+    title: 'Agentic software|you can inspect.',
+    intro: 'What changes when AI has to fit one phone’s memory, heat, and battery? Archon is local-first, human-governed software designed to process information, reason, and propose actions within deterministic rules. Its language model is one component, not the whole system. This preview shows small prototypes—not a complete agent.',
     goal: 'Battery is truth',
     goalText: 'The aim is to use less energy for each small piece of text Archon generates. We have not measured this on an iPhone.',
     guide: 'Read the beginner guide', tryDemo: 'Try the text generator',
@@ -109,15 +110,15 @@ const homeCopy: Record<SiteLanguage, {
     mathReference: 'Maths guide & test evidence',
     principles: ['Independent experiment', 'iPhone-first question', 'People decide', 'Show the limits'],
     mobileCount: 'Count-reading test',
-    bibliographyScope: 'The 4LO repository is private, so Archon cites selected original sources in its own Works Cited. G4LO here means the formula maths for one specific problem—not the whole 4LO project.',
+    bibliographyScope: 'The 4LO repository is private, so Archon cites selected original sources in its own Works Cited. G4LO is the broader foundational architecture; the formula exercise here covers one issue-specific part, not the whole environment.',
   },
   es: {
     skip: 'Saltar al contenido', mainNavigation: 'Navegación principal',
     bigfootAlt: 'Bigfoot lleva la tabla de surf de Morgan Company con una polilla rosa en la punta.',
     start: 'Guía para principiantes', research: 'Fuentes y archivos del proyecto',
     badge: 'Experimento independiente · pregunta centrada en iPhone',
-    title: 'Un modelo de lenguaje|que puedes revisar.',
-    intro: '¿Qué cambia cuando la IA debe ajustarse a la memoria, el calor y la batería de un solo teléfono, en vez de depender de un centro de datos? Exploro esa pregunta de forma independiente con Archon. Son experimentos pequeños que puedes revisar, no un asistente terminado.',
+    title: 'Software agéntico|que puedes revisar.',
+    intro: '¿Qué cambia cuando la IA debe caber en la memoria, el calor y la batería de un teléfono? Archon es software local, gobernado por personas, diseñado para procesar información, razonar y proponer acciones bajo reglas deterministas. Su modelo de lenguaje es solo un componente. Esta vista muestra prototipos pequeños, no un agente completo.',
     goal: 'La batería dice la verdad',
     goalText: 'La meta es usar menos energía por cada pequeño fragmento de texto que genera Archon. Aún no hemos medido esto en un iPhone.',
     guide: 'Leer la guía para principiantes', tryDemo: 'Probar el generador de texto',
@@ -128,15 +129,15 @@ const homeCopy: Record<SiteLanguage, {
     mathReference: 'Guía de matemáticas y pruebas',
     principles: ['Experimento independiente', 'Pregunta centrada en iPhone', 'Las personas deciden', 'Mostrar los límites'],
     mobileCount: 'Prueba de lectura de cantidades',
-    bibliographyScope: 'El repositorio de 4LO es privado. Las obras citadas de Archon incluyen una selección de esa bibliografía y enlaces a las publicaciones originales. Aquí, G4LO es la fórmula matemática de un solo problema, no todo el proyecto 4LO.',
+    bibliographyScope: 'El repositorio de 4LO es privado. Archon cita una selección de fuentes originales. G4LO es la arquitectura fundacional más amplia; el ejercicio de fórmula aquí cubre solo una parte de un problema, no todo ese entorno.',
   },
   fr: {
     skip: 'Aller au contenu', mainNavigation: 'Navigation principale',
     bigfootAlt: 'Bigfoot porte la planche de surf de Morgan Company avec un papillon rose à son extrémité.',
     start: 'Guide pour débuter', research: 'Sources et fichiers du projet',
     badge: 'Expérience indépendante · approche iPhone d’abord',
-    title: 'Un modèle de langage|que vous pouvez examiner.',
-    intro: 'Que change-t-il quand l’IA doit tenir dans la mémoire, la chaleur et la batterie d’un seul téléphone, plutôt que de s’appuyer sur un centre de données ? J’explore cette question indépendamment avec Archon. Ce sont de petites expériences que l’on peut examiner, pas un assistant terminé.',
+    title: 'Un logiciel agentique|que vous pouvez examiner.',
+    intro: 'Que change-t-il quand l’IA doit tenir dans la mémoire, la chaleur et la batterie d’un seul téléphone ? Archon est un logiciel local, gouverné par l’humain, conçu pour traiter l’information, raisonner et proposer des actions selon des règles déterministes. Son modèle de langage n’est qu’un composant. Cet aperçu montre de petits prototypes, pas un agent complet.',
     goal: 'La batterie dit la vérité',
     goalText: 'Le but est de consommer moins d’énergie pour chaque petit morceau de texte généré par Archon. Nous ne l’avons pas encore mesuré sur iPhone.',
     guide: 'Lire le guide pour débuter', tryDemo: 'Essayer le générateur de texte',
@@ -147,15 +148,15 @@ const homeCopy: Record<SiteLanguage, {
     mathReference: 'Guide de maths et résultats de tests',
     principles: ['Expérience indépendante', 'Question iPhone d’abord', 'Les personnes décident', 'Montrer les limites'],
     mobileCount: 'Test de lecture d’une quantité',
-    bibliographyScope: 'Le dépôt 4LO est privé. Les sources citées par Archon comprennent une sélection de cette bibliographie et des liens vers les publications originales. Ici, G4LO désigne les mathématiques de la formule pour un seul problème, pas tout le projet 4LO.',
+    bibliographyScope: 'Le dépôt 4LO est privé. Archon cite une sélection de sources originales. G4LO est l’architecture fondatrice plus vaste ; l’exercice de formule présenté ici ne couvre qu’une partie liée à un problème.',
   },
   ja: {
     skip: '本文へ移動', mainNavigation: 'メインナビゲーション',
     bigfootAlt: 'Bigfoot が先端にピンクの蛾がいる Morgan Company のサーフボードを運んでいます。',
     start: '初心者向けガイド', research: '出典とプロジェクト資料',
     badge: '独立した実験 · iPhoneを起点に考える',
-    title: '確認できる|言語モデル。',
-    intro: 'AIをデータセンターに頼らず、1台のスマートフォンのメモリ、発熱、バッテリーの範囲で動かすと何が変わるでしょうか。Archonでは、この問いを独立して調べています。完成したアシスタントではなく、確かめられる小さな実験です。',
+    title: '検証できる|エージェント型ソフトウェア。',
+    intro: 'AIを1台のスマートフォンのメモリ、発熱、バッテリーの範囲で動かすと何が変わるでしょうか。Archonは、人が管理するローカル優先のソフトウェアとして、情報を処理し、推論し、決定論的な規則のもとで行動を提案するよう設計されています。言語モデルはその一部です。このプレビューは小さな試作品を示すもので、完成したエージェントではありません。',
     goal: 'バッテリーが現実を示す',
     goalText: '目標は、Archon が生成する文章の小さな単位ごとに使うエネルギーを減らすことです。iPhone での測定はまだ行っていません。',
     guide: '初心者向けガイドを読む', tryDemo: '文章生成を試す',
@@ -166,15 +167,15 @@ const homeCopy: Record<SiteLanguage, {
     mathReference: '数学ガイドとテスト結果',
     principles: ['独立した実験', 'iPhoneから考える', '人が決める', '限界も示す'],
     mobileCount: '数の読み取りテスト',
-    bibliographyScope: '4LO のリポジトリは非公開です。Archon の引用文献には、4LO の参考文献から選んだ資料と原著へのリンクを掲載しています。ここでの G4LO は 1 つの課題に関する数式であり、4LO 全体ではありません。',
+    bibliographyScope: '4LO のリポジトリは非公開です。Archon は選んだ原典を引用しています。G4LO はより広い基礎アーキテクチャで、この数式演習はそのうち一つの課題に関する部分だけを扱います。',
   },
   ko: {
     skip: '본문으로 건너뛰기', mainNavigation: '주요 탐색',
     bigfootAlt: 'Bigfoot이 끝에 분홍색 나방이 있는 Morgan Company 서핑보드를 들고 있습니다.',
     start: '초보자 안내', research: '출처 및 프로젝트 파일',
     badge: '독립 실험 · 아이폰부터 살펴보기',
-    title: '직접 살펴볼 수 있는|언어 모델.',
-    intro: 'AI가 데이터센터에 기대지 않고 한 대의 휴대전화 메모리, 발열, 배터리 안에서 작동해야 한다면 무엇이 달라질까요? Archon은 그 질문을 독립적으로 탐구합니다. 완성된 비서가 아니라 직접 살펴볼 수 있는 작은 실험들입니다.',
+    title: '직접 살펴볼 수 있는|에이전트 소프트웨어.',
+    intro: 'AI가 한 대의 휴대전화 메모리, 발열, 배터리 안에서 작동해야 한다면 무엇이 달라질까요? Archon은 정보를 처리하고 추론하며 결정론적 규칙 안에서 행동을 제안하도록 설계된, 사람이 통제하는 로컬 우선 소프트웨어입니다. 언어 모델은 그 일부일 뿐입니다. 이 미리보기는 작은 실험이며 완성된 에이전트가 아닙니다.',
     goal: '배터리가 현실을 보여줍니다',
     goalText: '목표는 Archon이 생성하는 작은 텍스트 단위마다 에너지를 덜 쓰는 것입니다. 아직 아이폰에서 측정하지 않았습니다.',
     guide: '초보자 안내 읽기', tryDemo: '텍스트 생성기 체험하기',
@@ -185,15 +186,15 @@ const homeCopy: Record<SiteLanguage, {
     mathReference: '수학 안내 및 테스트 결과',
     principles: ['독립 실험', '아이폰부터 살펴보기', '사람이 결정합니다', '한계도 보여줍니다'],
     mobileCount: '개수 읽기 테스트',
-    bibliographyScope: '4LO 저장소는 비공개입니다. Archon 인용 문헌에는 4LO 참고 문헌에서 고른 자료와 원문 링크가 포함되어 있습니다. 여기서 G4LO는 한 가지 문제의 수식이며, 4LO 전체를 뜻하지 않습니다.',
+    bibliographyScope: '4LO 저장소는 비공개입니다. Archon은 일부 원문 자료를 인용합니다. G4LO는 더 넓은 기반 아키텍처이며, 여기의 수식 연습은 그중 한 문제와 관련된 일부만 다룹니다.',
   },
   uk: {
     skip: 'Перейти до вмісту', mainNavigation: 'Головна навігація',
     bigfootAlt: 'Бігфут несе дошку для серфінгу Morgan Company із рожевим метеликом на кінці.',
     start: 'Пояснення для початківців', research: 'Джерела й файли проєкту',
     badge: 'Незалежний експеримент · спершу питання iPhone',
-    title: 'Мовна модель,|яку можна дослідити.',
-    intro: 'Що зміниться, якщо ШІ має вміститися в пам’ять, теплові межі та батарею одного телефона, а не покладатися на центр обробки даних? Я незалежно досліджую це питання в Archon. Це невеликі експерименти, які можна перевірити, а не готовий помічник.',
+    title: 'Агентне програмне забезпечення,|яке можна дослідити.',
+    intro: 'Що зміниться, якщо ШІ має вміститися в пам’ять, теплові межі та батарею одного телефона? Archon — локальне програмне забезпечення під контролем людини, спроєктоване для обробки інформації, міркування й пропонування дій у межах детермінованих правил. Мовна модель — лише один компонент. Цей перегляд показує невеликі прототипи, а не завершеного агента.',
     goal: 'Батарея показує правду',
     goalText: 'Мета — витрачати менше енергії на кожен невеликий фрагмент тексту, який генерує Archon. На iPhone це ще не вимірювали.',
     guide: 'Прочитати пояснення для початківців', tryDemo: 'Спробувати генератор тексту',
@@ -204,7 +205,7 @@ const homeCopy: Record<SiteLanguage, {
     mathReference: 'Математичний довідник і результати тестів',
     principles: ['Незалежний експеримент', 'Спершу питання iPhone', 'Вирішує людина', 'Показуємо межі'],
     mobileCount: 'Тест на читання кількості',
-    bibliographyScope: 'Репозиторій 4LO є приватним. У списку джерел Archon наведено вибрані праці з бібліографії 4LO та посилання на оригінальні публікації. Тут G4LO — це математика формули для однієї проблеми, а не весь проєкт 4LO.',
+    bibliographyScope: 'Репозиторій 4LO є приватним, тому Archon цитує вибрані оригінальні джерела. G4LO — ширша фундаментальна архітектура, а наведена тут формульна вправа охоплює лише частину, пов’язану з однією проблемою.',
   },
 };
 
@@ -424,7 +425,8 @@ function AppContent() {
               <h2 id="approach-title" className="font-editorial text-5xl leading-[1.02] tracking-[-.04em] md:text-6xl">People stay in charge.</h2>
             </div>
             <div className="max-w-[650px] md:pt-10">
-              <p className="text-xl leading-[1.6] text-morgan-ink">The model can suggest words, but it cannot make a decision for you. In the count test, compare its guess with the expected answer. In the geometry exercise, inspect the calculation separately from the model’s output.</p>
+              <p className="text-xl leading-[1.6] text-morgan-ink">Archon is agentic software built around the principle that artificial intelligence should be inspectable, resource-aware, mathematically constrained, and accountable to the human operating it. The model can suggest words, but it cannot make a decision for you.</p>
+              <p className="mt-5 text-lg leading-[1.6] text-morgan-ink">In the count test, compare its guess with the expected answer. In the geometry exercise, inspect the calculation separately from the model’s output.</p>
               <p className="mt-6 max-w-[560px] leading-7 text-morgan-ink">These are small experiments, not advice. They show what matched, what missed, and what is still unknown.</p>
               <nav className="mt-8 flex flex-wrap gap-3" aria-label="Continue exploring Archon">
                 <a href={mathReferenceUrl} className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-morgan-line px-4 py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow" data-testid="link-story-math">Open the math guide <ArrowUpRight size={16} /></a>
@@ -469,7 +471,7 @@ function AppContent() {
           <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end">
             <div><p className="mb-4 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">Read the source</p><h2 id="research-title" className="font-editorial text-5xl tracking-[-.045em] md:text-6xl">Read the project and check its sources.</h2></div>
             <div className="max-w-[400px] text-base leading-6 text-morgan-muted">
-              <p>Read the README for the project overview. The math guide explains tested examples; the Anchor formula notes cover a separate equation whose terms are still unresolved.</p>
+              <p>Read the README for the project overview. The G4LO exercise tests one bounded calculation within a wider framework; the Anchor formula notes cover a separate equation whose terms remain unresolved.</p>
               <details className="mt-4 border-y border-morgan-line py-2" data-testid="source-context-details">
                 <summary className="flex min-h-12 cursor-pointer items-center font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
                   Where the source list came from
@@ -507,9 +509,9 @@ function AppContent() {
         <div className="mx-auto max-w-[1440px] px-5 py-10 md:px-12 lg:px-[7.4%]">
           <div className="flex flex-col gap-8 border-b border-morgan-line pb-9 md:flex-row md:items-end md:justify-between">
             <div><Mark /><p className="mt-4 max-w-[390px] text-base leading-6 text-morgan-ink">Open work, explicit limits, and a clearer path from mathematics to model.</p></div>
-            <div className="flex flex-wrap gap-x-6 gap-y-3 text-base text-morgan-ink"><a className="footer-link" href={mathReferenceUrl}>Math guide and test evidence</a><a className="footer-link" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer">README</a><a className="footer-link" href={`${repo}/blob/main/docs/works-cited.md`} target="_blank" rel="noreferrer">Works Cited</a><a className="footer-link" href={`${repo}/blob/main/docs/anchor-mathematics.md`} target="_blank" rel="noreferrer">Anchor formula notes</a><a className="footer-link" href={repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight className="ml-1 inline" size={16} /></a></div>
+            <div className="flex flex-wrap gap-x-6 gap-y-3 text-base text-morgan-ink"><a className="footer-link" href={mathReferenceUrl}>Math guide and test evidence</a><a className="footer-link" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer">README</a><a className="footer-link" href={`${repo}/blob/main/docs/archon-positioning-2026-12-05.md`} target="_blank" rel="noreferrer">System positioning</a><a className="footer-link" href={`${repo}/blob/main/docs/works-cited.md`} target="_blank" rel="noreferrer">Works Cited</a><a className="footer-link" href={`${repo}/blob/main/docs/anchor-mathematics.md`} target="_blank" rel="noreferrer">Anchor formula notes</a><a className="footer-link" href={repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight className="ml-1 inline" size={16} /></a></div>
           </div>
-          <div className="flex flex-col gap-2 pt-5 text-sm text-morgan-muted sm:flex-row sm:items-center sm:justify-between"><span>Archon is an open-source language-model project. Anchor is its mathematical foundation.</span><span className="inline-flex items-center gap-2"><Check size={16} /> Preview prompts are not stored or logged.</span></div>
+          <div className="flex flex-col gap-2 pt-5 text-sm text-morgan-muted sm:flex-row sm:items-center sm:justify-between"><span>Archon is agentic software in development; its language model is one component.</span><span className="inline-flex items-center gap-2"><Check size={16} /> Preview prompts are not stored or logged.</span></div>
           <p className="mt-4 max-w-3xl text-sm leading-5 text-morgan-muted">Morgan artwork is owner-provided brand art for the developers behind Archon; it does not imply a legal entity. Project status is stated as documented, not as a performance or capability claim.</p>
         </div>
       </footer>
