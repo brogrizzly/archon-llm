@@ -343,10 +343,14 @@ export function ArchonChatDock({
           --chat-cyan: var(--c64-cyan, #70a4b2);
           --chat-yellow: var(--c64-yellow, #b8c76f);
           --chat-blue: var(--c64-blue, #352879);
-          position: fixed;
-          z-index: 60;
-          right: max(1rem, env(safe-area-inset-right));
-          bottom: max(1rem, env(safe-area-inset-bottom));
+          position: relative;
+          z-index: auto;
+          display: flex;
+          width: min(100%, 1440px);
+          justify-content: flex-end;
+          margin: 1.25rem auto;
+          padding-right: max(1rem, env(safe-area-inset-right));
+          padding-left: max(1rem, env(safe-area-inset-left));
           color: var(--chat-ink);
           font-family: var(--app-font-sans, system-ui, sans-serif);
         }
@@ -383,7 +387,7 @@ export function ArchonChatDock({
         }
         .archon-chat-header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; padding: 1rem 1rem .8rem; border-bottom: 1px solid var(--chat-line); }
         .archon-chat-kicker { font-family: var(--app-font-mono, monospace); font-size: .68rem; letter-spacing: .13em; color: var(--chat-yellow); }
-        .archon-chat-heading h2 { margin: .15rem 0 0; font-family: var(--app-font-serif, Georgia, serif); font-size: 1.75rem; line-height: 1.15; letter-spacing: -.04em; }
+        .archon-chat-heading h2 { margin: .15rem 0 0; font-family: var(--app-font-sans, system-ui, sans-serif); font-size: 1.5rem; line-height: 1.2; letter-spacing: -.03em; }
         .archon-chat-model-state { display: flex; align-items: center; gap: .5rem; margin: .45rem 0 0; color: var(--chat-muted); font-size: .82rem; }
         .archon-chat-icon-button { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border: 1px solid var(--chat-line); background: transparent; }
         .archon-chat-icon-button:hover { color: var(--chat-yellow); border-color: var(--chat-yellow); }
@@ -435,7 +439,7 @@ export function ArchonChatDock({
         .archon-chat-send:hover:not(:disabled) { filter: brightness(1.08); }
         @keyframes archon-chat-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         @media (max-width: 520px) {
-          .archon-chat-dock { right: max(.65rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); }
+          .archon-chat-dock { margin-block: 1rem; }
           .archon-chat-launch { min-height: 48px; gap: .45rem; padding: .45rem .6rem; }
           .archon-chat-launch-label { display: none; }
           .archon-chat-launch-label-short { display: inline; }

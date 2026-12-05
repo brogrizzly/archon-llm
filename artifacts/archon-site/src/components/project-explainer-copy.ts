@@ -151,7 +151,7 @@ const architectureGlossary: Record<
 export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = {
   "en-US": {
     eyebrow: "Beginner guide · one example",
-    title: "Archon, explained like I’m five",
+    title: "How does Archon work?",
     example: "Imagine a note that says, “There are 3 apples in box 8.” Ask how many apples, and the expected answer is “3.” If the note does not say how many apples, the expected answer is “unknown.” Archon practices reading notes like this, but it can still get either answer wrong.",
     runtimeLabel: "Where Archon runs today and its design goal",
     previewLabel: "Today’s preview:",
@@ -224,7 +224,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
   },
   "en-GB": {
     eyebrow: "Beginner guide · one example",
-    title: "Archon, explained like I’m five",
+    title: "How does Archon work?",
     example: "Imagine a note that says, “There are 3 apples in box 8.” Ask how many apples, and the expected answer is “3.” If the note does not say how many apples, the expected answer is “unknown.” Archon practises reading notes like this, but it can still get either answer wrong.",
     runtimeLabel: "Where Archon runs today and its design goal",
     previewLabel: "Today’s preview:",
@@ -297,7 +297,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
   },
   es: {
     eyebrow: "Guía para principiantes · un ejemplo",
-    title: "Archon explicado como si tuviera cinco años",
+    title: "¿Cómo funciona Archon?",
     example: "Imagina una nota que dice: «Hay 3 manzanas en la caja 8». Si preguntas cuántas manzanas hay, la respuesta esperada es «3». Si la nota no indica la cantidad, la respuesta esperada es «desconocido». Archon practica la lectura de notas así, pero aún puede equivocarse en cualquiera de las dos respuestas.",
     runtimeLabel: "Dónde funciona Archon hoy y cuál es su objetivo",
     previewLabel: "Vista previa de hoy:",
@@ -370,7 +370,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
   },
   fr: {
     eyebrow: "Guide pour débuter · un exemple",
-    title: "Archon expliqué comme si j’avais cinq ans",
+    title: "Comment fonctionne Archon ?",
     example: "Imaginez une note qui dit : « Il y a 3 pommes dans la boîte 8. » Si vous demandez combien il y a de pommes, la réponse attendue est « 3 ». Si la note ne donne pas la quantité, la réponse attendue est « inconnu ». Archon s’entraîne à lire ce type de note, mais peut encore se tromper dans les deux cas.",
     runtimeLabel: "Où Archon fonctionne aujourd’hui et son objectif",
     previewLabel: "Aperçu actuel :",
@@ -443,7 +443,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
   },
   ja: {
     eyebrow: "初心者向けガイド · 具体例",
-    title: "Archon をやさしく説明すると",
+    title: "Archonはどう動くの？",
     example: "「8番の箱にりんごが3個あります」と書かれたメモを想像してください。りんごの数を聞かれたとき、期待される答えは「3」です。メモに数が書かれていなければ、期待される答えは「不明」です。Archon はこのようなメモを読む練習をしますが、どちらの答えも間違えることがあります。",
     runtimeLabel: "現在の Archon の実行場所と設計目標",
     previewLabel: "現在のプレビュー：",
@@ -516,7 +516,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
   },
   ko: {
     eyebrow: "초보자 안내 · 구체적인 예시",
-    title: "아주 쉽게 설명하는 Archon",
+    title: "Archon은 어떻게 작동하나요?",
     example: "“8번 상자에 사과가 3개 있습니다”라고 적힌 메모를 떠올려 보세요. 사과가 몇 개인지 물으면 기대되는 답은 “3”입니다. 메모에 개수가 없으면 기대되는 답은 “알 수 없음”입니다. Archon은 이런 메모를 읽는 연습을 하지만 두 답을 모두 틀릴 수 있습니다.",
     runtimeLabel: "현재 Archon이 실행되는 곳과 설계 목표",
     previewLabel: "현재 미리보기:",
@@ -589,7 +589,7 @@ export const projectExplainerCopy: Record<SiteLanguage, ProjectExplainerCopy> = 
   },
   uk: {
     eyebrow: "Пояснення для початківців · приклад",
-    title: "Archon простими словами",
+    title: "Як працює Archon?",
     example: "Уявіть записку: «У коробці 8 лежать 3 яблука». Якщо запитати, скільки там яблук, очікувана відповідь — «3». Якщо кількість у записці не вказана, очікувана відповідь — «невідомо». Archon тренується читати такі записки, але може помилитися в обох випадках.",
     runtimeLabel: "Де зараз працює Archon і якою є мета розробки",
     previewLabel: "Поточний перегляд:",
