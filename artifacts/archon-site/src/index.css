@@ -554,8 +554,8 @@ html { scroll-behavior: auto; }
 .site-header { border-bottom: 1px solid var(--morgan-line); }
 .header-mascot-track {
   position: relative;
-  flex: 1 1 88px;
-  min-width: 88px;
+  flex: 0 0 88px;
+  width: 88px;
   height: 52px;
   overflow: hidden;
   pointer-events: none;
@@ -608,13 +608,13 @@ html { scroll-behavior: auto; }
 .release-aside a, .footer-link { min-height: 48px; align-items: center; }
 .footer-link { display: inline-flex; }
 footer { border-top: 1px solid var(--c64-light-blue); }
+@media (prefers-reduced-motion: reduce) {
+  .header-mascot { left: 0; opacity: 1; animation: none; }
+}
 @media (max-width: 767px) {
   .hero-section { padding-right: 1.5rem; }
   .hero-title { font-size: clamp(3.1rem, 11.8vw, 5rem); }
   .hero-section .button-primary, .hero-section .button-secondary { width: 100%; justify-content: space-between; }
   .bigfoot-stage { max-width: 430px; }
   .release-aside { border-left: 0; border-top: 1px solid var(--c64-light-blue); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .header-mascot { left: 0; opacity: 1; }
 }

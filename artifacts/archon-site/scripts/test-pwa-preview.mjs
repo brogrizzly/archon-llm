@@ -851,10 +851,10 @@ try {
   await waitFor(
     () =>
       onlinePage.evaluate(
-        `Boolean(document.querySelector('[data-testid="logo-morgan-company"]')?.complete &&
-                 document.querySelector('[data-testid="logo-morgan-company"]')?.naturalWidth > 0)`,
+        `Boolean(document.querySelector('[data-testid="header-mascot"]')?.complete &&
+                 document.querySelector('[data-testid="header-mascot"]')?.naturalWidth > 0)`,
       ),
-    "Morgan Company logo loaded from the local project asset",
+    "MSC Bigfoot decal loaded from the local project asset",
   );
 
   const readingPath = await onlinePage.evaluate(`(() => {
@@ -880,7 +880,7 @@ try {
     const launch = document.querySelector('[data-testid="button-launch-menu"]').getBoundingClientRect();
     const guideLink = document.querySelector('[data-testid="link-beginner-guide"]');
     const textDemoLink = document.querySelector('[data-testid="link-text-model-demo"]');
-    const companyLogo = document.querySelector('[data-testid="logo-morgan-company"]');
+      const headerMascot = document.querySelector('[data-testid="header-mascot"]');
     const bibliographyNote = [...document.querySelectorAll("#research p")]
       .map((paragraph) => paragraph.textContent?.trim() || "")
       .find((text) => text.includes("The 4LO repository is private")) || "";
@@ -924,10 +924,11 @@ try {
       modelDemoHasGenerator: Boolean(
         document.querySelector('#public-demo [data-testid="button-run-public-demo"]'),
       ),
-      companyLogo: {
-        loaded: Boolean(companyLogo?.complete && companyLogo.naturalWidth > 0),
-        source: companyLogo?.getAttribute("src") || "",
+      headerMascot: {
+        loaded: Boolean(headerMascot?.complete && headerMascot.naturalWidth > 0),
+        source: headerMascot?.getAttribute("src") || "",
       },
+      headerBrandImageCount: document.querySelectorAll(".site-header img").length,
       oneLaunchMenu: document.querySelectorAll('[data-testid="button-launch-menu"]').length === 1,
       noSeparateHamburger: !document.querySelector('[data-testid="button-menu"]'),
       accessAndLaunchControlsShareRow: Math.abs(access.top - launch.top) < 4,
@@ -972,8 +973,9 @@ try {
     distinctDestinations: true,
   });
   assert.equal(readingPath.modelDemoHasGenerator, true);
-  assert.equal(readingPath.companyLogo.loaded, true);
-  assert.match(readingPath.companyLogo.source, /morgan-company-logo\.webp/);
+  assert.equal(readingPath.headerMascot.loaded, true);
+  assert.match(readingPath.headerMascot.source, /runway-msc-bigfoot-decal-144/);
+  assert.equal(readingPath.headerBrandImageCount, 1);
   assert.equal(readingPath.oneLaunchMenu, true);
   assert.equal(readingPath.noSeparateHamburger, true);
   assert.equal(readingPath.accessAndLaunchControlsShareRow, true);
@@ -1058,7 +1060,7 @@ try {
   assert.equal(mascotStart.present, true);
   assert.match(mascotStart.source, /runway-msc-bigfoot-decal-144/);
   assert.equal(mascotStart.trackHeight, 52);
-  assert.ok(mascotStart.trackWidth >= 88);
+  assert.equal(mascotStart.trackWidth, 88);
   assert.equal(mascotStart.animationName, "archon-mascot-cross");
   assert.equal(mascotStart.iterationCount, "1");
   assert.equal(mascotStart.opacity, "1");
