@@ -611,6 +611,7 @@ export function G4loQuantizedExercise({
   const speechSessionSequenceRef = useRef(0);
   const speechRecognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const speechWatchdogRef = useRef<number | null>(null);
+  const speechHasTranscriptRef = useRef(false);
 
   const appendBenchmarkRecord = (record: BenchmarkRecord) => {
     setBenchmarkRecords((records) => [record, ...records]);
@@ -755,6 +756,7 @@ export function G4loQuantizedExercise({
     const recognition = new Recognition();
     const sessionId = ++speechSessionSequenceRef.current;
     chatInputSourceRef.current = "unknown";
+    speechHasTranscriptRef.current = false;
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
@@ -798,6 +800,7 @@ export function G4loQuantizedExercise({
         .join(" ")
         .trim();
       if (transcript) {
+        speechHasTranscriptRef.current = true;
         chatInputSourceRef.current = "web-speech";
         setChatDraft(transcript);
         setChatError(null);
@@ -810,7 +813,7 @@ export function G4loQuantizedExercise({
       );
     recognition.onend = () => {
       if (speechSessionSequenceRef.current !== sessionId) return;
-      const hadText = chatInputSourceRef.current === "web-speech";
+      const hadText = speechHasTranscriptRef.current;
       speechSessionSequenceRef.current += 1;
       clearSpeechWatchdog();
       speechRecognitionRef.current = null;
@@ -1500,6 +1503,16 @@ export function G4loQuantizedExercise({
   const copyChatMessage = async (messageId: string) => {
     const message = chatMessages.find((item) => item.id === messageId);
     if (!message) return;
+    setChatMessages((messages) =>
+      messages.map((item) =>
+        item.id === messageId ? { ...item, copyStatus: null } : item,
+      ),
+    );
+    if (message.ledgerId) {
+      updateChatLedgerEntry(message.ledgerId, {
+        copyOutcome: "not-attempted",
+      });
+    }
     try {
       await copyTextFromExplicitGesture(message.text);
       setChatMessages((messages) =>

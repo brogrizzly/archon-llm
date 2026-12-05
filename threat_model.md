@@ -1,6 +1,6 @@
 # Threat Model
 
-**Status:** Prototype-focused review, updated 2 December 2026. This is a security
+**Status:** Prototype-focused review, updated 5 December 2026. This is a security
 reference, not a certification or guarantee of safety.
 
 ## Project Overview
@@ -16,7 +16,9 @@ served assets and is user-selected. The model downloads are not automatically
 cached by the service worker. The page has no owner identity binding. There is
 no production authorizer, resource source, commit endpoint, or production
 inference deployment. The HUD is a visual prototype with no connected model
-runtime.
+runtime. The unpublished workspace preview now has a user-triggered local
+chat dock that uses the same verified public BPE bundles; this does not change
+the production deployment.
 
 ## Assets
 
@@ -49,6 +51,17 @@ runtime.
 - **Prompts, raw outputs, and audit records** — may contain user-provided text.
   The inference library returns records but does not persist them. Prompts and
   raw outputs must not be logged.
+- **Workspace chat state and metadata export** — the chat transcript and draft
+  exist only in current page memory. Its separate user-triggered JSON export
+  contains character count, source, timestamp, outcome, connectivity hint,
+  copy result, local timing/token counts, and model digest; it excludes prompt,
+  transcript, output, and G4LO coordinates. This feature does not persist chat
+  or write to Anchor's state Ledger. The export file is user-managed and can
+  be copied or retained outside the app.
+- **Optional browser speech** — off by default and only started after explicit
+  consent. Browser/vendor speech processing may be remote and may not work
+  offline. Archon does not store audio; this is not a guarantee about browser
+  or OS processing.
 - **Private experimental evidence weights and reports** — stored under ignored
   `archon/runs/evidence-v1/` and `archon/private-install/` in the workspace, not
   in website assets or the built app shell. The browser accepts a local file
@@ -89,7 +102,12 @@ runtime.
   delete action. It is not encrypted or tied to an owner identity. The browser worker accepts
   one explicit job at a time, caps prompts at 512 UTF-8 bytes, context at 64
   tokens, generated text at 16 tokens, and benchmark requests at 100 model
-  pairs. It stops when cancelled or the page is backgrounded.
+  pairs. It stops when cancelled or the page is backgrounded. The workspace
+  chat dock uses that same worker; its draft remains until a runtime response
+  and remains on error. It does not authorize, validate, or commit Anchor
+  changes. Copy is user-triggered. The separate browser-speech feature uses a
+  45-second watchdog and discards stale callbacks after stop, close,
+  backgrounding, or unmount.
   A manually downloaded offline-exercise ZIP contains only the built first-party
   static shell, its fixed JavaScript runtime, the two public BPE files, and setup
   instructions. It is not an iOS application or an authentication boundary.
@@ -155,7 +173,11 @@ and browser-profile users; users should not save sensitive prompts or device
 notes. A size cap, duplicate-ID rejection, and delete control limit retention,
 but do not provide confidentiality or a formal retention schedule. Do not
 capture hidden chain-of-thought. No retrieval store or external inference
-service is configured in this path.
+service is configured in this path. The workspace chat has no external
+inference routing or telemetry. Its optional browser-speech feature is a
+separate boundary and may send audio to a provider only after the owner
+enables and starts it. Its chat transcript stays in current page memory; the
+user-triggered metadata export excludes prompt and raw output text.
 
 ### Denial of Service
 
@@ -164,7 +186,10 @@ The browser comparison accepts one explicit user-triggered job at a time,
 validates two files capped at one MiB each, limits context to 64 tokens and
 generation to 16 tokens, and stops when cancelled or backgrounded. The
 Benchmark Lab caps a request at 100 model pairs; longer device-stress and
-recovery observations are manual-only and do not read hardware telemetry.
+recovery observations are manual-only and do not read hardware telemetry. Chat
+shares the same worker and limits; a 512-byte prompt may still exceed the
+token-context limit and is rejected without clearing the draft or unloading
+the verified model.
 The evidence preview serializes inference to one local request and applies a
 30-second timeout; this is not production rate limiting or service-level
 resource control. Keep the experimental routes inside the workspace preview.

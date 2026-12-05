@@ -149,6 +149,12 @@ record the observed failure before attempting inference. Do not claim an
 installed offline model until both the shell and model files have been tested
 on that phone.
 
+The workspace chat dock adds separate iPhone checks for native paste and
+keyboard dictation, VoiceOver, explicit copy, optional browser speech, and
+draft-preserving cancellation. Follow
+[`archon-iphone-chat-dock.md`](archon-iphone-chat-dock.md); its Chromium speech
+test uses a mock and is not microphone or iOS evidence.
+
 ## HUD and accessibility requirements
 
 - Readable text with adjustable size.

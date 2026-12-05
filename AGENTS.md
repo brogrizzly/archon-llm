@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 4 December 2026
+**Status:** Working draft; updated 5 December 2026
 **Scope:** Archon model project, Anchor integration library, and Archon HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -42,6 +42,13 @@ trained. The HUD remains a visual prototype with no connected model runtime.
 The public website includes a public BPE smoke-test endpoint, a manual
 browser-local comparison of public F32 and experimental row-wise INT8 BPE
 bundles, and a separate direct UTF-8 evidence bench in the workspace preview.
+The unpublished workspace preview also has a user-triggered local chat dock
+that uses the verified public experimental row-wise INT8 weights. The model
+still runs floating-point operations after dequantization; do not call this
+genuine quantized arithmetic. Chat prompts and replies stay in page memory; the
+separate opt-in browser speech feature may send audio to a browser/vendor. Its
+explicit metadata export omits prompt and reply text and is not Anchor's state
+Ledger. See `docs/archon-iphone-chat-dock.md`.
 The public BPE files are CC0, data-only downloads with pinned hashes and are not
 automatically cached. The initial pre-publish check on 4 December returned the
 HTML shell for the build-info and model URLs; after publication, the production
