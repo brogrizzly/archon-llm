@@ -16,7 +16,9 @@ Each math card uses the same five questions:
 The page covers sampled electrical energy, optional thermal recovery,
 G4LO's documented six-field state surface, the incomplete Anchor formula,
 the bounded Day 26 correlated-authority prototype, and Archon's model-count
-evidence. It deliberately keeps the two geometry examples distinct:
+evidence. Its collapsed training note explains backpropagation and optimizer
+updates without treating them as proof of model quality. It deliberately keeps
+the two geometry examples distinct:
 
 - The two-dimensional illustration `(0, 0) mm` to `(3, 4) mm` has Euclidean
   length `5 mm`.
@@ -30,6 +32,7 @@ Neither example evaluates the full G4LO/Anchor formula. Its numerator,
 
 - [Canonical glossary](archon-math-glossary.md)
 - [Epistemic ledger](archon-epistemic-ledger.md)
+- [Backpropagation and optimizer math](archon-training-math.md)
 - [Anchor mathematics specification](anchor-mathematics.md)
 - [Pinned G4LO math scan](4lo-math-scan.md)
 - [Works Cited](works-cited.md)

@@ -17,6 +17,14 @@ const referenceDoc = await readFile(
   path.resolve(packageRoot, "../../docs/archon-math-reference.md"),
   "utf8",
 );
+const trainingDoc = await readFile(
+  path.resolve(packageRoot, "../../docs/archon-training-math.md"),
+  "utf8",
+);
+const worksCited = await readFile(
+  path.resolve(packageRoot, "../../docs/works-cited.md"),
+  "utf8",
+);
 
 assert.doesNotMatch(html, /<script\b/i, "Static math page must not need JavaScript.");
 assert.doesNotMatch(html, /<link\b[^>]*rel=["']stylesheet/i);
@@ -74,16 +82,36 @@ assert.match(html, /charge\/discharge direction/);
 assert.match(html, /recovery state is supplied/);
 assert.match(html, /31\.2 °C/);
 assert.match(html, /S=\(x,y,t,d,a,e\)/);
+assert.match(html, /<code>m<\/code> is the number of timestamped readings/);
+assert.match(html, /<code>N<\/code> must be greater than zero/);
 assert.match(html, /seven interface layers/);
 assert.match(html, /6\+1 architecture/);
 assert.match(html, /Π/);
+assert.match(html, /numeric precision/);
+assert.match(html, /clamping behavior/);
 assert.match(html, /2,013,399,040/);
 assert.match(html, /94,528-parameter/);
 assert.match(html, /not rerun in Archon/);
 assert.match(html, /physical iPhone/i);
 assert.match(ledger, /source-reported, not independently verified/i);
 assert.match(ledger, /candidate-not-approved/);
+assert.match(ledger, /clamping behavior/);
 assert.match(referenceDoc, /five questions/);
+assert.match(referenceDoc, /archon-training-math\.md/);
+assert.match(html, /Advanced: how training computes weight updates/);
+assert.match(html, /column-batch matrix-gradient equations/);
+assert.match(html, /not literally a signal-to-noise ratio/);
+assert.match(trainingDoc, /stores each batch example as a \*\*column\*\*/);
+assert.match(trainingDoc, /AdamW/);
+assert.match(trainingDoc, /not literally a signal-to-noise ratio/);
+for (const source of [
+  "https://cs231n.github.io/optimization-2/",
+  "https://doi.org/10.48550/arXiv.1609.04747",
+  "https://doi.org/10.48550/arXiv.1412.6980",
+]) {
+  assert.ok(worksCited.includes(source), `Works Cited is missing ${source}`);
+}
+assert.match(worksCited, /Nielsen, Michael A\./);
 
 console.log(
   `Static math reference: ${cardIds.length} five-part cards, ${glossaryEntries.length} one-sentence glossary entries, ${mathCount} labelled MathML equations, no JavaScript dependency.`,

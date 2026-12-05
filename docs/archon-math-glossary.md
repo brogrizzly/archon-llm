@@ -3,7 +3,7 @@
 Each entry is one plain-English sentence; the evidence boundary belongs in the
 epistemic ledger, not in an expanded definition.
 
-- **Archon:** Archon is an early language-model research project with small experimental pilots, not a general-purpose model.
+- **Archon:** Archon is an early language-model project whose small browser pilot stores experimental row-wise INT8 weights but computes in floating point, so it is not a general-purpose model.
 - **Anchor:** Anchor is Archon's proposed deterministic foundation and policy-binding layer, while its full execution formula remains incomplete.
 - **Model:** A model is a parameterized computation that maps supplied context to scores or generated output.
 - **Training:** Training adjusts model parameters from examples using a stated objective and update procedure.

@@ -564,10 +564,11 @@ try {
           cardCount: document.querySelectorAll('section.math-card').length,
           mathCount: document.querySelectorAll('math').length,
           equationRegions: document.querySelectorAll('.equation-region[tabindex="0"][role="region"][aria-label]').length,
+          hasTrainingMath: Boolean(document.querySelector('#training-math')),
           hasEvidenceLedger: Boolean(document.querySelector('#ledger table')),
           has2Point5Wh: document.body.innerText.includes('2.5 Wh'),
           hasUnknownFormulaTerms: /Π/.test(document.body.innerText) &&
-            /numerator meaning/.test(document.body.innerText),
+            /numerator(?:'s)? meaning/.test(document.body.innerText),
           background: getComputedStyle(document.documentElement).backgroundColor,
           viewportWidth: window.innerWidth,
           documentWidth: document.documentElement.scrollWidth
@@ -580,7 +581,8 @@ try {
   assert.equal(staticMathAudit.mainLandmark, true);
   assert.equal(staticMathAudit.cardCount, 6);
   assert.ok(staticMathAudit.mathCount >= 5);
-  assert.equal(staticMathAudit.equationRegions, 6);
+  assert.equal(staticMathAudit.equationRegions, 9);
+  assert.equal(staticMathAudit.hasTrainingMath, true);
   assert.equal(staticMathAudit.hasEvidenceLedger, true);
   assert.equal(staticMathAudit.has2Point5Wh, true);
   assert.equal(staticMathAudit.hasUnknownFormulaTerms, true);
@@ -600,6 +602,22 @@ try {
     `document.querySelector('#glossary details')?.open === true`,
   );
   assert.equal(glossaryOpenedByKeyboard, true);
+  const trainingDetailsFocus = await staticMathPage.evaluate(`(() => {
+    const details = document.querySelector('#training-math');
+    const summary = details?.querySelector('summary');
+    summary?.focus();
+    return {
+      focused: document.activeElement === summary,
+      openBefore: details?.open ?? false
+    };
+  })()`);
+  assert.equal(trainingDetailsFocus.focused, true);
+  assert.equal(trainingDetailsFocus.openBefore, false);
+  await press(staticMathPage, "Enter");
+  const trainingDetailsOpenedByKeyboard = await staticMathPage.evaluate(
+    `document.querySelector('#training-math')?.open === true`,
+  );
+  assert.equal(trainingDetailsOpenedByKeyboard, true);
 
   const staticMathAx = await staticMathPage.send("Accessibility.getFullAXTree");
   assert.ok(
@@ -609,6 +627,14 @@ try {
         node.name?.value?.includes("Scrollable sampled-energy equation"),
     ),
     "The scrollable equation must expose a named region to assistive technology.",
+  );
+  assert.ok(
+    staticMathAx.nodes.some(
+      (node) =>
+        node.role?.value === "region" &&
+        node.name?.value?.includes("sigmoid weight-gradient equation"),
+    ),
+    "The backpropagation equation must expose its own named region.",
   );
   const equationScrollStart = await staticMathPage.evaluate(`(() => {
     const regions = [...document.querySelectorAll('.equation-region')];
@@ -649,6 +675,22 @@ try {
     return region?.classList.contains('equation-region') ? region.scrollLeft : null;
   })()`);
   assert.ok(equationScrollAfterArrow > 0, "ArrowRight should scroll the focused equation region.");
+  const backpropScrollStart = await staticMathPage.evaluate(`(() => {
+    const region = document.querySelector('[data-testid="backprop-equation-scroll"]');
+    if (!region) return null;
+    region.focus();
+    return {
+      active: document.activeElement === region,
+      clientWidth: region.clientWidth,
+      scrollWidth: region.scrollWidth,
+      tabIndex: region.tabIndex,
+      label: region.getAttribute('aria-label')
+    };
+  })()`);
+  assert.ok(backpropScrollStart, "The backpropagation equation region must exist.");
+  assert.equal(backpropScrollStart.active, true);
+  assert.equal(backpropScrollStart.tabIndex, 0);
+  assert.ok(backpropScrollStart.scrollWidth >= backpropScrollStart.clientWidth);
 
   const widthAudits = [];
   for (const width of [375, 390, 430]) {
@@ -694,11 +736,17 @@ try {
     homepageMathLink,
     scriptExecutionDisabledDuringLoad: true,
     glossaryOpenedByKeyboard,
+    trainingDetailsOpenedByKeyboard,
     equationKeyboardScroll: {
       region: equationScrollStart.label,
       start: equationScrollStart.scrollLeft,
       end: equationScrollAfterArrow,
       accessibilityTreeNamedRegion: true,
+    },
+    backpropEquationKeyboardScroll: {
+      region: backpropScrollStart.label,
+      tabIndex: backpropScrollStart.tabIndex,
+      namedAccessibilityRegion: true,
     },
     widthAudits,
     largeTextAudit: { ...largeTextAudit, label: "200% root-font scaling, Chromium test override" },
@@ -805,9 +853,8 @@ try {
       "hero-title",
       "plain-language",
       "approach",
-      "status-title",
-      "research",
       "use-archon",
+      "research",
       "offline-model-lab",
       "g4lo-math",
       "benchmark-lab",
@@ -821,7 +868,7 @@ try {
     const access = document.querySelector('[data-testid="button-accessibility-settings"]').getBoundingClientRect();
     const launch = document.querySelector('[data-testid="button-launch-menu"]').getBoundingClientRect();
     const bibliographyNote = [...document.querySelectorAll("#research p")]
-      .map((paragraph) => paragraph.innerText)
+      .map((paragraph) => paragraph.textContent?.trim() || "")
       .find((text) => text.includes("The 4LO repository is private")) || "";
     const bibliographyLink = document.querySelector(
       '#research a[href$="docs/works-cited.md"]',
@@ -830,12 +877,21 @@ try {
       '#research a[href$="docs/anchor-mathematics.md"]',
     );
     const parameterLedgerLink = document.querySelector(
-      '#research a[href$="docs/archon-2b-parameter-ledger.md"]',
+      '#research [data-testid="link-doc-06"]',
     );
     return {
       ids,
       allSectionsPresent: elements.every(Boolean),
-      beginnerThenExperimentsThenDeeperMath: inOrder,
+      beginnerToDemoToSources: inOrder,
+      noStandaloneStatusPanel: !document.querySelector("#status-title"),
+      detailedReferencesCollapsed: document.querySelector('[data-testid="technical-reference-links"]')?.open === false,
+      conversationStarterCollapsed: document.querySelector('[data-testid="conversation-starter"]')?.open === false,
+      sourceContextCollapsed: document.querySelector('[data-testid="source-context-details"]')?.open === false,
+      storyLinks: {
+        evidence: document.querySelector('[data-testid="link-story-evidence"]')?.getAttribute("href"),
+        math: document.querySelector('[data-testid="link-story-math"]')?.getAttribute("href"),
+        docs: document.querySelector('[data-testid="link-story-docs"]')?.getAttribute("href")
+      },
       oneLaunchMenu: document.querySelectorAll('[data-testid="button-launch-menu"]').length === 1,
       noSeparateHamburger: !document.querySelector('[data-testid="button-menu"]'),
       accessAndLaunchControlsShareRow: Math.abs(access.top - launch.top) < 4,
@@ -843,7 +899,7 @@ try {
       bibliographyLinkText: bibliographyLink?.innerText || "",
       bibliographyLinkHref: bibliographyLink?.href || "",
       anchorMathLinkText: anchorMathLink?.innerText || "",
-      parameterLedgerLinkText: parameterLedgerLink?.innerText || "",
+      parameterLedgerLinkText: parameterLedgerLink?.textContent?.trim() || "",
       parameterLedgerLinkHref: parameterLedgerLink?.href || "",
       worksCitedPosition: [...document.querySelectorAll("#research .research-link")]
         .findIndex((link) => link.href.endsWith("docs/works-cited.md")),
@@ -856,7 +912,16 @@ try {
     };
   })()`);
   assert.equal(readingPath.allSectionsPresent, true);
-  assert.equal(readingPath.beginnerThenExperimentsThenDeeperMath, true);
+  assert.equal(readingPath.beginnerToDemoToSources, true);
+  assert.equal(readingPath.noStandaloneStatusPanel, true);
+  assert.equal(readingPath.detailedReferencesCollapsed, true);
+  assert.equal(readingPath.conversationStarterCollapsed, true);
+  assert.equal(readingPath.sourceContextCollapsed, true);
+  assert.deepEqual(readingPath.storyLinks, {
+    evidence: "#evidence-pilot",
+    math: "/math/",
+    docs: "#research",
+  });
   assert.equal(readingPath.oneLaunchMenu, true);
   assert.equal(readingPath.noSeparateHamburger, true);
   assert.equal(readingPath.accessAndLaunchControlsShareRow, true);
@@ -1057,6 +1122,13 @@ try {
     keyboardEquationScroll.scrollLeft > 0,
     `The narrow equation region must scroll by keyboard: ${JSON.stringify({ narrowMath, keyboardEquationScroll })}`,
   );
+  await press(onlinePage, "ArrowLeft");
+  const keyboardEquationScrollBack = await onlinePage.evaluate(`({
+    scrollLeft: document.querySelector('[data-testid="fixture-equation-scroll-region"]')?.scrollLeft,
+    focused: document.activeElement?.getAttribute('data-testid') === 'fixture-equation-scroll-region'
+  })`);
+  assert.equal(keyboardEquationScrollBack.focused, true);
+  assert.ok(keyboardEquationScrollBack.scrollLeft < keyboardEquationScroll.scrollLeft);
   const equationTree = await onlinePage.send("Accessibility.getFullAXTree");
   assert.ok(
     equationTree.nodes.some(
@@ -1066,6 +1138,27 @@ try {
     ),
     "The equation must expose its spoken formula in the browser accessibility tree.",
   );
+  if (process.env.ARCHON_MATH_ONLY === "1") {
+    console.log(JSON.stringify({
+      status: "passed",
+      staticMathReference: staticMathAudit,
+      interactiveGeometry: {
+        viewportWidth: narrowMath.viewportWidth,
+        documentWidth: narrowMath.documentWidth,
+        regionWidth: narrowMath.regionWidth,
+        regionScrollWidth: narrowMath.regionScrollWidth,
+        textSize: narrowMath.textSize,
+        mathFontSize: narrowMath.mathFontSize,
+        arrowRightScroll: keyboardEquationScroll.scrollLeft,
+        arrowLeftScroll: keyboardEquationScrollBack.scrollLeft,
+        spokenEquationInAccessibilityTree: true,
+      },
+      physicalIphone: "not tested",
+    }, null, 2));
+    throw Object.assign(new Error("Math-only browser checks completed."), {
+      code: "ARCHON_MATH_ONLY_COMPLETE",
+    });
+  }
   await onlinePage.send("Emulation.setDeviceMetricsOverride", {
     width: 390,
     height: 844,
@@ -2312,8 +2405,12 @@ try {
   await browser.send("Target.closeTarget", { targetId: offlineTarget });
   offlinePage.close();
 } catch (error) {
-  console.error(chromeStderr.slice(-4000));
-  throw error;
+  if (error?.code === "ARCHON_MATH_ONLY_COMPLETE") {
+    // The focused math-browser run finished; let the shared cleanup run.
+  } else {
+    console.error(chromeStderr.slice(-4000));
+    throw error;
+  }
 } finally {
   browser.close();
   if (chrome.exitCode === null && chrome.signalCode === null) {
@@ -2341,5 +2438,13 @@ try {
       if (chrome.exitCode !== null || chrome.signalCode !== null) finish();
     });
   }
-  await rm(profile, { recursive: true, force: true });
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      await rm(profile, { recursive: true, force: true });
+      break;
+    } catch (error) {
+      if (error?.code !== "ENOTEMPTY" || attempt === 4) throw error;
+      await sleep(100);
+    }
+  }
 }
