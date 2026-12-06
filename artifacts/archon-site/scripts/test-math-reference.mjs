@@ -50,11 +50,12 @@ const cardIds = [
   "model-evidence",
   "state-example",
   "correlation-model",
+  "resource-budget",
 ];
 assert.deepEqual(
   cardContent.cards.map((card) => card.id),
-  ["state-example", "correlation-model"],
-  "The two added cards must have one structured source for static output.",
+  ["state-example", "correlation-model", "resource-budget"],
+  "The generated cards must have one structured source for static output.",
 );
 for (const id of cardIds) {
   assert.match(html, new RegExp(`<section id="${id}" class="math-card"`), `Missing math card ${id}.`);
@@ -83,6 +84,7 @@ const requiredTerms = [
   "Experimental quantized runtime", "Independent quantized model", "G4LO",
   "6+1 architecture", "MathCore", "ProofGate", "Ledger", "Morgan", "BLT",
   "Triangle Doctrine",
+  "Battery is Truth — Resource Budget",
 ];
 for (const term of requiredTerms) {
   assert.ok(glossaryEntries.some((entry) => entry.term === term), `Missing glossary term: ${term}`);
@@ -122,6 +124,34 @@ assert.match(html, /d ≤ d_max is not used as a distance bound/);
 assert.match(html, /τ_clock = 500 ms and E_electric = 0.002 Wh/);
 assert.match(html, /r ≤ r_max/);
 assert.match(html, /11 \.test\.ts files under prototypes\/day26/);
+const resourceBudgetStart = html.indexOf("<!-- BEGIN GENERATED MATH CARD: resource-budget -->");
+const resourceBudgetEnd = html.indexOf("<!-- END GENERATED MATH CARD: resource-budget -->");
+assert.ok(resourceBudgetStart >= 0 && resourceBudgetEnd > resourceBudgetStart);
+const resourceBudgetCard = html.slice(resourceBudgetStart, resourceBudgetEnd);
+for (const text of [
+  "Battery is Truth — Resource Budget",
+  "PROPOSED DOCTRINE · NOT A VALIDATED METRIC",
+  "B = (E, M, T, S, H)",
+  "not terms to add into one score",
+  "correctness and useful output quality",
+  "repeated failures",
+  "joules (J)",
+  "bytes of peak memory",
+  "seconds (s)",
+  "bytes of storage",
+  "joules of dissipated heat",
+  "Temperature rise is a separately labelled thermal proxy",
+  "unknown, not zero or an estimate",
+  "computational resources people already possess",
+  "not evidence of environmental benefit or privacy",
+  "BPE, BLT, direct bytes, and possible hybrids",
+]) {
+  assert.ok(resourceBudgetCard.includes(text), `Resource budget card is missing: ${text}`);
+}
+assert.match(
+  resourceBudgetCard,
+  /<math display="block" aria-label="Proposed resource-budget vector B contains five distinct components/,
+);
 for (const card of cardContent.cards) {
   const start = `<!-- BEGIN GENERATED MATH CARD: ${card.id} -->`;
   const end = `<!-- END GENERATED MATH CARD: ${card.id} -->`;
@@ -160,6 +190,7 @@ assert.match(ledger, /The difference between snapshots is not reconciled/);
 assert.match(ledger, /candidate-not-approved/);
 assert.match(ledger, /clamping behavior/);
 assert.match(referenceDoc, /five questions/);
+assert.match(referenceDoc, /Battery is Truth — Resource Budget/);
 assert.match(referenceDoc, /archon-training-math\.md/);
 assert.match(html, /Advanced: how training computes weight updates/);
 assert.match(html, /column-batch matrix-gradient equations/);

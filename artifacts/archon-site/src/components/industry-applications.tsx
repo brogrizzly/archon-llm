@@ -83,6 +83,8 @@ const productConcepts = [
   },
 ] as const;
 
+const resourceBudgetGuideHref = `${import.meta.env.BASE_URL}math/#resource-budget`;
+
 export function IndustryApplications() {
   return (
     <section
@@ -138,6 +140,68 @@ export function IndustryApplications() {
             </details>
           </div>
         </div>
+
+        <aside
+          className="mt-8 grid gap-5 border border-morgan-line border-l-2 border-l-morgan-coral bg-morgan-blue p-4 sm:p-6 lg:grid-cols-[0.7fr_1.3fr]"
+          aria-labelledby="resource-budget-home-title"
+          data-testid="resource-budget-homepage"
+        >
+          <div>
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-coral">
+              Proposed doctrine · not a validated metric
+            </p>
+            <h3
+              id="resource-budget-home-title"
+              className="mt-2 text-xl font-bold leading-snug text-morgan-ink"
+            >
+              Battery is Truth — Resource Budget
+            </h3>
+            <p
+              className="mt-3 font-code text-lg text-morgan-yellow"
+              aria-label="Resource budget vector B equals the ordered components E, M, T, S, and H."
+            >
+              B = (E, M, T, S, H)
+            </p>
+            <p className="mt-2 text-sm leading-6 text-morgan-ink">
+              Proposed alongside the Triangle Doctrine, not a validated or
+              implemented metric.
+            </p>
+          </div>
+          <div>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-5">
+              <div><dt className="font-code font-bold text-morgan-yellow">E</dt><dd className="text-morgan-ink">Energy consumed · joules</dd></div>
+              <div><dt className="font-code font-bold text-morgan-yellow">M</dt><dd className="text-morgan-ink">Peak memory · bytes</dd></div>
+              <div><dt className="font-code font-bold text-morgan-yellow">T</dt><dd className="text-morgan-ink">Elapsed time · seconds</dd></div>
+              <div><dt className="font-code font-bold text-morgan-yellow">S</dt><dd className="text-morgan-ink">Storage · bytes</dd></div>
+              <div><dt className="font-code font-bold text-morgan-yellow">H</dt><dd className="text-morgan-ink">Dissipated heat · joules if measurable</dd></div>
+            </dl>
+            <p className="mt-4 text-sm leading-6 text-morgan-ink">
+              These are separate quantities, not a scalar sum. Record unavailable
+              measurements as unknown, never zero. Temperature rise is a separate
+              thermal proxy, not heat energy.
+            </p>
+            <p className="mt-2 text-sm leading-6 text-morgan-ink">
+              Evaluate resources alongside correctness and useful output quality:
+              a smaller model may use more energy if repeated failures require
+              repeated attempts.
+            </p>
+            <p className="mt-3 font-semibold leading-6 text-morgan-ink">
+              How much useful intelligence can we deliver within the computational
+              resources people already possess?
+            </p>
+            <p className="mt-2 text-sm leading-6 text-morgan-ink">
+              Ordinary-hardware efficiency is an accessibility research objective,
+              not a proven environmental or privacy benefit.
+            </p>
+            <a
+              className="footer-link mt-3 inline-flex min-h-11 items-center font-semibold text-morgan-yellow"
+              href={resourceBudgetGuideHref}
+              data-testid="link-resource-budget-math"
+            >
+              Read the full five-part math card
+            </a>
+          </div>
+        </aside>
 
         <ol
           className="mt-8 grid list-decimal gap-3 pl-6 sm:grid-cols-2 lg:grid-cols-3"

@@ -743,6 +743,16 @@ try {
           content.includes('Archon Research Lab') &&
           content.includes('Offline resilience');
       })(),
+      resourceBudgetVisible: (() => {
+        const card = main?.querySelector('#industry-applications [aria-labelledby="static-resource-budget"]');
+        const content = card?.textContent || '';
+        return content.includes('B = (E, M, T, S, H)') &&
+          content.includes('not a scalar sum') &&
+          content.includes('Proposed alongside the Triangle Doctrine') &&
+          content.includes('unknown, never zero or invented') &&
+          content.includes('How much useful intelligence can we deliver') &&
+          content.includes('not a proven environmental or privacy benefit');
+      })(),
       optionalDirectionsVisible: text.includes('Three optional future directions') &&
         text.includes('not the mission or product launch commitments'),
       researchRoadmapVisible: Boolean(main?.querySelector('#research-testing')) &&
@@ -770,6 +780,7 @@ try {
   assert.equal(staticHomeAudit.currentLimitsVisible, true);
   assert.equal(staticHomeAudit.positioningVisible, true);
   assert.equal(staticHomeAudit.industryApplicationsVisible, true);
+  assert.equal(staticHomeAudit.resourceBudgetVisible, true);
   assert.equal(staticHomeAudit.optionalDirectionsVisible, true);
   assert.equal(staticHomeAudit.researchRoadmapVisible, true);
   assert.equal(staticHomeAudit.languageRoundVisible, true);
@@ -842,7 +853,8 @@ try {
   assert.equal(directMathLoad.firstPartyScriptCount, 0);
   assert.equal(directMathLoad.stylesheetCount, 0);
   assert.equal(directMathLoad.mainLandmark, true);
-  assert.equal(directMathLoad.cardCount, 8);
+  assert.equal(directMathLoad.cardCount, 9);
+  assert.equal(directMathLoad.mathCount, 12);
   await reloadAndWaitForLoad(staticMathPage, "direct /math/ reload with JavaScript disabled");
   const directMathReload = await waitFor(
     readDirectMathDocument,
@@ -852,6 +864,8 @@ try {
   assert.equal(directMathReload.heading, "Archon math and evidence");
   assert.equal(directMathReload.firstPartyScriptCount, 0);
   assert.equal(directMathReload.stylesheetCount, 0);
+  assert.equal(directMathReload.cardCount, 9);
+  assert.equal(directMathReload.mathCount, 12);
   directMathReloadAudit = {
     url: directMathUrl,
     directNavigation: directMathLoad,
@@ -893,6 +907,11 @@ try {
           equationRegions: document.querySelectorAll('.equation-region[tabindex="0"][role="region"][aria-label]').length,
           hasStateExample: Boolean(document.querySelector('#state-example')),
           hasCorrelationProposal: Boolean(document.querySelector('#correlation-model')),
+          hasResourceBudget: Boolean(document.querySelector('#resource-budget')),
+          hasResourceBudgetEquation: document.querySelector('#resource-budget')?.innerText.includes('B = (E, M, T, S, H)') ?? false,
+          hasResourceBudgetUnknownHandling: document.querySelector('#resource-budget')?.innerText.includes('unknown, not zero or an estimate') ?? false,
+          hasResourceBudgetThermalProxy: document.querySelector('#resource-budget')?.innerText.includes('temperature rise is a separately labelled thermal proxy') ?? false,
+          hasResourceBudgetResearchQuestion: document.querySelector('#resource-budget')?.innerText.includes('How much useful intelligence can we deliver within the computational resources people already possess?') ?? false,
           hasDFieldConflict: document.querySelector('#state-example')?.innerText.includes('d ≤ d_max') ?? false,
           hasAuxiliaryUnits: document.querySelector('#state-example')?.innerText.includes('500 ms') &&
             document.querySelector('#state-example')?.innerText.includes('0.002 Wh'),
@@ -913,11 +932,16 @@ try {
   assert.equal(staticMathAudit.firstPartyScriptCount, 0);
   assert.equal(staticMathAudit.stylesheetCount, 0);
   assert.equal(staticMathAudit.mainLandmark, true);
-  assert.equal(staticMathAudit.cardCount, 8);
-  assert.equal(staticMathAudit.mathCount, 11);
-  assert.equal(staticMathAudit.equationRegions, 11);
+  assert.equal(staticMathAudit.cardCount, 9);
+  assert.equal(staticMathAudit.mathCount, 12);
+  assert.equal(staticMathAudit.equationRegions, 12);
   assert.equal(staticMathAudit.hasStateExample, true);
   assert.equal(staticMathAudit.hasCorrelationProposal, true);
+  assert.equal(staticMathAudit.hasResourceBudget, true);
+  assert.equal(staticMathAudit.hasResourceBudgetEquation, true);
+  assert.equal(staticMathAudit.hasResourceBudgetUnknownHandling, true);
+  assert.equal(staticMathAudit.hasResourceBudgetThermalProxy, true);
+  assert.equal(staticMathAudit.hasResourceBudgetResearchQuestion, true);
   assert.equal(staticMathAudit.hasDFieldConflict, true);
   assert.equal(staticMathAudit.hasAuxiliaryUnits, true);
   assert.equal(staticMathAudit.hasEqualCorrelationEquation, true);
@@ -1293,6 +1317,18 @@ try {
       ).length,
       industrySectionLanguage: document.querySelector("#industry-applications")?.getAttribute("lang"),
       industryDiscoveryLink: document.querySelector('[data-testid="link-industry-applications"]')?.getAttribute("href"),
+      resourceBudgetOnHomepage: (() => {
+        const card = document.querySelector('[data-testid="resource-budget-homepage"]');
+        const content = card?.textContent || "";
+        return Boolean(card) &&
+          content.includes("B = (E, M, T, S, H)") &&
+          content.includes("not a scalar sum") &&
+          content.includes("Proposed alongside the Triangle Doctrine") &&
+          content.includes("unknown, never zero") &&
+          content.includes("correctness and useful output quality") &&
+          content.includes("not a proven environmental or privacy benefit");
+      })(),
+      resourceBudgetMathLink: document.querySelector('[data-testid="link-resource-budget-math"]')?.getAttribute("href"),
       noStandaloneStatusPanel: !document.querySelector("#status-title"),
       agenticPositioning: {
         title: document.querySelector("#hero-title")?.textContent?.trim() || "",
@@ -1360,6 +1396,8 @@ try {
   assert.equal(readingPath.industryApplicationCount, 10);
   assert.equal(readingPath.industrySectionLanguage, "en");
   assert.equal(readingPath.industryDiscoveryLink, "#industry-applications");
+  assert.equal(readingPath.resourceBudgetOnHomepage, true);
+  assert.equal(readingPath.resourceBudgetMathLink, "/math/#resource-budget");
   assert.equal(readingPath.noStandaloneStatusPanel, true);
   assert.equal(readingPath.agenticPositioning.title, "Intelligence under constraint.");
   assert.equal(readingPath.agenticPositioning.positioning, "An inspectable AI research prototype with experimental quantized inference.");

@@ -26,6 +26,7 @@ epistemic ledger, not in an expanded definition.
 - **Morgan:** Morgan is the interactive experimental environment for exploring and inspecting Archon prototypes, not evidence that the complete agent is implemented.
 - **BLT:** BLT (Byte Latent Transformer) is a research candidate for byte-level modeling and is not implemented in Archon.
 - **Triangle Doctrine:** The Triangle Doctrine says Probability proposes, MathCore validates, the Ledger remembers, a Human authorizes, and Reality has the last word.
+- **Battery is Truth — Resource Budget:** The proposed vector B=(E,M,T,S,H) keeps energy, peak memory, time, storage, and heat as separate resource quantities rather than a summed score.
 
 See the [epistemic ledger](archon-epistemic-ledger.md) for what is verified,
 source-reported, proposed, or still open.

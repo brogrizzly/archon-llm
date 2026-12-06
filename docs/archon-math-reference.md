@@ -13,15 +13,16 @@ Each math card uses the same five questions:
 4. **Test** — the exact software evidence and what it does and does not check.
 5. **Disclose** — the limits, missing inputs, and unverified claims.
 
-The page has eight five-part cards. It covers sampled electrical energy,
+The page has nine five-part cards. It covers sampled electrical energy,
 optional thermal recovery, G4LO's documented six-field state surface, the
 incomplete Anchor formula, the implemented Day 26 structural-provenance
 prototype, Archon's model-count evidence, a separate proposed statistical
-correlation model, and an illustrative state-vector worksheet. Its collapsed
-training note explains backpropagation and optimizer updates without treating
-them as proof of model quality.
+correlation model, an illustrative state-vector worksheet, and the proposed
+Battery is Truth resource-budget vector. Its collapsed training note explains
+backpropagation and optimizer updates without treating them as proof of model
+quality.
 
-The two newly added cards are authored once as structured content in
+The three generated cards are authored once as structured content in
 [`artifacts/archon-site/src/content/anchor-math-cards.json`](../artifacts/archon-site/src/content/anchor-math-cards.json)
 and rendered into the no-JavaScript static page by the website build. The
 interactive laboratory links to this static guide instead of maintaining a
@@ -34,6 +35,33 @@ second copy of the equations. The existing geometry examples remain distinct:
 
 Neither example evaluates the full G4LO/Anchor formula. Its numerator,
 `Π` operator, threshold semantics, and other execution rules remain open.
+
+## Battery is Truth — Resource Budget
+
+The proposed doctrine is
+`B=(E,M,T,S,H)`: consumed energy, peak memory, elapsed time, required storage,
+and generated heat. These quantities have different dimensions and must not be
+added into one scalar. Evaluate them alongside correctness and useful output
+quality; a smaller model can consume more total energy if repeated failures
+require repeated attempts.
+
+Suggested units are joules for energy, bytes of peak memory, seconds of elapsed
+time, bytes of storage, and joules of dissipated heat where a valid measurement
+method exists. Temperature rise is a separately labelled thermal proxy, not
+heat energy. Record an unavailable quantity as `unknown`, never as zero or an
+invented estimate.
+
+The current browser lab reports timings, file sizes, and memory fields only
+where available; manual battery or temperature observations remain proxies. It
+does not provide a calibrated, complete measurement of this vector. Ordinary
+hardware efficiency is an accessibility research objective, not proof of
+environmental benefit or privacy. The architecture remains open to BPE, BLT,
+direct bytes, and possible hybrids.
+
+The central question is: **How much useful intelligence can we deliver within
+the computational resources people already possess?** This vector is proposed
+doctrine alongside the Triangle Doctrine, not a validated or implemented
+resource metric.
 
 The equal-pairwise-correlation expression
 `N_eff=N/(1+(N-1)ρ)` and the weight
@@ -54,7 +82,7 @@ illustrative symbol `r` for the 3–4–5 geometry and keeps `500 ms` and
 - [Backpropagation and optimizer math](archon-training-math.md)
 - [Anchor mathematics specification](anchor-mathematics.md)
 - [Pinned G4LO math scan](4lo-math-scan.md)
-- [Structured content for the two added static cards](../artifacts/archon-site/src/content/anchor-math-cards.json)
+- [Structured content for the three generated static cards](../artifacts/archon-site/src/content/anchor-math-cards.json)
 - [Works Cited](works-cited.md)
 - [2B candidate parameter ledger](archon-2b-parameter-ledger.md)
 - [Golden inference test](../archon/tests/test_golden_inference.py)
