@@ -71,6 +71,28 @@ BLT (Byte Latent Transformer) is a research candidate only; Archon does not
 implement BLT. Any later comparison must be a measured research task and must
 not be presented as an existing architecture.
 
+## Website boundary: static reader and executable laboratory
+
+The public-facing website is designed as two separate layers. The static reader
+contains the explanation, equations, variable definitions, glossary, research
+evidence, and limitations as semantic HTML, using MathML where appropriate.
+These core materials must remain readable when JavaScript is disabled; a
+`noscript` warning by itself is not sufficient. The executable laboratory
+contains user-triggered inference, clipboard/voice functions, benchmarks,
+MathCore/Vault/Ledger experiments, and local model runtime. These modules and
+model weights load only when needed, and model weights require an explicit user
+action. Offline use after installation must not silently fall back to a remote
+service.
+
+This separation is an architectural design goal and release gate, not a claim
+that every runtime module is already independently bundled. The current
+implementation and measurement record are tracked in
+`docs/static-reading-layer-acceptance-gate.md`. Record measured transfer size,
+JavaScript payload, first paint/startup, no-JavaScript readability, offline
+behavior, phone layout, and accessibility for each review. Label browser
+automation separately from physical-device results. Mathematical explanations
+use the five-part format **Explain, Define, Calculate, Test, Disclose**.
+
 ## Governance and evidence boundary
 
 Probability may propose; mathematical checks may validate; the Ledger may retain

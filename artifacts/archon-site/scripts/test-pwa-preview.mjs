@@ -481,21 +481,34 @@ async function openChat(page) {
 }
 
 async function waitForChatReply(page) {
-  return waitFor(
-    () =>
-      page.evaluate(`(() => {
-        const assistant = [...document.querySelectorAll('.archon-chat-message.is-assistant')].at(-1);
-        const detail = assistant?.querySelector('[data-testid^="detail-chat-message-"]');
-        return assistant && detail ? {
-          text: assistant.querySelector('.archon-chat-message-text')?.textContent || '',
-          detail: detail.textContent || '',
-          role: assistant.querySelector('.archon-chat-role')?.textContent || '',
-          copyButton: Boolean(assistant.querySelector('[data-testid^="button-copy-message-"]')),
-        } : null;
-      })()`),
-    "actual local chat response and finish details",
-    120_000,
-  );
+  try {
+    return await waitFor(
+      () =>
+        page.evaluate(`(() => {
+          const assistant = [...document.querySelectorAll('.archon-chat-message.is-assistant')].at(-1);
+          const detail = assistant?.querySelector('[data-testid^="detail-chat-message-"]');
+          return assistant && detail ? {
+            text: assistant.querySelector('.archon-chat-message-text')?.textContent || '',
+            detail: detail.textContent || '',
+            role: assistant.querySelector('.archon-chat-role')?.textContent || '',
+            copyButton: Boolean(assistant.querySelector('[data-testid^="button-copy-message-"]')),
+          } : null;
+        })()`),
+      "actual local chat response and finish details",
+      120_000,
+    );
+  } catch (error) {
+    console.error("Chat response diagnostic:", await page.evaluate(`({
+      status: document.querySelector('[data-testid="status-chat-live"]')?.innerText || '',
+      error: document.querySelector('[data-testid="status-chat-error"]')?.innerText || '',
+      model: document.querySelector('[data-testid="status-model-ready"]')?.innerText || '',
+      modelLoad: document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '',
+      prompt: document.querySelector('[data-testid="input-chat-prompt"]')?.value || '',
+      busy: [...document.querySelectorAll('button')].some((button) => button.textContent.includes('RUN') && button.disabled),
+      messages: [...document.querySelectorAll('.archon-chat-message')].map((message) => message.innerText),
+    })`));
+    throw error;
+  }
 }
 
 let staticMathPage;
@@ -514,9 +527,74 @@ try {
     () =>
       onlinePage.evaluate(
         `document.readyState === 'complete' &&
-         Boolean(document.querySelector('#g4lo-math'))`,
+         Boolean(document.querySelector('#hero-title')) &&
+         Boolean(document.querySelector('[data-testid="link-home-run-archon"]'))`,
       ),
-    "production preview page",
+    "initial static guide and homepage navigation",
+  );
+  const initialLoadMetrics = await waitFor(
+    () => onlinePage.evaluate(`(() => {
+      const navigation = performance.getEntriesByType('navigation')[0];
+      const appReady = performance.getEntriesByName('archon-app-ready').at(-1);
+      const paints = performance.getEntriesByType('paint');
+      return {
+        firstContentfulPaintMs: paints.find((entry) => entry.name === 'first-contentful-paint')?.startTime ?? null,
+        domContentLoadedMs: navigation?.domContentLoadedEventEnd ?? null,
+        loadEventMs: navigation?.loadEventEnd ?? null,
+        appReadyMs: appReady?.startTime ?? null,
+        title: document.querySelector('#hero-title')?.textContent?.trim(),
+        navReady: Boolean(document.querySelector('[data-testid="link-home-run-archon"]')),
+        lazyHostedLoaded: Boolean(document.querySelector('#public-demo')),
+        lazyDeviceLoaded: Boolean(document.querySelector('#g4lo-math')),
+      };
+    })()`),
+    "initial paint and on-demand app readiness metrics",
+  );
+  const responseEvents = onlinePage.events.filter(
+    (event) => event.method === "Network.responseReceived",
+  );
+  const finishedEvents = new Map(
+    onlinePage.events
+      .filter((event) => event.method === "Network.loadingFinished")
+      .map((event) => [event.params.requestId, event.params]),
+  );
+  const initialResources = responseEvents
+    .map((event) => {
+      const finished = finishedEvents.get(event.params.requestId);
+      if (!finished) return null;
+      return {
+        type: event.params.type,
+        url: event.params.response.url,
+        transferBytes: finished.encodedDataLength,
+      };
+    })
+    .filter(Boolean);
+  const initialTransfer = initialResources.reduce((total, item) => total + item.transferBytes, 0);
+  const initialJsResources = initialResources.filter((item) => item.type === "Script");
+  const initialJsTransfer = initialJsResources.reduce((total, item) => total + item.transferBytes, 0);
+  assert.equal(initialLoadMetrics.lazyHostedLoaded, false, "Hosted demo must not load on first view.");
+  assert.equal(initialLoadMetrics.lazyDeviceLoaded, false, "Device lab must not load on first view.");
+
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="link-home-run-archon"]').click()`,
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('#public-demo'))`),
+    "hosted demo chunk loaded after direct user navigation",
+  );
+  const scrollHeight = await onlinePage.evaluate(`document.documentElement.scrollHeight`);
+  for (let y = 0; y < scrollHeight; y += 550) {
+    await onlinePage.evaluate(`window.scrollTo(0, ${y})`);
+    await sleep(70);
+  }
+  await onlinePage.evaluate(`window.scrollTo(0, document.documentElement.scrollHeight)`);
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `Boolean(document.querySelector('#g4lo-math') &&
+          document.querySelector('[data-testid="offline-app-status"]'))`,
+      ),
+    "on-demand device lab and offline setup sections",
   );
   await waitFor(
     () =>
@@ -527,6 +605,68 @@ try {
       ),
     "offline app shell ready and controlling the page",
   );
+  const lazyModulesAfterScroll = await onlinePage.evaluate(`({
+    hostedDemo: Boolean(document.querySelector('#public-demo')),
+    offlineSetup: Boolean(document.querySelector('#offline-model-lab')),
+    deviceLab: Boolean(document.querySelector('#g4lo-math')),
+    benchmarkLab: Boolean(document.querySelector('#benchmark-lab')),
+  })`);
+  assert.equal(lazyModulesAfterScroll.hostedDemo, true);
+  assert.equal(lazyModulesAfterScroll.offlineSetup, true);
+  assert.equal(lazyModulesAfterScroll.deviceLab, true);
+  assert.equal(lazyModulesAfterScroll.benchmarkLab, true);
+  await onlinePage.evaluate(`window.scrollTo(0, 0)`);
+
+  const { page: staticHomePage, targetId: staticHomeTarget } = await newPage({
+    disableJavaScript: true,
+    width: 375,
+  });
+  await staticHomePage.send("Page.navigate", { url: baseUrl });
+  await waitFor(
+    () => staticHomePage.events.some((event) => event.method === "Page.loadEventFired"),
+    "no-JavaScript homepage document load",
+  );
+  const staticHomeAudit = await staticHomePage.evaluate(`(() => {
+    const main = document.querySelector('main#static-reading');
+    const text = main?.innerText || '';
+    const terms = ['Model', 'Training', 'Prompt', 'Inference', 'Checkpoint', 'Seed', 'Held-out pair', 'Token', 'UTF-8 byte', 'EOS', 'Archon and Anchor'];
+    return {
+      title: document.title,
+      scriptExecutionDisabled: true,
+      mainLandmark: Boolean(main),
+      headline: main?.querySelector('h1')?.textContent?.trim(),
+      howSection: main?.querySelector('[aria-labelledby="static-how"]')?.innerText?.trim(),
+      glossaryTerms: terms.filter((term) => text.includes(term)),
+      mathHref: main?.querySelector('a[href="math/#anchor-title"]')?.getAttribute('href'),
+      readmeHref: main?.querySelector('a[href*="/README.md"]')?.getAttribute('href'),
+      worksCitedHref: main?.querySelector('a[href*="works-cited.md"]')?.getAttribute('href'),
+      evidenceVisible: text.includes('71.8% smaller file') && text.includes('not a trained model'),
+      currentLimitsVisible: text.includes('physical iPhone performance') && text.includes('dequantizes'),
+      viewportWidth: window.innerWidth,
+      pageWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+    };
+  })()`);
+  assert.equal(staticHomeAudit.mainLandmark, true);
+  assert.equal(staticHomeAudit.headline, "Intelligence under constraint.");
+  assert.ok(staticHomeAudit.howSection.includes("3 apples"));
+  assert.equal(staticHomeAudit.glossaryTerms.length, 11);
+  assert.equal(staticHomeAudit.mathHref, "math/#anchor-title");
+  assert.ok(staticHomeAudit.readmeHref);
+  assert.ok(staticHomeAudit.worksCitedHref);
+  assert.equal(staticHomeAudit.evidenceVisible, true);
+  assert.equal(staticHomeAudit.currentLimitsVisible, true);
+  assert.ok(staticHomeAudit.pageWidth <= 375);
+  assert.ok(staticHomeAudit.bodyWidth <= 375);
+  await browser.send("Target.closeTarget", { targetId: staticHomeTarget });
+  staticHomePage.close();
+
+  const { page: staticPage, targetId: staticTarget } = await newPage({
+    disableJavaScript: true,
+    width: 375,
+  });
+  staticMathPage = staticPage;
+  staticMathTarget = staticTarget;
 
   const homepageMathLink = await onlinePage.evaluate(`(() => {
     const link = document.querySelector('[data-testid="link-math-reference"]');
@@ -535,12 +675,6 @@ try {
   assert.ok(homepageMathLink, "Homepage must link to the math and evidence reference.");
   assert.match(new URL(homepageMathLink.href).pathname, /\/math\/$/);
 
-  const { page: staticPage, targetId: staticTarget } = await newPage({
-    disableJavaScript: true,
-    width: 375,
-  });
-  staticMathPage = staticPage;
-  staticMathTarget = staticTarget;
   const navigationEventStart = staticMathPage.events.length;
   await staticMathPage.send("Page.navigate", { url: homepageMathLink.href });
   await waitFor(
@@ -877,10 +1011,8 @@ try {
         Boolean(elements[index - 1].compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING),
     );
     const access = document.querySelector('[data-testid="button-accessibility-settings"]').getBoundingClientRect();
-    const launch = document.querySelector('[data-testid="button-launch-menu"]').getBoundingClientRect();
-    const guideLink = document.querySelector('[data-testid="link-beginner-guide"]');
-    const textDemoLink = document.querySelector('[data-testid="link-text-model-demo"]');
-      const headerMascot = document.querySelector('[data-testid="header-mascot"]');
+    const runLink = document.querySelector('[data-testid="link-home-run-archon"]');
+    const headerMascot = document.querySelector('[data-testid="header-mascot"]');
     const bibliographyNote = [...document.querySelectorAll("#research p")]
       .map((paragraph) => paragraph.textContent?.trim() || "")
       .find((text) => text.includes("The 4LO repository is private")) || "";
@@ -903,8 +1035,13 @@ try {
       noStandaloneStatusPanel: !document.querySelector("#status-title"),
       agenticPositioning: {
         title: document.querySelector("#hero-title")?.textContent?.trim() || "",
-        intro: document.querySelector(".hero-section p.mt-7")?.textContent?.trim() || "",
+        subtitle: document.querySelector("[data-testid='home-subtitle']")?.textContent?.trim() || "",
+        intro: document.querySelector("[data-testid='home-question']")?.textContent?.trim() || "",
         positioningLink: positioningLink?.href || "",
+      },
+      layerLabels: {
+        reading: document.querySelector('[data-testid="reading-layer-label"]')?.innerText?.trim() || "",
+        lab: document.querySelector('[data-testid="interactive-layer-label"]')?.innerText?.trim() || "",
       },
       detailedReferencesCollapsed: document.querySelector('[data-testid="technical-reference-links"]')?.open === false,
       conversationStarterCollapsed: document.querySelector('[data-testid="conversation-starter"]')?.open === false,
@@ -916,11 +1053,10 @@ try {
         math: document.querySelector('[data-testid="link-story-math"]')?.getAttribute("href"),
         docs: document.querySelector('[data-testid="link-story-docs"]')?.getAttribute("href")
       },
-      heroLinks: {
-        guide: guideLink?.getAttribute("href"),
-        textDemo: textDemoLink?.getAttribute("href"),
-        distinctDestinations: guideLink?.getAttribute("href") !== textDemoLink?.getAttribute("href"),
-      },
+      heroLinks: [...document.querySelectorAll('#home-destinations a')].map((link) => ({
+        label: link.querySelector("strong")?.textContent?.trim(),
+        href: link.getAttribute("href"),
+      })),
       modelDemoHasGenerator: Boolean(
         document.querySelector('#public-demo [data-testid="button-run-public-demo"]'),
       ),
@@ -929,9 +1065,18 @@ try {
         source: headerMascot?.getAttribute("src") || "",
       },
       headerBrandImageCount: document.querySelectorAll(".site-header img").length,
-      oneLaunchMenu: document.querySelectorAll('[data-testid="button-launch-menu"]').length === 1,
+      brandMark: {
+        monogram: document.querySelector(".brand-monogram")?.textContent?.trim(),
+        wordmark: [...(document.querySelector(".brand-mark")?.children || [])]
+          .find((child) => child.classList.contains("text-[17px]"))?.textContent?.trim(),
+      },
+      noLaunchMenu: !document.querySelector('[data-testid="button-launch-menu"]'),
       noSeparateHamburger: !document.querySelector('[data-testid="button-menu"]'),
-      accessAndLaunchControlsShareRow: Math.abs(access.top - launch.top) < 4,
+      accessibilityControlVisible: access.width >= 44 && access.height >= 44,
+      runLinkAccessible: runLink?.innerText?.trim(),
+      runLinkTarget: runLink?.getAttribute("href"),
+      bodyChatDockPosition: getComputedStyle(document.querySelector(".archon-chat-dock")).position,
+      readingLayerLabel: document.querySelector('[data-testid="reading-layer-label"]')?.innerText?.trim() || "",
       bibliographyNote,
       bibliographyLinkText: bibliographyLink?.innerText || "",
       bibliographyLinkHref: bibliographyLink?.href || "",
@@ -951,8 +1096,12 @@ try {
   assert.equal(readingPath.allSectionsPresent, true);
   assert.equal(readingPath.beginnerToDemoToSources, true);
   assert.equal(readingPath.noStandaloneStatusPanel, true);
-  assert.match(readingPath.agenticPositioning.title, /Agentic software/);
-  assert.match(readingPath.agenticPositioning.intro, /language model is one component/);
+  assert.equal(readingPath.agenticPositioning.title, "Intelligence under constraint.");
+  assert.equal(readingPath.agenticPositioning.subtitle, "One device. Open mathematics. Human authority.");
+  assert.equal(
+    readingPath.agenticPositioning.intro,
+    "Can we build useful AI that runs locally, consumes fewer resources and shows its work?",
+  );
   assert.equal(
     readingPath.agenticPositioning.positioningLink,
     "https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-positioning-2026-12-05.md",
@@ -967,18 +1116,30 @@ try {
     math: "/math/",
     docs: "#research",
   });
-  assert.deepEqual(readingPath.heroLinks, {
-    guide: "#plain-language",
-    textDemo: "#public-demo",
-    distinctDestinations: true,
-  });
+  assert.deepEqual(readingPath.heroLinks.map(({ label }) => label), [
+    "Run Archon",
+    "Explore Anchor",
+    "Device Lab",
+    "Inspect Ledger",
+  ]);
+  assert.equal(readingPath.heroLinks[0].href, "#public-demo");
+  assert.match(readingPath.heroLinks[1].href, /\/math\/#anchor-title$/);
+  assert.equal(readingPath.heroLinks[2].href, "#benchmark-lab");
+  assert.match(readingPath.heroLinks[3].href, /\/math\/#ledger$/);
   assert.equal(readingPath.modelDemoHasGenerator, true);
   assert.equal(readingPath.headerMascot.loaded, true);
   assert.match(readingPath.headerMascot.source, /runway-msc-bigfoot-decal-144/);
   assert.equal(readingPath.headerBrandImageCount, 1);
-  assert.equal(readingPath.oneLaunchMenu, true);
+  assert.equal(readingPath.brandMark.monogram, "A");
+  assert.equal(readingPath.brandMark.wordmark, "archon.");
+  assert.equal(readingPath.noLaunchMenu, true);
   assert.equal(readingPath.noSeparateHamburger, true);
-  assert.equal(readingPath.accessAndLaunchControlsShareRow, true);
+  assert.equal(readingPath.accessibilityControlVisible, true);
+  assert.match(readingPath.runLinkAccessible, /Run Archon/);
+  assert.equal(readingPath.runLinkTarget, "#public-demo");
+  assert.notEqual(readingPath.bodyChatDockPosition, "fixed");
+  assert.match(readingPath.layerLabels.reading, /READ \/ STATIC GUIDE/);
+  assert.match(readingPath.layerLabels.lab, /LAB \/ USER-TRIGGERED/);
   assert.match(readingPath.bibliographyNote, /The 4LO repository is private/);
   assert.match(readingPath.bibliographyNote, /selected original sources in its own Works Cited/);
   assert.match(readingPath.bibliographyNote, /G4LO is the broader foundational architecture/);
@@ -998,8 +1159,93 @@ try {
   assert.equal(readingPath.noPrivateRepositoryLink, true);
   assert.equal(readingPath.bigfootAtBottom, true);
 
+  const homepageWidthAudits = [];
+  for (const width of [375, 390, 430]) {
+    await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    const audit = await onlinePage.evaluate(`(() => ({
+      viewport: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      headerTop: document.querySelector('.site-header')?.getBoundingClientRect().top,
+      headerSafeTopPadding: getComputedStyle(document.querySelector('.site-header')).paddingTop,
+      navigationLinks: document.querySelectorAll('#home-destinations a').length,
+      viewportMeta: document.querySelector('meta[name="viewport"]')?.content || '',
+    }))()`);
+    assert.ok(audit.documentWidth <= width, `Homepage overflows at ${width}px: ${JSON.stringify(audit)}`);
+    assert.ok(audit.bodyWidth <= width, `Homepage body overflows at ${width}px: ${JSON.stringify(audit)}`);
+    assert.equal(audit.navigationLinks, 4);
+    assert.match(audit.viewportMeta, /viewport-fit=cover/);
+    assert.ok(
+      Number.parseFloat(audit.headerSafeTopPadding) >= 7,
+      `Header lost its safe-area fallback at ${width}px: ${JSON.stringify(audit)}`,
+    );
+    homepageWidthAudits.push(audit);
+  }
+  await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 375,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await onlinePage.evaluate(`(() => {
+    const size = document.querySelector('#site-text-size');
+    size.value = 'large';
+    size.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.documentElement.dataset.textSize === 'large'`),
+    "large text option on the main homepage",
+  );
+  const homepageLargeTextAudit = await onlinePage.evaluate(`(() => ({
+    rootFontSize: getComputedStyle(document.documentElement).fontSize,
+    documentWidth: document.documentElement.scrollWidth,
+    bodyWidth: document.body.scrollWidth,
+    viewport: window.innerWidth,
+  }))()`);
+  assert.ok(Number.parseFloat(homepageLargeTextAudit.rootFontSize) >= 18);
+  assert.ok(homepageLargeTextAudit.documentWidth <= homepageLargeTextAudit.viewport);
+  assert.ok(homepageLargeTextAudit.bodyWidth <= homepageLargeTextAudit.viewport);
+  await onlinePage.send("Emulation.setPageScaleFactor", { pageScaleFactor: 2 });
+  const browserZoomAudit = await onlinePage.evaluate(`(() => ({
+    visualScale: window.visualViewport?.scale ?? null,
+    viewport: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    bodyWidth: document.body.scrollWidth,
+  }))()`);
+  assert.equal(browserZoomAudit.visualScale, 2);
+  assert.ok(browserZoomAudit.documentWidth <= browserZoomAudit.viewport);
+  assert.ok(browserZoomAudit.bodyWidth <= browserZoomAudit.viewport);
+  await onlinePage.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
+  await onlinePage.evaluate(`(() => {
+    const contrast = document.querySelector('#site-high-contrast');
+    if (!contrast.checked) contrast.click();
+  })()`);
+  const highContrastRed = await onlinePage.evaluate(
+    `getComputedStyle(document.documentElement).getPropertyValue('--c64-red').trim()`,
+  );
+  assert.equal(highContrastRed, "#ff8a80");
+  await onlinePage.evaluate(`(() => {
+    const size = document.querySelector('#site-text-size');
+    size.value = 'standard';
+    size.dispatchEvent(new Event('change', { bubbles: true }));
+    const contrast = document.querySelector('#site-high-contrast');
+    if (contrast.checked) contrast.click();
+  })()`);
+  await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+
+  await browser.send("Target.activateTarget", { targetId: onlineTarget });
   await onlinePage.evaluate(
-    `document.querySelector('[data-testid="link-text-model-demo"]').click()`,
+    `document.querySelector('[data-testid="link-home-run-archon"]').click()`,
   );
   await waitFor(
     () =>
@@ -1059,8 +1305,8 @@ try {
   })()`);
   assert.equal(mascotStart.present, true);
   assert.match(mascotStart.source, /runway-msc-bigfoot-decal-144/);
-  assert.equal(mascotStart.trackHeight, 52);
-  assert.equal(mascotStart.trackWidth, 88);
+  assert.equal(mascotStart.trackHeight, 44);
+  assert.equal(mascotStart.trackWidth, 52);
   assert.equal(mascotStart.animationName, "archon-mascot-cross");
   assert.equal(mascotStart.iterationCount, "1");
   assert.equal(mascotStart.opacity, "1");
@@ -1291,70 +1537,39 @@ try {
   await press(onlinePage, "Enter");
 
   const axTree = await onlinePage.send("Accessibility.getFullAXTree");
-  const launchButton = axTree.nodes.find(
-    (node) =>
-      node.role?.value === "button" &&
-      node.name?.value?.toLowerCase().includes("launch menu"),
-  );
-  assert.ok(launchButton, "Launch menu must have a readable button name.");
-
-  await onlinePage.evaluate(
-    `document.querySelector('[data-testid="button-launch-menu"]').focus()`,
-  );
-  await press(onlinePage, "Enter");
-  await waitFor(
-    () =>
-      onlinePage.evaluate(
-        `document.querySelector('[data-testid="button-launch-menu"]').getAttribute('aria-expanded') === 'true'`,
-      ),
-    "Launch menu opened by keyboard",
-  );
-  const launchMathReferenceHref = await onlinePage.evaluate(
-    `document.querySelector('[data-testid="link-launch-math-reference"]')?.href || ''`,
-  );
-  assert.equal(launchMathReferenceHref, homepageMathLink.href);
-  const launchDestinations = await onlinePage.evaluate(`(() => {
-    const links = [...document.querySelectorAll('#launch-menu-panel a')];
-    const destinations = links.map((link) => link.getAttribute('href'));
-    return {
-      destinations,
-      unique: new Set(destinations).size === destinations.length,
-      textDemo: document.querySelector('[data-testid="link-launch-text-demo"]')?.getAttribute('href'),
-      countTest: document.querySelector('[data-testid="link-launch-count"]')?.getAttribute('href'),
-    };
-  })()`);
-  assert.equal(launchDestinations.unique, true, "Launch menu entries should lead to distinct destinations.");
-  assert.equal(launchDestinations.textDemo, "#public-demo");
-  assert.equal(launchDestinations.countTest, "#evidence-pilot");
-  const keyboardMenuPath = [];
-  let focusedLaunchLink = "";
-  for (let index = 0; index < 10 && focusedLaunchLink !== "link-launch-exercise"; index += 1) {
-    await press(onlinePage, "Tab");
-    focusedLaunchLink = await onlinePage.evaluate(
-      `document.activeElement?.getAttribute('data-testid') || ''`,
+  const topDestinationNames = axTree.nodes
+    .filter((node) => node.role?.value === "link")
+    .map((node) => node.name?.value || "")
+    .filter((name) => ["Run Archon", "Explore Anchor", "Device Lab", "Inspect Ledger"]
+      .some((label) => name.includes(label)));
+  for (const label of ["Run Archon", "Explore Anchor", "Device Lab", "Inspect Ledger"]) {
+    assert.ok(
+      topDestinationNames.some((name) => name.includes(label)),
+      `The accessibility tree must expose ${label} as a named link.`,
     );
-    keyboardMenuPath.push(focusedLaunchLink);
   }
-  assert.equal(focusedLaunchLink, "link-launch-exercise");
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="link-home-run-archon"]').focus()`,
+  );
   await press(onlinePage, "Enter");
   await waitFor(
     () =>
       onlinePage.evaluate(
-        `location.hash === '#g4lo-math' &&
-         document.activeElement?.id === 'g4lo-math'`,
+        `location.hash === '#public-demo' &&
+         document.activeElement?.id === 'public-demo'`,
       ),
-    "Launch menu navigated and focused the G4LO exercise",
+    "keyboard-selected Run Archon link loaded and focused the hosted demo",
   );
-
   await onlinePage.evaluate(
-    `document.querySelector('[data-testid="button-launch-menu"]').click()`,
+    `document.querySelector('[data-testid="link-home-device-lab"]').click()`,
   );
-  await press(onlinePage, "Escape");
-  const escapeRestoredFocus = await onlinePage.evaluate(
-    `document.querySelector('[data-testid="button-launch-menu"]').getAttribute('aria-expanded') === 'false' &&
-     document.activeElement === document.querySelector('[data-testid="button-launch-menu"]')`,
+  await waitFor(
+    () => onlinePage.evaluate(
+      `location.hash === '#benchmark-lab' &&
+       document.activeElement?.id === 'benchmark-lab'`,
+    ),
+    "Device Lab link focused the existing Benchmark Lab",
   );
-  assert.equal(escapeRestoredFocus, true);
 
   const onlineComparison = await loadAndCompare(onlinePage);
   assert.match(onlineComparison.geometry, /Normalized denominator \(unitless\): 5/);
@@ -1695,10 +1910,7 @@ try {
   assert.deepEqual(chatExternalRequests, [], "Chat and its speech test must not call a third-party endpoint.");
 
   await onlinePage.evaluate(
-    `document.querySelector('[data-testid="button-launch-menu"]').click()`,
-  );
-  await onlinePage.evaluate(
-    `document.querySelector('[data-testid="link-launch-benchmark"]').click()`,
+    `document.querySelector('[data-testid="link-home-device-lab"]').click()`,
   );
   await waitFor(
     () =>
@@ -1934,7 +2146,7 @@ try {
   onlinePage.close();
 
   const { page: backgroundPage, targetId: backgroundTarget } = await newPage({
-    url: baseUrl,
+    url: `${baseUrl}#g4lo-math`,
   });
   await waitFor(
     () =>
@@ -1943,7 +2155,6 @@ try {
       ),
     "background-stop test page and cached app shell",
   );
-  await backgroundPage.evaluate(`location.hash = '#g4lo-math'`);
   await loadSavedAndCompare(backgroundPage);
   await backgroundPage.evaluate(`(() => {
     window.__archonWorkerTerminationCount = 0;
@@ -1952,7 +2163,6 @@ try {
       window.__archonWorkerTerminationCount += 1;
       return originalTerminate.apply(this, args);
     };
-    document.querySelector('[data-testid="button-launch-menu"]').click();
   })()`);
   await openChat(backgroundPage);
   const backgroundPrompt = "Stop this local job when hidden.";
@@ -2111,15 +2321,8 @@ try {
   await backgroundPage.evaluate(
     `document.querySelector('[data-testid="button-chat-close"]').click()`,
   );
-  await waitFor(
-    () =>
-      backgroundPage.evaluate(
-        `Boolean(document.querySelector('[data-testid="link-launch-benchmark"]'))`,
-      ),
-    "Benchmark Lab link opened in Launch menu",
-  );
   await backgroundPage.evaluate(
-    `document.querySelector('[data-testid="link-launch-benchmark"]').click()`,
+    `document.querySelector('[data-testid="link-home-device-lab"]').click()`,
   );
   await waitFor(
     () =>
@@ -2190,7 +2393,7 @@ try {
   backgroundPage.close();
 
   const { page: offlinePage, targetId: offlineTarget } = await newPage({
-    url: baseUrl,
+    url: `${baseUrl}#g4lo-math`,
     offline: true,
   });
   await waitFor(
@@ -2211,25 +2414,18 @@ try {
     hash: location.hash,
     activeId: document.activeElement?.id
   })`);
-  assert.match(offlineInitialState.appStatus.toLowerCase(), /ready for offline launch/);
+  assert.match(offlineInitialState.appStatus.toLowerCase(), /can open offline/);
   assert.match(offlineInitialState.modelStatus, /Not verified/);
   assert.equal(offlineInitialState.online, false);
-  assert.equal(offlineInitialState.hash, "");
-  assert.match(offlineInitialState.heading, /language model/i);
-
-  await offlinePage.evaluate(
-    `document.querySelector('[data-testid="button-launch-menu"]').click()`,
-  );
-  await offlinePage.evaluate(
-    `document.querySelector('[data-testid="link-launch-exercise"]').click()`,
-  );
+  assert.equal(offlineInitialState.hash, "#g4lo-math");
+  assert.match(offlineInitialState.heading, /Intelligence under constraint/i);
   await waitFor(
     () =>
       offlinePage.evaluate(
         `location.hash === '#g4lo-math' &&
          document.activeElement?.id === 'g4lo-math'`,
       ),
-    "offline Launch menu navigation and focus",
+    "direct offline G4LO anchor navigation and focus",
   );
   const offlineComparison = await loadSavedAndCompare(offlinePage);
   assert.match(offlineComparison.geometry, /Normalized denominator \(unitless\): 5/);
@@ -2429,26 +2625,41 @@ try {
         status: "passed",
         browser: browserInfo.Browser,
         baseUrl,
+         firstLoad: {
+           ...initialLoadMetrics,
+           totalTransferredBytes: initialTransfer,
+           javascriptTransferredBytes: initialJsTransfer,
+           resourceCount: initialResources.length,
+           javascriptResources: initialJsResources.map((resource) => ({
+             url: resource.url,
+             transferBytes: resource.transferBytes,
+           })),
+           lazyModulesAfterScroll,
+         },
+         noJavaScriptHomepage: staticHomeAudit,
         staticMathReference: staticMathAudit,
         onlinePwaMetadata: pwaMetadata,
         publicModelBundles: pwaMetadata.modelBundleChecks,
         buildInfo: pwaMetadata.buildInfo,
         readingPath,
+        homepageResponsiveness: {
+          viewportAudits: homepageWidthAudits,
+          largeText: homepageLargeTextAudit,
+          browserZoom: browserZoomAudit,
+          highContrastRed,
+          chatDockIsNotFixed: readingPath.bodyChatDockPosition !== "fixed",
+        },
         accessibilitySettings: {
           accessibleName: accessibilityName,
           controls: accessibilityControls,
           escapeRestoredFocus: accessibilityEscape,
         },
         installInstructions,
-        launchMenu: {
-          accessibleName: launchButton.name.value,
-          mathReferenceHref: launchMathReferenceHref,
-          keyboardOpened: true,
-          tabReachedExerciseLink: focusedLaunchLink === "link-launch-exercise",
-          tabSequence: keyboardMenuPath,
-          navigationHash: "#g4lo-math",
-          sectionReceivedFocus: true,
-          escapeRestoredFocus,
+        topNavigation: {
+          accessibleNames: topDestinationNames,
+          keyboardSelectedRunArchon: true,
+          deviceLabNavigation: true,
+          launchMenuRemoved: true,
         },
         onlineComparison,
         chatDock: {
