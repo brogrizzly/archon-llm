@@ -134,7 +134,7 @@ for (const text of [
   "B = (E, M, T, S, H)",
   "not terms to add into one score",
   "correctness and useful output quality",
-  "repeated failures",
+  "repeatedly fails",
   "joules (J)",
   "bytes of peak memory",
   "seconds (s)",

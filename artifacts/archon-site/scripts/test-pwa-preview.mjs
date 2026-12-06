@@ -910,7 +910,7 @@ try {
           hasResourceBudget: Boolean(document.querySelector('#resource-budget')),
           hasResourceBudgetEquation: document.querySelector('#resource-budget')?.innerText.includes('B = (E, M, T, S, H)') ?? false,
           hasResourceBudgetUnknownHandling: document.querySelector('#resource-budget')?.innerText.includes('unknown, not zero or an estimate') ?? false,
-          hasResourceBudgetThermalProxy: document.querySelector('#resource-budget')?.innerText.includes('temperature rise is a separately labelled thermal proxy') ?? false,
+          hasResourceBudgetThermalProxy: document.querySelector('#resource-budget')?.innerText.includes('Temperature rise is a separately labelled thermal proxy') ?? false,
           hasResourceBudgetResearchQuestion: document.querySelector('#resource-budget')?.innerText.includes('How much useful intelligence can we deliver within the computational resources people already possess?') ?? false,
           hasDFieldConflict: document.querySelector('#state-example')?.innerText.includes('d ≤ d_max') ?? false,
           hasAuxiliaryUnits: document.querySelector('#state-example')?.innerText.includes('500 ms') &&
