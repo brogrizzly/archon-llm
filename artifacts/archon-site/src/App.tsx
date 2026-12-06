@@ -667,7 +667,7 @@ function AppContent() {
         </section>
 
         <ResearchRounds language={language} />
-        <p className="mx-auto max-w-[1120px] px-5 pb-4 text-sm text-morgan-muted md:px-12">
+        <nav className="mx-auto flex max-w-[1120px] flex-wrap gap-x-5 gap-y-2 px-5 pb-4 text-sm md:px-12" aria-label="Research strategy and future demonstrations">
           <a
             className="footer-link font-semibold text-morgan-yellow"
             href="#industry-applications"
@@ -675,7 +675,14 @@ function AppContent() {
           >
             Industry applications · hypotheses, not claims
           </a>
-        </p>
+          <a
+            className="footer-link font-semibold text-morgan-yellow"
+            href="#future-demonstrations"
+            data-testid="link-future-demonstrations"
+          >
+            Morgan &amp; G4LO · future demonstration goals
+          </a>
+        </nav>
 
         <section
           id="december-6-review"

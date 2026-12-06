@@ -109,14 +109,22 @@ silent or an automatic fallback for an offline local run.
 
 The demonstrations also have narrow boundaries:
 
-- **Morgan** is a prospective bounded creativity demonstration; the current
-  Morgan environment does not prove a general creative agent.
+- **Morgan** is a prospective bounded creativity demonstration and eventual
+  research goal; the current Morgan environment does not prove a general
+  creative agent.
 - **G4LO** is a prospective human-authorized workflow demonstration; the
   current exercise covers a bounded calculation, not the complete workflow or
   resolved Anchor formula.
 - **iPhone** is the first constrained hardware reference. Physical installation,
   inference, accessibility, battery, memory, and thermal acceptance remain
   pending.
+
+### Morgan and G4LO future demonstrations
+
+The owner’s G4LO trust framing is documented separately: claims are not truth,
+outputs are not proof, logs are not reality, and state is not authority.
+Verification remains mandatory, with the human as the “12th Gate.” See the
+[G4LO trust-boundary note](g4lo-trust-boundary.md).
 
 ## Research guardrails
 

@@ -204,6 +204,8 @@ assert.match(appSource, /An inspectable AI research prototype with experimental 
 assert.match(appSource, /Small enough to run\. Transparent enough to inspect\. Rigorous enough to test\./);
 assert.match(appSource, /Research & testing/);
 assert.match(appSource, /link-header-research-testing/);
+assert.match(appSource, /link-future-demonstrations/);
+assert.match(appSource, /Morgan &amp; G4LO · future demonstration goals/);
 assert.match(researchRoundsSource, /id="research-testing"/);
 assert.match(researchRoundsSource, /Language representation and architecture/);
 assert.match(researchRoundsSource, /Byte Latent Transformer \(BLT\) dynamic byte patches as a research candidate/);
@@ -235,6 +237,8 @@ assert.match(industrySource, /The goal isn’t to make money though, the goal is
 assert.match(industrySource, /curiosity-driven open-source research, not a/);
 assert.match(industrySource, /Three optional future directions/);
 assert.match(industrySource, /not a business case or promised benefits/);
+assert.match(industrySource, /where, when, and under what constraints/);
+assert.match(industrySource, /G4LO trust boundary/);
 assert.match(industrySource, /Archon Research Lab/);
 assert.match(industrySource, /Operating cost/);
 assert.match(industrySource, /Auditability/);
@@ -246,6 +250,14 @@ assert.match(industrySource, /not a proven environmental or privacy benefit/);
 assert.match(industrySource, /math\/#resource-budget/);
 assert.match(industrySource, /Morgan is a prospective bounded creativity demonstration/);
 assert.match(industrySource, /G4LO is a prospective human-authorized workflow demonstration/);
+assert.match(industrySource, /Morgan · future bounded creativity goal/);
+assert.match(industrySource, /morgan-and-g4lo-future-demonstrations/);
+assert.match(industrySource, /#g4lo-math/);
+assert.match(industrySource, /id="future-demonstrations"/);
+assert.match(staticHomeSource, /claims are not truth, outputs are not proof, logs are not reality, state is not authority/);
+assert.match(staticHomeSource, /Morgan’s bounded creativity demonstration/);
+assert.match(staticHomeSource, /not whether it is superior/);
+assert.match(staticHomeSource, /G4LO trust boundary/);
 assert.match(industrySource, /iPhone is the first constrained hardware reference/);
 assert.match(
   readmeSource,

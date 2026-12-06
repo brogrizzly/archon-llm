@@ -66,6 +66,10 @@
         margin-top: 1.5rem; padding: 1rem 1.1rem;
         border-left: 4px solid var(--coral); background: var(--panel);
       }
+      .trust-note {
+        margin: 0 0 1rem; padding: 1rem 1.1rem;
+        border-left: 4px solid var(--coral); background: var(--panel);
+      }
       nav.contents { margin-top: 1.5rem; }
       nav.contents ul { display: flex; flex-wrap: wrap; gap: 0.45rem 1.25rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
       main { padding-bottom: 4rem; }
@@ -266,6 +270,10 @@ recovered = elapsed_ms >= min_recovery_ms
           <h2 id="state-title">Six documented state fields</h2>
           <span class="status-tag">SOURCE MEANINGS · UNITS OPEN</span>
         </header>
+        <blockquote class="trust-note">
+          <p><strong>G4LO is a fancy calculator with trust issues and a ledger.</strong> That is the owner’s plain-language shorthand, not the full definition of the wider G4LO environment.</p>
+          <p>Claims are not truth. Outputs are not proof. Logs are not reality. State is not authority. Verification remains mandatory. The human remains the “12th Gate.”</p>
+        </blockquote>
         <div class="five-parts">
           <section class="part">
             <h3>Explain</h3>
@@ -658,14 +666,14 @@ w = min(1, N_eff / N_req) × V</pre>
           <dt>EOS</dt><dd>EOS is an end-of-sequence marker showing that generation stopped, not that the answer is correct.</dd>
           <dt>Experimental quantized runtime</dt><dd>The current browser pilot stores experimental row-wise INT8 weights but dequantizes their values for floating-point computation, so it does not perform genuine integer arithmetic.</dd>
           <dt>Independent quantized model</dt><dd>An independently trained model using genuinely quantized computation is a development objective, not an implemented Archon model.</dd>
-          <dt>G4LO</dt><dd>G4LO is the foundational architecture and human-governed computational environment, while the formula tested in this preview is only one bounded, issue-specific part of it.</dd>
+          <dt>G4LO</dt><dd>G4LO is the foundational architecture and human-governed computational environment; the owner’s shorthand calls it “a fancy calculator with trust issues and a ledger,” where claims are not truth, outputs are not proof, logs are not reality, state is not authority, verification is mandatory, and the human is the “12th Gate.”</dd>
           <dt>6+1 architecture</dt><dd>The phrase “6+1 architecture” is not in the pinned G4LO sources reviewed; those sources separately describe six state fields and seven interface layers.</dd>
           <dt>MathCore</dt><dd>MathCore is the mathematical-validation layer intended to check calculations and constraints independently of language-model predictions.</dd>
           <dt>ProofGate</dt><dd>ProofGate is the action-validation and authorization layer intended to enforce the required human approval boundary.</dd>
           <dt>Ledger</dt><dd>Ledger is the persistent, inspectable history intended to record state changes and their provenance, and browser chat history is not this state Ledger.</dd>
-          <dt>Morgan</dt><dd>Morgan is the interactive experimental environment for exploring and inspecting Archon prototypes, not evidence that the complete agent is implemented.</dd>
+          <dt>Morgan</dt><dd>Morgan is a prospective bounded creativity demonstration and interactive experimental environment, not a general creative agent or evidence that the complete agent is implemented.</dd>
           <dt>BLT</dt><dd>BLT (Byte Latent Transformer) is a research candidate for byte-level modeling and is not implemented in Archon.</dd>
-          <dt>Triangle Doctrine</dt><dd>The Triangle Doctrine says Probability proposes, MathCore validates, the Ledger remembers, a Human authorizes, and Reality has the last word.</dd>
+          <dt>Triangle Doctrine</dt><dd>The Triangle Doctrine says Probability proposes, MathCore validates, the Ledger remembers, a Human authorizes as the “12th Gate,” and Reality has the last word.</dd>
           <dt>Battery is Truth — Resource Budget</dt><dd>The proposed vector B=(E,M,T,S,H) keeps energy, peak memory, time, storage, and heat as separate resource quantities rather than a summed score.</dd>
         </dl>
         <details>
