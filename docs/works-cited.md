@@ -49,10 +49,20 @@ G4LO. “Day 26 — Correlated Authority Prototype Formula.” *4lo*, GitHub,
 https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/docs/DAY_26_CORRELATED_AUTHORITY_PROTOTYPE_FORMULA.md.
 Accessed 30 Oct. 2026.
 
+G4LO. “correlatedAuthority.redteam.test.ts.” *4lo*, private GitHub repository,
+commit 62edfb6ad70897fa15ae87cec543641ba05eec18. Accessed 6 Dec. 2026.
+https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/prototypes/day26/correlatedAuthority.redteam.test.ts.
+
+G4LO. “correlatedAuthority.ts.” *4lo*, private GitHub repository,
+commit 62edfb6ad70897fa15ae87cec543641ba05eec18. Accessed 6 Dec. 2026.
+https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/prototypes/day26/correlatedAuthority.ts.
+
 G4LO. “EUCLIDEAN_PASS.md.” *4lo*, private GitHub repository,
 commit 62edfb6ad70897fa15ae87cec543641ba05eec18. Accessed 5 Dec. 2026.
 The Archon source review is in
 [`4lo-math-scan.md`](4lo-math-scan.md); direct repository access is required.
+Pinned source:
+https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/docs/EUCLIDEAN_PASS.md.
 
 G4LO. “EnergyProofEngine.ts.” *4lo*, private GitHub repository,
 commit 62edfb6ad70897fa15ae87cec543641ba05eec18. Accessed 5 Dec. 2026.

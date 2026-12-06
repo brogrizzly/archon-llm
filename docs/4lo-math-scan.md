@@ -79,23 +79,42 @@ temperature.
 
 ### Correlated authority and reported test counts
 
-The pinned Day 26 formula and `prototypes/day26/correlatedAuthority.ts`
-describe a bounded structural provenance heuristic. The implementation
-clusters observations using configured shared lineage dimensions and returns
-an effective evidence count based on cluster count. Its formula document
-defines `κ=N_eff/N` and `E=1−κ` as descriptive quantities, explicitly not as
-probability, statistical independence, calibrated risk, or production
-consensus. Authorization is a separate conjunction of explicit capability,
-authorization evidence, allowed authority source, proposal provenance, and
-no self-grant; promotion remains human-only.
+At the later pinned source snapshot
+`62edfb6ad70897fa15ae87cec543641ba05eec18`,
+`prototypes/day26/correlatedAuthority.ts` implements
+`assessCorrelatedConsensus` by connecting observations that share configured
+provenance dimensions and counting the resulting connected components:
+`effectiveIndependentEvidenceCount = clusters.length`. Shared `targetId` alone
+does not join a cluster. The function has no `ρ` input and does not calculate
+the equal-pairwise-correlation expression
+`N_eff=N/(1+(N-1)ρ)` or a multiplicative authority weight. Its authorization
+evaluation is a separate explicit gate.
 
-The pinned formula document reports **16 Day 26 test files / 152 tests
-passed** at its stated implementation checkpoint. This count is source-reported
-and was not reproduced in the Archon workspace. The same document reports
-broader repository test/build issues and labels the prototype
-`SOFTWARE_MODEL_ONLY`, `physicalValidation: false`, and
-`requiresReplication: true`; see the pinned Day 26 document in
-[`works-cited.md`](works-cited.md).
+The pinned `correlatedAuthority.redteam.test.ts` contains 10 test cases for
+authorization-stage separation, independent roots, shared sources, shared
+model/prompt lineage, time bursts, mixed 1,100-observation support, ID churn,
+missing evidence, consequence limits, and deterministic replay. This scan read
+the source and tests through the GitHub integration; it did not execute them.
+The recursive tree at the pinned later snapshot contains 11 `.test.ts` files
+under `prototypes/day26/`.
+
+The Day 26 formula document records **16 test files / 152 tests passed** at
+earlier implementation checkpoint
+`1044661d9f7d5758464bdb04bf148f73d3b7e28b`. That is a source-reported,
+historical result, not a test count reproduced here. The later tree's 11 files
+do not match that older figure; the difference between snapshots is not
+reconciled. The formula document also records wider repository test/build
+issues and labels the prototype `SOFTWARE_MODEL_ONLY`,
+`physicalValidation: false`, and `requiresReplication: true`; see the pinned
+Day 26 document in [`works-cited.md`](works-cited.md).
+
+The Archon page therefore presents the equal-correlation calculation and
+validity-weight formula only as a distinct proposal. Its structured copy is
+stored at
+[`artifacts/archon-site/src/content/anchor-math-cards.json`](../artifacts/archon-site/src/content/anchor-math-cards.json)
+and generated into static HTML at build time. Identical copied evidence may be
+assigned full dependence by a conservative provenance policy, but shared model
+weights alone do not establish a statistical correlation value of `ρ=1`.
 
 These source notes do not modify G4LO or make its private test suite part of
 Archon's verified test results.
