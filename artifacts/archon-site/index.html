@@ -64,10 +64,12 @@
         <header aria-label="Archon">
           <span class="static-mark" aria-hidden="true">A</span>
           <a class="static-wordmark" href="#static-reading" aria-label="archon. home">archon.</a>
+          <a href="#research-testing" aria-label="Research and testing roadmap">Research / testing</a>
         </header>
         <p class="static-kicker">Morgan / an inspectable experiment</p>
         <h1>Intelligence under constraint.</h1>
-        <p class="static-lead">One device. Open mathematics. Human authority.</p>
+        <p class="static-lead">An inspectable AI research prototype with experimental quantized inference.</p>
+        <p class="static-lead">Small enough to run. Transparent enough to inspect. Rigorous enough to test.</p>
         <p>Can we build useful AI that runs locally, consumes fewer resources and shows its work?</p>
         <p>Archon is local-first, human-governed agentic software in development. Its language model is one component, not the whole system. The full agent is not implemented.</p>
 
@@ -93,12 +95,73 @@
           <h2 id="static-evidence">What is measured—and what is not</h2>
           <div class="static-grid">
             <p><strong>71.8% smaller file:</strong> experimental INT8 weight storage compared with its F32 reference. The browser dequantizes the values and computes in floating point; this is not genuine integer arithmetic.</p>
-            <p><strong>19/20* host output agreement:</strong> identical raw completions from F32 and experimental INT8 across 20 fixed prompts.</p>
+            <p><strong>December 4 historical baseline — 19/20* host output agreement:</strong> identical raw completions from F32 and experimental INT8 across 20 fixed prompts.</p>
             <p><strong>2B candidate:</strong> a counted design proposal, not a trained model.</p>
             <p><strong>Phone validation:</strong> physical iPhone performance, battery and thermal behavior have not been verified.</p>
           </div>
-          <p><strong>*</strong> Original host PyTorch CPU comparison. Output agreement is not correctness or phone performance.</p>
+          <p><strong>*</strong> Original host PyTorch CPU comparison. Output agreement is not accuracy or phone performance.</p>
           <p>“Battery is truth” is a measurement principle and energy-per-token design goal, not a claim of proven battery life or energy savings.</p>
+        </section>
+
+        <section id="research-testing" class="static-panel" aria-labelledby="static-research">
+          <p class="static-kicker">DECEMBER 6 REVIEW · HISTORICAL EVIDENCE LABELLED</p>
+          <h2 id="static-research">Research and testing roadmap</h2>
+          <p>These seven rounds are proposed work, not seven completed tests. Each round needs a repeatable procedure, recorded measurements, failures, evidence and a dated checkpoint. iPhone is the first physical reference platform.</p>
+          <figure aria-labelledby="static-triangle-caption">
+            <svg viewBox="0 0 360 190" role="img" aria-labelledby="triangle-title triangle-description" width="360" height="190" style="max-width:100%;height:auto">
+              <title id="triangle-title">Triangle Doctrine roles</title>
+              <desc id="triangle-description">Probability proposes at the top. MathCore validates on the lower left. Ledger remembers on the lower right. Human authorizes below the triangle.</desc>
+              <path d="M180 18 L42 148 L318 148 Z" fill="none" stroke="#59d3dc" stroke-width="3"/>
+              <circle cx="180" cy="18" r="7" fill="#ffd85a"/>
+              <circle cx="42" cy="148" r="7" fill="#ff8a80"/>
+              <circle cx="318" cy="148" r="7" fill="#ffd85a"/>
+              <text x="180" y="45" text-anchor="middle" fill="#f4f4f4" font-size="15">Probability proposes</text>
+              <text x="42" y="128" text-anchor="start" fill="#f4f4f4" font-size="14">MathCore validates</text>
+              <text x="318" y="128" text-anchor="end" fill="#f4f4f4" font-size="14">Ledger remembers</text>
+              <text x="180" y="184" text-anchor="middle" fill="#ffd85a" font-size="15">Human authorizes</text>
+            </svg>
+            <figcaption id="static-triangle-caption">Text equivalent: Archon probability proposes; MathCore validates; Ledger remembers; Human authorizes. These are intended roles, not proof that a complete agent is implemented.</figcaption>
+          </figure>
+          <div class="static-grid">
+            <details>
+              <summary>01 · Runtime — reliable local inference</summary>
+              <dl><dt>Reproducible criteria</dt><dd>Load each verified public bundle, run a frozen prompt, record output and finish reason, then repeat after an offline relaunch.</dd><dt>Measured result</dt><dd>Today: hosted page and offline-shell readiness reached in browser; no saved-weight offline inference result from this run.</dd><dt>Failure record</dt><dd>The fresh browser run stopped at the no-JavaScript evidence check before saved-weight reload or inference.</dd><dt>Evidence / checkpoint</dt><dd>Prior Chromium evidence is historical; current round remains PROPOSED / NOT RUN to completion.</dd></dl>
+            </details>
+            <details>
+              <summary>02 · Quantization — compression versus accuracy</summary>
+              <dl><dt>Reproducible criteria</dt><dd>Use the same 20 fixed prompts, source checkpoint, greedy settings and host; compare bytes, raw outputs, exact-task correctness and finish reasons separately.</dd><dt>Measured result</dt><dd>December 4 host baseline: F32 384,120 bytes; experimental INT8 108,472 bytes; 71.8% smaller; 19/20 raw completions matched.</dd><dt>Failure record</dt><dd>One completion changed. Matching is not accuracy. Weights are dequantized for floating-point compute; genuine integer computation is not established.</dd><dt>Evidence / checkpoint</dt><dd><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/public-bpe-quantization-pilot.md">Historical host comparison</a>. This is not a new December 6 run.</dd></dl>
+            </details>
+            <details>
+              <summary>03 · Device constraints — time, battery, memory, heat</summary>
+              <dl><dt>Reproducible criteria</dt><dd>On the same iPhone model and OS, record cold/warm load, elapsed time, available memory and thermal state. Run a controlled fixed-prompt baseline separately from a deliberately heavier battery-stress workload.</dd><dt>Measured result</dt><dd>No physical-device, battery, energy-per-token, memory or thermal measurements.</dd><dt>Failure record</dt><dd>No device run is available; do not infer from browser timing or battery percentage.</dd><dt>Evidence / checkpoint</dt><dd>iPhone is the first physical reference platform. PROPOSED / NOT RUN.</dd></dl>
+            </details>
+            <details>
+              <summary>04 · MathCore — independent mathematical verification</summary>
+              <dl><dt>Reproducible criteria</dt><dd>Compare model text against separately calculated fixtures, including 3–4–5 and zero displacement, then test defined boundaries and invalid inputs.</dd><dt>Measured result</dt><dd>Current workspace regression: 21 Anchor-core tests passed, including the editable displacement fixture. This is not a complete G4LO-formula validation round.</dd><dt>Failure record</dt><dd>The full G4LO formula and its Pi, numerator and policy semantics remain unresolved.</dd><dt>Evidence / checkpoint</dt><dd><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/4lo-math-scan.md">Pinned-source review</a>. Round remains open.</dd></dl>
+            </details>
+            <details>
+              <summary>05 · Language — strict UTF-8 and multilingual input/output</summary>
+              <dl><dt>Reproducible criteria</dt><dd>Freeze exact bytes for ASCII, multiple scripts, emoji, combining marks and malformed sequences; score held-out tasks separately from codec round-trips.</dd><dt>Measured result</dt><dd>Direct UTF-8 synthetic count pairs: seeds 11, 22 and 33 scored 5/10, 2/10 and 3/10 against a 9/10 target. Codec boundary tests pass in the workspace.</dd><dt>Failure record</dt><dd>None of the three seeds met the target. Codec round-trip coverage does not establish multilingual model quality.</dd><dt>Evidence / checkpoint</dt><dd><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/evidence-pilot-evaluation.md">Three-seed results</a>. Historic pilot evidence; new round not run.</dd></dl>
+            </details>
+            <details>
+              <summary>06 · Safety — hallucinations, false premises, uncertainty</summary>
+              <dl><dt>Reproducible criteria</dt><dd>Freeze cases with missing facts, false premises and uncertainty; score unsupported answers, clear refusals and false confidence without treating a unit test as a red-team result.</dd><dt>Measured result</dt><dd>No dedicated safety benchmark has been completed.</dd><dt>Failure record</dt><dd>Prompt-injection, data-poisoning and adversarial benchmark coverage remain open.</dd><dt>Evidence / checkpoint</dt><dd><a href="https://github.com/brogrizzly/archon-llm/blob/main/AGENTS.md">Current governance record</a>. PROPOSED / NOT RUN.</dd></dl>
+            </details>
+            <details>
+              <summary>07 · Human experience — accessibility, offline use, usability</summary>
+              <dl><dt>Reproducible criteria</dt><dd>Check 375, 390 and 430 px layouts, large text, keyboard order, labels and result announcements; separately validate Home Screen install, VoiceOver and offline use on iPhone.</dd><dt>Measured result</dt><dd>Past browser checks are historical; physical iPhone and VoiceOver acceptance remain outstanding.</dd><dt>Failure record</dt><dd>Current production serves the manifest as text/plain; Safari compatibility is not verified. Today's browser retest did not reach the phone-layout assertions.</dd><dt>Evidence / checkpoint</dt><dd><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/static-reading-layer-acceptance-gate.md">Previous workspace browser record</a>. PROPOSED / NOT RUN on physical device.</dd></dl>
+            </details>
+          </div>
+          <h3>December 6 deployment check</h3>
+          <p>Fresh HTTP check: production build-info returned valid JSON for <code>776f966ce7dc</code>; workspace and GitHub main were at <code>4ba92bd</code>. Both public model files matched their pinned SHA-256 values: F32, 384,120 bytes; INT8, 108,472 bytes. The deployment is not at current main. The browser retest reached service-worker and offline-shell readiness, then failed the no-JavaScript check because the deployed page lacks the new 19/20* explanation. Saved-weight offline inference and corrupted-file recovery were not reverified in that run.</p>
+          <h3>First personal release checklist</h3>
+          <ul>
+            <li>Pending: resolve generated mockup drift and bring production to the reviewed workspace/GitHub main.</li>
+            <li>Verified today: production download byte counts and SHA-256 values; build-info is JSON.</li>
+            <li>Pending: recheck persistent model storage, airplane-mode inference and damaged-save recovery on the exact release build.</li>
+            <li>Pending: physical iPhone timing, concurrent workloads, heat, battery stress versus controlled baseline, and energy instrumentation.</li>
+            <li>Pending: independent MathCore validation beyond the bounded fixture, safety evaluation, mobile accessibility and VoiceOver acceptance.</li>
+          </ul>
         </section>
 
         <section class="static-panel" aria-labelledby="static-glossary">

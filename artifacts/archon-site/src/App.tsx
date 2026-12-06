@@ -8,6 +8,7 @@ import {
 } from '@/components/accessibility-settings';
 import { getPwaInstallCopy } from '@/components/pwa-install-copy';
 import { ProjectExplainer } from '@/components/project-explainer';
+import { ResearchRounds } from '@/components/research-rounds';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 
@@ -49,18 +50,21 @@ type HomeStatusCopy = {
 };
 
 const homePresentation: Record<SiteLanguage, {
+  positioning: string;
   subtitle: string;
   destinationsTitle: string;
-  destinations: [HomePathCopy, HomePathCopy, HomePathCopy, HomePathCopy];
+  destinations: [HomePathCopy, HomePathCopy, HomePathCopy, HomePathCopy, HomePathCopy];
   evidenceTitle: string;
   evidence: HomeStatusCopy[];
   evidenceNote: string;
 }> = {
   "en-US": {
-    subtitle: "One device. Open mathematics. Human authority.",
+    positioning: "An inspectable AI research prototype with experimental quantized inference.",
+    subtitle: "Small enough to run. Transparent enough to inspect. Rigorous enough to test.",
     destinationsTitle: "Explore Archon",
     destinations: [
       { title: "Run Archon", detail: "Hosted text pilot · Replit + internet" },
+      { title: "Research & testing", detail: "Seven proposed rounds · evidence kept separate" },
       { title: "Explore Anchor", detail: "Math notes · formula unresolved" },
       { title: "Device Lab", detail: "Browser tests · phone checks manual" },
       { title: "Inspect Ledger", detail: "Evidence and open questions" },
@@ -75,10 +79,12 @@ const homePresentation: Record<SiteLanguage, {
     evidenceNote: "The * marks the original host PyTorch CPU comparison: 19 of 20 fixed prompts produced identical raw completions from the F32 and experimental INT8 files. That is output agreement—not correctness or phone performance. The 71.8% figure compares file sizes only; this browser runtime dequantizes weights for floating-point computation.",
   },
   "en-GB": {
-    subtitle: "One device. Open mathematics. Human authority.",
+    positioning: "An inspectable AI research prototype with experimental quantised inference.",
+    subtitle: "Small enough to run. Transparent enough to inspect. Rigorous enough to test.",
     destinationsTitle: "Explore Archon",
     destinations: [
       { title: "Run Archon", detail: "Hosted text pilot · Replit + internet" },
+      { title: "Research & testing", detail: "Seven proposed rounds · evidence kept separate" },
       { title: "Explore Anchor", detail: "Maths notes · formula unresolved" },
       { title: "Device Lab", detail: "Browser tests · phone checks manual" },
       { title: "Inspect Ledger", detail: "Evidence and open questions" },
@@ -93,10 +99,12 @@ const homePresentation: Record<SiteLanguage, {
     evidenceNote: "The * marks the original host PyTorch CPU comparison: 19 of 20 fixed prompts produced identical raw completions from the F32 and experimental INT8 files. That is output agreement—not correctness or phone performance. The 71.8% figure compares file sizes only; this browser runtime dequantises weights for floating-point computation.",
   },
   es: {
-    subtitle: "Un dispositivo. Matemáticas abiertas. Autoridad humana.",
+    positioning: "Un prototipo de investigación de IA inspeccionable con inferencia cuantizada experimental.",
+    subtitle: "Lo bastante pequeño para ejecutarse. Transparente para inspeccionarlo. Riguroso para probarlo.",
     destinationsTitle: "Explora Archon",
     destinations: [
       { title: "Ejecutar Archon", detail: "Texto en Replit · requiere internet" },
+      { title: "Investigación y pruebas", detail: "Siete rondas propuestas · evidencia separada" },
       { title: "Explorar Anchor", detail: "Notas matemáticas · fórmula sin resolver" },
       { title: "Laboratorio de dispositivos", detail: "Pruebas en navegador · móvil manual" },
       { title: "Inspeccionar Ledger", detail: "Evidencia y preguntas abiertas" },
@@ -111,10 +119,12 @@ const homePresentation: Record<SiteLanguage, {
     evidenceNote: "El * señala la comparación original con PyTorch en la CPU del ordenador: 19 de 20 solicitudes fijas produjeron respuestas sin procesar idénticas con los archivos F32 e INT8 experimental. Coincidir no demuestra que sean correctas ni mide el rendimiento en un teléfono. El 71,8 % solo compara tamaños de archivo; el navegador convierte los pesos a coma flotante para calcular.",
   },
   fr: {
-    subtitle: "Un appareil. Des mathématiques ouvertes. Une autorité humaine.",
+    positioning: "Un prototype de recherche en IA inspectable, avec une inférence quantifiée expérimentale.",
+    subtitle: "Assez petit pour fonctionner. Assez transparent pour être inspecté. Assez rigoureux pour être testé.",
     destinationsTitle: "Explorer Archon",
     destinations: [
       { title: "Lancer Archon", detail: "Texte hébergé sur Replit · internet requis" },
+      { title: "Recherche et tests", detail: "Sept étapes proposées · preuves séparées" },
       { title: "Explorer Anchor", detail: "Notes de maths · formule non résolue" },
       { title: "Laboratoire d’appareils", detail: "Tests navigateur · téléphone manuel" },
       { title: "Inspecter le Ledger", detail: "Preuves et questions ouvertes" },
@@ -129,10 +139,12 @@ const homePresentation: Record<SiteLanguage, {
     evidenceNote: "Le * signale la comparaison d’origine avec PyTorch CPU sur l’ordinateur : 19 requêtes fixes sur 20 ont produit des sorties brutes identiques avec les fichiers F32 et INT8 expérimentaux. Cette concordance ne prouve ni l’exactitude ni les performances sur téléphone. Les 71,8 % comparent seulement la taille des fichiers ; le navigateur reconvertit les poids en virgule flottante pour calculer.",
   },
   ja: {
-    subtitle: "一台の端末。公開された数学。人間の権限。",
+    positioning: "実験的な量子化推論を備えた、検証可能なAI研究プロトタイプ。",
+    subtitle: "実行できる小ささ。検証できる透明性。試験に耐える厳密さ。",
     destinationsTitle: "Archonを探る",
     destinations: [
       { title: "Archonを実行", detail: "Replit上のテキスト生成 · インターネットが必要" },
+      { title: "研究とテスト", detail: "提案中の7段階 · 証拠は分けて表示" },
       { title: "Anchorを探る", detail: "数式ノート · 式は未解決" },
       { title: "端末ラボ", detail: "ブラウザ試験 · 実機試験は未実施" },
       { title: "Ledgerを確認", detail: "証拠と未解決の質問" },
@@ -147,10 +159,12 @@ const homePresentation: Record<SiteLanguage, {
     evidenceNote: "* は、ホストのPyTorch CPUで行った元の比較を示します。固定入力20件のうち19件で、F32と実験的なINT8の生の出力が一致しました。一致は正しさやスマートフォンでの性能を証明しません。71.8%はファイルサイズの比較のみで、現在のブラウザ実行では重みを浮動小数点に変換して計算します。",
   },
   ko: {
-    subtitle: "기기 하나. 열린 수학. 인간의 권한.",
+    positioning: "실험적 양자화 추론을 포함한, 검증 가능한 AI 연구 프로토타입.",
+    subtitle: "실행할 수 있을 만큼 작게. 살펴볼 수 있을 만큼 투명하게. 시험할 수 있을 만큼 엄격하게.",
     destinationsTitle: "Archon 둘러보기",
     destinations: [
       { title: "Archon 실행", detail: "Replit 호스팅 텍스트 · 인터넷 필요" },
+      { title: "연구 및 테스트", detail: "제안된 7개 단계 · 근거를 구분해 표시" },
       { title: "Anchor 살펴보기", detail: "수학 노트 · 공식 미해결" },
       { title: "기기 실험실", detail: "브라우저 테스트 · 실제 기기 테스트 대기" },
       { title: "Ledger 확인", detail: "근거와 미해결 질문" },
@@ -165,10 +179,12 @@ const homePresentation: Record<SiteLanguage, {
     evidenceNote: "*는 호스트 PyTorch CPU에서 진행한 최초 비교를 뜻합니다. 고정 프롬프트 20개 중 19개에서 F32와 실험적 INT8의 원시 출력이 동일했습니다. 출력 일치는 정답이나 휴대전화 성능을 증명하지 않습니다. 71.8%는 파일 크기만 비교하며 현재 브라우저 런타임은 계산할 때 가중치를 부동소수점으로 변환합니다.",
   },
   uk: {
-    subtitle: "Один пристрій. Відкрита математика. Влада людини.",
+    positioning: "Експериментальний прототип досліджень ШІ, який можна перевірити, з дослідницьким квантованим виведенням.",
+    subtitle: "Достатньо малий для запуску. Прозорий для перевірки. Достатньо строгий для тестування.",
     destinationsTitle: "Дослідити Archon",
     destinations: [
       { title: "Запустити Archon", detail: "Текст на Replit · потрібен інтернет" },
+      { title: "Дослідження й тестування", detail: "Сім запропонованих раундів · докази окремо" },
       { title: "Дослідити Anchor", detail: "Математичні нотатки · формулу не розв’язано" },
       { title: "Лабораторія пристроїв", detail: "Тести в браузері · телефон окремо" },
       { title: "Перевірити Ledger", detail: "Докази й відкриті питання" },
@@ -215,6 +231,7 @@ const homeCopy: Record<SiteLanguage, {
   bigfootAlt: string;
   start: string;
   research: string;
+  researchTesting: string;
   badge: string;
   title: string;
   intro: string;
@@ -235,6 +252,7 @@ const homeCopy: Record<SiteLanguage, {
     skip: 'Skip to content', mainNavigation: 'Main navigation',
     bigfootAlt: 'Bigfoot carries the Morgan Company surfboard with a pink moth on its tip.',
     start: 'Beginner guide', research: 'Sources & project files',
+    researchTesting: 'Research & testing',
     badge: 'Independent experiment · iPhone-first',
     title: 'Intelligence under constraint.',
     intro: 'Can we build useful AI that runs locally, consumes fewer resources and shows its work?',
@@ -254,6 +272,7 @@ const homeCopy: Record<SiteLanguage, {
     skip: 'Skip to content', mainNavigation: 'Main navigation',
     bigfootAlt: 'Bigfoot carries the Morgan Company surfboard with a pink moth on its tip.',
     start: 'Beginner guide', research: 'Sources & project files',
+    researchTesting: 'Research & testing',
     badge: 'Independent experiment · iPhone-first',
     title: 'Intelligence under constraint.',
     intro: 'Can we build useful AI that runs locally, consumes fewer resources and shows its work?',
@@ -273,6 +292,7 @@ const homeCopy: Record<SiteLanguage, {
     skip: 'Saltar al contenido', mainNavigation: 'Navegación principal',
     bigfootAlt: 'Bigfoot lleva la tabla de surf de Morgan Company con una polilla rosa en la punta.',
     start: 'Guía para principiantes', research: 'Fuentes y archivos del proyecto',
+    researchTesting: 'Investigación y pruebas',
     badge: 'Experimento independiente · pregunta centrada en iPhone',
     title: 'Inteligencia bajo límites.',
     intro: '¿Podemos crear una IA útil que funcione localmente, use menos recursos y muestre cómo llega a sus respuestas?',
@@ -292,6 +312,7 @@ const homeCopy: Record<SiteLanguage, {
     skip: 'Aller au contenu', mainNavigation: 'Navigation principale',
     bigfootAlt: 'Bigfoot porte la planche de surf de Morgan Company avec un papillon rose à son extrémité.',
     start: 'Guide pour débuter', research: 'Sources et fichiers du projet',
+    researchTesting: 'Recherche et tests',
     badge: 'Expérience indépendante · approche iPhone d’abord',
     title: 'Intelligence sous contrainte.',
     intro: 'Peut-on créer une IA utile qui fonctionne localement, consomme moins de ressources et montre son travail ?',
@@ -311,6 +332,7 @@ const homeCopy: Record<SiteLanguage, {
     skip: '本文へ移動', mainNavigation: 'メインナビゲーション',
     bigfootAlt: 'Bigfoot が先端にピンクの蛾がいる Morgan Company のサーフボードを運んでいます。',
     start: '初心者向けガイド', research: '出典とプロジェクト資料',
+    researchTesting: '研究とテスト',
     badge: '独立した実験 · iPhoneを起点に考える',
     title: '制約の中のインテリジェンス。',
     intro: '役立つAIを端末内で動かし、資源の使用を抑え、その処理を示すことはできるでしょうか。',
@@ -330,6 +352,7 @@ const homeCopy: Record<SiteLanguage, {
     skip: '본문으로 건너뛰기', mainNavigation: '주요 탐색',
     bigfootAlt: 'Bigfoot이 끝에 분홍색 나방이 있는 Morgan Company 서핑보드를 들고 있습니다.',
     start: '초보자 안내', research: '출처 및 프로젝트 파일',
+    researchTesting: '연구 및 테스트',
     badge: '독립 실험 · 아이폰부터 살펴보기',
     title: '제약 속의 지능.',
     intro: '유용한 AI를 기기 안에서 실행하고, 자원을 적게 쓰며, 어떻게 답했는지 보여줄 수 있을까요?',
@@ -349,6 +372,7 @@ const homeCopy: Record<SiteLanguage, {
     skip: 'Перейти до вмісту', mainNavigation: 'Головна навігація',
     bigfootAlt: 'Бігфут несе дошку для серфінгу Morgan Company із рожевим метеликом на кінці.',
     start: 'Пояснення для початківців', research: 'Джерела й файли проєкту',
+    researchTesting: 'Дослідження й тестування',
     badge: 'Незалежний експеримент · спершу питання iPhone',
     title: 'Інтелект в умовах обмежень.',
     intro: 'Чи можна створити корисний ШІ, що працює локально, споживає менше ресурсів і показує свою роботу?',
@@ -449,6 +473,7 @@ function AppContent() {
   };
   const homePaths = [
     { id: "run-archon", href: "#public-demo", activate: focusTextDemo },
+    { id: "research-testing", href: "#research-testing" },
     { id: "explore-anchor", href: `${mathReferenceUrl}#anchor-title` },
     { id: "device-lab", href: "#benchmark-lab", activate: focusBenchmarkLab },
     { id: "inspect-ledger", href: `${mathReferenceUrl}#ledger` },
@@ -546,6 +571,9 @@ function AppContent() {
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{text.skip}</a>
       <header className="site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%]">
         <Mark />
+        <nav aria-label={text.mainNavigation} className="site-header-research-nav">
+          <a href="#research-testing" data-testid="link-header-research-testing">{text.researchTesting}</a>
+        </nav>
         <div className="order-2 ml-auto flex shrink-0 items-center gap-2">
           <AccessibilitySettings />
         </div>
@@ -556,6 +584,7 @@ function AppContent() {
           <div className="home-intro">
             <p className="home-kicker font-code"><span aria-hidden="true" />{text.badge}</p>
             <h1 id="hero-title" className="hero-title">{text.title}</h1>
+            <p className="home-positioning" data-testid="home-positioning">{presentation.positioning}</p>
             <p className="home-subtitle" data-testid="home-subtitle">{presentation.subtitle}</p>
             <p className="home-question" data-testid="home-question">{text.intro}</p>
             <div className="energy-goal" data-testid="energy-per-token-goal">
@@ -631,6 +660,8 @@ function AppContent() {
             </div>
           </div>
         </section>
+
+        <ResearchRounds language={language} />
 
         <section id="use-archon" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="use-title">
           <div className="layer-transition layer-transition-lab" data-testid="interactive-layer-label">
