@@ -125,6 +125,58 @@
           ]
         }
       ]
+    },
+    {
+      "id": "resource-budget",
+      "number": "09",
+      "eyebrow": "09 / Proposed resource-budget doctrine",
+      "title": "Battery is Truth — Resource Budget",
+      "status": "PROPOSED DOCTRINE · NOT A VALIDATED METRIC",
+      "parts": [
+        {
+          "heading": "Explain",
+          "paragraphs": [
+            "B=(E,M,T,S,H) keeps five kinds of resource use side by side: energy consumed, peak memory required, time required, storage required, and heat generated. They are distinct quantities, not terms to add into one score.",
+            "Evaluate this vector alongside correctness and useful output quality. A smaller model may consume more total energy if it repeatedly fails and must be run again.",
+            "The central research question is: How much useful intelligence can we deliver within the computational resources people already possess?"
+          ]
+        },
+        {
+          "heading": "Define",
+          "bullets": [
+            "B is the proposed resource-budget vector; E is energy consumed, M is peak memory required, T is elapsed time required, S is storage required, and H is heat generated.",
+            "Suggested units are joules (J) for E, bytes of peak memory for M, seconds (s) for T, bytes of storage for S, and joules of dissipated heat for H when a valid method can measure it.",
+            "Temperature rise is a separately labelled thermal proxy, not heat energy and not H. Do not convert a temperature reading to joules without a defined physical model and measurements.",
+            "If a quantity cannot be measured, record it as unknown, not zero or an estimate."
+          ]
+        },
+        {
+          "heading": "Calculate",
+          "equation": {
+            "label": "Proposed resource-budget vector B contains five distinct components: E for consumed energy, M for peak memory, T for elapsed time, S for storage, and H for generated heat.",
+            "mathml": "<mrow><mi>B</mi><mo>=</mo><mo>(</mo><mi>E</mi><mo>,</mo><mi>M</mi><mo>,</mo><mi>T</mi><mo>,</mo><mi>S</mi><mo>,</mo><mi>H</mi><mo>)</mo></mrow>",
+            "text": "B = (E, M, T, S, H)"
+          },
+          "paragraphs": [
+            "Do not sum joules, bytes, and seconds. Compare each known resource quantity separately under a stated workload; keep unavailable entries unknown. Assess correctness and useful output quality beside the resource vector rather than hiding them inside it."
+          ]
+        },
+        {
+          "heading": "Test",
+          "paragraphs": [
+            "The current browser lab reports file sizes, elapsed times, and memory fields only where the browser exposes them; any manually entered battery or temperature observations remain proxies. No current test records this complete five-part vector in calibrated joules, peak-memory bytes, seconds, storage bytes, and heat joules.",
+            "A comparison needs the same task, device, model settings, and stated measurement method. Record actual correctness and useful output quality too; repeated failed attempts can change total resource use."
+          ]
+        },
+        {
+          "heading": "Disclose",
+          "paragraphs": [
+            "This is a proposed doctrine alongside the Triangle Doctrine, not a validated or implemented resource metric. Do not fabricate battery, energy, heat, or thermal values; label unavailable measurements unknown.",
+            "Ordinary-hardware efficiency is an accessibility research objective, not evidence of environmental benefit or privacy. Local operation alone does not prove either claim.",
+            "Model architecture remains open to BPE, BLT, direct bytes, and possible hybrids. No representation is selected by this resource-budget proposal."
+          ]
+        }
+      ]
     }
   ]
 }

@@ -51,6 +51,7 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 
 - The mathematical definition and the model implementation must remain distinct and traceable.
 - Unspecified equations, architecture, data, and evaluation details must be marked as open rather than filled in by assumption.
+- Treat `B=(E,M,T,S,H)` as proposed resource-budget doctrine: keep the quantities separate, mark missing values unknown, and never invent battery, energy, or thermal measurements.
 - Treat industry applications and proposed benefits as hypotheses until the seven-round evidence process supports specific claims.
 - Keep Archon curiosity-driven open-source research, not a commercial venture. Product or investor language is optional future opportunity only; prioritize learning, original mathematics, accessibility, ordinary hardware, transparent evidence, and enjoyment.
 - `AGENTS.md` is an operating record, not a legal or conformity attestation. Read it before changing model, data, inference, audit, or deployment behavior.

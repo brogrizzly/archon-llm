@@ -8,6 +8,7 @@ actually checks.
 | Claim | Classification | Evidence and status | Boundary |
 | --- | --- | --- | --- |
 | \(P=VI\), watt-hour conversions, the Euclidean norm, and the trapezoidal rule are established mathematical tools. | Established mathematics | Standard definitions; the Archon reference gives units and worked arithmetic. | A correct formula does not verify sensor calibration or the interpretation of measured current. |
+| `B=(E,M,T,S,H)` is Archon's complete measured resource score. | Proposed doctrine, not a validated metric | The proposed five-part card keeps consumed energy, peak memory, time, storage, and heat as distinct quantities and is displayed beside the Triangle Doctrine. | It is a vector, not a scalar sum; unavailable quantities are `unknown`. Current browser tests do not measure all five in the suggested units. Temperature rise is only a separately labelled thermal proxy, and the vector must be assessed alongside correctness and useful output quality. |
 | Archon is local-first, human-governed agentic software with Archon LLM as one component. | Owner-approved system positioning | [5 December positioning checkpoint](archon-positioning-2026-12-05.md). | This is the intended architecture; it does not establish that a complete agent or all named components are implemented or integrated. |
 | `5 W × 1,800,000 ms ÷ 3,600,000 = 2.5 Wh`. | Calculated example | Direct unit conversion; not a measurement. | Do not label it a device result or battery-life estimate. |
 | The reviewed G4LO energy implementation uses `V × abs(I)` and trapezoidal integration over timestamp differences in milliseconds. | Pinned-source observation | `EnergyProofEngine.integrateElectricalEnergy` at G4LO revision `62edfb6ad70897fa15ae87cec543641ba05eec18`; summarized in [the local source scan](4lo-math-scan.md). | Absolute current gives power magnitude; it does not identify charge/discharge direction or net battery discharge. |
@@ -30,7 +31,7 @@ actually checks.
 ## Source and test references
 
 - [G4LO math scan pinned to the reviewed source](4lo-math-scan.md)
-- [Structured source for the two new static math cards](../artifacts/archon-site/src/content/anchor-math-cards.json)
+- [Structured source for the three generated static math cards](../artifacts/archon-site/src/content/anchor-math-cards.json)
 - [Anchor formula and fixture specification](anchor-mathematics.md)
 - [2B parameter derivation](archon-2b-parameter-ledger.md)
 - [Archon smoke-test golden test](../archon/tests/test_golden_inference.py)
