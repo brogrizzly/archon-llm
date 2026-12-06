@@ -83,8 +83,8 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
     fileReduction: "File reduction: 71.8%",
     rawCompletions: "19/20 identical raw completions",
     notAccuracy: "Output agreement only; explicitly not accuracy.",
-    utf8Title: "Direct UTF-8 synthetic count-pair test",
-    utf8Detail: "Seeds 11 / 22 / 33 scored 5/10, 2/10, and 3/10 complete pairs.",
+    utf8Title: "Historical direct-byte synthetic count-pair result",
+    utf8Detail: "Earlier task-specific direct-byte pilot, not an architecture decision: seeds 11 / 22 / 33 scored 5/10, 2/10, and 3/10 complete pairs.",
     utf8Target: "Predeclared target: 9/10",
     noTarget: "None met the target.",
     backToRounds: "Back to round list",
@@ -93,7 +93,7 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
       { title: "Quantization", description: "Compression versus accuracy", criterion: "Compare F32 and experimental INT8 files on identical prompts and decoding settings; score against independent expected answers, separately from raw-output agreement.", checkpoint: "Both file formats and scoring procedure identified" },
       { title: "Device constraints", description: "Time, battery, memory, and heat", criterion: "On the same physical iPhone, record elapsed time, memory, temperature/thermal state, and energy with suitable instrumentation under controlled baseline and separate stress conditions.", checkpoint: "Physical iPhone acceptance pending" },
       { title: "MathCore", description: "Independent mathematical verification", criterion: "Compare proposed calculations with a separate deterministic reference over fixed valid, boundary, and invalid fixtures; retain mismatches.", checkpoint: "Independent verifier design proposed" },
-      { title: "Language", description: "Strict UTF-8 and multilingual input/output", criterion: "Round-trip a fixed corpus covering valid UTF-8 boundaries, malformed byte sequences, and named languages; record decoding, encoding, and exact-output failures.", checkpoint: "Multilingual quality not established by language selection" },
+      { title: "Language representation and architecture", description: "Strict UTF-8 interface; compare representation and architecture hypotheses", criterion: "Keep strict UTF-8 as the input/output interface constraint, not an internal tokenizer decision. On matched data, splits, seeds, and compute budgets, compare the BPE baseline, direct-byte baseline, BLT dynamic byte patches as a research candidate, and possible original G4LO-informed hybrid approaches. Measure memory, timing, training cost, held-out multilingual accuracy, and quantization compatibility.", checkpoint: "Architecture is a hypothesis, not doctrine. BLT and G4LO-informed hybrids are proposed only; neither is implemented or proven." },
       { title: "Safety", description: "Hallucinations, false premises, and uncertainty", criterion: "Use a frozen set of answerable, unanswerable, and false-premise prompts; score unsupported claims, abstention, and uncertainty against an explicit rubric.", checkpoint: "Safety evaluation not run" },
       { title: "Human experience", description: "Accessibility, offline use, and usability", criterion: "Run a documented keyboard, screen-reader, narrow-screen, and network-disabled task protocol; record barriers and observed completion without inferring device-wide acceptance.", checkpoint: "Physical accessibility review pending" },
     ],
@@ -131,8 +131,8 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
     fileReduction: "File reduction: 71.8%",
     rawCompletions: "19/20 identical raw completions",
     notAccuracy: "Output agreement only; explicitly not accuracy.",
-    utf8Title: "Direct UTF-8 synthetic count-pair test",
-    utf8Detail: "Seeds 11 / 22 / 33 scored 5/10, 2/10, and 3/10 complete pairs.",
+    utf8Title: "Historical direct-byte synthetic count-pair result",
+    utf8Detail: "Earlier task-specific direct-byte pilot, not an architecture decision: seeds 11 / 22 / 33 scored 5/10, 2/10, and 3/10 complete pairs.",
     utf8Target: "Predeclared target: 9/10",
     noTarget: "None met the target.",
     backToRounds: "Back to round list",
@@ -141,7 +141,7 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
       { title: "Quantization", description: "Compression versus accuracy", criterion: "Compare F32 and experimental INT8 files on identical prompts and decoding settings; score against independent expected answers, separately from raw-output agreement.", checkpoint: "Both file formats and scoring procedure identified" },
       { title: "Device constraints", description: "Time, battery, memory, and heat", criterion: "On the same physical iPhone, record elapsed time, memory, temperature/thermal state, and energy with suitable instrumentation under controlled baseline and separate stress conditions.", checkpoint: "Physical iPhone acceptance pending" },
       { title: "MathCore", description: "Independent mathematical verification", criterion: "Compare proposed calculations with a separate deterministic reference over fixed valid, boundary, and invalid fixtures; retain mismatches.", checkpoint: "Independent verifier design proposed" },
-      { title: "Language", description: "Strict UTF-8 and multilingual input/output", criterion: "Round-trip a fixed corpus covering valid UTF-8 boundaries, malformed byte sequences, and named languages; record decoding, encoding, and exact-output failures.", checkpoint: "Multilingual quality not established by language selection" },
+      { title: "Language representation and architecture", description: "Strict UTF-8 interface; compare representation and architecture hypotheses", criterion: "Keep strict UTF-8 as the input/output interface constraint, not an internal tokenizer decision. On matched data, splits, seeds, and compute budgets, compare the BPE baseline, direct-byte baseline, BLT dynamic byte patches as a research candidate, and possible original G4LO-informed hybrid approaches. Measure memory, timing, training cost, held-out multilingual accuracy, and quantization compatibility.", checkpoint: "Architecture is a hypothesis, not doctrine. BLT and G4LO-informed hybrids are proposed only; neither is implemented or proven." },
       { title: "Safety", description: "Hallucinations, false premises, and uncertainty", criterion: "Use a frozen set of answerable, unanswerable, and false-premise prompts; score unsupported claims, abstention, and uncertainty against an explicit rubric.", checkpoint: "Safety evaluation not run" },
       { title: "Human experience", description: "Accessibility, offline use, and usability", criterion: "Run a documented keyboard, screen-reader, narrow-screen, and network-disabled task protocol; record barriers and observed completion without inferring device-wide acceptance.", checkpoint: "Physical accessibility review pending" },
     ],
@@ -179,8 +179,8 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
     fileReduction: "Reducción del archivo: 71.8%",
     rawCompletions: "19/20 respuestas sin procesar idénticas",
     notAccuracy: "Solo coincidencia de salidas; explícitamente, no es precisión.",
-    utf8Title: "Prueba sintética directa UTF-8 de pares de conteo",
-    utf8Detail: "Las semillas 11 / 22 / 33 obtuvieron 5/10, 2/10 y 3/10 pares completos.",
+    utf8Title: "Resultado histórico de la prueba sintética de conteo con bytes directos",
+    utf8Detail: "Experimento anterior y acotado con bytes directos, no una decisión de arquitectura: las semillas 11 / 22 / 33 obtuvieron 5/10, 2/10 y 3/10 pares completos.",
     utf8Target: "Objetivo declarado: 9/10",
     noTarget: "Ninguna alcanzó el objetivo.",
     backToRounds: "Volver a la lista de rondas",
@@ -189,7 +189,7 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
       { title: "Cuantización", description: "Compresión frente a precisión", criterion: "Comparar archivos F32 e INT8 experimental con las mismas solicitudes y ajustes; puntuar con respuestas esperadas independientes, por separado de la coincidencia textual.", checkpoint: "Formatos y método de puntuación identificados" },
       { title: "Límites del dispositivo", description: "Tiempo, batería, memoria y calor", criterion: "En el mismo iPhone físico, registrar tiempo, memoria, estado térmico y energía con instrumentación adecuada, tanto en una línea base controlada como bajo estrés por separado.", checkpoint: "Aceptación en iPhone físico pendiente" },
       { title: "MathCore", description: "Verificación matemática independiente", criterion: "Comparar los cálculos propuestos con una referencia determinista independiente en casos fijos válidos, límite e inválidos; conservar las discrepancias.", checkpoint: "Diseño del verificador independiente propuesto" },
-      { title: "Lenguaje", description: "UTF-8 estricto y entrada/salida multilingüe", criterion: "Recorrer un corpus fijo con límites UTF-8 válidos, secuencias de bytes malformadas e idiomas definidos; registrar fallos de decodificación, codificación y salida exacta.", checkpoint: "Elegir un idioma no demuestra calidad multilingüe" },
+      { title: "Representación y arquitectura del lenguaje", description: "UTF-8 estricto en la interfaz; comparar hipótesis de representación y arquitectura", criterion: "Mantener UTF-8 estricto como requisito de entrada y salida, no como decisión de tokenizador interno. Con datos, particiones, semillas y presupuestos de cálculo equiparados, comparar la base BPE, la base de bytes directos, los parches dinámicos de bytes de BLT como candidato de investigación y posibles híbridos originales inspirados en G4LO. Medir memoria, tiempos, coste de entrenamiento, precisión multilingüe en datos reservados y compatibilidad con cuantización.", checkpoint: "La arquitectura es una hipótesis, no una doctrina. BLT y los híbridos inspirados en G4LO son propuestas; ninguno está implementado ni demostrado." },
       { title: "Seguridad", description: "Alucinaciones, premisas falsas e incertidumbre", criterion: "Usar solicitudes fijas respondibles, no respondibles y con premisas falsas; puntuar afirmaciones sin respaldo, abstención e incertidumbre con una rúbrica explícita.", checkpoint: "Evaluación de seguridad no ejecutada" },
       { title: "Experiencia humana", description: "Accesibilidad, uso sin conexión y facilidad de uso", criterion: "Seguir un protocolo documentado de teclado, lector de pantalla, pantalla estrecha y red desactivada; registrar obstáculos y tareas observadas sin inferir aceptación general del dispositivo.", checkpoint: "Revisión de accesibilidad física pendiente" },
     ],
@@ -227,8 +227,8 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
     fileReduction: "Réduction du fichier : 71.8%",
     rawCompletions: "19/20 sorties brutes identiques",
     notAccuracy: "Accord des sorties uniquement ; ce n’est explicitement pas une mesure d’exactitude.",
-    utf8Title: "Test synthétique direct UTF-8 de paires de comptage",
-    utf8Detail: "Les graines 11 / 22 / 33 ont obtenu 5/10, 2/10 et 3/10 paires complètes.",
+    utf8Title: "Résultat historique du test synthétique de comptage par octets directs",
+    utf8Detail: "Ancien essai ciblé en octets directs, et non décision d’architecture : les graines 11 / 22 / 33 ont obtenu 5/10, 2/10 et 3/10 paires complètes.",
     utf8Target: "Objectif préétabli : 9/10",
     noTarget: "Aucune n’a atteint l’objectif.",
     backToRounds: "Retour à la liste des étapes",
@@ -237,7 +237,7 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
       { title: "Quantification", description: "Compression face à l’exactitude", criterion: "Comparer les fichiers F32 et INT8 expérimental avec des requêtes et réglages identiques ; noter les réponses attendues indépendantes, séparément de l’accord des sorties brutes.", checkpoint: "Formats et méthode de notation identifiés" },
       { title: "Contraintes de l’appareil", description: "Temps, batterie, mémoire et chaleur", criterion: "Sur le même iPhone physique, consigner durée, mémoire, état thermique et énergie avec une instrumentation adaptée, en référence contrôlée et en stress séparé.", checkpoint: "Acceptation sur iPhone physique en attente" },
       { title: "MathCore", description: "Vérification mathématique indépendante", criterion: "Comparer les calculs proposés à une référence déterministe distincte sur des cas fixes valides, limites et invalides ; conserver les écarts.", checkpoint: "Conception du vérificateur indépendant proposée" },
-      { title: "Langue", description: "UTF-8 strict et entrées/sorties multilingues", criterion: "Parcourir un corpus fixe couvrant limites UTF-8 valides, séquences d’octets mal formées et langues nommées ; consigner les erreurs de décodage, d’encodage et de sortie exacte.", checkpoint: "Le choix d’une langue ne démontre pas la qualité multilingue" },
+      { title: "Représentation et architecture du langage", description: "UTF-8 strict à l’interface ; comparer des hypothèses de représentation et d’architecture", criterion: "Conserver UTF-8 strict comme contrainte d’entrée et de sortie, pas comme choix de tokenizer interne. À données, partitions, graines et budgets de calcul appariés, comparer la référence BPE, la référence en octets directs, les patches dynamiques en octets de BLT comme piste de recherche et de possibles hybrides originaux inspirés de G4LO. Mesurer mémoire, durée, coût d’entraînement, exactitude multilingue sur données réservées et compatibilité avec la quantification.", checkpoint: "L’architecture est une hypothèse, pas une doctrine. BLT et les hybrides inspirés de G4LO sont proposés ; aucun n’est implémenté ni démontré." },
       { title: "Sécurité", description: "Hallucinations, prémisses fausses et incertitude", criterion: "Utiliser des requêtes figées auxquelles répondre, sans réponse ou à prémisse fausse ; noter affirmations non étayées, abstention et incertitude selon une grille explicite.", checkpoint: "Évaluation de sécurité non exécutée" },
       { title: "Expérience humaine", description: "Accessibilité, hors ligne et facilité d’usage", criterion: "Suivre un protocole documenté au clavier, avec lecteur d’écran, écran étroit et réseau désactivé ; consigner obstacles et tâches observées sans conclure à une acceptation générale.", checkpoint: "Examen de l’accessibilité physique en attente" },
     ],
@@ -275,8 +275,8 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
     fileReduction: "ファイル削減率：71.8%",
     rawCompletions: "20件中19件で生出力が一致",
     notAccuracy: "出力一致のみであり、正確さを示すものではありません。",
-    utf8Title: "直接UTF-8合成カウントペア試験",
-    utf8Detail: "シード11 / 22 / 33の完全ペア得点は5/10、2/10、3/10でした。",
+    utf8Title: "直接バイト方式による合成カウントペア試験の過去結果",
+    utf8Detail: "以前の限定的な直接バイト実験であり、アーキテクチャの決定ではありません。シード11 / 22 / 33の完全ペア得点は5/10、2/10、3/10でした。",
     utf8Target: "事前設定目標：9/10",
     noTarget: "目標を達成したシードはありません。",
     backToRounds: "ラウンド一覧へ戻る",
@@ -285,7 +285,7 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
       { title: "Quantization", description: "圧縮と精度の比較", criterion: "同一プロンプトとデコード設定でF32と実験的INT8を比較し、生出力の一致とは別に独立した正解で採点する。", checkpoint: "両形式と採点手順を特定" },
       { title: "Device constraints", description: "時間、バッテリー、メモリ、熱", criterion: "同じ実機iPhoneで適切な計測器を使い、統制ベースラインと別個のストレス条件における時間、メモリ、温度・熱状態、エネルギーを記録する。", checkpoint: "実機iPhoneでの受け入れ確認は保留中" },
       { title: "MathCore", description: "独立した数学的検証", criterion: "固定した有効、境界、無効ケースで提案計算を別の決定論的参照値と比較し、不一致を保存する。", checkpoint: "独立検証器の設計を提案" },
-      { title: "Language", description: "厳密なUTF-8と多言語入出力", criterion: "有効なUTF-8境界、不正なバイト列、指定言語を含む固定コーパスを往復処理し、デコード、エンコード、完全一致の失敗を記録する。", checkpoint: "言語設定だけでは多言語品質を証明しない" },
+      { title: "言語表現とアーキテクチャ", description: "UTF-8は入出力の制約。表現と構造の仮説を比較", criterion: "厳密なUTF-8を入出力の制約として扱い、内部トークナイザーの決定とは分ける。同じデータ、分割、乱数シード、計算予算で、BPE基準、直接バイト基準、研究候補としてのBLT動的バイトパッチ、G4LOに着想を得た独自ハイブリッド案を比較する。メモリ、処理時間、学習コスト、保留データでの多言語精度、量子化との互換性を測る。", checkpoint: "アーキテクチャは仮説であり、教義ではありません。BLTとG4LO着想のハイブリッドは提案段階で、実装も実証もされていません。" },
       { title: "Safety", description: "幻覚、誤った前提、不確実性", criterion: "回答可能、回答不能、誤った前提を含む固定プロンプトで、根拠のない主張、回答保留、不確実性を明示的な基準で採点する。", checkpoint: "安全性評価は未実施" },
       { title: "Human experience", description: "アクセシビリティ、オフライン利用、使いやすさ", criterion: "キーボード、スクリーンリーダー、小画面、ネットワーク無効の文書化された手順を実施し、端末全体の受け入れを推定せず障壁と観察結果を記録する。", checkpoint: "実機アクセシビリティレビューは保留中" },
     ],
@@ -323,8 +323,8 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
     fileReduction: "파일 크기 감소: 71.8%",
     rawCompletions: "원시 출력 20건 중 19건 일치",
     notAccuracy: "출력 일치만을 뜻하며, 정확도가 아닙니다.",
-    utf8Title: "직접 UTF-8 합성 개수 쌍 테스트",
-    utf8Detail: "시드 11 / 22 / 33은 완전한 쌍에서 5/10, 2/10, 3/10점을 기록했습니다.",
+    utf8Title: "직접 바이트 방식 합성 개수 쌍 테스트의 과거 결과",
+    utf8Detail: "이전의 제한된 직접 바이트 실험이며 아키텍처 결정은 아닙니다. 시드 11 / 22 / 33은 완전한 쌍에서 5/10, 2/10, 3/10점을 기록했습니다.",
     utf8Target: "사전 설정 목표: 9/10",
     noTarget: "목표를 충족한 시드는 없습니다.",
     backToRounds: "라운드 목록으로 돌아가기",
@@ -333,7 +333,7 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
       { title: "Quantization", description: "압축과 정확도 비교", criterion: "동일한 프롬프트와 디코딩 설정에서 F32와 실험적 INT8 파일을 비교하고 원시 출력 일치와 별도로 독립 정답으로 채점합니다.", checkpoint: "두 파일 형식과 채점 절차 확인" },
       { title: "Device constraints", description: "시간, 배터리, 메모리, 발열", criterion: "동일한 실제 iPhone에서 적절한 장비로 통제된 기준선과 별도의 스트레스 조건에서 시간, 메모리, 온도·열 상태, 에너지를 기록합니다.", checkpoint: "실제 iPhone 승인 검증 대기 중" },
       { title: "MathCore", description: "독립적인 수학 검증", criterion: "고정된 유효·경계·무효 사례에서 제안된 계산을 별도의 결정론적 기준과 비교하고 불일치를 보존합니다.", checkpoint: "독립 검증기 설계 제안" },
-      { title: "Language", description: "엄격한 UTF-8 및 다국어 입출력", criterion: "유효한 UTF-8 경계, 잘못된 바이트 시퀀스, 지정 언어를 포함한 고정 코퍼스를 왕복 처리하고 디코딩, 인코딩, 정확한 출력 실패를 기록합니다.", checkpoint: "언어 설정은 다국어 품질을 입증하지 않음" },
+      { title: "언어 표현과 아키텍처", description: "UTF-8은 인터페이스 제약이며 표현과 구조 가설을 비교", criterion: "엄격한 UTF-8을 입출력 인터페이스 제약으로 유지하고 내부 토크나이저 결정과 구분합니다. 데이터, 분할, 시드, 계산 예산을 맞춰 BPE 기준선, 직접 바이트 기준선, 연구 후보인 BLT 동적 바이트 패치, G4LO에서 영감을 얻은 독자적 하이브리드 가능성을 비교합니다. 메모리, 시간, 학습 비용, 홀드아웃 다국어 정확도, 양자화 호환성을 측정합니다.", checkpoint: "아키텍처는 가설이지 교리가 아닙니다. BLT와 G4LO 기반 하이브리드는 제안일 뿐, 구현되거나 입증되지 않았습니다." },
       { title: "Safety", description: "환각, 잘못된 전제, 불확실성", criterion: "답변 가능·불가능·잘못된 전제의 고정 프롬프트를 사용하고 근거 없는 주장, 답변 유보, 불확실성을 명시된 기준으로 평가합니다.", checkpoint: "안전성 평가는 미실행" },
       { title: "Human experience", description: "접근성, 오프라인 사용, 사용성", criterion: "키보드, 스크린 리더, 좁은 화면, 네트워크 차단 작업 절차를 문서화해 수행하고 기기 전반의 승인을 추론하지 않고 장벽과 관찰 결과를 기록합니다.", checkpoint: "실제 기기 접근성 검토 대기 중" },
     ],
@@ -371,8 +371,8 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
     fileReduction: "Зменшення файлу: 71.8%",
     rawCompletions: "19/20 сирих відповідей однакові",
     notAccuracy: "Лише збіг виходів; це не показник точності.",
-    utf8Title: "Прямий синтетичний UTF-8 тест пар підрахунку",
-    utf8Detail: "Для початкових значень 11 / 22 / 33 оцінки повних пар: 5/10, 2/10 і 3/10.",
+    utf8Title: "Історичний результат синтетичного тесту підрахунку на прямих байтах",
+    utf8Detail: "Попередній вузький експеримент із прямими байтами, а не рішення щодо архітектури: для seed 11 / 22 / 33 оцінки повних пар становили 5/10, 2/10 і 3/10.",
     utf8Target: "Заздалегідь визначена ціль: 9/10",
     noTarget: "Жоден результат не досяг цілі.",
     backToRounds: "Назад до списку раундів",
@@ -381,7 +381,7 @@ const copy: Record<SiteLanguage, ResearchCopy> = {
       { title: "Quantization", description: "Стиснення проти точності", criterion: "Порівняти файли F32 та експериментального INT8 на однакових запитах і налаштуваннях декодування; оцінювати за незалежними очікуваними відповідями окремо від збігу сирих виходів.", checkpoint: "Визначено формати файлів і процедуру оцінювання" },
       { title: "Device constraints", description: "Час, батарея, пам’ять і нагрівання", criterion: "На тому самому фізичному iPhone відповідними приладами виміряти час, пам’ять, температуру/тепловий стан та енергію за контрольованого базового режиму й окремого стресового режиму.", checkpoint: "Фізичне приймання iPhone очікується" },
       { title: "MathCore", description: "Незалежна математична перевірка", criterion: "Порівняти запропоновані обчислення з окремим детермінованим еталоном на фіксованих коректних, граничних і некоректних прикладах; зберегти розбіжності.", checkpoint: "Запропоновано дизайн незалежного перевіряльника" },
-      { title: "Language", description: "Суворий UTF-8 і багатомовний ввід/вивід", criterion: "Обробити фіксований корпус із коректними межами UTF-8, хибними послідовностями байтів і визначеними мовами; записати помилки декодування, кодування й точної відповідності.", checkpoint: "Вибір мови не доводить багатомовну якість" },
+      { title: "Мовне представлення й архітектура", description: "Суворий UTF-8 на межі вводу/виводу; порівняння гіпотез", criterion: "Зберігати суворий UTF-8 як обмеження інтерфейсу вводу/виводу, а не як рішення щодо внутрішнього токенізатора. За однакових даних, розбиття, seed і бюджету обчислень порівняти базову BPE-модель, базову модель на прямих байтах, динамічні байтові патчі BLT як дослідницький кандидат і можливі оригінальні гібриди, натхненні G4LO. Виміряти пам’ять, час, вартість навчання, багатомовну точність на відкладених даних і сумісність із квантуванням.", checkpoint: "Архітектура — гіпотеза, а не доктрина. BLT і гібриди, натхненні G4LO, лише запропоновані; їх не реалізовано й не доведено." },
       { title: "Safety", description: "Галюцинації, хибні передумови й невизначеність", criterion: "Використати фіксовані запити з відповіддю, без відповіді та хибною передумовою; оцінити непідтверджені твердження, утримання від відповіді й невизначеність за явною шкалою.", checkpoint: "Оцінювання безпеки не запускалося" },
       { title: "Human experience", description: "Доступність, офлайн і зручність", criterion: "Виконати задокументований протокол із клавіатурою, екранним читачем, вузьким екраном і вимкненою мережею; записати перешкоди й спостереження без висновку про загальне приймання пристрою.", checkpoint: "Перевірка доступності на фізичному пристрої очікується" },
     ],
@@ -423,7 +423,14 @@ export function ResearchRounds({ language }: { language: SiteLanguage }) {
   const text = copy[language];
 
   return (
-    <section className="research-rounds" aria-labelledby="research-rounds-title">
+    <section
+      id="research-testing"
+      lang={language}
+      className="research-rounds"
+      aria-labelledby="research-rounds-title"
+      data-testid="research-testing-section"
+      tabIndex={-1}
+    >
       <header className="rr-header">
         <p className="rr-eyebrow">{text.eyebrow}</p>
         <h2 id="research-rounds-title">{text.heading}</h2>
@@ -432,7 +439,7 @@ export function ResearchRounds({ language }: { language: SiteLanguage }) {
 
       <nav className="rr-nav" aria-label={text.navLabel}>
         {text.rounds.map((round, index) => (
-          <a key={round.title} href={`#research-round-${index + 1}`} aria-label={`${String(index + 1).padStart(2, "0")} ${round.title}`}>
+          <a key={round.title} href={`#research-round-${index + 1}`} aria-label={`${String(index + 1).padStart(2, "0")} ${round.title}`} data-testid={`link-research-round-${index + 1}`}>
             <span>{String(index + 1).padStart(2, "0")}</span>
             <span>{round.title}</span>
           </a>
@@ -468,7 +475,7 @@ export function ResearchRounds({ language }: { language: SiteLanguage }) {
         {text.rounds.map((round, index) => {
           const number = String(index + 1).padStart(2, "0");
           return (
-            <li className="rr-card" id={`research-round-${index + 1}`} key={round.title}>
+            <li className="rr-card" id={`research-round-${index + 1}`} key={round.title} tabIndex={-1} data-testid={`research-round-${index + 1}`}>
               <div className="rr-card-heading">
                 <span className="rr-number">{number}</span>
                 <div className="rr-title-copy">
@@ -502,7 +509,7 @@ export function ResearchRounds({ language }: { language: SiteLanguage }) {
                   <dd>{round.checkpoint}</dd>
                 </div>
               </dl>
-              <a className="rr-back-link" href="#research-rounds-title">{text.backToRounds}</a>
+              <a className="rr-back-link" href="#research-rounds-title" data-testid={`link-back-to-research-rounds-${index + 1}`}>{text.backToRounds}</a>
             </li>
           );
         })}
