@@ -41,6 +41,8 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/` — project brief, math worksheet, and model card
 - `docs/four-arm-byte-research-protocol.md` — planned BPE/direct-byte study;
   physical iPhone acceptance is a prerequisite to implementation
+- `docs/archon-industry-applications-2026-12-06.md` — dated strategy hypotheses;
+  not a ten-feature implementation backlog
 - `AGENTS.md` — contributor governance, current evidence, and open controls
 - `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work
@@ -49,6 +51,8 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 
 - The mathematical definition and the model implementation must remain distinct and traceable.
 - Unspecified equations, architecture, data, and evaluation details must be marked as open rather than filled in by assumption.
+- Treat industry applications and proposed benefits as hypotheses until the seven-round evidence process supports specific claims.
+- Keep Archon curiosity-driven open-source research, not a commercial venture. Product or investor language is optional future opportunity only; prioritize learning, original mathematics, accessibility, ordinary hardware, transparent evidence, and enjoyment.
 - `AGENTS.md` is an operating record, not a legal or conformity attestation. Read it before changing model, data, inference, audit, or deployment behavior.
 
 ## Product

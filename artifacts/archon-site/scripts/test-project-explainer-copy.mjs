@@ -18,6 +18,17 @@ const researchRoundsSource = await readFile(
   path.join(packageRoot, "src/components/research-rounds.tsx"),
   "utf8",
 );
+const industrySource = await readFile(
+  path.join(packageRoot, "src/components/industry-applications.tsx"),
+  "utf8",
+);
+const staticHomeSource = await readFile(path.join(packageRoot, "index.html"), "utf8");
+const readmeSource = await readFile(path.resolve(packageRoot, "../../README.md"), "utf8");
+const replitInstructions = await readFile(path.resolve(packageRoot, "../../replit.md"), "utf8");
+const artifactConfig = await readFile(
+  path.join(packageRoot, ".replit-artifact/artifact.toml"),
+  "utf8",
+);
 const publicDemoSource = await readFile(
   path.join(packageRoot, "src/components/public-demo.tsx"),
   "utf8",
@@ -199,6 +210,65 @@ assert.match(researchRoundsSource, /Byte Latent Transformer \(BLT\) dynamic byte
 assert.match(researchRoundsSource, /possible original G4LO-informed hybrid approaches/);
 assert.match(researchRoundsSource, /Architecture is a hypothesis, not doctrine/);
 assert.match(researchRoundsSource, /neither is implemented or proven/);
+const mathSlashRoute = artifactConfig.indexOf('from = "/math/"\nto = "/math/index.html"');
+const mathRoute = artifactConfig.indexOf('from = "/math"\nto = "/math/index.html"');
+const spaFallback = artifactConfig.indexOf('from = "/*"\nto = "/index.html"');
+assert.ok(mathSlashRoute >= 0, "Production must route /math/ to the static guide file.");
+assert.ok(mathRoute >= 0, "Production must route /math to the static guide file.");
+assert.ok(
+  mathSlashRoute < spaFallback && mathRoute < spaFallback,
+  "Exact math routes must be declared before the catch-all SPA fallback.",
+);
+const applicationDefinitions = industrySource
+  .split("const applications = [")[1]
+  ?.split("] as const;")[0] ?? "";
+const staticApplications = staticHomeSource
+  .split('<ol class="static-grid" aria-label="Ten prospective industry applications">')[1]
+  ?.split("</ol>")[0] ?? "";
+assert.equal((applicationDefinitions.match(/title:/g) ?? []).length, 10);
+assert.equal((staticApplications.match(/<li>/g) ?? []).length, 10);
+assert.match(industrySource, /id="industry-applications"/);
+assert.match(industrySource, /lang="en"/);
+assert.match(industrySource, /not established capabilities, measured/);
+assert.match(industrySource, /complement large cloud models rather than compete/);
+assert.match(industrySource, /The goal isn’t to make money though, the goal is to do something/);
+assert.match(industrySource, /curiosity-driven open-source research, not a/);
+assert.match(industrySource, /Three optional future directions/);
+assert.match(industrySource, /not a business case or promised benefits/);
+assert.match(industrySource, /Archon Research Lab/);
+assert.match(industrySource, /Operating cost/);
+assert.match(industrySource, /Auditability/);
+assert.match(industrySource, /Watch would observe|Watch\\s+would observe/);
+assert.match(industrySource, /Morgan is a prospective bounded creativity demonstration/);
+assert.match(industrySource, /G4LO is a prospective human-authorized workflow demonstration/);
+assert.match(industrySource, /iPhone is the first constrained hardware reference/);
+assert.match(
+  readmeSource,
+  /archon-industry-applications-2026-12-06\.md/,
+);
+assert.match(
+  readmeSource,
+  /The project is curiosity-driven open-source research, not a commercial venture/,
+);
+assert.match(readmeSource, /not sales targets or product commitments/);
+assert.match(
+  replitInstructions,
+  /archon-industry-applications-2026-12-06\.md/,
+);
+assert.match(replitInstructions, /Treat industry applications and proposed benefits as hypotheses/);
+assert.match(replitInstructions, /curiosity-driven open-source research, not a commercial venture/);
+assert.match(
+  await readFile(
+    path.resolve(packageRoot, "../../docs/archon-industry-applications-2026-12-06.md"),
+    "utf8",
+  ),
+  /The goal isn’t to make money though, the goal is to do something cool/,
+);
+assert.match(staticHomeSource, /The goal isn’t to make money though, the goal is to do something/);
+assert.match(staticHomeSource, /Three optional future directions/);
+assert.match(appSource, /<IndustryApplications \/>/);
+assert.match(appSource, /href="#industry-applications"/);
+assert.match(staticHomeSource, /href="#industry-applications"/);
 assert.match(
   appSource,
   /Can we build useful AI that runs locally, consumes fewer resources and shows its work\?/,

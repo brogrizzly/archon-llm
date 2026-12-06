@@ -61,6 +61,24 @@ async function waitFor(fn, description, timeoutMs = 60_000, pollMs = 250) {
   throw new Error(`Timed out waiting for ${description}; last=${JSON.stringify(last)}`);
 }
 
+async function navigateAndWaitForLoad(page, url, description) {
+  const eventStart = page.events.length;
+  await page.send("Page.navigate", { url });
+  await waitFor(
+    () => page.events.slice(eventStart).some((event) => event.method === "Page.loadEventFired"),
+    description,
+  );
+}
+
+async function reloadAndWaitForLoad(page, description) {
+  const eventStart = page.events.length;
+  await page.send("Page.reload", { ignoreCache: true });
+  await waitFor(
+    () => page.events.slice(eventStart).some((event) => event.method === "Page.loadEventFired"),
+    description,
+  );
+}
+
 async function getJson(url, init) {
   const response = await fetch(url, init);
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
@@ -514,6 +532,8 @@ async function waitForChatReply(page) {
 let staticMathPage;
 let staticMathTarget;
 let staticMathAudit;
+let directMathReloadAudit;
+let directRoadmapReloadAudit;
 
 try {
   await browser.send("Browser.grantPermissions", {
@@ -601,6 +621,45 @@ try {
   assert.match(languageRound, /G4LO-informed hybrid approaches/);
   assert.match(languageRound, /memory, timing, training cost, held-out multilingual accuracy, and quantization compatibility/);
   assert.match(languageRound, /neither is implemented or proven/);
+  const directRoadmapUrl = new URL("/#research-testing", baseUrl).href;
+  const { page: directRoadmapPage, targetId: directRoadmapTarget } = await newPage({
+    url: directRoadmapUrl,
+  });
+  const readDirectRoadmapLanding = () =>
+    directRoadmapPage.evaluate(`(() => {
+      const section = document.querySelector('#research-testing');
+      const heading = document.querySelector('#research-rounds-title');
+      if (
+        location.hash !== '#research-testing' ||
+        document.activeElement !== section ||
+        !heading ||
+        section.getBoundingClientRect().top > 180
+      ) return null;
+      return {
+        hash: location.hash,
+        sectionFocused: document.activeElement === section,
+        heading: heading.textContent.trim(),
+        sectionTop: Math.round(section.getBoundingClientRect().top),
+      };
+    })()`);
+  const directRoadmapLoad = await waitFor(
+    readDirectRoadmapLanding,
+    "direct /#research-testing navigation and focus",
+  );
+  await reloadAndWaitForLoad(directRoadmapPage, "direct /#research-testing reload");
+  const directRoadmapReload = await waitFor(
+    readDirectRoadmapLanding,
+    "research/testing section restored after direct reload",
+  );
+  assert.equal(directRoadmapLoad.sectionFocused, true);
+  assert.equal(directRoadmapReload.sectionFocused, true);
+  directRoadmapReloadAudit = {
+    url: directRoadmapUrl,
+    directNavigation: directRoadmapLoad,
+    reload: directRoadmapReload,
+  };
+  await browser.send("Target.closeTarget", { targetId: directRoadmapTarget });
+  directRoadmapPage.close();
   await onlinePage.evaluate(`window.scrollTo(0, 0)`);
 
   await onlinePage.evaluate(
@@ -673,6 +732,19 @@ try {
       currentLimitsVisible: text.includes('physical iPhone performance') && text.includes('dequantizes'),
       positioningVisible: text.includes('An inspectable AI research prototype with experimental quantized inference.') &&
         text.includes('Small enough to run. Transparent enough to inspect. Rigorous enough to test.'),
+      industryApplicationsVisible: (() => {
+        const section = main?.querySelector('#industry-applications');
+        const content = section?.textContent || '';
+        return Boolean(section?.getAttribute('lang') === 'en') &&
+          section?.querySelectorAll('ol[aria-label="Ten prospective industry applications"] > li').length === 10 &&
+          content.includes('complement large cloud models rather than compete') &&
+          content.includes('The goal isn’t to make money though') &&
+          content.includes('not a commercial venture') &&
+          content.includes('Archon Research Lab') &&
+          content.includes('Offline resilience');
+      })(),
+      optionalDirectionsVisible: text.includes('Three optional future directions') &&
+        text.includes('not the mission or product launch commitments'),
       researchRoadmapVisible: Boolean(main?.querySelector('#research-testing')) &&
         main.querySelectorAll('#research-testing details > summary').length === 7,
       languageRoundVisible: Boolean(main?.querySelector('#research-testing details:nth-of-type(5)')) &&
@@ -697,9 +769,36 @@ try {
   assert.equal(staticHomeAudit.hostAgreementVisible, true);
   assert.equal(staticHomeAudit.currentLimitsVisible, true);
   assert.equal(staticHomeAudit.positioningVisible, true);
+  assert.equal(staticHomeAudit.industryApplicationsVisible, true);
+  assert.equal(staticHomeAudit.optionalDirectionsVisible, true);
   assert.equal(staticHomeAudit.researchRoadmapVisible, true);
   assert.equal(staticHomeAudit.languageRoundVisible, true);
   assert.equal(staticHomeAudit.auditAndHashesVisible, true);
+  await staticHomePage.evaluate(
+    `document.querySelector('#industry-applications details summary')?.focus()`,
+  );
+  await press(staticHomePage, "Enter");
+  const publicDescriptionOpen = await waitFor(
+    () =>
+      staticHomePage.evaluate(
+        `document.querySelector('#industry-applications details')?.open === true`,
+      ),
+    "industry public description opened by keyboard without JavaScript",
+  );
+  await staticHomePage.evaluate(
+    `document.querySelectorAll('#industry-applications details summary')[1]?.focus()`,
+  );
+  await press(staticHomePage, "Enter");
+  const roleDetailsOpen = await waitFor(
+    () =>
+      staticHomePage.evaluate(
+        `document.querySelectorAll('#industry-applications details')[1]?.open === true`,
+      ),
+    "industry role details opened by keyboard without JavaScript",
+  );
+  staticHomeAudit.industryDetailsOpenedByKeyboard =
+    publicDescriptionOpen && roleDetailsOpen;
+  assert.equal(staticHomeAudit.industryDetailsOpenedByKeyboard, true);
   assert.ok(staticHomeAudit.pageWidth <= 375);
   assert.ok(staticHomeAudit.bodyWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticHomeTarget });
@@ -711,6 +810,54 @@ try {
   });
   staticMathPage = staticPage;
   staticMathTarget = staticTarget;
+
+  const directMathUrl = new URL("/math/", baseUrl).href;
+  await navigateAndWaitForLoad(
+    staticMathPage,
+    directMathUrl,
+    "direct /math/ navigation with JavaScript disabled",
+  );
+  const readDirectMathDocument = () =>
+    staticMathPage.evaluate(`(() => {
+      const firstPartyScripts = [...document.scripts]
+        .filter((script) => script.src && new URL(script.src).origin === location.origin);
+      return {
+        path: location.pathname,
+        title: document.title,
+        scriptCount: document.scripts.length,
+        firstPartyScriptCount: firstPartyScripts.length,
+        stylesheetCount: document.querySelectorAll('link[rel="stylesheet"]').length,
+        mainLandmark: Boolean(document.querySelector('main#main')),
+        heading: document.querySelector('h1')?.textContent?.trim(),
+        cardCount: document.querySelectorAll('section.math-card').length,
+        mathCount: document.querySelectorAll('math').length,
+      };
+    })()`);
+  const directMathLoad = await waitFor(
+    readDirectMathDocument,
+    "standalone math guide after direct navigation",
+  );
+  assert.equal(directMathLoad.path, "/math/");
+  assert.equal(directMathLoad.title, "Archon math and evidence guide");
+  assert.equal(directMathLoad.firstPartyScriptCount, 0);
+  assert.equal(directMathLoad.stylesheetCount, 0);
+  assert.equal(directMathLoad.mainLandmark, true);
+  assert.equal(directMathLoad.cardCount, 8);
+  await reloadAndWaitForLoad(staticMathPage, "direct /math/ reload with JavaScript disabled");
+  const directMathReload = await waitFor(
+    readDirectMathDocument,
+    "standalone math guide after direct reload",
+  );
+  assert.equal(directMathReload.path, "/math/");
+  assert.equal(directMathReload.heading, "Archon math and evidence");
+  assert.equal(directMathReload.firstPartyScriptCount, 0);
+  assert.equal(directMathReload.stylesheetCount, 0);
+  directMathReloadAudit = {
+    url: directMathUrl,
+    directNavigation: directMathLoad,
+    reload: directMathReload,
+    scriptExecutionDisabled: true,
+  };
 
   const homepageMathLink = await onlinePage.evaluate(`(() => {
     const link = document.querySelector('[data-testid="link-math-reference"]');
@@ -736,6 +883,8 @@ try {
           title: document.title,
           path: location.pathname,
           scriptCount: document.scripts.length,
+          firstPartyScriptCount: [...document.scripts]
+            .filter((script) => script.src && new URL(script.src).origin === location.origin).length,
           stylesheetCount: document.querySelectorAll('link[rel="stylesheet"]').length,
           mainLandmark: Boolean(document.querySelector('main#main')),
           heading: document.querySelector('h1')?.innerText,
@@ -761,7 +910,7 @@ try {
       })()`),
     "static math content rendered without page JavaScript",
   );
-  assert.equal(staticMathAudit.scriptCount, 0);
+  assert.equal(staticMathAudit.firstPartyScriptCount, 0);
   assert.equal(staticMathAudit.stylesheetCount, 0);
   assert.equal(staticMathAudit.mainLandmark, true);
   assert.equal(staticMathAudit.cardCount, 8);
@@ -1106,6 +1255,7 @@ try {
       "public-demo",
       "evidence-pilot",
       "research",
+      "industry-applications",
       "offline-model-lab",
       "g4lo-math",
       "benchmark-lab",
@@ -1138,6 +1288,11 @@ try {
       ids,
       allSectionsPresent: elements.every(Boolean),
       beginnerToDemoToSources: inOrder,
+      industryApplicationCount: document.querySelectorAll(
+        '#industry-applications ol[aria-label="Ten prospective industry applications"] > li',
+      ).length,
+      industrySectionLanguage: document.querySelector("#industry-applications")?.getAttribute("lang"),
+      industryDiscoveryLink: document.querySelector('[data-testid="link-industry-applications"]')?.getAttribute("href"),
       noStandaloneStatusPanel: !document.querySelector("#status-title"),
       agenticPositioning: {
         title: document.querySelector("#hero-title")?.textContent?.trim() || "",
@@ -1202,6 +1357,9 @@ try {
   })()`);
   assert.equal(readingPath.allSectionsPresent, true);
   assert.equal(readingPath.beginnerToDemoToSources, true);
+  assert.equal(readingPath.industryApplicationCount, 10);
+  assert.equal(readingPath.industrySectionLanguage, "en");
+  assert.equal(readingPath.industryDiscoveryLink, "#industry-applications");
   assert.equal(readingPath.noStandaloneStatusPanel, true);
   assert.equal(readingPath.agenticPositioning.title, "Intelligence under constraint.");
   assert.equal(readingPath.agenticPositioning.positioning, "An inspectable AI research prototype with experimental quantized inference.");
@@ -1592,6 +1750,10 @@ try {
     console.log(JSON.stringify({
       status: "passed",
       staticMathReference: staticMathAudit,
+      directRouteReloads: {
+        math: directMathReloadAudit,
+        researchTesting: directRoadmapReloadAudit,
+      },
       interactiveGeometry: {
         viewportWidth: narrowMath.viewportWidth,
         documentWidth: narrowMath.documentWidth,
@@ -2748,6 +2910,10 @@ try {
          },
          noJavaScriptHomepage: staticHomeAudit,
         staticMathReference: staticMathAudit,
+         directRouteReloads: {
+           math: directMathReloadAudit,
+           researchTesting: directRoadmapReloadAudit,
+         },
         onlinePwaMetadata: pwaMetadata,
         publicModelBundles: pwaMetadata.modelBundleChecks,
         buildInfo: pwaMetadata.buildInfo,
