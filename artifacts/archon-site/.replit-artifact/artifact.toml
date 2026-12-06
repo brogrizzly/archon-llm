@@ -20,6 +20,14 @@ serve = "static"
 publicDir = "artifacts/archon-site/dist/public"
 
 [[services.production.rewrites]]
+from = "/math"
+to = "/math/index.html"
+
+[[services.production.rewrites]]
+from = "/math/"
+to = "/math/index.html"
+
+[[services.production.rewrites]]
 from = "/*"
 to = "/index.html"
 

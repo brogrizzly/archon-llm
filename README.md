@@ -10,6 +10,12 @@ and reasoning engine, **Archon LLM**, is one component—not the entire system.
 > that artificial intelligence should be inspectable, resource-aware,
 > mathematically constrained, and accountable to the human operating it.
 
+The project is curiosity-driven open-source research, not a commercial venture:
+“The goal isn’t to make money though, the goal is to do something cool.” It
+prioritizes original mathematics, experimentation, learning, accessibility,
+ordinary hardware, transparent evidence, and enjoyment. Industry applications
+are possible research outcomes, not sales targets or product commitments.
+
 This is the intended architecture, not a claim that a complete agent exists.
 See the [5 December 2026 positioning checkpoint](docs/archon-positioning-2026-12-05.md)
 for current implementation boundaries.
@@ -40,6 +46,9 @@ for current implementation boundaries.
 - [`docs/archon-positioning-2026-12-05.md`](docs/archon-positioning-2026-12-05.md) —
   owner-approved system identity, component roles, design objectives, and
   prototype limits.
+- [`docs/archon-industry-applications-2026-12-06.md`](docs/archon-industry-applications-2026-12-06.md) —
+  dated industry strategy hypotheses, possible measurements, and explicit
+  boundaries; it is not a ten-feature implementation backlog.
 - [`docs/static-reading-layer-acceptance-gate.md`](docs/static-reading-layer-acceptance-gate.md) —
   the permanent boundary and measurable release gate for readable static pages,
   interactive labs, and local runtime assets.
@@ -86,6 +95,7 @@ for current implementation boundaries.
 | Large architecture | Candidate count 2,013,399,040 matches the config and implementation; not approved or trained |
 | Small training pipeline | Reproducible two-layer CPU pilot, independent byte-BPE tokenizer, random initialization |
 | Direct UTF-8 evidence experiment | Three CPU seeds trained; held-out complete-pair scores 5/10, 2/10, 3/10; target not met |
+| Industry applications | Ten prospective uses are hypotheses, not sales targets; no industry outcome is established |
 | Pilot data | Tiny project-authored fixture; public CC0 1.0 release confirmed |
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |

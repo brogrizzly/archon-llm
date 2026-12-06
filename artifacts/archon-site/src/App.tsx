@@ -7,6 +7,7 @@ import {
   type SiteLanguage,
 } from '@/components/accessibility-settings';
 import { getPwaInstallCopy } from '@/components/pwa-install-copy';
+import { IndustryApplications } from '@/components/industry-applications';
 import { ProjectExplainer } from '@/components/project-explainer';
 import { ResearchRounds } from '@/components/research-rounds';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
@@ -502,6 +503,10 @@ function AppContent() {
       focusWhenRendered(targetId);
       return;
     }
+    if (targetId === "research-testing") {
+      focusWhenRendered(targetId);
+      return;
+    }
     requestAnimationFrame(() => {
       document.getElementById(targetId)?.scrollIntoView({ block: "start" });
     });
@@ -662,6 +667,15 @@ function AppContent() {
         </section>
 
         <ResearchRounds language={language} />
+        <p className="mx-auto max-w-[1120px] px-5 pb-4 text-sm text-morgan-muted md:px-12">
+          <a
+            className="footer-link font-semibold text-morgan-yellow"
+            href="#industry-applications"
+            data-testid="link-industry-applications"
+          >
+            Industry applications · hypotheses, not claims
+          </a>
+        </p>
 
         <section
           id="december-6-review"
@@ -777,6 +791,8 @@ function AppContent() {
           </details>
           <div className="mt-6 flex items-center gap-2 text-sm text-morgan-muted"><Github size={16} /> These links open GitHub in a new tab.</div>
         </section>
+
+        <IndustryApplications />
 
         <div ref={offlineLabSentinel} data-testid="lazy-offline-lab">
           {offlineLabReady ? (
