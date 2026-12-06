@@ -698,6 +698,13 @@ try {
           cardCount: document.querySelectorAll('section.math-card').length,
           mathCount: document.querySelectorAll('math').length,
           equationRegions: document.querySelectorAll('.equation-region[tabindex="0"][role="region"][aria-label]').length,
+          hasStateExample: Boolean(document.querySelector('#state-example')),
+          hasCorrelationProposal: Boolean(document.querySelector('#correlation-model')),
+          hasDFieldConflict: document.querySelector('#state-example')?.innerText.includes('d ≤ d_max') ?? false,
+          hasAuxiliaryUnits: document.querySelector('#state-example')?.innerText.includes('500 ms') &&
+            document.querySelector('#state-example')?.innerText.includes('0.002 Wh'),
+          hasEqualCorrelationEquation: document.querySelector('#correlation-model')?.innerText.includes('N_eff = N / (1 + (N - 1)ρ)') ?? false,
+          hasValidityGateExample: document.querySelector('#correlation-model')?.innerText.includes('V = 0') ?? false,
           hasTrainingMath: Boolean(document.querySelector('#training-math')),
           hasEvidenceLedger: Boolean(document.querySelector('#ledger table')),
           has2Point5Wh: document.body.innerText.includes('2.5 Wh'),
@@ -713,9 +720,15 @@ try {
   assert.equal(staticMathAudit.scriptCount, 0);
   assert.equal(staticMathAudit.stylesheetCount, 0);
   assert.equal(staticMathAudit.mainLandmark, true);
-  assert.equal(staticMathAudit.cardCount, 6);
-  assert.ok(staticMathAudit.mathCount >= 5);
-  assert.equal(staticMathAudit.equationRegions, 9);
+  assert.equal(staticMathAudit.cardCount, 8);
+  assert.equal(staticMathAudit.mathCount, 11);
+  assert.equal(staticMathAudit.equationRegions, 11);
+  assert.equal(staticMathAudit.hasStateExample, true);
+  assert.equal(staticMathAudit.hasCorrelationProposal, true);
+  assert.equal(staticMathAudit.hasDFieldConflict, true);
+  assert.equal(staticMathAudit.hasAuxiliaryUnits, true);
+  assert.equal(staticMathAudit.hasEqualCorrelationEquation, true);
+  assert.equal(staticMathAudit.hasValidityGateExample, true);
   assert.equal(staticMathAudit.hasTrainingMath, true);
   assert.equal(staticMathAudit.hasEvidenceLedger, true);
   assert.equal(staticMathAudit.has2Point5Wh, true);
@@ -825,6 +838,47 @@ try {
   assert.equal(backpropScrollStart.active, true);
   assert.equal(backpropScrollStart.tabIndex, 0);
   assert.ok(backpropScrollStart.scrollWidth >= backpropScrollStart.clientWidth);
+  const correlationScrollStart = await staticMathPage.evaluate(`(() => {
+    const region = document.querySelector('#correlation-model .equation-region');
+    if (!region) return null;
+    region.focus();
+    return {
+      active: document.activeElement === region,
+      clientWidth: region.clientWidth,
+      scrollWidth: region.scrollWidth,
+      tabIndex: region.tabIndex,
+      label: region.getAttribute('aria-label')
+    };
+  })()`);
+  assert.ok(correlationScrollStart, "The proposed-correlation equation region must exist.");
+  assert.equal(correlationScrollStart.active, true);
+  assert.equal(correlationScrollStart.tabIndex, 0);
+  assert.ok(correlationScrollStart.scrollWidth > correlationScrollStart.clientWidth);
+  await press(staticMathPage, "ArrowRight");
+  await sleep(50);
+  const correlationScrollAfterArrow = await staticMathPage.evaluate(`(() => {
+    const region = document.activeElement;
+    return region?.id === 'correlation-model' || region?.closest('#correlation-model')
+      ? region.scrollLeft
+      : null;
+  })()`);
+  assert.ok(correlationScrollAfterArrow > 0, "ArrowRight should scroll the focused proposed-correlation equation.");
+  const stateEquationFocus = await staticMathPage.evaluate(`(() => {
+    const region = document.querySelector('#state-example .equation-region');
+    region?.focus();
+    return {
+      exists: Boolean(region),
+      focused: document.activeElement === region,
+      tabIndex: region?.tabIndex ?? null,
+      role: region?.getAttribute('role') ?? null,
+      label: region?.getAttribute('aria-label') ?? null
+    };
+  })()`);
+  assert.equal(stateEquationFocus.exists, true);
+  assert.equal(stateEquationFocus.focused, true);
+  assert.equal(stateEquationFocus.tabIndex, 0);
+  assert.equal(stateEquationFocus.role, "region");
+  assert.ok(stateEquationFocus.label);
 
   const widthAudits = [];
   for (const width of [375, 390, 430]) {
@@ -882,6 +936,14 @@ try {
       tabIndex: backpropScrollStart.tabIndex,
       namedAccessibilityRegion: true,
     },
+    correlationEquationKeyboardScroll: {
+      region: correlationScrollStart.label,
+      start: 0,
+      end: correlationScrollAfterArrow,
+      tabIndex: correlationScrollStart.tabIndex,
+      namedAccessibilityRegion: true,
+    },
+    stateExampleEquationFocus: stateEquationFocus,
     widthAudits,
     largeTextAudit: { ...largeTextAudit, label: "200% root-font scaling, Chromium test override" },
   };

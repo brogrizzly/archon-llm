@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <meta name="color-scheme" content="dark">
     <title>Archon math and evidence guide</title>
@@ -51,7 +51,11 @@
       }
       .skip-link:focus { transform: translateY(0); }
       .wrap { width: min(100% - 2rem, 74rem); margin-inline: auto; }
-      .site-header { border-bottom: 1px solid var(--line); }
+      .site-header {
+        border-bottom: 1px solid var(--line);
+        padding-block-start: env(safe-area-inset-top);
+        padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+      }
       .header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
       .brand { color: var(--cream); font-weight: 750; text-decoration: none; letter-spacing: -0.04em; }
       .brand span { color: var(--lime); }
@@ -107,7 +111,7 @@
       th, td { padding: 0.7rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
       th { color: var(--lime); background: #171717; }
       td { color: var(--muted); }
-      .footer { margin-top: 2rem; padding-block: 2rem; border-top: 1px solid var(--line); color: var(--muted); }
+       .footer { margin-top: 2rem; padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--muted); }
       .footer-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.2rem; }
 
       @media (max-width: 36rem) {
@@ -145,8 +149,10 @@
             <li><a href="#energy">Energy</a></li>
             <li><a href="#thermal">Thermal recovery</a></li>
             <li><a href="#state-vector">G4LO state</a></li>
+            <li><a href="#state-example">Worked state example</a></li>
             <li><a href="#anchor">Anchor formula</a></li>
             <li><a href="#authority">Correlated authority</a></li>
+            <li><a href="#correlation-model">Proposed correlation model</a></li>
             <li><a href="#model-evidence">Model evidence</a></li>
             <li><a href="#glossary">Glossary</a></li>
             <li><a href="#ledger">Evidence ledger</a></li>
@@ -486,6 +492,104 @@ Adam:
           </div>
         </details>
       </section>
+
+      <!-- BEGIN GENERATED MATH CARD: state-example -->
+      <section id="state-example" class="math-card" aria-labelledby="state-example-title">
+        <header>
+          <p class="eyebrow">07 / G4LO state-vector illustration</p>
+          <h2 id="state-example-title">A worked example without inventing units</h2>
+          <span class="status-tag">ILLUSTRATIVE · SOURCE UNITS OPEN</span>
+        </header>
+        <div class="five-parts">
+          <section class="part" data-card="state-example">
+            <h3>Explain</h3>
+            <p>G4LO names six kinds of state. A familiar 3–4–5 distance can illustrate horizontal and vertical position, but it does not supply measurement rules for all six fields or calculate the full G4LO formula.</p>
+          </section>
+          <section class="part" data-card="state-example">
+            <h3>Define</h3>
+            <ul>
+              <li>S = (x, y, t, d, a, e). The pinned source describes x/y as workstation position, t as session continuity, d as data or ledger state, a as attention burden, and e as human energy cost.</li>
+              <li>The source gives no numeric encoding or compatible unit for these fields. Millimetres are an explicit assumption for this x/y illustration only.</li>
+              <li>The side values τ_clock = 500 ms and E_electric = 0.002 Wh are illustrative worksheet values; neither is assigned to the source fields t or e.</li>
+            </ul>
+          </section>
+          <section class="part" data-card="state-example">
+            <h3>Calculate</h3>
+            <p>The proposed bound applies only to the separate distance r; r_max is not chosen here. The timestamp and electrical-energy values above are examples, not measurements.</p>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable calculate equation">
+              <math display="block" aria-label="Illustrative two-dimensional displacement: square root of three millimetres squared plus four millimetres squared equals five millimetres."><mrow><mi>r</mi><mo>=</mo><msqrt><msup><mrow><mn>3</mn><mtext> mm</mtext></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mn>4</mn><mtext> mm</mtext></mrow><mn>2</mn></msup></msqrt><mo>=</mo><mn>5</mn><mtext> mm</mtext></mrow></math>
+              <pre>r = √((3 mm)² + (4 mm)²) = 5 mm
+separate proposed bound: r ≤ r_max (mm)</pre>
+              <p class="scroll-hint">Focus this equation and use the left/right arrow keys if it does not fit.</p>
+            </div>
+          </section>
+          <section class="part" data-card="state-example">
+            <h3>Test</h3>
+            <p>Archon&#39;s existing host fixture instead uses declared 1 m scales for x/y, fixes the other four coordinates at zero, and returns a dimensionless denominator of 5 for (3 m, 4 m). Five tests cover that fixture, including zero displacement and input bounds. The millimetre example here is direct Euclidean arithmetic, not a new runtime test.</p>
+            <ul class="source-links">
+              <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/anchor-mathematics.md" target="_blank" rel="noreferrer">Archon Anchor mathematics and fixture</a></li>
+              <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/4lo-math-scan.md" target="_blank" rel="noreferrer">Pinned G4LO source review</a></li>
+              <li><a href="https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/docs/EUCLIDEAN_PASS.md" target="_blank" rel="noreferrer">Pinned G4LO state document (access may be restricted)</a></li>
+            </ul>
+          </section>
+          <section class="part" data-card="state-example">
+            <h3>Disclose</h3>
+            <p>The requested notation d ≤ d_max is not used as a distance bound: the pinned G4LO source uses d for data or ledger state. Reusing d for distance would change its meaning. No bound is added to the canonical vector.</p>
+            <p>The source does not assign physical units to t or e. The full formula’s numerator, Π operator, and thresholds remain unresolved. This illustration is not a phone measurement, thermal-recovery result, or Shannon-entropy calculation.</p>
+          </section>
+        </div>
+      </section>
+<!-- END GENERATED MATH CARD: state-example -->
+      <!-- BEGIN GENERATED MATH CARD: correlation-model -->
+      <section id="correlation-model" class="math-card" aria-labelledby="correlation-model-title">
+        <header>
+          <p class="eyebrow">08 / Proposed statistical model and policy</p>
+          <h2 id="correlation-model-title">A proposed correlation-aware evidence weight</h2>
+          <span class="status-tag">PROPOSED · NOT THE G4LO IMPLEMENTATION</span>
+        </header>
+        <div class="five-parts">
+          <section class="part" data-card="correlation-model">
+            <h3>Explain</h3>
+            <p>If every pair of N observations is assumed to have the same non-negative correlation ρ, this statistical model discounts repeated information. It is different from G4LO Day 26, which groups observations by shared provenance fields.</p>
+          </section>
+          <section class="part" data-card="correlation-model">
+            <h3>Define</h3>
+            <ul>
+              <li>N is the raw observation count, an integer greater than zero.</li>
+              <li>ρ is an assumed equal pairwise correlation with 0 ≤ ρ ≤ 1. This is a model assumption, not a value inferred from shared model weights.</li>
+              <li>N_eff is a unitless effective-sample-size equivalent under that equal-correlation assumption; it is not a count of verified independent sources.</li>
+              <li>N_req is a positive policy threshold. V is a separate validity gate, equal to 1 only when required checks pass and 0 when they fail.</li>
+              <li>w is a proposed unitless policy weight between 0 and 1. It does not itself authorize an action.</li>
+            </ul>
+          </section>
+          <section class="part" data-card="correlation-model">
+            <h3>Calculate</h3>
+            <p>For N = 10 and ρ = 1, N_eff = 10 / (1 + 9) = 1. If the separate validity gate fails (V = 0), then w = 0.</p>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable calculate equation">
+              <math display="block" aria-label="Proposed effective count equals N divided by one plus N minus one times rho; proposed weight equals the smaller of one and effective count divided by the required count, multiplied by the validity indicator."><mrow><msub><mi>N</mi><mtext>eff</mtext></msub><mo>=</mo><mfrac><mi>N</mi><mrow><mn>1</mn><mo>+</mo><mo>(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>ρ</mi></mrow></mfrac><mo>;</mo><mspace width="0.7em"/><mi>w</mi><mo>=</mo><mi>min</mi><mo>(</mo><mn>1</mn><mo>,</mo><mfrac><msub><mi>N</mi><mtext>eff</mtext></msub><msub><mi>N</mi><mtext>req</mtext></msub></mfrac><mo>)</mo><mo>×</mo><mi>V</mi></mrow></math>
+              <pre>N_eff = N / (1 + (N - 1)ρ)
+w = min(1, N_eff / N_req) × V</pre>
+              <p class="scroll-hint">Focus this equation and use the left/right arrow keys if it does not fit.</p>
+            </div>
+          </section>
+          <section class="part" data-card="correlation-model">
+            <h3>Test</h3>
+            <p>At pinned G4LO commit 62edfb6, assessCorrelatedConsensus uses connected components formed from shared configured provenance dimensions; effectiveIndependentEvidenceCount is clusters.length. The implementation has no ρ input and does not calculate this statistical formula or w. Its red-team file contains 10 test cases; this review inspected the file but did not run G4LO tests.</p>
+            <p>The Day 26 formula document reports 16 test files and 152 passing tests at earlier checkpoint 1044661. The later pinned tree reviewed here contains 11 .test.ts files under prototypes/day26. The historical count was not reproduced in Archon, and the difference between snapshots was not reconciled.</p>
+            <ul class="source-links">
+              <li><a href="https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/prototypes/day26/correlatedAuthority.ts" target="_blank" rel="noreferrer">Pinned correlated-authority implementation (access may be restricted)</a></li>
+              <li><a href="https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/prototypes/day26/correlatedAuthority.redteam.test.ts" target="_blank" rel="noreferrer">Pinned red-team test cases (access may be restricted)</a></li>
+              <li><a href="https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/docs/DAY_26_CORRELATED_AUTHORITY_PROTOTYPE_FORMULA.md" target="_blank" rel="noreferrer">Day 26 formula and historical test report (access may be restricted)</a></li>
+            </ul>
+          </section>
+          <section class="part" data-card="correlation-model">
+            <h3>Disclose</h3>
+            <p>Equal pairwise correlation is a simplifying statistical assumption. Shared model weights alone do not establish ρ = 1. An explicit conservative provenance policy may assign identical copied evidence full dependence, but that policy choice is not a measured correlation.</p>
+            <p>Effective sample size does not prove truth, safety, or independence. A failed validity gate produces zero proposed weight, while human authorization remains separate and required.</p>
+          </section>
+        </div>
+      </section>
+<!-- END GENERATED MATH CARD: correlation-model -->
 
       <section id="glossary" class="glossary-card" aria-labelledby="glossary-title">
         <p class="eyebrow">Quick definitions</p>

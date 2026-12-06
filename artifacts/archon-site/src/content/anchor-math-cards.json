@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "state-example",
+      "number": "07",
+      "eyebrow": "07 / G4LO state-vector illustration",
+      "title": "A worked example without inventing units",
+      "status": "ILLUSTRATIVE · SOURCE UNITS OPEN",
+      "parts": [
+        {
+          "heading": "Explain",
+          "paragraphs": [
+            "G4LO names six kinds of state. A familiar 3–4–5 distance can illustrate horizontal and vertical position, but it does not supply measurement rules for all six fields or calculate the full G4LO formula."
+          ]
+        },
+        {
+          "heading": "Define",
+          "bullets": [
+            "S = (x, y, t, d, a, e). The pinned source describes x/y as workstation position, t as session continuity, d as data or ledger state, a as attention burden, and e as human energy cost.",
+            "The source gives no numeric encoding or compatible unit for these fields. Millimetres are an explicit assumption for this x/y illustration only.",
+            "The side values τ_clock = 500 ms and E_electric = 0.002 Wh are illustrative worksheet values; neither is assigned to the source fields t or e."
+          ]
+        },
+        {
+          "heading": "Calculate",
+          "equation": {
+            "label": "Illustrative two-dimensional displacement: square root of three millimetres squared plus four millimetres squared equals five millimetres.",
+            "mathml": "<mrow><mi>r</mi><mo>=</mo><msqrt><msup><mrow><mn>3</mn><mtext> mm</mtext></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mn>4</mn><mtext> mm</mtext></mrow><mn>2</mn></msup></msqrt><mo>=</mo><mn>5</mn><mtext> mm</mtext></mrow>",
+            "text": "r = √((3 mm)² + (4 mm)²) = 5 mm\nseparate proposed bound: r ≤ r_max (mm)"
+          },
+          "paragraphs": [
+            "The proposed bound applies only to the separate distance r; r_max is not chosen here. The timestamp and electrical-energy values above are examples, not measurements."
+          ]
+        },
+        {
+          "heading": "Test",
+          "paragraphs": [
+            "Archon's existing host fixture instead uses declared 1 m scales for x/y, fixes the other four coordinates at zero, and returns a dimensionless denominator of 5 for (3 m, 4 m). Five tests cover that fixture, including zero displacement and input bounds. The millimetre example here is direct Euclidean arithmetic, not a new runtime test."
+          ],
+          "links": [
+            {
+              "label": "Archon Anchor mathematics and fixture",
+              "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/anchor-mathematics.md"
+            },
+            {
+              "label": "Pinned G4LO source review",
+              "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/4lo-math-scan.md"
+            },
+            {
+              "label": "Pinned G4LO state document (access may be restricted)",
+              "href": "https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/docs/EUCLIDEAN_PASS.md"
+            }
+          ]
+        },
+        {
+          "heading": "Disclose",
+          "paragraphs": [
+            "The requested notation d ≤ d_max is not used as a distance bound: the pinned G4LO source uses d for data or ledger state. Reusing d for distance would change its meaning. No bound is added to the canonical vector.",
+            "The source does not assign physical units to t or e. The full formula’s numerator, Π operator, and thresholds remain unresolved. This illustration is not a phone measurement, thermal-recovery result, or Shannon-entropy calculation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "correlation-model",
+      "number": "08",
+      "eyebrow": "08 / Proposed statistical model and policy",
+      "title": "A proposed correlation-aware evidence weight",
+      "status": "PROPOSED · NOT THE G4LO IMPLEMENTATION",
+      "parts": [
+        {
+          "heading": "Explain",
+          "paragraphs": [
+            "If every pair of N observations is assumed to have the same non-negative correlation ρ, this statistical model discounts repeated information. It is different from G4LO Day 26, which groups observations by shared provenance fields."
+          ]
+        },
+        {
+          "heading": "Define",
+          "bullets": [
+            "N is the raw observation count, an integer greater than zero.",
+            "ρ is an assumed equal pairwise correlation with 0 ≤ ρ ≤ 1. This is a model assumption, not a value inferred from shared model weights.",
+            "N_eff is a unitless effective-sample-size equivalent under that equal-correlation assumption; it is not a count of verified independent sources.",
+            "N_req is a positive policy threshold. V is a separate validity gate, equal to 1 only when required checks pass and 0 when they fail.",
+            "w is a proposed unitless policy weight between 0 and 1. It does not itself authorize an action."
+          ]
+        },
+        {
+          "heading": "Calculate",
+          "equation": {
+            "label": "Proposed effective count equals N divided by one plus N minus one times rho; proposed weight equals the smaller of one and effective count divided by the required count, multiplied by the validity indicator.",
+            "mathml": "<mrow><msub><mi>N</mi><mtext>eff</mtext></msub><mo>=</mo><mfrac><mi>N</mi><mrow><mn>1</mn><mo>+</mo><mo>(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>ρ</mi></mrow></mfrac><mo>;</mo><mspace width=\"0.7em\"/><mi>w</mi><mo>=</mo><mi>min</mi><mo>(</mo><mn>1</mn><mo>,</mo><mfrac><msub><mi>N</mi><mtext>eff</mtext></msub><msub><mi>N</mi><mtext>req</mtext></msub></mfrac><mo>)</mo><mo>×</mo><mi>V</mi></mrow>",
+            "text": "N_eff = N / (1 + (N - 1)ρ)\nw = min(1, N_eff / N_req) × V"
+          },
+          "paragraphs": [
+            "For N = 10 and ρ = 1, N_eff = 10 / (1 + 9) = 1. If the separate validity gate fails (V = 0), then w = 0."
+          ]
+        },
+        {
+          "heading": "Test",
+          "paragraphs": [
+            "At pinned G4LO commit 62edfb6, assessCorrelatedConsensus uses connected components formed from shared configured provenance dimensions; effectiveIndependentEvidenceCount is clusters.length. The implementation has no ρ input and does not calculate this statistical formula or w. Its red-team file contains 10 test cases; this review inspected the file but did not run G4LO tests.",
+            "The Day 26 formula document reports 16 test files and 152 passing tests at earlier checkpoint 1044661. The later pinned tree reviewed here contains 11 .test.ts files under prototypes/day26. The historical count was not reproduced in Archon, and the difference between snapshots was not reconciled."
+          ],
+          "links": [
+            {
+              "label": "Pinned correlated-authority implementation (access may be restricted)",
+              "href": "https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/prototypes/day26/correlatedAuthority.ts"
+            },
+            {
+              "label": "Pinned red-team test cases (access may be restricted)",
+              "href": "https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/prototypes/day26/correlatedAuthority.redteam.test.ts"
+            },
+            {
+              "label": "Day 26 formula and historical test report (access may be restricted)",
+              "href": "https://github.com/brogrizzly/4lo/blob/62edfb6ad70897fa15ae87cec543641ba05eec18/docs/DAY_26_CORRELATED_AUTHORITY_PROTOTYPE_FORMULA.md"
+            }
+          ]
+        },
+        {
+          "heading": "Disclose",
+          "paragraphs": [
+            "Equal pairwise correlation is a simplifying statistical assumption. Shared model weights alone do not establish ρ = 1. An explicit conservative provenance policy may assign identical copied evidence full dependence, but that policy choice is not a measured correlation.",
+            "Effective sample size does not prove truth, safety, or independence. A failed validity gate produces zero proposed weight, while human authorization remains separate and required."
+          ]
+        }
+      ]
+    }
+  ]
+}
