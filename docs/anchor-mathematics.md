@@ -20,6 +20,11 @@ its application. The pinned 4LO foundation also describes the standard L2
 norm; it does not derive this formula. See the
 [pinned-source review](4lo-math-scan.md).
 
+The owner’s plain-language trust framing is in the
+[G4LO trust-boundary note](g4lo-trust-boundary.md): claims, outputs, logs, and
+state are not substitutes for verification, and a human remains the “12th
+Gate.” This principle does not resolve the formula or prove an implementation.
+
 ## 1. Source formula
 
 Original LaTeX, preserved as supplied:

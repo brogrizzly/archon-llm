@@ -38,6 +38,8 @@ for current implementation boundaries.
 - [`docs/anchor-mathematics.md`](docs/anchor-mathematics.md) — the supplied
   G4LO formula, the separate normalized 3–4–5 test fixture, and unresolved
   meanings.
+- [`docs/g4lo-trust-boundary.md`](docs/g4lo-trust-boundary.md) — the owner’s
+  plain-language G4LO trust principle and the human authorization boundary.
 - [`docs/archon-math-reference.md`](docs/archon-math-reference.md) — the
   static-safe, five-part math cards and evidence boundaries, also available
   from the website at `/math/`.

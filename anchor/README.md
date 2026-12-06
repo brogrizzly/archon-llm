@@ -34,3 +34,5 @@ See [`../docs/anchor-mathematics.md`](../docs/anchor-mathematics.md) for the
 preserved formula, proposed contract, explicit rejection outcomes, and open
 decisions. The historical source and attribution limits are listed in
 [`../docs/works-cited.md`](../docs/works-cited.md).
+For the owner’s G4LO trust framing and human authorization boundary, see
+[`../docs/g4lo-trust-boundary.md`](../docs/g4lo-trust-boundary.md).

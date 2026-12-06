@@ -29,11 +29,16 @@ consequential actions.
 | **ProofGate** | Validation of proposed actions and enforcement of required authorization. | A design boundary, not an integrated production authorization service. |
 | **Ledger** | Persistent, inspectable history of state changes and their provenance. | Prototype records have narrower purposes; the browser chat history is not the Anchor state Ledger. |
 | **G4LO** | The foundational architecture and human-governed computational environment informing Archon. | Source-reviewed concepts and limited exercises exist. The six-field state description and seven interface layers are separate in the reviewed source, not a claimed “6+1” architecture. |
-| **Morgan** | The interactive experimental environment for exploring and inspecting Archon prototypes. | The website and workspace preview provide experiments; Morgan does not imply that the complete agent is implemented. |
+| **Morgan** | A prospective bounded creativity demonstration and interactive experimental environment for exploring Archon prototypes. | The website and workspace preview provide experiments; Morgan is a future goal, not a general creative agent or proof that the complete agent is implemented. |
 
 The formula exercised on this site is one bounded, issue-specific mathematical
 slice; it does not stand for the whole G4LO environment. The broader 4LO
 repository is private and remains a separate project.
+The owner’s shorthand—“a fancy calculator with trust issues and a ledger”—
+emphasizes that claims are not truth, outputs are not proof, logs are not
+reality, and state is not authority. Verification remains mandatory and the
+human remains the “12th Gate.” This is a governance principle, not a claim
+that every boundary is implemented; see the [G4LO trust-boundary note](g4lo-trust-boundary.md).
 
 ## What works today
 

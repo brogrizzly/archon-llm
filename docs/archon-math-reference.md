@@ -35,6 +35,9 @@ second copy of the equations. The existing geometry examples remain distinct:
 
 Neither example evaluates the full G4LO/Anchor formula. Its numerator,
 `Π` operator, threshold semantics, and other execution rules remain open.
+The [G4LO trust-boundary note](g4lo-trust-boundary.md) explains why a model
+output or recorded state is not itself proof or authority, and why human
+verification remains required.
 
 ## Battery is Truth — Resource Budget
 

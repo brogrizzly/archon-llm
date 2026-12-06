@@ -84,6 +84,11 @@ const productConcepts = [
 ] as const;
 
 const resourceBudgetGuideHref = `${import.meta.env.BASE_URL}math/#resource-budget`;
+const g4loExerciseHref = `${import.meta.env.BASE_URL}#g4lo-math`;
+const g4loTrustHref =
+  "https://github.com/brogrizzly/archon-llm/blob/main/docs/g4lo-trust-boundary.md";
+const morganResearchHref =
+  "https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-industry-applications-2026-12-06.md#morgan-and-g4lo-future-demonstrations";
 
 export function IndustryApplications() {
   return (
@@ -126,6 +131,15 @@ export function IndustryApplications() {
               These are hypotheses, not established capabilities, measured
               benefits, sales targets, product commitments, customer results,
               or instructions to build ten features.
+            </p>
+            <p className="mt-3 text-morgan-ink">
+              The research question is where, when, and under what constraints
+              Archon becomes useful—not whether it is superior. Treat each
+              possible use as something to test, with the{" "}
+              <a className="underline underline-offset-4" href={g4loTrustHref} target="_blank" rel="noreferrer">
+                G4LO trust boundary
+              </a>{" "}
+              keeping proposals, checks, records, and human authority distinct.
             </p>
             <details className="mt-4 border-y border-morgan-line py-2">
               <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
@@ -272,6 +286,38 @@ export function IndustryApplications() {
             </ul>
           </section>
         </div>
+
+        <section
+          id="future-demonstrations"
+          className="mt-8 grid gap-4 border-t border-morgan-line pt-6 sm:grid-cols-2"
+          aria-labelledby="future-demonstrations-title"
+        >
+          <h3 id="future-demonstrations-title" className="sr-only">
+            Future demonstration goals
+          </h3>
+          <a
+            href={g4loExerciseHref}
+            className="block min-h-20 border border-morgan-line p-4 text-morgan-ink hover:border-morgan-cyan focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+          >
+            <span className="block font-semibold text-morgan-yellow">G4LO · current bounded math exercise</span>
+            <span className="mt-1 block text-sm leading-6 text-morgan-muted">
+              The broader human-authorized workflow remains a future goal; open
+              the small 3–4–5 fixture.
+            </span>
+          </a>
+          <a
+            href={morganResearchHref}
+            target="_blank"
+            rel="noreferrer"
+            className="block min-h-20 border border-morgan-line p-4 text-morgan-ink hover:border-morgan-cyan focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+          >
+            <span className="block font-semibold text-morgan-yellow">Morgan · future bounded creativity goal</span>
+            <span className="mt-1 block text-sm leading-6 text-morgan-muted">
+              Read the research framing; this is not a claim of a general
+              creative agent.
+            </span>
+          </a>
+        </section>
 
         <details className="mt-8 border-y border-morgan-line py-2">
           <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">

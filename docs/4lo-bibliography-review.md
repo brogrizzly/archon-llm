@@ -40,6 +40,8 @@ mathematics reviewed in this Archon work is one issue-specific part of that
 environment. The current Archon math exercise uses a bounded geometry fixture
 to make one calculation testable; it does not stand in for the whole G4LO
 environment or settle the formula's open terms.
+The owner’s plain-language description and verification boundary are recorded
+in the [G4LO trust-boundary note](g4lo-trust-boundary.md).
 
 These references are background and attribution, not a claim that all listed
 works support the G4LO expression, that the expression came from a historical

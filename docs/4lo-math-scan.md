@@ -13,6 +13,8 @@ Reviewed sources include the mathematical basis, cosine/L2 analysis, MathCore
 axioms, correlated-authority prototype, equation-binding report, and selected
 TypeScript implementations. Findings below describe what those sources state;
 they do not establish that every formula is implemented or empirically valid.
+For the owner-provided plain-language trust framing and human authorization
+boundary, see the [G4LO trust-boundary note](g4lo-trust-boundary.md).
 
 ## Findings
 
