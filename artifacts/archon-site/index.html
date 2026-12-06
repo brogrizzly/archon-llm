@@ -93,9 +93,11 @@
           <h2 id="static-evidence">What is measured—and what is not</h2>
           <div class="static-grid">
             <p><strong>71.8% smaller file:</strong> experimental INT8 weight storage compared with its F32 reference. The browser dequantizes the values and computes in floating point; this is not genuine integer arithmetic.</p>
+            <p><strong>19/20* host output agreement:</strong> identical raw completions from F32 and experimental INT8 across 20 fixed prompts.</p>
             <p><strong>2B candidate:</strong> a counted design proposal, not a trained model.</p>
             <p><strong>Phone validation:</strong> physical iPhone performance, battery and thermal behavior have not been verified.</p>
           </div>
+          <p><strong>*</strong> Original host PyTorch CPU comparison. Output agreement is not correctness or phone performance.</p>
           <p>“Battery is truth” is a measurement principle and energy-per-token design goal, not a claim of proven battery life or energy savings.</p>
         </section>
 
