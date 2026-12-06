@@ -53,6 +53,9 @@
         .static-reader dl { display: grid; grid-template-columns: minmax(8rem, .35fr) 1fr; gap: .35rem .9rem; }
         .static-reader dt { color: #ffd85a; font-family: monospace; font-weight: 700; }
         .static-reader dd { margin: 0; }
+        .static-reader details { border-block: 1px solid #546a76; margin-top: .75rem; padding: .65rem 0; }
+        .static-reader summary { min-height: 2.75rem; cursor: pointer; font-weight: 700; }
+        .static-reader code { overflow-wrap: anywhere; }
         .static-reader ul { padding-left: 1.25rem; }
         .static-reader li + li { margin-top: .45rem; }
         @media (max-width: 420px) {
@@ -99,7 +102,7 @@
             <p><strong>2B candidate:</strong> a counted design proposal, not a trained model.</p>
             <p><strong>Phone validation:</strong> physical iPhone performance, battery and thermal behavior have not been verified.</p>
           </div>
-          <p><strong>*</strong> Original host PyTorch CPU comparison. Output agreement is not accuracy or phone performance.</p>
+          <p><strong>*</strong> Original host PyTorch CPU comparison. Output agreement is not correctness or phone performance; it is not a model accuracy score.</p>
           <p>“Battery is truth” is a measurement principle and energy-per-token design goal, not a claim of proven battery life or energy savings.</p>
         </section>
 

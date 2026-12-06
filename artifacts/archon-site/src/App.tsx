@@ -663,6 +663,48 @@ function AppContent() {
 
         <ResearchRounds language={language} />
 
+        <section
+          id="december-6-review"
+          className="mx-auto max-w-[1120px] px-5 py-10 md:px-12"
+          aria-labelledby="december-6-review-title"
+          data-testid="december-6-review"
+          tabIndex={-1}
+        >
+          <div className="border border-morgan-line border-t-2 border-t-morgan-cyan bg-morgan-panel p-4 sm:p-6">
+            <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-cyan">Fresh HTTP · browser retest incomplete</p>
+            <h2 id="december-6-review-title" className="mt-2 text-2xl font-bold">December 6 deployment audit</h2>
+            <p className="mt-3 text-base leading-7 text-morgan-muted">
+              At the audit checkpoint, production reported build <code>776f966ce7dc</code>, while the workspace and GitHub main were at <code>4ba92bd</code>. Production therefore did not match that main checkpoint. The JSON build-info response and both public model downloads were checked today; their exact sizes and SHA-256 values are recorded below.
+            </p>
+            <p className="mt-3 text-base leading-7 text-morgan-muted">
+              The fresh production browser retest reached the service-worker and offline-shell-ready states, then stopped at the no-JavaScript content check because the published page lacked the 19/20* host-comparison explanation. This run did not reverify saved-model reload, offline inference, damaged-file recovery, or the later phone-width assertions.
+            </p>
+            <details className="mt-4 border-y border-morgan-line py-3" data-testid="production-model-digests">
+              <summary className="flex min-h-12 cursor-pointer items-center font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+                Production model download sizes and SHA-256
+              </summary>
+              <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-[12rem_1fr]">
+                <dt className="font-semibold text-morgan-ink">F32 · 384,120 bytes</dt>
+                <dd className="break-all text-morgan-muted"><code>755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69</code></dd>
+                <dt className="font-semibold text-morgan-ink">Experimental INT8 · 108,472 bytes</dt>
+                <dd className="break-all text-morgan-muted"><code>675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd</code></dd>
+              </dl>
+            </details>
+            <h3 className="mt-6 text-lg font-bold text-morgan-ink">First personal release checklist</h3>
+            <ol className="mt-2 grid gap-2 pl-6 text-sm leading-6 text-morgan-muted sm:grid-cols-2">
+              <li>Open: resolve generated mockup drift.</li>
+              <li>Open: bring the published build to the reviewed workspace/GitHub main.</li>
+              <li>Verified by fresh HTTP today: production model byte counts and SHA-256.</li>
+              <li>Open: recheck persistent model storage on the release build.</li>
+              <li>Open: repeat airplane-mode relaunch and local inference on that build.</li>
+              <li>Open: measure physical iPhone load and generation timing.</li>
+              <li>Open: test concurrent workloads, thermal behavior, and battery stress against a separate controlled baseline.</li>
+              <li>Open: complete independent MathCore validation beyond the bounded fixture.</li>
+              <li>Open: complete safety and accessibility review, including physical VoiceOver testing.</li>
+            </ol>
+          </div>
+        </section>
+
         <section id="use-archon" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="use-title">
           <div className="layer-transition layer-transition-lab" data-testid="interactive-layer-label">
             <span className="font-code">LAB / USER-TRIGGERED</span>

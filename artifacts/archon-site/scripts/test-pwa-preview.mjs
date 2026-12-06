@@ -575,6 +575,34 @@ try {
   assert.equal(initialLoadMetrics.lazyHostedLoaded, false, "Hosted demo must not load on first view.");
   assert.equal(initialLoadMetrics.lazyDeviceLoaded, false, "Device lab must not load on first view.");
 
+  const researchNavigation = await onlinePage.evaluate(`(() => {
+    const link = document.querySelector('[data-testid="link-header-research-testing"]');
+    return {
+      label: link?.textContent?.trim(),
+      href: link?.getAttribute('href'),
+      sectionBeforeActivation: Boolean(document.querySelector('[data-testid="research-testing-section"]')),
+      roundCount: document.querySelectorAll('[data-testid^="research-round-"]').length,
+    };
+  })()`);
+  assert.equal(researchNavigation.href, "#research-testing");
+  assert.equal(researchNavigation.sectionBeforeActivation, true);
+  assert.equal(researchNavigation.roundCount, 7);
+  await onlinePage.evaluate(`document.querySelector('[data-testid="link-header-research-testing"]').click()`);
+  await waitFor(
+    () => onlinePage.evaluate(`location.hash === '#research-testing' && document.activeElement?.id === 'research-testing'`),
+    "research/testing navigation and focus",
+  );
+  const languageRound = await onlinePage.evaluate(`document.querySelector('[data-testid="research-round-5"]')?.textContent || ''`);
+  assert.match(languageRound, /Language representation and architecture/);
+  assert.match(languageRound, /strict UTF-8 as the input\/output interface constraint/);
+  assert.match(languageRound, /BPE baseline/);
+  assert.match(languageRound, /direct-byte baseline/);
+  assert.match(languageRound, /Byte Latent Transformer \(BLT\) dynamic byte patches as a research candidate/);
+  assert.match(languageRound, /G4LO-informed hybrid approaches/);
+  assert.match(languageRound, /memory, timing, training cost, held-out multilingual accuracy, and quantization compatibility/);
+  assert.match(languageRound, /neither is implemented or proven/);
+  await onlinePage.evaluate(`window.scrollTo(0, 0)`);
+
   await onlinePage.evaluate(
     `document.querySelector('[data-testid="link-home-run-archon"]').click()`,
   );
@@ -643,6 +671,16 @@ try {
       evidenceVisible: text.includes('71.8% smaller file') && text.includes('not a trained model'),
       hostAgreementVisible: text.includes('19/20*') && text.includes('PyTorch CPU') && text.includes('not correctness or phone performance'),
       currentLimitsVisible: text.includes('physical iPhone performance') && text.includes('dequantizes'),
+      positioningVisible: text.includes('An inspectable AI research prototype with experimental quantized inference.') &&
+        text.includes('Small enough to run. Transparent enough to inspect. Rigorous enough to test.'),
+      researchRoadmapVisible: Boolean(main?.querySelector('#research-testing')) &&
+        main.querySelectorAll('#research-testing details > summary').length === 7,
+      languageRoundVisible: Boolean(main?.querySelector('#research-testing details:nth-of-type(5)')) &&
+        main.querySelector('#research-testing details:nth-of-type(5)').textContent.includes('Byte Latent Transformer (BLT)') &&
+        main.querySelector('#research-testing details:nth-of-type(5)').textContent.includes('G4LO-informed hybrid approaches'),
+      auditAndHashesVisible: text.includes('776f966ce7dc') && text.includes('4ba92bd') &&
+        text.includes('755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69') &&
+        text.includes('675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd'),
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
       bodyWidth: document.body.scrollWidth,
@@ -658,6 +696,10 @@ try {
   assert.equal(staticHomeAudit.evidenceVisible, true);
   assert.equal(staticHomeAudit.hostAgreementVisible, true);
   assert.equal(staticHomeAudit.currentLimitsVisible, true);
+  assert.equal(staticHomeAudit.positioningVisible, true);
+  assert.equal(staticHomeAudit.researchRoadmapVisible, true);
+  assert.equal(staticHomeAudit.languageRoundVisible, true);
+  assert.equal(staticHomeAudit.auditAndHashesVisible, true);
   assert.ok(staticHomeAudit.pageWidth <= 375);
   assert.ok(staticHomeAudit.bodyWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticHomeTarget });
@@ -1099,6 +1141,7 @@ try {
       noStandaloneStatusPanel: !document.querySelector("#status-title"),
       agenticPositioning: {
         title: document.querySelector("#hero-title")?.textContent?.trim() || "",
+        positioning: document.querySelector("[data-testid='home-positioning']")?.textContent?.trim() || "",
         subtitle: document.querySelector("[data-testid='home-subtitle']")?.textContent?.trim() || "",
         intro: document.querySelector("[data-testid='home-question']")?.textContent?.trim() || "",
         positioningLink: positioningLink?.href || "",
@@ -1161,7 +1204,8 @@ try {
   assert.equal(readingPath.beginnerToDemoToSources, true);
   assert.equal(readingPath.noStandaloneStatusPanel, true);
   assert.equal(readingPath.agenticPositioning.title, "Intelligence under constraint.");
-  assert.equal(readingPath.agenticPositioning.subtitle, "One device. Open mathematics. Human authority.");
+  assert.equal(readingPath.agenticPositioning.positioning, "An inspectable AI research prototype with experimental quantized inference.");
+  assert.equal(readingPath.agenticPositioning.subtitle, "Small enough to run. Transparent enough to inspect. Rigorous enough to test.");
   assert.equal(
     readingPath.agenticPositioning.intro,
     "Can we build useful AI that runs locally, consumes fewer resources and shows its work?",
@@ -1182,14 +1226,16 @@ try {
   });
   assert.deepEqual(readingPath.heroLinks.map(({ label }) => label), [
     "Run Archon",
+    "Research & testing",
     "Explore Anchor",
     "Device Lab",
     "Inspect Ledger",
   ]);
   assert.equal(readingPath.heroLinks[0].href, "#public-demo");
-  assert.match(readingPath.heroLinks[1].href, /\/math\/#anchor-title$/);
-  assert.equal(readingPath.heroLinks[2].href, "#benchmark-lab");
-  assert.match(readingPath.heroLinks[3].href, /\/math\/#ledger$/);
+  assert.equal(readingPath.heroLinks[1].href, "#research-testing");
+  assert.match(readingPath.heroLinks[2].href, /\/math\/#anchor-title$/);
+  assert.equal(readingPath.heroLinks[3].href, "#benchmark-lab");
+  assert.match(readingPath.heroLinks[4].href, /\/math\/#ledger$/);
   assert.equal(readingPath.modelDemoHasGenerator, true);
   assert.equal(readingPath.headerMascot.loaded, true);
   assert.match(readingPath.headerMascot.source, /runway-msc-bigfoot-decal-144/);
@@ -1242,7 +1288,7 @@ try {
     }))()`);
     assert.ok(audit.documentWidth <= width, `Homepage overflows at ${width}px: ${JSON.stringify(audit)}`);
     assert.ok(audit.bodyWidth <= width, `Homepage body overflows at ${width}px: ${JSON.stringify(audit)}`);
-    assert.equal(audit.navigationLinks, 4);
+    assert.equal(audit.navigationLinks, 5);
     assert.match(audit.viewportMeta, /viewport-fit=cover/);
     assert.ok(
       Number.parseFloat(audit.headerSafeTopPadding) >= 7,

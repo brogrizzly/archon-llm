@@ -14,6 +14,10 @@ const componentSource = await readFile(
   "utf8",
 );
 const appSource = await readFile(path.join(packageRoot, "src/App.tsx"), "utf8");
+const researchRoundsSource = await readFile(
+  path.join(packageRoot, "src/components/research-rounds.tsx"),
+  "utf8",
+);
 const publicDemoSource = await readFile(
   path.join(packageRoot, "src/components/public-demo.tsx"),
   "utf8",
@@ -185,7 +189,16 @@ assert.ok(
   "The homepage must preserve the owner’s conversation-first invitation",
 );
 assert.match(appSource, /Intelligence under constraint\./);
-assert.match(appSource, /One device\. Open mathematics\. Human authority\./);
+assert.match(appSource, /An inspectable AI research prototype with experimental quantized inference\./);
+assert.match(appSource, /Small enough to run\. Transparent enough to inspect\. Rigorous enough to test\./);
+assert.match(appSource, /Research & testing/);
+assert.match(appSource, /link-header-research-testing/);
+assert.match(researchRoundsSource, /id="research-testing"/);
+assert.match(researchRoundsSource, /Language representation and architecture/);
+assert.match(researchRoundsSource, /Byte Latent Transformer \(BLT\) dynamic byte patches as a research candidate/);
+assert.match(researchRoundsSource, /possible original G4LO-informed hybrid approaches/);
+assert.match(researchRoundsSource, /Architecture is a hypothesis, not doctrine/);
+assert.match(researchRoundsSource, /neither is implemented or proven/);
 assert.match(
   appSource,
   /Can we build useful AI that runs locally, consumes fewer resources and shows its work\?/,
