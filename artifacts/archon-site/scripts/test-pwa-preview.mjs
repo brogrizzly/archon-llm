@@ -641,6 +641,7 @@ try {
       readmeHref: main?.querySelector('a[href*="/README.md"]')?.getAttribute('href'),
       worksCitedHref: main?.querySelector('a[href*="works-cited.md"]')?.getAttribute('href'),
       evidenceVisible: text.includes('71.8% smaller file') && text.includes('not a trained model'),
+      hostAgreementVisible: text.includes('19/20*') && text.includes('PyTorch CPU') && text.includes('not correctness or phone performance'),
       currentLimitsVisible: text.includes('physical iPhone performance') && text.includes('dequantizes'),
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
@@ -655,6 +656,7 @@ try {
   assert.ok(staticHomeAudit.readmeHref);
   assert.ok(staticHomeAudit.worksCitedHref);
   assert.equal(staticHomeAudit.evidenceVisible, true);
+  assert.equal(staticHomeAudit.hostAgreementVisible, true);
   assert.equal(staticHomeAudit.currentLimitsVisible, true);
   assert.ok(staticHomeAudit.pageWidth <= 375);
   assert.ok(staticHomeAudit.bodyWidth <= 375);

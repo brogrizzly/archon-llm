@@ -45,6 +45,7 @@ type HomeStatusCopy = {
   label: string;
   value: string;
   detail: string;
+  footnote?: boolean;
 };
 
 const homePresentation: Record<SiteLanguage, {
@@ -52,7 +53,7 @@ const homePresentation: Record<SiteLanguage, {
   destinationsTitle: string;
   destinations: [HomePathCopy, HomePathCopy, HomePathCopy, HomePathCopy];
   evidenceTitle: string;
-  evidence: [HomeStatusCopy, HomeStatusCopy, HomeStatusCopy];
+  evidence: HomeStatusCopy[];
   evidenceNote: string;
 }> = {
   "en-US": {
@@ -69,8 +70,9 @@ const homePresentation: Record<SiteLanguage, {
       { label: "INT8 FILE", value: "71.8% smaller", detail: "than the F32 reference" },
       { label: "2B CANDIDATE", value: "Counted, not trained", detail: "no trained 2B weights" },
       { label: "PHYSICAL IPHONE", value: "Validation pending", detail: "no phone benchmark" },
+      { label: "HOST OUTPUT AGREEMENT", value: "19/20*", detail: "F32/INT8 raw text matched", footnote: true },
     ],
-    evidenceNote: "The 71.8% figure compares file sizes only. The current browser runtime dequantizes weights for floating-point computation.",
+    evidenceNote: "The * marks the original host PyTorch CPU comparison: 19 of 20 fixed prompts produced identical raw completions from the F32 and experimental INT8 files. That is output agreement—not correctness or phone performance. The 71.8% figure compares file sizes only; this browser runtime dequantizes weights for floating-point computation.",
   },
   "en-GB": {
     subtitle: "One device. Open mathematics. Human authority.",
@@ -86,8 +88,9 @@ const homePresentation: Record<SiteLanguage, {
       { label: "INT8 FILE", value: "71.8% smaller", detail: "than the F32 reference" },
       { label: "2B CANDIDATE", value: "Counted, not trained", detail: "no trained 2B weights" },
       { label: "PHYSICAL IPHONE", value: "Validation pending", detail: "no phone benchmark" },
+      { label: "HOST OUTPUT AGREEMENT", value: "19/20*", detail: "F32/INT8 raw text matched", footnote: true },
     ],
-    evidenceNote: "The 71.8% figure compares file sizes only. The current browser runtime dequantises weights for floating-point computation.",
+    evidenceNote: "The * marks the original host PyTorch CPU comparison: 19 of 20 fixed prompts produced identical raw completions from the F32 and experimental INT8 files. That is output agreement—not correctness or phone performance. The 71.8% figure compares file sizes only; this browser runtime dequantises weights for floating-point computation.",
   },
   es: {
     subtitle: "Un dispositivo. Matemáticas abiertas. Autoridad humana.",
@@ -103,8 +106,9 @@ const homePresentation: Record<SiteLanguage, {
       { label: "ARCHIVO INT8", value: "71,8 % más pequeño", detail: "que la referencia F32" },
       { label: "CANDIDATO 2B", value: "Contado, no entrenado", detail: "sin pesos 2B entrenados" },
       { label: "IPHONE FÍSICO", value: "Validación pendiente", detail: "sin pruebas en teléfono" },
+      { label: "ACUERDO DE SALIDA EN HOST", value: "19/20*", detail: "texto F32/INT8 idéntico", footnote: true },
     ],
-    evidenceNote: "El 71,8 % solo compara tamaños de archivo. El navegador convierte los pesos para calcular en coma flotante.",
+    evidenceNote: "El * señala la comparación original con PyTorch en la CPU del ordenador: 19 de 20 solicitudes fijas produjeron respuestas sin procesar idénticas con los archivos F32 e INT8 experimental. Coincidir no demuestra que sean correctas ni mide el rendimiento en un teléfono. El 71,8 % solo compara tamaños de archivo; el navegador convierte los pesos a coma flotante para calcular.",
   },
   fr: {
     subtitle: "Un appareil. Des mathématiques ouvertes. Une autorité humaine.",
@@ -120,8 +124,9 @@ const homePresentation: Record<SiteLanguage, {
       { label: "FICHIER INT8", value: "71,8 % plus petit", detail: "que la référence F32" },
       { label: "CANDIDAT 2B", value: "Compté, non entraîné", detail: "aucun poids 2B entraîné" },
       { label: "IPHONE PHYSIQUE", value: "Validation en attente", detail: "aucun test sur téléphone" },
+      { label: "ACCORD DES SORTIES HÔTE", value: "19/20*", detail: "texte brut F32/INT8 identique", footnote: true },
     ],
-    evidenceNote: "Les 71,8 % comparent uniquement la taille des fichiers. Le navigateur reconvertit les poids pour calculer en virgule flottante.",
+    evidenceNote: "Le * signale la comparaison d’origine avec PyTorch CPU sur l’ordinateur : 19 requêtes fixes sur 20 ont produit des sorties brutes identiques avec les fichiers F32 et INT8 expérimentaux. Cette concordance ne prouve ni l’exactitude ni les performances sur téléphone. Les 71,8 % comparent seulement la taille des fichiers ; le navigateur reconvertit les poids en virgule flottante pour calculer.",
   },
   ja: {
     subtitle: "一台の端末。公開された数学。人間の権限。",
@@ -137,8 +142,9 @@ const homePresentation: Record<SiteLanguage, {
       { label: "INT8ファイル", value: "71.8%小さい", detail: "F32参照との比較" },
       { label: "2B候補", value: "数えたが未訓練", detail: "訓練済み2B重みなし" },
       { label: "実機iPhone", value: "検証待ち", detail: "端末ベンチマークなし" },
+      { label: "ホスト出力の一致", value: "19/20*", detail: "F32/INT8の生テキストが一致", footnote: true },
     ],
-    evidenceNote: "71.8%はファイルサイズの比較のみです。現在のブラウザ実行では重みを浮動小数点計算用に変換します。",
+    evidenceNote: "* は、ホストのPyTorch CPUで行った元の比較を示します。固定入力20件のうち19件で、F32と実験的なINT8の生の出力が一致しました。一致は正しさやスマートフォンでの性能を証明しません。71.8%はファイルサイズの比較のみで、現在のブラウザ実行では重みを浮動小数点に変換して計算します。",
   },
   ko: {
     subtitle: "기기 하나. 열린 수학. 인간의 권한.",
@@ -154,8 +160,9 @@ const homePresentation: Record<SiteLanguage, {
       { label: "INT8 파일", value: "71.8% 더 작음", detail: "F32 기준과 비교" },
       { label: "2B 후보", value: "개수만 계산, 미훈련", detail: "훈련된 2B 가중치 없음" },
       { label: "실제 iPhone", value: "검증 대기", detail: "기기 벤치마크 없음" },
+      { label: "호스트 출력 일치", value: "19/20*", detail: "F32/INT8 원시 텍스트 일치", footnote: true },
     ],
-    evidenceNote: "71.8%는 파일 크기만 비교한 값입니다. 현재 브라우저 런타임은 계산 전에 가중치를 부동소수점으로 변환합니다.",
+    evidenceNote: "*는 호스트 PyTorch CPU에서 진행한 최초 비교를 뜻합니다. 고정 프롬프트 20개 중 19개에서 F32와 실험적 INT8의 원시 출력이 동일했습니다. 출력 일치는 정답이나 휴대전화 성능을 증명하지 않습니다. 71.8%는 파일 크기만 비교하며 현재 브라우저 런타임은 계산할 때 가중치를 부동소수점으로 변환합니다.",
   },
   uk: {
     subtitle: "Один пристрій. Відкрита математика. Влада людини.",
@@ -171,8 +178,9 @@ const homePresentation: Record<SiteLanguage, {
       { label: "ФАЙЛ INT8", value: "на 71,8 % менший", detail: "за еталон F32" },
       { label: "КАНДИДАТ 2B", value: "Порахований, не навчений", detail: "ваг 2B після навчання немає" },
       { label: "ФІЗИЧНИЙ IPHONE", value: "Перевірка очікується", detail: "тесту на телефоні немає" },
+      { label: "ЗБІГ ВИХОДІВ НА ХОСТІ", value: "19/20*", detail: "сирий текст F32/INT8 збігся", footnote: true },
     ],
-    evidenceNote: "71,8 % — це лише порівняння розміру файлів. Поточний браузерний рушій перетворює ваги для обчислень із рухомою комою.",
+    evidenceNote: "* позначає початкове порівняння на хості з PyTorch CPU: у 19 із 20 фіксованих запитів сирі виходи F32 та експериментального INT8 були однаковими. Збіг не доводить правильність і не вимірює роботу на телефоні. 71,8 % — це лише порівняння розміру файлів; браузер перетворює ваги для обчислень із рухомою комою.",
   },
 };
 
@@ -585,13 +593,17 @@ function AppContent() {
             </div>
             <dl className="home-evidence-list">
               {presentation.evidence.map((item) => (
-                <div className="home-evidence-item" key={item.label}>
+                <div
+                  className="home-evidence-item"
+                  key={item.label}
+                  aria-describedby={item.footnote ? "home-evidence-note" : undefined}
+                >
                   <dt className="font-code">{item.label}</dt>
                   <dd><strong>{item.value}</strong><span>{item.detail}</span></dd>
                 </div>
               ))}
             </dl>
-            <p className="home-evidence-note">{presentation.evidenceNote}</p>
+            <p id="home-evidence-note" className="home-evidence-note">{presentation.evidenceNote}</p>
           </section>
         </section>
 
