@@ -40,6 +40,9 @@ for current implementation boundaries.
 - [`docs/archon-positioning-2026-12-05.md`](docs/archon-positioning-2026-12-05.md) —
   owner-approved system identity, component roles, design objectives, and
   prototype limits.
+- [`docs/static-reading-layer-acceptance-gate.md`](docs/static-reading-layer-acceptance-gate.md) —
+  the permanent boundary and measurable release gate for readable static pages,
+  interactive labs, and local runtime assets.
 - [`docs/archon-epistemic-ledger.md`](docs/archon-epistemic-ledger.md) — what
   is established, implemented, source-reported, proposed, or still unverified.
 - [`docs/archon-2b-parameter-ledger.md`](docs/archon-2b-parameter-ledger.md) —
@@ -104,6 +107,27 @@ synthetic pairs. Its selection, full start/selected test outputs, and manual
 preview checks are summarized in
 [`docs/evidence-pilot-evaluation.md`](docs/evidence-pilot-evaluation.md);
 weights and the full report are included in the linked reproducibility archive.
+
+## Static reading and interactive lab boundary
+
+The website has two distinct layers: a readable, semantic guide and an
+executable laboratory. Core explanations, equations, variable definitions,
+glossary, research evidence, and limitations must be present as ordinary HTML
+(with MathML where useful) and remain readable without JavaScript. Interactive
+inference, clipboard/voice controls, benchmarks, MathCore/Vault/Ledger
+experiments, and model weights must load only when a visitor chooses or reaches
+the relevant lab; weights require a separate explicit action. After explicit
+installation, the offline laboratory must continue to work without a silent
+remote fallback.
+
+Treat the acceptance gate in
+[`docs/static-reading-layer-acceptance-gate.md`](docs/static-reading-layer-acceptance-gate.md)
+as a permanent design constraint. Every release report records actual initial
+transfer and JavaScript bytes, paint/startup timing, no-JavaScript readability,
+offline behavior, phone-layout and accessibility results, and whether each
+observation came from browser automation or a physical device. The math guide
+uses five parts—**Explain, Define, Calculate, Test, Disclose**—and keeps
+unresolved semantics explicit.
 
 ## Direct UTF-8 experiment
 

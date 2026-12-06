@@ -184,8 +184,13 @@ assert.ok(
   ),
   "The homepage must preserve the owner’s conversation-first invitation",
 );
-assert.match(appSource, /What changes when AI has to fit one phone’s memory/);
-assert.match(appSource, /Agentic software\|you can inspect\./);
+assert.match(appSource, /Intelligence under constraint\./);
+assert.match(appSource, /One device\. Open mathematics\. Human authority\./);
+assert.match(
+  appSource,
+  /Can we build useful AI that runs locally, consumes fewer resources and shows its work\?/,
+);
+assert.match(appSource, /agentic software|you can inspect\./i);
 assert.match(appSource, /language model is one component/);
 assert.match(appSource, /resource-aware, mathematically constrained/);
 assert.match(appSource, /archon-positioning-2026-12-05\.md/);
@@ -193,8 +198,8 @@ assert.match(appSource, /Battery is truth/);
 assert.match(appSource, /People stay in charge\./);
 assert.match(appSource, /data-testid="link-story-math"/);
 assert.match(appSource, /data-testid="link-story-docs"/);
-assert.match(appSource, /data-testid="link-text-model-demo"/);
-assert.match(appSource, /href="#public-demo"/);
+assert.match(appSource, /data-testid=\{`link-home-\$\{path\.id\}`\}/);
+assert.match(appSource, /href: "#public-demo"/);
 assert.match(appSource, /runway-msc-bigfoot-decal-144\.webp/);
 assert.doesNotMatch(appSource, /images\/brand\/morgan-company-logo\.webp/);
 assert.match(publicDemoSource, /id="public-demo"/);

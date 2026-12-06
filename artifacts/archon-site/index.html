@@ -8,25 +8,121 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Archon" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Archon — A language model you can inspect</title>
-    <meta name="description" content="Meet Archon, an early open-source language-model project. Learn how its math foundation Anchor fits in, see what has been tested, and try short experimental demos." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Archon — Intelligence under constraint</title>
+    <meta name="description" content="Archon is agentic software in development: local-first, human-governed, and designed around inspectable mathematics and resource limits." />
     <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="Archon — A language model you can inspect" />
-    <meta property="og:description" content="Meet Archon, an early open-source language-model project. Learn how its math foundation Anchor fits in, see what has been tested, and try short experimental demos." />
+    <meta property="og:title" content="Archon — Intelligence under constraint" />
+    <meta property="og:description" content="Archon is agentic software in development: local-first, human-governed, and designed around inspectable mathematics and resource limits." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/images/brand/morgan-logo-transparent.png" />
     <meta property="og:image:alt" content="Morgan artwork used by the developers behind Archon." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Archon — A language model you can inspect" />
-    <meta name="twitter:description" content="Meet Archon, an early open-source language-model project. Learn how its math foundation Anchor fits in, see what has been tested, and try short experimental demos." />
+    <meta name="twitter:title" content="Archon — Intelligence under constraint" />
+    <meta name="twitter:description" content="Archon is agentic software in development: local-first, human-governed, and designed around inspectable mathematics and resource limits." />
     <meta name="twitter:image" content="/images/brand/morgan-logo-transparent.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <style>
+        .static-reader {
+          box-sizing: border-box;
+          max-width: 68rem;
+          margin: 0 auto;
+          padding: max(1rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
+          color: #f4f4f4;
+          background: #080808;
+          font: 1rem/1.6 system-ui, sans-serif;
+        }
+        .static-reader * { box-sizing: border-box; }
+        .static-reader a { color: #9edcf0; text-decoration: underline; text-underline-offset: .18em; }
+        .static-reader :focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
+        .static-reader header { display: flex; align-items: center; gap: .65rem; margin-bottom: 2rem; font-weight: 800; }
+        .static-reader .static-mark { display: grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.3rem/1 monospace; }
+        .static-reader .static-wordmark { color: #f4f4f4; font: 800 1.5rem/1 monospace; letter-spacing: -.08em; text-decoration: none; }
+        .static-reader .static-kicker { color: #ffd85a; font: .8rem/1.4 monospace; text-transform: uppercase; letter-spacing: .12em; }
+        .static-reader h1 { max-width: 13ch; margin: .35rem 0 .7rem; font-size: clamp(2.25rem, 10vw, 4.75rem); line-height: 1; letter-spacing: -.055em; }
+        .static-reader h2 { margin: 0 0 .6rem; font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.15; }
+        .static-reader p { max-width: 68ch; }
+        .static-reader .static-lead { font-size: clamp(1.1rem, 4vw, 1.4rem); font-weight: 700; }
+        .static-reader .static-panel { margin-top: 1rem; padding: 1rem; border: 1px solid #546a76; background: #10212b; }
+        .static-reader .static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .8rem; }
+        .static-reader dl { display: grid; grid-template-columns: minmax(8rem, .35fr) 1fr; gap: .35rem .9rem; }
+        .static-reader dt { color: #ffd85a; font-family: monospace; font-weight: 700; }
+        .static-reader dd { margin: 0; }
+        .static-reader ul { padding-left: 1.25rem; }
+        .static-reader li + li { margin-top: .45rem; }
+        @media (max-width: 420px) {
+          .static-reader dl { grid-template-columns: 1fr; gap: .1rem; }
+          .static-reader dd { margin-bottom: .6rem; }
+        }
+      </style>
+      <main id="static-reading" class="static-reader">
+        <header aria-label="Archon">
+          <span class="static-mark" aria-hidden="true">A</span>
+          <a class="static-wordmark" href="#static-reading" aria-label="archon. home">archon.</a>
+        </header>
+        <p class="static-kicker">Morgan / an inspectable experiment</p>
+        <h1>Intelligence under constraint.</h1>
+        <p class="static-lead">One device. Open mathematics. Human authority.</p>
+        <p>Can we build useful AI that runs locally, consumes fewer resources and shows its work?</p>
+        <p>Archon is local-first, human-governed agentic software in development. Its language model is one component, not the whole system. The full agent is not implemented.</p>
+
+        <section class="static-panel" aria-labelledby="static-how">
+          <h2 id="static-how">How does Archon work?</h2>
+          <p>A note says: “There are 3 apples in box 8.” Archon can practice reading the note and answering “How many apples?” The expected answer is <strong>3</strong>. If the count is missing, the expected answer is <strong>unknown</strong>. The model can still get either answer wrong; compare its output with the expected result.</p>
+          <p>Start with the explanation, then read the math and evidence before trying an interactive lab.</p>
+        </section>
+
+        <section class="static-panel" aria-labelledby="static-read">
+          <h2 id="static-read">Read the guide, math and evidence</h2>
+          <p>These pages are ordinary semantic HTML with MathML where needed. The explanation, equations, variable definitions, glossary, research notes and limitations do not need JavaScript.</p>
+          <ul>
+            <li><a href="math/#anchor-title">Explore Anchor mathematics and worked examples</a></li>
+            <li><a href="math/#glossary">Open the complete glossary</a></li>
+            <li><a href="math/#ledger">Inspect evidence and limitations</a></li>
+            <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/README.md">Read the project README</a></li>
+            <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md">Read Works Cited</a></li>
+          </ul>
+        </section>
+
+        <section class="static-panel" aria-labelledby="static-evidence">
+          <h2 id="static-evidence">What is measured—and what is not</h2>
+          <div class="static-grid">
+            <p><strong>71.8% smaller file:</strong> experimental INT8 weight storage compared with its F32 reference. The browser dequantizes the values and computes in floating point; this is not genuine integer arithmetic.</p>
+            <p><strong>2B candidate:</strong> a counted design proposal, not a trained model.</p>
+            <p><strong>Phone validation:</strong> physical iPhone performance, battery and thermal behavior have not been verified.</p>
+          </div>
+          <p>“Battery is truth” is a measurement principle and energy-per-token design goal, not a claim of proven battery life or energy savings.</p>
+        </section>
+
+        <section class="static-panel" aria-labelledby="static-glossary">
+          <h2 id="static-glossary">Quick glossary</h2>
+          <dl>
+            <dt>Model</dt><dd>A parameterized computation that maps supplied context to scores or generated output.</dd>
+            <dt>Training</dt><dd>Adjusting model parameters from examples using a stated objective and update procedure.</dd>
+            <dt>Prompt</dt><dd>The text and context supplied to a model before inference.</dd>
+            <dt>Inference</dt><dd>Running a loaded model to calculate scores or generate output.</dd>
+            <dt>Checkpoint</dt><dd>A saved model state and configuration, not proof that it is approved or useful.</dd>
+            <dt>Seed</dt><dd>A starting value for pseudo-random choices that supports repeatable experiments.</dd>
+            <dt>Held-out pair</dt><dd>A prompt and expected answer kept out of training and validation for final scoring.</dd>
+            <dt>Token</dt><dd>A model-specific encoded unit, not the same as a character or byte.</dd>
+            <dt>UTF-8 byte</dt><dd>One 8-bit part of text encoding; one visible character may use several bytes.</dd>
+            <dt>EOS</dt><dd>An end-of-sequence marker showing generation stopped, not that an answer is correct.</dd>
+            <dt>Archon and Anchor</dt><dd>Archon is the wider agentic-software design; Anchor is its intended deterministic computational foundation.</dd>
+          </dl>
+        </section>
+
+        <section class="static-panel" aria-labelledby="static-lab">
+          <h2 id="static-lab">Interactive experiments</h2>
+          <p>The hosted text demo and browser labs require JavaScript. The hosted demo also needs an internet connection. Local model files are a separate, user-triggered choice; they are not fetched by this reading page.</p>
+          <p>For the current interactive preview, <a href="/">open the Archon website</a> and choose a lab destination.</p>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -428,6 +428,9 @@ function AppContent() {
   const hostedDemoSentinel = useRef<HTMLDivElement>(null);
   const offlineLabSentinel = useRef<HTMLDivElement>(null);
   const deviceLabSentinel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    performance.mark("archon-app-ready");
+  }, []);
   const focusTextDemo = () => {
     setHostedDemoReady(true);
     focusWhenRendered("public-demo");
@@ -592,6 +595,10 @@ function AppContent() {
           </section>
         </section>
 
+        <div className="layer-transition layer-transition-reading" data-testid="reading-layer-label">
+          <span className="font-code">READ / STATIC GUIDE</span>
+          <p>Start with the explanation, equations and evidence. Reading does not run a model.</p>
+        </div>
         <ProjectExplainer />
 
         <div lang="en">
@@ -614,6 +621,10 @@ function AppContent() {
         </section>
 
         <section id="use-archon" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="use-title">
+          <div className="layer-transition layer-transition-lab" data-testid="interactive-layer-label">
+            <span className="font-code">LAB / USER-TRIGGERED</span>
+            <p>Interactive tools load when you reach them; model files still require a separate, explicit choice.</p>
+          </div>
           <div className="release-panel overflow-hidden border border-morgan-line bg-morgan-panel">
             <div className="border-b border-morgan-line px-5 py-7 sm:px-8 sm:py-9 md:px-10 md:py-11">
               <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
