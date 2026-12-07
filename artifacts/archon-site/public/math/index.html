@@ -57,8 +57,9 @@
         padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
       }
       .header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
-      .brand { color: var(--cream); font-weight: 750; text-decoration: none; letter-spacing: -0.04em; }
-      .brand span { color: var(--lime); }
+      .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--cream); font-weight: 750; text-decoration: none; letter-spacing: -0.04em; }
+      .brand-square { display: inline-grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.25rem/1 ui-monospace, monospace; }
+      .brand-wordmark { font: 800 1.35rem/1 ui-monospace, monospace; letter-spacing: -0.08em; }
       .intro { padding-block: clamp(2.5rem, 8vw, 5rem); }
       .eyebrow { color: var(--teal); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; }
       .lede { max-width: 65ch; color: var(--muted); font-size: 1.1em; }
@@ -136,8 +137,7 @@
     <a class="skip-link" href="#main">Skip to the math and evidence</a>
     <header class="site-header">
       <div class="wrap header-row">
-        <a class="brand" href="../" aria-label="Return to Archon home">archon<span>.</span></a>
-        <a href="../">Back to the Archon homepage</a>
+        <a class="brand" href="../" aria-label="Archon home"><span class="brand-square" aria-hidden="true">A</span><span class="brand-wordmark">archon.</span></a>
       </div>
     </header>
 

@@ -7,12 +7,20 @@ import {
   type SiteLanguage,
 } from '@/components/accessibility-settings';
 import { getPwaInstallCopy } from '@/components/pwa-install-copy';
-import { IndustryApplications } from '@/components/industry-applications';
 import { ProjectExplainer } from '@/components/project-explainer';
-import { ResearchRounds } from '@/components/research-rounds';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 
+const IndustryApplications = lazy(() =>
+  import('@/components/industry-applications').then((module) => ({
+    default: module.IndustryApplications,
+  })),
+);
+const ResearchRounds = lazy(() =>
+  import('@/components/research-rounds').then((module) => ({
+    default: module.ResearchRounds,
+  })),
+);
 const PublicDemo = lazy(() =>
   import('@/components/public-demo').then((module) => ({ default: module.PublicDemo })),
 );
@@ -28,6 +36,8 @@ const G4loQuantizedExercise = lazy(() =>
 
 const repo = 'https://github.com/brogrizzly/archon-llm';
 const mathReferenceUrl = `${import.meta.env.BASE_URL}math/`;
+const researchPageUrl = `${import.meta.env.BASE_URL}research/`;
+const evidencePageUrl = `${import.meta.env.BASE_URL}evidence/`;
 const docs = [
   { number: '01', title: 'Project overview', detail: 'What the project is building', href: `${repo}/blob/main/README.md`, icon: BookOpen },
   { number: '02', title: 'System positioning', detail: 'Component roles, design goals, and current limits', href: `${repo}/blob/main/docs/archon-positioning-2026-12-05.md`, icon: FileText },
@@ -421,6 +431,124 @@ function Mark() {
   );
 }
 
+function RouteHeader() {
+  const { language } = useAccessibilityPreferences();
+  const text = homeCopy[language];
+  return (
+    <header className="site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%]">
+      <Mark />
+      <nav className="site-header-research-nav" aria-label={text.mainNavigation}>
+        <a href={researchPageUrl}>Research</a>
+        <a href={evidencePageUrl}>Evidence &amp; labs</a>
+        <a href={mathReferenceUrl}>Math guide</a>
+      </nav>
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        <AccessibilitySettings />
+      </div>
+    </header>
+  );
+}
+
+function ResearchPage() {
+  const { language } = useAccessibilityPreferences();
+  return (
+    <div id="top" className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
+      <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        {homeCopy[language].skip}
+      </a>
+      <RouteHeader />
+      <main id="main" tabIndex={-1}>
+        <section className="mx-auto max-w-[1120px] px-5 pb-6 pt-5 md:px-12" aria-label="Research language scope">
+          <p className="border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted">
+            Research and other demo labs are currently in English. The entry page, beginner guide, glossary, and G4LO exercise support seven language choices in Accessibility settings.
+          </p>
+        </section>
+        <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the research page…</div>}>
+          <ResearchRounds language={language} />
+          <IndustryApplications />
+        </Suspense>
+        <nav className="mx-auto flex max-w-[1120px] flex-wrap gap-3 px-5 py-8 md:px-12" aria-label="Continue to evidence">
+          <a className="button-primary inline-flex min-h-12 items-center border border-morgan-yellow px-4 py-3 font-semibold text-morgan-yellow" href={`${evidencePageUrl}#historical-baseline`}>
+            Open model evidence
+          </a>
+          <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={mathReferenceUrl}>
+            Read the math guide
+          </a>
+          <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href="/">
+            Back to the beginning
+          </a>
+        </nav>
+      </main>
+    </div>
+  );
+}
+
+function EvidencePage({
+  offlineShellReadiness,
+}: {
+  offlineShellReadiness: ReturnType<typeof useOfflineShellReadiness>;
+}) {
+  const { language } = useAccessibilityPreferences();
+  const pwaCopy = getPwaInstallCopy(language);
+  return (
+    <div id="top" className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
+      <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        {homeCopy[language].skip}
+      </a>
+      <RouteHeader />
+      <main id="main" tabIndex={-1}>
+        <section className="mx-auto max-w-[1120px] px-5 py-8 md:px-12" aria-labelledby="evidence-page-title">
+          <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">Evidence / interactive laboratory</p>
+          <h1 id="evidence-page-title" className="mt-2 font-editorial text-4xl leading-tight tracking-[-.04em] sm:text-5xl">
+            Keep the result beside the limit.
+          </h1>
+          <p className="mt-4 max-w-3xl text-base leading-7 text-morgan-muted">
+            Historical measurements are labelled by date and environment. Browser checks are not physical iPhone acceptance.
+          </p>
+          <p className="mt-5 border-l-4 border-morgan-yellow bg-morgan-blue/40 p-4 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-page">
+            Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <article id="historical-baseline" className="min-w-0 border border-morgan-line bg-morgan-panel p-4">
+              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Historical host result · 4 December 2026</p>
+              <h2 className="mt-2 text-xl font-bold">Public BPE storage and output comparison</h2>
+              <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-[10rem_1fr]">
+                <dt>F32 reference</dt><dd>384,120 bytes</dd>
+                <dt>Experimental INT8</dt><dd>108,472 bytes</dd>
+                <dt>Storage reduction</dt><dd>71.8%; file size only</dd>
+                <dt>Original host match</dt><dd>19/20 identical raw completions; one changed</dd>
+                <dt>Expanded host match</dt><dd>77/100 raw outputs; 23 changed</dd>
+              </dl>
+              <p className="mt-3 text-sm leading-6 text-morgan-muted">Output agreement is not correctness, accuracy, or phone performance. The browser dequantizes stored weights and computes in floating point.</p>
+              <a className="mt-3 inline-flex min-h-12 items-center text-morgan-cyan underline underline-offset-4" href={`${repo}/blob/main/docs/public-bpe-quantization-pilot.md`} target="_blank" rel="noreferrer">Read the historical method and limits</a>
+            </article>
+            <article id="count-pilot" className="min-w-0 border border-morgan-line bg-morgan-panel p-4">
+              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Task-specific synthetic pilot · not general purpose</p>
+              <h2 className="mt-2 text-xl font-bold">54,096-parameter count pilot</h2>
+              <p className="mt-3 text-sm leading-6 text-morgan-muted">A small direct UTF-8 model practices extracting a count from a short record. Seed 11 was selected by validation and scored 5/10 held-out pairs. Seeds 22 and 33 scored 2/10 and 3/10; the target was 9/10 and none passed.</p>
+              <p className="mt-2 text-sm leading-6 text-morgan-muted">Its checkpoint is not served here. This page does not expose private weights; the results describe a narrow synthetic task only.</p>
+              <a className="mt-3 inline-flex min-h-12 items-center text-morgan-cyan underline underline-offset-4" href={`${repo}/blob/main/docs/evidence-pilot-evaluation.md`} target="_blank" rel="noreferrer">Read the frozen task and seed evidence</a>
+            </article>
+          </div>
+          <div className="mt-4 border border-morgan-line bg-morgan-panel p-4">
+            <p><strong>2B architecture:</strong> counted design proposal, not trained. No full-scale or general-purpose checkpoint exists.</p>
+            <p className="mt-2">No verified physical iPhone timing, battery, energy-per-token, thermal or VoiceOver results are available. The browser cannot substitute for those measurements.</p>
+          </div>
+        </section>
+        <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the local evidence lab…</div>}>
+          <G4loQuantizedExercise offlineShellReadiness={offlineShellReadiness} />
+          <OfflinePilotExperience offlineShellStatus={pwaCopy.appStates[offlineShellReadiness]} />
+        </Suspense>
+        <nav className="mx-auto flex max-w-[1120px] flex-wrap gap-3 px-5 py-8 md:px-12" aria-label="Continue reading">
+          <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={researchPageUrl}>Research roadmap</a>
+          <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={mathReferenceUrl}>Static math guide</a>
+          <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href="/">Back to the beginning</a>
+        </nav>
+      </main>
+    </div>
+  );
+}
+
 function focusWhenRendered(targetId: string) {
   const focusTarget = () => {
     const target = document.getElementById(targetId);
@@ -444,23 +572,12 @@ function AppContent() {
   const { language } = useAccessibilityPreferences();
   const text = homeCopy[language];
   const presentation = homePresentation[language];
-  const pwaCopy = getPwaInstallCopy(language);
   const offlineShellReadiness = useOfflineShellReadiness();
   const [hostedDemoReady, setHostedDemoReady] = useState(() =>
     typeof window !== "undefined" &&
     ["#public-demo", "#evidence-pilot"].includes(window.location.hash),
   );
-  const [offlineLabReady, setOfflineLabReady] = useState(() =>
-    typeof window !== "undefined" &&
-    ["#offline-model-lab", "#iphone-install-guide"].includes(window.location.hash),
-  );
-  const [deviceLabReady, setDeviceLabReady] = useState(() =>
-    typeof window !== "undefined" &&
-    ["#g4lo-math", "#benchmark-lab"].includes(window.location.hash),
-  );
   const hostedDemoSentinel = useRef<HTMLDivElement>(null);
-  const offlineLabSentinel = useRef<HTMLDivElement>(null);
-  const deviceLabSentinel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     performance.mark("archon-app-ready");
   }, []);
@@ -468,15 +585,11 @@ function AppContent() {
     setHostedDemoReady(true);
     focusWhenRendered("public-demo");
   };
-  const focusBenchmarkLab = () => {
-    setDeviceLabReady(true);
-    focusWhenRendered("benchmark-lab");
-  };
   const homePaths = [
     { id: "run-archon", href: "#public-demo", activate: focusTextDemo },
-    { id: "research-testing", href: "#research-testing" },
+    { id: "research-testing", href: researchPageUrl },
     { id: "explore-anchor", href: `${mathReferenceUrl}#anchor-title` },
-    { id: "device-lab", href: "#benchmark-lab", activate: focusBenchmarkLab },
+    { id: "device-lab", href: `${evidencePageUrl}#benchmark-lab` },
     { id: "inspect-ledger", href: `${mathReferenceUrl}#ledger` },
   ];
   useEffect(() => {
@@ -493,13 +606,12 @@ function AppContent() {
       focusWhenRendered(targetId);
       return;
     }
-    if (targetId === "offline-model-lab" || targetId === "iphone-install-guide") {
-      setOfflineLabReady(true);
-      focusWhenRendered(targetId);
-      return;
-    }
-    if (targetId === "g4lo-math" || targetId === "benchmark-lab") {
-      setDeviceLabReady(true);
+    if (
+      targetId === "offline-model-lab" ||
+      targetId === "iphone-install-guide" ||
+      targetId === "g4lo-math" ||
+      targetId === "benchmark-lab"
+    ) {
       focusWhenRendered(targetId);
       return;
     }
@@ -531,53 +643,36 @@ function AppContent() {
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [hostedDemoReady]);
-  useEffect(() => {
-    if (offlineLabReady) return;
-    const sentinel = offlineLabSentinel.current;
-    if (!sentinel) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setOfflineLabReady(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setOfflineLabReady(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "120px 0px" },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [offlineLabReady]);
-  useEffect(() => {
-    if (deviceLabReady) return;
-    const sentinel = deviceLabSentinel.current;
-    if (!sentinel) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setDeviceLabReady(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setDeviceLabReady(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "120px 0px" },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [deviceLabReady]);
+  const currentPath = window.location.pathname;
+  const currentHash = window.location.hash.slice(1);
+  const researchHashes = new Set([
+    "research-testing",
+    "industry-applications",
+    "future-demonstrations",
+  ]);
+  const evidenceHashes = new Set([
+    "g4lo-math",
+    "benchmark-lab",
+    "offline-model-lab",
+    "iphone-install-guide",
+  ]);
+  const isResearchPage =
+    /\/research\/?$/.test(currentPath) ||
+    (currentPath === "/" && researchHashes.has(currentHash));
+  const isEvidencePage =
+    /\/evidence\/?$/.test(currentPath) ||
+    (currentPath === "/" && evidenceHashes.has(currentHash));
+  if (isResearchPage) return <ResearchPage />;
+  if (isEvidencePage) {
+    return <EvidencePage offlineShellReadiness={offlineShellReadiness} />;
+  }
   return (
     <div id="top" className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{text.skip}</a>
       <header className="site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%]">
         <Mark />
         <nav aria-label={text.mainNavigation} className="site-header-research-nav">
-          <a href="#research-testing" data-testid="link-header-research-testing">{text.researchTesting}</a>
+          <a href={researchPageUrl} data-testid="link-header-research-testing">{text.researchTesting}</a>
         </nav>
         <div className="order-2 ml-auto flex shrink-0 items-center gap-2">
           <AccessibilitySettings />
@@ -660,69 +755,10 @@ function AppContent() {
               <p className="mt-6 max-w-[560px] leading-7 text-morgan-ink">These are small experiments, not advice. They show what matched, what missed, and what is still unknown.</p>
               <nav className="mt-8 flex flex-wrap gap-3" aria-label="Continue exploring Archon">
                 <a href={mathReferenceUrl} className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-morgan-line px-4 py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow" data-testid="link-story-math">Open the math guide <ArrowUpRight size={16} /></a>
-                <a href="#research" className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-morgan-line px-4 py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow" data-testid="link-story-docs">Read the README and sources <ArrowDownRight size={16} /></a>
+                <a href={researchPageUrl} className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-morgan-line px-4 py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow" data-testid="link-story-docs">Open research and sources <ArrowUpRight size={16} /></a>
+                <a href={evidencePageUrl} className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-morgan-line px-4 py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow" data-testid="link-story-evidence">Open evidence and labs <ArrowUpRight size={16} /></a>
               </nav>
             </div>
-          </div>
-        </section>
-
-        <ResearchRounds language={language} />
-        <nav className="mx-auto flex max-w-[1120px] flex-wrap gap-x-5 gap-y-2 px-5 pb-4 text-sm md:px-12" aria-label="Research strategy and future demonstrations">
-          <a
-            className="footer-link font-semibold text-morgan-yellow"
-            href="#industry-applications"
-            data-testid="link-industry-applications"
-          >
-            Industry applications · hypotheses, not claims
-          </a>
-          <a
-            className="footer-link font-semibold text-morgan-yellow"
-            href="#future-demonstrations"
-            data-testid="link-future-demonstrations"
-          >
-            Morgan &amp; G4LO · future demonstration goals
-          </a>
-        </nav>
-
-        <section
-          id="december-6-review"
-          className="mx-auto max-w-[1120px] px-5 py-10 md:px-12"
-          aria-labelledby="december-6-review-title"
-          data-testid="december-6-review"
-          tabIndex={-1}
-        >
-          <div className="border border-morgan-line border-t-2 border-t-morgan-cyan bg-morgan-panel p-4 sm:p-6">
-            <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-cyan">Fresh HTTP · browser retest incomplete</p>
-            <h2 id="december-6-review-title" className="mt-2 text-2xl font-bold">December 6 deployment audit</h2>
-            <p className="mt-3 text-base leading-7 text-morgan-muted">
-              At the audit checkpoint, production reported build <code>776f966ce7dc</code>, while the workspace and GitHub main were at <code>4ba92bd</code>. Production therefore did not match that main checkpoint. The JSON build-info response and both public model downloads were checked today; their exact sizes and SHA-256 values are recorded below.
-            </p>
-            <p className="mt-3 text-base leading-7 text-morgan-muted">
-              The fresh production browser retest reached the service-worker and offline-shell-ready states, then stopped at the no-JavaScript content check because the published page lacked the 19/20* host-comparison explanation. This run did not reverify saved-model reload, offline inference, damaged-file recovery, or the later phone-width assertions.
-            </p>
-            <details className="mt-4 border-y border-morgan-line py-3" data-testid="production-model-digests">
-              <summary className="flex min-h-12 cursor-pointer items-center font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
-                Production model download sizes and SHA-256
-              </summary>
-              <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-[12rem_1fr]">
-                <dt className="font-semibold text-morgan-ink">F32 · 384,120 bytes</dt>
-                <dd className="break-all text-morgan-muted"><code>755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69</code></dd>
-                <dt className="font-semibold text-morgan-ink">Experimental INT8 · 108,472 bytes</dt>
-                <dd className="break-all text-morgan-muted"><code>675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd</code></dd>
-              </dl>
-            </details>
-            <h3 className="mt-6 text-lg font-bold text-morgan-ink">First personal release checklist</h3>
-            <ol className="mt-2 grid gap-2 pl-6 text-sm leading-6 text-morgan-muted sm:grid-cols-2">
-              <li>Open: resolve generated mockup drift.</li>
-              <li>Open: bring the published build to the reviewed workspace/GitHub main.</li>
-              <li>Verified by fresh HTTP today: production model byte counts and SHA-256.</li>
-              <li>Open: recheck persistent model storage on the release build.</li>
-              <li>Open: repeat airplane-mode relaunch and local inference on that build.</li>
-              <li>Open: measure physical iPhone load and generation timing.</li>
-              <li>Open: test concurrent workloads, thermal behavior, and battery stress against a separate controlled baseline.</li>
-              <li>Open: complete independent MathCore validation beyond the bounded fixture.</li>
-              <li>Open: complete safety and accessibility review, including physical VoiceOver testing.</li>
-            </ol>
           </div>
         </section>
 
@@ -799,34 +835,6 @@ function AppContent() {
           <div className="mt-6 flex items-center gap-2 text-sm text-morgan-muted"><Github size={16} /> These links open GitHub in a new tab.</div>
         </section>
 
-        <IndustryApplications />
-
-        <div ref={offlineLabSentinel} data-testid="lazy-offline-lab">
-          {offlineLabReady ? (
-            <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading offline setup…</div>}>
-              <OfflinePilotExperience
-                offlineShellStatus={pwaCopy.appStates[offlineShellReadiness]}
-              />
-            </Suspense>
-          ) : (
-            <div className="lab-load-placeholder" role="status">
-              Offline setup and saved-model controls load when you reach this section. Model files remain a separate, explicit choice.
-            </div>
-          )}
-        </div>
-
-        </div>
-
-        <div ref={deviceLabSentinel} data-testid="lazy-device-lab">
-          {deviceLabReady ? (
-            <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the device lab…</div>}>
-              <G4loQuantizedExercise offlineShellReadiness={offlineShellReadiness} />
-            </Suspense>
-          ) : (
-            <div className="lab-load-placeholder" role="status">
-              The local inference, math, chat and benchmark tools load when you reach this section. Model weights are never loaded automatically.
-            </div>
-          )}
         </div>
 
       </main>

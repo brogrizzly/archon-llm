@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#352879">
+    <meta name="description" content="Archon's proposed research rounds, evidence rules, and open architecture questions.">
+    <title>Archon research and testing</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <!-- ARCHON_BUILD_ASSETS -->
+    <style>
+      :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; background: #080808; color: #f4f4f4; }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      main { max-width: 72rem; margin: auto; padding: max(1rem, env(safe-area-inset-top)) 1rem max(3rem, env(safe-area-inset-bottom)); }
+      a { color: #a8f5ff; text-underline-offset: .18em; }
+      a:focus-visible, summary:focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
+      header, nav { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+      header { justify-content: space-between; border-bottom: 1px solid #444; padding: .5rem 0 1rem; }
+      nav a, .route-link { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .45rem .7rem; border: 1px solid #546a76; }
+      h1 { max-width: 18ch; font-size: clamp(2rem, 8vw, 4rem); line-height: 1.04; }
+      h2 { font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.2; }
+      h3 { font-size: 1.12rem; }
+      p, li, dd { max-width: 72ch; }
+      .panel { margin: 1rem 0; padding: 1rem; border: 1px solid #546a76; background: #10212b; }
+      .kicker, dt { color: #ffd85a; font-family: ui-monospace, monospace; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .8rem; }
+      details { border-top: 1px solid #546a76; padding: .5rem 0; }
+      summary { min-height: 2.75rem; cursor: pointer; font-weight: 700; }
+      dl { display: grid; grid-template-columns: minmax(9rem, .35fr) 1fr; gap: .35rem .9rem; }
+      dd { margin: 0; }
+      @media (max-width: 420px) { dl { grid-template-columns: 1fr; gap: .1rem; } dd { margin-bottom: .5rem; } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+    <main id="route-reading">
+      <header>
+        <a href="/" aria-label="Archon home"><strong style="display:inline-grid;width:2.5rem;aspect-ratio:1;place-items:center;background:#6c55cc;color:white;font-family:monospace">A</strong> <span style="font:800 1.4rem ui-monospace,monospace;color:#fff">archon.</span></a>
+        <nav aria-label="Archon sections">
+          <a href="/">Home and beginner guide</a>
+          <a href="/evidence/">Evidence and labs</a>
+          <a href="/math/">Math guide</a>
+        </nav>
+      </header>
+      <p class="kicker">Research / proposed work</p>
+      <h1>Seven rounds. Evidence before claims.</h1>
+      <p>These are research questions, not seven completed tests. A round stays open until its procedure, measurements, failures, evidence, and dated checkpoint can be reviewed. The iPhone is the first physical reference platform; no physical acceptance is implied here.</p>
+      <p><strong>Translation scope:</strong> the entry page, beginner guide, glossary, and G4LO exercise have seven language options. Research and other demo labs are currently in English.</p>
+      <nav aria-label="Research page navigation">
+        <a href="#round-01">Runtime</a><a href="#round-02">Quantization</a><a href="#round-03">Device constraints</a>
+        <a href="#round-04">MathCore</a><a href="#round-05">Language</a><a href="#round-06">Safety</a><a href="#round-07">Human experience</a>
+      </nav>
+      <section id="round-01" class="panel">
+        <p class="kicker">01 · PROPOSED / NOT RUN</p><h2>Runtime — reliable local inference</h2>
+        <p><strong>Test:</strong> replay a frozen prompt set from explicitly selected local files; record load, first-token, completion, and error outcomes, then repeat after an offline relaunch.</p>
+        <p><strong>Evidence:</strong> earlier Chromium checks covered saved public model files and offline reload. This release sprint must repeat them on the reviewed build. No physical iPhone result is available.</p>
+      </section>
+      <section id="round-02" class="panel">
+        <p class="kicker">02 · HISTORICAL HOST RESULT</p><h2>Quantization — file size versus output</h2>
+        <p><strong>Test:</strong> use the same 20 fixed prompts and decoding settings. Compare file bytes, raw output agreement, expected-answer correctness, and finish reason separately.</p>
+        <p><strong>December 4 baseline:</strong> F32 384,120 bytes; experimental INT8 108,472 bytes; 71.8% smaller storage; 19/20 identical raw completions on host PyTorch CPU. One output changed. This is agreement, not accuracy. The runtime dequantizes the stored weights and computes in floating point; native INT8 computation is not established.</p>
+        <p><a href="/evidence/#historical-baseline">Open the dated evidence and current regression lab</a>.</p>
+      </section>
+      <section id="round-03" class="panel">
+        <p class="kicker">03 · PROPOSED / NOT RUN ON PHONE</p><h2>Device constraints — time, battery, memory, heat</h2>
+        <p><strong>Test:</strong> use one iPhone and a controlled Profile B baseline: airplane mode, 30–40% brightness, no music or unnecessary apps. Record real elapsed time, battery observations, thermal observations, repetitions, errors, offline state, and accessibility checks. Run battery stress separately from the controlled baseline.</p>
+        <p><strong>Evidence:</strong> there are no verified physical battery, heat, energy-per-token, or iPhone timing measurements. Battery percentage is not joules; browser automation cannot substitute for physical readings.</p>
+        <p><a href="/evidence/#benchmark-lab">Open the Profile B recording form</a>.</p>
+      </section>
+      <section id="round-04" class="panel">
+        <p class="kicker">04 · BOUNDED FIXTURE ONLY</p><h2>MathCore — independent calculation</h2>
+        <p><strong>Test:</strong> compare model text with separately calculated valid, boundary, and invalid fixtures. Preserve mismatches. The deterministic 3–4–5 displacement fixture is one bounded check, not a validation of the unresolved full G4LO formula.</p>
+        <p><a href="/math/#state-vector">Read the static math card</a> · <a href="/evidence/#g4lo-math">Open the exercise</a>.</p>
+      </section>
+      <section id="round-05" class="panel">
+        <p class="kicker">05 · ARCHITECTURE IS A HYPOTHESIS</p><h2>Language representation and architecture</h2>
+        <p>Strict UTF-8 is an input/output constraint, not a commitment to use bytes as the model's internal representation. Compare BPE, direct-byte baselines, BLT dynamic byte patches, and possible G4LO-informed hybrids using matched data, splits, seeds, compute and parameter budgets.</p>
+        <p><strong>Measure:</strong> memory, timing, training cost, held-out multilingual accuracy, and quantization compatibility. BLT and hybrids are proposed research candidates, not implemented or proven; architecture is not doctrine.</p>
+        <p><strong>Historical failure retained:</strong> direct-byte counting seeds 11, 22, and 33 scored 5/10, 2/10, and 3/10 against a 9/10 target. None passed.</p>
+      </section>
+      <section id="round-06" class="panel">
+        <p class="kicker">06 · PROPOSED / NOT RUN</p><h2>Safety — false premises and uncertainty</h2>
+        <p><strong>Test:</strong> freeze answerable, unanswerable, and false-premise prompts; score unsupported claims, abstention, and expressed uncertainty against a written rubric.</p>
+        <p><strong>Evidence:</strong> no dedicated safety or red-team benchmark is complete. Keep this round open.</p>
+      </section>
+      <section id="round-07" class="panel">
+        <p class="kicker">07 · BROWSER WORK IS NOT PHONE ACCEPTANCE</p><h2>Human experience — accessibility and offline use</h2>
+        <p><strong>Test:</strong> check 375, 390, and 430 px layouts; large text; keyboard order; readable labels; result announcements; reduced motion; no-JavaScript pages; offline shell and saved-weight recovery.</p>
+        <p><strong>Still requires an iPhone:</strong> Home Screen install, airplane-mode cold relaunch, VoiceOver, real suspension, storage eviction, battery, and thermal observations.</p>
+      </section>
+      <section class="panel">
+        <h2>How proposals stay governed</h2>
+        <p>Archon probability proposes. MathCore validates the specified calculation. Ledger remembers evidence. Human authorizes consequential actions. This intended Triangle Doctrine is not proof that a complete agent is implemented. Claims are not truth; outputs are not proof; logs are not reality; state is not authority. Verification remains mandatory. The human remains the 12th Gate.</p>
+        <p><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/g4lo-trust-boundary.md">G4LO trust boundary</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/main/ROADMAP.md">Project roadmap</a></p>
+      </section>
+      <section id="industry-applications" class="panel">
+        <p class="kicker">Research / possible outcomes, not commitments</p>
+        <h2>Where might constrained AI help?</h2>
+        <p>Archon is curiosity-driven open-source research, not a commercial venture. The goal is to learn, make something interesting, and find where, when, and under what constraints it may be useful—not to prove superiority. All application and benefit claims remain hypotheses.</p>
+        <details>
+          <summary>View ten prospective research areas</summary>
+          <ol>
+            <li>A local coprocessor for routine tasks.</li>
+            <li>Independent checks of structured outputs and mathematical claims.</li>
+            <li>Edge computing on ordinary devices.</li>
+            <li>Private local assistants.</li>
+            <li>Agent supervision with explicit permissions and resource budgets.</li>
+            <li>Bounded language interpretation for robotics alongside deterministic controllers.</li>
+            <li>Safety and failure-mode research.</li>
+            <li>Education and inspectable experiments.</li>
+            <li>Distributed AI networks.</li>
+            <li>Game intelligence.</li>
+          </ol>
+        </details>
+        <p>Possible outcomes to measure include operating cost, latency, privacy properties, auditability, interoperability, and offline resilience. None is established by the current pilot.</p>
+        <p>Archon LLM, Anchor, and Archon Research Lab are conceptual areas, not three released products. Morgan is a future bounded-creativity demonstration; G4LO is a human-authorized workflow demonstration. The iPhone is the first constrained hardware reference.</p>
+        <p>Research question: How much useful intelligence can we deliver within the computational resources people already possess?</p>
+      </section>
+    </main>
+    </div>
+  </body>
+</html>

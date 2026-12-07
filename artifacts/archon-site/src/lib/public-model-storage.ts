@@ -28,6 +28,27 @@ const DATABASE_VERSION = 1;
 const STORE_NAME = "verified-bundles";
 const MAX_BUNDLE_BYTES = 1_048_576;
 
+export type PersistentStorageRequest =
+  | "granted"
+  | "already-granted"
+  | "denied"
+  | "unsupported"
+  | "unavailable";
+
+export async function requestPersistentModelStorage(): Promise<PersistentStorageRequest> {
+  if (typeof navigator === "undefined" || !navigator.storage?.persist) {
+    return "unsupported";
+  }
+  try {
+    if (navigator.storage.persisted && (await navigator.storage.persisted())) {
+      return "already-granted";
+    }
+    return (await navigator.storage.persist()) ? "granted" : "denied";
+  } catch {
+    return "unavailable";
+  }
+}
+
 type StoredRecord = StoredPublicBpeBundle;
 
 function openDatabase(): Promise<IDBDatabase> {

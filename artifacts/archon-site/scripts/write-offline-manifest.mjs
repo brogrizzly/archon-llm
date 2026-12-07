@@ -10,6 +10,11 @@ const outputDir = path.join(siteDir, "dist", "public");
 const serviceWorkerPath = path.join(outputDir, "service-worker.js");
 const manifestPath = path.join(outputDir, "precache-manifest.json");
 const buildInfoPath = path.join(outputDir, "build-info.json");
+const landingTemplatePath = path.join(
+  siteDir,
+  "scripts",
+  "landing-page-template.html",
+);
 const publicModelDownloads = new Set([
   "models/archon-bpe-reference-f32.safetensors",
   "models/archon-bpe-experimental-int8-rowwise.safetensors",
@@ -93,33 +98,93 @@ async function listFiles(directory, prefix = "") {
   return files;
 }
 
-const files = (await listFiles(outputDir)).sort();
+const allFiles = (await listFiles(outputDir)).sort();
 if (
-  !files.includes("index.html") ||
-  !files.includes("manifest.webmanifest") ||
-  !files.includes("apple-touch-icon.png")
+  !allFiles.includes("index.html") ||
+  !allFiles.includes("research/index.html") ||
+  !allFiles.includes("evidence/index.html") ||
+  !allFiles.includes("math/index.html") ||
+  !allFiles.includes("manifest.webmanifest") ||
+  !allFiles.includes("apple-touch-icon.png")
 ) {
-  throw new Error("The offline app shell is missing its page, manifest, or iPhone icon.");
+  throw new Error("The offline app shell is missing a reader page, manifest, or iPhone icon.");
 }
-if (!files.some((file) => /^assets\/offline-inference-worker-[^/]+\.js$/.test(file))) {
-  throw new Error("The local inference worker is missing from the offline app shell.");
+if (!allFiles.some((file) => /^assets\/offline-inference-worker-[^/]+\.js$/.test(file))) {
+  throw new Error("The local inference worker is missing from the production build.");
 }
 
+const html = await readFile(path.join(outputDir, "index.html"), "utf8");
+const moduleScriptStart = html.indexOf('<script type="module"');
+const rootOpenStart = html.indexOf('<div id="root">');
+const rootContentStart = rootOpenStart < 0 ? -1 : rootOpenStart + '<div id="root">'.length;
+const bodyEnd = html.indexOf("</body>");
+const rootCloseStart =
+  bodyEnd < 0 ? -1 : html.lastIndexOf("</div>", bodyEnd);
+if (
+  rootContentStart < 0 ||
+  rootCloseStart < rootContentStart ||
+  moduleScriptStart < 0
+) {
+  throw new Error("The built homepage root and module entry point could not be located.");
+}
+const landingTemplate = await readFile(landingTemplatePath, "utf8");
+const landingDocument = `${html.slice(0, rootContentStart)}\n${landingTemplate}\n${html.slice(rootCloseStart)}`;
+await writeFile(path.join(outputDir, "index.html"), landingDocument, "utf8");
+const homepageHtml = await readFile(path.join(outputDir, "index.html"), "utf8");
+const builtStyles = homepageHtml.match(/<link[^>]+rel="stylesheet"[^>]*>/g) ?? [];
+const builtScripts = homepageHtml.match(/<script[^>]+type="module"[^>]*><\/script>/g) ?? [];
+if (builtScripts.length === 0) {
+  throw new Error("The built application entry point is missing.");
+}
+const builtAppAssets = [...builtStyles, ...builtScripts].join("\n    ");
+for (const route of ["research", "evidence"]) {
+  const routePath = path.join(outputDir, route, "index.html");
+  const routeHtml = await readFile(routePath, "utf8");
+  if (!routeHtml.includes("<!-- ARCHON_BUILD_ASSETS -->")) {
+    throw new Error(`The static ${route} page is missing its build asset marker.`);
+  }
+  await writeFile(
+    routePath,
+    routeHtml.replace("<!-- ARCHON_BUILD_ASSETS -->", builtAppAssets),
+    "utf8",
+  );
+}
+if (
+  !/href="[^"]*manifest\.webmanifest"/.test(homepageHtml) ||
+  !/href="[^"]*favicon\.svg"/.test(homepageHtml) ||
+  !/href="[^"]*apple-touch-icon\.png"/.test(homepageHtml)
+) {
+  throw new Error("The manifest or icon URL is malformed for the configured base path.");
+}
+const referencedAppAssets = [
+  ...homepageHtml.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g),
+].map((match) => `assets/${match[1]}`);
+const coreReaderFiles = [
+  "index.html",
+  "research/index.html",
+  "evidence/index.html",
+  "math/index.html",
+  "manifest.webmanifest",
+  "apple-touch-icon.png",
+  "favicon.svg",
+  "build-info.json",
+  "models/archon-bpe-manifest.json",
+  "images/brand/Morgan-Moth-Still.webp",
+  ...referencedAppAssets,
+];
+const files = [...new Set(coreReaderFiles)].sort();
+for (const file of files) {
+  if (!allFiles.includes(file)) {
+    throw new Error(`The static reader shell references a missing file: ${file}`);
+  }
+}
 const entries = await Promise.all(
-  files.map(async (file) => {
+  allFiles.map(async (file) => {
     const content = await readFile(path.join(outputDir, file));
     return `${file}:${createHash("sha256").update(content).digest("hex")}`;
   }),
 );
 const version = createHash("sha256").update(entries.join("\n")).digest("hex");
-const html = await readFile(path.join(outputDir, "index.html"), "utf8");
-if (
-  !/href="[^"]*manifest\.webmanifest"/.test(html) ||
-  !/href="[^"]*favicon\.svg"/.test(html) ||
-  !/href="[^"]*apple-touch-icon\.png"/.test(html)
-) {
-  throw new Error("The manifest or icon URL is malformed for the configured base path.");
-}
 await writeFile(
   manifestPath,
   `${JSON.stringify({ version, files }, null, 2)}\n`,
@@ -137,5 +202,5 @@ await writeFile(
 );
 
 console.log(
-  `Wrote offline app manifest for ${files.length} first-party files; model weights stay out of automatic caching.`,
+  `Precached ${files.length} reader-shell files; optional lab chunks cache only when fetched, and model weights stay out of automatic caching.`,
 );

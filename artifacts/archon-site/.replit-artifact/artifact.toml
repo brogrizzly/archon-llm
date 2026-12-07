@@ -1,7 +1,7 @@
 kind = "web"
 previewPath = "/"
 title = "Archon"
-description = "The public home for Archon, an open-source language-model project with Anchor as its mathematical foundation. It links to the repository, bibliography, and math specifications, and clearly states when user inference is unavailable."
+description = "Archon is agentic software in development. This accessible research site separates static reading, dated evidence, and user-triggered local model experiments."
 version = "1.0.0"
 id = "artifacts/archon-site"
 router = "path"
@@ -16,20 +16,9 @@ run = "pnpm --filter @workspace/archon-site run build && pnpm --filter @workspac
 
 [services.production]
 build = [ "pnpm", "--filter", "@workspace/archon-site", "run", "build" ]
-serve = "static"
-publicDir = "artifacts/archon-site/dist/public"
 
-[[services.production.rewrites]]
-from = "/math"
-to = "/math/index.html"
-
-[[services.production.rewrites]]
-from = "/math/"
-to = "/math/index.html"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
+[services.production.run]
+args = [ "node", "server.mjs" ]
 
 [services.env]
 PORT = "22435"

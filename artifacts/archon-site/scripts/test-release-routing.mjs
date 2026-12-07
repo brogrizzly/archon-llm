@@ -1,0 +1,108 @@
+import assert from "node:assert/strict";
+import { createServer as createProbeServer } from "node:net";
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const publicDir = path.join(siteDir, "dist", "public");
+const manifest = JSON.parse(
+  await readFile(path.join(publicDir, "models/archon-bpe-manifest.json"), "utf8"),
+);
+
+async function findOpenPort() {
+  const probe = createProbeServer();
+  await new Promise((resolve, reject) => {
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", resolve);
+  });
+  const address = probe.address();
+  if (!address || typeof address === "string") throw new Error("Could not reserve test port.");
+  await new Promise((resolve, reject) => probe.close((error) => error ? reject(error) : resolve()));
+  return address.port;
+}
+
+const port = await findOpenPort();
+const child = spawn(process.execPath, ["server.mjs"], {
+  cwd: siteDir,
+  env: { ...process.env, PORT: String(port) },
+  stdio: ["ignore", "ignore", "pipe"],
+});
+let stderr = "";
+child.stderr.setEncoding("utf8");
+child.stderr.on("data", (chunk) => { stderr += chunk; });
+const base = `http://127.0.0.1:${port}`;
+
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    try {
+      const response = await fetch(`${base}/build-info.json`);
+      if (response.ok) { ready = true; break; }
+    } catch {}
+    if (child.exitCode !== null) break;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  assert.ok(ready, `release server did not start: ${stderr}`);
+
+  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse] =
+    await Promise.all([
+      fetch(`${base}/`),
+      fetch(`${base}/math/`),
+      fetch(`${base}/math/index.html`),
+      fetch(`${base}/research/`),
+      fetch(`${base}/evidence/`),
+    ]);
+  assert.equal(homeResponse.status, 200);
+  assert.equal(mathResponse.status, 200);
+  assert.equal(mathFileResponse.status, 200);
+  assert.equal(researchResponse.status, 200);
+  assert.equal(evidenceResponse.status, 200);
+  assert.equal(await mathResponse.clone().text(), await mathFileResponse.clone().text());
+  assert.notEqual(await homeResponse.clone().text(), await mathResponse.clone().text());
+  assert.match(await mathResponse.text(), /Battery is Truth — Resource Budget/);
+  assert.match(await researchResponse.text(), /Seven rounds/);
+  assert.match(await evidenceResponse.text(), /54,096-parameter/);
+
+  const precacheResponse = await fetch(`${base}/precache-manifest.json`);
+  assert.equal(precacheResponse.status, 200);
+  const precache = await precacheResponse.json();
+  assert.ok(["index.html", "research/index.html", "evidence/index.html", "math/index.html"]
+    .every((route) => precache.files.includes(route)));
+  assert.ok(precache.files.includes("models/archon-bpe-manifest.json"));
+  assert.ok(precache.files.some((file) => /^assets\/index-[^/]+\.js$/.test(file)));
+  assert.ok(precache.files.some((file) => /^assets\/index-[^/]+\.css$/.test(file)));
+  assert.ok(!precache.files.some((file) => /\.(safetensors|pt|pth|pkl)$/i.test(file)));
+  assert.ok(!precache.files.some((file) =>
+    /(?:g4lo-quantized-exercise|research-rounds|public-demo|industry-applications|offline-inference-worker|offline-pilot-experience|public-bpe-comparison-worker|textarea)/.test(file),
+  ));
+
+  const manifestResponse = await fetch(`${base}/manifest.webmanifest`);
+  assert.equal(manifestResponse.headers.get("content-type"), "application/manifest+json; charset=utf-8");
+  assert.equal(manifestResponse.status, 200);
+
+  const buildResponse = await fetch(`${base}/build-info.json`);
+  assert.match(buildResponse.headers.get("content-type") ?? "", /application\/json/);
+  const buildInfo = await buildResponse.json();
+  assert.equal(typeof buildInfo.commit, "string");
+  assert.ok(buildInfo.commit.length >= 12);
+
+  for (const kind of ["reference", "quantized"]) {
+    const expected = manifest.files[kind];
+    const response = await fetch(`${base}/models/${expected.file}`);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type") ?? "", /application\/octet-stream/);
+    const data = Buffer.from(await response.arrayBuffer());
+    assert.equal(data.byteLength, expected.bytes, `${kind} exact byte count`);
+    assert.equal(createHash("sha256").update(data).digest("hex"), expected.sha256, `${kind} SHA-256`);
+  }
+
+  const missingModel = await fetch(`${base}/models/not-a-real-model.safetensors`);
+  assert.equal(missingModel.status, 404);
+  assert.doesNotMatch(missingModel.headers.get("content-type") ?? "", /text\/html/);
+  console.log("Built release server: 33 checks passed (direct /math/ reload, static route content, minimal core precache with lazy lab chunks, build JSON, manifest MIME, exact model bytes and hashes, missing-model 404).");
+} finally {
+  child.kill("SIGTERM");
+}

@@ -22,6 +22,7 @@ export type BenchmarkProfile =
   | "offline-stress";
 
 export type ManualDeviceObservations = {
+  airplaneModeObservation: string;
   startBatteryPercent: string;
   endBatteryPercent: string;
   screenBrightnessPercent: string;
@@ -31,11 +32,15 @@ export type ManualDeviceObservations = {
   responsiveness: string;
   elapsedMinutes: string;
   deviceDescription: string;
+  browserDescription: string;
+  accessibilityChecks: string;
+  failureNotes: string;
   windowStartedAfterPairs: number | null;
   windowFinishedAfterPairs: number | null;
 };
 
 type ManualObservationTextField =
+  | "airplaneModeObservation"
   | "startBatteryPercent"
   | "endBatteryPercent"
   | "screenBrightnessPercent"
@@ -44,7 +49,10 @@ type ManualObservationTextField =
   | "temperatureObservations"
   | "responsiveness"
   | "elapsedMinutes"
-  | "deviceDescription";
+  | "deviceDescription"
+  | "browserDescription"
+  | "accessibilityChecks"
+  | "failureNotes";
 
 export type BenchmarkLabProps = {
   buildVersion: string;
@@ -112,6 +120,8 @@ export type BenchmarkLabProps = {
   keepHistoryOnDevice: boolean;
   savedHistoryCount: number;
   historyStatus: string | null;
+  importStatus: string | null;
+  publicReleaseConsent: boolean;
   onModeChange(mode: BenchmarkMode): void;
   onRunCountChange(count: number): void;
   onProfileChange(profile: BenchmarkProfile): void;
@@ -124,6 +134,8 @@ export type BenchmarkLabProps = {
   onKeepHistoryChange(value: boolean): void;
   onLoadHistory(): void;
   onRemoveHistory(): void;
+  onPublicReleaseConsentChange(value: boolean): void;
+  onImport(file: File): void;
   onStart(): void;
   onPause(): void;
   onResume(): void;
@@ -186,6 +198,8 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
     keepHistoryOnDevice,
     savedHistoryCount,
     historyStatus,
+    importStatus,
+    publicReleaseConsent,
     onModeChange,
     onRunCountChange,
     onProfileChange,
@@ -195,6 +209,8 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
     onKeepHistoryChange,
     onLoadHistory,
     onRemoveHistory,
+    onPublicReleaseConsentChange,
+    onImport,
     onStart,
     onPause,
     onResume,
@@ -262,7 +278,7 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
     "idle-control":
       "Profile A · no model inference. Keep brightness fixed and record the chosen duration as an idle control.",
     "controlled-inference":
-      "Profile B · airplane mode, brightness held around 30–40%, no music or unnecessary apps. Use the same prompt and model settings for each repeated run.",
+      "Profile B · turn on airplane mode, hold brightness around 30–40%, and close music and other apps. Record the actual device/browser versions, repetitions, failures, offline state, and accessibility checks.",
     "maximum-concurrent":
       "Profile C · high brightness, music, and other apps are observed manually while you trigger bounded inference runs. Stop if the device becomes too warm or unresponsive.",
     "offline-stress":
@@ -420,7 +436,10 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
               </div>
             </fieldset>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <p className="mb-3 border-l-4 border-morgan-coral bg-morgan-panel px-3 py-2 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-benchmark">
+              Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {!running ? (
                 <button
                   type="button"
@@ -507,6 +526,11 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
                 <p className="border-l-2 border-morgan-cyan pl-3 text-sm leading-6 text-morgan-muted" role="note">
                   {profileNotes[profile]}
                 </p>
+                {profile === "controlled-inference" ? (
+                  <p className="text-sm leading-6 text-morgan-muted" data-testid="benchmark-profile-b-steps">
+                    Record the phone’s actual elapsed time, battery observations, thermal observations, model/build identity, run count, errors, offline state, and accessibility checks. Browser online/offline status does not prove airplane mode. Leave unreadable or unavailable values blank; do not estimate them.
+                  </p>
+                ) : null}
                 <label className="block text-sm font-semibold">
                   Target observation duration
                   <select
@@ -530,6 +554,24 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
                   not keep running to fill the entire window automatically.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block text-sm font-semibold">
+                    Airplane mode (observed manually)
+                    <select
+                      className="mt-2 min-h-12 w-full rounded-sm border border-morgan-line bg-morgan-page px-3 text-base"
+                      value={manualObservations.airplaneModeObservation}
+                      onChange={(event) =>
+                        onManualObservationChange(
+                          "airplaneModeObservation",
+                          event.currentTarget.value as "unknown" | "yes" | "no",
+                        )
+                      }
+                      data-testid="manual-airplane-mode"
+                    >
+                      <option value="unknown">Unknown / not checked</option>
+                      <option value="yes">On</option>
+                      <option value="no">Off</option>
+                    </select>
+                  </label>
                   {([
                     ["startBatteryPercent", "Starting battery percentage"],
                     ["endBatteryPercent", "Ending battery percentage"],
@@ -559,6 +601,9 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
                     ["temperatureObservations", "Temperature observations"],
                     ["responsiveness", "Perceived responsiveness"],
                     ["deviceDescription", "Device model and OS (manual)"],
+                    ["browserDescription", "Browser and version (manual)"],
+                    ["accessibilityChecks", "Accessibility checks performed"],
+                    ["failureNotes", "Failures or interruptions"],
                   ] as const).map(([key, label]) => (
                     <label key={key} className="block text-sm font-semibold">
                       {label}
@@ -712,7 +757,7 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
                 Data stays in your hands
               </p>
               <p className="mt-2 text-sm leading-6 text-morgan-muted">
-                Records stay in this page unless you opt in to local history or choose Export. Either can contain prompts, raw outputs, and your manual device notes; Archon does not upload them.
+                Records stay in this page unless you opt in to local history or choose Export. Exports can contain prompts, raw outputs, and manual notes. Archon does not upload or publish them.
               </p>
               <label className="mt-4 flex min-h-12 items-center gap-3 text-sm font-semibold">
                 <input
@@ -765,6 +810,44 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
                 <Download size={18} aria-hidden="true" />
                 Export JSON
               </button>
+              <label className="mt-4 flex min-h-12 items-start gap-3 text-sm leading-6">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-5 w-5 shrink-0 accent-morgan-yellow"
+                  checked={publicReleaseConsent}
+                  onChange={(event) =>
+                    onPublicReleaseConsentChange(event.currentTarget.checked)
+                  }
+                  data-testid="benchmark-public-release-consent"
+                />
+                <span>
+                  I explicitly consent to public release of these records. This
+                  only records my choice in an export; it does not publish or
+                  upload anything. Exported prompts and outputs may be sensitive.
+                </span>
+              </label>
+              <label className="mt-4 block text-sm font-semibold">
+                Import a dated Archon benchmark JSON file
+                <input
+                  className="mt-2 block min-h-12 w-full rounded-sm border border-morgan-line bg-morgan-page p-2 text-sm file:mr-3 file:min-h-10 file:border-0 file:bg-morgan-yellow file:px-3 file:font-semibold file:text-morgan-ink"
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    if (file) onImport(file);
+                    event.currentTarget.value = "";
+                  }}
+                  data-testid="benchmark-import"
+                />
+              </label>
+              <p
+                className="mt-2 text-sm leading-6 text-morgan-muted"
+                role={importStatus?.startsWith("Import failed") ? "alert" : "status"}
+                aria-live={importStatus?.startsWith("Import failed") ? "assertive" : "polite"}
+                data-testid="benchmark-import-status"
+              >
+                {importStatus ?? "Imported records are validated and shown in this page only. They are not saved or shared automatically. Any later public release requires a separate review and fresh consent."}
+              </p>
             </div>
           </aside>
         </div>

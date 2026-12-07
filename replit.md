@@ -85,12 +85,16 @@ correctness score. Create the downloadable `.safetensors` files explicitly with
 by Git and excluded from the service-worker cache. A user may save verified
 public files to IndexedDB for a later offline shell relaunch; the browser can
 evict them, so retain a Files backup. The website has a bounded public smoke-test
-handler, not a general hosted inference service. The production site was verified on 4 December 2026 as build
-`76fbdddbef74`; build-info returned JSON and both model downloads matched their
-pinned sizes and hashes. Chromium verified offline relaunch, saved-model
-corruption rejection, and a simulated hidden-page stop. `manifest.webmanifest`
-is served as `text/plain`; iPhone Safari installation and physical-device
-acceptance are still unverified. Read
+handler, not a general hosted inference service. The 4 December production
+verification is historical, not the current release identity. At the start of
+the 7 December stabilization work, production still served an older build and
+`/math/` returned the homepage; the manifest MIME was also incorrect. The
+workspace release server now serves the standalone math guide, JSON build-info,
+`application/manifest+json`, and exact pinned binary downloads. The workspace
+browser suite verifies offline relaunch, saved-model corruption rejection, and
+a simulated hidden-page stop. These workspace results have not yet been
+published or rechecked at the public URL. iPhone Safari installation, VoiceOver,
+and all physical-device acceptance remain unverified. Read
 [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
 for measured host/production results and limits. Do not claim physical-device
 timing, battery life, thermal behavior, or energy savings.

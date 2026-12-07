@@ -212,17 +212,37 @@ Browser timings, file sizes, and any available whole-page memory/resource
 measurements are reported separately from physical-device battery or thermal
 measurements.
 
-The public website at <https://archon-llm.replit.app> was audited after
-publication on 4 December 2026. Its build-info reports commit
-`76fbdddbef74`; the production F32 and INT8 downloads match the recorded sizes
-and SHA-256 hashes. The production Chromium check also passed app-shell caching,
-explicit IndexedDB model storage, offline relaunch, damaged-model rejection,
-and a simulated hidden-page stop. This remains a website with browser-local
-inference, not a hosted inference service. The manifest is served as
-`text/plain`, so iPhone Safari installation compatibility remains unverified.
-See [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
-and [`docs/archon-first-device-validation.md`](docs/archon-first-device-validation.md)
-for evidence and the still-open physical-phone checks.
+The website separates static reading from interactive laboratories: `/research/`,
+`/evidence/`, and the no-JavaScript `/math/` guide. At the start of the
+7 December release-stabilization work, production was still an older build:
+`/math/` returned the homepage, and the manifest had the wrong MIME type. The
+workspace release server now routes `/math/` to the standalone guide, returns
+build information as JSON, serves the manifest as
+`application/manifest+json`, and returns binary model files with their pinned
+sizes and SHA-256 hashes. These checks are from the local workspace build, not
+the public deployment. No production publish has been performed in this
+checkpoint; production parity still needs a publish followed by a fresh public
+URL audit.
+
+The 7 December Chrome 155 workspace audit measured the initial 390 × 844 mobile
+page at 517,214 transferred bytes, including 371,634 bytes of JavaScript;
+first contentful paint was 344 ms and the app-ready mark 643 ms in that run.
+The service worker now precaches only the reader shell and caches optional lab
+chunks when the user opens them; model weights are never in the automatic
+cache. Browser automation opened the evidence lab in a fresh offline tab after
+the selected public weights had been saved to IndexedDB, rejected deliberately
+corrupted saved weights, and recovered after valid files were selected again.
+The browser denied persistent-storage preference, although the tested
+IndexedDB data survived the tab relaunch. Browser/OS eviction remains possible.
+These are Chromium results, not physical iPhone or Safari acceptance.
+
+The interactive comparison labels its runtime beside the actions:
+“Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size
+reduction only; 19/20 is host-side agreement, not accuracy.” Read the
+[release measurements and physical-device checklist](docs/static-reading-layer-acceptance-gate.md),
+the [historical quantization record](docs/public-bpe-quantization-pilot.md),
+and the [first-device validation plan](docs/archon-first-device-validation.md)
+before treating workspace results as production evidence.
 
 The unpublished workspace preview also has an **Open local chat** dock in the
 G4LO exercise. After the two public model files are verified, it runs the

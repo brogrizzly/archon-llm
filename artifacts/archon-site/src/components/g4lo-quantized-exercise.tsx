@@ -25,6 +25,7 @@ import {
   getPublicBpeStorageStatus,
   readVerifiedPublicBpeBundles,
   removeSavedPublicBpeBundles,
+  requestPersistentModelStorage,
   saveVerifiedPublicBpeBundles,
   type PublicBpeStorageStatus,
 } from "@/lib/public-model-storage";
@@ -34,6 +35,10 @@ import {
   readBenchmarkHistory,
   removeBenchmarkHistory,
 } from "@/lib/benchmark-history";
+import {
+  normalizeBenchmarkHistoryRecord,
+  parseBenchmarkExportText,
+} from "@/lib/benchmark-export.mjs";
 import {
   createChatLedgerEntry,
   exportChatLedgerJson,
@@ -158,6 +163,7 @@ function isBenchmarkRecord(value: unknown): value is BenchmarkRecord {
     typeof record.manualObservations === "object" &&
     record.manualObservations !== null &&
     [
+      record.manualObservations.airplaneModeObservation,
       record.manualObservations.startBatteryPercent,
       record.manualObservations.endBatteryPercent,
       record.manualObservations.screenBrightnessPercent,
@@ -167,6 +173,9 @@ function isBenchmarkRecord(value: unknown): value is BenchmarkRecord {
       record.manualObservations.responsiveness,
       record.manualObservations.elapsedMinutes,
       record.manualObservations.deviceDescription,
+      record.manualObservations.browserDescription,
+      record.manualObservations.accessibilityChecks,
+      record.manualObservations.failureNotes,
     ].every((field) => typeof field === "string") &&
     [record.manualObservations.windowStartedAfterPairs, record.manualObservations.windowFinishedAfterPairs].every(
       (field) => field === null || (typeof field === "number" && Number.isFinite(field)),
@@ -554,6 +563,7 @@ export function G4loQuantizedExercise({
   >(5);
   const [manualDeviceObservations, setManualDeviceObservations] =
     useState<ManualDeviceObservations>({
+      airplaneModeObservation: "unknown",
       startBatteryPercent: "",
       endBatteryPercent: "",
       screenBrightnessPercent: "",
@@ -563,12 +573,17 @@ export function G4loQuantizedExercise({
       responsiveness: "",
       elapsedMinutes: "",
       deviceDescription: "",
+      browserDescription: "",
+      accessibilityChecks: "",
+      failureNotes: "",
       windowStartedAfterPairs: null,
       windowFinishedAfterPairs: null,
     });
   const [keepHistoryOnDevice, setKeepHistoryOnDevice] = useState(false);
   const [savedHistoryCount, setSavedHistoryCount] = useState(0);
   const [historyStatus, setHistoryStatus] = useState<string | null>(null);
+  const [importStatus, setImportStatus] = useState<string | null>(null);
+  const [publicReleaseConsent, setPublicReleaseConsent] = useState(false);
   const [buildInfo, setBuildInfo] = useState({
     version: "unavailable",
     commit: "unavailable",
@@ -1126,16 +1141,19 @@ export function G4loQuantizedExercise({
         setError(null);
         if (saveAfterVerification && manifest) {
           setStorageBusy(true);
-          setStorageMessage("Saving verified public files on this device…");
-          void saveVerifiedPublicBpeBundles(saveAfterVerification, {
-            reference: manifest.files.reference,
-            quantized: manifest.files.quantized,
-          })
+          setStorageMessage("Checking whether this browser can request persistent storage…");
+          void requestPersistentModelStorage()
+            .then((persistence) =>
+              saveVerifiedPublicBpeBundles(saveAfterVerification, {
+                reference: manifest.files.reference,
+                quantized: manifest.files.quantized,
+              }).then((saved) => ({ persistence, saved })),
+            )
             .then((saved) => {
               if (workerRef.current !== worker) return;
-              setSavedBundles(saved);
+              setSavedBundles(saved.saved);
               setStorageMessage(
-                "Both verified public model files are saved in this browser. They are not part of the service-worker cache.",
+                `Both files were re-verified and saved locally. Browser persistent storage: ${saved.persistence}. The browser or operating system may still evict site data; keep a Files backup.`,
               );
             })
             .catch((cause: unknown) => {
@@ -2017,7 +2035,9 @@ export function G4loQuantizedExercise({
   const loadSavedHistory = async () => {
     setHistoryStatus("Reading the saved local history…");
     try {
-      const saved = await readBenchmarkHistory();
+      const saved = (await readBenchmarkHistory()).map(
+        normalizeBenchmarkHistoryRecord,
+      );
       if (!saved.every(isBenchmarkRecord)) {
         throw new Error("Saved history contains a record with an unsupported format.");
       }
@@ -2065,7 +2085,7 @@ export function G4loQuantizedExercise({
   const exportBenchmarkRecords = () => {
     if (benchmarkRecords.length === 0 || !manifest) return;
     const report = {
-      format: "archon-local-benchmark-export-v1",
+      format: "archon-local-benchmark-export-v2",
       exportedAt: new Date().toISOString(),
       build: buildInfo,
       model: {
@@ -2092,6 +2112,11 @@ export function G4loQuantizedExercise({
         targetDurationMinutes: benchmarkDurationMinutes,
         observations: { ...manualDeviceObservations },
       },
+      releaseConsent: {
+        forPublicRelease: publicReleaseConsent,
+        acknowledgedAt: publicReleaseConsent ? new Date().toISOString() : null,
+        note: "This is a user-recorded preference in this export, not a publication action. Any future public release requires a fresh review and explicit consent.",
+      },
       note:
         "User-triggered local export. The cases may include prompts and raw model outputs. They are not uploaded by Archon. This is an output-comparison record, not evidence of correctness, device energy, battery, or thermal performance.",
       records: benchmarkRecords,
@@ -2107,6 +2132,47 @@ export function G4loQuantizedExercise({
       .replaceAll(":", "-")}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  };
+
+  const importBenchmarkRecords = async (file: File) => {
+    setImportStatus("Validating the selected benchmark file…");
+    try {
+      if (file.size > 2 * 1024 * 1024) {
+        throw new Error("The selected file exceeds the two-MiB import limit.");
+      }
+      const parsed = parseBenchmarkExportText(await file.text());
+      const validatedRecords: BenchmarkRecord[] = [];
+      for (const record of parsed.records) {
+        if (!isBenchmarkRecord(record)) {
+          throw new Error("The export contains records that are not supported by this browser build.");
+        }
+        validatedRecords.push(record);
+      }
+      const seenIds = new Set<string>();
+      for (const record of validatedRecords) {
+        if (seenIds.has(record.id)) {
+          throw new Error("The export contains duplicate record identifiers.");
+        }
+        seenIds.add(record.id);
+      }
+      const existingIds = new Set(benchmarkRecords.map((record) => record.id));
+      const incoming = validatedRecords.filter(
+        (record) => !existingIds.has(record.id),
+      );
+      if (benchmarkRecords.length + incoming.length > 200) {
+        throw new Error("Importing these records would exceed the 200-record page limit.");
+      }
+      setBenchmarkRecords((records) => [...incoming.reverse(), ...records]);
+      setPublicReleaseConsent(false);
+      setImportStatus(
+        `Imported ${incoming.length} dated record${incoming.length === 1 ? "" : "s"} into this page only. Prior consent in the file was not carried forward. Nothing was uploaded or saved automatically.`,
+      );
+    } catch (cause) {
+      setPublicReleaseConsent(false);
+      setImportStatus(
+        `Import failed: ${cause instanceof Error ? cause.message : "The file could not be validated."}`,
+      );
+    }
   };
 
   const changedCompletion =
@@ -2522,6 +2588,9 @@ export function G4loQuantizedExercise({
                 </p>
               ) : null}
 
+              <p className="mt-5 border-l-4 border-morgan-coral bg-morgan-panel px-3 py-2 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-compare">
+                Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.
+              </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <button
                   type="button"
@@ -2772,9 +2841,13 @@ export function G4loQuantizedExercise({
       keepHistoryOnDevice={keepHistoryOnDevice}
       savedHistoryCount={savedHistoryCount}
       historyStatus={historyStatus}
+      importStatus={importStatus}
+      publicReleaseConsent={publicReleaseConsent}
       onKeepHistoryChange={changeHistoryPreference}
       onLoadHistory={() => void loadSavedHistory()}
       onRemoveHistory={() => void deleteSavedHistory()}
+      onPublicReleaseConsentChange={setPublicReleaseConsent}
+      onImport={(file) => void importBenchmarkRecords(file)}
       onStart={startBenchmark}
       onPause={pauseBenchmark}
       onResume={resumeBenchmark}

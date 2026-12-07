@@ -347,6 +347,27 @@ generation time per token, memory, and device resource proxies. Measure energy
 per generated token only with suitable instrumentation. Battery percentage is
 not an energy measurement.
 
+## 7 December 2026 workspace release check
+
+This addendum supersedes the production-currentness statements above only for
+the workspace build; the 4 December production measurements remain historical.
+The 7 December release-stabilization work found production behind the current
+workspace, with `/math/` falling back to the homepage. The workspace release
+server now returns the standalone guide at `/math/`, JSON build information,
+`application/manifest+json`, and the exact pinned model binaries. Its regression
+suite passed the direct-route, MIME, missing-model, and binary hash checks. A
+fresh Chrome 155 workspace run also passed an offline-tab relaunch, saved model
+integrity rejection and recovery, and a simulated page-background stop.
+
+The 7 December measurement table, including initial transfer/startup values,
+precache scope, and the browser-storage persistence denial, is recorded in
+[`static-reading-layer-acceptance-gate.md`](static-reading-layer-acceptance-gate.md).
+No production publish occurred during this check. Do not apply the 4 December
+production identity or response headers to the repaired workspace build, and
+do not report the workspace results as current production parity. Safari,
+VoiceOver, full browser-process cold start, iPhone suspension, battery, and
+thermal checks remain open.
+
 ## Runtime reference material
 
 - [Safetensors documentation](https://huggingface.co/docs/safetensors/en/index)

@@ -22,7 +22,15 @@ const industrySource = await readFile(
   path.join(packageRoot, "src/components/industry-applications.tsx"),
   "utf8",
 );
-const staticHomeSource = await readFile(path.join(packageRoot, "index.html"), "utf8");
+const staticHomeSource = await readFile(
+  path.join(packageRoot, "scripts/landing-page-template.html"),
+  "utf8",
+);
+const staticResearchSource = await readFile(
+  path.join(packageRoot, "public/research/index.html"),
+  "utf8",
+);
+const releaseServerSource = await readFile(path.join(packageRoot, "server.mjs"), "utf8");
 const readmeSource = await readFile(path.resolve(packageRoot, "../../README.md"), "utf8");
 const replitInstructions = await readFile(path.resolve(packageRoot, "../../replit.md"), "utf8");
 const artifactConfig = await readFile(
@@ -204,28 +212,19 @@ assert.match(appSource, /An inspectable AI research prototype with experimental 
 assert.match(appSource, /Small enough to run\. Transparent enough to inspect\. Rigorous enough to test\./);
 assert.match(appSource, /Research & testing/);
 assert.match(appSource, /link-header-research-testing/);
-assert.match(appSource, /link-future-demonstrations/);
-assert.match(appSource, /Morgan &amp; G4LO · future demonstration goals/);
 assert.match(researchRoundsSource, /id="research-testing"/);
 assert.match(researchRoundsSource, /Language representation and architecture/);
 assert.match(researchRoundsSource, /Byte Latent Transformer \(BLT\) dynamic byte patches as a research candidate/);
 assert.match(researchRoundsSource, /possible original G4LO-informed hybrid approaches/);
 assert.match(researchRoundsSource, /Architecture is a hypothesis, not doctrine/);
 assert.match(researchRoundsSource, /neither is implemented or proven/);
-const mathSlashRoute = artifactConfig.indexOf('from = "/math/"\nto = "/math/index.html"');
-const mathRoute = artifactConfig.indexOf('from = "/math"\nto = "/math/index.html"');
-const spaFallback = artifactConfig.indexOf('from = "/*"\nto = "/index.html"');
-assert.ok(mathSlashRoute >= 0, "Production must route /math/ to the static guide file.");
-assert.ok(mathRoute >= 0, "Production must route /math to the static guide file.");
-assert.ok(
-  mathSlashRoute < spaFallback && mathRoute < spaFallback,
-  "Exact math routes must be declared before the catch-all SPA fallback.",
-);
+assert.match(artifactConfig, /\[services\.production\.run\]\s+args = \[ "node", "server\.mjs" \]/);
+assert.match(releaseServerSource, /urlPathname === "\/math" \|\| urlPathname === "\/math\/"/);
 const applicationDefinitions = industrySource
   .split("const applications = [")[1]
   ?.split("] as const;")[0] ?? "";
-const staticApplications = staticHomeSource
-  .split('<ol class="static-grid" aria-label="Ten prospective industry applications">')[1]
+const staticApplications = staticResearchSource
+  .split("<ol>")[1]
   ?.split("</ol>")[0] ?? "";
 assert.equal((applicationDefinitions.match(/title:/g) ?? []).length, 10);
 assert.equal((staticApplications.match(/<li>/g) ?? []).length, 10);
@@ -254,10 +253,10 @@ assert.match(industrySource, /Morgan · future bounded creativity goal/);
 assert.match(industrySource, /morgan-and-g4lo-future-demonstrations/);
 assert.match(industrySource, /#g4lo-math/);
 assert.match(industrySource, /id="future-demonstrations"/);
-assert.match(staticHomeSource, /claims are not truth, outputs are not proof, logs are not reality, state is not authority/);
-assert.match(staticHomeSource, /Morgan’s bounded creativity demonstration/);
-assert.match(staticHomeSource, /not whether it is superior/);
-assert.match(staticHomeSource, /G4LO trust boundary/);
+assert.match(staticResearchSource, /Claims are not truth; outputs are not proof; logs are not reality; state is not authority/);
+assert.match(staticResearchSource, /Morgan is a future bounded-creativity demonstration/);
+assert.match(staticResearchSource, /not to prove superiority/);
+assert.match(staticResearchSource, /G4LO trust boundary/);
 assert.match(industrySource, /iPhone is the first constrained hardware reference/);
 assert.match(
   readmeSource,
@@ -281,14 +280,14 @@ assert.match(
   ),
   /The goal isn’t to make money though, the goal is to do something cool/,
 );
-assert.match(staticHomeSource, /The goal isn’t to make money though, the goal is to do something/);
-assert.match(staticHomeSource, /Three optional future directions/);
-assert.match(staticHomeSource, /Battery is Truth — Resource Budget/);
-assert.match(staticHomeSource, /B = \(E, M, T, S, H\)/);
-assert.match(staticHomeSource, /How much useful intelligence can we deliver within the computational/);
+assert.match(staticResearchSource, /Archon is curiosity-driven open-source research, not a commercial venture/);
+assert.match(staticResearchSource, /not to prove superiority/);
+assert.match(staticResearchSource, /Archon LLM, Anchor, and Archon Research Lab are conceptual areas/);
+assert.match(staticResearchSource, /How much useful intelligence can we deliver within the computational/);
+assert.doesNotMatch(staticHomeSource, /<script\b/i, "the generated homepage reader must remain static-readable");
 assert.match(appSource, /<IndustryApplications \/>/);
-assert.match(appSource, /href="#industry-applications"/);
-assert.match(staticHomeSource, /href="#industry-applications"/);
+assert.match(appSource, /href=\{researchPageUrl\}/);
+assert.match(staticResearchSource, /id="industry-applications"/);
 assert.match(
   appSource,
   /Can we build useful AI that runs locally, consumes fewer resources and shows its work\?/,

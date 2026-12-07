@@ -89,10 +89,22 @@ self.addEventListener("fetch", (event) => {
         return networkResponse;
       } catch {
         if (request.mode === "navigate") {
-          const appShell = await cache.match(
-            new URL("index.html", self.registration.scope).href,
-          );
-          if (appShell) return appShell;
+          const pathname = requestUrl.pathname;
+          const scopedPath = pathname.slice(scopeUrl.pathname.length);
+          const directoryPage =
+            scopedPath === "" || scopedPath.endsWith("/")
+              ? `${scopedPath}index.html`
+              : `${scopedPath}/index.html`;
+          for (const candidate of [
+            directoryPage,
+            "index.html",
+          ]) {
+            const cachedPage = await cache.match(
+              new URL(candidate, self.registration.scope).href,
+              { ignoreSearch: true },
+            );
+            if (cachedPage) return cachedPage;
+          }
         }
         return Response.error();
       }

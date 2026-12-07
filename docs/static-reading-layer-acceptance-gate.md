@@ -113,3 +113,36 @@ background stop, corruption rejection, phone-width layouts, keyboard navigation,
 and accessibility settings. It did not claim the model outputs were correct;
 the public smoke-test model remains a tiny prototype.
 
+### 7 December 2026 release-stabilization workspace check
+
+This is a fresh workspace check, not a production audit. It ran against the
+custom release server in a temporary Chromium profile. The browser reported
+Chrome 155.0.8059.79 at a 390 × 844 CSS-pixel mobile viewport. The measured
+build identity at test time was `0504d39594e7-working-tree`; it was a dirty
+workspace build, not a publishable commit identifier.
+
+| Check | Observed result | Evidence type |
+| --- | --- | --- |
+| Initial transfer | 517,214 bytes across six page-load resources before interaction. | Browser automation, local release server |
+| Initial JavaScript | 371,634 bytes for the single entry script actually transferred. Vite reported 371.39 kB raw / 118.23 kB gzip; this local server transferred the uncompressed file. The hosted demo and device/lab chunks were not in the initial page requests. | Browser automation + build |
+| First paint and startup | First Contentful Paint 308 ms; DOMContentLoaded 255.4 ms; load 256.6 ms; app-ready mark 635.2 ms in this run. These single-run local values are not budgets or a performance guarantee. | Browser automation |
+| Static homepage | Script execution disabled at 375 px: headline, plain-language example, quick glossary, evidence caveats, limitations, Math/README/Works Cited links, and Research/Evidence navigation remained available without horizontal overflow. | Browser automation |
+| Static research and evidence | Direct `/research/` and `/evidence/` pages retained semantic reading content with script execution disabled. Seven proposed research rounds, the BLT-candidate correction, ten explicitly prospective applications, the 54,096-parameter failed pilot, model-size/host-agreement caveat, and phone-testing limits were visible. | Browser automation |
+| Static math guide | Direct `/math/` and reload served the standalone page with JavaScript execution disabled: 9 five-part cards, 24 glossary entries, 12 MathML equations, no scripts or linked stylesheets. Width checks passed at 375, 390, and 430 px; the 200% root-text override reached 32 px with no page overflow. | Browser automation |
+| HTTP release routes | `/math/` and `/math/index.html` returned the same guide; `/research/` and `/evidence/` returned their own static reader documents. `build-info.json` was JSON, the manifest used `application/manifest+json`, and missing model paths returned 404 rather than the HTML shell. | Built-server regression test |
+| Public model binaries in workspace | F32: 384,120 bytes, SHA-256 `755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69`. Experimental INT8 file: 108,472 bytes, SHA-256 `675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd`. Both matched the local build manifest. | Built-server regression test |
+| Precache policy | The worker precaches 12 static reader/core files, build metadata, and the public model manifest. Lab chunks enter the cache only after the browser requests them; after this full lab run the cache held 27 first-party assets. Model weights are excluded. Inference still requires an explicit user action. | Build manifest + browser automation |
+| Offline model test | After user-selected download and verification, a fresh offline tab in the same temporary Chromium profile ran the 3–4–5 exercise and local chat with no network. This is a tab relaunch, not a browser-process restart or an iPhone test. | Browser automation |
+| Stored-weight recovery | A deliberately corrupted saved INT8 copy failed SHA-256, disabled comparison, and terminated the worker. Selecting the valid public files again restored the comparison. No weights were served from the app shell. | Browser automation |
+| Storage persistence | The tested browser denied the `navigator.storage.persist()` request. IndexedDB files nevertheless survived the tested offline-tab relaunch and were reverified. Browser/OS eviction remains possible; a Files backup is still recommended. | Browser automation |
+| Backgrounding and JSON exchange | A simulated hidden-page event stopped a model job and did not resume automatically. Dated benchmark JSON export/import validated in a fresh page; import did not upload data or carry forward the public-release consent checkbox. Test-only manual observations left battery/airplane-mode values unknown rather than inventing readings. | Browser automation |
+| Output differences | The local 3-case validation exercise had one changed raw output in its small-displacement case. This is only a browser smoke-test difference; it is not accuracy evidence and does not replace the historical 19/20 host result. | Browser automation |
+| Public production | Not rechecked after this workspace repair; no publish was performed. At the start of the 7 December work, production was behind the workspace and `/math/` returned the homepage. | Production parity still pending |
+| Physical device | Safari Home Screen installation, full browser-process cold start, VoiceOver, real airplane mode, iOS suspension, storage eviction, physical latency, battery, and thermal observations remain untested. | Requires physical iPhone |
+
+The 7 December suite therefore verifies the repaired workspace build only.
+The production gate remains open until the reviewed commit is published and the
+public URLs, manifest, downloads, build identity, and offline browser flow are
+rechecked. Physical-device evidence remains a separate acceptance step and is
+not implied by a successful deployment.
+
