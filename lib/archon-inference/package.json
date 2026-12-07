@@ -6,7 +6,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./browser": "./src/browser/index.ts",
-    "./dynamic-patching": "./src/dynamic-patching.ts"
+    "./dynamic-patching": "./src/dynamic-patching.ts",
+    "./backprop-lab": "./src/backprop-lab.ts",
+    "./backprop-governance": "./src/backprop-governance.ts"
   },
   "dependencies": {
     "@workspace/anchor-core": "workspace:*"

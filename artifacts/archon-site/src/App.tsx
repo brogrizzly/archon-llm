@@ -43,6 +43,11 @@ const DynamicPatchingLab = lazy(() =>
     default: module.DynamicPatchingLab,
   })),
 );
+const BackpropagationLab = lazy(() =>
+  import('@/components/backpropagation-lab').then((module) => ({
+    default: module.BackpropagationLab,
+  })),
+);
 
 const repo = 'https://github.com/brogrizzly/archon-llm';
 const mathReferenceUrl = `${import.meta.env.BASE_URL}math/`;
@@ -635,6 +640,13 @@ function LabsPage({
               ? "Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy."
               : "Runtime: Direct UTF-8 seed-11 task pilot. This is a bounded local software experiment, not a general model or physical-device result."}
           </p>
+          <nav className="mt-4 flex flex-wrap gap-2" aria-label="Device Lab sections">
+            <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#offline-model-lab">Offline model bench</a>
+            <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#benchmark-lab">F32 / INT8 comparison</a>
+            <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#dynamic-patching">Dynamic Patching</a>
+            <a className="inline-flex min-h-11 items-center border border-morgan-cyan px-3 py-2 text-sm font-semibold underline underline-offset-4" href="#backpropagation-lab">Backpropagation Lab</a>
+            <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#iphone-install-guide">iPhone setup</a>
+          </nav>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <article id="historical-baseline" className="min-w-0 border border-morgan-line bg-morgan-panel p-4">
               <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Historical host result · 4 December 2026</p>
@@ -788,6 +800,9 @@ function LabsPage({
             onRuntimeGenerationCapChange={setRuntimeGenerationCap}
           />
         </Suspense>
+        <Suspense fallback={<div className="mx-auto max-w-[1120px] px-5 py-6 text-sm text-morgan-muted" role="status">Loading scalar calculus fixture…</div>}>
+          <BackpropagationLab />
+        </Suspense>
         <nav className="mx-auto flex max-w-[1120px] flex-wrap gap-3 px-5 py-8 md:px-12" aria-label="Continue reading">
           <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={evidencePageUrl}>Research &amp; testing</a>
           <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={mathReferenceUrl}>Static math guide</a>
@@ -859,7 +874,8 @@ function AppContent() {
       targetId === "offline-model-lab" ||
       targetId === "iphone-install-guide" ||
       targetId === "g4lo-math" ||
-      targetId === "benchmark-lab"
+      targetId === "benchmark-lab" ||
+      targetId === "backpropagation-lab"
     ) {
       focusWhenRendered(targetId);
       return;
@@ -901,6 +917,7 @@ function AppContent() {
   ]);
   const labsHashes = new Set([
     "benchmark-lab",
+    "backpropagation-lab",
     "offline-model-lab",
     "iphone-install-guide",
   ]);

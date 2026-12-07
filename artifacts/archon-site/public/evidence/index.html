@@ -50,6 +50,7 @@
         <a href="#count-pilot">54,096-parameter count pilot</a>
         <a href="#g4lo-math">G4LO exercise</a>
         <a href="#benchmark-lab">Benchmark Lab</a>
+        <a href="#backpropagation-roadmap">Backpropagation stages</a>
       </nav>
       <section id="historical-baseline" class="panel">
         <p class="kicker">HISTORICAL HOST RESULT · 4 DECEMBER 2026</p>
@@ -88,6 +89,52 @@
         <h2>Profile B · controlled phone baseline</h2>
         <p>For a real phone run, choose airplane mode, set brightness to 30–40%, close background apps, turn off music, and record actual elapsed time, observed battery change, thermal observations, repetitions, failures, connectivity, accessibility checks, device/browser versions, build identity, and model hashes. Do not invent unavailable measurements. Keep battery stress separate from this controlled baseline.</p>
         <p>Use the <a href="/evidence/#benchmark-lab">interactive recording form</a> with JavaScript enabled. Exports remain local files unless you deliberately share them; no upload or publication occurs here.</p>
+      </section>
+      <section id="backpropagation-roadmap" class="panel" lang="en" aria-labelledby="backpropagation-roadmap-title">
+        <p class="kicker">BACKPROPAGATION RESEARCH · SEVEN STAGES</p>
+        <h2 id="backpropagation-roadmap-title">A scalar lesson first; wider claims later.</h2>
+        <p>This separate roadmap does not claim that a model was trained. Stage 01 is a software-only scalar calculus fixture. Stages 02–07 are proposed and not run unless evidence is recorded here.</p>
+        <p><strong>Static equation:</strong> <var>y</var> = 3<var>w</var>; target <var>t</var> = 12; <var>L</var> = (3<var>w</var> − 12)²; d<var>L</var>/d<var>w</var> = 18<var>w</var> − 72. The update is <var>w</var><sub>new</sub> = <var>w</var> − η(d<var>L</var>/d<var>w</var>), and error <var>e</var> = <var>w</var> − 4 follows <var>e</var><sub>new</sub> = (1 − 18η)<var>e</var>.</p>
+        <p>Starting at <var>w</var> = 2.5 with η = 0.05 gives gradient −27, proposed delta +1.35, new <var>w</var> = 3.85, and loss 20.25 → 0.2025. These are scalar fixture calculations, not model or phone measurements. Exact rate boundaries are tested at η = 1/18 and η = 1/9. The finite-difference check tolerance is ±1e−7; named fixture checks use ±1e−10.</p>
+        <p>Governed mode rejects persistent oscillation and divergence; the separate educational simulation can display those unstable recurrences. The scalar bound does not establish safe neural-network or G4LO updates.</p>
+        <ol aria-label="Seven Backpropagation research stages">
+          <li>
+            <h3>01 · Scalar baseline — implemented, software fixture only</h3>
+            <dl>
+              <dt>Test criteria</dt><dd>Check the derivative, default update, zero rate, exact boundaries, finite-difference gradient, governed rejection, candidate overlay rollback by original bytes/hash, and toy INT8 rounding/saturation.</dd>
+              <dt>Result</dt><dd>Default scalar result is shown above. Automated test status is recorded after the current suite runs; no model checkpoint was changed.</dd>
+              <dt>Failure record</dt><dd>No model-quality, energy, or physical-device result is included in this stage.</dd>
+              <dt>Evidence</dt><dd><a href="/labs/#backpropagation-lab">Backpropagation Lab V0.1</a>; source-level tests are part of the repository.</dd>
+              <dt>Checkpoint</dt><dd>Scalar teaching fixture only; promotion is not implemented.</dd>
+            </dl>
+          </li>
+          <li>
+            <h3>02 · Small-network chain rule — proposed, not run</h3>
+            <dl><dt>Test criteria</dt><dd>Compare analytic gradients with central finite differences on a frozen small network; report per-layer norms and tolerances.</dd><dt>Result</dt><dd>Not run; no result.</dd><dt>Failure record</dt><dd>Not run; failure status is unknown, not zero.</dd><dt>Evidence</dt><dd>None linked yet.</dd><dt>Checkpoint</dt><dd>Define fixtures and tolerances first.</dd></dl>
+          </li>
+          <li>
+            <h3>03 · G4LO-constrained updates — proposed, semantics prerequisite open</h3>
+            <dl><dt>Test criteria</dt><dd>Define and test the canonical meaning and units of all six components in S before specifying or testing update bounds.</dd><dt>Result</dt><dd>Not run. Scalar stability is not a G4LO bound.</dd><dt>Failure record</dt><dd>Not run; six-coordinate update semantics are not established here.</dd><dt>Evidence</dt><dd>None linked yet.</dd><dt>Checkpoint</dt><dd>Blocked on canonical semantics and independent fixtures.</dd></dl>
+          </li>
+          <li>
+            <h3>04 · Independent weight deltas — proposed, not run</h3>
+            <dl><dt>Test criteria</dt><dd>Bind candidate deltas to immutable model hashes, tensor names/shapes/dtypes, provenance, and resource limits; verify discard against original bytes.</dd><dt>Result</dt><dd>Not run. The current overlay is one scalar teaching value, not a model parameter delta.</dd><dt>Failure record</dt><dd>Not run. A neural weight delta is distinct from G4LO WeightDelta state/provenance records.</dd><dt>Evidence</dt><dd>No compatible model-delta implementation.</dd><dt>Checkpoint</dt><dd>Future research only; model weights remain unchanged.</dd></dl>
+          </li>
+          <li>
+            <h3>05 · ProofGate regressions and Ledger rollback — proposed, not integrated</h3>
+            <dl><dt>Test criteria</dt><dd>Use a finite named regression suite with explicit tolerances, retain changed outputs and failures, require human approval for any promotion, and verify rollback by bytes/hash.</dd><dt>Result</dt><dd>Not run; this lab is not integrated with ProofGate or Anchor's state Ledger.</dd><dt>Failure record</dt><dd>Not run; the local candidate panel is not authorization or an append-only Ledger.</dd><dt>Evidence</dt><dd>None linked yet.</dd><dt>Checkpoint</dt><dd>No promotion path exists in V0.1.</dd></dl>
+          </li>
+          <li>
+            <h3>06 · Quantized compatibility — proposed; scalar preview only</h3>
+            <dl><dt>Test criteria</dt><dd>Compare compatible model outputs to a float reference with declared tolerances; record storage, memory, and timing separately.</dd><dt>Result</dt><dd>Only a toy scalar quantize/dequantize preview exists; this is not native INT8 compute or model evidence.</dd><dt>Failure record</dt><dd>Model-level compatibility was not tested.</dd><dt>Evidence</dt><dd>The scalar preview shows a sub-half-scale change that vanishes and one that crosses a quantization bin.</dd><dt>Checkpoint</dt><dd>Model compatibility remains proposed; no model weights were quantized here.</dd></dl>
+          </li>
+          <li>
+            <h3>07 · Physical iPhone resources — proposed, pending</h3>
+            <dl><dt>Test criteria</dt><dd>Record a named device/browser/build, repeated workload, elapsed time, exposed memory, battery observations, instrumented thermal state, offline behavior, and accessibility.</dd><dt>Result</dt><dd>Not run on a physical phone.</dd><dt>Failure record</dt><dd>Physical validation remains pending; unavailable measurements stay unknown.</dd><dt>Evidence</dt><dd>None recorded. Battery percentage is not direct energy; thermal delta requires instrumentation.</dd><dt>Checkpoint</dt><dd>Await physical-device testing; browser simulation is not acceptance.</dd></dl>
+          </li>
+        </ol>
+        <p>A finite regression suite and stated tolerances can detect named regressions; passing it does not prove universal zero regression.</p>
+        <p><a href="/labs/#backpropagation-lab">Open the interactive scalar lab</a></p>
       </section>
     </main>
     </div>

@@ -2160,6 +2160,153 @@ try {
     mobile: true,
   });
 
+  await onlinePage.evaluate(`document.querySelector('#backpropagation-lab')?.scrollIntoView({ block: 'start' })`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="backpropagation-lab"]'))`),
+    "Backpropagation Lab loaded as a separate scalar fixture",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-baseline-status"]')?.innerText.includes('SHA-256')`),
+    "immutable scalar-fixture baseline hash became available",
+  );
+  const scalarDefault = await onlinePage.evaluate(`({
+    preview: document.querySelector('[data-testid="backprop-trace-step--1"]')?.innerText || '',
+    overlay: document.querySelector('[data-testid="backprop-candidate-overlay"]')?.innerText || '',
+    textPlot: document.querySelector('[data-testid="backprop-error-plot-text"]')?.innerText || '',
+    quantVanishing: document.querySelector('[data-testid="backprop-quantization-example-1"]')?.innerText || '',
+    quantCrossing: document.querySelector('[data-testid="backprop-quantization-example-2"]')?.innerText || '',
+    inputLabel: document.querySelector('label[for="backprop-eta"]')?.innerText || ''
+  })`);
+  for (const expected of ["2.5", "-27", "0.05", "1.35", "3.85", "20.25", "0.2025"]) {
+    assert.ok(scalarDefault.preview.includes(expected), `Default scalar preview must include ${expected}.`);
+  }
+  assert.match(scalarDefault.overlay, /No candidate overlay/);
+  assert.match(scalarDefault.textPlot, /e0=/);
+  assert.match(scalarDefault.quantVanishing, /q = 10/);
+  assert.match(scalarDefault.quantCrossing, /q = 11/);
+  assert.match(scalarDefault.inputLabel, /Learning rate/);
+  await onlinePage.send("Accessibility.getFullAXTree").then((tree) => {
+    assert.ok(
+      tree.nodes.some((node) => node.role?.value === "image" && /Scalar error by update step/.test(node.name?.value || "")),
+      "The scalar plot must have an accessible image name.",
+    );
+  });
+
+  await clickElement(onlinePage, '[data-testid="button-backprop-eta-one-eighteenth"]');
+  await clickElement(onlinePage, '[data-testid="button-backprop-apply-step"]');
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-candidate-overlay"]')?.innerText.includes('Candidate: w = 4')`),
+    "exact 1/18 update reached the one-step fixed point",
+  );
+  const oneStepBoundary = await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-trace-step--1"]')?.innerText || ''`);
+  assert.match(oneStepBoundary, /one step|one-step/i);
+  assert.match(oneStepBoundary, /Loss after\s+0/);
+
+  await clickElement(onlinePage, '[data-testid="button-backprop-eta-one-ninth"]');
+  await clickElement(onlinePage, '[data-testid="button-backprop-apply-step"]');
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-status"]')?.innerText.includes('rejected')`),
+    "governed mode rejected the exact persistent-oscillation boundary",
+  );
+  assert.match(
+    await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-candidate-overlay"]')?.innerText || ''`),
+    /Candidate: w = 4/,
+    "A rejected step must leave the prior scalar candidate unchanged.",
+  );
+
+  await clickElement(onlinePage, '[data-testid="button-backprop-discard-overlay"]');
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-baseline-status"]')?.innerText.includes('original scalar-fixture bytes and SHA-256 verified')`),
+    "discard reread and verified the immutable base bytes and hash",
+  );
+  assert.match(
+    await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-candidate-overlay"]')?.innerText || ''`),
+    /No candidate overlay/,
+  );
+
+  await onlinePage.evaluate(`(() => {
+    const input = document.querySelector('[data-testid="input-backprop-eta"]');
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setter.call(input, '0.2');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('[data-testid="radio-backprop-educational"]').click();
+  })()`);
+  await clickElement(onlinePage, '[data-testid="button-backprop-apply-step"]');
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-candidate-overlay"]')?.innerText.includes('Candidate: w = 7.9')`),
+    "educational mode displayed the unstable scalar candidate without changing model weights",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="backprop-trace-step-0"]'))`),
+    "educational update trace became visible",
+  );
+  const unstableScalarTrace = await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-trace-step-0"]')?.innerText || ''`);
+  assert.match(unstableScalarTrace, /divergence/);
+  assert.match(unstableScalarTrace, /Loss after/);
+  assert.match(unstableScalarTrace, /Loss before/);
+  assert.match(
+    await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-quantization-preview"]')?.innerText || ''`),
+    /not native INT8 computation/i,
+  );
+
+  await onlinePage.evaluate(`document.querySelector('#backprop-eta').focus()`);
+  await press(onlinePage, "Tab");
+  assert.equal(
+    await onlinePage.evaluate(`document.activeElement?.dataset?.testid || ''`),
+    "button-backprop-eta-zero",
+    "The learning-rate controls must remain keyboard reachable in DOM order.",
+  );
+  const backpropViewportChecks = [];
+  for (const width of [375, 390, 430]) {
+    await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    backpropViewportChecks.push(await onlinePage.evaluate(`({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      section: Math.round(document.querySelector('[data-testid="backpropagation-lab"]').getBoundingClientRect().width)
+    })`));
+  }
+  assert.ok(backpropViewportChecks.every((item) => item.document <= item.viewport), "The scalar lab must not cause horizontal page overflow at 375, 390, or 430px.");
+  await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await onlinePage.evaluate(`document.documentElement.style.fontSize = '24px'`);
+  const largeTextOverflow = await onlinePage.evaluate(`document.documentElement.scrollWidth > window.innerWidth`);
+  assert.equal(largeTextOverflow, false, "The lab must remain within the viewport at increased root text size.");
+  await onlinePage.evaluate(`document.documentElement.style.fontSize = ''`);
+  await onlinePage.evaluate(`document.querySelector('[data-testid="button-backprop-discard-overlay"]').click()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-baseline-status"]')?.innerText.includes('original scalar-fixture bytes and SHA-256 verified')`),
+    "educational candidate was discarded and immutable base reverified",
+  );
+
+  await navigateAndWaitForLoad(
+    onlinePage,
+    new URL("/evidence/#backpropagation-roadmap", baseUrl).toString(),
+    "open the no-JS-backed Evidence route with its interactive roadmap",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('#backpropagation-roadmap') && document.querySelectorAll('#backpropagation-roadmap li').length === 7)`),
+    "Evidence route exposes all seven Backpropagation stages",
+  );
+  const stage01Evidence = await onlinePage.evaluate(`({
+    language: document.querySelector('#backpropagation-roadmap')?.getAttribute('lang'),
+    status: document.querySelector('#backprop-stage-01')?.innerText || '',
+    future: [...document.querySelectorAll('#backpropagation-roadmap li')].slice(1).map((node) => node.innerText).join(' ')
+  })`);
+  assert.equal(stage01Evidence.language, "en");
+  assert.match(stage01Evidence.status, /Scalar baseline/);
+  assert.match(stage01Evidence.future, /G4LO-constrained updates/);
+  assert.match(stage01Evidence.future, /Physical iPhone resources/);
+  await navigateAndWaitForLoad(onlinePage, baseUrl, "return to home after Backpropagation Lab checks");
+
   const chatNetworkEventStart = onlinePage.events.length;
   const chatOpen = await openChat(onlinePage);
   assert.equal(chatOpen.title, "Archon chat");

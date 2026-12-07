@@ -129,6 +129,14 @@ authentication, or Anchor's state Ledger. It does not change weights or support
 learned parameter deltas. Keep the immutable base and physical iPhone limits
 clear. Read [`docs/dynamic-patching-v0.1.md`](docs/dynamic-patching-v0.1.md).
 
+The Device Lab also contains Backpropagation Lab V0.1: a dimensionless scalar
+calculus fixture with a governed mode, an explicitly unguarded teaching mode,
+and a separate toy candidate overlay. It never updates Archon model weights.
+Discarding the overlay rereads and hash-verifies the immutable scalar base; the
+toy INT8 quantize/dequantize preview is not native INT8 compute. Stage 01 is
+software-model-only; stages 02–07 remain proposed or physically pending. Read
+[`docs/backpropagation-lab-v0.1.md`](docs/backpropagation-lab-v0.1.md).
+
 ## User preferences
 
 _Populate as you build — explicit user instructions worth remembering across sessions._

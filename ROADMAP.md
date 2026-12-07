@@ -96,6 +96,35 @@ language ability.
 - [ ] Measure energy per generated token on actual target hardware. Keep this
   primary efficiency goal separate from model-file size and battery percentage.
 
+## Backpropagation research
+
+Specification and stage ledger:
+[Backpropagation Lab V0.1](docs/backpropagation-lab-v0.1.md).
+
+- [x] Add a software-only scalar calculus fixture with `y=3w`, `L=(3w-12)^2`,
+  `dL/dw=18w-72`, exact `1/18` and `1/9` rate boundaries, governed rejection,
+  and an explicitly unguarded educational view.
+- [x] Keep the candidate scalar delta separate from immutable baseline bytes;
+  discard by rereading and hash-verifying the baseline rather than subtracting.
+- [x] Add an illustrative scalar INT8 quantize/dequantize preview with declared
+  scale, zero point, rounding, and saturation; no model weights are quantized.
+- [x] Add the seven-stage evidence roadmap; mark only Stage 01 implemented and
+  keep Stages 02–07 proposed or pending.
+- [ ] Stage 02: verify a frozen small network's chain rule and per-layer norms
+  against central finite differences under declared tolerances.
+- [ ] Stage 03: define and test all six canonical G4LO state coordinates before
+  proposing any constrained update; scalar stability is not a G4LO bound.
+- [ ] Stage 04: research independent model-weight deltas bound to immutable
+  model identity and tensor metadata; do not conflate these with G4LO
+  `WeightDelta` provenance records.
+- [ ] Stage 05: define finite ProofGate regression checks, explicit human
+  approval, and Ledger rollback; the current lab has no integration or
+  promotion path.
+- [ ] Stage 06: test model-level quantized compatibility; the scalar preview is
+  not native INT8 computation.
+- [ ] Stage 07: run physical iPhone resource and accessibility checks. Battery
+  observations are not direct energy; thermal change requires instrumentation.
+
 ## Next research sprint: four controlled arms
 
 Protocol: [Four-arm BPE and direct-byte research](docs/four-arm-byte-research-protocol.md).

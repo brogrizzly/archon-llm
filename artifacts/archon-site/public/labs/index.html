@@ -34,6 +34,7 @@
           <a href="#offline-model-lab">Offline model bench</a>
           <a href="#benchmark-lab">F32 and INT8 comparison</a>
           <a href="#dynamic-patching">Dynamic Patching</a>
+          <a href="#backpropagation-lab">Backpropagation Lab</a>
           <a href="#iphone-install-guide">iPhone setup</a>
           <a href="#count-pilot">54,096-parameter pilot</a>
         </nav>
@@ -62,6 +63,24 @@
           <p>Each patch names its identity, target, compatible base version and hash, data digest, provenance, scope, dependencies, conflicts, resource bounds and rollback method. A hash checks content against the manifest but does not prove authorship. Review and explicit approval are required before activation; activation waits until the local inference worker is idle.</p>
           <p>Proposal, rejection, approval, activation, rollback and interrupted-write recovery are recorded in a separate local IndexedDB journal, capped at eight patch packages and 200 events. It is unencrypted and can be removed by browser storage clearing. This browser control is not an owner identity system, ProofGate, or Anchor’s state Ledger. The patching experiment does not load another model or private weights.</p>
           <p>The math example calls the existing G4LO 3–4–5 geometry fixture; it does not settle the full G4LO formula. Weight deltas and adapters remain future research until a compatible architecture and evidence exist. The interactive controls need JavaScript; this explanation remains readable without it.</p>
+        </section>
+
+        <section id="backpropagation-lab" aria-labelledby="backpropagation-lab-title">
+          <p class="eyebrow">Research stage 01 · scalar calculus · software model only</p>
+          <h2 id="backpropagation-lab-title">Backpropagation Lab V0.1</h2>
+          <p>This is a hand-checkable teaching fixture, not Archon training. It never opens or changes model weights.</p>
+          <p><strong>Scalar equation:</strong> <var>y</var> = 3<var>w</var>, target <var>t</var> = 12, loss <var>L</var> = (3<var>w</var> − 12)², gradient d<var>L</var>/d<var>w</var> = 18<var>w</var> − 72.</p>
+          <p><strong>Update:</strong> <var>w</var><sub>new</sub> = <var>w</var> − η(d<var>L</var>/d<var>w</var>). With error <var>e</var> = <var>w</var> − 4, this exact fixture follows <var>e</var><sub>new</sub> = (1 − 18η)<var>e</var>.</p>
+          <dl>
+            <dt>Default example</dt><dd><var>w</var> = 2.5, η = 0.05, gradient = −27, proposed delta = +1.35, new <var>w</var> = 3.85, loss 20.25 → 0.2025.</dd>
+            <dt>Rate cases</dt><dd>η = 0: no learning. 0 &lt; η &lt; 1/18: monotonic convergence. η = 1/18: one step. 1/18 &lt; η &lt; 1/9: damped oscillation. η = 1/9: persistent oscillation. η &gt; 1/9: divergence in the educational recurrence. Negative rates are rejected.</dd>
+            <dt>Governed mode</dt><dd>Rejects persistent oscillation and divergence. The unguarded educational simulation may display them; neither mode changes a model.</dd>
+            <dt>Numerical checks</dt><dd>Central finite differences use tolerance ±1e−7; named scalar values use ±1e−10. Exact boundary fixtures use the same 1/18 and 1/9 values as the implementation.</dd>
+            <dt>Candidate overlay</dt><dd>Stores a separate scalar candidate and its base hash. Discarding it rereads the original base bytes and verifies their SHA-256; it does not subtract a floating-point delta.</dd>
+            <dt>Quantization preview</dt><dd>Toy signed INT8 example only: scale 0.25, zero point 0, nearest ties-to-even, saturation [−128, 127]. This is not native INT8 computation or model quantization.</dd>
+          </dl>
+          <p>The interactive plot and update controls require JavaScript; this static explanation does not. The scalar rate bound is not a neural-network or G4LO safety bound. Candidate promotion is not implemented; any future promotion must be reviewed and explicitly human-approved.</p>
+          <p><a href="../evidence/#backpropagation-roadmap">Read the seven stages, criteria, result fields, failures, and checkpoint status</a></p>
         </section>
 
         <section id="iphone-install-guide" aria-labelledby="iphone-title">

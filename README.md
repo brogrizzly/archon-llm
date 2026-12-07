@@ -77,6 +77,9 @@ for current implementation boundaries.
 - [`docs/archon-day27-mobile-bridge.md`](docs/archon-day27-mobile-bridge.md) —
   the bounded prompt envelope and local proposal receipt, including its
   idempotency, privacy, and physical-validation limits.
+- [`docs/backpropagation-lab-v0.1.md`](docs/backpropagation-lab-v0.1.md) —
+  the scalar derivative fixture, toy overlay/quantization boundary, and
+  seven-stage Backpropagation research roadmap.
 - [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md) —
   F32 versus experimental INT8 files, host output changes, and phone-test limits.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
@@ -102,6 +105,7 @@ for current implementation boundaries.
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
 | Dynamic Patching V0.1 | Workspace Device Lab prototype: local data overlays, fixed math correction, and a lower-only BPE token cap; no weight changes |
+| Backpropagation Lab V0.1 | Device Lab scalar calculus teaching fixture and toy quantize/dequantize preview; no model training or weight promotion |
 | Full-scale or production weights | None |
 | 49-record manual-corpus pilot | Three 80-step CPU seeds completed; owner-authorized CC0 archive published separately |
 
@@ -149,6 +153,16 @@ token cap. Its browser controls are not ProofGate or authenticated owner
 approval. It does not learn or modify weights. See
 [`docs/dynamic-patching-v0.1.md`](docs/dynamic-patching-v0.1.md) for the schema,
 recovery behavior, tests, and limits.
+
+The Device Lab also includes **Backpropagation Lab V0.1**, a dimensionless
+scalar exercise with `y=3w`, target `12`, an exact gradient, learning-rate
+boundaries, a governed rejection mode, and an unguarded educational simulation.
+Its candidate overlay is a toy scalar value bound to a hashed immutable base;
+discarding it rereads and verifies that base rather than reversing floating
+point arithmetic. The optional INT8 preview is a scalar quantize/dequantize
+illustration, not native INT8 computation. It does not train or update Archon
+weights. The Evidence page records Stage 01 and the six proposed, unrun stages.
+See [`docs/backpropagation-lab-v0.1.md`](docs/backpropagation-lab-v0.1.md).
 
 ## Direct UTF-8 experiment
 

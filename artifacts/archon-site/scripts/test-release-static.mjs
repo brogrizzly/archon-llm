@@ -4,10 +4,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [landing, research, labs, math, server, worker, manifestWriter] =
+const [landing, research, evidence, labs, math, server, worker, manifestWriter] =
   await Promise.all([
     readFile(path.join(siteDir, "scripts/landing-page-template.html"), "utf8"),
     readFile(path.join(siteDir, "public/research/index.html"), "utf8"),
+    readFile(path.join(siteDir, "public/evidence/index.html"), "utf8"),
     readFile(path.join(siteDir, "public/labs/index.html"), "utf8"),
     readFile(path.join(siteDir, "public/math/index.html"), "utf8"),
     readFile(path.join(siteDir, "server.mjs"), "utf8"),
@@ -34,6 +35,25 @@ assert.match(research, /id="round-07"/);
 assert.match(research, /direct-byte baselines, BLT dynamic byte patches/);
 assert.match(research, /id="industry-applications"/);
 assert.match(research, /Distributed AI networks/);
+assert.doesNotMatch(evidence, /<script\b/i, "Static evidence must read without JavaScript.");
+assert.match(evidence, /id="backpropagation-roadmap"/);
+assert.match(evidence, /d<var>L<\/var>\/d<var>w<\/var> = 18<var>w<\/var> − 72/);
+assert.match(evidence, /η = 1\/18 and η = 1\/9/);
+assert.match(evidence, /±1e−7/);
+assert.match(evidence, /±1e−10/);
+for (const stage of [
+  "01 · Scalar baseline",
+  "02 · Small-network chain rule",
+  "03 · G4LO-constrained updates",
+  "04 · Independent weight deltas",
+  "05 · ProofGate regressions and Ledger rollback",
+  "06 · Quantized compatibility",
+  "07 · Physical iPhone resources",
+]) {
+  assert.ok(evidence.includes(stage), `Static Evidence must include ${stage}.`);
+}
+assert.match(evidence, /Battery percentage is not direct energy/);
+assert.match(evidence, /thermal delta requires instrumentation/);
 assert.match(labs, /Offline model bench/);
 assert.doesNotMatch(labs, /bench \/ beach/i);
 assert.match(labs, /Dynamic Patching · experimental V0\.1/);
@@ -47,6 +67,13 @@ assert.match(labs, /F32 reference and experimental INT8 file/);
 assert.match(labs, /Runtime: Dequantized F32 compute · Not native INT8/);
 assert.match(labs, /54,096-parameter count pilot/);
 assert.match(labs, /id="iphone-install-guide"/);
+assert.doesNotMatch(labs, /<script\b/i, "Static Lab explanation must read without JavaScript.");
+assert.match(labs, /id="backpropagation-lab"/);
+assert.match(labs, /y<\/var> = 3<var>w<\/var>/);
+assert.match(labs, /w<\/var><sub>new<\/sub> = <var>w<\/var> − η/);
+assert.match(labs, /separate scalar candidate/);
+assert.match(labs, /does not subtract a floating-point delta/);
+assert.match(labs, /not native INT8 computation/);
 assert.match(labs, /Safari may evict website storage/);
 assert.match(labs, /href="\.\.\/manifest\.webmanifest"/);
 assert.match(labs, /href="\.\.\/favicon\.svg"/);
