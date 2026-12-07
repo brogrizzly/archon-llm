@@ -37,10 +37,16 @@ function createOfflineWorker(): Worker {
 export function OfflinePilotExperience({
   offlineShellStatus,
   onModelStatusChange,
+  onLocalJobBusyChange,
+  runtimeTransitionBusy,
+  isRuntimeTransitionBusy,
   selectedFile,
 }: {
   offlineShellStatus: string;
   onModelStatusChange?: (status: string | null) => void;
+  onLocalJobBusyChange?: (busy: boolean) => void;
+  runtimeTransitionBusy?: boolean;
+  isRuntimeTransitionBusy?: () => boolean;
   selectedFile: File | null;
 }) {
   const workerRef = useRef<Worker | null>(null);
@@ -69,6 +75,7 @@ export function OfflinePilotExperience({
     workerRef.current?.terminate();
     workerRef.current = null;
     busyRef.current = false;
+    onLocalJobBusyChange?.(false);
     setRunning(false);
     setResult(null);
     setError(message);
@@ -84,6 +91,7 @@ export function OfflinePilotExperience({
       const response = event.data;
       if (response.type === "loaded") {
         busyRef.current = false;
+        onLocalJobBusyChange?.(false);
         setBundleState({
           status: "ready",
           message:
@@ -95,6 +103,7 @@ export function OfflinePilotExperience({
       }
       if (response.type === "result") {
         busyRef.current = false;
+        onLocalJobBusyChange?.(false);
         setRunning(false);
         setError("");
         setResult({
@@ -105,6 +114,7 @@ export function OfflinePilotExperience({
         return;
       }
       busyRef.current = false;
+      onLocalJobBusyChange?.(false);
       setRunning(false);
       setResult(null);
       setError(response.message);
@@ -118,6 +128,7 @@ export function OfflinePilotExperience({
     worker.onerror = () => {
       if (workerRef.current !== worker) return;
       busyRef.current = false;
+      onLocalJobBusyChange?.(false);
       setRunning(false);
       setResult(null);
       setError("The local inference worker failed. No remote fallback was used.");
@@ -150,6 +161,7 @@ export function OfflinePilotExperience({
       modelLabel: file.name,
     });
     busyRef.current = true;
+    onLocalJobBusyChange?.(true);
     const worker = createOfflineWorker();
     workerRef.current = worker;
     attachWorker(worker);
@@ -161,6 +173,7 @@ export function OfflinePilotExperience({
     } catch {
       if (workerRef.current !== worker) return;
       busyRef.current = false;
+      onLocalJobBusyChange?.(false);
       worker.terminate();
       workerRef.current = null;
       setBundleState({
@@ -176,6 +189,7 @@ export function OfflinePilotExperience({
     workerRef.current?.terminate();
     workerRef.current = null;
     busyRef.current = false;
+    onLocalJobBusyChange?.(false);
     setRunning(false);
     setResult(null);
     setError("");
@@ -190,6 +204,10 @@ export function OfflinePilotExperience({
   }, [selectedFile]);
 
   function runLocalModel() {
+    if (isRuntimeTransitionBusy?.()) {
+      setError("Wait until the approved local patch transition has finished.");
+      return;
+    }
     if (!workerRef.current || bundleState.status !== "ready") {
       setError("Choose and verify the local model bundle before running it.");
       return;
@@ -202,6 +220,7 @@ export function OfflinePilotExperience({
     setResult(null);
     setRunning(true);
     busyRef.current = true;
+    onLocalJobBusyChange?.(true);
     workerRef.current.postMessage({ type: "run", prompt });
   }
 
@@ -233,8 +252,10 @@ export function OfflinePilotExperience({
       document.removeEventListener("visibilitychange", stopOnBackground);
       workerRef.current?.terminate();
       workerRef.current = null;
+      busyRef.current = false;
+      onLocalJobBusyChange?.(false);
     };
-  }, []);
+  }, [onLocalJobBusyChange]);
 
   return (
     <OfflinePilotPanel
@@ -249,6 +270,7 @@ export function OfflinePilotExperience({
       mathCheckResult={mathCheckResult}
       offlineShellStatus={offlineShellStatus}
       gate={gate}
+      runDisabled={runtimeTransitionBusy}
       onRun={runLocalModel}
       onCancel={cancelLocalModel}
       onMathCheck={() => void runMathCheck()}

@@ -61,6 +61,8 @@ export type BenchmarkLabProps = {
   networkOnline: boolean;
   modelReady: boolean;
   canStart: boolean;
+  runtimeGenerationCap: number | null;
+  controlsLocked: boolean;
   manualReason: string | null;
   running: boolean;
   paused: boolean;
@@ -365,7 +367,7 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
               </span>
             </div>
 
-            <fieldset className="mt-6" disabled={busy}>
+            <fieldset className="mt-6" disabled={busy || props.controlsLocked}>
               <legend className="mb-3 text-sm font-semibold">Test mode</legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {modes.map((item, index) => (
@@ -403,7 +405,7 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
 
             <fieldset
               className="mt-6"
-              disabled={busy || (mode !== "endurance" && mode !== "device-stress")}
+              disabled={busy || props.controlsLocked || (mode !== "endurance" && mode !== "device-stress")}
               aria-describedby="benchmark-run-count-help"
             >
               <legend className="mb-3 text-sm font-semibold">Endurance run count</legend>
@@ -439,6 +441,10 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
             <p className="mb-3 border-l-4 border-morgan-coral bg-morgan-panel px-3 py-2 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-benchmark">
               Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.
             </p>
+              <p className="mb-3 text-sm font-semibold leading-6 text-morgan-cyan" data-testid="dynamic-patch-benchmark-cap">
+                Per-run generation cap: {props.runtimeGenerationCap ?? 16} / 16 tokens
+                {props.runtimeGenerationCap ? " · lowered by the approved Dynamic Patching lab overlay" : " · immutable baseline setting"}
+              </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {!running ? (
                 <button

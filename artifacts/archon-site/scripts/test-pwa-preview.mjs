@@ -1009,6 +1009,9 @@ try {
       phoneSteps: Boolean(document.querySelector('#iphone-install-guide')),
       storageEviction: text.includes('Safari may evict website storage'),
       pilot: text.includes('54,096-parameter count pilot') && text.includes('5/10') && text.includes('2/10') && text.includes('3/10'),
+      dynamicPatching: text.includes('Dynamic Patching · experimental V0.1') &&
+        text.includes('does not train the model') &&
+        text.includes('not an owner identity system'),
       noPhoneClaim: text.includes('not evidence of physical iPhone installation'),
       pageWidth: document.documentElement.scrollWidth,
     };
@@ -1021,6 +1024,7 @@ try {
   assert.equal(staticLabsAudit.phoneSteps, true);
   assert.equal(staticLabsAudit.storageEviction, true);
   assert.equal(staticLabsAudit.pilot, true);
+  assert.equal(staticLabsAudit.dynamicPatching, true);
   assert.equal(staticLabsAudit.noPhoneClaim, true);
   assert.ok(staticLabsAudit.pageWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticLabsTarget });
@@ -2008,6 +2012,154 @@ try {
   assert.match(onlineComparison.reference, /Raw model continuation/i);
   assert.match(onlineComparison.experimental8bit, /Raw model continuation/i);
 
+  await onlinePage.evaluate(`document.querySelector('#dynamic-patching')?.scrollIntoView({ block: 'start' })`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="dynamic-patching-lab"]'))`),
+    "Dynamic Patching experiment loaded without another model bundle",
+  );
+  await onlinePage.evaluate(`(() => {
+    const select = document.querySelector('[data-testid="dynamic-patch-choice"]');
+    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+    setter.call(select, 'dpv01-runtime-cap-8');
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await clickElement(onlinePage, '[data-testid="review-dynamic-patch"]');
+  await waitFor(
+    () => onlinePage.evaluate(
+      `document.querySelector('[data-testid="patch-after"]')?.innerText.includes('8 generated tokens')`,
+    ),
+    "bounded runtime patch validated and previewed",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(
+      `!document.querySelector('[data-testid="review-dynamic-patch"]').disabled &&
+       document.querySelector('[data-testid="dynamic-patch-status"]')?.innerText.includes('passed the local V0.1 checks')`,
+    ),
+    "patch proposal and local journal transaction finish",
+  );
+  const patchPreview = await onlinePage.evaluate(`({
+    manifest: document.querySelector('[data-testid="dynamic-patch-inspector"]')?.innerText || '',
+    before: document.querySelector('[data-testid="patch-before"]')?.innerText || '',
+    after: document.querySelector('[data-testid="patch-after"]')?.innerText || '',
+    capBeforeApproval: document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText || '',
+    approvalDisabled: document.querySelector('[data-testid="approve-dynamic-patch"]')?.disabled,
+    activationDisabled: document.querySelector('[data-testid="activate-dynamic-patch"]')?.disabled,
+    byteSize: document.querySelector('[data-testid="dynamic-patching-lab"]')?.innerText.match(/Package size\\s+(\\d+) bytes/)?.[1] || ''
+  })`);
+  assert.match(patchPreview.manifest, /payloadSha256/);
+  assert.match(patchPreview.manifest, /maxGeneratedTokens/);
+  assert.match(patchPreview.before, /16 generated tokens/);
+  assert.match(patchPreview.after, /8 generated tokens/);
+  assert.match(patchPreview.capBeforeApproval, /16 \/ 16 tokens/);
+  assert.equal(patchPreview.approvalDisabled, true);
+  assert.equal(patchPreview.activationDisabled, true);
+  assert.ok(Number(patchPreview.byteSize) > 0);
+
+  await onlinePage.evaluate(`document.querySelector('[data-testid="dynamic-patch-approval-check"]').click()`);
+  await clickElement(onlinePage, '[data-testid="approve-dynamic-patch"]');
+  await waitFor(
+    () => onlinePage.evaluate(
+      `!document.querySelector('[data-testid="activate-dynamic-patch"]').disabled`,
+    ),
+    "explicit patch approval recorded separately from activation",
+  );
+
+  // Start a real BPE comparison and verify activation is unavailable while the
+  // shared worker is busy. The domain suite exercises the underlying busy gate.
+  const busyBoundaryLock = await onlinePage.evaluate(`(async () => {
+      document.querySelector('[data-testid="button-g4lo-compare"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const compare = document.querySelector('[data-testid="button-g4lo-compare"]');
+      const activate = document.querySelector('[data-testid="activate-dynamic-patch"]');
+      return {
+        compareDisabled: Boolean(compare?.disabled),
+        activationDisabled: Boolean(activate?.disabled),
+      };
+    })()`);
+  assert.equal(busyBoundaryLock.compareDisabled, true);
+  assert.equal(busyBoundaryLock.activationDisabled, true);
+  await waitFor(
+    () => onlinePage.evaluate(
+      `!document.querySelector('[data-testid="button-g4lo-compare"]').disabled`,
+    ),
+    "real BPE inference reaches an idle boundary",
+  );
+
+  // The transition lock is set synchronously before IndexedDB preparation. Even
+  // a forced click on Compare in that same task must not post another worker job.
+  const transitionLockAttempt = await onlinePage.evaluate(`(() => {
+    let forbiddenComparePosts = 0;
+    const originalPostMessage = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function(message, ...args) {
+      if (window.__countPatchTransitionCompare && message?.type === 'compare') {
+        forbiddenComparePosts += 1;
+      }
+      return originalPostMessage.call(this, message, ...args);
+    };
+    window.__countPatchTransitionCompare = true;
+    document.querySelector('[data-testid="activate-dynamic-patch"]').click();
+    const compare = document.querySelector('[data-testid="button-g4lo-compare"]');
+    compare.disabled = false;
+    compare.click();
+    window.__countPatchTransitionCompare = false;
+    return forbiddenComparePosts;
+  })()`);
+  assert.equal(transitionLockAttempt, 0, "no compare request may start during the activation transaction");
+  await waitFor(
+    () => onlinePage.evaluate(
+      `document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText.includes('dpv01-runtime-cap-8') &&
+       document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText.includes('8 / 16 tokens') &&
+       document.querySelector('[data-testid="dynamic-patch-runtime-status"]')?.innerText.includes('8 / 16 tokens')`,
+    ),
+    "approved runtime overlay activated and passed into the existing BPE worker",
+  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="button-g4lo-compare"]').click()`);
+  await waitFor(
+    () => onlinePage.evaluate(
+      `document.querySelector('[data-testid="output-f32-reference"]')?.innerText.includes('Generated 8 tokens')`,
+    ),
+    "patched BPE run observes the reduced generation cap",
+  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="dynamic-patch-events"]')?.closest('details')?.setAttribute('open', '')`);
+  const patchJournal = await onlinePage.evaluate(`({
+    events: document.querySelector('[data-testid="dynamic-patch-events"]')?.innerText || '',
+    documentWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+    labelledChoice: document.querySelector('label[for="dynamic-patch-choice"]')?.innerText || '',
+    focusableApproval: (() => {
+      const target = document.querySelector('[data-testid="dynamic-patch-inspector"]');
+      target.focus();
+      return document.activeElement === target;
+    })()
+  })`);
+  assert.match(patchJournal.events, /Proposal recorded/);
+  assert.match(patchJournal.events, /Human approval recorded/);
+  assert.match(patchJournal.events, /Patch activated/);
+  assert.ok(patchJournal.documentWidth <= patchJournal.viewportWidth);
+  assert.equal(patchJournal.focusableApproval, true);
+  assert.match(patchJournal.labelledChoice, /Choose a built-in data-only patch/);
+  const patchViewportChecks = [];
+  for (const width of [375, 390, 430]) {
+    await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    patchViewportChecks.push(await onlinePage.evaluate(`({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      section: Math.round(document.querySelector('[data-testid="dynamic-patching-lab"]').getBoundingClientRect().width)
+    })`));
+  }
+  assert.ok(patchViewportChecks.every((item) => item.document <= item.viewport));
+  await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+
   const chatNetworkEventStart = onlinePage.events.length;
   const chatOpen = await openChat(onlinePage);
   assert.equal(chatOpen.title, "Archon chat");
@@ -2885,6 +3037,13 @@ try {
     () => offlinePage.evaluate(`Boolean(document.querySelector('#benchmark-lab'))`),
     "Benchmark Lab mounted after offline relaunch",
   );
+  await waitFor(
+    () => offlinePage.evaluate(
+      `Boolean(document.querySelector('[data-testid="dynamic-patching-lab"]')) &&
+       document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText.includes('8 / 16 tokens')`,
+    ),
+    "saved Dynamic Patching overlay restored after offline relaunch",
+  );
   const offlineInitialState = await offlinePage.evaluate(`({
     online: navigator.onLine,
     title: document.title,
@@ -2907,7 +3066,35 @@ try {
       ),
     "direct offline G4LO anchor navigation and focus",
   );
-  const offlineComparison = await loadSavedAndCompare(offlinePage);
+  const offlinePatchedComparison = await loadSavedAndCompare(offlinePage);
+  assert.match(offlinePatchedComparison.reference, /Generated 8 tokens/);
+  assert.match(offlinePatchedComparison.experimental8bit, /Generated 8 tokens/);
+  await clickElement(offlinePage, '[data-testid="rollback-dynamic-patch"]');
+  await waitFor(
+    () => offlinePage.evaluate(
+      `document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText.includes('none — immutable baseline') &&
+       document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText.includes('16 / 16 tokens')`,
+    ),
+    "offline rollback restores the immutable baseline runtime cap",
+  );
+  const offlineComparison = await loadComparisonFromModels(offlinePage);
+  assert.match(offlineComparison.reference, /Generated 16 tokens/);
+  assert.match(offlineComparison.experimental8bit, /Generated 16 tokens/);
+  const withoutBrowserTiming = (value) => value.replace(/\nThis browser run:[\s\S]*$/, "");
+  assert.equal(
+    withoutBrowserTiming(offlineComparison.reference),
+    withoutBrowserTiming(onlineComparison.reference),
+  );
+  assert.equal(
+    withoutBrowserTiming(offlineComparison.experimental8bit),
+    withoutBrowserTiming(onlineComparison.experimental8bit),
+  );
+  await offlinePage.evaluate(`document.querySelector('[data-testid="dynamic-patch-events"]')?.closest('details')?.setAttribute('open', '')`);
+  const offlinePatchEvents = await offlinePage.evaluate(
+    `document.querySelector('[data-testid="dynamic-patch-events"]')?.innerText || ''`,
+  );
+  assert.match(offlinePatchEvents, /Patch activated/);
+  assert.match(offlinePatchEvents, /Returned to baseline/);
   assert.match(offlineComparison.geometry, /Normalized denominator \(unitless\): 5/);
   assert.match(offlineComparison.reference, /Raw model continuation/i);
   assert.match(offlineComparison.experimental8bit, /Raw model continuation/i);
@@ -3099,6 +3286,108 @@ try {
   assert.match(corruptRecoverySuccess.reference, /Raw model continuation/i);
   assert.match(corruptRecoverySuccess.experimental8bit, /Raw model continuation/i);
 
+  await offlinePage.evaluate(`(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('archon-dynamic-patching-v01', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction('state', 'readwrite');
+    const store = tx.objectStore('state');
+    const request = store.get('runtime');
+    request.onsuccess = () => {
+      const state = request.result;
+      state.activePatchId = null;
+      state.pendingPatchId = 'dpv01-runtime-cap-8';
+      state.approvedPatchIds = ['dpv01-runtime-cap-8'];
+      store.put(state);
+    };
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  })()`);
+  await reloadAndWaitForLoad(offlinePage, "offline interrupted patch activation recovery reload");
+  await waitFor(
+    () => offlinePage.evaluate(
+      `Boolean(document.querySelector('[data-testid="dynamic-patching-lab"]')) &&
+       document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText.includes('16 / 16 tokens')`,
+    ),
+    "interrupted patch write resets to baseline after offline restart",
+  );
+  await offlinePage.evaluate(`document.querySelector('[data-testid="dynamic-patch-events"]')?.closest('details')?.setAttribute('open', '')`);
+  const interruptedPatchRecovery = await offlinePage.evaluate(`({
+    active: document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText || '',
+    events: document.querySelector('[data-testid="dynamic-patch-events"]')?.innerText || ''
+  })`);
+  assert.match(interruptedPatchRecovery.active, /none — immutable baseline/);
+  assert.match(interruptedPatchRecovery.events, /Recovered to baseline/);
+  assert.match(interruptedPatchRecovery.events, /interrupted-activation-reset-to-baseline/);
+
+  await offlinePage.evaluate(`(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('archon-dynamic-patching-v01', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction(['state', 'patches'], 'readwrite');
+    const stateStore = tx.objectStore('state');
+    const patchStore = tx.objectStore('patches');
+    const stateRequest = stateStore.get('runtime');
+    const patchRequest = patchStore.get('dpv01-runtime-cap-8');
+    await Promise.all([
+      new Promise((resolve, reject) => {
+        stateRequest.onsuccess = () => {
+          const state = stateRequest.result;
+          state.activePatchId = 'dpv01-runtime-cap-8';
+          state.pendingPatchId = null;
+          state.approvedPatchIds = [];
+          stateStore.put(state);
+          resolve();
+        };
+        stateRequest.onerror = () => reject(stateRequest.error);
+      }),
+      new Promise((resolve, reject) => {
+        patchRequest.onsuccess = () => {
+          const record = patchRequest.result;
+          const pkg = JSON.parse(record.packageText);
+          pkg.payload.maxGeneratedTokens = 7;
+          record.packageText = JSON.stringify(pkg);
+          patchStore.put(record);
+          resolve();
+        };
+        patchRequest.onerror = () => reject(patchRequest.error);
+      }),
+    ]);
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  })()`);
+  await reloadAndWaitForLoad(offlinePage, "offline corrupted saved-patch recovery reload");
+  await waitFor(
+    () => offlinePage.evaluate(`(() => {
+      const active = document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText || '';
+      const status = document.querySelector('[data-testid="dynamic-patch-status"]')?.innerText || '';
+      const cap = document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText || '';
+      return active.includes('none — immutable baseline') &&
+        status.includes('failed revalidation') &&
+        cap.includes('16 / 16 tokens');
+    })()`),
+    "corrupted persisted patch is rejected and baseline restored offline",
+  );
+  await offlinePage.evaluate(`document.querySelector('[data-testid="dynamic-patch-events"]')?.closest('details')?.setAttribute('open', '')`);
+  const corruptedStoredPatchRecovery = await offlinePage.evaluate(`({
+    active: document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText || '',
+    status: document.querySelector('[data-testid="dynamic-patch-status"]')?.innerText || '',
+    events: document.querySelector('[data-testid="dynamic-patch-events"]')?.innerText || ''
+  })`);
+  assert.match(corruptedStoredPatchRecovery.events, /saved-patch-failed-integrity-or-compatibility/);
+
   console.log(
     JSON.stringify(
       {
@@ -3146,6 +3435,17 @@ try {
           launchMenuRemoved: true,
         },
         onlineComparison,
+         dynamicPatching: {
+           preview: patchPreview,
+           busyBoundaryLock,
+           safeBoundaryAndApprovalJournal: patchJournal.events,
+           mobileViewports: patchViewportChecks,
+           offlineRelaunchPatchedComparison: offlinePatchedComparison,
+           offlineRollbackBaselineComparison: offlineComparison,
+           offlineEvents: offlinePatchEvents,
+           interruptedOfflineRecovery: interruptedPatchRecovery,
+           corruptedStoredPatchRecovery,
+         },
         chatDock: {
           panel: chatOpen,
           reducedMotion: chatReducedMotion,

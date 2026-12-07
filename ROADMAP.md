@@ -85,6 +85,14 @@ language ability.
 - [ ] Implement and validate a memory-efficient INT8 compute kernel. INT8 file
   storage currently dequantizes to floating point before inference; do not
   claim integer compute or energy savings.
+- [ ] Keep any neural parameter-delta or adapter format as future research.
+  Require exact architecture, tokenizer, and base-checkpoint compatibility,
+  provenance, resource accounting, safety review, and independent evaluation
+  before proposing it; G4LO state `WeightDelta` is not a model-weight delta.
+- [x] Implement and regression-test the bounded Dynamic Patching V0.1 Device
+  Lab experiment in the workspace. It is not published; its indexed local
+  evidence log and browser approval are not authenticated ProofGate or Anchor
+  Ledger controls.
 - [ ] Measure energy per generated token on actual target hardware. Keep this
   primary efficiency goal separate from model-file size and battery percentage.
 

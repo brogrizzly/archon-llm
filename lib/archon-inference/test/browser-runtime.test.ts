@@ -92,6 +92,28 @@ describe("browser-local Archon runtime", () => {
     assert.equal(result.finishReason, "cap");
   });
 
+  it("accepts a per-run runtime cap only when it lowers the verified model cap", () => {
+    const model = makeSyntheticModel("cap");
+    const reduced = generateLocalOutput(model, "short note", {
+      maxGeneratedTokens: 3,
+    });
+    assert.equal(reduced.tokenCount, 3);
+    assert.throws(
+      () =>
+        generateLocalOutput(model, "short note", {
+          maxGeneratedTokens: 9,
+        }),
+      /between one and the verified model cap/,
+    );
+    assert.throws(
+      () =>
+        generateLocalOutput(model, "short note", {
+          maxGeneratedTokens: 0,
+        }),
+      /between one and the verified model cap/,
+    );
+  });
+
   it("keeps the Python byte codec's strict invalid-special-token behavior", () => {
     const result = generateLocalOutput(
       makeSyntheticModel("invalid"),

@@ -1,5 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityProvider,
   AccessibilitySettings,
@@ -37,6 +37,11 @@ const OfflinePilotExperience = lazy(() =>
 );
 const G4loQuantizedExercise = lazy(() =>
   import('@/components/g4lo-quantized-exercise').then((module) => ({ default: module.G4loQuantizedExercise })),
+);
+const DynamicPatchingLab = lazy(() =>
+  import('@/components/dynamic-patching-lab').then((module) => ({
+    default: module.DynamicPatchingLab,
+  })),
 );
 
 const repo = 'https://github.com/brogrizzly/archon-llm';
@@ -582,6 +587,27 @@ function LabsPage({
   const [sharedModelStatus, setSharedModelStatus] = useState<string | null>(
     "No verified model is loaded. Choose the selected experiment's files to begin.",
   );
+  const [runtimeGenerationCap, setRuntimeGenerationCap] = useState<number | null>(null);
+  const [inferenceBusy, setInferenceBusy] = useState(false);
+  const inferenceBusyRef = useRef(false);
+  const [runtimeTransitionBusy, setRuntimeTransitionBusy] = useState(false);
+  const runtimeTransitionBusyRef = useRef(false);
+  const reportInferenceBusy = useCallback((busy: boolean) => {
+    inferenceBusyRef.current = busy;
+    setInferenceBusy(busy);
+  }, []);
+  const reportRuntimeTransitionBusy = useCallback((busy: boolean) => {
+    runtimeTransitionBusyRef.current = busy;
+    setRuntimeTransitionBusy(busy);
+  }, []);
+  const isRuntimeOperationBusy = useCallback(
+    () => inferenceBusyRef.current || runtimeTransitionBusyRef.current,
+    [],
+  );
+  const isRuntimeTransitionActive = useCallback(
+    () => runtimeTransitionBusyRef.current,
+    [],
+  );
   const clearSelections = () => {
     setReferenceFile(null);
     setQuantizedFile(null);
@@ -736,6 +762,10 @@ function LabsPage({
               offlineShellReadiness={offlineShellReadiness}
               languageOverride="en-US"
               onModelStatusChange={setSharedModelStatus}
+              onInferenceBusyChange={reportInferenceBusy}
+              runtimeGenerationCap={runtimeGenerationCap}
+              runtimeTransitionBusy={runtimeTransitionBusy}
+              isRuntimeTransitionBusy={isRuntimeTransitionActive}
               referenceFile={referenceFile}
               quantizedFile={quantizedFile}
             />
@@ -743,9 +773,20 @@ function LabsPage({
             <OfflinePilotExperience
               offlineShellStatus={pwaCopy.appStates[offlineShellReadiness]}
               onModelStatusChange={setSharedModelStatus}
+              onLocalJobBusyChange={reportInferenceBusy}
+              runtimeTransitionBusy={runtimeTransitionBusy}
+              isRuntimeTransitionBusy={isRuntimeTransitionActive}
               selectedFile={directUtf8File}
             />
           )}
+        </Suspense>
+        <Suspense fallback={<div className="mx-auto max-w-[1120px] px-5 py-6 text-sm text-morgan-muted" role="status">Loading the patching experiment…</div>}>
+          <DynamicPatchingLab
+            inferenceBusy={inferenceBusy}
+            isInferenceBusy={isRuntimeOperationBusy}
+            onTransitionBusyChange={reportRuntimeTransitionBusy}
+            onRuntimeGenerationCapChange={setRuntimeGenerationCap}
+          />
         </Suspense>
         <nav className="mx-auto flex max-w-[1120px] flex-wrap gap-3 px-5 py-8 md:px-12" aria-label="Continue reading">
           <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={evidencePageUrl}>Research &amp; testing</a>

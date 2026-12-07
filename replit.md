@@ -121,6 +121,14 @@ IndexedDB; it is not an Anchor Ledger, does not authorize state changes, and
 must not receive sensitive prompts. Read
 [`docs/archon-day27-mobile-bridge.md`](docs/archon-day27-mobile-bridge.md).
 
+The workspace Device Lab has a bounded Dynamic Patching V0.1 experiment:
+local JSON knowledge data, the existing fixed G4LO geometry helper, and a BPE
+generation cap that can only be lowered. It requires separate explicit review,
+approval, and activation; its browser journal is not ProofGate, owner
+authentication, or Anchor's state Ledger. It does not change weights or support
+learned parameter deltas. Keep the immutable base and physical iPhone limits
+clear. Read [`docs/dynamic-patching-v0.1.md`](docs/dynamic-patching-v0.1.md).
+
 ## User preferences
 
 _Populate as you build — explicit user instructions worth remembering across sessions._

@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 5 December 2026
+**Status:** Working draft; updated 7 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -61,6 +61,14 @@ authenticate an owner. Digests are not confidentiality; sensitive prompts
 remain out of scope. Maturity stays `HYPOTHESIZED` /
 `BOUNDED_PROTOTYPE`, `SOFTWARE_MODEL_ONLY`, physical validation false, and
 replication required. See `docs/archon-day27-mobile-bridge.md`.
+The workspace Device Lab now includes Dynamic Patching V0.1: strict data-only
+patch schemas, local human review, an append-only bounded IndexedDB event
+journal, an independent existing G4LO geometry fixture, and a per-run BPE
+generation cap that can only decrease. This is not learned adaptation,
+authenticated owner approval, ProofGate, Anchor's state Ledger, or a weight
+delta. No remote install or automatic activation exists. See
+`docs/dynamic-patching-v0.1.md`; keep its browser tests separate from physical
+iPhone acceptance, which remains outstanding.
 The public BPE files are CC0, data-only downloads with pinned hashes and are not
 automatically cached. The 4 December production audit at
 `76fbdddbef74` is historical. On 7 December, production was found behind the
@@ -281,6 +289,7 @@ review by qualified counsel.
 | Unresolved math semantics produce an unauthorized state change | Anchor fails closed; trusted human authorization is required; no production authorizer is configured | Resolve semantics and review policies before enabling commits |
 | Stale or invalid resource readings admit optional work | Resource gate checks units, freshness, uncertainty, and required gates | Connect only a reviewed telemetry source; test deployment-specific thresholds |
 | Prompt or model output is exposed through browser history | Benchmark history is memory-only by default; persistent history requires opt-in, is capped at 200 records / 2 MiB, is local-only, and has an explicit delete action | Review browser-profile access, retention, and disclosure before recommending storage of sensitive prompts or notes |
+| Local patch data is mistaken for trusted code or authenticated policy | V0.1 accepts only bounded JSON schemas, checks digests/base compatibility, requires separate approval and activation, and can only lower the BPE token cap; the event journal is local and unencrypted | Keep patch UI labelled as a software prototype; do not treat hashes or browser approval as author identity, ProofGate, or Anchor authority |
 | New training data has unclear rights or provenance | Owner confirmed rights for the 49-record CC0 release; provenance and license are recorded with it | Block future ingestion or release until source-level rights, provenance, filtering, and manifest are reviewed |
 
 This is a qualitative register. Likelihood/severity scores are intentionally not

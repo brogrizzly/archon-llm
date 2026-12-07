@@ -30,6 +30,7 @@ export type OfflinePilotPanelProps = {
   mathCheckResult: string;
   offlineShellStatus: string;
   gate: OfflinePilotGate;
+  runDisabled?: boolean;
   onRun(): void;
   onCancel(): void;
   onMathCheck(): void;
@@ -54,6 +55,7 @@ export function OfflinePilotPanel({
   mathCheckResult,
   offlineShellStatus,
   gate,
+  runDisabled = false,
   onRun,
   onCancel,
   onMathCheck,
@@ -64,6 +66,7 @@ export function OfflinePilotPanel({
   const canRun =
     bundleState.status === "ready" &&
     !running &&
+    !runDisabled &&
     prompt.trim().length > 0 &&
     !promptTooLong;
 

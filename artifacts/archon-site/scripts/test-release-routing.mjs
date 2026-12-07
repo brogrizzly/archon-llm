@@ -75,6 +75,7 @@ try {
   assert.match(evidenceHtml, /Seven rounds/);
   assert.match(labsHtml, /54,096-parameter/);
   assert.match(labsHtml, /Offline model bench/);
+  assert.match(labsHtml, /Dynamic Patching · experimental V0\.1/);
   assert.notEqual(evidenceHtml, labsHtml);
 
   const precacheResponse = await fetch(`${base}/precache-manifest.json`);

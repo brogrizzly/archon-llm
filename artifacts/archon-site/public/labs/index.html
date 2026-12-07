@@ -33,6 +33,7 @@
         <nav aria-label="Device Lab sections">
           <a href="#offline-model-lab">Offline model bench</a>
           <a href="#benchmark-lab">F32 and INT8 comparison</a>
+          <a href="#dynamic-patching">Dynamic Patching</a>
           <a href="#iphone-install-guide">iPhone setup</a>
           <a href="#count-pilot">54,096-parameter pilot</a>
         </nav>
@@ -53,6 +54,14 @@
           <p>When the interactive app is available, select both public files, check their pinned hashes, and press Compare. The downloadable offline exercise ZIP is a separate user-initiated download and must be opened and installed by the user.</p>
           <p><a href="../downloads/archon-offline-exercise.zip" download>Download the offline exercise ZIP</a>. Model files are not included in this app-shell archive and are not fetched automatically.</p>
           <p><a href="../evidence/#research-testing">Read the test rounds and historical evidence</a></p>
+        </section>
+
+        <section id="dynamic-patching" aria-labelledby="dynamic-patching-title">
+          <h2 id="dynamic-patching-title">Dynamic Patching · experimental V0.1</h2>
+          <p>This optional local experiment applies small declarative JSON data to a fixed fixture. It distinguishes a knowledge note, a deterministic 3–4–5 correction, and a runtime setting that can only lower the public BPE generation cap. It does not train the model, alter weights, execute code, bypass safety controls, or install patches automatically.</p>
+          <p>Each patch names its identity, target, compatible base version and hash, data digest, provenance, scope, dependencies, conflicts, resource bounds and rollback method. A hash checks content against the manifest but does not prove authorship. Review and explicit approval are required before activation; activation waits until the local inference worker is idle.</p>
+          <p>Proposal, rejection, approval, activation, rollback and interrupted-write recovery are recorded in a separate local IndexedDB journal, capped at eight patch packages and 200 events. It is unencrypted and can be removed by browser storage clearing. This browser control is not an owner identity system, ProofGate, or Anchor’s state Ledger. The patching experiment does not load another model or private weights.</p>
+          <p>The math example calls the existing G4LO 3–4–5 geometry fixture; it does not settle the full G4LO formula. Weight deltas and adapters remain future research until a compatible architecture and evidence exist. The interactive controls need JavaScript; this explanation remains readable without it.</p>
         </section>
 
         <section id="iphone-install-guide" aria-labelledby="iphone-title">

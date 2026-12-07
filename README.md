@@ -101,6 +101,7 @@ for current implementation boundaries.
 | Pilot data | Tiny project-authored fixture; public CC0 1.0 release confirmed |
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
+| Dynamic Patching V0.1 | Workspace Device Lab prototype: local data overlays, fixed math correction, and a lower-only BPE token cap; no weight changes |
 | Full-scale or production weights | None |
 | 49-record manual-corpus pilot | Three 80-step CPU seeds completed; owner-authorized CC0 archive published separately |
 
@@ -140,6 +141,14 @@ offline behavior, phone-layout and accessibility results, and whether each
 observation came from browser automation or a physical device. The math guide
 uses five parts—**Explain, Define, Calculate, Test, Disclose**—and keeps
 unresolved semantics explicit.
+
+The workspace Device Lab also contains a bounded Dynamic Patching V0.1
+experiment. It validates local JSON data, requires a separate explicit approval
+and activation, records local patch events, and can only reduce a per-run BPE
+token cap. Its browser controls are not ProofGate or authenticated owner
+approval. It does not learn or modify weights. See
+[`docs/dynamic-patching-v0.1.md`](docs/dynamic-patching-v0.1.md) for the schema,
+recovery behavior, tests, and limits.
 
 ## Direct UTF-8 experiment
 

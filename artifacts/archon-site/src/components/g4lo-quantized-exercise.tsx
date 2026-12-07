@@ -527,12 +527,20 @@ export function G4loQuantizedExercise({
   offlineShellReadiness,
   languageOverride,
   onModelStatusChange,
+  onInferenceBusyChange,
+  runtimeGenerationCap,
+  runtimeTransitionBusy,
+  isRuntimeTransitionBusy,
   referenceFile,
   quantizedFile,
 }: {
   offlineShellReadiness: OfflineShellReadiness;
   languageOverride?: SiteLanguage;
   onModelStatusChange?: (status: string | null) => void;
+  onInferenceBusyChange?: (busy: boolean) => void;
+  runtimeGenerationCap?: number | null;
+  runtimeTransitionBusy?: boolean;
+  isRuntimeTransitionBusy?: () => boolean;
   referenceFile: File | null;
   quantizedFile: File | null;
 }) {
@@ -545,8 +553,27 @@ export function G4loQuantizedExercise({
   const [vertical, setVertical] = useState("4");
   const selectedFilesRef = useRef({ referenceFile, quantizedFile });
   const [workerReady, setWorkerReady] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusyState] = useState(false);
+  const [benchmarkRunning, setBenchmarkRunningState] = useState(false);
+  const busyRef = useRef(false);
+  const benchmarkRunningRef = useRef(false);
+  const busyCallbackRef = useRef(onInferenceBusyChange);
+  busyCallbackRef.current = onInferenceBusyChange;
+  const setBusy = (value: boolean) => {
+    busyRef.current = value;
+    setBusyState(value);
+    busyCallbackRef.current?.(value || benchmarkRunningRef.current);
+  };
+  const setBenchmarkRunning = (value: boolean) => {
+    benchmarkRunningRef.current = value;
+    setBenchmarkRunningState(value);
+    busyCallbackRef.current?.(busyRef.current || value);
+  };
   const [status, setStatus] = useState<string | null>(null);
+  useEffect(
+    () => () => busyCallbackRef.current?.(false),
+    [],
+  );
   useEffect(() => {
     onModelStatusChange?.(
       workerReady ? "Public BPE file pair verified and loaded in one local worker." : status,
@@ -561,7 +588,6 @@ export function G4loQuantizedExercise({
   const [storageMessage, setStorageMessage] = useState<string | null>(null);
   const [benchmarkMode, setBenchmarkMode] = useState<BenchmarkMode>("quick");
   const [benchmarkRunCount, setBenchmarkRunCount] = useState(20);
-  const [benchmarkRunning, setBenchmarkRunning] = useState(false);
   const [benchmarkPaused, setBenchmarkPaused] = useState(false);
   const [benchmarkProgress, setBenchmarkProgress] = useState<{
     completedRuns: number;
@@ -1554,7 +1580,14 @@ export function G4loQuantizedExercise({
   };
 
   const compareOutputs = () => {
-    if (!workerRef.current || !workerReady || !prompt || busy || benchmarkRunning) return;
+    if (
+      !workerRef.current ||
+      !workerReady ||
+      !prompt ||
+      busy ||
+      benchmarkRunning ||
+      isRuntimeTransitionBusy?.()
+    ) return;
     if (new TextEncoder().encode(prompt).byteLength > modelPromptLimitBytes) {
       setError(copy.promptTooLong);
       return;
@@ -1563,7 +1596,13 @@ export function G4loQuantizedExercise({
     setError(null);
     setStatus(copy.running);
     setComparison(null);
-    workerRef.current.postMessage({ type: "compare", prompt });
+    workerRef.current.postMessage({
+      type: "compare",
+      prompt,
+      ...(runtimeGenerationCap === null || runtimeGenerationCap === undefined
+        ? {}
+        : { maxGeneratedTokens: runtimeGenerationCap }),
+    });
   };
 
   const submitChat = async () => {
@@ -1573,6 +1612,7 @@ export function G4loQuantizedExercise({
       !workerReady ||
       busy ||
       benchmarkRunning ||
+      isRuntimeTransitionBusy?.() ||
       storageBusy ||
       activeChatRef.current ||
       chatSubmissionLockRef.current
@@ -1733,7 +1773,14 @@ export function G4loQuantizedExercise({
       setChatStatus(
         "Running one user-triggered local job. Only opaque receipt metadata is saved; there is no remote fallback.",
       );
-      currentWorker.postMessage({ type: "chat", requestId, prompt: promptText });
+      currentWorker.postMessage({
+        type: "chat",
+        requestId,
+        prompt: promptText,
+        ...(runtimeGenerationCap === null || runtimeGenerationCap === undefined
+          ? {}
+          : { maxGeneratedTokens: runtimeGenerationCap }),
+      });
       chatWorkerWatchdogRef.current = window.setTimeout(() => {
         if (activeChatRef.current?.requestId !== requestId) return;
         currentWorker.terminate();
@@ -1884,12 +1931,18 @@ export function G4loQuantizedExercise({
   const canStartBenchmark =
     workerReady &&
     !busy &&
+    !isRuntimeTransitionBusy?.() &&
     !benchmarkRunning &&
     benchmarkProfile !== "idle-control" &&
     benchmarkMode !== "recovery";
 
   const startBenchmark = () => {
-    if (!canStartBenchmark || !workerRef.current || !prompt) return;
+    if (
+      !canStartBenchmark ||
+      isRuntimeTransitionBusy?.() ||
+      !workerRef.current ||
+      !prompt
+    ) return;
     const validationCases = [
       {
         id: "g4lo-3-4-5",
@@ -1955,6 +2008,9 @@ export function G4loQuantizedExercise({
       mode: benchmarkMode,
       runs: requestedRuns,
       prompts,
+      ...(runtimeGenerationCap === null || runtimeGenerationCap === undefined
+        ? {}
+        : { maxGeneratedTokens: runtimeGenerationCap }),
     });
   };
 
@@ -2343,7 +2399,7 @@ export function G4loQuantizedExercise({
                     min="-1000000"
                     max="1000000"
                     value={horizontal}
-                    disabled={busy || benchmarkRunning}
+                    disabled={busy || benchmarkRunning || runtimeTransitionBusy}
                     aria-describedby="g4lo-input-help"
                     onChange={(event) => updateHorizontal(event.target.value)}
                   />
@@ -2358,7 +2414,7 @@ export function G4loQuantizedExercise({
                     min="-1000000"
                     max="1000000"
                     value={vertical}
-                    disabled={busy || benchmarkRunning}
+                    disabled={busy || benchmarkRunning || runtimeTransitionBusy}
                     aria-describedby="g4lo-input-help"
                     onChange={(event) => updateVertical(event.target.value)}
                   />
@@ -2508,7 +2564,7 @@ export function G4loQuantizedExercise({
                     onChange={(event) =>
                       setKeepModelsOnDevice(event.currentTarget.checked)
                     }
-                    disabled={busy || benchmarkRunning || storageBusy}
+                    disabled={busy || benchmarkRunning || storageBusy || runtimeTransitionBusy}
                     data-testid="checkbox-keep-public-models"
                   />
                   Save both files after they pass verification
@@ -2529,7 +2585,7 @@ export function G4loQuantizedExercise({
                     type="button"
                     className="inline-flex min-h-12 items-center justify-center border border-morgan-cyan px-4 py-2 text-sm font-semibold text-morgan-cyan disabled:cursor-not-allowed disabled:opacity-50"
                     onClick={() => void loadSavedModels()}
-                    disabled={busy || benchmarkRunning || storageBusy || !manifest || savedBundles.length !== 2}
+                    disabled={busy || benchmarkRunning || storageBusy || runtimeTransitionBusy || !manifest || savedBundles.length !== 2}
                     data-testid="button-g4lo-load-saved"
                   >
                     {storageBusy ? "Checking…" : "Load saved files"}
@@ -2538,7 +2594,7 @@ export function G4loQuantizedExercise({
                     type="button"
                     className="inline-flex min-h-12 items-center justify-center border border-morgan-line px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                     onClick={() => void removeSavedModels()}
-                    disabled={busy || benchmarkRunning || storageBusy || savedBundles.length === 0}
+                    disabled={busy || benchmarkRunning || storageBusy || runtimeTransitionBusy || savedBundles.length === 0}
                     data-testid="button-g4lo-remove-saved"
                   >
                     Remove saved files
@@ -2583,11 +2639,15 @@ export function G4loQuantizedExercise({
               <p className="mt-5 border-l-4 border-morgan-coral bg-morgan-panel px-3 py-2 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-compare">
                 Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.
               </p>
+              <p className="mt-3 text-sm font-semibold leading-6 text-morgan-cyan" data-testid="dynamic-patch-runtime-status">
+                Per-run generation cap: {runtimeGenerationCap ?? 16} / 16 tokens
+                {runtimeGenerationCap ? " · lowered by the approved Dynamic Patching lab overlay" : " · immutable baseline setting"}
+              </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <button
                   type="button"
                   className="button-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-morgan-yellow px-5 py-3 text-sm font-semibold text-morgan-ink disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={!canLoad}
+                  disabled={!canLoad || runtimeTransitionBusy}
                   onClick={() => void loadSelectedModels()}
                   data-testid="button-g4lo-load-models"
                 >
@@ -2597,7 +2657,7 @@ export function G4loQuantizedExercise({
                 <button
                   type="button"
                   className="button-secondary inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-morgan-line px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={!workerReady || !fixture || busy || benchmarkRunning}
+                  disabled={!workerReady || !fixture || busy || benchmarkRunning || runtimeTransitionBusy}
                   onClick={compareOutputs}
                   data-testid="button-g4lo-compare"
                 >
@@ -2757,10 +2817,10 @@ export function G4loQuantizedExercise({
       onExportLedger={exportChatLedger}
       onCopy={(messageId) => void copyChatMessage(messageId)}
       ledgerCount={chatLedger.length}
-      canSend={chatCanSend}
-      busy={busy}
+      canSend={chatCanSend && !runtimeTransitionBusy}
+      busy={busy || Boolean(runtimeTransitionBusy)}
       modelReady={workerReady}
-      status={chatStatus}
+      status={runtimeTransitionBusy ? "Applying an approved local patch at a safe boundary." : chatStatus}
       error={chatError ?? chatValidationError}
       promptByteCount={chatPromptByteCount}
       promptByteLimit={modelPromptLimitBytes}
@@ -2794,6 +2854,8 @@ export function G4loQuantizedExercise({
       networkOnline={networkOnline}
       modelReady={workerReady}
       canStart={canStartBenchmark}
+      runtimeGenerationCap={runtimeGenerationCap ?? null}
+      controlsLocked={Boolean(runtimeTransitionBusy)}
       manualReason={benchmarkManualReason}
       running={benchmarkRunning}
       paused={benchmarkPaused}

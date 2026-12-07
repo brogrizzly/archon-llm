@@ -20,6 +20,26 @@ export {
   type ArchonCandidate,
 } from "./proposal.js";
 export {
+  DYNAMIC_PATCH_BASE,
+  DYNAMIC_PATCH_FORMAT,
+  DYNAMIC_PATCH_LIMITS,
+  evaluateDynamicPatchActivationGate,
+  evaluateDynamicPatchFixture,
+  getDynamicPatchRuntimeCap,
+  recoverDynamicPatchActivation,
+  serializeDynamicPatchPackage,
+  validateDynamicPatchPackage,
+  type DynamicPatchCompatibilityContext,
+  type DynamicPatchActivationGate,
+  type DynamicPatchActivationState,
+  type DynamicPatchFixtureResult,
+  type DynamicPatchKind,
+  type DynamicPatchManifest,
+  type DynamicPatchPayload,
+  type DynamicPatchRecoveryState,
+  type ValidatedDynamicPatch,
+} from "./dynamic-patching.js";
+export {
   LocalInferenceError,
   PythonArchonBackend,
   type InferenceBackend,
