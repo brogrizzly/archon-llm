@@ -64,12 +64,18 @@ try {
   assert.equal(labsResponse.status, 200);
   assert.equal(await mathResponse.clone().text(), await mathFileResponse.clone().text());
   assert.notEqual(await homeResponse.clone().text(), await mathResponse.clone().text());
-  assert.match(await mathResponse.text(), /Battery is Truth — Resource Budget/);
-  assert.match(await researchResponse.text(), /Seven rounds/);
-  assert.match(await evidenceResponse.text(), /Seven rounds/);
-  assert.match(await labsResponse.text(), /54,096-parameter/);
-  assert.match(await labsResponse.text(), /Offline model bench/);
-  assert.notEqual(await evidenceResponse.clone().text(), await labsResponse.clone().text());
+  const [mathHtml, researchHtml, evidenceHtml, labsHtml] = await Promise.all([
+    mathResponse.text(),
+    researchResponse.text(),
+    evidenceResponse.text(),
+    labsResponse.text(),
+  ]);
+  assert.match(mathHtml, /Battery is Truth — Resource Budget/);
+  assert.match(researchHtml, /Seven rounds/);
+  assert.match(evidenceHtml, /Seven rounds/);
+  assert.match(labsHtml, /54,096-parameter/);
+  assert.match(labsHtml, /Offline model bench/);
+  assert.notEqual(evidenceHtml, labsHtml);
 
   const precacheResponse = await fetch(`${base}/precache-manifest.json`);
   assert.equal(precacheResponse.status, 200);
