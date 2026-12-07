@@ -123,9 +123,9 @@ workspace build, not a publishable commit identifier.
 
 | Check | Observed result | Evidence type |
 | --- | --- | --- |
-| Initial transfer | 515,994 bytes across four page-load resources before interaction in the final post-commit run. | Browser automation, local release server |
+| Initial transfer | 516,779 bytes across five page-load resources before interaction in the final measured run. | Browser automation, local release server |
 | Initial JavaScript | 371,634 bytes for the single entry script actually transferred. Vite reported 371.39 kB raw / 118.23 kB gzip; this local server transferred the uncompressed file. The hosted demo and device/lab chunks were not in the initial page requests. | Browser automation + build |
-| First paint and startup | In the final post-commit run, First Contentful Paint was not captured; DOMContentLoaded was 239.2 ms, load 279.3 ms, and app-ready 758.9 ms. A preceding run captured FCP at 308 ms. These local samples are not budgets or guarantees. | Browser automation |
+| First paint and startup | In the final measured run on source build `881251ecb35d`, First Contentful Paint was 356 ms; DOMContentLoaded 299.4 ms; load 302 ms; app-ready 693.6 ms. These local samples are not budgets or guarantees. | Browser automation |
 | Static homepage | Script execution disabled at 375 px: headline, plain-language example, quick glossary, evidence caveats, limitations, Math/README/Works Cited links, and Research/Evidence navigation remained available without horizontal overflow. | Browser automation |
 | Static research and evidence | Direct `/research/` and `/evidence/` pages retained semantic reading content with script execution disabled. Seven proposed research rounds, the BLT-candidate correction, ten explicitly prospective applications, the 54,096-parameter failed pilot, model-size/host-agreement caveat, and phone-testing limits were visible. | Browser automation |
 | Static math guide | Direct `/math/` and reload served the standalone page with JavaScript execution disabled: 9 five-part cards, 24 glossary entries, 12 MathML equations, no scripts or linked stylesheets. Width checks passed at 375, 390, and 430 px; the 200% root-text override reached 32 px with no page overflow. | Browser automation |
