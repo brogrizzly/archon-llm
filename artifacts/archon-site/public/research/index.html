@@ -41,14 +41,26 @@
         <a href="/" aria-label="Archon home"><strong style="display:inline-grid;width:2.5rem;aspect-ratio:1;place-items:center;background:#6c55cc;color:white;font-family:monospace">A</strong> <span style="font:800 1.4rem ui-monospace,monospace;color:#fff">archon.</span></a>
         <nav aria-label="Archon sections">
           <a href="/">Home and beginner guide</a>
-          <a href="/evidence/">Evidence and labs</a>
+          <a href="/labs/">Device Lab</a>
           <a href="/math/">Math guide</a>
         </nav>
       </header>
       <p class="kicker">Research / proposed work</p>
       <h1>Seven rounds. Evidence before claims.</h1>
       <p>These are research questions, not seven completed tests. A round stays open until its procedure, measurements, failures, evidence, and dated checkpoint can be reviewed. The iPhone is the first physical reference platform; no physical acceptance is implied here.</p>
-      <p><strong>Translation scope:</strong> the entry page, beginner guide, glossary, and G4LO exercise have seven language options. Research and other demo labs are currently in English.</p>
+      <p><strong>Translation scope:</strong> the entry page, beginner guide, glossary, and home-page G4LO exercise have seven language options. Research &amp; testing, Device Lab, and the hosted text demo are in English.</p>
+      <section id="current-evidence" class="panel" aria-labelledby="current-evidence-title">
+        <h2 id="current-evidence-title">Evidence and release status</h2>
+        <p><strong>December 4 · BPE host comparison:</strong> F32 384,120 bytes; experimental 8-bit 108,472 bytes; 71.8% smaller storage. The original host PyTorch CPU test matched 19/20 raw completions; the expanded comparison matched 77/100. These are agreement counts, not accuracy. Stored 8-bit weights are dequantized for F32 computation.</p>
+        <p><strong>Three direct UTF-8 training runs:</strong> seeds 11, 22, and 33 scored 5/10, 2/10, and 3/10 held-out count pairs against a 9/10 target. None passed. This narrow synthetic task does not establish general language ability.</p>
+        <details>
+          <summary>December 6 audit and personal release checklist</summary>
+          <p>The December 6 production review is historical: it recorded a mismatch between the workspace/GitHub build and the published build while confirming the then-checked model downloads. It is not a current deployment identity or fresh production check.</p>
+          <p>Keep these release checks open: deployment/build parity; model size and hash verification; saved-weight retention and corruption recovery; airplane-mode inference; physical timing, battery, and thermal observations; concurrent workloads; independent math checks; safety; and accessibility.</p>
+          <p>Browser tests do not substitute for iPhone Safari Home Screen, VoiceOver, airplane-mode, battery, thermal, or timing checks on the actual phone.</p>
+        </details>
+        <p>Reproducible sources: <a href="https://github.com/brogrizzly/archon-llm/blob/main/artifacts/archon-site/scripts/test-pwa-preview.mjs">PWA/browser test runner</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/main/artifacts/archon-site/scripts/test-release-routing.mjs">release route and model integrity tests</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/main/lib/anchor-core/test/g4lo-345-fixture.test.ts">3–4–5 fixture tests</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/evidence-pilot-evaluation.md">three-seed evaluation</a>.</p>
+      </section>
       <nav aria-label="Research page navigation">
         <a href="#round-01">Runtime</a><a href="#round-02">Quantization</a><a href="#round-03">Device constraints</a>
         <a href="#round-04">MathCore</a><a href="#round-05">Language</a><a href="#round-06">Safety</a><a href="#round-07">Human experience</a>
@@ -62,18 +74,18 @@
         <p class="kicker">02 · HISTORICAL HOST RESULT</p><h2>Quantization — file size versus output</h2>
         <p><strong>Test:</strong> use the same 20 fixed prompts and decoding settings. Compare file bytes, raw output agreement, expected-answer correctness, and finish reason separately.</p>
         <p><strong>December 4 baseline:</strong> F32 384,120 bytes; experimental INT8 108,472 bytes; 71.8% smaller storage; 19/20 identical raw completions on host PyTorch CPU. One output changed. This is agreement, not accuracy. The runtime dequantizes the stored weights and computes in floating point; native INT8 computation is not established.</p>
-        <p><a href="/evidence/#historical-baseline">Open the dated evidence and current regression lab</a>.</p>
+        <p><a href="/labs/#historical-baseline">Open the dated evidence and current regression lab</a>.</p>
       </section>
       <section id="round-03" class="panel">
         <p class="kicker">03 · PROPOSED / NOT RUN ON PHONE</p><h2>Device constraints — time, battery, memory, heat</h2>
         <p><strong>Test:</strong> use one iPhone and a controlled Profile B baseline: airplane mode, 30–40% brightness, no music or unnecessary apps. Record real elapsed time, battery observations, thermal observations, repetitions, errors, offline state, and accessibility checks. Run battery stress separately from the controlled baseline.</p>
         <p><strong>Evidence:</strong> there are no verified physical battery, heat, energy-per-token, or iPhone timing measurements. Battery percentage is not joules; browser automation cannot substitute for physical readings.</p>
-        <p><a href="/evidence/#benchmark-lab">Open the Profile B recording form</a>.</p>
+        <p><a href="/labs/#benchmark-lab">Open the Profile B recording form</a>.</p>
       </section>
       <section id="round-04" class="panel">
         <p class="kicker">04 · BOUNDED FIXTURE ONLY</p><h2>MathCore — independent calculation</h2>
         <p><strong>Test:</strong> compare model text with separately calculated valid, boundary, and invalid fixtures. Preserve mismatches. The deterministic 3–4–5 displacement fixture is one bounded check, not a validation of the unresolved full G4LO formula.</p>
-        <p><a href="/math/#state-vector">Read the static math card</a> · <a href="/evidence/#g4lo-math">Open the exercise</a>.</p>
+        <p><a href="/math/#state-vector">Read the static math card</a> · <a href="/#g4lo-math">Open the home-page exercise</a>.</p>
       </section>
       <section id="round-05" class="panel">
         <p class="kicker">05 · ARCHITECTURE IS A HYPOTHESIS</p><h2>Language representation and architecture</h2>

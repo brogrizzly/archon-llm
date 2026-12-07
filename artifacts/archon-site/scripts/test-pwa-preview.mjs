@@ -552,6 +552,10 @@ try {
       ),
     "initial static guide and homepage navigation",
   );
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"]'))`),
+    "home-page G4LO 3–4–5 introduction",
+  );
   const initialLoadMetrics = await waitFor(
     () => onlinePage.evaluate(`(() => {
       const navigation = performance.getEntriesByType('navigation')[0];
@@ -564,8 +568,12 @@ try {
         appReadyMs: appReady?.startTime ?? null,
         title: document.querySelector('#hero-title')?.textContent?.trim(),
         navReady: Boolean(document.querySelector('[data-testid="link-home-run-archon"]')),
+        evidenceImmediatelyAfterHero:
+          document.querySelector('[data-testid="home-hero"]')?.nextElementSibling?.getAttribute('data-testid') === 'home-evidence-status',
         lazyHostedLoaded: Boolean(document.querySelector('#public-demo')),
-        lazyDeviceLoaded: Boolean(document.querySelector('#g4lo-math')),
+        homeGeometryLoaded: Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]')),
+        homeGeometryPlaceholder: Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"]')),
+        benchmarkLoaded: Boolean(document.querySelector('#benchmark-lab')),
       };
     })()`),
     "initial paint and on-demand app readiness metrics",
@@ -593,7 +601,51 @@ try {
   const initialJsResources = initialResources.filter((item) => item.type === "Script");
   const initialJsTransfer = initialJsResources.reduce((total, item) => total + item.transferBytes, 0);
   assert.equal(initialLoadMetrics.lazyHostedLoaded, false, "Hosted demo must not load on first view.");
-  assert.equal(initialLoadMetrics.lazyDeviceLoaded, false, "Device lab must not load on first view.");
+  assert.equal(initialLoadMetrics.evidenceImmediatelyAfterHero, true, "Current evidence should follow the hero directly.");
+  assert.equal(initialLoadMetrics.homeGeometryLoaded, false, "The interactive calculator should wait until the reader reaches it.");
+  assert.equal(initialLoadMetrics.homeGeometryPlaceholder, true, "A static 3–4–5 explanation should remain visible before the calculator loads.");
+  assert.equal(initialLoadMetrics.benchmarkLoaded, false, "Heavy local benchmark code must stay out of the home page.");
+  await onlinePage.evaluate(`document.querySelector('[data-testid="home-g4lo-placeholder"]').scrollIntoView({ block: 'center' })`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]'))`),
+    "user-scrolled G4LO calculator",
+  );
+  const homeFixtureDefault = await onlinePage.evaluate(`({
+    denominator: document.querySelector('[data-testid="home-g4lo-denominator"]')?.textContent?.trim(),
+    x: document.querySelector('[data-testid="home-g4lo-x"]')?.value,
+    y: document.querySelector('[data-testid="home-g4lo-y"]')?.value,
+  })`);
+  assert.equal(homeFixtureDefault.denominator, "5");
+  assert.equal(homeFixtureDefault.x, "3");
+  assert.equal(homeFixtureDefault.y, "4");
+  await onlinePage.evaluate(`(() => {
+    const setValue = (selector, value) => {
+      const input = document.querySelector(selector);
+      const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      nativeSetter.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    setValue('[data-testid="home-g4lo-x"]', '0');
+    setValue('[data-testid="home-g4lo-y"]', '0');
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="home-g4lo-denominator"]')?.textContent?.trim() === '0'`),
+    "zero-displacement no-op result on the homepage",
+  );
+  assert.match(
+    await onlinePage.evaluate(`document.querySelector('[data-testid="home-g4lo-result"]')?.innerText || ''`),
+    /no-op/i,
+  );
+  await onlinePage.evaluate(`(() => {
+    const setValue = (selector, value) => {
+      const input = document.querySelector(selector);
+      const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      nativeSetter.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    setValue('[data-testid="home-g4lo-x"]', '3');
+    setValue('[data-testid="home-g4lo-y"]', '4');
+  })()`);
 
   const researchNavigation = await onlinePage.evaluate(`(() => {
     const link = document.querySelector('[data-testid="link-header-research-testing"]');
@@ -604,12 +656,12 @@ try {
       roundCount: document.querySelectorAll('[data-testid^="research-round-"]').length,
     };
   })()`);
-  assert.equal(researchNavigation.href, "/research/");
+  assert.equal(researchNavigation.href, "/evidence/");
   assert.equal(researchNavigation.sectionBeforeActivation, false);
   assert.equal(researchNavigation.roundCount, 0);
   await onlinePage.evaluate(`document.querySelector('[data-testid="link-header-research-testing"]').click()`);
   await waitFor(
-    () => onlinePage.evaluate(`location.pathname === '/research/' && Boolean(document.querySelector('[data-testid="research-testing-section"]'))`),
+    () => onlinePage.evaluate(`location.pathname === '/evidence/' && Boolean(document.querySelector('[data-testid="research-testing-section"]'))`),
     "research/testing route navigation",
   );
   const languageRound = await onlinePage.evaluate(`document.querySelector('[data-testid="research-round-5"]')?.textContent || ''`);
@@ -624,11 +676,22 @@ try {
   const routeRoadmap = await onlinePage.evaluate(`({
     roundCount: document.querySelectorAll('[data-testid^="research-round-"]').length,
     hasIndustryResearch: Boolean(document.querySelector('#industry-applications')),
-    languageScope: document.body.innerText.includes('Research and other demo labs are currently in English'),
+    languageScope: document.body.innerText.includes('Research & testing is in English') &&
+      document.body.innerText.includes('hosted text demo and Device Lab are in English'),
+    hasThreeSeedFailures: ['5/10', '2/10', '3/10'].every((score) => document.body.innerText.includes(score)),
+    hasExpandedBpeAgreement: document.body.innerText.includes('77/100'),
+    hasReleaseChecklist: document.body.textContent.includes('saved-weight retention and corruption recovery') &&
+      document.body.textContent.includes('VoiceOver'),
+    testSourceLinks: [...document.querySelectorAll('[data-testid="research-evidence-summary"] a')]
+      .filter((link) => link.href.includes('github.com/brogrizzly/archon-llm')).length,
   })`);
   assert.equal(routeRoadmap.roundCount, 7);
   assert.equal(routeRoadmap.hasIndustryResearch, true);
   assert.equal(routeRoadmap.languageScope, true);
+  assert.equal(routeRoadmap.hasThreeSeedFailures, true);
+  assert.equal(routeRoadmap.hasExpandedBpeAgreement, true);
+  assert.equal(routeRoadmap.hasReleaseChecklist, true);
+  assert.ok(routeRoadmap.testSourceLinks >= 4);
   const directRoadmapUrl = new URL("/#research-testing", baseUrl).href;
   const { page: directRoadmapPage, targetId: directRoadmapTarget } = await newPage({
     url: directRoadmapUrl,
@@ -706,9 +769,78 @@ try {
     benchmarkLab: Boolean(document.querySelector('#benchmark-lab')),
   })`);
   assert.equal(lazyModulesAfterScroll.hostedDemo, false);
-  assert.equal(lazyModulesAfterScroll.offlineSetup, true);
+  assert.equal(lazyModulesAfterScroll.offlineSetup, false, "The unselected UTF-8 runner must not be mounted alongside the public BPE runner.");
   assert.equal(lazyModulesAfterScroll.deviceLab, true);
   assert.equal(lazyModulesAfterScroll.benchmarkLab, true);
+  const publicSharedLoader = await onlinePage.evaluate(`({
+    pickerCount: document.querySelectorAll('[data-testid="shared-local-bundle-picker"] input[type="file"]').length,
+    comparisonPickerCount: document.querySelectorAll('[data-testid="input-g4lo-reference-file"], [data-testid="input-g4lo-quantized-file"]').length,
+    directRunnerMounted: Boolean(document.querySelector('[data-testid="offline-pilot-panel"]')),
+  })`);
+  assert.equal(publicSharedLoader.pickerCount, 2);
+  assert.equal(publicSharedLoader.comparisonPickerCount, 2);
+  assert.equal(publicSharedLoader.directRunnerMounted, false);
+  await onlinePage.evaluate(`(() => {
+    const choice = document.querySelector('[data-testid="local-experiment-choice"]');
+    choice.value = 'direct-utf8';
+    choice.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="offline-pilot-panel"]'))`),
+    "direct UTF-8 runner selected through the shared model chooser",
+  );
+  const directRunnerOnly = await onlinePage.evaluate(`({
+    privateRunner: Boolean(document.querySelector('[data-testid="offline-pilot-panel"]')),
+    publicBenchmark: Boolean(document.querySelector('#benchmark-lab')),
+    sharedStatus: Boolean(document.querySelector('[data-testid="shared-model-loader-status"]')),
+    pickerCount: document.querySelectorAll('[data-testid="shared-local-bundle-picker"] input[type="file"]').length,
+    duplicateRunnerPickerCount: document.querySelectorAll('[data-testid="offline-pilot-panel"] input[type="file"]').length,
+    directFileSelector: Boolean(document.querySelector('[data-testid="input-offline-pilot-bundle"]')),
+    caveat: document.querySelector('[data-testid="runtime-caveat-page"]')?.textContent?.trim(),
+  })`);
+  assert.equal(directRunnerOnly.privateRunner, true);
+  assert.equal(directRunnerOnly.publicBenchmark, false);
+  assert.equal(directRunnerOnly.sharedStatus, true);
+  assert.equal(directRunnerOnly.pickerCount, 1);
+  assert.equal(directRunnerOnly.duplicateRunnerPickerCount, 0);
+  assert.equal(directRunnerOnly.directFileSelector, true);
+  assert.match(directRunnerOnly.caveat, /Direct UTF-8 seed-11/i);
+  assert.doesNotMatch(directRunnerOnly.caveat, /Not native INT8/i);
+  await onlinePage.evaluate(`(() => {
+    const choice = document.querySelector('[data-testid="local-experiment-choice"]');
+    choice.value = 'public-bpe';
+    choice.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('#benchmark-lab'))`),
+    "public BPE runner reselected through the shared model chooser",
+  );
+  const publicRunnerOnly = await onlinePage.evaluate(`({
+    privateRunner: Boolean(document.querySelector('[data-testid="offline-pilot-panel"]')),
+    publicBenchmark: Boolean(document.querySelector('#benchmark-lab')),
+  })`);
+  assert.equal(publicRunnerOnly.privateRunner, false);
+  assert.equal(publicRunnerOnly.publicBenchmark, true);
+  assert.equal(
+    await onlinePage.evaluate(`document.querySelectorAll('[data-testid="shared-local-bundle-picker"] input[type="file"]').length`),
+    2,
+  );
+  const { page: directLabsPage, targetId: directLabsTarget } = await newPage({
+    url: new URL("/labs/", baseUrl).href,
+  });
+  await waitFor(
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab'))`),
+    "direct /labs/ navigation",
+  );
+  const directLabsPath = await directLabsPage.evaluate(`location.pathname`);
+  assert.equal(directLabsPath, "/labs/");
+  await reloadAndWaitForLoad(directLabsPage, "direct /labs/ reload");
+  assert.equal(
+    await directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab'))`),
+    true,
+  );
+  await browser.send("Target.closeTarget", { targetId: directLabsTarget });
+  directLabsPage.close();
   await navigateAndWaitForLoad(onlinePage, baseUrl, "return from evidence to homepage");
 
   const { page: staticHomePage, targetId: staticHomeTarget } = await newPage({
@@ -740,10 +872,10 @@ try {
       currentLimitsVisible: text.includes('No physical iPhone battery or energy measurement is available yet') && text.includes('floating point to compute'),
       positioningVisible: text.includes('An inspectable AI research prototype with experimental quantized inference.') &&
         text.includes('Small enough to run. Transparent enough to inspect. Rigorous enough to test.'),
-      industryApplicationsVisible: Boolean(main?.querySelector('a[href="/research/"]')),
+      industryApplicationsVisible: Boolean(main?.querySelector('a[href="/evidence/"]')),
       resourceBudgetVisible: Boolean(main?.querySelector('a[href="/math/"]')),
-      optionalDirectionsVisible: text.includes('Research and other demo labs remain in English'),
-      researchRoadmapVisible: Boolean(main?.querySelector('a[href="/research/"]')),
+      optionalDirectionsVisible: text.includes('Research & testing, Device Lab, and the hosted demo remain in English'),
+      researchRoadmapVisible: Boolean(main?.querySelector('a[href="/evidence/"]')),
       languageRoundVisible: text.includes('English (UK), English (US), Spanish, French, Japanese, Korean, and Ukrainian'),
       auditAndHashesVisible: !text.includes('776f966ce7dc') && !text.includes('4ba92bd'),
       viewportWidth: window.innerWidth,
@@ -768,9 +900,9 @@ try {
   assert.equal(staticHomeAudit.researchRoadmapVisible, true);
   assert.equal(staticHomeAudit.languageRoundVisible, true);
   assert.equal(staticHomeAudit.auditAndHashesVisible, true);
-  await staticHomePage.evaluate(`document.querySelector('a[href="/research/"]')?.focus()`);
+  await staticHomePage.evaluate(`document.querySelector('a[href="/evidence/"]')?.focus()`);
   const researchLinkFocused = await staticHomePage.evaluate(
-    `document.activeElement?.getAttribute('href') === '/research/'`,
+    `document.activeElement?.getAttribute('href') === '/evidence/'`,
   );
   staticHomeAudit.researchLinkKeyboardAccessible = researchLinkFocused;
   assert.equal(staticHomeAudit.researchLinkKeyboardAccessible, true);
@@ -839,23 +971,60 @@ try {
     const text = main?.innerText || '';
     return {
       inertModuleReferences: document.querySelectorAll('script[type="module"]').length,
-      runtimeCaveat: text.includes('Runtime: Dequantized F32 compute · Not native INT8'),
-      parameterPilot: text.includes('54,096-parameter direct UTF-8 count pilot'),
-      pilotFailures: text.includes('Seed 11') && text.includes('2/10') && text.includes('3/10'),
-      profileB: text.includes('Profile B · controlled phone baseline'),
-      phoneNotClaimed: text.includes('Nothing on this page is a physical iPhone result'),
+      sevenRounds: document.querySelectorAll('section[id^="round-"]').length === 7,
+      history: text.includes('19/20') && text.includes('One output changed'),
+      architectureCorrection: text.includes('BLT dynamic byte patches') && text.includes('not implemented or proven'),
+      phoneNotClaimed: text.includes('no physical acceptance is implied'),
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
     };
   })()`);
   assert.ok(staticEvidenceAudit.inertModuleReferences > 0);
-  assert.equal(staticEvidenceAudit.runtimeCaveat, true);
-  assert.equal(staticEvidenceAudit.parameterPilot, true);
-  assert.equal(staticEvidenceAudit.pilotFailures, true);
-  assert.equal(staticEvidenceAudit.profileB, true);
+  assert.equal(staticEvidenceAudit.sevenRounds, true);
+  assert.equal(staticEvidenceAudit.history, true);
+  assert.equal(staticEvidenceAudit.architectureCorrection, true);
+  assert.equal(staticEvidenceAudit.phoneNotClaimed, true);
   assert.ok(staticEvidenceAudit.pageWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticEvidenceTarget });
   staticEvidencePage.close();
+
+  const { page: staticLabsPage, targetId: staticLabsTarget } = await newPage({
+    disableJavaScript: true,
+    width: 375,
+  });
+  await navigateAndWaitForLoad(
+    staticLabsPage,
+    new URL("/labs/", baseUrl).href,
+    "direct no-JavaScript Device Lab page",
+  );
+  const staticLabsAudit = await staticLabsPage.evaluate(`(() => {
+    const main = document.querySelector('main#route-reading');
+    const text = main?.innerText || '';
+    return {
+      caveat: text.includes('Runtime: Dequantized F32 compute · Not native INT8'),
+      modelBench: text.includes('Offline model bench'),
+      modelFiles: text.includes('Files are not bundled with the page'),
+      expandedHostAgreement: text.includes('77/100') && text.includes('23 changed'),
+      zipLink: Boolean(main?.querySelector('a[href="../downloads/archon-offline-exercise.zip"]')),
+      phoneSteps: Boolean(document.querySelector('#iphone-install-guide')),
+      storageEviction: text.includes('Safari may evict website storage'),
+      pilot: text.includes('54,096-parameter count pilot') && text.includes('5/10') && text.includes('2/10') && text.includes('3/10'),
+      noPhoneClaim: text.includes('not evidence of physical iPhone installation'),
+      pageWidth: document.documentElement.scrollWidth,
+    };
+  })()`);
+  assert.equal(staticLabsAudit.caveat, true);
+  assert.equal(staticLabsAudit.modelBench, true);
+  assert.equal(staticLabsAudit.modelFiles, true);
+  assert.equal(staticLabsAudit.expandedHostAgreement, true);
+  assert.equal(staticLabsAudit.zipLink, true);
+  assert.equal(staticLabsAudit.phoneSteps, true);
+  assert.equal(staticLabsAudit.storageEviction, true);
+  assert.equal(staticLabsAudit.pilot, true);
+  assert.equal(staticLabsAudit.noPhoneClaim, true);
+  assert.ok(staticLabsAudit.pageWidth <= 375);
+  await browser.send("Target.closeTarget", { targetId: staticLabsTarget });
+  staticLabsPage.close();
 
   const { page: staticPage, targetId: staticTarget } = await newPage({
     disableJavaScript: true,
@@ -1289,7 +1458,7 @@ try {
   assert.ok(pwaMetadata.labels.some((label) => label.includes("Horizontal displacement")));
   assert.ok(pwaMetadata.labels.some((label) => label.includes("Vertical displacement")));
   assert.ok(pwaMetadata.labels.some((label) => label.includes("F32 reference")));
-  assert.ok(pwaMetadata.labels.some((label) => label.includes("experimental 8-bit")));
+    assert.ok(pwaMetadata.labels.some((label) => label.includes("INT8 weight file")));
   assert.match(pwaMetadata.initialModelStatus, /Not verified/);
   assert.equal(pwaMetadata.modelBundleChecks.length, 2);
   for (const model of pwaMetadata.modelBundleChecks) {
@@ -1336,14 +1505,14 @@ try {
       subtitle: document.querySelector("[data-testid='home-subtitle']")?.textContent?.trim(),
       intro: document.querySelector("[data-testid='home-question']")?.textContent?.trim(),
       links,
-      researchRoute: links.some((link) => link.href === "/research/"),
-      evidenceRoute: links.some((link) => link.href === "/evidence/#benchmark-lab"),
+      researchRoute: links.some((link) => link.href === "/evidence/"),
+      evidenceRoute: links.some((link) => link.href === "/labs/"),
       mathRoute: links.some((link) => link.href === "/math/#anchor-title") &&
         links.some((link) => link.href === "/math/#ledger"),
       researchSeparated: !document.querySelector("#research-testing") &&
         !document.querySelector("#industry-applications"),
       benchmarkSeparated: !document.querySelector("#benchmark-lab") &&
-        !document.querySelector("#g4lo-math"),
+        Boolean(document.querySelector("#g4lo-math")),
       documentationPresent: Boolean(document.querySelector("#research")),
       workCitedLink: sourceLinks.some((href) => href.endsWith("/docs/works-cited.md")),
       noPrivateRepositoryLink: !sourceLinks.some((href) => href.includes("github.com/brogrizzly/4lo/")),
@@ -1808,11 +1977,10 @@ try {
   );
   await waitFor(
     () => onlinePage.evaluate(
-      `location.pathname === '/evidence/' &&
-       location.hash === '#benchmark-lab' &&
-       document.activeElement?.id === 'benchmark-lab'`,
+      `location.pathname === '/labs/' &&
+       Boolean(document.querySelector('#benchmark-lab'))`,
     ),
-    "Device Lab link opened the evidence route and focused Benchmark Lab",
+    "Device Lab link opened /labs/ with its benchmark available",
   );
   const runtimeCaveats = await onlinePage.evaluate(`(() => {
     const expected = 'Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.';
@@ -2730,7 +2898,7 @@ try {
   assert.match(offlineInitialState.modelStatus, /Not verified/);
   assert.equal(offlineInitialState.online, false);
   assert.equal(offlineInitialState.hash, "#g4lo-math");
-  assert.match(offlineInitialState.heading, /Keep the result beside the limit/i);
+  assert.match(offlineInitialState.heading, /Offline model bench/i);
   await waitFor(
     () =>
       offlinePage.evaluate(

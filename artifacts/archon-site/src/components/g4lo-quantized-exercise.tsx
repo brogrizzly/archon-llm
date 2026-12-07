@@ -6,7 +6,7 @@ import {
 } from "@workspace/archon-inference/browser";
 import { ArrowDown, Download, LoaderCircle, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useAccessibilityPreferences } from "./accessibility-settings";
+import { useAccessibilityPreferences, type SiteLanguage } from "./accessibility-settings";
 import { getG4loCopy } from "./g4lo-copy";
 import { getPwaInstallCopy } from "./pwa-install-copy";
 import { FixtureEquation } from "./fixture-equation";
@@ -525,21 +525,34 @@ function OutputCard({
 
 export function G4loQuantizedExercise({
   offlineShellReadiness,
+  languageOverride,
+  onModelStatusChange,
+  referenceFile,
+  quantizedFile,
 }: {
   offlineShellReadiness: OfflineShellReadiness;
+  languageOverride?: SiteLanguage;
+  onModelStatusChange?: (status: string | null) => void;
+  referenceFile: File | null;
+  quantizedFile: File | null;
 }) {
   const { language, mathDisplay } = useAccessibilityPreferences();
-  const copy = getG4loCopy(language);
+  const copy = getG4loCopy(languageOverride ?? language);
   const installCopy = getPwaInstallCopy(language);
   const [manifest, setManifest] = useState<BundleManifest | null>(null);
   const [manifestError, setManifestError] = useState<string | null>(null);
   const [horizontal, setHorizontal] = useState("3");
   const [vertical, setVertical] = useState("4");
-  const [referenceFile, setReferenceFile] = useState<File | null>(null);
-  const [quantizedFile, setQuantizedFile] = useState<File | null>(null);
+  const selectedFilesRef = useRef({ referenceFile, quantizedFile });
   const [workerReady, setWorkerReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  useEffect(() => {
+    onModelStatusChange?.(
+      workerReady ? "Public BPE file pair verified and loaded in one local worker." : status,
+    );
+    return () => onModelStatusChange?.(null);
+  }, [onModelStatusChange, status, workerReady]);
   const [error, setError] = useState<string | null>(null);
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [savedBundles, setSavedBundles] = useState<PublicBpeStorageStatus[]>([]);
@@ -1097,6 +1110,16 @@ export function G4loQuantizedExercise({
     setStatus(message);
     setError(null);
   };
+  useEffect(() => {
+    const previous = selectedFilesRef.current;
+    if (
+      previous.referenceFile !== referenceFile ||
+      previous.quantizedFile !== quantizedFile
+    ) {
+      stopWorker(copy.filesChanged);
+      selectedFilesRef.current = { referenceFile, quantizedFile };
+    }
+  }, [copy.filesChanged, quantizedFile, referenceFile]);
 
   const createWorker = (
     saveAfterVerification: {
@@ -1850,12 +1873,6 @@ export function G4loQuantizedExercise({
     setVertical(value);
     setComparison(null);
   };
-  const updateFile = (kind: "reference" | "quantized", file: File | null) => {
-    stopWorker(copy.filesChanged);
-    if (kind === "reference") setReferenceFile(file);
-    else setQuantizedFile(file);
-  };
-
   const benchmarkManualReason =
     benchmarkProfile === "idle-control"
       ? "Profile A is a manual idle control. Do not run model inference; save the battery and time observations on their own."
@@ -2548,34 +2565,9 @@ export function G4loQuantizedExercise({
                   Download offline exercise ZIP
                 </a>
               </details>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-semibold">
-                  {copy.referenceInput}
-                  <input
-                    className="mt-2 block min-h-12 w-full rounded-sm border border-morgan-line bg-morgan-page p-2 text-sm file:mr-3 file:min-h-10 file:border-0 file:bg-morgan-yellow file:px-3 file:font-semibold file:text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
-                    type="file"
-                    accept=".safetensors"
-                    aria-describedby="g4lo-file-help"
-                    data-testid="input-g4lo-reference-file"
-                    onChange={(event) =>
-                      updateFile("reference", event.target.files?.[0] ?? null)
-                    }
-                  />
-                </label>
-                <label className="block text-sm font-semibold">
-                  {copy.quantizedInput}
-                  <input
-                    className="mt-2 block min-h-12 w-full rounded-sm border border-morgan-line bg-morgan-page p-2 text-sm file:mr-3 file:min-h-10 file:border-0 file:bg-morgan-yellow file:px-3 file:font-semibold file:text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
-                    type="file"
-                    accept=".safetensors"
-                    aria-describedby="g4lo-file-help"
-                    data-testid="input-g4lo-quantized-file"
-                    onChange={(event) =>
-                      updateFile("quantized", event.target.files?.[0] ?? null)
-                    }
-                  />
-                </label>
-              </div>
+              <p className="mt-5 border-l-2 border-morgan-cyan pl-3 text-sm leading-6 text-morgan-muted">
+                Select the F32 and experimental INT8 files in the shared model loader above. This same verified worker serves the comparison and benchmark controls below.
+              </p>
               <p lang="en" id="g4lo-file-help" className="mt-3 text-sm leading-6 text-morgan-muted">
                 Only the two pinned public CC0 bundles are accepted. Each is
                 limited to 1 MiB. No PyTorch pickle, user prompt storage, remote

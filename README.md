@@ -212,8 +212,17 @@ Browser timings, file sizes, and any available whole-page memory/resource
 measurements are reported separately from physical-device battery or thermal
 measurements.
 
-The website separates static reading from interactive laboratories: `/research/`,
-`/evidence/`, and the no-JavaScript `/math/` guide. At the start of the
+The website keeps the home page and its reading content separate from interactive
+experiments: `/` is the entry and hosted text demo, `/evidence/` is the English
+research/testing page (`/research/` is an alias), `/labs/` is the English Device
+Lab, and `/math/` is the static, no-JavaScript mathematics guide. The seven
+language choices apply to the entry page, beginner guide, glossary, and home-page
+G4LO exercise; the hosted demo, research page, and Device Lab remain English.
+On the home page, the interactive geometry calculator is loaded only when the
+reader reaches its static 3–4–5 introduction. The Device Lab has one shared
+model selector and file loader; only one local runner and worker is mounted at
+a time, and changing experiments clears the file handles.
+At the start of the
 7 December release-stabilization work, production was still an older build:
 `/math/` returned the homepage, and the manifest had the wrong MIME type. The
 workspace release server now routes `/math/` to the standalone guide, returns
@@ -225,11 +234,13 @@ checkpoint; production parity still needs a publish followed by a fresh public
 URL audit.
 
 The 7 December Chrome 155 workspace audit measured the initial 390 × 844 mobile
-page at 517,214 transferred bytes, including 371,634 bytes of JavaScript;
-first contentful paint was 344 ms and the app-ready mark 643 ms in that run.
+page at 529,350 transferred bytes, including 382,651 bytes of JavaScript;
+first contentful paint was 380 ms and the app-ready mark 734 ms in that run.
+The G4LO calculator and its language copy were not loaded at first view; the
+static 3–4–5 explanation remained available.
 The service worker now precaches only the reader shell and caches optional lab
 chunks when the user opens them; model weights are never in the automatic
-cache. Browser automation opened the evidence lab in a fresh offline tab after
+cache. Browser automation opened the Device Lab in a fresh offline tab after
 the selected public weights had been saved to IndexedDB, rejected deliberately
 corrupted saved weights, and recovered after valid files were selected again.
 The browser denied persistent-storage preference, although the tested

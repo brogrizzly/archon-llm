@@ -21,6 +21,7 @@ export type OfflinePilotGate = {
 export type OfflinePilotPanelProps = {
   bundleState: OfflinePilotBundleState;
   onBundleSelected(file: File): void;
+  showBundlePicker?: boolean;
   prompt: string;
   onPromptChange(value: string): void;
   running: boolean;
@@ -44,6 +45,7 @@ const statusStyles: Record<OfflinePilotBundleState["status"], string> = {
 export function OfflinePilotPanel({
   bundleState,
   onBundleSelected,
+  showBundlePicker = true,
   prompt,
   onPromptChange,
   running,
@@ -87,7 +89,7 @@ export function OfflinePilotPanel({
             tabIndex={-1}
             className="mt-2 font-editorial text-3xl tracking-[-.035em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow sm:text-4xl"
           >
-            Offline model bench / beach
+            Offline model bench
           </h3>
         </div>
       </header>
@@ -154,21 +156,27 @@ export function OfflinePilotPanel({
             <p className="mt-2 text-sm leading-6 text-morgan-muted">
               Select the approved model file on this device. The browser checks its exact size, digest, architecture, tensor shapes, and UTF-8 codec before enabling a run.
             </p>
-            <label
-              htmlFor="offline-pilot-bundle"
-              className="mt-4 flex min-h-14 cursor-pointer items-center justify-center border border-morgan-cyan px-4 py-3 text-center text-sm font-semibold text-morgan-cyan transition-colors hover:bg-morgan-blue focus-within:outline focus-within:outline-2 focus-within:outline-morgan-yellow"
-            >
-              Choose .safetensors bundle
-              <input
-                id="offline-pilot-bundle"
-                type="file"
-                accept=".safetensors,application/octet-stream"
-                onChange={handleBundleChange}
-                aria-describedby="offline-pilot-bundle-status"
-                className="sr-only"
-                data-testid="input-offline-pilot-bundle"
-              />
-            </label>
+            {showBundlePicker ? (
+              <label
+                htmlFor="offline-pilot-bundle"
+                className="mt-4 flex min-h-14 cursor-pointer items-center justify-center border border-morgan-cyan px-4 py-3 text-center text-sm font-semibold text-morgan-cyan transition-colors hover:bg-morgan-blue focus-within:outline focus-within:outline-2 focus-within:outline-morgan-yellow"
+              >
+                Choose .safetensors bundle
+                <input
+                  id="offline-pilot-bundle"
+                  type="file"
+                  accept=".safetensors,application/octet-stream"
+                  onChange={handleBundleChange}
+                  aria-describedby="offline-pilot-bundle-status"
+                  className="sr-only"
+                  data-testid="input-offline-pilot-bundle"
+                />
+              </label>
+            ) : (
+              <p className="mt-4 border-l-2 border-morgan-cyan pl-3 text-sm leading-6 text-morgan-muted">
+                Use the shared model loader above to select this local bundle. Verification starts only after that file is selected.
+              </p>
+            )}
             <div
               id="offline-pilot-bundle-status"
               className={`mt-4 border-l-2 pl-3 text-sm leading-6 ${bundleState.status === "error" ? "border-[#c77a6b]" : "border-morgan-cyan"}`}

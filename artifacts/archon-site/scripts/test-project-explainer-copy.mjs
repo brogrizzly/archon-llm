@@ -286,7 +286,9 @@ assert.match(staticResearchSource, /Archon LLM, Anchor, and Archon Research Lab 
 assert.match(staticResearchSource, /How much useful intelligence can we deliver within the computational/);
 assert.doesNotMatch(staticHomeSource, /<script\b/i, "the generated homepage reader must remain static-readable");
 assert.match(appSource, /<IndustryApplications \/>/);
-assert.match(appSource, /href=\{researchPageUrl\}/);
+assert.match(appSource, /href=\{evidencePageUrl\}/);
+assert.match(appSource, /href=\{labsPageUrl\}/);
+assert.doesNotMatch(appSource, /Open Research &amp; testing[\s\S]{0,300}href=\{evidencePageUrl\}[\s\S]{0,300}Open evidence and labs/);
 assert.match(staticResearchSource, /id="industry-applications"/);
 assert.match(
   appSource,

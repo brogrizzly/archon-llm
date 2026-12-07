@@ -29,8 +29,8 @@
   <header aria-label="Archon">
     <a href="/" aria-label="archon. home"><span class="static-mark" aria-hidden="true">A</span> <span class="static-wordmark">archon.</span></a>
     <nav aria-label="Main navigation">
-      <a href="/research/">Research</a>
-      <a href="/evidence/">Evidence &amp; labs</a>
+      <a href="/evidence/">Research &amp; testing</a>
+      <a href="/labs/">Device Lab</a>
       <a href="/math/">Math guide</a>
     </nav>
   </header>
@@ -41,22 +41,15 @@
   <p>Can we build useful AI that runs locally, uses the resources people already have, and shows what it did? Archon is agentic software in development. Its language model is one component, not the whole system.</p>
   <p><strong>Battery is truth.</strong> Reducing energy per generated token is a design goal. No physical iPhone battery or energy measurement is available yet.</p>
   <nav class="static-destinations" aria-label="Explore Archon">
-    <a href="#public-demo">Try the text demo</a>
-    <a href="/research/">Research roadmap</a>
-    <a href="/evidence/#g4lo-math">G4LO math exercise</a>
-    <a href="/evidence/#benchmark-lab">Device and benchmark lab</a>
-    <a href="/math/#ledger">Inspect math and evidence</a>
+    <a href="#public-demo">01 · Run Archon</a>
+    <a href="/evidence/">02 · Research &amp; testing</a>
+    <a href="/math/#anchor-title">03 · Explore Anchor</a>
+    <a href="/labs/">04 · Device Lab</a>
+    <a href="/math/#ledger">05 · Inspect Ledger</a>
   </nav>
-  <section class="static-panel" aria-labelledby="static-how">
-    <p class="static-kicker">Start with the simple version</p>
-    <h2 id="static-how">How does Archon work?</h2>
-    <p>A note says: “There are 3 apples in box 8.” Archon practises reading the note and answering “How many apples?” The expected answer is <strong>3</strong>. If the count is missing, the expected answer is <strong>unknown</strong>. The model can still get either answer wrong, so compare its output with the expected answer.</p>
-    <p>Try the count-reading exercise on the evidence page. Choose an editable example, run it, compare expected and actual, then change one detail and run it again.</p>
-    <p><a href="/evidence/#count-pilot">Open the count-pilot evidence and exercise</a> · <a href="/math/">Read the math guide</a></p>
-  </section>
   <section class="static-panel" aria-labelledby="static-evidence">
     <p class="static-kicker">Historical results · host computer, not iPhone</p>
-    <h2 id="static-evidence">What is known so far</h2>
+    <h2 id="static-evidence">Current evidence</h2>
     <div class="static-grid">
       <p><strong>71.8% smaller file:</strong> experimental INT8 storage versus F32. The browser converts weights back to floating point to compute; native INT8 arithmetic is not established.</p>
       <p><strong>19/20* host output agreement:</strong> the original fixed-prompt comparison had identical raw completions on 19 of 20 cases. It is not a correctness or accuracy score.</p>
@@ -64,13 +57,27 @@
       <p><strong>2B candidate:</strong> a counted design proposal, not a trained model. Physical iPhone testing remains pending.</p>
     </div>
     <p><strong>*</strong> Historical host PyTorch CPU result; one completion changed. These results do not establish quality or phone performance.</p>
-    <p><a href="/evidence/#historical-baseline">Open the evidence page for dates, hashes, test scope, and limitations</a>.</p>
+    <p><a href="/evidence/#research-testing">Open Research &amp; testing for dates, hashes, test scope, and limitations</a>.</p>
+  </section>
+  <section class="static-panel" aria-labelledby="static-how">
+    <p class="static-kicker">Start with the simple version</p>
+    <h2 id="static-how">How does Archon work?</h2>
+    <p>A note says: “There are 3 apples in box 8.” Archon practises reading the note and answering “How many apples?” The expected answer is <strong>3</strong>. If the count is missing, the expected answer is <strong>unknown</strong>. The model can still get either answer wrong, so compare its output with the expected answer.</p>
+    <p>The hosted text demo has 94,528 parameters and needs an internet connection. The separate local exercises do not start unless you choose a model and press a control.</p>
+    <p><a href="/labs/#count-pilot">Open the count-pilot evidence</a> · <a href="/math/">Read the math guide</a></p>
+  </section>
+  <section class="static-panel" id="g4lo-math" aria-labelledby="static-g4lo">
+    <p class="static-kicker">G4LO · independent geometry check</p>
+    <h2 id="static-g4lo">A 3–4–5 example</h2>
+    <p>Move 3 metres horizontally and 4 metres vertically from the fixed origin. The independently calculated Euclidean displacement is 5 metres. This is a worked example in the no-JavaScript reader; the interactive calculator is available on the home page when scripts load.</p>
+    <p><code>√(3² + 4²) = 5 m</code></p>
+    <p>This fixture does not define the full G4LO formula. Other component semantics and the complete expression remain separate and partly unresolved.</p>
   </section>
   <section id="public-demo" class="static-panel" aria-labelledby="static-demo-title">
     <h2 id="static-demo-title">Try the text demo</h2>
-    <p>The live text generator needs JavaScript and an internet connection; it runs on Replit. This static reading page does not execute a model.</p>
-    <p>With JavaScript enabled, the same-page demo is available from the Archon app. The local benchmark is separately user-triggered and has no remote fallback.</p>
-    <a href="/evidence/#benchmark-lab">Open the user-triggered local benchmark</a>
+    <p>The hosted 94,528-parameter text generator needs JavaScript and an internet connection; it runs on Replit and is in English. This static reading page does not execute a model.</p>
+    <p>With JavaScript enabled, the hosted demo is available from the Archon app. The local benchmark is separately user-triggered and has no remote fallback.</p>
+    <a href="/labs/#benchmark-lab">Open the user-triggered local benchmark</a>
   </section>
   <section class="static-panel" aria-labelledby="static-glossary">
     <h2 id="static-glossary">Quick glossary</h2>
@@ -90,13 +97,13 @@
         <dt>Archon and Anchor</dt><dd>Archon is the wider agentic-software design; Anchor is its intended deterministic computational foundation.</dd>
       </dl>
     </details>
-    <p>Language support: English (UK), English (US), Spanish, French, Japanese, Korean, and Ukrainian. Research and other demo labs remain in English.</p>
+    <p>Language support: English (UK), English (US), Spanish, French, Japanese, Korean, and Ukrainian. The home page, beginner guide, glossary, and G4LO exercise switch languages; Research &amp; testing, Device Lab, and the hosted demo remain in English.</p>
   </section>
   <section class="static-panel" aria-labelledby="static-reading-title">
     <h2 id="static-reading-title">Read without running a model</h2>
     <ul>
-      <li><a href="/research/">Seven-round research plan, proposed tests, and current gaps</a></li>
-      <li><a href="/evidence/">Historical evidence and interactive labs</a></li>
+      <li><a href="/evidence/">Seven-round Research &amp; testing roadmap and historical evidence</a></li>
+      <li><a href="/labs/">Device Lab, model comparison, and iPhone setup</a></li>
       <li><a href="/math/">Static math guide with equations and evidence</a></li>
       <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/README.md">Project README and developer notes</a></li>
       <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md">Selected sources and bibliography</a></li>

@@ -36,8 +36,12 @@ function createOfflineWorker(): Worker {
 
 export function OfflinePilotExperience({
   offlineShellStatus,
+  onModelStatusChange,
+  selectedFile,
 }: {
   offlineShellStatus: string;
+  onModelStatusChange?: (status: string | null) => void;
+  selectedFile: File | null;
 }) {
   const workerRef = useRef<Worker | null>(null);
   const busyRef = useRef(false);
@@ -51,6 +55,15 @@ export function OfflinePilotExperience({
   const [result, setResult] = useState<OfflinePilotResult | null>(null);
   const [error, setError] = useState("");
   const [mathCheckResult, setMathCheckResult] = useState("");
+
+  useEffect(() => {
+    const sharedStatus =
+      bundleState.status === "ready"
+        ? `${bundleState.modelLabel ?? "Local model"} verified and loaded${bundleState.digest ? ` · SHA-256 ${bundleState.digest}` : ""}`
+        : bundleState.message;
+    onModelStatusChange?.(sharedStatus);
+    return () => onModelStatusChange?.(null);
+  }, [bundleState, onModelStatusChange]);
 
   function stopWorker(message: string) {
     workerRef.current?.terminate();
@@ -159,6 +172,23 @@ export function OfflinePilotExperience({
     }
   }
 
+  useEffect(() => {
+    workerRef.current?.terminate();
+    workerRef.current = null;
+    busyRef.current = false;
+    setRunning(false);
+    setResult(null);
+    setError("");
+    if (!selectedFile) {
+      setBundleState({
+        status: "empty",
+        message: "No model is bundled with this page. Choose the approved file from this device.",
+      });
+      return;
+    }
+    void selectBundle(selectedFile);
+  }, [selectedFile]);
+
   function runLocalModel() {
     if (!workerRef.current || bundleState.status !== "ready") {
       setError("Choose and verify the local model bundle before running it.");
@@ -210,6 +240,7 @@ export function OfflinePilotExperience({
     <OfflinePilotPanel
       bundleState={bundleState}
       onBundleSelected={(file) => void selectBundle(file)}
+      showBundlePicker={false}
       prompt={prompt}
       onPromptChange={setPrompt}
       running={running}

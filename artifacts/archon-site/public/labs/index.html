@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071e24" />
+    <meta name="description" content="Manual, bounded Archon model experiments and iPhone setup notes." />
+    <title>Device Lab — Archon</title>
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <!-- ARCHON_BUILD_ASSETS -->
+  </head>
+  <body>
+    <div id="root">
+      <header class="static-site-header">
+        <a class="brand-link" href="../" aria-label="Archon home">
+          <span class="brand-square" aria-hidden="true">A</span>
+          <span>archon.</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="../">Home</a>
+          <a href="../evidence/">Research &amp; testing</a>
+          <a href="./" aria-current="page">Device Lab</a>
+          <a href="../math/">Math guide</a>
+        </nav>
+      </header>
+      <main id="route-reading" class="static-main">
+        <p class="eyebrow">Device Lab · English</p>
+        <h1>Try one small experiment at a time.</h1>
+        <p class="lead">The lab is manual. Choose a model, verify its files, then start a bounded run yourself. It does not silently download or switch to a remote model.</p>
+
+        <nav aria-label="Device Lab sections">
+          <a href="#offline-model-lab">Offline model bench</a>
+          <a href="#benchmark-lab">F32 and INT8 comparison</a>
+          <a href="#iphone-install-guide">iPhone setup</a>
+          <a href="#count-pilot">54,096-parameter pilot</a>
+        </nav>
+
+        <section id="offline-model-lab" aria-labelledby="offline-model-title">
+          <h2 id="offline-model-title">Offline model bench</h2>
+          <p>This experimental area has two separately selected runners: a public BPE comparison and a task-specific direct UTF-8 counting pilot. In the interactive page, one shared file selector sits above the runners. The BPE files are reused by its comparison and benchmark controls. Only one runner is mounted at a time. Selecting another stops and unloads the current worker and clears its file handles; select files again for the next experiment.</p>
+          <p><strong>Files are not bundled with the page.</strong> Choose files already on this device. The selected runner checks its format, dimensions, byte length and SHA-256 before inference. No model runs until you press its run or compare button.</p>
+          <p>Changing a stored file changes the experiment. Preserve the original files and hashes when repeating a result.</p>
+          <p><a href="#benchmark-lab">Continue to comparison details</a></p>
+        </section>
+
+        <section id="benchmark-lab" aria-labelledby="benchmark-title">
+          <h2 id="benchmark-title">Compare the F32 reference and experimental INT8 file</h2>
+          <p class="callout"><strong>Runtime: Dequantized F32 compute · Not native INT8.</strong> 71.8% is file-size reduction only; 19/20 is host-side output agreement, not accuracy.</p>
+          <p>The F32 file is 384,120 bytes. The experimental row-wise 8-bit file is 108,472 bytes, a historical 71.8% storage reduction. The runtime expands weights to floating-point values before computation.</p>
+          <p>The original host comparison produced 19/20 identical raw completions, with one changed output. The expanded host comparison produced 77/100 matching raw outputs, with 23 changed. These are output-agreement counts, not correctness or quality scores. They are not phone results.</p>
+          <p>When the interactive app is available, select both public files, check their pinned hashes, and press Compare. The downloadable offline exercise ZIP is a separate user-initiated download and must be opened and installed by the user.</p>
+          <p><a href="../downloads/archon-offline-exercise.zip" download>Download the offline exercise ZIP</a>. Model files are not included in this app-shell archive and are not fetched automatically.</p>
+          <p><a href="../evidence/#research-testing">Read the test rounds and historical evidence</a></p>
+        </section>
+
+        <section id="iphone-install-guide" aria-labelledby="iphone-title">
+          <h2 id="iphone-title">Install the reader on iPhone</h2>
+          <ol>
+            <li>While online, open this site in Safari and use Share → Add to Home Screen.</li>
+            <li>Open Archon from the Home Screen once while online so the app shell can be cached.</li>
+            <li>In the Device Lab, explicitly save the public model files to this browser only if you want to try them offline. Keep a Files backup: Safari may evict website storage.</li>
+            <li>Wait for the app shell and each model file to show as ready. Then test a fresh airplane-mode relaunch. The app shell and model files have separate readiness states.</li>
+          </ol>
+          <p>These are instructions, not evidence of physical iPhone installation. Safari storage retention, airplane-mode inference, timing, battery, heat, VoiceOver and accessibility still require a real phone test.</p>
+        </section>
+
+        <section id="count-pilot" aria-labelledby="count-pilot-title">
+          <h2 id="count-pilot-title">54,096-parameter count pilot</h2>
+          <p>This is a narrow direct UTF-8 synthetic counting experiment, not a general-purpose assistant. The three training seeds scored 5/10, 2/10 and 3/10 held-out pairs against a 9/10 target; none passed.</p>
+          <p>The private seed-11 checkpoint is not served by this site. Do not upload private weights or assume the local file picker makes them public.</p>
+          <p><a href="../evidence/#research-testing">See the proposed seven-round roadmap and the dated results</a></p>
+        </section>
+
+        <section aria-labelledby="limits-title">
+          <h2 id="limits-title">What this lab does not prove</h2>
+          <ul>
+            <li>The counted 2B design is untrained; no full model is available.</li>
+            <li>No physical iPhone performance, energy, battery, thermal or VoiceOver measurement is claimed.</li>
+            <li>Browser timing and output agreement are not model quality or device validation.</li>
+            <li>Missing device readings stay unknown; they are never simulated.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

@@ -47,29 +47,34 @@ try {
   }
   assert.ok(ready, `release server did not start: ${stderr}`);
 
-  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse] =
+  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse, labsResponse] =
     await Promise.all([
       fetch(`${base}/`),
       fetch(`${base}/math/`),
       fetch(`${base}/math/index.html`),
       fetch(`${base}/research/`),
       fetch(`${base}/evidence/`),
+      fetch(`${base}/labs/`),
     ]);
   assert.equal(homeResponse.status, 200);
   assert.equal(mathResponse.status, 200);
   assert.equal(mathFileResponse.status, 200);
   assert.equal(researchResponse.status, 200);
   assert.equal(evidenceResponse.status, 200);
+  assert.equal(labsResponse.status, 200);
   assert.equal(await mathResponse.clone().text(), await mathFileResponse.clone().text());
   assert.notEqual(await homeResponse.clone().text(), await mathResponse.clone().text());
   assert.match(await mathResponse.text(), /Battery is Truth — Resource Budget/);
   assert.match(await researchResponse.text(), /Seven rounds/);
-  assert.match(await evidenceResponse.text(), /54,096-parameter/);
+  assert.match(await evidenceResponse.text(), /Seven rounds/);
+  assert.match(await labsResponse.text(), /54,096-parameter/);
+  assert.match(await labsResponse.text(), /Offline model bench/);
+  assert.notEqual(await evidenceResponse.clone().text(), await labsResponse.clone().text());
 
   const precacheResponse = await fetch(`${base}/precache-manifest.json`);
   assert.equal(precacheResponse.status, 200);
   const precache = await precacheResponse.json();
-  assert.ok(["index.html", "research/index.html", "evidence/index.html", "math/index.html"]
+  assert.ok(["index.html", "research/index.html", "evidence/index.html", "labs/index.html", "math/index.html"]
     .every((route) => precache.files.includes(route)));
   assert.ok(precache.files.includes("models/archon-bpe-manifest.json"));
   assert.ok(precache.files.some((file) => /^assets\/index-[^/]+\.js$/.test(file)));
@@ -102,7 +107,7 @@ try {
   const missingModel = await fetch(`${base}/models/not-a-real-model.safetensors`);
   assert.equal(missingModel.status, 404);
   assert.doesNotMatch(missingModel.headers.get("content-type") ?? "", /text\/html/);
-  console.log("Built release server: 33 checks passed (direct /math/ reload, static route content, minimal core precache with lazy lab chunks, build JSON, manifest MIME, exact model bytes and hashes, missing-model 404).");
+  console.log("Built release server: route, reload, cache-manifest, build-info, manifest MIME, exact model-byte/hash, and missing-model checks passed.");
 } finally {
   child.kill("SIGTERM");
 }
