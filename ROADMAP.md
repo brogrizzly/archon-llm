@@ -66,21 +66,64 @@ language ability.
 - [x] Browser acceptance checks cover JSON build info, binary download hashes,
   offline shell launch, persistent model storage, corrupt-save rejection, and
   background worker termination.
-- [x] Publish the verified workspace build and rerun those checks against the
-  public production URL. On 4 December, production identified commit
-  `76fbdddbef74` and served both pinned model binaries.
-- [x] Run the production Chromium PWA/offline audit: app shell cached, weights
-  saved separately in IndexedDB, offline relaunch and inference completed,
-  corrupt saved bytes rejected, simulated background event stopped the worker.
+- [x] Historical 4 December production audit: build `76fbdddbef74`, pinned
+  model downloads, offline relaunch, corrupted-file rejection, and simulated
+  background stop were checked in Chromium.
+- [x] 7 December workspace release server now routes `/math/` to the static
+  guide, returns JSON build identity, serves the manifest as
+  `application/manifest+json`, and verifies model binary sizes and SHA-256.
+- [x] Workspace Chromium audit rechecked offline relaunch, local model loading,
+  corrupted saved-file recovery, background stop, and release metadata. The
+  service worker precaches only static reader pages/core assets; lab modules
+  cache when requested, and weights stay outside the automatic cache.
+- [ ] Publish the reviewed checkpoint and repeat endpoint, download, manifest,
+  and full browser PWA checks against the actual public URL. The production
+  deployment remains behind the current workspace.
 - [ ] Complete Safari Home Screen, airplane-mode relaunch, VoiceOver, background
   suspension, storage-recovery, and device-budget checks on the owner's iPhone.
-  The `manifest.webmanifest` MIME type is `text/plain`; verify Safari behavior
-  and correct the MIME type if the physical install check requires it.
+  Browser storage can still be evicted even when IndexedDB survives a tab reload.
 - [ ] Implement and validate a memory-efficient INT8 compute kernel. INT8 file
   storage currently dequantizes to floating point before inference; do not
   claim integer compute or energy savings.
+- [ ] Keep any neural parameter-delta or adapter format as future research.
+  Require exact architecture, tokenizer, and base-checkpoint compatibility,
+  provenance, resource accounting, safety review, and independent evaluation
+  before proposing it; G4LO state `WeightDelta` is not a model-weight delta.
+- [x] Implement and regression-test the bounded Dynamic Patching V0.1 Device
+  Lab experiment in the workspace. It is not published; its indexed local
+  evidence log and browser approval are not authenticated ProofGate or Anchor
+  Ledger controls.
 - [ ] Measure energy per generated token on actual target hardware. Keep this
   primary efficiency goal separate from model-file size and battery percentage.
+
+## Backpropagation research
+
+Specification and stage ledger:
+[Backpropagation Lab V0.1](docs/backpropagation-lab-v0.1.md).
+
+- [x] Add a software-only scalar calculus fixture with `y=3w`, `L=(3w-12)^2`,
+  `dL/dw=18w-72`, exact `1/18` and `1/9` rate boundaries, governed rejection,
+  and an explicitly unguarded educational view.
+- [x] Keep the candidate scalar delta separate from immutable baseline bytes;
+  discard by rereading and hash-verifying the baseline rather than subtracting.
+- [x] Add an illustrative scalar INT8 quantize/dequantize preview with declared
+  scale, zero point, rounding, and saturation; no model weights are quantized.
+- [x] Add the seven-stage evidence roadmap; mark only Stage 01 implemented and
+  keep Stages 02–07 proposed or pending.
+- [ ] Stage 02: verify a frozen small network's chain rule and per-layer norms
+  against central finite differences under declared tolerances.
+- [ ] Stage 03: define and test all six canonical G4LO state coordinates before
+  proposing any constrained update; scalar stability is not a G4LO bound.
+- [ ] Stage 04: research independent model-weight deltas bound to immutable
+  model identity and tensor metadata; do not conflate these with G4LO
+  `WeightDelta` provenance records.
+- [ ] Stage 05: define finite ProofGate regression checks, explicit human
+  approval, and Ledger rollback; the current lab has no integration or
+  promotion path.
+- [ ] Stage 06: test model-level quantized compatibility; the scalar preview is
+  not native INT8 computation.
+- [ ] Stage 07: run physical iPhone resource and accessibility checks. Battery
+  observations are not direct energy; thermal change requires instrumentation.
 
 ## Next research sprint: four controlled arms
 

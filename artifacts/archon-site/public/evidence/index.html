@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#352879">
+    <meta name="description" content="Dated Archon model evidence, downloadable public files, and user-triggered local benchmark exercises.">
+    <title>Archon evidence and device lab</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <!-- ARCHON_BUILD_ASSETS -->
+    <style>
+      :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; background: #080808; color: #f4f4f4; }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      main { max-width: 72rem; margin: auto; padding: max(1rem, env(safe-area-inset-top)) 1rem max(3rem, env(safe-area-inset-bottom)); }
+      a { color: #a8f5ff; text-underline-offset: .18em; }
+      a:focus-visible, summary:focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
+      header, nav { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+      header { justify-content: space-between; border-bottom: 1px solid #444; padding: .5rem 0 1rem; }
+      nav a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .45rem .7rem; border: 1px solid #546a76; }
+      h1 { max-width: 18ch; font-size: clamp(2rem, 8vw, 4rem); line-height: 1.04; }
+      h2 { font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.2; }
+      p, li, dd { max-width: 72ch; }
+      .panel { margin: 1rem 0; padding: 1rem; border: 1px solid #546a76; background: #10212b; }
+      .kicker, dt { color: #ffd85a; font-family: ui-monospace, monospace; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .8rem; }
+      details { border-top: 1px solid #546a76; padding: .5rem 0; }
+      summary { min-height: 2.75rem; cursor: pointer; font-weight: 700; }
+      dl { display: grid; grid-template-columns: minmax(9rem, .35fr) 1fr; gap: .35rem .9rem; }
+      dd { margin: 0; overflow-wrap: anywhere; }
+      .runtime-note { border-left: 4px solid #ff8a80; padding: .75rem; background: #211419; font-weight: 700; }
+      @media (max-width: 420px) { dl { grid-template-columns: 1fr; gap: .1rem; } dd { margin-bottom: .5rem; } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+    <main id="route-reading">
+      <header>
+        <a href="/" aria-label="Archon home"><strong style="display:inline-grid;width:2.5rem;aspect-ratio:1;place-items:center;background:#6c55cc;color:white;font-family:monospace">A</strong> <span style="font:800 1.4rem ui-monospace,monospace;color:#fff">archon.</span></a>
+        <nav aria-label="Archon sections"><a href="/">Home and beginner guide</a><a href="/research/">Research roadmap</a><a href="/math/">Math guide</a></nav>
+      </header>
+      <p class="kicker">Evidence / user-triggered lab</p>
+      <h1>Keep the result beside the limit.</h1>
+      <p>Historical measurements and present-day interactive checks are labelled separately. Nothing on this page is a physical iPhone result unless it is explicitly recorded from a phone.</p>
+      <p class="runtime-note">Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.</p>
+      <nav aria-label="Evidence page navigation">
+        <a href="#historical-baseline">Historical results</a>
+        <a href="#count-pilot">54,096-parameter count pilot</a>
+        <a href="#g4lo-math">G4LO exercise</a>
+        <a href="#benchmark-lab">Benchmark Lab</a>
+        <a href="#backpropagation-roadmap">Backpropagation stages</a>
+      </nav>
+      <section id="historical-baseline" class="panel">
+        <p class="kicker">HISTORICAL HOST RESULT · 4 DECEMBER 2026</p>
+        <h2>Public BPE storage and output comparison</h2>
+        <dl>
+          <dt>F32 reference file</dt><dd>384,120 bytes · SHA-256 <code>755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69</code></dd>
+          <dt>Experimental INT8 file</dt><dd>108,472 bytes · SHA-256 <code>675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd</code></dd>
+          <dt>Storage difference</dt><dd>71.8% smaller file only; values are dequantized for floating-point computation.</dd>
+          <dt>Host outputs</dt><dd>19/20 raw completions matched in the original host PyTorch CPU comparison. One changed. Agreement is not correctness, accuracy, or phone performance.</dd>
+          <dt>Expanded host comparison</dt><dd>77/100 raw outputs matched; 23 changed across five prompt families. This is also agreement only, not quality.</dd>
+        </dl>
+        <p><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/public-bpe-quantization-pilot.md">Read the full comparison method and limitations</a>.</p>
+      </section>
+      <section id="count-pilot" class="panel">
+        <p class="kicker">TASK-SPECIFIC EVIDENCE PILOT · NOT GENERAL PURPOSE</p>
+        <h2>54,096-parameter direct UTF-8 count pilot</h2>
+        <p>This small supervised model practices reading a count from a short record. It is distinct from the public BPE download and is not a general-purpose language model.</p>
+        <dl>
+          <dt>Seed 11</dt><dd>Validation-selected checkpoint; 5/10 held-out pairs on the frozen synthetic task. It missed the 9/10 target.</dd>
+          <dt>Other training seeds</dt><dd>Seed 22: 2/10; seed 33: 3/10. None of the three passed the target.</dd>
+          <dt>Availability</dt><dd>The checkpoint is not served as a public download. A local test requires selecting its workspace file; this page does not expose private weights.</dd>
+        </dl>
+        <p><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/evidence-pilot-evaluation.md">Read the frozen task, split, and seed results</a>.</p>
+      </section>
+      <section class="panel">
+        <h2>Browser tests are not phone acceptance</h2>
+        <p>Automated Chromium can exercise routes, model-file integrity, saved browser storage, offline shell relaunch, corrupted-file rejection, keyboard use, zoom, and responsive widths. It cannot establish Safari eviction policy, VoiceOver acceptance, native suspension, real battery use, heat, or iPhone timing.</p>
+        <p>Keep downloaded model files as a backup: Safari or another browser may clear site storage even after an IndexedDB save. The page can detect missing or damaged saved files and requires valid files to be selected again before inference.</p>
+      </section>
+      <section id="g4lo-math" class="panel">
+        <h2>G4LO math exercise</h2>
+        <p>The live exercise compares the public model's candidate output with an independent 3–4–5 displacement calculation. The geometry fixture is not the unresolved full G4LO formula and does not write to a ledger.</p>
+        <p>With JavaScript enabled, use <a href="/evidence/#g4lo-math">Open the interactive evidence lab</a>. Without JavaScript, read the <a href="/math/#state-vector">static state-vector card</a>.</p>
+      </section>
+      <section id="benchmark-lab" class="panel">
+        <h2>Profile B · controlled phone baseline</h2>
+        <p>For a real phone run, choose airplane mode, set brightness to 30–40%, close background apps, turn off music, and record actual elapsed time, observed battery change, thermal observations, repetitions, failures, connectivity, accessibility checks, device/browser versions, build identity, and model hashes. Do not invent unavailable measurements. Keep battery stress separate from this controlled baseline.</p>
+        <p>Use the <a href="/evidence/#benchmark-lab">interactive recording form</a> with JavaScript enabled. Exports remain local files unless you deliberately share them; no upload or publication occurs here.</p>
+      </section>
+      <section id="backpropagation-roadmap" class="panel" lang="en" aria-labelledby="backpropagation-roadmap-title">
+        <p class="kicker">BACKPROPAGATION RESEARCH · SEVEN STAGES</p>
+        <h2 id="backpropagation-roadmap-title">A scalar lesson first; wider claims later.</h2>
+        <p>This separate roadmap does not claim that a model was trained. Stage 01 is a software-only scalar calculus fixture. Stages 02–07 are proposed and not run unless evidence is recorded here.</p>
+        <p><strong>Static equation:</strong> <var>y</var> = 3<var>w</var>; target <var>t</var> = 12; <var>L</var> = (3<var>w</var> − 12)²; d<var>L</var>/d<var>w</var> = 18<var>w</var> − 72. The update is <var>w</var><sub>new</sub> = <var>w</var> − η(d<var>L</var>/d<var>w</var>), and error <var>e</var> = <var>w</var> − 4 follows <var>e</var><sub>new</sub> = (1 − 18η)<var>e</var>.</p>
+        <p>Starting at <var>w</var> = 2.5 with η = 0.05 gives gradient −27, proposed delta +1.35, new <var>w</var> = 3.85, and loss 20.25 → 0.2025. These are scalar fixture calculations, not model or phone measurements. Exact rate boundaries are tested at η = 1/18 and η = 1/9. The finite-difference check tolerance is ±1e−7; named fixture checks use ±1e−10.</p>
+        <p>Governed mode rejects persistent oscillation and divergence; the separate educational simulation can display those unstable recurrences. The scalar bound does not establish safe neural-network or G4LO updates.</p>
+        <ol aria-label="Seven Backpropagation research stages">
+          <li>
+            <h3>01 · Scalar baseline — implemented, software fixture only</h3>
+            <dl>
+              <dt>Test criteria</dt><dd>Check the derivative, default update, zero rate, exact boundaries, finite-difference gradient, governed rejection, candidate overlay rollback by original bytes/hash, and toy INT8 rounding/saturation.</dd>
+              <dt>Result</dt><dd>Default scalar result is shown above. Automated test status is recorded after the current suite runs; no model checkpoint was changed.</dd>
+              <dt>Failure record</dt><dd>No model-quality, energy, or physical-device result is included in this stage.</dd>
+              <dt>Evidence</dt><dd><a href="/labs/#backpropagation-lab">Backpropagation Lab V0.1</a>; source-level tests are part of the repository.</dd>
+              <dt>Checkpoint</dt><dd>Scalar teaching fixture only; promotion is not implemented.</dd>
+            </dl>
+          </li>
+          <li>
+            <h3>02 · Small-network chain rule — proposed, not run</h3>
+            <dl><dt>Test criteria</dt><dd>Compare analytic gradients with central finite differences on a frozen small network; report per-layer norms and tolerances.</dd><dt>Result</dt><dd>Not run; no result.</dd><dt>Failure record</dt><dd>Not run; failure status is unknown, not zero.</dd><dt>Evidence</dt><dd>None linked yet.</dd><dt>Checkpoint</dt><dd>Define fixtures and tolerances first.</dd></dl>
+          </li>
+          <li>
+            <h3>03 · G4LO-constrained updates — proposed, semantics prerequisite open</h3>
+            <dl><dt>Test criteria</dt><dd>Define and test the canonical meaning and units of all six components in S before specifying or testing update bounds.</dd><dt>Result</dt><dd>Not run. Scalar stability is not a G4LO bound.</dd><dt>Failure record</dt><dd>Not run; six-coordinate update semantics are not established here.</dd><dt>Evidence</dt><dd>None linked yet.</dd><dt>Checkpoint</dt><dd>Blocked on canonical semantics and independent fixtures.</dd></dl>
+          </li>
+          <li>
+            <h3>04 · Independent weight deltas — proposed, not run</h3>
+            <dl><dt>Test criteria</dt><dd>Bind candidate deltas to immutable model hashes, tensor names/shapes/dtypes, provenance, and resource limits; verify discard against original bytes.</dd><dt>Result</dt><dd>Not run. The current overlay is one scalar teaching value, not a model parameter delta.</dd><dt>Failure record</dt><dd>Not run. A neural weight delta is distinct from G4LO WeightDelta state/provenance records.</dd><dt>Evidence</dt><dd>No compatible model-delta implementation.</dd><dt>Checkpoint</dt><dd>Future research only; model weights remain unchanged.</dd></dl>
+          </li>
+          <li>
+            <h3>05 · ProofGate regressions and Ledger rollback — proposed, not integrated</h3>
+            <dl><dt>Test criteria</dt><dd>Use a finite named regression suite with explicit tolerances, retain changed outputs and failures, require human approval for any promotion, and verify rollback by bytes/hash.</dd><dt>Result</dt><dd>Not run; this lab is not integrated with ProofGate or Anchor's state Ledger.</dd><dt>Failure record</dt><dd>Not run; the local candidate panel is not authorization or an append-only Ledger.</dd><dt>Evidence</dt><dd>None linked yet.</dd><dt>Checkpoint</dt><dd>No promotion path exists in V0.1.</dd></dl>
+          </li>
+          <li>
+            <h3>06 · Quantized compatibility — proposed; scalar preview only</h3>
+            <dl><dt>Test criteria</dt><dd>Compare compatible model outputs to a float reference with declared tolerances; record storage, memory, and timing separately.</dd><dt>Result</dt><dd>Only a toy scalar quantize/dequantize preview exists; this is not native INT8 compute or model evidence.</dd><dt>Failure record</dt><dd>Model-level compatibility was not tested.</dd><dt>Evidence</dt><dd>The scalar preview shows a sub-half-scale change that vanishes and one that crosses a quantization bin.</dd><dt>Checkpoint</dt><dd>Model compatibility remains proposed; no model weights were quantized here.</dd></dl>
+          </li>
+          <li>
+            <h3>07 · Physical iPhone resources — proposed, pending</h3>
+            <dl><dt>Test criteria</dt><dd>Record a named device/browser/build, repeated workload, elapsed time, exposed memory, battery observations, instrumented thermal state, offline behavior, and accessibility.</dd><dt>Result</dt><dd>Not run on a physical phone.</dd><dt>Failure record</dt><dd>Physical validation remains pending; unavailable measurements stay unknown.</dd><dt>Evidence</dt><dd>None recorded. Battery percentage is not direct energy; thermal delta requires instrumentation.</dd><dt>Checkpoint</dt><dd>Await physical-device testing; browser simulation is not acceptance.</dd></dl>
+          </li>
+        </ol>
+        <p>A finite regression suite and stated tolerances can detect named regressions; passing it does not prove universal zero regression.</p>
+        <p><a href="/labs/#backpropagation-lab">Open the interactive scalar lab</a></p>
+      </section>
+    </main>
+    </div>
+  </body>
+</html>

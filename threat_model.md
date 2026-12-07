@@ -68,6 +68,13 @@ the production deployment.
   Browser code has no access to Anchor's Node-only Vault or file Ledger. An
   optional injected Vault is tested against the existing AES-GCM implementation
   but is not configured in the browser.
+- **Dynamic Patching V0.1 data and events** — three project-authored JSON
+  fixtures are validated locally and stored in a separate IndexedDB database
+  only after the user reviews and proposes them. The store permits up to eight
+  patch packages and 200 metadata events, is unencrypted and not account-bound,
+  and can be modified or cleared through the browser profile. Event records
+  contain patch IDs and digests, not prompts or model outputs. Digests do not
+  authenticate an author. Do not put sensitive facts into future patch data.
 - **Optional browser speech** — off by default and only started after explicit
   consent. Browser/vendor speech processing may be remote and may not work
   offline. Archon does not store audio; this is not a guarantee about browser
@@ -118,6 +125,15 @@ the production deployment.
   changes. Copy is user-triggered. The separate browser-speech feature uses a
   45-second watchdog and discards stale callbacks after stop, close,
   backgrounding, or unmount.
+  Dynamic Patching V0.1 uses no second worker and no model files of its own.
+  Its strict JSON schemas allow only text facts, one fixed geometry-fixture
+  correction, or a lower generated-token cap. The BPE worker independently
+  rejects a cap above its verified 16-token maximum. Activation requires an
+  explicit approval record, an idle-worker check, and an atomic active-pointer
+  plus event commit; interrupted pending activation recovers to baseline. The
+  UI check is not owner authentication or ProofGate. The separate IndexedDB
+  evidence journal is not Anchor's state Ledger and can be altered by
+  same-origin code or cleared by storage eviction.
   A manually downloaded offline-exercise ZIP contains only the built first-party
   static shell, its fixed JavaScript runtime, the two public BPE files, and setup
   instructions. It is not an iOS application or an authentication boundary.
@@ -161,15 +177,20 @@ Checkpoint, tokenizer, manifest, resource snapshot, or proposal alteration can
 change inference or state-transition behavior. Current code checks checkpoint
 provenance, verifies pinned public BPE download hashes and tensor structure,
 validates strict proposal schemas, and has Anchor recheck state and
-authorization before commit. A dedicated tamper-resistant operational audit
-store is not implemented.
+authorization before commit. Dynamic Patching validates the overlay payload
+against its manifest digest and exact base identity, but this does not
+authenticate the publisher. Its IndexedDB event journal is append-only through
+the UI, not tamper-proof. A dedicated tamper-resistant operational audit store
+is not implemented.
 
 ### Repudiation
 
 Anchor records state transitions in its ledger, and inference returns a
 structured audit record with digests. The inference library does not persist
-that record. No host-level audit retention/export service or production
-incident process is configured.
+that record. Dynamic Patching has a separate bounded local event journal; it is
+not Anchor's Ledger, has no authenticated identity, and is subject to browser
+profile changes or eviction. No host-level audit retention/export service or
+production incident process is configured.
 
 ### Information Disclosure
 
@@ -203,6 +224,9 @@ the verified model.
 The evidence preview serializes inference to one local request and applies a
 30-second timeout; this is not production rate limiting or service-level
 resource control. Keep the experimental routes inside the workspace preview.
+Dynamic Patching limits packages to 8 KiB, payloads to 4 KiB, declared
+additional memory to 16 KiB, eight stored package records, and 200 evidence
+events. Its runtime patch can only lower the existing 16-token generation cap.
 
 ### Elevation of Privilege
 
@@ -210,7 +234,9 @@ The model cannot directly authorize or commit Anchor state, and the adapter
 does not invoke external tools. A future tool integration could cross into
 state-changing operations; require server-side authorization, explicit human
 approval, least privilege, and a tested interrupt/rollback mechanism before
-enabling it.
+enabling it. The Dynamic Patching V0.1 checkbox is a local experiment control,
+not ProofGate or owner authentication; it cannot alter Anchor authorization
+policy or commit application state.
 
 ## Required Guarantees Before Deployment
 

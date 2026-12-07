@@ -401,7 +401,7 @@ async function loadAndCompare(page) {
     () =>
       page.evaluate(
         `document.querySelector('[data-testid="public-model-storage-status"]')?.innerText
-          .includes('Both verified public model files are saved')`,
+          .includes('Both files were re-verified and saved locally')`,
       ),
     "verified public models saved to IndexedDB",
   );
@@ -552,6 +552,10 @@ try {
       ),
     "initial static guide and homepage navigation",
   );
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"]'))`),
+    "home-page G4LO 3–4–5 introduction",
+  );
   const initialLoadMetrics = await waitFor(
     () => onlinePage.evaluate(`(() => {
       const navigation = performance.getEntriesByType('navigation')[0];
@@ -564,8 +568,12 @@ try {
         appReadyMs: appReady?.startTime ?? null,
         title: document.querySelector('#hero-title')?.textContent?.trim(),
         navReady: Boolean(document.querySelector('[data-testid="link-home-run-archon"]')),
+        evidenceImmediatelyAfterHero:
+          document.querySelector('[data-testid="home-hero"]')?.nextElementSibling?.getAttribute('data-testid') === 'home-evidence-status',
         lazyHostedLoaded: Boolean(document.querySelector('#public-demo')),
-        lazyDeviceLoaded: Boolean(document.querySelector('#g4lo-math')),
+        homeGeometryLoaded: Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]')),
+        homeGeometryPlaceholder: Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"]')),
+        benchmarkLoaded: Boolean(document.querySelector('#benchmark-lab')),
       };
     })()`),
     "initial paint and on-demand app readiness metrics",
@@ -593,7 +601,51 @@ try {
   const initialJsResources = initialResources.filter((item) => item.type === "Script");
   const initialJsTransfer = initialJsResources.reduce((total, item) => total + item.transferBytes, 0);
   assert.equal(initialLoadMetrics.lazyHostedLoaded, false, "Hosted demo must not load on first view.");
-  assert.equal(initialLoadMetrics.lazyDeviceLoaded, false, "Device lab must not load on first view.");
+  assert.equal(initialLoadMetrics.evidenceImmediatelyAfterHero, true, "Current evidence should follow the hero directly.");
+  assert.equal(initialLoadMetrics.homeGeometryLoaded, false, "The interactive calculator should wait until the reader reaches it.");
+  assert.equal(initialLoadMetrics.homeGeometryPlaceholder, true, "A static 3–4–5 explanation should remain visible before the calculator loads.");
+  assert.equal(initialLoadMetrics.benchmarkLoaded, false, "Heavy local benchmark code must stay out of the home page.");
+  await onlinePage.evaluate(`document.querySelector('[data-testid="home-g4lo-placeholder"]').scrollIntoView({ block: 'center' })`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]'))`),
+    "user-scrolled G4LO calculator",
+  );
+  const homeFixtureDefault = await onlinePage.evaluate(`({
+    denominator: document.querySelector('[data-testid="home-g4lo-denominator"]')?.textContent?.trim(),
+    x: document.querySelector('[data-testid="home-g4lo-x"]')?.value,
+    y: document.querySelector('[data-testid="home-g4lo-y"]')?.value,
+  })`);
+  assert.equal(homeFixtureDefault.denominator, "5");
+  assert.equal(homeFixtureDefault.x, "3");
+  assert.equal(homeFixtureDefault.y, "4");
+  await onlinePage.evaluate(`(() => {
+    const setValue = (selector, value) => {
+      const input = document.querySelector(selector);
+      const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      nativeSetter.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    setValue('[data-testid="home-g4lo-x"]', '0');
+    setValue('[data-testid="home-g4lo-y"]', '0');
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="home-g4lo-denominator"]')?.textContent?.trim() === '0'`),
+    "zero-displacement no-op result on the homepage",
+  );
+  assert.match(
+    await onlinePage.evaluate(`document.querySelector('[data-testid="home-g4lo-result"]')?.innerText || ''`),
+    /no-op/i,
+  );
+  await onlinePage.evaluate(`(() => {
+    const setValue = (selector, value) => {
+      const input = document.querySelector(selector);
+      const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      nativeSetter.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    setValue('[data-testid="home-g4lo-x"]', '3');
+    setValue('[data-testid="home-g4lo-y"]', '4');
+  })()`);
 
   const researchNavigation = await onlinePage.evaluate(`(() => {
     const link = document.querySelector('[data-testid="link-header-research-testing"]');
@@ -604,13 +656,13 @@ try {
       roundCount: document.querySelectorAll('[data-testid^="research-round-"]').length,
     };
   })()`);
-  assert.equal(researchNavigation.href, "#research-testing");
-  assert.equal(researchNavigation.sectionBeforeActivation, true);
-  assert.equal(researchNavigation.roundCount, 7);
+  assert.equal(researchNavigation.href, "/evidence/");
+  assert.equal(researchNavigation.sectionBeforeActivation, false);
+  assert.equal(researchNavigation.roundCount, 0);
   await onlinePage.evaluate(`document.querySelector('[data-testid="link-header-research-testing"]').click()`);
   await waitFor(
-    () => onlinePage.evaluate(`location.hash === '#research-testing' && document.activeElement?.id === 'research-testing'`),
-    "research/testing navigation and focus",
+    () => onlinePage.evaluate(`location.pathname === '/evidence/' && Boolean(document.querySelector('[data-testid="research-testing-section"]'))`),
+    "research/testing route navigation",
   );
   const languageRound = await onlinePage.evaluate(`document.querySelector('[data-testid="research-round-5"]')?.textContent || ''`);
   assert.match(languageRound, /Language representation and architecture/);
@@ -621,6 +673,25 @@ try {
   assert.match(languageRound, /G4LO-informed hybrid approaches/);
   assert.match(languageRound, /memory, timing, training cost, held-out multilingual accuracy, and quantization compatibility/);
   assert.match(languageRound, /neither is implemented or proven/);
+  const routeRoadmap = await onlinePage.evaluate(`({
+    roundCount: document.querySelectorAll('[data-testid^="research-round-"]').length,
+    hasIndustryResearch: Boolean(document.querySelector('#industry-applications')),
+    languageScope: document.body.innerText.includes('Research & testing is in English') &&
+      document.body.innerText.includes('hosted text demo and Device Lab are in English'),
+    hasThreeSeedFailures: ['5/10', '2/10', '3/10'].every((score) => document.body.innerText.includes(score)),
+    hasExpandedBpeAgreement: document.body.innerText.includes('77/100'),
+    hasReleaseChecklist: document.body.textContent.includes('saved-weight retention and corruption recovery') &&
+      document.body.textContent.includes('VoiceOver'),
+    testSourceLinks: [...document.querySelectorAll('[data-testid="research-evidence-summary"] a')]
+      .filter((link) => link.href.includes('github.com/brogrizzly/archon-llm')).length,
+  })`);
+  assert.equal(routeRoadmap.roundCount, 7);
+  assert.equal(routeRoadmap.hasIndustryResearch, true);
+  assert.equal(routeRoadmap.languageScope, true);
+  assert.equal(routeRoadmap.hasThreeSeedFailures, true);
+  assert.equal(routeRoadmap.hasExpandedBpeAgreement, true);
+  assert.equal(routeRoadmap.hasReleaseChecklist, true);
+  assert.ok(routeRoadmap.testSourceLinks >= 4);
   const directRoadmapUrl = new URL("/#research-testing", baseUrl).href;
   const { page: directRoadmapPage, targetId: directRoadmapTarget } = await newPage({
     url: directRoadmapUrl,
@@ -660,7 +731,7 @@ try {
   };
   await browser.send("Target.closeTarget", { targetId: directRoadmapTarget });
   directRoadmapPage.close();
-  await onlinePage.evaluate(`window.scrollTo(0, 0)`);
+  await navigateAndWaitForLoad(onlinePage, baseUrl, "return from research to homepage");
 
   await onlinePage.evaluate(
     `document.querySelector('[data-testid="link-home-run-archon"]').click()`,
@@ -669,19 +740,18 @@ try {
     () => onlinePage.evaluate(`Boolean(document.querySelector('#public-demo'))`),
     "hosted demo chunk loaded after direct user navigation",
   );
-  const scrollHeight = await onlinePage.evaluate(`document.documentElement.scrollHeight`);
-  for (let y = 0; y < scrollHeight; y += 550) {
-    await onlinePage.evaluate(`window.scrollTo(0, ${y})`);
-    await sleep(70);
-  }
-  await onlinePage.evaluate(`window.scrollTo(0, document.documentElement.scrollHeight)`);
+  await navigateAndWaitForLoad(
+    onlinePage,
+    new URL("/evidence/#g4lo-math", baseUrl).href,
+    "direct evidence lab navigation",
+  );
   await waitFor(
     () =>
       onlinePage.evaluate(
         `Boolean(document.querySelector('#g4lo-math') &&
           document.querySelector('[data-testid="offline-app-status"]'))`,
       ),
-    "on-demand device lab and offline setup sections",
+    "evidence lab and offline setup sections",
   );
   await waitFor(
     () =>
@@ -698,11 +768,80 @@ try {
     deviceLab: Boolean(document.querySelector('#g4lo-math')),
     benchmarkLab: Boolean(document.querySelector('#benchmark-lab')),
   })`);
-  assert.equal(lazyModulesAfterScroll.hostedDemo, true);
-  assert.equal(lazyModulesAfterScroll.offlineSetup, true);
+  assert.equal(lazyModulesAfterScroll.hostedDemo, false);
+  assert.equal(lazyModulesAfterScroll.offlineSetup, false, "The unselected UTF-8 runner must not be mounted alongside the public BPE runner.");
   assert.equal(lazyModulesAfterScroll.deviceLab, true);
   assert.equal(lazyModulesAfterScroll.benchmarkLab, true);
-  await onlinePage.evaluate(`window.scrollTo(0, 0)`);
+  const publicSharedLoader = await onlinePage.evaluate(`({
+    pickerCount: document.querySelectorAll('[data-testid="shared-local-bundle-picker"] input[type="file"]').length,
+    comparisonPickerCount: document.querySelectorAll('[data-testid="input-g4lo-reference-file"], [data-testid="input-g4lo-quantized-file"]').length,
+    directRunnerMounted: Boolean(document.querySelector('[data-testid="offline-pilot-panel"]')),
+  })`);
+  assert.equal(publicSharedLoader.pickerCount, 2);
+  assert.equal(publicSharedLoader.comparisonPickerCount, 2);
+  assert.equal(publicSharedLoader.directRunnerMounted, false);
+  await onlinePage.evaluate(`(() => {
+    const choice = document.querySelector('[data-testid="local-experiment-choice"]');
+    choice.value = 'direct-utf8';
+    choice.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="offline-pilot-panel"]'))`),
+    "direct UTF-8 runner selected through the shared model chooser",
+  );
+  const directRunnerOnly = await onlinePage.evaluate(`({
+    privateRunner: Boolean(document.querySelector('[data-testid="offline-pilot-panel"]')),
+    publicBenchmark: Boolean(document.querySelector('#benchmark-lab')),
+    sharedStatus: Boolean(document.querySelector('[data-testid="shared-model-loader-status"]')),
+    pickerCount: document.querySelectorAll('[data-testid="shared-local-bundle-picker"] input[type="file"]').length,
+    duplicateRunnerPickerCount: document.querySelectorAll('[data-testid="offline-pilot-panel"] input[type="file"]').length,
+    directFileSelector: Boolean(document.querySelector('[data-testid="input-offline-pilot-bundle"]')),
+    caveat: document.querySelector('[data-testid="runtime-caveat-page"]')?.textContent?.trim(),
+  })`);
+  assert.equal(directRunnerOnly.privateRunner, true);
+  assert.equal(directRunnerOnly.publicBenchmark, false);
+  assert.equal(directRunnerOnly.sharedStatus, true);
+  assert.equal(directRunnerOnly.pickerCount, 1);
+  assert.equal(directRunnerOnly.duplicateRunnerPickerCount, 0);
+  assert.equal(directRunnerOnly.directFileSelector, true);
+  assert.match(directRunnerOnly.caveat, /Direct UTF-8 seed-11/i);
+  assert.doesNotMatch(directRunnerOnly.caveat, /Not native INT8/i);
+  await onlinePage.evaluate(`(() => {
+    const choice = document.querySelector('[data-testid="local-experiment-choice"]');
+    choice.value = 'public-bpe';
+    choice.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('#benchmark-lab'))`),
+    "public BPE runner reselected through the shared model chooser",
+  );
+  const publicRunnerOnly = await onlinePage.evaluate(`({
+    privateRunner: Boolean(document.querySelector('[data-testid="offline-pilot-panel"]')),
+    publicBenchmark: Boolean(document.querySelector('#benchmark-lab')),
+  })`);
+  assert.equal(publicRunnerOnly.privateRunner, false);
+  assert.equal(publicRunnerOnly.publicBenchmark, true);
+  assert.equal(
+    await onlinePage.evaluate(`document.querySelectorAll('[data-testid="shared-local-bundle-picker"] input[type="file"]').length`),
+    2,
+  );
+  const { page: directLabsPage, targetId: directLabsTarget } = await newPage({
+    url: new URL("/labs/", baseUrl).href,
+  });
+  await waitFor(
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab'))`),
+    "direct /labs/ navigation",
+  );
+  const directLabsPath = await directLabsPage.evaluate(`location.pathname`);
+  assert.equal(directLabsPath, "/labs/");
+  await reloadAndWaitForLoad(directLabsPage, "direct /labs/ reload");
+  assert.equal(
+    await directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab'))`),
+    true,
+  );
+  await browser.send("Target.closeTarget", { targetId: directLabsTarget });
+  directLabsPage.close();
+  await navigateAndWaitForLoad(onlinePage, baseUrl, "return from evidence to homepage");
 
   const { page: staticHomePage, targetId: staticHomeTarget } = await newPage({
     disableJavaScript: true,
@@ -715,8 +854,9 @@ try {
   );
   const staticHomeAudit = await staticHomePage.evaluate(`(() => {
     const main = document.querySelector('main#static-reading');
-    const text = main?.innerText || '';
-    const terms = ['Model', 'Training', 'Prompt', 'Inference', 'Checkpoint', 'Seed', 'Held-out pair', 'Token', 'UTF-8 byte', 'EOS', 'Archon and Anchor'];
+    main?.querySelector('#ai-glossary')?.setAttribute('open', '');
+    const text = main?.textContent || '';
+    const terms = ['Model', 'Training', 'Prompt', 'Inference', 'Checkpoint', 'Seed', 'Held-out test pair', 'Token', 'UTF-8 byte', 'EOS', 'Archon and Anchor'];
     return {
       title: document.title,
       scriptExecutionDisabled: true,
@@ -724,45 +864,20 @@ try {
       headline: main?.querySelector('h1')?.textContent?.trim(),
       howSection: main?.querySelector('[aria-labelledby="static-how"]')?.innerText?.trim(),
       glossaryTerms: terms.filter((term) => text.includes(term)),
-      mathHref: main?.querySelector('a[href="math/#anchor-title"]')?.getAttribute('href'),
+      mathHref: main?.querySelector('a[href="/math/"]')?.getAttribute('href'),
       readmeHref: main?.querySelector('a[href*="/README.md"]')?.getAttribute('href'),
       worksCitedHref: main?.querySelector('a[href*="works-cited.md"]')?.getAttribute('href'),
       evidenceVisible: text.includes('71.8% smaller file') && text.includes('not a trained model'),
-      hostAgreementVisible: text.includes('19/20*') && text.includes('PyTorch CPU') && text.includes('not correctness or phone performance'),
-      currentLimitsVisible: text.includes('physical iPhone performance') && text.includes('dequantizes'),
+      hostAgreementVisible: text.includes('19/20*') && text.includes('PyTorch CPU') && text.includes('not a correctness or accuracy score'),
+      currentLimitsVisible: text.includes('No physical iPhone battery or energy measurement is available yet') && text.includes('floating point to compute'),
       positioningVisible: text.includes('An inspectable AI research prototype with experimental quantized inference.') &&
         text.includes('Small enough to run. Transparent enough to inspect. Rigorous enough to test.'),
-      industryApplicationsVisible: (() => {
-        const section = main?.querySelector('#industry-applications');
-        const content = section?.textContent || '';
-        return Boolean(section?.getAttribute('lang') === 'en') &&
-          section?.querySelectorAll('ol[aria-label="Ten prospective industry applications"] > li').length === 10 &&
-          content.includes('complement large cloud models rather than compete') &&
-          content.includes('The goal isn’t to make money though') &&
-          content.includes('not a commercial venture') &&
-          content.includes('Archon Research Lab') &&
-          content.includes('Offline resilience');
-      })(),
-      resourceBudgetVisible: (() => {
-        const card = main?.querySelector('#industry-applications [aria-labelledby="static-resource-budget"]');
-        const content = card?.textContent || '';
-        return content.includes('B = (E, M, T, S, H)') &&
-          content.includes('not a scalar sum') &&
-          content.includes('Proposed alongside the Triangle Doctrine') &&
-          content.includes('unknown, never zero or invented') &&
-          content.includes('How much useful intelligence can we deliver') &&
-          content.includes('not a proven environmental or privacy benefit');
-      })(),
-      optionalDirectionsVisible: text.includes('Three optional future directions') &&
-        text.includes('not the mission or product launch commitments'),
-      researchRoadmapVisible: Boolean(main?.querySelector('#research-testing')) &&
-        main.querySelectorAll('#research-testing details > summary').length === 7,
-      languageRoundVisible: Boolean(main?.querySelector('#research-testing details:nth-of-type(5)')) &&
-        main.querySelector('#research-testing details:nth-of-type(5)').textContent.includes('Byte Latent Transformer (BLT)') &&
-        main.querySelector('#research-testing details:nth-of-type(5)').textContent.includes('G4LO-informed hybrid approaches'),
-      auditAndHashesVisible: text.includes('776f966ce7dc') && text.includes('4ba92bd') &&
-        text.includes('755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69') &&
-        text.includes('675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd'),
+      industryApplicationsVisible: Boolean(main?.querySelector('a[href="/evidence/"]')),
+      resourceBudgetVisible: Boolean(main?.querySelector('a[href="/math/"]')),
+      optionalDirectionsVisible: text.includes('Research & testing, Device Lab, and the hosted demo remain in English'),
+      researchRoadmapVisible: Boolean(main?.querySelector('a[href="/evidence/"]')),
+      languageRoundVisible: text.includes('English (UK), English (US), Spanish, French, Japanese, Korean, and Ukrainian'),
+      auditAndHashesVisible: !text.includes('776f966ce7dc') && !text.includes('4ba92bd'),
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
       bodyWidth: document.body.scrollWidth,
@@ -772,7 +887,7 @@ try {
   assert.equal(staticHomeAudit.headline, "Intelligence under constraint.");
   assert.ok(staticHomeAudit.howSection.includes("3 apples"));
   assert.equal(staticHomeAudit.glossaryTerms.length, 11);
-  assert.equal(staticHomeAudit.mathHref, "math/#anchor-title");
+  assert.equal(staticHomeAudit.mathHref, "/math/");
   assert.ok(staticHomeAudit.readmeHref);
   assert.ok(staticHomeAudit.worksCitedHref);
   assert.equal(staticHomeAudit.evidenceVisible, true);
@@ -785,35 +900,135 @@ try {
   assert.equal(staticHomeAudit.researchRoadmapVisible, true);
   assert.equal(staticHomeAudit.languageRoundVisible, true);
   assert.equal(staticHomeAudit.auditAndHashesVisible, true);
-  await staticHomePage.evaluate(
-    `document.querySelector('#industry-applications details summary')?.focus()`,
+  await staticHomePage.evaluate(`document.querySelector('a[href="/evidence/"]')?.focus()`);
+  const researchLinkFocused = await staticHomePage.evaluate(
+    `document.activeElement?.getAttribute('href') === '/evidence/'`,
   );
-  await press(staticHomePage, "Enter");
-  const publicDescriptionOpen = await waitFor(
-    () =>
-      staticHomePage.evaluate(
-        `document.querySelector('#industry-applications details')?.open === true`,
-      ),
-    "industry public description opened by keyboard without JavaScript",
-  );
-  await staticHomePage.evaluate(
-    `document.querySelectorAll('#industry-applications details summary')[1]?.focus()`,
-  );
-  await press(staticHomePage, "Enter");
-  const roleDetailsOpen = await waitFor(
-    () =>
-      staticHomePage.evaluate(
-        `document.querySelectorAll('#industry-applications details')[1]?.open === true`,
-      ),
-    "industry role details opened by keyboard without JavaScript",
-  );
-  staticHomeAudit.industryDetailsOpenedByKeyboard =
-    publicDescriptionOpen && roleDetailsOpen;
-  assert.equal(staticHomeAudit.industryDetailsOpenedByKeyboard, true);
+  staticHomeAudit.researchLinkKeyboardAccessible = researchLinkFocused;
+  assert.equal(staticHomeAudit.researchLinkKeyboardAccessible, true);
   assert.ok(staticHomeAudit.pageWidth <= 375);
   assert.ok(staticHomeAudit.bodyWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticHomeTarget });
   staticHomePage.close();
+
+  const { page: staticResearchPage, targetId: staticResearchTarget } = await newPage({
+    disableJavaScript: true,
+    width: 375,
+  });
+  await navigateAndWaitForLoad(
+    staticResearchPage,
+    new URL("/research/", baseUrl).href,
+    "direct no-JavaScript research page",
+  );
+  const staticResearchAudit = await staticResearchPage.evaluate(`(() => {
+    const main = document.querySelector('main#route-reading');
+    const text = main?.innerText || '';
+    const rounds = [...document.querySelectorAll('section[id^="round-"]')];
+    return {
+      inertModuleReferences: document.querySelectorAll('script[type="module"]').length,
+      headline: main?.querySelector('h1')?.textContent?.trim(),
+      roundCount: rounds.length,
+      allRoundsNamed: ['Runtime', 'Quantization', 'Device constraints', 'MathCore', 'Language representation and architecture', 'Safety', 'Human experience'].every((name) => text.includes(name)),
+      byteArchitectureCorrection: text.toLowerCase().includes('strict utf-8 is an input/output constraint') &&
+        text.includes('BLT dynamic byte patches') &&
+        text.includes('not implemented or proven'),
+      industryResearch: Boolean(document.querySelector('#industry-applications')) &&
+        document.querySelector('#industry-applications ol')?.querySelectorAll('li').length === 10,
+      humanBoundaries: text.includes('The human remains the 12th Gate'),
+      iPhonePending: text.includes('no physical acceptance is implied'),
+      viewportWidth: window.innerWidth,
+      pageWidth: document.documentElement.scrollWidth,
+    };
+  })()`);
+  assert.ok(staticResearchAudit.inertModuleReferences > 0);
+  assert.equal(staticResearchAudit.roundCount, 7);
+  assert.equal(staticResearchAudit.allRoundsNamed, true);
+  assert.equal(staticResearchAudit.byteArchitectureCorrection, true);
+  assert.equal(staticResearchAudit.industryResearch, true);
+  assert.equal(staticResearchAudit.humanBoundaries, true);
+  assert.equal(staticResearchAudit.iPhonePending, true);
+  assert.ok(staticResearchAudit.pageWidth <= 375);
+  await staticResearchPage.evaluate(`document.querySelector('#industry-applications summary')?.focus()`);
+  await press(staticResearchPage, "Enter");
+  assert.equal(
+    await staticResearchPage.evaluate(`document.querySelector('#industry-applications details')?.open === true`),
+    true,
+  );
+  await browser.send("Target.closeTarget", { targetId: staticResearchTarget });
+  staticResearchPage.close();
+
+  const { page: staticEvidencePage, targetId: staticEvidenceTarget } = await newPage({
+    disableJavaScript: true,
+    width: 375,
+  });
+  await navigateAndWaitForLoad(
+    staticEvidencePage,
+    new URL("/evidence/", baseUrl).href,
+    "direct no-JavaScript evidence page",
+  );
+  const staticEvidenceAudit = await staticEvidencePage.evaluate(`(() => {
+    const main = document.querySelector('main#route-reading');
+    const text = main?.innerText || '';
+    return {
+      inertModuleReferences: document.querySelectorAll('script[type="module"]').length,
+      sevenRounds: document.querySelectorAll('section[id^="round-"]').length === 7,
+      history: text.includes('19/20') && text.includes('One output changed'),
+      architectureCorrection: text.includes('BLT dynamic byte patches') && text.includes('not implemented or proven'),
+      phoneNotClaimed: text.includes('no physical acceptance is implied'),
+      viewportWidth: window.innerWidth,
+      pageWidth: document.documentElement.scrollWidth,
+    };
+  })()`);
+  assert.ok(staticEvidenceAudit.inertModuleReferences > 0);
+  assert.equal(staticEvidenceAudit.sevenRounds, true);
+  assert.equal(staticEvidenceAudit.history, true);
+  assert.equal(staticEvidenceAudit.architectureCorrection, true);
+  assert.equal(staticEvidenceAudit.phoneNotClaimed, true);
+  assert.ok(staticEvidenceAudit.pageWidth <= 375);
+  await browser.send("Target.closeTarget", { targetId: staticEvidenceTarget });
+  staticEvidencePage.close();
+
+  const { page: staticLabsPage, targetId: staticLabsTarget } = await newPage({
+    disableJavaScript: true,
+    width: 375,
+  });
+  await navigateAndWaitForLoad(
+    staticLabsPage,
+    new URL("/labs/", baseUrl).href,
+    "direct no-JavaScript Device Lab page",
+  );
+  const staticLabsAudit = await staticLabsPage.evaluate(`(() => {
+    const main = document.querySelector('main#route-reading');
+    const text = main?.innerText || '';
+    return {
+      caveat: text.includes('Runtime: Dequantized F32 compute · Not native INT8'),
+      modelBench: text.includes('Offline model bench'),
+      modelFiles: text.includes('Files are not bundled with the page'),
+      expandedHostAgreement: text.includes('77/100') && text.includes('23 changed'),
+      zipLink: Boolean(main?.querySelector('a[href="../downloads/archon-offline-exercise.zip"]')),
+      phoneSteps: Boolean(document.querySelector('#iphone-install-guide')),
+      storageEviction: text.includes('Safari may evict website storage'),
+      pilot: text.includes('54,096-parameter count pilot') && text.includes('5/10') && text.includes('2/10') && text.includes('3/10'),
+      dynamicPatching: text.includes('Dynamic Patching · experimental V0.1') &&
+        text.includes('does not train the model') &&
+        text.includes('not an owner identity system'),
+      noPhoneClaim: text.includes('not evidence of physical iPhone installation'),
+      pageWidth: document.documentElement.scrollWidth,
+    };
+  })()`);
+  assert.equal(staticLabsAudit.caveat, true);
+  assert.equal(staticLabsAudit.modelBench, true);
+  assert.equal(staticLabsAudit.modelFiles, true);
+  assert.equal(staticLabsAudit.expandedHostAgreement, true);
+  assert.equal(staticLabsAudit.zipLink, true);
+  assert.equal(staticLabsAudit.phoneSteps, true);
+  assert.equal(staticLabsAudit.storageEviction, true);
+  assert.equal(staticLabsAudit.pilot, true);
+  assert.equal(staticLabsAudit.dynamicPatching, true);
+  assert.equal(staticLabsAudit.noPhoneClaim, true);
+  assert.ok(staticLabsAudit.pageWidth <= 375);
+  await browser.send("Target.closeTarget", { targetId: staticLabsTarget });
+  staticLabsPage.close();
 
   const { page: staticPage, targetId: staticTarget } = await newPage({
     disableJavaScript: true,
@@ -1165,6 +1380,11 @@ try {
     largeTextAudit: { ...largeTextAudit, label: "200% root-font scaling, Chromium test override" },
   };
 
+  await navigateAndWaitForLoad(
+    onlinePage,
+    new URL("/evidence/#g4lo-math", baseUrl).href,
+    "load the evidence route for PWA and model metadata checks",
+  );
   const pwaMetadata = await onlinePage.evaluate(`(async () => {
     const manifestUrl = document.querySelector('link[rel="manifest"]').href;
     const manifest = await (await fetch(manifestUrl)).json();
@@ -1242,7 +1462,7 @@ try {
   assert.ok(pwaMetadata.labels.some((label) => label.includes("Horizontal displacement")));
   assert.ok(pwaMetadata.labels.some((label) => label.includes("Vertical displacement")));
   assert.ok(pwaMetadata.labels.some((label) => label.includes("F32 reference")));
-  assert.ok(pwaMetadata.labels.some((label) => label.includes("experimental 8-bit")));
+    assert.ok(pwaMetadata.labels.some((label) => label.includes("INT8 weight file")));
   assert.match(pwaMetadata.initialModelStatus, /Not verified/);
   assert.equal(pwaMetadata.modelBundleChecks.length, 2);
   for (const model of pwaMetadata.modelBundleChecks) {
@@ -1269,200 +1489,76 @@ try {
       ),
     "MSC Bigfoot decal loaded from the local project asset",
   );
+  await navigateAndWaitForLoad(
+    onlinePage,
+    baseUrl,
+    "return to homepage for the launch-navigation audit",
+  );
 
   const readingPath = await onlinePage.evaluate(`(() => {
-    const ids = [
-      "hero-title",
-      "plain-language",
-      "approach",
-      "use-archon",
-      "public-demo",
-      "evidence-pilot",
-      "research",
-      "industry-applications",
-      "offline-model-lab",
-      "g4lo-math",
-      "benchmark-lab",
-      "morgan-field-notes",
-    ];
-    const elements = ids.map((id) => document.getElementById(id));
-    const inOrder = elements.every(Boolean) && elements.every(
-      (element, index) => index === 0 ||
-        Boolean(elements[index - 1].compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING),
-    );
     const access = document.querySelector('[data-testid="button-accessibility-settings"]').getBoundingClientRect();
-    const runLink = document.querySelector('[data-testid="link-home-run-archon"]');
     const headerMascot = document.querySelector('[data-testid="header-mascot"]');
-    const bibliographyNote = [...document.querySelectorAll("#research p")]
-      .map((paragraph) => paragraph.textContent?.trim() || "")
-      .find((text) => text.includes("The 4LO repository is private")) || "";
-    const bibliographyLink = document.querySelector(
-      '#research a[href$="docs/works-cited.md"]',
-    );
-    const anchorMathLink = document.querySelector(
-      '#research a[href$="docs/anchor-mathematics.md"]',
-    );
-    const parameterLedgerLink = document.querySelector(
-      '#research [data-testid="link-doc-07"]',
-    );
-    const positioningLink = document.querySelector(
-      '#research a[href$="docs/archon-positioning-2026-12-05.md"]',
-    );
+    const links = [...document.querySelectorAll('#home-destinations a')].map((link) => ({
+      label: link.querySelector("strong")?.textContent?.trim(),
+      href: link.getAttribute("href"),
+    }));
+    const sourceLinks = [...document.querySelectorAll("#research a")].map((link) => link.href);
     return {
-      ids,
-      allSectionsPresent: elements.every(Boolean),
-      beginnerToDemoToSources: inOrder,
-      industryApplicationCount: document.querySelectorAll(
-        '#industry-applications ol[aria-label="Ten prospective industry applications"] > li',
-      ).length,
-      industrySectionLanguage: document.querySelector("#industry-applications")?.getAttribute("lang"),
-      industryDiscoveryLink: document.querySelector('[data-testid="link-industry-applications"]')?.getAttribute("href"),
-      resourceBudgetOnHomepage: (() => {
-        const card = document.querySelector('[data-testid="resource-budget-homepage"]');
-        const content = card?.textContent || "";
-        return Boolean(card) &&
-          content.includes("B = (E, M, T, S, H)") &&
-          content.includes("not a scalar sum") &&
-          content.includes("Proposed alongside the Triangle Doctrine") &&
-          content.includes("unknown, never zero") &&
-          content.includes("correctness and useful output quality") &&
-          content.includes("not a proven environmental or privacy benefit");
-      })(),
-      resourceBudgetMathLink: document.querySelector('[data-testid="link-resource-budget-math"]')?.getAttribute("href"),
-      noStandaloneStatusPanel: !document.querySelector("#status-title"),
-      agenticPositioning: {
-        title: document.querySelector("#hero-title")?.textContent?.trim() || "",
-        positioning: document.querySelector("[data-testid='home-positioning']")?.textContent?.trim() || "",
-        subtitle: document.querySelector("[data-testid='home-subtitle']")?.textContent?.trim() || "",
-        intro: document.querySelector("[data-testid='home-question']")?.textContent?.trim() || "",
-        positioningLink: positioningLink?.href || "",
-      },
-      layerLabels: {
-        reading: document.querySelector('[data-testid="reading-layer-label"]')?.innerText?.trim() || "",
-        lab: document.querySelector('[data-testid="interactive-layer-label"]')?.innerText?.trim() || "",
-      },
-      detailedReferencesCollapsed: document.querySelector('[data-testid="technical-reference-links"]')?.open === false,
-      conversationStarterCollapsed: document.querySelector('[data-testid="conversation-starter"]')?.open === false,
-      sourceContextCollapsed: document.querySelector('[data-testid="source-context-details"]')?.open === false,
-      offlinePilotEvidenceCollapsed: document.querySelector('[data-testid="offline-pilot-evidence"]')?.open === false,
-      g4loUnresolvedDetailsCollapsed: document.querySelector('[data-testid="g4lo-unresolved-details"]')?.open === false,
-      defaultMathDisplay: document.querySelector("#site-math-display")?.value,
-      storyLinks: {
-        math: document.querySelector('[data-testid="link-story-math"]')?.getAttribute("href"),
-        docs: document.querySelector('[data-testid="link-story-docs"]')?.getAttribute("href")
-      },
-      heroLinks: [...document.querySelectorAll('#home-destinations a')].map((link) => ({
-        label: link.querySelector("strong")?.textContent?.trim(),
-        href: link.getAttribute("href"),
-      })),
-      modelDemoHasGenerator: Boolean(
-        document.querySelector('#public-demo [data-testid="button-run-public-demo"]'),
-      ),
+      headline: document.querySelector("#hero-title")?.textContent?.trim(),
+      positioning: document.querySelector("[data-testid='home-positioning']")?.textContent?.trim(),
+      subtitle: document.querySelector("[data-testid='home-subtitle']")?.textContent?.trim(),
+      intro: document.querySelector("[data-testid='home-question']")?.textContent?.trim(),
+      links,
+      researchRoute: links.some((link) => link.href === "/evidence/"),
+      evidenceRoute: links.some((link) => link.href === "/labs/"),
+      mathRoute: links.some((link) => link.href === "/math/#anchor-title") &&
+        links.some((link) => link.href === "/math/#ledger"),
+      researchSeparated: !document.querySelector("#research-testing") &&
+        !document.querySelector("#industry-applications"),
+      benchmarkSeparated: !document.querySelector("#benchmark-lab") &&
+        Boolean(document.querySelector("#g4lo-math")),
+      documentationPresent: Boolean(document.querySelector("#research")),
+      workCitedLink: sourceLinks.some((href) => href.endsWith("/docs/works-cited.md")),
+      noPrivateRepositoryLink: !sourceLinks.some((href) => href.includes("github.com/brogrizzly/4lo/")),
       headerMascot: {
         loaded: Boolean(headerMascot?.complete && headerMascot.naturalWidth > 0),
         source: headerMascot?.getAttribute("src") || "",
       },
-      headerBrandImageCount: document.querySelectorAll(".site-header img").length,
       brandMark: {
         monogram: document.querySelector(".brand-monogram")?.textContent?.trim(),
         wordmark: [...(document.querySelector(".brand-mark")?.children || [])]
           .find((child) => child.classList.contains("text-[17px]"))?.textContent?.trim(),
       },
+      accessTarget: access.width >= 44 && access.height >= 44,
+      runLabel: document.querySelector('[data-testid="link-home-run-archon"]')?.innerText?.trim(),
+      runHref: document.querySelector('[data-testid="link-home-run-archon"]')?.getAttribute("href"),
       noLaunchMenu: !document.querySelector('[data-testid="button-launch-menu"]'),
       noSeparateHamburger: !document.querySelector('[data-testid="button-menu"]'),
-      accessibilityControlVisible: access.width >= 44 && access.height >= 44,
-      runLinkAccessible: runLink?.innerText?.trim(),
-      runLinkTarget: runLink?.getAttribute("href"),
-      bodyChatDockPosition: getComputedStyle(document.querySelector(".archon-chat-dock")).position,
-      readingLayerLabel: document.querySelector('[data-testid="reading-layer-label"]')?.innerText?.trim() || "",
-      bibliographyNote,
-      bibliographyLinkText: bibliographyLink?.innerText || "",
-      bibliographyLinkHref: bibliographyLink?.href || "",
-      anchorMathLinkText: anchorMathLink?.innerText || "",
-      parameterLedgerLinkText: parameterLedgerLink?.textContent?.trim() || "",
-      parameterLedgerLinkHref: parameterLedgerLink?.href || "",
-      worksCitedPosition: [...document.querySelectorAll("#research .research-link")]
-        .findIndex((link) => link.href.endsWith("docs/works-cited.md")),
-      worksCitedLinkCount: [...document.querySelectorAll("#research .research-link")]
-        .filter((link) => link.href.endsWith("docs/works-cited.md")).length,
-      noPrivateRepositoryLink: ![...document.querySelectorAll("#research a")]
-        .some((link) => link.href.includes("github.com/brogrizzly/4lo/")),
-      bigfootAtBottom:
-        document.querySelector("#top")?.lastElementChild?.id === "morgan-field-notes",
+      bigfootAtBottom: document.querySelector("#top")?.lastElementChild?.id === "morgan-field-notes",
     };
   })()`);
-  assert.equal(readingPath.allSectionsPresent, true);
-  assert.equal(readingPath.beginnerToDemoToSources, true);
-  assert.equal(readingPath.industryApplicationCount, 10);
-  assert.equal(readingPath.industrySectionLanguage, "en");
-  assert.equal(readingPath.industryDiscoveryLink, "#industry-applications");
-  assert.equal(readingPath.resourceBudgetOnHomepage, true);
-  assert.equal(readingPath.resourceBudgetMathLink, "/math/#resource-budget");
-  assert.equal(readingPath.noStandaloneStatusPanel, true);
-  assert.equal(readingPath.agenticPositioning.title, "Intelligence under constraint.");
-  assert.equal(readingPath.agenticPositioning.positioning, "An inspectable AI research prototype with experimental quantized inference.");
-  assert.equal(readingPath.agenticPositioning.subtitle, "Small enough to run. Transparent enough to inspect. Rigorous enough to test.");
-  assert.equal(
-    readingPath.agenticPositioning.intro,
-    "Can we build useful AI that runs locally, consumes fewer resources and shows its work?",
-  );
-  assert.equal(
-    readingPath.agenticPositioning.positioningLink,
-    "https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-positioning-2026-12-05.md",
-  );
-  assert.equal(readingPath.detailedReferencesCollapsed, true);
-  assert.equal(readingPath.conversationStarterCollapsed, true);
-  assert.equal(readingPath.sourceContextCollapsed, true);
-  assert.equal(readingPath.offlinePilotEvidenceCollapsed, true);
-  assert.equal(readingPath.g4loUnresolvedDetailsCollapsed, true);
-  assert.equal(readingPath.defaultMathDisplay, "words");
-  assert.deepEqual(readingPath.storyLinks, {
-    math: "/math/",
-    docs: "#research",
-  });
-  assert.deepEqual(readingPath.heroLinks.map(({ label }) => label), [
-    "Run Archon",
-    "Research & testing",
-    "Explore Anchor",
-    "Device Lab",
-    "Inspect Ledger",
-  ]);
-  assert.equal(readingPath.heroLinks[0].href, "#public-demo");
-  assert.equal(readingPath.heroLinks[1].href, "#research-testing");
-  assert.match(readingPath.heroLinks[2].href, /\/math\/#anchor-title$/);
-  assert.equal(readingPath.heroLinks[3].href, "#benchmark-lab");
-  assert.match(readingPath.heroLinks[4].href, /\/math\/#ledger$/);
-  assert.equal(readingPath.modelDemoHasGenerator, true);
+  assert.equal(readingPath.headline, "Intelligence under constraint.");
+  assert.equal(readingPath.positioning, "An inspectable AI research prototype with experimental quantized inference.");
+  assert.equal(readingPath.subtitle, "Small enough to run. Transparent enough to inspect. Rigorous enough to test.");
+  assert.equal(readingPath.intro, "Can we build useful AI that runs locally, consumes fewer resources and shows its work?");
+  assert.equal(readingPath.links.length, 5);
+  assert.equal(readingPath.researchRoute, true);
+  assert.equal(readingPath.evidenceRoute, true);
+  assert.equal(readingPath.mathRoute, true);
+  assert.equal(readingPath.researchSeparated, true);
+  assert.equal(readingPath.benchmarkSeparated, true);
+  assert.equal(readingPath.documentationPresent, true);
+  assert.equal(readingPath.workCitedLink, true);
+  assert.equal(readingPath.noPrivateRepositoryLink, true);
   assert.equal(readingPath.headerMascot.loaded, true);
   assert.match(readingPath.headerMascot.source, /runway-msc-bigfoot-decal-144/);
-  assert.equal(readingPath.headerBrandImageCount, 1);
   assert.equal(readingPath.brandMark.monogram, "A");
   assert.equal(readingPath.brandMark.wordmark, "archon.");
   assert.equal(readingPath.noLaunchMenu, true);
   assert.equal(readingPath.noSeparateHamburger, true);
-  assert.equal(readingPath.accessibilityControlVisible, true);
-  assert.match(readingPath.runLinkAccessible, /Run Archon/);
-  assert.equal(readingPath.runLinkTarget, "#public-demo");
-  assert.notEqual(readingPath.bodyChatDockPosition, "fixed");
-  assert.match(readingPath.layerLabels.reading, /READ \/ STATIC GUIDE/);
-  assert.match(readingPath.layerLabels.lab, /LAB \/ USER-TRIGGERED/);
-  assert.match(readingPath.bibliographyNote, /The 4LO repository is private/);
-  assert.match(readingPath.bibliographyNote, /selected original sources in its own Works Cited/);
-  assert.match(readingPath.bibliographyNote, /G4LO is the broader foundational architecture/);
-  assert.match(readingPath.bibliographyLinkText, /Archon Works Cited/);
-  assert.equal(
-    readingPath.bibliographyLinkHref,
-    "https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md",
-  );
-  assert.equal(readingPath.worksCitedPosition, 2);
-  assert.equal(readingPath.worksCitedLinkCount, 1);
-  assert.match(readingPath.anchorMathLinkText, /Anchor formula notes/);
-  assert.match(readingPath.parameterLedgerLinkText, /2B candidate parameter count/);
-  assert.equal(
-    readingPath.parameterLedgerLinkHref,
-    "https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-2b-parameter-ledger.md",
-  );
-  assert.equal(readingPath.noPrivateRepositoryLink, true);
+  assert.equal(readingPath.accessTarget, true);
+  assert.match(readingPath.runLabel, /Run Archon/);
+  assert.equal(readingPath.runHref, "#public-demo");
   assert.equal(readingPath.bigfootAtBottom, true);
 
   const homepageWidthAudits = [];
@@ -1685,6 +1781,15 @@ try {
   );
   assert.equal(accessibilityEscape, true);
 
+  await navigateAndWaitForLoad(
+    onlinePage,
+    new URL("/evidence/#g4lo-math", baseUrl).href,
+    "open interactive G4LO math exercise",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('#g4lo-math'))`),
+    "G4LO math exercise loaded on the evidence route",
+  );
   await onlinePage.evaluate(`(() => {
     const control = document.querySelector('#site-math-display');
     control.value = 'words';
@@ -1846,6 +1951,7 @@ try {
   assert.ok(installInstructions.steps.join(" ").includes("Add to Home Screen"));
   await press(onlinePage, "Enter");
 
+  await navigateAndWaitForLoad(onlinePage, baseUrl, "return to home launch menu");
   const axTree = await onlinePage.send("Accessibility.getFullAXTree");
   const topDestinationNames = axTree.nodes
     .filter((node) => node.role?.value === "link")
@@ -1875,16 +1981,331 @@ try {
   );
   await waitFor(
     () => onlinePage.evaluate(
-      `location.hash === '#benchmark-lab' &&
-       document.activeElement?.id === 'benchmark-lab'`,
+      `location.pathname === '/labs/' &&
+       Boolean(document.querySelector('#benchmark-lab'))`,
     ),
-    "Device Lab link focused the existing Benchmark Lab",
+    "Device Lab link opened /labs/ with its benchmark available",
   );
+  const runtimeCaveats = await onlinePage.evaluate(`(() => {
+    const expected = 'Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.';
+    const compareNotice = document.querySelector('[data-testid="runtime-caveat-compare"]');
+    const compareButton = document.querySelector('[data-testid="button-g4lo-compare"]');
+    const benchmarkNotice = document.querySelector('[data-testid="runtime-caveat-benchmark"]');
+    const benchmarkButton = document.querySelector('[data-testid="benchmark-start"]');
+    return {
+      expected,
+      compareText: compareNotice?.textContent?.trim(),
+      benchmarkText: benchmarkNotice?.textContent?.trim(),
+      compareBeforeAction: Boolean(compareNotice && compareButton &&
+        compareNotice.compareDocumentPosition(compareButton) & Node.DOCUMENT_POSITION_FOLLOWING),
+      benchmarkBeforeAction: Boolean(benchmarkNotice && benchmarkButton &&
+        benchmarkNotice.compareDocumentPosition(benchmarkButton) & Node.DOCUMENT_POSITION_FOLLOWING),
+    };
+  })()`);
+  assert.equal(runtimeCaveats.compareText, runtimeCaveats.expected);
+  assert.equal(runtimeCaveats.benchmarkText, runtimeCaveats.expected);
+  assert.equal(runtimeCaveats.compareBeforeAction, true);
+  assert.equal(runtimeCaveats.benchmarkBeforeAction, true);
 
   const onlineComparison = await loadAndCompare(onlinePage);
   assert.match(onlineComparison.geometry, /Normalized denominator \(unitless\): 5/);
   assert.match(onlineComparison.reference, /Raw model continuation/i);
   assert.match(onlineComparison.experimental8bit, /Raw model continuation/i);
+
+  await onlinePage.evaluate(`document.querySelector('#dynamic-patching')?.scrollIntoView({ block: 'start' })`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="dynamic-patching-lab"]'))`),
+    "Dynamic Patching experiment loaded without another model bundle",
+  );
+  await onlinePage.evaluate(`(() => {
+    const select = document.querySelector('[data-testid="dynamic-patch-choice"]');
+    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+    setter.call(select, 'dpv01-runtime-cap-8');
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await clickElement(onlinePage, '[data-testid="review-dynamic-patch"]');
+  await waitFor(
+    () => onlinePage.evaluate(
+      `document.querySelector('[data-testid="patch-after"]')?.innerText.includes('8 generated tokens')`,
+    ),
+    "bounded runtime patch validated and previewed",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(
+      `!document.querySelector('[data-testid="review-dynamic-patch"]').disabled &&
+       document.querySelector('[data-testid="dynamic-patch-status"]')?.innerText.includes('passed the local V0.1 checks')`,
+    ),
+    "patch proposal and local journal transaction finish",
+  );
+  const patchPreview = await onlinePage.evaluate(`({
+    manifest: document.querySelector('[data-testid="dynamic-patch-inspector"]')?.innerText || '',
+    before: document.querySelector('[data-testid="patch-before"]')?.innerText || '',
+    after: document.querySelector('[data-testid="patch-after"]')?.innerText || '',
+    capBeforeApproval: document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText || '',
+    approvalDisabled: document.querySelector('[data-testid="approve-dynamic-patch"]')?.disabled,
+    activationDisabled: document.querySelector('[data-testid="activate-dynamic-patch"]')?.disabled,
+    byteSize: document.querySelector('[data-testid="dynamic-patching-lab"]')?.innerText.match(/Package size\\s+(\\d+) bytes/)?.[1] || ''
+  })`);
+  assert.match(patchPreview.manifest, /payloadSha256/);
+  assert.match(patchPreview.manifest, /maxGeneratedTokens/);
+  assert.match(patchPreview.before, /16 generated tokens/);
+  assert.match(patchPreview.after, /8 generated tokens/);
+  assert.match(patchPreview.capBeforeApproval, /16 \/ 16 tokens/);
+  assert.equal(patchPreview.approvalDisabled, true);
+  assert.equal(patchPreview.activationDisabled, true);
+  assert.ok(Number(patchPreview.byteSize) > 0);
+
+  await onlinePage.evaluate(`document.querySelector('[data-testid="dynamic-patch-approval-check"]').click()`);
+  await clickElement(onlinePage, '[data-testid="approve-dynamic-patch"]');
+  await waitFor(
+    () => onlinePage.evaluate(
+      `!document.querySelector('[data-testid="activate-dynamic-patch"]').disabled`,
+    ),
+    "explicit patch approval recorded separately from activation",
+  );
+
+  // Start a real BPE comparison and verify activation is unavailable while the
+  // shared worker is busy. The domain suite exercises the underlying busy gate.
+  const busyBoundaryLock = await onlinePage.evaluate(`(async () => {
+      document.querySelector('[data-testid="button-g4lo-compare"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const compare = document.querySelector('[data-testid="button-g4lo-compare"]');
+      const activate = document.querySelector('[data-testid="activate-dynamic-patch"]');
+      return {
+        compareDisabled: Boolean(compare?.disabled),
+        activationDisabled: Boolean(activate?.disabled),
+      };
+    })()`);
+  assert.equal(busyBoundaryLock.compareDisabled, true);
+  assert.equal(busyBoundaryLock.activationDisabled, true);
+  await waitFor(
+    () => onlinePage.evaluate(
+      `!document.querySelector('[data-testid="button-g4lo-compare"]').disabled`,
+    ),
+    "real BPE inference reaches an idle boundary",
+  );
+
+  // The transition lock is set synchronously before IndexedDB preparation. Even
+  // a forced click on Compare in that same task must not post another worker job.
+  const transitionLockAttempt = await onlinePage.evaluate(`(() => {
+    let forbiddenComparePosts = 0;
+    const originalPostMessage = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function(message, ...args) {
+      if (window.__countPatchTransitionCompare && message?.type === 'compare') {
+        forbiddenComparePosts += 1;
+      }
+      return originalPostMessage.call(this, message, ...args);
+    };
+    window.__countPatchTransitionCompare = true;
+    document.querySelector('[data-testid="activate-dynamic-patch"]').click();
+    const compare = document.querySelector('[data-testid="button-g4lo-compare"]');
+    compare.disabled = false;
+    compare.click();
+    window.__countPatchTransitionCompare = false;
+    return forbiddenComparePosts;
+  })()`);
+  assert.equal(transitionLockAttempt, 0, "no compare request may start during the activation transaction");
+  await waitFor(
+    () => onlinePage.evaluate(
+      `document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText.includes('dpv01-runtime-cap-8') &&
+       document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText.includes('8 / 16 tokens') &&
+       document.querySelector('[data-testid="dynamic-patch-runtime-status"]')?.innerText.includes('8 / 16 tokens')`,
+    ),
+    "approved runtime overlay activated and passed into the existing BPE worker",
+  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="button-g4lo-compare"]').click()`);
+  await waitFor(
+    () => onlinePage.evaluate(
+      `document.querySelector('[data-testid="output-f32-reference"]')?.innerText.includes('Generated 8 tokens')`,
+    ),
+    "patched BPE run observes the reduced generation cap",
+  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="dynamic-patch-events"]')?.closest('details')?.setAttribute('open', '')`);
+  const patchJournal = await onlinePage.evaluate(`({
+    events: document.querySelector('[data-testid="dynamic-patch-events"]')?.innerText || '',
+    documentWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+    labelledChoice: document.querySelector('label[for="dynamic-patch-choice"]')?.innerText || '',
+    focusableApproval: (() => {
+      const target = document.querySelector('[data-testid="dynamic-patch-inspector"]');
+      target.focus();
+      return document.activeElement === target;
+    })()
+  })`);
+  assert.match(patchJournal.events, /Proposal recorded/);
+  assert.match(patchJournal.events, /Human approval recorded/);
+  assert.match(patchJournal.events, /Patch activated/);
+  assert.ok(patchJournal.documentWidth <= patchJournal.viewportWidth);
+  assert.equal(patchJournal.focusableApproval, true);
+  assert.match(patchJournal.labelledChoice, /Choose a built-in data-only patch/);
+  const patchViewportChecks = [];
+  for (const width of [375, 390, 430]) {
+    await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    patchViewportChecks.push(await onlinePage.evaluate(`({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      section: Math.round(document.querySelector('[data-testid="dynamic-patching-lab"]').getBoundingClientRect().width)
+    })`));
+  }
+  assert.ok(patchViewportChecks.every((item) => item.document <= item.viewport));
+  await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+
+  await onlinePage.evaluate(`document.querySelector('#backpropagation-lab')?.scrollIntoView({ block: 'start' })`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="backpropagation-lab"]'))`),
+    "Backpropagation Lab loaded as a separate scalar fixture",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-baseline-status"]')?.innerText.includes('SHA-256')`),
+    "immutable scalar-fixture baseline hash became available",
+  );
+  const scalarDefault = await onlinePage.evaluate(`({
+    preview: document.querySelector('[data-testid="backprop-trace-step--1"]')?.innerText || '',
+    overlay: document.querySelector('[data-testid="backprop-candidate-overlay"]')?.innerText || '',
+    textPlot: document.querySelector('[data-testid="backprop-error-plot-text"]')?.innerText || '',
+    quantVanishing: document.querySelector('[data-testid="backprop-quantization-example-1"]')?.innerText || '',
+    quantCrossing: document.querySelector('[data-testid="backprop-quantization-example-2"]')?.innerText || '',
+    inputLabel: document.querySelector('label[for="backprop-eta"]')?.innerText || ''
+  })`);
+  for (const expected of ["2.5", "-27", "0.05", "1.35", "3.85", "20.25", "0.2025"]) {
+    assert.ok(scalarDefault.preview.includes(expected), `Default scalar preview must include ${expected}.`);
+  }
+  assert.match(scalarDefault.overlay, /No candidate overlay/);
+  assert.match(scalarDefault.textPlot, /e0=/);
+  assert.match(scalarDefault.quantVanishing, /q = 10/);
+  assert.match(scalarDefault.quantCrossing, /q = 11/);
+  assert.match(scalarDefault.inputLabel, /Learning rate/);
+  await onlinePage.send("Accessibility.getFullAXTree").then((tree) => {
+    assert.ok(
+      tree.nodes.some((node) => node.role?.value === "image" && /Scalar error by update step/.test(node.name?.value || "")),
+      "The scalar plot must have an accessible image name.",
+    );
+  });
+
+  await clickElement(onlinePage, '[data-testid="button-backprop-eta-one-eighteenth"]');
+  await clickElement(onlinePage, '[data-testid="button-backprop-apply-step"]');
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-candidate-overlay"]')?.innerText.includes('Candidate: w = 4')`),
+    "exact 1/18 update reached the one-step fixed point",
+  );
+  const oneStepBoundary = await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-trace-step--1"]')?.innerText || ''`);
+  assert.match(oneStepBoundary, /one step|one-step/i);
+  assert.match(oneStepBoundary, /Loss after\s+0/);
+
+  await clickElement(onlinePage, '[data-testid="button-backprop-eta-one-ninth"]');
+  await clickElement(onlinePage, '[data-testid="button-backprop-apply-step"]');
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-status"]')?.innerText.includes('rejected')`),
+    "governed mode rejected the exact persistent-oscillation boundary",
+  );
+  assert.match(
+    await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-candidate-overlay"]')?.innerText || ''`),
+    /Candidate: w = 4/,
+    "A rejected step must leave the prior scalar candidate unchanged.",
+  );
+
+  await clickElement(onlinePage, '[data-testid="button-backprop-discard-overlay"]');
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-baseline-status"]')?.innerText.includes('original scalar-fixture bytes and SHA-256 verified')`),
+    "discard reread and verified the immutable base bytes and hash",
+  );
+  assert.match(
+    await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-candidate-overlay"]')?.innerText || ''`),
+    /No candidate overlay/,
+  );
+
+  await onlinePage.evaluate(`(() => {
+    const input = document.querySelector('[data-testid="input-backprop-eta"]');
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setter.call(input, '0.2');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('[data-testid="radio-backprop-educational"]').click();
+  })()`);
+  await clickElement(onlinePage, '[data-testid="button-backprop-apply-step"]');
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-candidate-overlay"]')?.innerText.includes('Candidate: w = 7.9')`),
+    "educational mode displayed the unstable scalar candidate without changing model weights",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="backprop-trace-step-0"]'))`),
+    "educational update trace became visible",
+  );
+  const unstableScalarTrace = await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-trace-step-0"]')?.innerText || ''`);
+  assert.match(unstableScalarTrace, /divergence/);
+  assert.match(unstableScalarTrace, /Loss after/);
+  assert.match(unstableScalarTrace, /Loss before/);
+  assert.match(
+    await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-quantization-preview"]')?.innerText || ''`),
+    /not native INT8 computation/i,
+  );
+
+  await onlinePage.evaluate(`document.querySelector('#backprop-eta').focus()`);
+  await press(onlinePage, "Tab");
+  assert.equal(
+    await onlinePage.evaluate(`document.activeElement?.dataset?.testid || ''`),
+    "button-backprop-eta-zero",
+    "The learning-rate controls must remain keyboard reachable in DOM order.",
+  );
+  const backpropViewportChecks = [];
+  for (const width of [375, 390, 430]) {
+    await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    backpropViewportChecks.push(await onlinePage.evaluate(`({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      section: Math.round(document.querySelector('[data-testid="backpropagation-lab"]').getBoundingClientRect().width)
+    })`));
+  }
+  assert.ok(backpropViewportChecks.every((item) => item.document <= item.viewport), "The scalar lab must not cause horizontal page overflow at 375, 390, or 430px.");
+  await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await onlinePage.evaluate(`document.documentElement.style.fontSize = '24px'`);
+  const largeTextOverflow = await onlinePage.evaluate(`document.documentElement.scrollWidth > window.innerWidth`);
+  assert.equal(largeTextOverflow, false, "The lab must remain within the viewport at increased root text size.");
+  await onlinePage.evaluate(`document.documentElement.style.fontSize = ''`);
+  await onlinePage.evaluate(`document.querySelector('[data-testid="button-backprop-discard-overlay"]').click()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="backprop-baseline-status"]')?.innerText.includes('original scalar-fixture bytes and SHA-256 verified')`),
+    "educational candidate was discarded and immutable base reverified",
+  );
+
+  await navigateAndWaitForLoad(
+    onlinePage,
+    new URL("/evidence/#backpropagation-roadmap", baseUrl).toString(),
+    "open the no-JS-backed Evidence route with its interactive roadmap",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('#backpropagation-roadmap') && document.querySelectorAll('#backpropagation-roadmap li').length === 7)`),
+    "Evidence route exposes all seven Backpropagation stages",
+  );
+  const stage01Evidence = await onlinePage.evaluate(`({
+    language: document.querySelector('#backpropagation-roadmap')?.getAttribute('lang'),
+    status: document.querySelector('#backprop-stage-01')?.innerText || '',
+    future: [...document.querySelectorAll('#backpropagation-roadmap li')].slice(1).map((node) => node.innerText).join(' ')
+  })`);
+  assert.equal(stage01Evidence.language, "en");
+  assert.match(stage01Evidence.status, /Scalar baseline/);
+  assert.match(stage01Evidence.future, /G4LO-constrained updates/);
+  assert.match(stage01Evidence.future, /Physical iPhone resources/);
+  await navigateAndWaitForLoad(onlinePage, baseUrl, "return to home after Backpropagation Lab checks");
 
   const chatNetworkEventStart = onlinePage.events.length;
   const chatOpen = await openChat(onlinePage);
@@ -2219,16 +2640,20 @@ try {
   });
   assert.deepEqual(chatExternalRequests, [], "Chat and its speech test must not call a third-party endpoint.");
 
-  await onlinePage.evaluate(
-    `document.querySelector('[data-testid="link-home-device-lab"]').click()`,
-  );
+  await onlinePage.evaluate(`(() => {
+    const lab = document.querySelector('#benchmark-lab');
+    if (!lab) throw new Error('Benchmark Lab is not on the evidence route.');
+    history.pushState(null, '', '#benchmark-lab');
+    lab.scrollIntoView({ block: 'start' });
+    lab.focus();
+  })()`);
   await waitFor(
     () =>
       onlinePage.evaluate(
         `location.hash === '#benchmark-lab' &&
          document.activeElement?.id === 'benchmark-lab'`,
       ),
-    "Launch menu navigation and keyboard focus to Benchmark Lab",
+    "Evidence-route navigation and keyboard focus to Benchmark Lab",
   );
   const benchmarkNetworkStart = onlinePage.events.length;
   await onlinePage.evaluate(`(() => {
@@ -2294,20 +2719,23 @@ try {
         .set.call(input, value);
       input.dispatchEvent(new Event('input', { bubbles: true }));
     };
-    setValue('[data-testid="manual-startBatteryPercent"]', '90');
-    setValue('[data-testid="manual-endBatteryPercent"]', '80');
-    setValue('[data-testid="manual-elapsedMinutes"]', '5');
+    setValue('[data-testid="manual-startBatteryPercent"]', '');
+    setValue('[data-testid="manual-endBatteryPercent"]', '');
+    setValue('[data-testid="manual-elapsedMinutes"]', '');
+    setValue('[data-testid="manual-browserDescription"]', 'Browser version not measured in this form test');
+    setValue('[data-testid="manual-failureNotes"]', '');
     document.querySelector('[data-testid="benchmark-observation-finish"]').click();
   })()`);
   const manualObservationResult = await onlinePage.evaluate(`(() => ({
     text: document.querySelector('[data-testid="benchmark-device-protocol"]').innerText,
     pairWindow: document.querySelector('[data-testid="benchmark-device-protocol"]')
-      .innerText.includes('This window contains 3 paired runs.')
+      .innerText.includes('This window contains 3 paired runs.'),
+    batteryNotRecorded: document.querySelector('[data-testid="benchmark-device-protocol"]')
+      .innerText.includes('Battery change') &&
+      document.querySelector('[data-testid="benchmark-device-protocol"]').innerText.includes('Not recorded')
   }))()`);
-  assert.match(manualObservationResult.text, /10\.0 percentage points/);
-  assert.match(manualObservationResult.text, /120\.00 pp\/hour/);
-  assert.match(manualObservationResult.text, /0\.30 pairs\/pp/);
   assert.equal(manualObservationResult.pairWindow, true);
+  assert.equal(manualObservationResult.batteryNotRecorded, true);
   await onlinePage.evaluate(
     `document.querySelector('[data-testid="benchmark-add-manual-record"]').click()`,
   );
@@ -2399,7 +2827,8 @@ try {
   const exportedReport = JSON.parse(
     await readFile(path.join(profile, exportedFile), "utf8"),
   );
-  assert.equal(exportedReport.format, "archon-local-benchmark-export-v1");
+  assert.equal(exportedReport.format, "archon-local-benchmark-export-v2");
+  assert.equal(exportedReport.releaseConsent.forPublicRelease, false);
   assert.equal(exportedReport.records.length, 3);
   assert.ok(exportedReport.records.some((record) => record.cases.length === 3));
   assert.ok(
@@ -2408,8 +2837,10 @@ try {
         record.mode === "manual-control" &&
         record.manualObservations.windowStartedAfterPairs === 0 &&
         record.manualObservations.windowFinishedAfterPairs === 3 &&
-        record.manualObservations.startBatteryPercent === "90" &&
-        record.manualObservations.endBatteryPercent === "80",
+        record.manualObservations.startBatteryPercent === "" &&
+        record.manualObservations.endBatteryPercent === "" &&
+        record.manualObservations.airplaneModeObservation === "unknown" &&
+        record.manualObservations.browserDescription === "Browser version not measured in this form test",
     ),
   );
   assert.ok(
@@ -2422,6 +2853,30 @@ try {
     ),
   );
   assert.match(exportedReport.note, /not uploaded/i);
+  const { page: importPage, targetId: importTarget } = await newPage({
+    url: new URL("/evidence/#benchmark-lab", baseUrl).href,
+  });
+  await waitFor(
+    () => importPage.evaluate(`Boolean(document.querySelector('[data-testid="benchmark-import"]'))`),
+    "open a fresh page for benchmark JSON import",
+  );
+  await selectFile(importPage, '[data-testid="benchmark-import"]', path.join(profile, exportedFile));
+  const importResult = await waitFor(
+    () => importPage.evaluate(`(() => {
+      const status = document.querySelector('[data-testid="benchmark-import-status"]')?.innerText || '';
+      const consent = document.querySelector('[data-testid="benchmark-public-release-consent"]');
+      const records = document.querySelectorAll('[data-testid^="benchmark-record-"]').length;
+      return status.includes('Imported 3 dated records') ? {
+        status, consentChecked: consent?.checked, records
+      } : null;
+    })()`),
+    "validated local import keeps the imported public-consent choice unchecked",
+  );
+  assert.equal(importResult.consentChecked, false);
+  assert.equal(importResult.records, 3);
+  assert.match(importResult.status, /Nothing was uploaded or saved automatically/);
+  await browser.send("Target.closeTarget", { targetId: importTarget });
+  importPage.close();
   const benchmarkNetworkRequests = onlinePage.events
     .slice(benchmarkNetworkStart)
     .filter((event) => event.method === "Network.requestWillBeSent")
@@ -2445,18 +2900,20 @@ try {
       cachedAssetCount: cachedUrls.length,
       weightFilesCached: cachedUrls.some((url) => url.endsWith('.safetensors')),
       shellStatus: document.querySelector('[data-testid="offline-app-status"]').innerText,
-      modelStatus: document.querySelector('[data-testid="model-files-status"]').innerText
+      modelStatus: document.querySelector('[data-testid="model-files-status"]').innerText,
+      storageStatus: document.querySelector('[data-testid="public-model-storage-status"]').innerText
     };
   })()`);
   assert.ok(cacheSummary.cacheNames.some((name) => name.startsWith("archon-offline-shell-")));
   assert.equal(cacheSummary.weightFilesCached, false);
-  assert.match(cacheSummary.modelStatus, /loaded for this session/i);
+  assert.match(cacheSummary.modelStatus, /not verified in this session/i);
+  assert.match(cacheSummary.storageStatus, /files were re-verified and saved locally/i);
 
   await browser.send("Target.closeTarget", { targetId: onlineTarget });
   onlinePage.close();
 
   const { page: backgroundPage, targetId: backgroundTarget } = await newPage({
-    url: `${baseUrl}#g4lo-math`,
+    url: new URL("/evidence/#g4lo-math", baseUrl).href,
   });
   await waitFor(
     () =>
@@ -2464,6 +2921,10 @@ try {
         `Boolean(document.querySelector('#g4lo-math') && navigator.serviceWorker.controller)`,
       ),
     "background-stop test page and cached app shell",
+  );
+  await waitFor(
+    () => backgroundPage.evaluate(`Boolean(document.querySelector('#benchmark-lab'))`),
+    "Benchmark Lab mounted on the background test page",
   );
   await loadSavedAndCompare(backgroundPage);
   await backgroundPage.evaluate(`(() => {
@@ -2631,9 +3092,13 @@ try {
   await backgroundPage.evaluate(
     `document.querySelector('[data-testid="button-chat-close"]').click()`,
   );
-  await backgroundPage.evaluate(
-    `document.querySelector('[data-testid="link-home-device-lab"]').click()`,
-  );
+  await backgroundPage.evaluate(`(() => {
+    const lab = document.querySelector('#benchmark-lab');
+    if (!lab) throw new Error('Benchmark Lab is not on the evidence route.');
+    history.pushState(null, '', '#benchmark-lab');
+    lab.scrollIntoView({ block: 'start' });
+    lab.focus();
+  })()`);
   await waitFor(
     () =>
       backgroundPage.evaluate(
@@ -2703,7 +3168,7 @@ try {
   backgroundPage.close();
 
   const { page: offlinePage, targetId: offlineTarget } = await newPage({
-    url: `${baseUrl}#g4lo-math`,
+    url: new URL("/evidence/#g4lo-math", baseUrl).href,
     offline: true,
   });
   await waitFor(
@@ -2715,12 +3180,23 @@ try {
       ),
     "fresh offline tab relaunch from the cached app shell",
   );
+  await waitFor(
+    () => offlinePage.evaluate(`Boolean(document.querySelector('#benchmark-lab'))`),
+    "Benchmark Lab mounted after offline relaunch",
+  );
+  await waitFor(
+    () => offlinePage.evaluate(
+      `Boolean(document.querySelector('[data-testid="dynamic-patching-lab"]')) &&
+       document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText.includes('8 / 16 tokens')`,
+    ),
+    "saved Dynamic Patching overlay restored after offline relaunch",
+  );
   const offlineInitialState = await offlinePage.evaluate(`({
     online: navigator.onLine,
     title: document.title,
     appStatus: document.querySelector('[data-testid="offline-app-status"]').innerText,
     modelStatus: document.querySelector('[data-testid="model-files-status"]').innerText,
-    heading: document.querySelector('#hero-title')?.innerText,
+    heading: document.querySelector('#evidence-page-title')?.innerText,
     hash: location.hash,
     activeId: document.activeElement?.id
   })`);
@@ -2728,7 +3204,7 @@ try {
   assert.match(offlineInitialState.modelStatus, /Not verified/);
   assert.equal(offlineInitialState.online, false);
   assert.equal(offlineInitialState.hash, "#g4lo-math");
-  assert.match(offlineInitialState.heading, /Intelligence under constraint/i);
+  assert.match(offlineInitialState.heading, /Offline model bench/i);
   await waitFor(
     () =>
       offlinePage.evaluate(
@@ -2737,7 +3213,35 @@ try {
       ),
     "direct offline G4LO anchor navigation and focus",
   );
-  const offlineComparison = await loadSavedAndCompare(offlinePage);
+  const offlinePatchedComparison = await loadSavedAndCompare(offlinePage);
+  assert.match(offlinePatchedComparison.reference, /Generated 8 tokens/);
+  assert.match(offlinePatchedComparison.experimental8bit, /Generated 8 tokens/);
+  await clickElement(offlinePage, '[data-testid="rollback-dynamic-patch"]');
+  await waitFor(
+    () => offlinePage.evaluate(
+      `document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText.includes('none — immutable baseline') &&
+       document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText.includes('16 / 16 tokens')`,
+    ),
+    "offline rollback restores the immutable baseline runtime cap",
+  );
+  const offlineComparison = await loadComparisonFromModels(offlinePage);
+  assert.match(offlineComparison.reference, /Generated 16 tokens/);
+  assert.match(offlineComparison.experimental8bit, /Generated 16 tokens/);
+  const withoutBrowserTiming = (value) => value.replace(/\nThis browser run:[\s\S]*$/, "");
+  assert.equal(
+    withoutBrowserTiming(offlineComparison.reference),
+    withoutBrowserTiming(onlineComparison.reference),
+  );
+  assert.equal(
+    withoutBrowserTiming(offlineComparison.experimental8bit),
+    withoutBrowserTiming(onlineComparison.experimental8bit),
+  );
+  await offlinePage.evaluate(`document.querySelector('[data-testid="dynamic-patch-events"]')?.closest('details')?.setAttribute('open', '')`);
+  const offlinePatchEvents = await offlinePage.evaluate(
+    `document.querySelector('[data-testid="dynamic-patch-events"]')?.innerText || ''`,
+  );
+  assert.match(offlinePatchEvents, /Patch activated/);
+  assert.match(offlinePatchEvents, /Returned to baseline/);
   assert.match(offlineComparison.geometry, /Normalized denominator \(unitless\): 5/);
   assert.match(offlineComparison.reference, /Raw model continuation/i);
   assert.match(offlineComparison.experimental8bit, /Raw model continuation/i);
@@ -2929,6 +3433,108 @@ try {
   assert.match(corruptRecoverySuccess.reference, /Raw model continuation/i);
   assert.match(corruptRecoverySuccess.experimental8bit, /Raw model continuation/i);
 
+  await offlinePage.evaluate(`(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('archon-dynamic-patching-v01', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction('state', 'readwrite');
+    const store = tx.objectStore('state');
+    const request = store.get('runtime');
+    request.onsuccess = () => {
+      const state = request.result;
+      state.activePatchId = null;
+      state.pendingPatchId = 'dpv01-runtime-cap-8';
+      state.approvedPatchIds = ['dpv01-runtime-cap-8'];
+      store.put(state);
+    };
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  })()`);
+  await reloadAndWaitForLoad(offlinePage, "offline interrupted patch activation recovery reload");
+  await waitFor(
+    () => offlinePage.evaluate(
+      `Boolean(document.querySelector('[data-testid="dynamic-patching-lab"]')) &&
+       document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText.includes('16 / 16 tokens')`,
+    ),
+    "interrupted patch write resets to baseline after offline restart",
+  );
+  await offlinePage.evaluate(`document.querySelector('[data-testid="dynamic-patch-events"]')?.closest('details')?.setAttribute('open', '')`);
+  const interruptedPatchRecovery = await offlinePage.evaluate(`({
+    active: document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText || '',
+    events: document.querySelector('[data-testid="dynamic-patch-events"]')?.innerText || ''
+  })`);
+  assert.match(interruptedPatchRecovery.active, /none — immutable baseline/);
+  assert.match(interruptedPatchRecovery.events, /Recovered to baseline/);
+  assert.match(interruptedPatchRecovery.events, /interrupted-activation-reset-to-baseline/);
+
+  await offlinePage.evaluate(`(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('archon-dynamic-patching-v01', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction(['state', 'patches'], 'readwrite');
+    const stateStore = tx.objectStore('state');
+    const patchStore = tx.objectStore('patches');
+    const stateRequest = stateStore.get('runtime');
+    const patchRequest = patchStore.get('dpv01-runtime-cap-8');
+    await Promise.all([
+      new Promise((resolve, reject) => {
+        stateRequest.onsuccess = () => {
+          const state = stateRequest.result;
+          state.activePatchId = 'dpv01-runtime-cap-8';
+          state.pendingPatchId = null;
+          state.approvedPatchIds = [];
+          stateStore.put(state);
+          resolve();
+        };
+        stateRequest.onerror = () => reject(stateRequest.error);
+      }),
+      new Promise((resolve, reject) => {
+        patchRequest.onsuccess = () => {
+          const record = patchRequest.result;
+          const pkg = JSON.parse(record.packageText);
+          pkg.payload.maxGeneratedTokens = 7;
+          record.packageText = JSON.stringify(pkg);
+          patchStore.put(record);
+          resolve();
+        };
+        patchRequest.onerror = () => reject(patchRequest.error);
+      }),
+    ]);
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  })()`);
+  await reloadAndWaitForLoad(offlinePage, "offline corrupted saved-patch recovery reload");
+  await waitFor(
+    () => offlinePage.evaluate(`(() => {
+      const active = document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText || '';
+      const status = document.querySelector('[data-testid="dynamic-patch-status"]')?.innerText || '';
+      const cap = document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText || '';
+      return active.includes('none — immutable baseline') &&
+        status.includes('failed revalidation') &&
+        cap.includes('16 / 16 tokens');
+    })()`),
+    "corrupted persisted patch is rejected and baseline restored offline",
+  );
+  await offlinePage.evaluate(`document.querySelector('[data-testid="dynamic-patch-events"]')?.closest('details')?.setAttribute('open', '')`);
+  const corruptedStoredPatchRecovery = await offlinePage.evaluate(`({
+    active: document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText || '',
+    status: document.querySelector('[data-testid="dynamic-patch-status"]')?.innerText || '',
+    events: document.querySelector('[data-testid="dynamic-patch-events"]')?.innerText || ''
+  })`);
+  assert.match(corruptedStoredPatchRecovery.events, /saved-patch-failed-integrity-or-compatibility/);
+
   console.log(
     JSON.stringify(
       {
@@ -2976,6 +3582,17 @@ try {
           launchMenuRemoved: true,
         },
         onlineComparison,
+         dynamicPatching: {
+           preview: patchPreview,
+           busyBoundaryLock,
+           safeBoundaryAndApprovalJournal: patchJournal.events,
+           mobileViewports: patchViewportChecks,
+           offlineRelaunchPatchedComparison: offlinePatchedComparison,
+           offlineRollbackBaselineComparison: offlineComparison,
+           offlineEvents: offlinePatchEvents,
+           interruptedOfflineRecovery: interruptedPatchRecovery,
+           corruptedStoredPatchRecovery,
+         },
         chatDock: {
           panel: chatOpen,
           reducedMotion: chatReducedMotion,

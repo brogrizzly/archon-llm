@@ -15,10 +15,15 @@ literature or device claims to Archon. The source citations are in
 is measured energy per generated token; energy per completed task is reported
 separately. Neither may be inferred from file size or battery percentage.
 
-**Current production checkpoint:** `76fbdddbef746345c23cb3cc39f01be6d10bf4c4`
-The production identity and browser checks are recorded in the
+**Historical production checkpoint (4 December 2026):** `76fbdddbef746345c23cb3cc39f01be6d10bf4c4`
+The production identity and browser checks from that date are recorded in the
 [public BPE quantization report](public-bpe-quantization-pilot.md) and
 [first-device validation plan](archon-first-device-validation.md).
+
+**7 December release status:** the workspace build has corrected `/math/`
+routing, manifest MIME, and reader-shell caching, and its Chromium checks pass.
+Those changes have not been published or checked against production. Physical
+iPhone acceptance remains the priority before the proposed research runs.
 
 ## Questions this study must answer
 

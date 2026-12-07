@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071e24" />
+    <meta name="description" content="Manual, bounded Archon model experiments and iPhone setup notes." />
+    <title>Device Lab — Archon</title>
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <!-- ARCHON_BUILD_ASSETS -->
+  </head>
+  <body>
+    <div id="root">
+      <header class="static-site-header">
+        <a class="brand-link" href="../" aria-label="Archon home">
+          <span class="brand-square" aria-hidden="true">A</span>
+          <span>archon.</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="../">Home</a>
+          <a href="../evidence/">Research &amp; testing</a>
+          <a href="./" aria-current="page">Device Lab</a>
+          <a href="../math/">Math guide</a>
+        </nav>
+      </header>
+      <main id="route-reading" class="static-main">
+        <p class="eyebrow">Device Lab · English</p>
+        <h1>Try one small experiment at a time.</h1>
+        <p class="lead">The lab is manual. Choose a model, verify its files, then start a bounded run yourself. It does not silently download or switch to a remote model.</p>
+
+        <nav aria-label="Device Lab sections">
+          <a href="#offline-model-lab">Offline model bench</a>
+          <a href="#benchmark-lab">F32 and INT8 comparison</a>
+          <a href="#dynamic-patching">Dynamic Patching</a>
+          <a href="#backpropagation-lab">Backpropagation Lab</a>
+          <a href="#iphone-install-guide">iPhone setup</a>
+          <a href="#count-pilot">54,096-parameter pilot</a>
+        </nav>
+
+        <section id="offline-model-lab" aria-labelledby="offline-model-title">
+          <h2 id="offline-model-title">Offline model bench</h2>
+          <p>This experimental area has two separately selected runners: a public BPE comparison and a task-specific direct UTF-8 counting pilot. In the interactive page, one shared file selector sits above the runners. The BPE files are reused by its comparison and benchmark controls. Only one runner is mounted at a time. Selecting another stops and unloads the current worker and clears its file handles; select files again for the next experiment.</p>
+          <p><strong>Files are not bundled with the page.</strong> Choose files already on this device. The selected runner checks its format, dimensions, byte length and SHA-256 before inference. No model runs until you press its run or compare button.</p>
+          <p>Changing a stored file changes the experiment. Preserve the original files and hashes when repeating a result.</p>
+          <p><a href="#benchmark-lab">Continue to comparison details</a></p>
+        </section>
+
+        <section id="benchmark-lab" aria-labelledby="benchmark-title">
+          <h2 id="benchmark-title">Compare the F32 reference and experimental INT8 file</h2>
+          <p class="callout"><strong>Runtime: Dequantized F32 compute · Not native INT8.</strong> 71.8% is file-size reduction only; 19/20 is host-side output agreement, not accuracy.</p>
+          <p>The F32 file is 384,120 bytes. The experimental row-wise 8-bit file is 108,472 bytes, a historical 71.8% storage reduction. The runtime expands weights to floating-point values before computation.</p>
+          <p>The original host comparison produced 19/20 identical raw completions, with one changed output. The expanded host comparison produced 77/100 matching raw outputs, with 23 changed. These are output-agreement counts, not correctness or quality scores. They are not phone results.</p>
+          <p>When the interactive app is available, select both public files, check their pinned hashes, and press Compare. The downloadable offline exercise ZIP is a separate user-initiated download and must be opened and installed by the user.</p>
+          <p><a href="../downloads/archon-offline-exercise.zip" download>Download the offline exercise ZIP</a>. Model files are not included in this app-shell archive and are not fetched automatically.</p>
+          <p><a href="../evidence/#research-testing">Read the test rounds and historical evidence</a></p>
+        </section>
+
+        <section id="dynamic-patching" aria-labelledby="dynamic-patching-title">
+          <h2 id="dynamic-patching-title">Dynamic Patching · experimental V0.1</h2>
+          <p>This optional local experiment applies small declarative JSON data to a fixed fixture. It distinguishes a knowledge note, a deterministic 3–4–5 correction, and a runtime setting that can only lower the public BPE generation cap. It does not train the model, alter weights, execute code, bypass safety controls, or install patches automatically.</p>
+          <p>Each patch names its identity, target, compatible base version and hash, data digest, provenance, scope, dependencies, conflicts, resource bounds and rollback method. A hash checks content against the manifest but does not prove authorship. Review and explicit approval are required before activation; activation waits until the local inference worker is idle.</p>
+          <p>Proposal, rejection, approval, activation, rollback and interrupted-write recovery are recorded in a separate local IndexedDB journal, capped at eight patch packages and 200 events. It is unencrypted and can be removed by browser storage clearing. This browser control is not an owner identity system, ProofGate, or Anchor’s state Ledger. The patching experiment does not load another model or private weights.</p>
+          <p>The math example calls the existing G4LO 3–4–5 geometry fixture; it does not settle the full G4LO formula. Weight deltas and adapters remain future research until a compatible architecture and evidence exist. The interactive controls need JavaScript; this explanation remains readable without it.</p>
+        </section>
+
+        <section id="backpropagation-lab" aria-labelledby="backpropagation-lab-title">
+          <p class="eyebrow">Research stage 01 · scalar calculus · software model only</p>
+          <h2 id="backpropagation-lab-title">Backpropagation Lab V0.1</h2>
+          <p>This is a hand-checkable teaching fixture, not Archon training. It never opens or changes model weights.</p>
+          <p><strong>Scalar equation:</strong> <var>y</var> = 3<var>w</var>, target <var>t</var> = 12, loss <var>L</var> = (3<var>w</var> − 12)², gradient d<var>L</var>/d<var>w</var> = 18<var>w</var> − 72.</p>
+          <p><strong>Update:</strong> <var>w</var><sub>new</sub> = <var>w</var> − η(d<var>L</var>/d<var>w</var>). With error <var>e</var> = <var>w</var> − 4, this exact fixture follows <var>e</var><sub>new</sub> = (1 − 18η)<var>e</var>.</p>
+          <dl>
+            <dt>Default example</dt><dd><var>w</var> = 2.5, η = 0.05, gradient = −27, proposed delta = +1.35, new <var>w</var> = 3.85, loss 20.25 → 0.2025.</dd>
+            <dt>Rate cases</dt><dd>η = 0: no learning. 0 &lt; η &lt; 1/18: monotonic convergence. η = 1/18: one step. 1/18 &lt; η &lt; 1/9: damped oscillation. η = 1/9: persistent oscillation. η &gt; 1/9: divergence in the educational recurrence. Negative rates are rejected.</dd>
+            <dt>Governed mode</dt><dd>Rejects persistent oscillation and divergence. The unguarded educational simulation may display them; neither mode changes a model.</dd>
+            <dt>Numerical checks</dt><dd>Central finite differences use tolerance ±1e−7; named scalar values use ±1e−10. Exact boundary fixtures use the same 1/18 and 1/9 values as the implementation.</dd>
+            <dt>Candidate overlay</dt><dd>Stores a separate scalar candidate and its base hash. Discarding it rereads the original base bytes and verifies their SHA-256; it does not subtract a floating-point delta.</dd>
+            <dt>Quantization preview</dt><dd>Toy signed INT8 example only: scale 0.25, zero point 0, nearest ties-to-even, saturation [−128, 127]. This is not native INT8 computation or model quantization.</dd>
+          </dl>
+          <p>The interactive plot and update controls require JavaScript; this static explanation does not. The scalar rate bound is not a neural-network or G4LO safety bound. Candidate promotion is not implemented; any future promotion must be reviewed and explicitly human-approved.</p>
+          <p><a href="../evidence/#backpropagation-roadmap">Read the seven stages, criteria, result fields, failures, and checkpoint status</a></p>
+        </section>
+
+        <section id="iphone-install-guide" aria-labelledby="iphone-title">
+          <h2 id="iphone-title">Install the reader on iPhone</h2>
+          <ol>
+            <li>While online, open this site in Safari and use Share → Add to Home Screen.</li>
+            <li>Open Archon from the Home Screen once while online so the app shell can be cached.</li>
+            <li>In the Device Lab, explicitly save the public model files to this browser only if you want to try them offline. Keep a Files backup: Safari may evict website storage.</li>
+            <li>Wait for the app shell and each model file to show as ready. Then test a fresh airplane-mode relaunch. The app shell and model files have separate readiness states.</li>
+          </ol>
+          <p>These are instructions, not evidence of physical iPhone installation. Safari storage retention, airplane-mode inference, timing, battery, heat, VoiceOver and accessibility still require a real phone test.</p>
+        </section>
+
+        <section id="count-pilot" aria-labelledby="count-pilot-title">
+          <h2 id="count-pilot-title">54,096-parameter count pilot</h2>
+          <p>This is a narrow direct UTF-8 synthetic counting experiment, not a general-purpose assistant. The three training seeds scored 5/10, 2/10 and 3/10 held-out pairs against a 9/10 target; none passed.</p>
+          <p>The private seed-11 checkpoint is not served by this site. Do not upload private weights or assume the local file picker makes them public.</p>
+          <p><a href="../evidence/#research-testing">See the proposed seven-round roadmap and the dated results</a></p>
+        </section>
+
+        <section aria-labelledby="limits-title">
+          <h2 id="limits-title">What this lab does not prove</h2>
+          <ul>
+            <li>The counted 2B design is untrained; no full model is available.</li>
+            <li>No physical iPhone performance, energy, battery, thermal or VoiceOver measurement is claimed.</li>
+            <li>Browser timing and output agreement are not model quality or device validation.</li>
+            <li>Missing device readings stay unknown; they are never simulated.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

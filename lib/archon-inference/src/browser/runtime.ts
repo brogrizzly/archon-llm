@@ -1406,8 +1406,20 @@ export function generateLocalOutput(
   prompt: string,
   options: {
     readonly onFirstToken?: (durationMs: number) => void;
+    readonly maxGeneratedTokens?: number;
   } = {},
 ): LocalGenerationResult {
+  const maxGeneratedTokens =
+    options.maxGeneratedTokens ?? model.maxGeneratedTokens;
+  if (
+    !Number.isInteger(maxGeneratedTokens) ||
+    maxGeneratedTokens < 1 ||
+    maxGeneratedTokens > model.maxGeneratedTokens
+  ) {
+    throw new RangeError(
+      "Per-run generation cap must be between one and the verified model cap.",
+    );
+  }
   const startedAt = performance.now();
   const promptIds = encodePrompt(model, prompt);
   const { caches, logits: initialLogits } = prefill(model, promptIds);
@@ -1415,7 +1427,7 @@ export function generateLocalOutput(
   const tokenIds: number[] = [];
   let finishReason: LocalGenerationResult["finishReason"] = "cap";
 
-  for (let index = 0; index < model.maxGeneratedTokens; index += 1) {
+  for (let index = 0; index < maxGeneratedTokens; index += 1) {
     const tokenId = argmax(logits);
     if (index === 0) {
       options.onFirstToken?.(performance.now() - startedAt);
@@ -1425,7 +1437,7 @@ export function generateLocalOutput(
       break;
     }
     tokenIds.push(tokenId);
-    if (index + 1 < model.maxGeneratedTokens) {
+    if (index + 1 < maxGeneratedTokens) {
       logits = step(model, tokenId, caches);
     }
   }

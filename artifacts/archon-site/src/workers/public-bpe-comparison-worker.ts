@@ -13,8 +13,13 @@ type WorkerRequest =
       referenceExpectation: PublicBpeBundleExpectation;
       quantizedExpectation: PublicBpeBundleExpectation;
     }
-  | { type: "compare"; prompt: string }
-  | { type: "chat"; requestId: string; prompt: string };
+  | { type: "compare"; prompt: string; maxGeneratedTokens?: number }
+  | {
+      type: "chat";
+      requestId: string;
+      prompt: string;
+      maxGeneratedTokens?: number;
+    };
 type BenchMode =
   | "quick"
   | "comparison"
@@ -32,6 +37,7 @@ type BenchmarkRequest = {
   mode: BenchMode;
   runs: number;
   prompts: BenchmarkPrompt[];
+  maxGeneratedTokens?: number;
 };
 type WorkerControl = {
   type: "benchmark-control";
@@ -121,10 +127,15 @@ function yieldToWorkerMessages(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-function runTimedGeneration(model: ArchonBrowserModel, prompt: string) {
+function runTimedGeneration(
+  model: ArchonBrowserModel,
+  prompt: string,
+  maxGeneratedTokens?: number,
+) {
   let firstTokenMs: number | null = null;
   const startedAt = performance.now();
   const output = generateLocalOutput(model, prompt, {
+    ...(maxGeneratedTokens === undefined ? {} : { maxGeneratedTokens }),
     onFirstToken: (durationMs) => {
       firstTokenMs = durationMs;
     },
@@ -198,7 +209,11 @@ workerScope.onmessage = async (event) => {
         });
         return;
       }
-      const run = runTimedGeneration(models.quantized, event.data.prompt);
+      const run = runTimedGeneration(
+        models.quantized,
+        event.data.prompt,
+        event.data.maxGeneratedTokens,
+      );
       workerScope.postMessage({
         type: "chat-result",
         requestId: event.data.requestId,
@@ -219,6 +234,11 @@ workerScope.onmessage = async (event) => {
         !Number.isSafeInteger(request.runs) ||
         request.runs < 1 ||
         request.runs > 100 ||
+        (request.maxGeneratedTokens !== undefined &&
+          (!Number.isInteger(request.maxGeneratedTokens) ||
+            request.maxGeneratedTokens < 1 ||
+            request.maxGeneratedTokens > models.reference.maxGeneratedTokens ||
+            request.maxGeneratedTokens > models.quantized.maxGeneratedTokens)) ||
         request.prompts.length < 1 ||
         request.prompts.length > 100 ||
         request.prompts.some(
@@ -265,11 +285,19 @@ workerScope.onmessage = async (event) => {
         if (benchmarkStopped) break;
 
         const promptCase = request.prompts[index % request.prompts.length];
-        const referenceRun = runTimedGeneration(models.reference, promptCase.prompt);
+        const referenceRun = runTimedGeneration(
+          models.reference,
+          promptCase.prompt,
+          request.maxGeneratedTokens,
+        );
         const reference = referenceRun.output;
         referenceDurationMs.push(referenceRun.durationMs);
         referenceFirstTokenMs.push(referenceRun.firstTokenMs);
-        const quantizedRun = runTimedGeneration(models.quantized, promptCase.prompt);
+        const quantizedRun = runTimedGeneration(
+          models.quantized,
+          promptCase.prompt,
+          request.maxGeneratedTokens,
+        );
         const quantized = quantizedRun.output;
         quantizedDurationMs.push(quantizedRun.durationMs);
         quantizedFirstTokenMs.push(quantizedRun.firstTokenMs);
@@ -340,9 +368,31 @@ workerScope.onmessage = async (event) => {
       });
       return;
     }
-    const referenceRun = runTimedGeneration(models.reference, event.data.prompt);
+    if (
+      event.data.maxGeneratedTokens !== undefined &&
+      (!Number.isInteger(event.data.maxGeneratedTokens) ||
+        event.data.maxGeneratedTokens < 1 ||
+        event.data.maxGeneratedTokens > models.reference.maxGeneratedTokens ||
+        event.data.maxGeneratedTokens > models.quantized.maxGeneratedTokens)
+    ) {
+      workerScope.postMessage({
+        type: "error",
+        phase: "run",
+        message: "The runtime patch cannot exceed the verified model generation cap.",
+      });
+      return;
+    }
+    const referenceRun = runTimedGeneration(
+      models.reference,
+      event.data.prompt,
+      event.data.maxGeneratedTokens,
+    );
     const reference = referenceRun.output;
-    const quantizedRun = runTimedGeneration(models.quantized, event.data.prompt);
+    const quantizedRun = runTimedGeneration(
+      models.quantized,
+      event.data.prompt,
+      event.data.maxGeneratedTokens,
+    );
     const quantized = quantizedRun.output;
     workerScope.postMessage({
       type: "comparison",

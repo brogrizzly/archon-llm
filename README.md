@@ -77,6 +77,9 @@ for current implementation boundaries.
 - [`docs/archon-day27-mobile-bridge.md`](docs/archon-day27-mobile-bridge.md) —
   the bounded prompt envelope and local proposal receipt, including its
   idempotency, privacy, and physical-validation limits.
+- [`docs/backpropagation-lab-v0.1.md`](docs/backpropagation-lab-v0.1.md) —
+  the scalar derivative fixture, toy overlay/quantization boundary, and
+  seven-stage Backpropagation research roadmap.
 - [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md) —
   F32 versus experimental INT8 files, host output changes, and phone-test limits.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
@@ -101,6 +104,8 @@ for current implementation boundaries.
 | Pilot data | Tiny project-authored fixture; public CC0 1.0 release confirmed |
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
+| Dynamic Patching V0.1 | Workspace Device Lab prototype: local data overlays, fixed math correction, and a lower-only BPE token cap; no weight changes |
+| Backpropagation Lab V0.1 | Device Lab scalar calculus teaching fixture and toy quantize/dequantize preview; no model training or weight promotion |
 | Full-scale or production weights | None |
 | 49-record manual-corpus pilot | Three 80-step CPU seeds completed; owner-authorized CC0 archive published separately |
 
@@ -140,6 +145,24 @@ offline behavior, phone-layout and accessibility results, and whether each
 observation came from browser automation or a physical device. The math guide
 uses five parts—**Explain, Define, Calculate, Test, Disclose**—and keeps
 unresolved semantics explicit.
+
+The workspace Device Lab also contains a bounded Dynamic Patching V0.1
+experiment. It validates local JSON data, requires a separate explicit approval
+and activation, records local patch events, and can only reduce a per-run BPE
+token cap. Its browser controls are not ProofGate or authenticated owner
+approval. It does not learn or modify weights. See
+[`docs/dynamic-patching-v0.1.md`](docs/dynamic-patching-v0.1.md) for the schema,
+recovery behavior, tests, and limits.
+
+The Device Lab also includes **Backpropagation Lab V0.1**, a dimensionless
+scalar exercise with `y=3w`, target `12`, an exact gradient, learning-rate
+boundaries, a governed rejection mode, and an unguarded educational simulation.
+Its candidate overlay is a toy scalar value bound to a hashed immutable base;
+discarding it rereads and verifies that base rather than reversing floating
+point arithmetic. The optional INT8 preview is a scalar quantize/dequantize
+illustration, not native INT8 computation. It does not train or update Archon
+weights. The Evidence page records Stage 01 and the six proposed, unrun stages.
+See [`docs/backpropagation-lab-v0.1.md`](docs/backpropagation-lab-v0.1.md).
 
 ## Direct UTF-8 experiment
 
@@ -212,17 +235,48 @@ Browser timings, file sizes, and any available whole-page memory/resource
 measurements are reported separately from physical-device battery or thermal
 measurements.
 
-The public website at <https://archon-llm.replit.app> was audited after
-publication on 4 December 2026. Its build-info reports commit
-`76fbdddbef74`; the production F32 and INT8 downloads match the recorded sizes
-and SHA-256 hashes. The production Chromium check also passed app-shell caching,
-explicit IndexedDB model storage, offline relaunch, damaged-model rejection,
-and a simulated hidden-page stop. This remains a website with browser-local
-inference, not a hosted inference service. The manifest is served as
-`text/plain`, so iPhone Safari installation compatibility remains unverified.
-See [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
-and [`docs/archon-first-device-validation.md`](docs/archon-first-device-validation.md)
-for evidence and the still-open physical-phone checks.
+The website keeps the home page and its reading content separate from interactive
+experiments: `/` is the entry and hosted text demo, `/evidence/` is the English
+research/testing page (`/research/` is an alias), `/labs/` is the English Device
+Lab, and `/math/` is the static, no-JavaScript mathematics guide. The seven
+language choices apply to the entry page, beginner guide, glossary, and home-page
+G4LO exercise; the hosted demo, research page, and Device Lab remain English.
+On the home page, the interactive geometry calculator is loaded only when the
+reader reaches its static 3–4–5 introduction. The Device Lab has one shared
+model selector and file loader; only one local runner and worker is mounted at
+a time, and changing experiments clears the file handles.
+At the start of the
+7 December release-stabilization work, production was still an older build:
+`/math/` returned the homepage, and the manifest had the wrong MIME type. The
+workspace release server now routes `/math/` to the standalone guide, returns
+build information as JSON, serves the manifest as
+`application/manifest+json`, and returns binary model files with their pinned
+sizes and SHA-256 hashes. These checks are from the local workspace build, not
+the public deployment. No production publish has been performed in this
+checkpoint; production parity still needs a publish followed by a fresh public
+URL audit.
+
+The 7 December Chrome 155 workspace audit measured the initial 390 × 844 mobile
+page at 529,350 transferred bytes, including 382,651 bytes of JavaScript;
+first contentful paint was 380 ms and the app-ready mark 734 ms in that run.
+The G4LO calculator and its language copy were not loaded at first view; the
+static 3–4–5 explanation remained available.
+The service worker now precaches only the reader shell and caches optional lab
+chunks when the user opens them; model weights are never in the automatic
+cache. Browser automation opened the Device Lab in a fresh offline tab after
+the selected public weights had been saved to IndexedDB, rejected deliberately
+corrupted saved weights, and recovered after valid files were selected again.
+The browser denied persistent-storage preference, although the tested
+IndexedDB data survived the tab relaunch. Browser/OS eviction remains possible.
+These are Chromium results, not physical iPhone or Safari acceptance.
+
+The interactive comparison labels its runtime beside the actions:
+“Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size
+reduction only; 19/20 is host-side agreement, not accuracy.” Read the
+[release measurements and physical-device checklist](docs/static-reading-layer-acceptance-gate.md),
+the [historical quantization record](docs/public-bpe-quantization-pilot.md),
+and the [first-device validation plan](docs/archon-first-device-validation.md)
+before treating workspace results as production evidence.
 
 The unpublished workspace preview also has an **Open local chat** dock in the
 G4LO exercise. After the two public model files are verified, it runs the

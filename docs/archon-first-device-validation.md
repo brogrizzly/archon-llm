@@ -4,14 +4,18 @@
 implemented and were checked in headless Chromium. Physical iPhone installation,
 runtime, and measurements have not been performed.
 
-**Website release gate:** Passed in the production browser audit on 4 December
-2026. <https://archon-llm.replit.app> identifies build `76fbdddbef74`, and both
-model downloads match their pinned lengths and SHA-256 values. Chrome 155
-verified app-shell caching, explicit IndexedDB weight storage, offline relaunch,
-corrupt-file rejection/recovery, and a simulated hidden-page worker stop. The
-manifest is served as `text/plain`; Safari installation is not verified. See
-[`public-bpe-quantization-pilot.md`](public-bpe-quantization-pilot.md) for the
-full measurements. The physical-iPhone checks below remain required.
+**Historical production audit:** On 4 December 2026 the public site identified
+build `76fbdddbef74`; Chrome 155 verified pinned model downloads, app-shell
+caching, explicit IndexedDB storage, offline relaunch, corrupted-file
+rejection/recovery, and a simulated hidden-page worker stop. That result is not
+the current release identity.
+
+**7 December workspace status:** The release server and static guide routing
+have been repaired and the workspace Chromium suite passes. The public site
+still needs the new build published and independently rechecked. Physical iPhone
+installation, runtime, VoiceOver, and measurements have not been performed.
+See [`static-reading-layer-acceptance-gate.md`](static-reading-layer-acceptance-gate.md)
+for the current workspace measurements and outstanding production/phone gates.
 
 ## First target
 

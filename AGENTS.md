@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 5 December 2026
+**Status:** Working draft; updated 7 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -61,15 +61,35 @@ authenticate an owner. Digests are not confidentiality; sensitive prompts
 remain out of scope. Maturity stays `HYPOTHESIZED` /
 `BOUNDED_PROTOTYPE`, `SOFTWARE_MODEL_ONLY`, physical validation false, and
 replication required. See `docs/archon-day27-mobile-bridge.md`.
+The workspace Device Lab now includes Dynamic Patching V0.1: strict data-only
+patch schemas, local human review, an append-only bounded IndexedDB event
+journal, an independent existing G4LO geometry fixture, and a per-run BPE
+generation cap that can only decrease. This is not learned adaptation,
+authenticated owner approval, ProofGate, Anchor's state Ledger, or a weight
+delta. No remote install or automatic activation exists. See
+`docs/dynamic-patching-v0.1.md`; keep its browser tests separate from physical
+iPhone acceptance, which remains outstanding.
+The Device Lab also has Backpropagation Lab V0.1, a dimensionless scalar
+calculus teaching fixture with exact stability boundaries, governed rejection,
+and a separate scalar-only candidate overlay. It does not train or modify
+Archon model weights. Rollback rereads and verifies immutable baseline bytes;
+the optional INT8 operation is only a scalar quantize/dequantize illustration.
+The associated roadmap marks only Stage 01 implemented and leaves stages 02–07
+proposed or pending. This lab is not ProofGate, Anchor's state Ledger, or a
+neural-network stability guarantee. See
+`docs/backpropagation-lab-v0.1.md`; physical iPhone tests remain outstanding.
 The public BPE files are CC0, data-only downloads with pinned hashes and are not
-automatically cached. The initial pre-publish check on 4 December returned the
-HTML shell for the build-info and model URLs; after publication, the production
-site identified commit `76fbdddbef74` and served the expected JSON and pinned
-model bytes. Its production Chromium PWA audit passed offline storage/relaunch
-and corruption checks. `manifest.webmanifest` is served as `text/plain`;
-Safari compatibility and all physical-phone checks remain open. The private
-seed-11 evidence bundle remains outside served assets and is only accepted as a
-user-selected file; the page has no owner identity binding.
+automatically cached. The 4 December production audit at
+`76fbdddbef74` is historical. On 7 December, production was found behind the
+workspace: `/math/` returned the homepage and the manifest MIME was incorrect.
+The workspace release server now returns the static math guide, JSON build
+identity, correct manifest MIME, and the pinned binary downloads. Chromium
+workspace checks cover offline relaunch, storage, corrupted-file rejection, and
+a simulated hidden-page stop. No publish or current production audit has been
+performed in this stabilization checkpoint. Safari compatibility and all
+physical-phone checks remain open. The private seed-11 evidence bundle remains
+outside served assets and is only accepted as a user-selected file; the page
+has no owner identity binding.
 
 Current documented intent includes local development, reproducibility, testing,
 and a public website plus workspace preview for the public BPE and direct UTF-8
@@ -207,18 +227,21 @@ review by qualified counsel.
   inference network call, telemetry, or remote fallback. Prior
   headless-Chromium evidence matched the private seed-11 forward pass to
   PyTorch on 20 frozen synthetic cases and completed one offline reload/run.
-- The published website declares a standalone web app, supplies iPhone Home
-  Screen instructions, and separates app-shell readiness from model-file
-  readiness. The production audit identified commit `76fbdddbef74`, fetched
-  both exact model bundles, and passed in headless Chromium 155 at 390 × 844.
-  The service worker cached 14 first-party shell files but not the weights;
-  verified files were explicitly stored in temporary-browser IndexedDB and
-  loaded in a fresh offline tab. Corrupt saved weights failed SHA-256 and
-  recovered after reselecting valid files. A simulated hidden-page event called
-  `Worker.terminate()` and did not auto-resume. The actual iPhone Safari install,
-  VoiceOver, OS suspension, thermal behavior, energy/token, battery, and storage
-  eviction remain unverified; the manifest's `text/plain` MIME needs a physical
-  Safari compatibility check.
+- The website declares a standalone web app, supplies iPhone Home Screen
+  instructions, and separates app-shell readiness from model-file readiness.
+  The 4 December production audit at `76fbdddbef74` is historical. The 7
+  December workspace build was tested in headless Chromium 155 at 390 × 844:
+  its model downloads matched the pinned 384,120-byte F32 and 108,472-byte INT8
+  files and hashes; an offline tab loaded explicitly saved files, deliberately
+  corrupted weights failed SHA-256, and valid files recovered after reselection.
+  A simulated hidden-page event called `Worker.terminate()` and did not
+  auto-resume. The browser denied `navigator.storage.persist()` in this run, but
+  the IndexedDB files remained available in the tested profile. The service
+  worker now precaches only the reader shell and caches lab chunks as they are
+  requested. This workspace build has not been published or audited at the
+  current public URL. Physical Safari install, VoiceOver, OS suspension,
+  thermal behavior, energy/token, battery, and storage eviction remain
+  unverified.
 - Watermarking or C2PA provenance is not implemented; evaluate applicability
   before making a product claim.
 
@@ -275,6 +298,7 @@ review by qualified counsel.
 | Unresolved math semantics produce an unauthorized state change | Anchor fails closed; trusted human authorization is required; no production authorizer is configured | Resolve semantics and review policies before enabling commits |
 | Stale or invalid resource readings admit optional work | Resource gate checks units, freshness, uncertainty, and required gates | Connect only a reviewed telemetry source; test deployment-specific thresholds |
 | Prompt or model output is exposed through browser history | Benchmark history is memory-only by default; persistent history requires opt-in, is capped at 200 records / 2 MiB, is local-only, and has an explicit delete action | Review browser-profile access, retention, and disclosure before recommending storage of sensitive prompts or notes |
+| Local patch data is mistaken for trusted code or authenticated policy | V0.1 accepts only bounded JSON schemas, checks digests/base compatibility, requires separate approval and activation, and can only lower the BPE token cap; the event journal is local and unencrypted | Keep patch UI labelled as a software prototype; do not treat hashes or browser approval as author identity, ProofGate, or Anchor authority |
 | New training data has unclear rights or provenance | Owner confirmed rights for the 49-record CC0 release; provenance and license are recorded with it | Block future ingestion or release until source-level rights, provenance, filtering, and manifest are reviewed |
 
 This is a qualitative register. Likelihood/severity scores are intentionally not

@@ -1,0 +1,117 @@
+<style>
+  .static-reader { box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: max(1rem, env(safe-area-inset-top)) 1rem max(3rem, env(safe-area-inset-bottom)); color: #f4f4f4; background: #080808; font: 1rem/1.6 system-ui, sans-serif; }
+  .static-reader * { box-sizing: border-box; }
+  .static-reader a { color: #a8f5ff; text-decoration: underline; text-underline-offset: .18em; }
+  .static-reader :focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
+  .static-reader header, .static-reader nav { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+  .static-reader header { justify-content: space-between; margin-bottom: 1.4rem; border-bottom: 1px solid #444; padding-bottom: .8rem; }
+  .static-reader .static-mark { display: inline-grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.3rem/1 monospace; }
+  .static-reader .static-wordmark { color: #f4f4f4; font: 800 1.35rem/1 monospace; letter-spacing: -.08em; text-decoration: none; }
+  .static-reader .static-kicker { color: #ffd85a; font: .8rem/1.4 monospace; text-transform: uppercase; letter-spacing: .12em; }
+  .static-reader h1 { max-width: 16ch; margin: .35rem 0 .7rem; font-size: clamp(2.25rem, 10vw, 4.5rem); line-height: 1; letter-spacing: -.055em; }
+  .static-reader h2 { margin: 0 0 .6rem; font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.15; }
+  .static-reader p { max-width: 68ch; }
+  .static-reader .static-lead { font-size: clamp(1.1rem, 4vw, 1.4rem); font-weight: 700; }
+  .static-reader .static-panel { margin-top: 1rem; padding: 1rem; border: 1px solid #546a76; background: #10212b; }
+  .static-reader .static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+  .static-reader .static-destinations { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1rem 0; }
+  .static-reader .static-destinations a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .45rem .7rem; border: 1px solid #546a76; }
+  .static-reader details { border-block: 1px solid #546a76; margin-top: .75rem; padding: .65rem 0; }
+  .static-reader summary { min-height: 2.75rem; cursor: pointer; font-weight: 700; }
+  .static-reader code { overflow-wrap: anywhere; }
+  .static-reader ul { padding-left: 1.25rem; }
+  .static-reader li + li { margin-top: .45rem; }
+  .static-reader figure { max-width: 560px; margin: 1rem auto 0; }
+  .static-reader figure img { display: block; width: 100%; height: auto; }
+  @media (max-width: 420px) { .static-reader header { align-items: flex-start; } }
+</style>
+<main id="static-reading" class="static-reader">
+  <header aria-label="Archon">
+    <a href="/" aria-label="archon. home"><span class="static-mark" aria-hidden="true">A</span> <span class="static-wordmark">archon.</span></a>
+    <nav aria-label="Main navigation">
+      <a href="/evidence/">Research &amp; testing</a>
+      <a href="/labs/">Device Lab</a>
+      <a href="/math/">Math guide</a>
+    </nav>
+  </header>
+  <p class="static-kicker">Independent experiment · iPhone-first question</p>
+  <h1>Intelligence under constraint.</h1>
+  <p class="static-lead">An inspectable AI research prototype with experimental quantized inference.</p>
+  <p class="static-lead">Small enough to run. Transparent enough to inspect. Rigorous enough to test.</p>
+  <p>Can we build useful AI that runs locally, uses the resources people already have, and shows what it did? Archon is agentic software in development. Its language model is one component, not the whole system.</p>
+  <p><strong>Battery is truth.</strong> Reducing energy per generated token is a design goal. No physical iPhone battery or energy measurement is available yet.</p>
+  <nav class="static-destinations" aria-label="Explore Archon">
+    <a href="#public-demo">01 · Run Archon</a>
+    <a href="/evidence/">02 · Research &amp; testing</a>
+    <a href="/math/#anchor-title">03 · Explore Anchor</a>
+    <a href="/labs/">04 · Device Lab</a>
+    <a href="/math/#ledger">05 · Inspect Ledger</a>
+  </nav>
+  <section class="static-panel" aria-labelledby="static-evidence">
+    <p class="static-kicker">Historical results · host computer, not iPhone</p>
+    <h2 id="static-evidence">Current evidence</h2>
+    <div class="static-grid">
+      <p><strong>71.8% smaller file:</strong> experimental INT8 storage versus F32. The browser converts weights back to floating point to compute; native INT8 arithmetic is not established.</p>
+      <p><strong>19/20* host output agreement:</strong> the original fixed-prompt comparison had identical raw completions on 19 of 20 cases. It is not a correctness or accuracy score.</p>
+      <p><strong>54,096-parameter count pilot:</strong> seed 11 scored 5/10 held-out pairs; seeds 22 and 33 scored 2/10 and 3/10. None met the 9/10 target.</p>
+      <p><strong>2B candidate:</strong> a counted design proposal, not a trained model. Physical iPhone testing remains pending.</p>
+    </div>
+    <p><strong>*</strong> Historical host PyTorch CPU result; one completion changed. These results do not establish quality or phone performance.</p>
+    <p><a href="/evidence/#research-testing">Open Research &amp; testing for dates, hashes, test scope, and limitations</a>.</p>
+  </section>
+  <section class="static-panel" aria-labelledby="static-how">
+    <p class="static-kicker">Start with the simple version</p>
+    <h2 id="static-how">How does Archon work?</h2>
+    <p>A note says: “There are 3 apples in box 8.” Archon practises reading the note and answering “How many apples?” The expected answer is <strong>3</strong>. If the count is missing, the expected answer is <strong>unknown</strong>. The model can still get either answer wrong, so compare its output with the expected answer.</p>
+    <p>The hosted text demo has 94,528 parameters and needs an internet connection. The separate local exercises do not start unless you choose a model and press a control.</p>
+    <p><a href="/labs/#count-pilot">Open the count-pilot evidence</a> · <a href="/math/">Read the math guide</a></p>
+  </section>
+  <section class="static-panel" id="g4lo-math" aria-labelledby="static-g4lo">
+    <p class="static-kicker">G4LO · independent geometry check</p>
+    <h2 id="static-g4lo">A 3–4–5 example</h2>
+    <p>Move 3 metres horizontally and 4 metres vertically from the fixed origin. The independently calculated Euclidean displacement is 5 metres. This is a worked example in the no-JavaScript reader; the interactive calculator is available on the home page when scripts load.</p>
+    <p><code>√(3² + 4²) = 5 m</code></p>
+    <p>This fixture does not define the full G4LO formula. Other component semantics and the complete expression remain separate and partly unresolved.</p>
+  </section>
+  <section id="public-demo" class="static-panel" aria-labelledby="static-demo-title">
+    <h2 id="static-demo-title">Try the text demo</h2>
+    <p>The hosted 94,528-parameter text generator needs JavaScript and an internet connection; it runs on Replit and is in English. This static reading page does not execute a model.</p>
+    <p>With JavaScript enabled, the hosted demo is available from the Archon app. The local benchmark is separately user-triggered and has no remote fallback.</p>
+    <a href="/labs/#benchmark-lab">Open the user-triggered local benchmark</a>
+  </section>
+  <section class="static-panel" aria-labelledby="static-glossary">
+    <h2 id="static-glossary">Quick glossary</h2>
+    <details>
+      <summary id="ai-glossary">Open the compact AI glossary</summary>
+      <dl>
+        <dt>Model</dt><dd>A parameterized computation that maps supplied context to scores or generated output.</dd>
+        <dt>Training</dt><dd>Adjusting model parameters from examples using a stated objective and update procedure.</dd>
+        <dt>Prompt</dt><dd>The text and context supplied to a model before inference.</dd>
+        <dt>Inference</dt><dd>Running a loaded model to calculate scores or generate output.</dd>
+        <dt>Checkpoint</dt><dd>A saved model state and configuration, not proof that it is approved or useful.</dd>
+        <dt>Seed</dt><dd>A starting value for pseudo-random choices that supports repeatable experiments.</dd>
+        <dt>Held-out test pair</dt><dd>A prompt and expected answer kept out of training and validation for final scoring.</dd>
+        <dt>Token</dt><dd>A model-specific encoded unit, not the same as a character or byte.</dd>
+        <dt>UTF-8 byte</dt><dd>One 8-bit part of text encoding; one visible character may use several bytes.</dd>
+        <dt>EOS</dt><dd>An end-of-sequence marker showing generation stopped, not that an answer is correct.</dd>
+        <dt>Archon and Anchor</dt><dd>Archon is the wider agentic-software design; Anchor is its intended deterministic computational foundation.</dd>
+      </dl>
+    </details>
+    <p>Language support: English (UK), English (US), Spanish, French, Japanese, Korean, and Ukrainian. The home page, beginner guide, glossary, and G4LO exercise switch languages; Research &amp; testing, Device Lab, and the hosted demo remain in English.</p>
+  </section>
+  <section class="static-panel" aria-labelledby="static-reading-title">
+    <h2 id="static-reading-title">Read without running a model</h2>
+    <ul>
+      <li><a href="/evidence/">Seven-round Research &amp; testing roadmap and historical evidence</a></li>
+      <li><a href="/labs/">Device Lab, model comparison, and iPhone setup</a></li>
+      <li><a href="/math/">Static math guide with equations and evidence</a></li>
+      <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/README.md">Project README and developer notes</a></li>
+      <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md">Selected sources and bibliography</a></li>
+    </ul>
+    <p>These explanations and guides use semantic HTML and remain readable if JavaScript is unavailable. Interactive inference does not run until you choose a lab action.</p>
+  </section>
+  <figure aria-labelledby="morgan-art-caption">
+    <img src="/images/brand/Morgan-Moth-Still.webp" width="600" height="400" loading="lazy" alt="Morgan Company Bigfoot surfer artwork.">
+    <figcaption id="morgan-art-caption">Morgan / field notes · original Bigfoot artwork</figcaption>
+  </figure>
+</main>

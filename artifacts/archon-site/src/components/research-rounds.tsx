@@ -49,6 +49,72 @@ type ResearchCopy = {
   rounds: RoundCopy[];
 };
 
+const backpropStages = [
+  {
+    title: "Scalar baseline",
+    status: "Implemented · software fixture only",
+    criterion: "Verify y = 3w, L = (3w − 12)², dL/dw = 18w − 72, exact 1/18 and 1/9 boundaries, governed rejection, finite-difference gradient, discard-and-hash rollback, and the toy INT8 mapping.",
+    result: "Default w = 2.5 and η = 0.05 produce gradient −27, proposed delta +1.35, new w = 3.85, and loss 20.25 → 0.2025. This is an equation result, not a model-training result.",
+    failure: "No neural-network, model-quality, energy, or device outcome is claimed at this stage. Any failed automated assertion remains a failure, not a passed experiment.",
+    evidence: "Focused scalar tests use ±1e−7 finite-difference tolerance and ±1e−10 for named numeric fixtures. See the lab and source tests.",
+    checkpoint: "V0.1 scalar teaching lab; no model checkpoint changed.",
+  },
+  {
+    title: "Small-network chain rule",
+    status: "Proposed · not run",
+    criterion: "Use a frozen small network; compare analytic gradients with central finite differences and report per-layer gradient norms with fixed numerical tolerances.",
+    result: "Not run; no measured result.",
+    failure: "Not run; failure status is unknown, not zero.",
+    evidence: "No linked experiment yet.",
+    checkpoint: "Proposed; agree the fixture and tolerance before execution.",
+  },
+  {
+    title: "G4LO-constrained updates",
+    status: "Bounded toy implemented · multi-weight study proposed",
+    criterion: "Exercise six heterogeneous proposed gates: target-loss improvement, frozen held-out anchor loss, session/attempt/rate policy, post-projection per-step and cumulative drift, explicit session approval plus binary mask, and preflight compute/validation budgets. Recheck mask and norms after projection.",
+    result: "One-weight fixture: strict η=0.15 rejects before gradient work. Separately authorized clipped η=0.15 proposes raw δ=4.05, clips to δ=0.5, gives w=3 and target loss 20.25→9; frozen anchor loss 0→1 passes its declared tolerance.",
+    failure: "The user's proposed update-governance mapping is not the canonical G4LO S meaning. The multi-weight optimizer comparison has not run; no neural-network or physical result is claimed.",
+    evidence: "Bounded Stage 03 software tests and interactive toy are linked from Device Lab; they are not a durable G4LO Ledger or production ProofGate.",
+    checkpoint: "One-weight software prototype only; matched gated-versus-SGD/Adam study remains proposed.",
+  },
+  {
+    title: "Independent weight deltas",
+    status: "Proposed · not run",
+    criterion: "Bind a candidate delta to an immutable model hash, exact tensor names, shapes, dtypes, provenance, and resource limits; compare applying and discarding against original bytes.",
+    result: "Not run. The current overlay is one scalar teaching value, not a neural parameter delta.",
+    failure: "Not run; do not confuse a neural parameter delta with G4LO WeightDelta state/provenance records.",
+    evidence: "No compatible model-delta implementation or linked test evidence.",
+    checkpoint: "Future research only; current model weights remain unchanged.",
+  },
+  {
+    title: "ProofGate regressions and Ledger rollback",
+    status: "Proposed · not integrated",
+    criterion: "Use a finite named regression suite with explicit tolerances, record changed outputs and failures, require explicit human approval before any promotion, and verify rollback by original bytes/hash.",
+    result: "Not run. There is no Backprop Lab integration with production ProofGate or Anchor's state Ledger.",
+    failure: "Not run; the local candidate panel is not authorization or an append-only Ledger.",
+    evidence: "No linked integration evidence.",
+    checkpoint: "Proposed; no promotion path exists in V0.1.",
+  },
+  {
+    title: "Quantized compatibility",
+    status: "Proposed · scalar preview only",
+    criterion: "For a fixed compatible model and dataset, compare candidate quantized representations with the float reference using declared output tolerances, storage, memory, and timing measures.",
+    result: "Only an illustrative scalar INT8 quantize/dequantize preview exists; it is not native INT8 compute or model evidence.",
+    failure: "Model-level compatibility was not tested.",
+    evidence: "Toy scalar cases show both a sub-half-scale change vanishing and another crossing a quantization bin.",
+    checkpoint: "Model compatibility is proposed; no model weights were quantized here.",
+  },
+  {
+    title: "Physical iPhone resources",
+    status: "Proposed · physical test pending",
+    criterion: "On a named iPhone/browser/build, repeat a fixed workload and record elapsed time, memory where exposed, battery observations, thermal state, offline behavior, and accessibility checks.",
+    result: "Not run on a physical phone. Battery percentage is an observation, not direct energy measurement; thermal change is reportable only with an instrumented measurement.",
+    failure: "Physical validation remains pending; unavailable readings must stay unknown.",
+    evidence: "No physical iPhone run recorded.",
+    checkpoint: "Await physical-device testing; browser simulation is not acceptance.",
+  },
+] as const;
+
 const copy: Record<SiteLanguage, ResearchCopy> = {
   "en-US": {
     eyebrow: "Research plan / 01—07",
@@ -527,6 +593,49 @@ export function ResearchRounds({ language }: { language: SiteLanguage }) {
           <p><strong>{text.utf8Target}</strong> — {text.noTarget}</p>
         </div>
       </aside>
+
+      <section
+        id="backpropagation-roadmap"
+        className="rr-backprop-roadmap"
+        lang="en"
+        aria-labelledby="backpropagation-roadmap-title"
+        tabIndex={-1}
+      >
+        <div className="rr-section-heading">
+          <h3 id="backpropagation-roadmap-title">Backpropagation research · seven stages</h3>
+          <span aria-hidden="true">01—07</span>
+        </div>
+        <p className="rr-backprop-intro">
+          This is a separate proposed learning roadmap, not a claim that model
+          training or all seven stages are complete. Stage 01 is a bounded
+          scalar software fixture; the six later stages remain open unless
+          evidence is recorded here.
+        </p>
+        <ol className="rr-list" aria-label="Seven Backpropagation research stages">
+          {backpropStages.map((stage, index) => {
+            const number = String(index + 1).padStart(2, "0");
+            return (
+              <li className="rr-card" id={`backprop-stage-${number}`} key={stage.title} tabIndex={-1}>
+                <div className="rr-card-heading">
+                  <span className="rr-number">{number}</span>
+                  <div className="rr-title-copy"><h4>{stage.title}</h4></div>
+                  <div className="rr-status"><span>{stage.status}</span></div>
+                </div>
+                <dl className="rr-fields">
+                  <div className="rr-field rr-criterion"><dt>Reproducible test criteria</dt><dd>{stage.criterion}</dd></div>
+                  <div className="rr-field"><dt>Result</dt><dd>{stage.result}</dd></div>
+                  <div className="rr-field"><dt>Failure record</dt><dd>{stage.failure}</dd></div>
+                  <div className="rr-field"><dt>Evidence</dt><dd>{stage.evidence}</dd></div>
+                  <div className="rr-field"><dt>Checkpoint</dt><dd>{stage.checkpoint}</dd></div>
+                </dl>
+              </li>
+            );
+          })}
+        </ol>
+        <a className="rr-back-link" href="/labs/#backpropagation-lab">
+          Open Backpropagation Lab V0.1
+        </a>
+      </section>
     </section>
   );
 }
