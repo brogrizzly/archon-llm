@@ -201,10 +201,12 @@ These results are workspace-only. They do not prove production behavior.
   `/#research-testing` reloads, 375/390/430 px viewport checks, 200% text
   scaling, keyboard-scrollable named equation regions, model download
   hashes/sizes, saved-weight offline relaunch, corrupted-file rejection/recovery,
-  and simulated hidden-page stopping.
-- The latest browser sample transferred 532,714 bytes (385,043 JavaScript),
-  with 308 ms first contentful paint and 605.2 ms app-ready time at the preview. This
-  sample is not a phone or public production measurement.
+  and simulated hidden-page stopping. The post-commit browser run at source
+  commit `d7db7bb03a1f5bda0f5e155c165357504d1e45d0` reported this exact test
+  identity in `/build-info.json`.
+- That browser sample transferred 532,714 bytes (385,043 JavaScript), with
+  304 ms first contentful paint and 555.5 ms app-ready time at the preview. It
+  is one Chromium sample, not a phone or public production measurement.
 - `test:release-routing` verified static route, reload, cache manifest,
   build-info, manifest MIME, model byte/hash, and missing-model behavior.
 - Inference regression tests assert exact fused/separate Stage 06 buffers and
