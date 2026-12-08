@@ -793,6 +793,55 @@ try {
   assert.match(utf8Postmortem.text, /p²/);
   assert.match(utf8Postmortem.text, /Don't spend electricity predicting what you can calculate/);
   assert.ok(utf8Postmortem.sourceLinks >= 6);
+  const int4Explainer = await onlinePage.evaluate(`(() => {
+    const section = document.querySelector('[data-testid="int4-research-explainer"]');
+    const packed = document.querySelector('[data-testid="int4-packed-byte"]');
+    return {
+      visible: Boolean(section),
+      text: section?.textContent?.replace(/\\s+/g, ' ') || '',
+      tableRows: section?.querySelectorAll('tbody tr').length || 0,
+      packedText: packed?.textContent?.trim() || '',
+      politeOutput: packed?.getAttribute('aria-live') === 'polite',
+    };
+  })()`);
+  assert.equal(int4Explainer.visible, true);
+  assert.equal(int4Explainer.tableRows, 5);
+  assert.equal(int4Explainer.packedText, 'Packed byte: 0xA5 · binary 10100101');
+  assert.equal(int4Explainer.politeOutput, true);
+  assert.match(int4Explainer.text, /Track 1 · existing models as controls/);
+  assert.match(int4Explainer.text, /Track 2 · independent Archon experiments/);
+  assert.match(int4Explainer.text, /cause is unknown/i);
+  assert.match(int4Explainer.text, /KV-cache type and memory/);
+  await onlinePage.evaluate(`(() => {
+    const low = document.querySelector('[data-testid="int4-low-nibble"]');
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setter.call(low, '15');
+    low.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="int4-packed-byte"]')?.textContent?.trim() === 'Packed byte: 0xAF · binary 10101111'`),
+    "accessible INT4 nibble packing update",
+  );
+  const { page: directInt4Page, targetId: directInt4Target } = await newPage({
+    url: new URL("/evidence/#int4-packing", baseUrl).href,
+  });
+  const directInt4Landing = await waitFor(
+    () => directInt4Page.evaluate(`(() => {
+      const target = document.getElementById('int4-packing');
+      const top = target?.getBoundingClientRect().top;
+      if (
+        location.hash !== '#int4-packing' ||
+        document.activeElement !== target ||
+        typeof top !== 'number' ||
+        top > 180
+      ) return null;
+      return { focused: true, top };
+    })()`),
+    "direct deep link to lazily loaded INT4 packing explainer",
+  );
+  assert.equal(directInt4Landing.focused, true);
+  await browser.send("Target.closeTarget", { targetId: directInt4Target });
+  directInt4Page.close();
   const languageRound = await onlinePage.evaluate(`document.querySelector('[data-testid="research-round-5"]')?.textContent || ''`);
   assert.match(languageRound, /Language representation and architecture/);
   assert.match(languageRound, /strict UTF-8 as the input\/output interface constraint/);

@@ -169,11 +169,73 @@
           <a data-route-copy="research.utf8Pilot.sources.6.label" href="https://github.com/brogrizzly/archon-llm/releases/download/owner-authorized-pilot-2026-12-03/owner-authorized-pilot-2026-12-03.zip">CC0 reproducibility archive</a>
         </nav>
       </section>
+      <!-- ARCHON_INT4_RESEARCH_SECTION_START -->
+<section id="int4-research-checkpoint" class="panel" aria-labelledby="int4-research-title" data-testid="int4-research-explainer">
+  <p class="kicker">8 December 2026 · research checkpoint, not implementation</p>
+  <h2 id="int4-research-title">INT4 research: storage is not compute</h2>
+  <p>This checkpoint sets a comparison plan, not a model or runtime release. It preserves the earlier UTF-8 failure and CPU/GPU research checkpoints; no large model is downloaded here.</p>
+  <blockquote class="runtime-note"><strong>Central research question</strong><p>Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?</p></blockquote>
+  <blockquote class="runtime-note"><strong>Secondary question</strong><p>How little memory, computation and electricity does one Archon need to make a useful contribution?</p></blockquote>
+  <p class="runtime-note">No Archon INT4 weights, INT4 inference backend, or physical iPhone result is implemented or measured. Compatibility, exact versions, and licenses for the candidate controls below are not yet verified.</p>
+  <details><summary>Track 1 · existing models as controls</summary>
+    <p>Use pinned, license-reviewed existing models as controls. Treat these as candidate stacks, not confirmed compatible combinations or selected dependencies.</p>
+    <ul class="grid"><li class="panel"><h4>Transformers.js + ONNX Runtime Web</h4><p>Candidate: an ONNX Q4 model, with WebGPU or another execution path verified separately for the exact model and package versions.</p></li>
+<li class="panel"><h4>WebLLM / MLC</h4><p>Candidate: a q4f16_1 model package. Confirm model support, browser requirements, artifact provenance, and license before use.</p></li>
+<li class="panel"><h4>llama.cpp family</h4><p>Candidate controls: llama.cpp, llama-cpp-python, or Ollama with GGUF Q4_K_M or IQ4_XS artifacts. Verify each exact quantization profile; do not infer per-layer precision from the label.</p></li>
+<li class="panel"><h4>Python Transformers + bitsandbytes</h4><p>Candidate NF4 control, including a separately documented double-quantization and FP16-compute setup.</p></li>
+<li class="panel"><h4>vLLM</h4><p>Candidate desktop/server controls using AWQ or GPTQ where the selected model, hardware, runtime, and license are verified.</p></li></ul>
+  </details>
+  <section aria-labelledby="int4-archon-track-title"><h3 id="int4-archon-track-title">Track 2 · independent Archon experiments</h3>
+    <p>Keep the 54,096-parameter direct UTF-8 count pilot and 94,528-parameter BPE pilot as distinct task-specific baselines. The UTF-8 scores remain 5/10, 2/10, and 3/10 on seeds 11, 22, and 33 against a 9/10 target; the cause is unknown.</p>
+    <p>For each pilot separately, compare its same trained checkpoint as FP32, FP16, INT8, and INT4. Pre-register group sizes 32, 64, and 128; scale and zero-point choices; mixed precision; and W4A16 (4-bit stored weights with 16-bit activations). Do not treat storage format as proof of arithmetic.</p>
+    <p>Pin checkpoint hashes, tokenizer, task split, prompts, decoding, limits, and measurement procedure. Compare quality on the same task; do not treat the two different pilots as interchangeable controls.</p>
+  </section>
+  <details><summary>Candidate runtime and safety sequence</summary><ol><li>Pin and verify the checkpoint, tokenizer, runtime, model license, and artifact license before loading anything.</li>
+<li>For existing tokenized controls, use that model&#39;s verified chat template; do not assume the same template for the direct UTF-8 pilot.</li>
+<li>Measure prompt prefill separately from streaming autoregressive decoding; record the actual KV-cache type and memory rather than assuming it is INT4.</li>
+<li>Bound context, output tokens, memory, and work. Keep deterministic math and schema validation independent of model generation.</li>
+<li>Support explicit cancellation and safe backgrounding; test interruption and thermal safeguards on the target device before making device claims.</li></ol></details>
+  <details><summary>Unverified reference approaches</summary><ul><li>Qwen2.5-0.5B-Instruct as an ONNX Q4 model with WebGPU through Transformers.js.</li>
+<li>Qwen2.5-3B-Instruct with bitsandbytes NF4, double quantization, and FP16 compute.</li>
+<li>A JavaScript packing sketch that masks the low nibble and shifts the high nibble.</li></ul><p>These examples are supplied research leads, not verified instructions, endorsements, license checks, or Archon implementations. Check exact model/runtime compatibility, versions, and licenses before using them.</p></details>
+  <section id="int4-packing" aria-labelledby="int4-packing-title">
+    <h3 id="int4-packing-title">Two INT4 values in one byte</h3>
+    <p>An educational unsigned-nibble example. Set each value from 0 to 15; the high nibble occupies bits 7–4 and the low nibble occupies bits 3–0.</p>
+    <p><strong>High nibble · bits 7–4:</strong> 10 (0xA) · <strong>Low nibble · bits 3–0:</strong> 5 (0x5)</p>
+    <p><code>packed byte = (high &lt;&lt; 4) | low</code></p>
+    <p><strong>Packed byte:</strong> <code>0xA5</code> · binary <code>10100101</code></p>
+    <p>With high = 10 (0xA) and low = 5 (0x5), the byte is 0xA5 (binary 10100101). Real signedness, ordering, and quantization formats vary; this display does not quantize a model or perform INT4 arithmetic.</p>
+    <p><code>dequantized value = (q − zero_point) × scale</code></p>
+  </section>
+  <section aria-labelledby="int4-storage-title"><h3 id="int4-storage-title">Theoretical raw weight storage</h3>
+    <p>Ideal packed bytes from parameter count × bits per parameter ÷ 8, rounded up to a whole byte. These are arithmetic estimates, not measured artifact sizes.</p>
+    <div role="region" aria-label="Theoretical raw weight bytes by parameter count and format" tabindex="0" style="overflow-x:auto;max-width:100%">
+      <table style="width:100%;min-width:40rem;border-collapse:collapse;text-align:left"><caption class="sr-only">Theoretical raw weight bytes, excluding quantization and runtime overhead</caption>
+        <thead><tr><th scope="col" style="padding:.65rem;border-bottom:1px solid #36565a">Parameter count</th><th scope="col" style="padding:.65rem;border-bottom:1px solid #36565a">FP32</th><th scope="col" style="padding:.65rem;border-bottom:1px solid #36565a">FP16</th><th scope="col" style="padding:.65rem;border-bottom:1px solid #36565a">INT8</th><th scope="col" style="padding:.65rem;border-bottom:1px solid #36565a">INT4</th></tr></thead>
+        <tbody><tr><th scope="row" style="padding:.65rem;border-bottom:1px solid #36565a;text-align:left">Direct UTF-8 pilot</th><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">216,384 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">108,192 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">54,096 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">27,048 B</td></tr>
+<tr><th scope="row" style="padding:.65rem;border-bottom:1px solid #36565a;text-align:left">BPE pilot</th><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">378,112 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">189,056 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">94,528 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">47,264 B</td></tr>
+<tr><th scope="row" style="padding:.65rem;border-bottom:1px solid #36565a;text-align:left">500 million parameters</th><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">2,000,000,000 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">1,000,000,000 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">500,000,000 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">250,000,000 B</td></tr>
+<tr><th scope="row" style="padding:.65rem;border-bottom:1px solid #36565a;text-align:left">1 billion parameters</th><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">4,000,000,000 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">2,000,000,000 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">1,000,000,000 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">500,000,000 B</td></tr>
+<tr><th scope="row" style="padding:.65rem;border-bottom:1px solid #36565a;text-align:left">2 billion parameters · hypothetical</th><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">8,000,000,000 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">4,000,000,000 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">2,000,000,000 B</td><td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">1,000,000,000 B</td></tr></tbody>
+      </table>
+    </div>
+    <p>Excludes tensor and file metadata, scales, zero points, group tables, alignment or padding, activations, runtime overhead, and KV cache. Actual files and peak memory can be larger. The 2B row is a hypothetical raw-weight calculation, not a trained Archon model.</p>
+  </section>
+  <details><summary>What later experiments must measure</summary><ul><li>Task quality and correctness on identical frozen workloads, with failures retained.</li>
+<li>Artifact bytes, scale/zero-point overhead, peak memory, prefill time, time to first token, throughput, and actual arithmetic/backend.</li>
+<li>Thermal observations and battery percentage as separate observations; neither is a direct energy measurement.</li>
+<li>Joules per correctly completed task only when energy is actually measured and quality is comparable; include retries, validation, coordination, network, and infrastructure where measurable.</li></ul>
+    <p>G4LO remains deterministic validation and human authorization, not a claim that a model is truthful. Any future distributed energy-aware routing should use measured efficiency, task quality, available resource budgets, and human authority—not speed alone. This routing is a research direction, not an implemented capability.</p><p>Do not claim universal WASM fallback, guaranteed speedups, universal mobile size limits, Q4_K_M layer precision without artifact evidence, INT4 KV cache, lower energy, or iPhone GPU support. WebGPU and WASM remain optional separate backend experiments; physical iPhone testing remains outstanding.</p></details>
+  <p><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-int4-research-directions-2026-12-08.md">Read the dated INT4 research checkpoint</a></p>
+</section>
+<!-- ARCHON_INT4_RESEARCH_SECTION_END -->
       <p class="runtime-note" data-route-copy="labs.runtimePublicBpe">Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.</p>
       <nav aria-label="Evidence page navigation">
         <a href="#round-01">Seven research rounds</a>
         <a href="#historical-baseline">Historical results</a>
         <a href="#count-pilot">54,096-parameter count pilot</a>
+        <a href="#int4-research-checkpoint">INT4 research checkpoint</a>
+        <a href="#int4-packing">Nibble packing example</a>
         <a href="#g4lo-math">G4LO exercise</a>
         <a href="#benchmark-lab">Benchmark Lab</a>
         <a href="#backpropagation-roadmap">Backpropagation stages</a>

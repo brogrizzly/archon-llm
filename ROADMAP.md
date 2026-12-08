@@ -156,6 +156,37 @@ implementation.
   storage from dequantized floating-point and genuine quantized computation.
 - [ ] Do not scale toward the proposed 2B candidate as part of this sprint.
 
+## INT4 research checkpoint — 8 December 2026
+
+Checkpoint:
+[INT4 research directions](docs/research/archon-int4-research-directions-2026-12-08.md).
+The Evidence page includes the same dated research direction and an educational
+two-nibble packing example plus theoretical raw weight-size table.
+
+**Status:** Documentation and a no-download educational explainer only. No
+INT4 Archon model weights, inference backend, large model, license review, or
+physical-device result was produced. Preserve the direct UTF-8 seed failures
+and existing CPU/WebGPU checkpoint.
+
+- [x] Record separate existing-model controls and independent Archon-model
+  research tracks, including unverified candidate stacks and supplied examples.
+- [x] Preserve the 54,096-parameter direct UTF-8 scores (5/10, 2/10, 3/10 against
+  9/10; cause unknown) and the 94,528-parameter BPE pilot as distinct controls.
+- [x] Add accessible, no-JavaScript nibble-packing and theoretical FP32/FP16/
+  INT8/INT4 raw-storage explanations without downloading or quantizing models.
+- [ ] Verify exact model/runtime compatibility, provenance, versions, and
+  licenses before adopting any candidate control.
+- [ ] Compare each pilot's same checkpoint across FP32, FP16, INT8, and INT4,
+  with pre-registered group sizes, scales, zero points, mixed precision, and
+  W4A16 behavior.
+- [ ] Measure quality, storage overhead, peak memory, prefill/decode timing,
+  actual arithmetic, cancellation/background behavior, and thermal effects.
+- [ ] Measure joules per correctly completed task on physical hardware only
+  where actual energy instrumentation is available; keep proxy measurements
+  separate.
+- [ ] Complete physical iPhone/Safari and VoiceOver acceptance before any
+  device-performance or energy claim.
+
 ## Open release
 
 - [ ] Review dataset, dependency, and model-weight licenses.

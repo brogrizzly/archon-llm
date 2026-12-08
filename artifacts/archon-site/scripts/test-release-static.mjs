@@ -28,6 +28,19 @@ const computeResearch = await readFile(
   path.resolve(siteDir, "../../docs/archon-webgpu-wasm-research-direction-2026-12-08.md"),
   "utf8",
 );
+const int4Research = await readFile(
+  path.resolve(siteDir, "../../docs/research/archon-int4-research-directions-2026-12-08.md"),
+  "utf8",
+);
+const normalizedInt4Research = int4Research.replace(/^>\s?/gm, "").replace(/\s+/g, " ");
+const roadmap = await readFile(path.resolve(siteDir, "../../ROADMAP.md"), "utf8");
+const int4Copy = JSON.parse(
+  await readFile(path.join(siteDir, "src/content/int4-research-copy.json"), "utf8"),
+);
+const int4Component = await readFile(
+  path.join(siteDir, "src/components/int4-research-explainer.tsx"),
+  "utf8",
+);
 const utf8PilotPostmortem = await readFile(
   path.resolve(siteDir, "../../docs/research/direct-utf8-pilot-postmortem-2026-12-08.md"),
   "utf8",
@@ -124,6 +137,45 @@ assert.match(readme, /docs\/archon-webgpu-wasm-research-direction-2026-12-08\.md
 assert.match(computeResearch, /WASM is not required for WebGPU/);
 assert.match(computeResearch, /not native INT4 compute/);
 assert.match(computeResearch, /Math\.fround/);
+assert.match(normalizedInt4Research, /Can a bunch of little AIs working together do the job of one big AI without burning as much electricity\?/);
+assert.match(normalizedInt4Research, /How little memory, computation and electricity does one Archon need to make a useful contribution\?/);
+assert.match(normalizedInt4Research, /The cause is unknown/);
+assert.match(normalizedInt4Research, /Q4_K_M/);
+assert.match(normalizedInt4Research, /q4f16_1/);
+assert.match(normalizedInt4Research, /NF4/);
+assert.match(normalizedInt4Research, /W4A16/);
+assert.match(normalizedInt4Research, /dequantized_value = \(q − zero_point\) × scale/);
+assert.match(normalizedInt4Research, /large-model download/i);
+assert.match(readme, /docs\/research\/archon-int4-research-directions-2026-12-08\.md/);
+assert.match(roadmap, /INT4 research checkpoint — 8 December 2026/);
+assert.match(roadmap, /No\s+INT4 Archon model weights, inference backend, large model/i);
+assert.match(evidence, /id="int4-research-checkpoint"/);
+assert.match(evidence, /id="int4-packing"/);
+assert.match(evidence, /0xA5/);
+assert.match(evidence, /10100101/);
+assert.match(evidence, /1,000,000,000 B/);
+assert.match(evidence, /47,264 B/);
+assert.match(evidence, /Qwen2\.5-0\.5B-Instruct/);
+assert.match(evidence, /Qwen2\.5-3B-Instruct/);
+assert.match(evidence, /theoretical raw weight bytes/i);
+assert.match(int4Component, /type="number"/);
+assert.match(int4Component, /min="0"/);
+assert.match(int4Component, /max="15"/);
+assert.match(int4Component, /aria-live="polite"/);
+assert.match(int4Component, /aria-label="Theoretical raw weight bytes by parameter count and format"/);
+assert.match(int4Copy.centralQuestion, /^Can a bunch of little AIs working together do the job of one big AI without burning as much electricity\?$/);
+assert.match(int4Copy.secondaryQuestion, /^How little memory, computation and electricity does one Archon need to make a useful contribution\?$/);
+assert.equal((int4Copy.packingDefaultHigh << 4) | int4Copy.packingDefaultLow, 0xa5);
+for (const row of int4Copy.storageCounts) {
+  for (const format of int4Copy.storageFormats) {
+    const bytes = Math.ceil((row.parameters * format.bits) / 8);
+    assert.ok(
+      evidence.includes(`${new Intl.NumberFormat("en-US").format(bytes)} B`),
+      `Static INT4 table must include ${row.label} at ${format.label}.`,
+    );
+  }
+}
+assert.doesNotMatch(evidence, /<script\b/i, "Static INT4 research must remain readable without JavaScript.");
 for (const backend of routeCopy.research.computeDirection.backends) {
   assert.ok(research.includes(backend.title), `Static research route must include ${backend.title}.`);
   assert.ok(evidence.includes(backend.title), `Static evidence route must include ${backend.title}.`);

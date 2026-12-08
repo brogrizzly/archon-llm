@@ -28,6 +28,11 @@ const ResearchRounds = lazy(() =>
     default: module.ResearchRounds,
   })),
 );
+const Int4ResearchExplainer = lazy(() =>
+  import('@/components/int4-research-explainer').then((module) => ({
+    default: module.Int4ResearchExplainer,
+  })),
+);
 const PublicDemo = lazy(() =>
   import('@/components/public-demo').then((module) => ({ default: module.PublicDemo })),
 );
@@ -749,6 +754,7 @@ function ResearchPage() {
           </div>
         </section>
         <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the research page…</div>}>
+          <Int4ResearchExplainer />
           <ResearchRounds language="en-US" />
           <IndustryApplications />
         </Suspense>
@@ -1073,7 +1079,9 @@ function AppContent() {
       targetId === "iphone-install-guide" ||
       targetId === "g4lo-math" ||
       targetId === "benchmark-lab" ||
-      targetId === "backpropagation-lab"
+      targetId === "backpropagation-lab" ||
+      targetId === "int4-research-checkpoint" ||
+      targetId === "int4-packing"
     ) {
       focusWhenRendered(targetId);
       return;
