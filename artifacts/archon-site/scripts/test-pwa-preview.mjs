@@ -764,6 +764,21 @@ try {
     () => onlinePage.evaluate(`location.pathname === '/evidence/' && Boolean(document.querySelector('[data-testid="research-testing-section"]'))`),
     "research/testing route navigation",
   );
+  const utf8Postmortem = await onlinePage.evaluate(`(() => {
+    const section = document.querySelector('[data-testid="direct-utf8-postmortem"]');
+    return {
+      visible: Boolean(section),
+      text: section?.innerText?.replace(/\\s+/g, ' ') || '',
+      sourceLinks: section?.querySelectorAll('a[href^="https://github.com/"]').length || 0,
+    };
+  })()`);
+  assert.equal(utf8Postmortem.visible, true);
+  assert.match(utf8Postmortem.text, /No causal explanation has been established/);
+  assert.match(utf8Postmortem.text, /Seed 11 15\/20 exact answers 5\/10 complete pairs/);
+  assert.match(utf8Postmortem.text, /Hypotheses only—not findings/);
+  assert.match(utf8Postmortem.text, /p²/);
+  assert.match(utf8Postmortem.text, /Don't spend electricity predicting what you can calculate/);
+  assert.ok(utf8Postmortem.sourceLinks >= 6);
   const languageRound = await onlinePage.evaluate(`document.querySelector('[data-testid="research-round-5"]')?.textContent || ''`);
   assert.match(languageRound, /Language representation and architecture/);
   assert.match(languageRound, /strict UTF-8 as the input\/output interface constraint/);
@@ -1081,7 +1096,7 @@ try {
           body.includes('5/10 complete pairs') &&
           body.includes('Hypotheses only—not findings') &&
           body.includes('p²') &&
-          body.includes('Don't spend electricity predicting what you can calculate') &&
+          body.includes("Don't spend electricity predicting what you can calculate") &&
           body.includes('BLT dynamic patching remains an unimplemented research candidate');
       })(),
       industryResearch: Boolean(document.querySelector('#industry-applications')) &&
@@ -1104,6 +1119,12 @@ try {
   assert.equal(staticResearchAudit.humanBoundaries, true);
   assert.equal(staticResearchAudit.iPhonePending, true);
   assert.ok(staticResearchAudit.pageWidth <= 375);
+  await staticResearchPage.evaluate(`document.querySelector('#direct-utf8-postmortem details summary')?.focus()`);
+  await press(staticResearchPage, "Enter");
+  assert.equal(
+    await staticResearchPage.evaluate(`document.querySelector('#direct-utf8-postmortem details')?.open === true`),
+    true,
+  );
   await staticResearchPage.evaluate(`document.querySelector('#industry-applications summary')?.focus()`);
   await press(staticResearchPage, "Enter");
   assert.equal(
@@ -1148,7 +1169,7 @@ try {
           body.includes('15/20 exact answers') &&
           body.includes('5/10 complete pairs') &&
           body.includes('Hypotheses only—not findings') &&
-          body.includes('Don't spend electricity predicting what you can calculate') &&
+          body.includes("Don't spend electricity predicting what you can calculate") &&
           body.includes('BLT dynamic patching remains an unimplemented research candidate');
       })(),
       phoneNotClaimed: text.includes('No physical iPhone result is available') &&
