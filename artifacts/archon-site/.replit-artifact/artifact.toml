@@ -18,7 +18,7 @@ run = "pnpm --filter @workspace/archon-site run build && pnpm --filter @workspac
 build = [ "pnpm", "--filter", "@workspace/archon-site", "run", "build" ]
 
 [services.production.run]
-args = [ "node", "server.mjs" ]
+args = [ "node", "artifacts/archon-site/server.mjs" ]
 
 [services.env]
 PORT = "22435"
