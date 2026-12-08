@@ -5,7 +5,7 @@
       "researchQuestion": "Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?",
       "researchHypothesisLabel": "Research hypothesis",
       "researchHypothesis": "Small models running on personal devices may share intelligence to finish a task using less electricity overall. We have not proved it, and coordinating models could use more energy.",
-      "journeyHeading": "Learn, Experiment, Inspect, Launch",
+      "journeyHeading": "Discover, Understand, One Triangle, Inspect, Experiment",
       "journeyDescription": "A guided path through the ideas and evidence behind Archon.",
       "progressLabel": "Journey progress",
       "stagePosition": "Step {current} of {total}",
@@ -51,15 +51,16 @@
       "launchDemoLabel": "Open the hosted text demo",
       "launchLabLabel": "Open the local Device Lab",
       "launchMathLabel": "Read the static math guide",
+      "evidenceLinkLabel": "Open Research & testing",
       "launchDemoDescription": "The hosted 94,528-parameter text pilot needs an internet connection and runs on Replit. It is not the proposed 2B model.",
       "interactiveIndexes": { "nextWord": "01 / SUPPLIED EXAMPLE", "weight": "02 / HYPOTHETICAL STORAGE", "doctrine": "01 / PROPOSED WORKFLOW" }
     },
     "stages": [
       { "id": "discover", "label": "Discover", "title": "Rules, learning and likely words", "summary": "Start with the difference between fixed instructions and learned predictions." },
       { "id": "understand", "label": "Understand", "title": "Numbers, text and two model jobs", "summary": "See what parameters, tokens, UTF-8, training and inference mean." },
-      { "id": "experiment", "label": "Experiment", "title": "Try a probability table and a size estimate", "summary": "Interact with supplied examples without mistaking them for live inference." },
+      { "id": "experiment", "label": "One Triangle", "title": "One triangle, two checkable results", "summary": "Run the fixed unitless 3–4–5 fixture as strict text or JSON: area 6 and perimeter 12. The interactive Device Lab is in English." },
       { "id": "inspect", "label": "Inspect", "title": "Check claims, calculations and authority", "summary": "Separate a model proposal from a calculation and a human decision." },
-      { "id": "launch", "label": "Launch", "title": "Choose what to try today", "summary": "Know what runs online, what can run locally, and what still needs a real device." }
+      { "id": "launch", "label": "Experiment", "title": "Try the examples and choose a bounded lab", "summary": "Use the fixed probability and size examples, then choose whether to open a hosted demo or select model files yourself." }
     ],
     "lessons": {
       "discover": {
@@ -89,17 +90,17 @@
         "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
       },
       "experiment": {
-        "heading": "A probability example can teach without running a model.",
+        "heading": "The same points, one canonical state.",
         "explanations": {
-          "beginner": "A language model can assign different chances to possible next words. The example below uses fixed numbers chosen for teaching. The storage calculator estimates weight files for a hypothetical model.",
-          "intermediate": "The four supplied next-word values form an illustrative distribution. They are not produced by Archon. The size estimate multiplies parameter count by bits per weight and excludes runtime and training overhead.",
-          "technical": "The next-token values are static pedagogical inputs, not logits or calibrated probabilities from inference. Storage is a lower-bound estimate for raw packed weights using decimal GB; formats and metadata can add overhead."
+          "beginner": "Write A=(0,0), B=(4,0), C=(0,3) as text or JSON. Both inputs describe the same triangle; a separate calculation gives area 6 and perimeter 12.",
+          "intermediate": "The parser rejects ambiguous fields and decodes UTF-8 strictly. The same canonical points feed a determinant area check and Euclidean side-length sum; this fixture yields 6 and 12.",
+          "technical": "A=(0,0), B=(4,0), C=(0,3). Area = |det(B−A,C−A)|/2 = 6; perimeter = |AB|+|BC|+|CA| = 12. This is a software substitute, not G4LO MathCore or ProofGate integration."
         },
-        "example": "For “The cat sat on the …”, this lesson supplies 55% mat, 25% floor, 15% chair and 5% moon. The 2B calculator gives 8/4/2/1 GB of raw weights for FP32/FP16/INT8/INT4.",
-        "exercise": "Choose a word in the fixed example. Then change the hypothetical parameter count and compare the four storage estimates.",
-        "archonConnection": "The public pilot has 94,528 parameters, not 2B. Its stored INT8 file is dequantized for floating-point computation; this calculator does not measure runtime, accuracy or energy.",
-        "takeaway": "An estimate or simulation is not an experiment result.",
-        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+        "example": "A carpenter can compare written measurements with a JSON form while keeping the point values identical.",
+        "exercise": "Open the One Triangle lab. Run strict text and JSON, then submit a wrong perimeter and inspect the rejection.",
+        "archonConnection": "No language model runs here. A bounded proposal is recomputed independently, then waits for a human choice before the temporary session ledger changes.",
+        "takeaway": "One passing fixture shows only this tested calculation, not universal truth verification.",
+        "glossaryTerms": ["mathcore", "proofgate", "ledger", "utf-8-byte"]
       },
       "inspect": {
         "heading": "A claim, a calculation and an authorization are different.",
@@ -170,7 +171,7 @@
       "researchQuestion": "Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?",
       "researchHypothesisLabel": "Research hypothesis",
       "researchHypothesis": "Small models running on personal devices may share intelligence to finish a task using less electricity overall. We have not proved it, and coordinating models could use more energy.",
-      "journeyHeading": "Learn, Experiment, Inspect, Launch",
+      "journeyHeading": "Discover, Understand, One Triangle, Inspect, Experiment",
       "journeyDescription": "A guided path through the ideas and evidence behind Archon.",
       "progressLabel": "Journey progress",
       "stagePosition": "Step {current} of {total}",
@@ -216,15 +217,16 @@
       "launchDemoLabel": "Open the hosted text demo",
       "launchLabLabel": "Open the local Device Lab",
       "launchMathLabel": "Read the static maths guide",
+      "evidenceLinkLabel": "Open Research & testing",
       "launchDemoDescription": "The hosted 94,528-parameter text pilot needs an internet connection and runs on Replit. It is not the proposed 2B model.",
       "interactiveIndexes": { "nextWord": "01 / SUPPLIED EXAMPLE", "weight": "02 / HYPOTHETICAL STORAGE", "doctrine": "01 / PROPOSED WORKFLOW" }
     },
     "stages": [
       { "id": "discover", "label": "Discover", "title": "Rules, learning and likely words", "summary": "Start with the difference between fixed instructions and learned predictions." },
       { "id": "understand", "label": "Understand", "title": "Numbers, text and two model jobs", "summary": "See what parameters, tokens, UTF-8, training and inference mean." },
-      { "id": "experiment", "label": "Experiment", "title": "Try a probability table and a size estimate", "summary": "Interact with supplied examples without mistaking them for live inference." },
+      { "id": "experiment", "label": "One Triangle", "title": "One triangle, two checkable results", "summary": "Run the fixed unitless 3–4–5 fixture as strict text or JSON: area 6 and perimeter 12. The interactive Device Lab is in English." },
       { "id": "inspect", "label": "Inspect", "title": "Check claims, calculations and authority", "summary": "Separate a model proposal from a calculation and a human decision." },
-      { "id": "launch", "label": "Launch", "title": "Choose what to try today", "summary": "Know what runs online, what can run locally, and what still needs a real device." }
+      { "id": "launch", "label": "Experiment", "title": "Try the examples and choose a bounded lab", "summary": "Use the fixed probability and size examples, then choose whether to open a hosted demo or select model files yourself." }
     ],
     "lessons": {
       "discover": {
@@ -254,17 +256,17 @@
         "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
       },
       "experiment": {
-        "heading": "A probability example can teach without running a model.",
+        "heading": "The same points, one canonical state.",
         "explanations": {
-          "beginner": "A language model can assign different chances to possible next words. The example below uses fixed numbers chosen for teaching. The storage calculator estimates weight files for a hypothetical model.",
-          "intermediate": "The four supplied next-word values form an illustrative distribution. They are not produced by Archon. The size estimate multiplies parameter count by bits per weight and excludes runtime and training overhead.",
-          "technical": "The next-token values are static pedagogical inputs, not logits or calibrated probabilities from inference. Storage is a lower-bound estimate for raw packed weights using decimal GB; formats and metadata can add overhead."
+          "beginner": "Write A=(0,0), B=(4,0), C=(0,3) as text or JSON. Both inputs describe the same triangle; a separate calculation gives area 6 and perimeter 12.",
+          "intermediate": "The parser rejects ambiguous fields and decodes UTF-8 strictly. The same canonical points feed a determinant area check and Euclidean side-length sum; this fixture yields 6 and 12.",
+          "technical": "A=(0,0), B=(4,0), C=(0,3). Area = |det(B−A,C−A)|/2 = 6; perimeter = |AB|+|BC|+|CA| = 12. This is a software substitute, not G4LO MathCore or ProofGate integration."
         },
-        "example": "For “The cat sat on the …”, this lesson supplies 55% mat, 25% floor, 15% chair and 5% moon. The 2B calculator gives 8/4/2/1 GB of raw weights for FP32/FP16/INT8/INT4.",
-        "exercise": "Choose a word in the fixed example. Then change the hypothetical parameter count and compare the four storage estimates.",
-        "archonConnection": "The public pilot has 94,528 parameters, not 2B. Its stored INT8 file is dequantised for floating-point computation; this calculator does not measure runtime, accuracy or energy.",
-        "takeaway": "An estimate or simulation is not an experiment result.",
-        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+        "example": "A carpenter can compare written measurements with a JSON form while keeping the point values identical.",
+        "exercise": "Open the One Triangle lab. Run strict text and JSON, then submit a wrong perimeter and inspect the rejection.",
+        "archonConnection": "No language model runs here. A bounded proposal is recomputed independently, then waits for a human choice before the temporary session ledger changes.",
+        "takeaway": "One passing fixture shows only this tested calculation, not universal truth verification.",
+        "glossaryTerms": ["mathcore", "proofgate", "ledger", "utf-8-byte"]
       },
       "inspect": {
         "heading": "A claim, a calculation and an authorisation are different.",
@@ -312,7 +314,7 @@
       "researchQuestion": "¿Puede un grupo de pequeñas IA que trabajan juntas hacer el trabajo de una gran IA sin consumir tanta electricidad?",
       "researchHypothesisLabel": "Hipótesis de investigación",
       "researchHypothesis": "Varios modelos pequeños en dispositivos personales podrían compartir información para completar una tarea con menos electricidad en total. No lo hemos demostrado; coordinarlos también podría consumir más energía.",
-      "journeyHeading": "Aprender, experimentar, inspeccionar y probar",
+      "journeyHeading": "Descubrir, entender, un triángulo, inspeccionar y experimentar",
       "journeyDescription": "Un recorrido guiado por las ideas y las pruebas de Archon.",
       "progressLabel": "Progreso del recorrido",
       "stagePosition": "Paso {current} de {total}",
@@ -358,15 +360,16 @@
       "launchDemoLabel": "Abrir la demo de texto alojada",
       "launchLabLabel": "Abrir el laboratorio local",
       "launchMathLabel": "Leer la guía matemática estática",
+      "evidenceLinkLabel": "Abrir Investigación y pruebas",
       "launchDemoDescription": "El piloto de texto alojado tiene 94.528 parámetros, necesita internet y se ejecuta en Replit. No es el modelo propuesto de 2B.",
       "interactiveIndexes": { "nextWord": "01 / EJEMPLO DADO", "weight": "02 / ALMACENAMIENTO HIPOTÉTICO", "doctrine": "01 / FLUJO PROPUESTO" }
     },
     "stages": [
       { "id": "discover", "label": "Descubrir", "title": "Reglas, aprendizaje y palabras probables", "summary": "Empieza por distinguir las instrucciones fijas de las predicciones aprendidas." },
       { "id": "understand", "label": "Entender", "title": "Números, texto y dos tareas del modelo", "summary": "Conoce los parámetros, los tokens, UTF-8, el entrenamiento y la inferencia." },
-      { "id": "experiment", "label": "Experimentar", "title": "Prueba una tabla de probabilidad y un cálculo de tamaño", "summary": "Interactúa con ejemplos dados sin confundirlos con inferencia real." },
+      { "id": "experiment", "label": "Un triángulo", "title": "Un triángulo, dos resultados verificables", "summary": "Prueba el mismo triángulo 3–4–5 sin unidades como texto estricto o JSON: área 6 y perímetro 12. El laboratorio interactivo está en inglés." },
       { "id": "inspect", "label": "Inspeccionar", "title": "Comprobar afirmaciones, cálculos y autoridad", "summary": "Separa una propuesta del modelo, un cálculo y una decisión humana." },
-      { "id": "launch", "label": "Probar", "title": "Elige qué probar hoy", "summary": "Descubre qué funciona en línea, qué puede funcionar localmente y qué requiere un dispositivo real." }
+      { "id": "launch", "label": "Experimentar", "title": "Prueba ejemplos y elige un laboratorio acotado", "summary": "Usa los ejemplos fijos de probabilidad y tamaño; después elige una demo alojada o archivos de modelo seleccionados por ti." }
     ],
     "lessons": {
       "discover": {
@@ -396,17 +399,17 @@
         "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
       },
       "experiment": {
-        "heading": "Un ejemplo de probabilidad puede enseñar sin ejecutar un modelo.",
+        "heading": "Los mismos puntos, un solo estado canónico.",
         "explanations": {
-          "beginner": "Un modelo de lenguaje puede asignar posibilidades distintas a las próximas palabras. Este ejemplo usa números fijos para enseñar. La calculadora estima el almacenamiento de un modelo hipotético.",
-          "intermediate": "Los cuatro valores siguientes son una distribución ilustrativa; Archon no los produjo. El tamaño multiplica parámetros por bits por peso y excluye la sobrecarga de ejecución y entrenamiento.",
-          "technical": "Los valores de siguiente token son entradas pedagógicas estáticas, no logits ni probabilidades calibradas de inferencia. El almacenamiento estima pesos empaquetados en GB decimales y excluye metadatos y sobrecarga."
+          "beginner": "Escribe A=(0,0), B=(4,0), C=(0,3) como texto o JSON. Ambos formatos describen el mismo triángulo; un cálculo separado da área 6 y perímetro 12.",
+          "intermediate": "El analizador rechaza campos ambiguos y decodifica UTF-8 estrictamente. Los mismos puntos canónicos pasan por una comprobación del determinante y la suma euclidiana de lados; este caso da 6 y 12.",
+          "technical": "A=(0,0), B=(4,0), C=(0,3). Área = |det(B−A,C−A)|/2 = 6; perímetro = |AB|+|BC|+|CA| = 12. Es un sustituto de software, no una integración con MathCore o ProofGate de G4LO."
         },
-        "example": "Para “The cat sat on the …”, esta lección asigna 55% a mat, 25% a floor, 15% a chair y 5% a moon. Con 2B parámetros, calcula 8/4/2/1 GB para FP32/FP16/INT8/INT4.",
-        "exercise": "Elige una palabra del ejemplo fijo y cambia la cantidad hipotética de parámetros para comparar los cuatro tamaños.",
-        "archonConnection": "El piloto público tiene 94.528 parámetros, no 2B. El archivo INT8 se convierte a punto flotante para calcular; esto no mide ejecución, precisión ni energía.",
-        "takeaway": "Una estimación o simulación no es un resultado experimental.",
-        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+        "example": "Un carpintero puede comparar medidas escritas con un formulario JSON sin cambiar los puntos.",
+        "exercise": "Abre el laboratorio One Triangle. Prueba texto estricto y JSON; después envía un perímetro incorrecto e inspecciona el rechazo.",
+        "archonConnection": "Aquí no se ejecuta ningún modelo de lenguaje. Una propuesta acotada se vuelve a calcular de forma independiente y espera una decisión humana antes de cambiar el registro temporal.",
+        "takeaway": "Un caso aprobado solo demuestra este cálculo probado, no una verificación universal de la verdad.",
+        "glossaryTerms": ["mathcore", "proofgate", "ledger", "utf-8-byte"]
       },
       "inspect": {
         "heading": "Una afirmación, un cálculo y una autorización son cosas distintas.",
@@ -454,7 +457,7 @@
       "researchQuestion": "Un groupe de petites IA travaillant ensemble peut-il faire le travail d’une grande IA sans consommer autant d’électricité ?",
       "researchHypothesisLabel": "Hypothèse de recherche",
       "researchHypothesis": "De petits modèles sur des appareils personnels pourraient partager leur intelligence pour accomplir une tâche avec moins d’électricité au total. Ce n’est pas démontré, et leur coordination peut aussi consommer plus d’énergie.",
-      "journeyHeading": "Apprendre, expérimenter, inspecter, lancer",
+      "journeyHeading": "Découvrir, comprendre, un triangle, inspecter, expérimenter",
       "journeyDescription": "Un parcours guidé parmi les idées et les preuves d’Archon.",
       "progressLabel": "Progression du parcours",
       "stagePosition": "Étape {current} sur {total}",
@@ -500,15 +503,16 @@
       "launchDemoLabel": "Ouvrir la démo de texte hébergée",
       "launchLabLabel": "Ouvrir le Device Lab local",
       "launchMathLabel": "Lire le guide mathématique statique",
+      "evidenceLinkLabel": "Ouvrir Recherche et tests",
       "launchDemoDescription": "Le pilote de texte hébergé compte 94 528 paramètres, nécessite Internet et fonctionne sur Replit. Ce n’est pas le modèle 2B proposé.",
       "interactiveIndexes": { "nextWord": "01 / EXEMPLE FOURNI", "weight": "02 / STOCKAGE HYPOTHÉTIQUE", "doctrine": "01 / FLUX PROPOSÉ" }
     },
     "stages": [
       { "id": "discover", "label": "Découvrir", "title": "Règles, apprentissage et mots probables", "summary": "Commencez par distinguer les instructions fixes des prédictions apprises." },
       { "id": "understand", "label": "Comprendre", "title": "Nombres, texte et deux tâches du modèle", "summary": "Découvrez les paramètres, les tokens, UTF-8, l’entraînement et l’inférence." },
-      { "id": "experiment", "label": "Expérimenter", "title": "Essayer un tableau de probabilités et une estimation", "summary": "Interagissez avec des exemples fournis sans les confondre avec une inférence réelle." },
+      { "id": "experiment", "label": "Un triangle", "title": "Un triangle, deux résultats vérifiables", "summary": "Testez le triangle fixe 3–4–5 sans unité en texte strict ou JSON : aire 6 et périmètre 12. Le laboratoire interactif est en anglais." },
       { "id": "inspect", "label": "Inspecter", "title": "Vérifier affirmations, calculs et autorité", "summary": "Distinguez la proposition du modèle, le calcul et la décision humaine." },
-      { "id": "launch", "label": "Lancer", "title": "Choisir quoi essayer aujourd’hui", "summary": "Voyez ce qui fonctionne en ligne, localement et ce qui demande encore un vrai appareil." }
+      { "id": "launch", "label": "Expérimenter", "title": "Essayer les exemples et choisir un laboratoire limité", "summary": "Utilisez les exemples fixes de probabilité et de taille, puis choisissez une démo hébergée ou des fichiers de modèle sélectionnés par vous." }
     ],
     "lessons": {
       "discover": {
@@ -538,17 +542,17 @@
         "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
       },
       "experiment": {
-        "heading": "Un exemple de probabilité peut enseigner sans exécuter de modèle.",
+        "heading": "Les mêmes points, un seul état canonique.",
         "explanations": {
-          "beginner": "Un modèle de langage peut attribuer des chances différentes aux prochains mots. Cet exemple utilise des nombres fixes à des fins pédagogiques. Le calculateur estime le stockage d’un modèle hypothétique.",
-          "intermediate": "Les quatre valeurs fournies forment une distribution illustrative ; Archon ne les a pas produites. L’estimation multiplie le nombre de paramètres par les bits par poids et exclut les frais d’exécution et d’entraînement.",
-          "technical": "Les valeurs du token suivant sont des entrées pédagogiques statiques, pas des logits ou probabilités calibrées de l’inférence. Le stockage estime les poids bruts empaquetés en GB décimaux et exclut métadonnées et surcharge."
+          "beginner": "Écrivez A=(0,0), B=(4,0), C=(0,3) en texte ou en JSON. Les deux formats décrivent le même triangle ; un calcul séparé donne une aire de 6 et un périmètre de 12.",
+          "intermediate": "Le parseur rejette les champs ambigus et décode UTF-8 strictement. Les mêmes points canoniques alimentent le contrôle du déterminant et la somme euclidienne des côtés ; ce cas donne 6 et 12.",
+          "technical": "A=(0,0), B=(4,0), C=(0,3). Aire = |det(B−A,C−A)|/2 = 6 ; périmètre = |AB|+|BC|+|CA| = 12. C’est un substitut logiciel, sans intégration au MathCore ou au ProofGate de G4LO."
         },
-        "example": "Pour « The cat sat on the … », cette leçon fournit 55 % mat, 25 % floor, 15 % chair et 5 % moon. Pour 2B paramètres, le calcul donne 8/4/2/1 GB en FP32/FP16/INT8/INT4.",
-        "exercise": "Choisissez un mot dans l’exemple fixe, puis modifiez le nombre hypothétique de paramètres pour comparer les quatre tailles.",
-        "archonConnection": "Le pilote public compte 94 528 paramètres, pas 2B. Le fichier INT8 est reconverti en virgule flottante pour le calcul ; ce calcul ne mesure ni vitesse, ni précision, ni énergie.",
-        "takeaway": "Une estimation ou simulation n’est pas un résultat expérimental.",
-        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+        "example": "Un menuisier peut comparer des mesures écrites avec un formulaire JSON tout en gardant les mêmes points.",
+        "exercise": "Ouvrez le laboratoire One Triangle. Testez le texte strict et le JSON, puis soumettez un périmètre erroné et examinez le rejet.",
+        "archonConnection": "Aucun modèle de langage ne s’exécute ici. Une proposition limitée est recalculée séparément puis attend une décision humaine avant toute modification du journal temporaire.",
+        "takeaway": "Un cas accepté montre uniquement ce calcul testé, pas une vérification universelle de la vérité.",
+        "glossaryTerms": ["mathcore", "proofgate", "ledger", "utf-8-byte"]
       },
       "inspect": {
         "heading": "Une affirmation, un calcul et une autorisation sont différents.",
@@ -596,7 +600,7 @@
       "researchQuestion": "小さなAIたちが協力すれば、ひとつの大きなAIと同じ仕事を、より少ない電力でできるでしょうか？",
       "researchHypothesisLabel": "研究仮説",
       "researchHypothesis": "個人の端末で動く小さなモデルが知識を共有すれば、全体の電力を減らせるかもしれません。まだ実証されておらず、連携にかえって電力がかかる可能性もあります。",
-      "journeyHeading": "学ぶ・試す・確かめる・起動する",
+      "journeyHeading": "発見・理解・一つの三角形・検証・実験",
       "journeyDescription": "Archonの考え方と証拠をたどるガイドです。",
       "progressLabel": "学習の進捗",
       "stagePosition": "{total}段階中{current}段階",
@@ -642,15 +646,16 @@
       "launchDemoLabel": "ホスト型テキストデモを開く",
       "launchLabLabel": "ローカルDevice Labを開く",
       "launchMathLabel": "静的な数学ガイドを読む",
+      "evidenceLinkLabel": "研究とテストを開く",
       "launchDemoDescription": "ホスト型テキストパイロットは94,528パラメーターで、インターネットが必要です。Replit上で動作し、提案中の2Bモデルではありません。",
       "interactiveIndexes": { "nextWord": "01 / 用意された例", "weight": "02 / 仮定した容量", "doctrine": "01 / 提案された流れ" }
     },
     "stages": [
       { "id": "discover", "label": "発見", "title": "規則・学習・次の語の予測", "summary": "固定された指示と、学習された予測の違いから始めます。" },
       { "id": "understand", "label": "理解", "title": "数値・テキスト・モデルの二つの仕事", "summary": "パラメーター、トークン、UTF-8、訓練、推論を学びます。" },
-      { "id": "experiment", "label": "実験", "title": "確率表と容量の見積もりを試す", "summary": "用意された例を、実際の推論と混同せずに操作します。" },
+      { "id": "experiment", "label": "一つの三角形", "title": "一つの三角形、二つの確認可能な結果", "summary": "単位なしの固定3–4–5三角形を厳密なテキストまたはJSONで試します。面積は6、周長は12です。対話型ラボは英語です。" },
       { "id": "inspect", "label": "検証", "title": "主張・計算・権限を分けて考える", "summary": "モデルの提案、計算、人間の判断を区別します。" },
-      { "id": "launch", "label": "起動", "title": "今できることを選ぶ", "summary": "オンラインとローカルでできること、実機確認が必要なことを知ります。" }
+      { "id": "launch", "label": "実験する", "title": "例を試して、範囲を限定したラボを選ぶ", "summary": "固定された確率とサイズの例を使い、ホスト型デモか自分で選ぶモデルファイルかを選択します。" }
     ],
     "lessons": {
       "discover": {
@@ -680,17 +685,17 @@
         "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
       },
       "experiment": {
-        "heading": "モデルを実行せずに、確率の例から学べます。",
+        "heading": "同じ点を、一つの正規状態にします。",
         "explanations": {
-          "beginner": "言語モデルは次の語に異なる確率を割り当てます。下の例は学習用に用意された固定値です。容量計算機は仮想モデルの重み容量を見積もります。",
-          "intermediate": "四つの値は説明用の分布で、Archonの出力ではありません。容量はパラメーター数と重みあたりのbit数から推定し、実行や訓練の追加分を含みません。",
-          "technical": "次トークンの値は静的な教材入力であり、推論のlogitや校正済み確率ではありません。容量は十進GBの重み保存量の概算で、形式やメタデータの追加分を除きます。"
+          "beginner": "A=(0,0)、B=(4,0)、C=(0,3)をテキストまたはJSONで書きます。どちらも同じ三角形を表し、別の計算で面積6、周長12になります。",
+          "intermediate": "パーサーは曖昧なフィールドを拒否し、UTF-8を厳密にデコードします。同じ正規化点を行列式の面積検査とユークリッド距離の合計に使い、この例では6と12になります。",
+          "technical": "A=(0,0), B=(4,0), C=(0,3)。面積=|det(B−A,C−A)|/2=6、周長=|AB|+|BC|+|CA|=12。これはソフトウェア上の代替で、G4LO MathCoreやProofGateとの統合ではありません。"
         },
-        "example": "「The cat sat on the …」ではmat 55%、floor 25%、chair 15%、moon 5%を例として示します。2Bの計算はFP32/FP16/INT8/INT4で8/4/2/1 GBです。",
-        "exercise": "固定例から語を選び、仮定するパラメーター数を変更して四つの保存量を比べてください。",
-        "archonConnection": "公開パイロットは94,528パラメーターで2Bではありません。INT8保存値は計算前に浮動小数点へ戻します。この計算機は実行速度、精度、エネルギーを測りません。",
-        "takeaway": "見積もりやシミュレーションは実験結果ではありません。",
-        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+        "example": "大工は点を変えずに、書かれた寸法とJSONフォームを比べられます。",
+        "exercise": "One Triangleラボを開き、厳密なテキストとJSONを試します。その後、誤った周長を入力して拒否理由を確認します。",
+        "archonConnection": "ここでは言語モデルは動きません。範囲を限定した提案を別の計算で検査し、一時的な記録を変える前に人の判断を求めます。",
+        "takeaway": "一つの合格例が示すのは検査した計算だけで、普遍的な真実検証ではありません。",
+        "glossaryTerms": ["mathcore", "proofgate", "ledger", "utf-8-byte"]
       },
       "inspect": {
         "heading": "主張・計算・承認は別のものです。",
@@ -738,7 +743,7 @@
       "researchQuestion": "작은 AI 여러 개가 함께 일하면 큰 AI 하나의 일을 더 적은 전기로 해낼 수 있을까요?",
       "researchHypothesisLabel": "연구 가설",
       "researchHypothesis": "개인 기기에서 실행되는 작은 모델들이 지식을 나누어 과제를 수행하면 전체 전기를 덜 쓸 수도 있습니다. 아직 입증되지 않았으며, 모델을 조정하는 데 오히려 전기가 더 들 수도 있습니다.",
-      "journeyHeading": "배우고, 실험하고, 확인하고, 실행하기",
+      "journeyHeading": "발견, 이해, 삼각형 하나, 확인, 실험",
       "journeyDescription": "Archon의 아이디어와 근거를 따라가는 안내입니다.",
       "progressLabel": "학습 진행",
       "stagePosition": "{total}단계 중 {current}단계",
@@ -784,15 +789,16 @@
       "launchDemoLabel": "호스팅 텍스트 데모 열기",
       "launchLabLabel": "로컬 Device Lab 열기",
       "launchMathLabel": "정적 수학 안내서 읽기",
+      "evidenceLinkLabel": "연구 및 테스트 열기",
       "launchDemoDescription": "호스팅 텍스트 파일럿은 94,528개 매개변수이며 인터넷이 필요하고 Replit에서 실행됩니다. 제안된 2B 모델이 아닙니다.",
       "interactiveIndexes": { "nextWord": "01 / 제공된 예시", "weight": "02 / 가정한 저장 공간", "doctrine": "01 / 제안된 흐름" }
     },
     "stages": [
       { "id": "discover", "label": "발견", "title": "규칙, 학습, 다음 단어 예측", "summary": "고정된 지시와 학습된 예측의 차이부터 시작합니다." },
       { "id": "understand", "label": "이해", "title": "숫자, 텍스트, 모델의 두 가지 작업", "summary": "매개변수, 토큰, UTF-8, 학습과 추론을 알아봅니다." },
-      { "id": "experiment", "label": "실험", "title": "확률표와 크기 추정해 보기", "summary": "제공된 예시를 실제 추론과 혼동하지 않고 조작합니다." },
+      { "id": "experiment", "label": "삼각형 하나", "title": "삼각형 하나, 확인 가능한 결과 둘", "summary": "단위 없는 고정 3–4–5 삼각형을 엄격한 텍스트나 JSON으로 확인합니다. 넓이는 6, 둘레는 12입니다. 대화형 실험실은 영어입니다." },
       { "id": "inspect", "label": "확인", "title": "주장, 계산, 권한 확인", "summary": "모델 제안, 계산, 사람의 결정을 구분합니다." },
-      { "id": "launch", "label": "실행", "title": "오늘 해볼 일을 선택하기", "summary": "온라인과 로컬에서 가능한 일, 실제 기기 확인이 필요한 일을 알아봅니다." }
+      { "id": "launch", "label": "실험하기", "title": "예시를 시험하고 범위가 제한된 실험실 선택하기", "summary": "고정된 확률과 크기 예시를 사용한 뒤 호스팅 데모 또는 직접 선택한 모델 파일을 고릅니다." }
     ],
     "lessons": {
       "discover": {
@@ -822,17 +828,17 @@
         "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
       },
       "experiment": {
-        "heading": "모델을 실행하지 않아도 확률 예시로 배울 수 있습니다.",
+        "heading": "같은 점, 하나의 정규 상태.",
         "explanations": {
-          "beginner": "언어 모델은 다음 단어에 서로 다른 확률을 줄 수 있습니다. 아래 예시는 학습을 위해 고정된 숫자를 사용합니다. 저장 공간 계산기는 가상 모델의 가중치 크기를 추정합니다.",
-          "intermediate": "제공된 네 값은 설명용 분포이며 Archon이 만든 결과가 아닙니다. 크기 계산은 매개변수 수와 가중치당 비트 수를 곱하고 실행 및 학습 추가 공간을 제외합니다.",
-          "technical": "다음 토큰 값은 정적 교육용 입력이며 추론에서 나온 로짓이나 보정된 확률이 아닙니다. 저장 공간은 10진 GB 기준의 원시 가중치 추정치이며 메타데이터와 추가 공간은 제외합니다."
+          "beginner": "A=(0,0), B=(4,0), C=(0,3)을 텍스트나 JSON으로 씁니다. 두 입력은 같은 삼각형을 뜻하며 별도 계산 결과 넓이는 6, 둘레는 12입니다.",
+          "intermediate": "파서는 모호한 필드를 거부하고 UTF-8을 엄격하게 디코딩합니다. 같은 정규화 좌표로 행렬식 넓이와 유클리드 변 길이 합을 확인하며 이 예시는 6과 12를 냅니다.",
+          "technical": "A=(0,0), B=(4,0), C=(0,3). 넓이=|det(B−A,C−A)|/2=6, 둘레=|AB|+|BC|+|CA|=12. 이는 소프트웨어 대체물이며 G4LO MathCore나 ProofGate와 통합된 것이 아닙니다."
         },
-        "example": "“The cat sat on the …”의 예시 비율은 mat 55%, floor 25%, chair 15%, moon 5%입니다. 2B 계산은 FP32/FP16/INT8/INT4에서 8/4/2/1 GB입니다.",
-        "exercise": "고정 예시에서 단어를 고른 뒤 가정한 매개변수 수를 바꾸고 네 가지 저장 크기를 비교하세요.",
-        "archonConnection": "공개 파일럿은 94,528개 매개변수로 2B가 아닙니다. 저장된 INT8 파일은 계산 전에 부동소수점으로 변환됩니다. 이 계산기는 실행, 정확도, 에너지를 측정하지 않습니다.",
-        "takeaway": "추정이나 시뮬레이션은 실험 결과가 아닙니다.",
-        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+        "example": "목수는 점 좌표를 그대로 유지하면서 적힌 치수와 JSON 양식을 비교할 수 있습니다.",
+        "exercise": "One Triangle 실험실을 열고 엄격한 텍스트와 JSON을 실행합니다. 그 다음 잘못된 둘레를 제출하고 거부 이유를 살펴봅니다.",
+        "archonConnection": "이 단계에서는 언어 모델이 실행되지 않습니다. 제한된 제안을 별도로 다시 계산하고 임시 기록을 바꾸기 전에 사람이 선택합니다.",
+        "takeaway": "한 번의 통과는 시험한 계산만 보여 주며 보편적인 진실 검증은 아닙니다.",
+        "glossaryTerms": ["mathcore", "proofgate", "ledger", "utf-8-byte"]
       },
       "inspect": {
         "heading": "주장, 계산, 승인은 서로 다른 일입니다.",
@@ -880,7 +886,7 @@
       "researchQuestion": "작은 AI 여러 개가 함께 일하면 큰 AI 하나의 일을 더 적은 전기로 해낼 수 있을까요?",
       "researchHypothesisLabel": "연구 가설",
       "researchHypothesis": "개인 기기에서 실행되는 작은 모델들이 지식을 나누어 과제를 수행하면 전체 전기를 덜 쓸 수도 있습니다. 아직 입증되지 않았으며, 모델을 조정하는 데 오히려 전기가 더 들 수도 있습니다.",
-      "journeyHeading": "배우고, 실험하고, 확인하고, 실행하기",
+      "journeyHeading": "발견, 이해, 삼각형 하나, 확인, 실험",
       "journeyDescription": "Archon의 아이디어와 근거를 따라가는 안내입니다.",
       "progressLabel": "학습 진행",
       "stagePosition": "{total}단계 중 {current}단계",
@@ -926,15 +932,16 @@
       "launchDemoLabel": "호스팅 텍스트 데모 열기",
       "launchLabLabel": "로컬 Device Lab 열기",
       "launchMathLabel": "정적 수학 안내서 읽기",
+      "evidenceLinkLabel": "연구 및 테스트 열기",
       "launchDemoDescription": "호스팅 텍스트 파일럿은 94,528개 매개변수이며 인터넷이 필요하고 Replit에서 실행됩니다. 제안된 2B 모델이 아닙니다.",
       "interactiveIndexes": { "nextWord": "01 / 제공된 예시", "weight": "02 / 가정한 저장 공간", "doctrine": "01 / 제안된 흐름" }
     },
     "stages": [
       { "id": "discover", "label": "발견", "title": "규칙, 학습, 다음 단어 예측", "summary": "고정된 지시와 학습된 예측의 차이부터 시작합니다." },
       { "id": "understand", "label": "이해", "title": "숫자, 텍스트, 모델의 두 가지 작업", "summary": "매개변수, 토큰, UTF-8, 학습과 추론을 알아봅니다." },
-      { "id": "experiment", "label": "실험", "title": "확률표와 크기 추정해 보기", "summary": "제공된 예시를 실제 추론과 혼동하지 않고 조작합니다." },
+      { "id": "experiment", "label": "삼각형 하나", "title": "삼각형 하나, 확인 가능한 결과 둘", "summary": "단위 없는 고정 3–4–5 삼각형을 엄격한 텍스트나 JSON으로 확인합니다. 넓이는 6, 둘레는 12입니다. 대화형 실험실은 영어입니다." },
       { "id": "inspect", "label": "확인", "title": "주장, 계산, 권한 확인", "summary": "모델 제안, 계산, 사람의 결정을 구분합니다." },
-      { "id": "launch", "label": "실행", "title": "오늘 해볼 일을 선택하기", "summary": "온라인과 로컬에서 가능한 일, 실제 기기 확인이 필요한 일을 알아봅니다." }
+      { "id": "launch", "label": "실험하기", "title": "예시를 시험하고 범위가 제한된 실험실 선택하기", "summary": "고정된 확률과 크기 예시를 사용한 뒤 호스팅 데모 또는 직접 선택한 모델 파일을 고릅니다." }
     ],
     "lessons": {
       "discover": {
@@ -964,17 +971,17 @@
         "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
       },
       "experiment": {
-        "heading": "모델을 실행하지 않아도 확률 예시로 배울 수 있습니다.",
+        "heading": "같은 점, 하나의 정규 상태.",
         "explanations": {
-          "beginner": "언어 모델은 다음 단어에 서로 다른 확률을 줄 수 있습니다. 아래 예시는 학습을 위해 고정된 숫자를 사용합니다. 저장 공간 계산기는 가상 모델의 가중치 크기를 추정합니다.",
-          "intermediate": "제공된 네 값은 설명용 분포이며 Archon이 만든 결과가 아닙니다. 크기 계산은 매개변수 수와 가중치당 비트 수를 곱하고 실행 및 학습 추가 공간을 제외합니다.",
-          "technical": "다음 토큰 값은 정적 교육용 입력이며 추론에서 나온 로짓이나 보정된 확률이 아닙니다. 저장 공간은 10진 GB 기준의 원시 가중치 추정치이며 메타데이터와 추가 공간은 제외합니다."
+          "beginner": "A=(0,0), B=(4,0), C=(0,3)을 텍스트나 JSON으로 씁니다. 두 입력은 같은 삼각형을 뜻하며 별도 계산 결과 넓이는 6, 둘레는 12입니다.",
+          "intermediate": "파서는 모호한 필드를 거부하고 UTF-8을 엄격하게 디코딩합니다. 같은 정규화 좌표로 행렬식 넓이와 유클리드 변 길이 합을 확인하며 이 예시는 6과 12를 냅니다.",
+          "technical": "A=(0,0), B=(4,0), C=(0,3). 넓이=|det(B−A,C−A)|/2=6, 둘레=|AB|+|BC|+|CA|=12. 이는 소프트웨어 대체물이며 G4LO MathCore나 ProofGate와 통합된 것이 아닙니다."
         },
-        "example": "“The cat sat on the …”의 예시 비율은 mat 55%, floor 25%, chair 15%, moon 5%입니다. 2B 계산은 FP32/FP16/INT8/INT4에서 8/4/2/1 GB입니다.",
-        "exercise": "고정 예시에서 단어를 고른 뒤 가정한 매개변수 수를 바꾸고 네 가지 저장 크기를 비교하세요.",
-        "archonConnection": "공개 파일럿은 94,528개 매개변수로 2B가 아닙니다. 저장된 INT8 파일은 계산 전에 부동소수점으로 변환됩니다. 이 계산기는 실행, 정확도, 에너지를 측정하지 않습니다.",
-        "takeaway": "추정이나 시뮬레이션은 실험 결과가 아닙니다.",
-        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+        "example": "목수는 점 좌표를 그대로 유지하면서 적힌 치수와 JSON 양식을 비교할 수 있습니다.",
+        "exercise": "One Triangle 실험실을 열고 엄격한 텍스트와 JSON을 실행합니다. 그 다음 잘못된 둘레를 제출하고 거부 이유를 살펴봅니다.",
+        "archonConnection": "이 단계에서는 언어 모델이 실행되지 않습니다. 제한된 제안을 별도로 다시 계산하고 임시 기록을 바꾸기 전에 사람이 선택합니다.",
+        "takeaway": "한 번의 통과는 시험한 계산만 보여 주며 보편적인 진실 검증은 아닙니다.",
+        "glossaryTerms": ["mathcore", "proofgate", "ledger", "utf-8-byte"]
       },
       "inspect": {
         "heading": "주장, 계산, 승인은 서로 다른 일입니다.",
@@ -1022,7 +1029,7 @@
       "researchQuestion": "Чи можуть кілька малих ШІ разом виконати роботу одного великого ШІ, витративши менше електроенергії?",
       "researchHypothesisLabel": "Дослідницька гіпотеза",
       "researchHypothesis": "Малі моделі на особистих пристроях можуть ділитися знаннями й виконувати завдання з меншими загальними витратами електроенергії. Це ще не доведено, а координація може збільшити споживання.",
-      "journeyHeading": "Навчайтеся, експериментуйте, перевіряйте, запускайте",
+      "journeyHeading": "Відкрити, зрозуміти, один трикутник, перевірити, експериментувати",
       "journeyDescription": "Покроковий шлях через ідеї та докази Archon.",
       "progressLabel": "Прогрес навчання",
       "stagePosition": "Крок {current} із {total}",
@@ -1068,15 +1075,16 @@
       "launchDemoLabel": "Відкрити розміщену текстову демоверсію",
       "launchLabLabel": "Відкрити локальну Device Lab",
       "launchMathLabel": "Читати статичний математичний посібник",
+      "evidenceLinkLabel": "Відкрити дослідження й тестування",
       "launchDemoDescription": "Розміщений текстовий пілот має 94 528 параметрів, потребує інтернету й працює на Replit. Це не запропонована модель 2B.",
       "interactiveIndexes": { "nextWord": "01 / ЗАДАНИЙ ПРИКЛАД", "weight": "02 / ГІПОТЕТИЧНЕ СХОВИЩЕ", "doctrine": "01 / ЗАПРОПОНОВАНИЙ ПРОЦЕС" }
     },
     "stages": [
       { "id": "discover", "label": "Відкрити", "title": "Правила, навчання й імовірні слова", "summary": "Почніть із різниці між фіксованими інструкціями та навченими прогнозами." },
       { "id": "understand", "label": "Зрозуміти", "title": "Числа, текст і дві задачі моделі", "summary": "Дізнайтеся про параметри, токени, UTF-8, навчання та виведення." },
-      { "id": "experiment", "label": "Експеримент", "title": "Спробуйте таблицю ймовірностей і оцінку розміру", "summary": "Взаємодійте із заданими прикладами, не сприймаючи їх як реальне виведення." },
+      { "id": "experiment", "label": "Один трикутник", "title": "Один трикутник, два перевірювані результати", "summary": "Перевірте фіксований трикутник 3–4–5 без одиниць у строгому тексті або JSON: площа 6, периметр 12. Інтерактивна лабораторія англійською." },
       { "id": "inspect", "label": "Перевірити", "title": "Перевірка тверджень, обчислень і повноважень", "summary": "Відокремте пропозицію моделі від обчислення та людського рішення." },
-      { "id": "launch", "label": "Запустити", "title": "Оберіть, що спробувати сьогодні", "summary": "Дізнайтеся, що працює онлайн, що може працювати локально і що потребує реального пристрою." }
+      { "id": "launch", "label": "Експериментувати", "title": "Перевірте приклади й оберіть обмежену лабораторію", "summary": "Скористайтеся фіксованими прикладами ймовірності та розміру, а потім оберіть вебдемо або самостійно вибрані файли моделі." }
     ],
     "lessons": {
       "discover": {
@@ -1106,17 +1114,17 @@
         "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
       },
       "experiment": {
-        "heading": "Приклад імовірності навчає без запуску моделі.",
+        "heading": "Ті самі точки, один канонічний стан.",
         "explanations": {
-          "beginner": "Мовна модель може задавати різні шанси наступним словам. Нижче наведено фіксовані навчальні числа. Калькулятор оцінює сховище для гіпотетичної моделі.",
-          "intermediate": "Чотири задані значення утворюють ілюстративний розподіл; їх не видала Archon. Оцінка множить кількість параметрів на біти ваги та не враховує витрати виконання й навчання.",
-          "technical": "Значення наступного токена — статичні навчальні дані, а не logits або відкалібровані ймовірності. Сховище оцінює сирі ваги в десяткових GB без метаданих і накладних витрат."
+          "beginner": "Запишіть A=(0,0), B=(4,0), C=(0,3) як текст або JSON. Обидва формати описують той самий трикутник; окреме обчислення дає площу 6 і периметр 12.",
+          "intermediate": "Парсер відхиляє неоднозначні поля та суворо декодує UTF-8. Ті самі канонічні точки перевіряються визначником площі й сумою евклідових довжин сторін; цей приклад дає 6 і 12.",
+          "technical": "A=(0,0), B=(4,0), C=(0,3). Площа = |det(B−A,C−A)|/2 = 6; периметр = |AB|+|BC|+|CA| = 12. Це програмний замінник, не інтеграція з MathCore чи ProofGate G4LO."
         },
-        "example": "Для «The cat sat on the …» приклад задає mat 55%, floor 25%, chair 15%, moon 5%. Для 2B обчислення дає 8/4/2/1 GB у FP32/FP16/INT8/INT4.",
-        "exercise": "Оберіть слово з фіксованого прикладу, змініть гіпотетичну кількість параметрів і порівняйте чотири оцінки.",
-        "archonConnection": "Публічний пілот має 94 528 параметрів, не 2B. Збережені INT8 ваги перетворюються на числа з рухомою комою. Калькулятор не вимірює швидкість, точність чи енергію.",
-        "takeaway": "Оцінка чи симуляція не є результатом експерименту.",
-        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+        "example": "Столяр може порівняти записані розміри з JSON-формою, не змінюючи координат точок.",
+        "exercise": "Відкрийте лабораторію One Triangle. Запустіть строгий текст і JSON, потім подайте неправильний периметр і перегляньте відхилення.",
+        "archonConnection": "Тут мовна модель не запускається. Обмежену пропозицію обчислюють незалежно, а перед зміною тимчасового журналу потрібне рішення людини.",
+        "takeaway": "Один успішний приклад підтверджує лише перевірене обчислення, а не універсальну перевірку істини.",
+        "glossaryTerms": ["mathcore", "proofgate", "ledger", "utf-8-byte"]
       },
       "inspect": {
         "heading": "Твердження, обчислення й дозвіл — різні речі.",

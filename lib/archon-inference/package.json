@@ -12,7 +12,8 @@
     "./backprop-coupled-experiment": "./src/backprop-coupled-experiment.ts",
     "./backprop-patch-research": "./src/backprop-patch-research.ts",
     "./backprop-quantization": "./src/backprop-quantization.ts",
-    "./backprop-stage07-resources": "./src/backprop-stage07-resources.ts"
+    "./backprop-stage07-resources": "./src/backprop-stage07-resources.ts",
+    "./offline-phone-slice-01": "./src/offline-phone-slice-01.ts"
   },
   "dependencies": {
     "@workspace/anchor-core": "workspace:*"

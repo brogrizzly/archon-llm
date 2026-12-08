@@ -45,6 +45,17 @@ const utf8PilotPostmortem = await readFile(
   path.resolve(siteDir, "../../docs/research/direct-utf8-pilot-postmortem-2026-12-08.md"),
   "utf8",
 );
+const triangleSliceCheckpoint = await readFile(
+  path.resolve(siteDir, "../../docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md"),
+  "utf8",
+);
+const triangleSliceCopy = JSON.parse(
+  await readFile(path.join(siteDir, "src/content/offline-phone-slice-01-copy.json"), "utf8"),
+);
+const triangleSliceComponent = await readFile(
+  path.join(siteDir, "src/components/offline-phone-slice-01.tsx"),
+  "utf8",
+);
 const normalizedUtf8PilotPostmortem = utf8PilotPostmortem.replace(/\s+/g, " ");
 const routeCopy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/release-route-copy.json"), "utf8"),
@@ -330,5 +341,37 @@ assert.match(traceability, /Exact remaining gaps/);
 assert.match(traceability, /native INT8 matrix compute and quantized-patch activation\s+are not implemented/i);
 assert.match(traceability, /Target gain \| Anchor regression \| Gradient\/training ops/);
 assert.match(traceability, /0\.9918422535/);
+assert.match(evidence, /id="offline-phone-slice-evidence"/);
+assert.match(evidence, /Archon × G4LO Offline Phone Slice 01 — One Triangle/);
+assert.match(evidence, /HYPOTHESIZED/);
+assert.match(evidence, /href="\/labs\/#offline-phone-slice-01"/);
+assert.match(labs, /id="offline-phone-slice-01"/);
+assert.match(labs, /data-testid="offline-phone-slice-static"/);
+assert.match(labs, /archon\.triangle\.v1/);
+assert.match(labs, /A=\(0,0\); B=\(4,0\); C=\(0,3\)/);
+assert.match(labs, /area = \|det\(B − A, C − A\)\| \/ 2 = 6/);
+assert.match(labs, /perimeter = AB \+ BC \+ CA = 12/);
+assert.match(labs, /No language model executes in this slice/);
+assert.match(labs, /Physical iPhone protocol remains pending/);
+assert.match(labs, /SHA-256 checks integrity but does not encrypt/);
+assert.match(readme, /docs\/research\/archon-g4lo-offline-phone-slice-01-2026-12-08\.md/);
+assert.match(triangleSliceCheckpoint, /Eighteen acceptance tests/);
+assert.match(triangleSliceCheckpoint, /Stage A — deterministic software/);
+assert.match(triangleSliceCheckpoint, /Stage B — adversarial software mock/);
+assert.match(triangleSliceCheckpoint, /Stage C — physical local inference/);
+assert.match(triangleSliceCheckpoint, /Stage D — resource evidence/);
+assert.equal(triangleSliceCopy.maturity, "HYPOTHESIZED");
+assert.deepEqual(triangleSliceCopy.fixture.jsonExample, {
+  schema: "archon.triangle.v1",
+  operation: "triangle.measure",
+  unit: "unitless",
+  points: {
+    A: { x: 0, y: 0 },
+    B: { x: 4, y: 0 },
+    C: { x: 0, y: 3 },
+  },
+});
+assert.match(triangleSliceComponent, /Inspect the complete receipt, including nullable fields/);
+assert.match(appSource, /offline-phone-slice-01/);
 
 console.log("Static release contract: no-JS reading now includes Backpropagation Stages 01–07 equations/results and a pending physical-phone gate.");

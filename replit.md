@@ -43,6 +43,8 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
   physical iPhone acceptance is a prerequisite to implementation
 - `docs/archon-industry-applications-2026-12-06.md` — dated strategy hypotheses;
   not a ten-feature implementation backlog
+- `docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md` — One Triangle
+  slice scope, interface audit, Stage A/B software tests, and pending iPhone gate
 - `AGENTS.md` — contributor governance, current evidence, and open controls
 - `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work
@@ -128,6 +130,14 @@ approval, and activation; its browser journal is not ProofGate, owner
 authentication, or Anchor's state Ledger. It does not change weights or support
 learned parameter deltas. Keep the immutable base and physical iPhone limits
 clear. Read [`docs/dynamic-patching-v0.1.md`](docs/dynamic-patching-v0.1.md).
+
+The Device Lab's December 8 One Triangle slice is a deterministic and
+adversarial software-only prototype. It does not execute a model or claim direct
+Anchor/G4LO integration; its resource telemetry is unknown or explicitly
+simulated. Physical Safari, offline-inference, VoiceOver, battery, thermal, and
+timing validation remain pending. Read
+[`docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md`](docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md)
+before changing this experiment.
 
 The Device Lab also contains Backpropagation Lab V0.1: deterministic Stages
 01–07 for scalar calculus, coupled two-weight methods, a proposed six-gate

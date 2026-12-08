@@ -9,6 +9,9 @@ const copy = JSON.parse(
 const int4Copy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/int4-research-copy.json"), "utf8"),
 );
+const triangleSliceCopy = JSON.parse(
+  await readFile(path.join(siteDir, "src/content/offline-phone-slice-01-copy.json"), "utf8"),
+);
 
 function escapeHtml(value) {
   return value
@@ -17,6 +20,59 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+function renderOfflinePhoneSlice01({ evidence = false } = {}) {
+  const copy = triangleSliceCopy;
+  const statuses = copy.statuses.map(({ label, value }) =>
+    `<li class="panel"><strong>${escapeHtml(label)}</strong><p>${escapeHtml(value)}</p></li>`,
+  ).join("\n");
+  const docsHref = "https://github.com/brogrizzly/archon-llm/blob/prototype/offline-phone-slice-01/docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md";
+  if (evidence) {
+    return [
+      `<section id="offline-phone-slice-evidence" class="panel" aria-labelledby="offline-phone-slice-evidence-title">`,
+      `  <p class="kicker">${escapeHtml(copy.eyebrow)} · ${escapeHtml(copy.maturity)}</p>`,
+      `  <h2 id="offline-phone-slice-evidence-title">${escapeHtml(copy.heading)}</h2>`,
+      `  <p>${escapeHtml(copy.summary)}</p>`,
+      `  <ul class="grid">${statuses}</ul>`,
+      `  <p class="runtime-note">${escapeHtml(copy.notProof)}</p>`,
+      `  <nav aria-label="One Triangle research checkpoint"><a href="/labs/#offline-phone-slice-01">Open the interactive Device Lab fixture</a> · <a href="${docsHref}">${escapeHtml(copy.documentationLinkLabel)}</a></nav>`,
+      `</section>`,
+    ].join("\n");
+  }
+
+  const pipeline = copy.pipeline.map((step) => `<li>${escapeHtml(step)}</li>`).join("\n");
+  const modes = copy.modes.map(({ label, status }) =>
+    `<tr><th scope="row">${escapeHtml(label)}</th><td>${escapeHtml(status)}</td></tr>`,
+  ).join("\n");
+  const resourceTargets = copy.resourceTargets.map((target) => `<li>${escapeHtml(target)}</li>`).join("\n");
+  const stages = copy.statuses.map(({ label, value }) =>
+    `<article class="panel"><h3>${escapeHtml(label)}</h3><p>${escapeHtml(value)}</p></article>`,
+  ).join("\n");
+  return [
+    `<section id="offline-phone-slice-01" class="panel" aria-labelledby="offline-phone-slice-title" data-testid="offline-phone-slice-static">`,
+    `  <p class="kicker">${escapeHtml(copy.eyebrow)} · proposed branch prototype/offline-phone-slice-01</p>`,
+    `  <h2 id="offline-phone-slice-title">${escapeHtml(copy.heading)}</h2>`,
+    `  <p class="runtime-note"><strong>Maturity: ${escapeHtml(copy.maturity)}.</strong> ${escapeHtml(copy.summary)}</p>`,
+    `  <h3>${escapeHtml(copy.fixture.heading)}</h3>`,
+    `  <p><code>${escapeHtml(copy.fixture.points)}</code></p>`,
+    `  <p><code>${escapeHtml(copy.fixture.area)}</code></p>`,
+    `  <p><code>${escapeHtml(copy.fixture.perimeter)}</code></p>`,
+    `  <details><summary>${escapeHtml(copy.fixture.textHeading)}</summary><pre>${escapeHtml(copy.fixture.textExample)}</pre></details>`,
+    `  <details><summary>${escapeHtml(copy.fixture.jsonHeading)}</summary><pre>${escapeHtml(JSON.stringify(copy.fixture.jsonExample, null, 2))}</pre></details>`,
+    `  <p>${escapeHtml(copy.fixture.parserLimit)}</p><p>${escapeHtml(copy.fixture.canonicalization)}</p>`,
+    `  <h3>${escapeHtml(copy.pipelineHeading)}</h3><ol>${pipeline}</ol>`,
+    `  <h3>${escapeHtml(copy.modesHeading)}</h3>`,
+    `  <div class="table-scroll" role="region" tabindex="0" aria-label="Slice 01 comparison modes"><table><caption>Only deterministic software and adversarial software mock are implemented.</caption><thead><tr><th scope="col">Mode</th><th scope="col">Status</th></tr></thead><tbody>${modes}</tbody></table></div>`,
+    `  <h3>${escapeHtml(copy.statusHeading)}</h3><div class="grid">${stages}</div>`,
+    `  <h3>${escapeHtml(copy.resourceHeading)}</h3><ul>${resourceTargets}</ul>`,
+    `  <h3>${escapeHtml(copy.physicalHeading)}</h3><p>${escapeHtml(copy.physicalProtocol)}</p>`,
+    `  <p class="runtime-note">${escapeHtml(copy.integrityBoundary)}</p>`,
+    `  <p>${escapeHtml(copy.notProof)}</p>`,
+    `  <nav aria-label="One Triangle documentation"><a href="/evidence/#offline-phone-slice-evidence">${escapeHtml(copy.evidenceLinkLabel)}</a> · <a href="${docsHref}">${escapeHtml(copy.documentationLinkLabel)}</a></nav>`,
+    `  <p>JavaScript is required for the interactive software fixture. This no-JavaScript checkpoint remains readable and does not run a model.</p>`,
+    `</section>`,
+  ].join("\n");
 }
 
 function renderInt4ResearchSection() {
@@ -290,3 +346,35 @@ if (evidenceHtml.includes(int4Start) && evidenceHtml.includes(int4End)) {
 await writeFile(evidencePath, evidenceHtml, "utf8");
 
 console.log("Rendered shared route copy, INT4 research explainer, and seven no-JavaScript rounds.");
+
+async function renderMarkedSection(file, startMarker, endMarker, html, label) {
+  const filePath = path.join(siteDir, file);
+  const source = await readFile(filePath, "utf8");
+  const start = source.indexOf(startMarker);
+  const end = source.indexOf(endMarker, start);
+  if (start < 0 || end < 0) throw new Error(`${file} is missing ${label} insertion markers.`);
+  if (end < start) throw new Error(`${file} has out-of-order ${label} insertion markers.`);
+  const startAfterMarker = start + startMarker.length;
+  await writeFile(
+    filePath,
+    `${source.slice(0, startAfterMarker)}\n${html}\n${source.slice(end)}`,
+    "utf8",
+  );
+}
+
+await renderMarkedSection(
+  "public/labs/index.html",
+  "<!-- ARCHON_OFFLINE_PHONE_SLICE_START -->",
+  "<!-- ARCHON_OFFLINE_PHONE_SLICE_END -->",
+  renderOfflinePhoneSlice01(),
+  "One Triangle Device Lab",
+);
+await renderMarkedSection(
+  "public/evidence/index.html",
+  "<!-- ARCHON_OFFLINE_PHONE_SLICE_EVIDENCE_START -->",
+  "<!-- ARCHON_OFFLINE_PHONE_SLICE_EVIDENCE_END -->",
+  renderOfflinePhoneSlice01({ evidence: true }),
+  "One Triangle Evidence",
+);
+
+console.log("Rendered static One Triangle explainer for Labs and Evidence.");

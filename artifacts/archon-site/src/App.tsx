@@ -12,6 +12,7 @@ import { getLearnJourneyContent } from '@/components/learn-journey-content';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
+import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
 
 const HomeG4loGeometryCalculator = lazy(() =>
   import('@/components/g4lo-geometry-calculator').then((module) => ({
@@ -53,6 +54,11 @@ const DynamicPatchingLab = lazy(() =>
 const BackpropagationLab = lazy(() =>
   import('@/components/backpropagation-lab').then((module) => ({
     default: module.BackpropagationLab,
+  })),
+);
+const OfflinePhoneSlice01 = lazy(() =>
+  import('@/components/offline-phone-slice-01').then((module) => ({
+    default: module.OfflinePhoneSlice01,
   })),
 );
 
@@ -595,6 +601,43 @@ function ResearchPage() {
           </div>
         </section>
         <section
+          id="offline-phone-slice-01"
+          className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12"
+          aria-labelledby="offline-phone-slice-evidence-title"
+          data-testid="offline-phone-slice-evidence"
+        >
+          <div className="rounded-sm border border-morgan-line bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              {triangleSliceCopy.eyebrow} · {triangleSliceCopy.maturity}
+            </p>
+            <h2 id="offline-phone-slice-evidence-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              {triangleSliceCopy.heading}
+            </h2>
+            <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">
+              {triangleSliceCopy.summary}
+            </p>
+            <p className="mt-3 border-l-2 border-morgan-coral pl-3 text-sm leading-6 text-morgan-muted">
+              Stage A/B are software-only. Physical iPhone inference and resource evidence remain pending; the public production site has not been updated with this checkpoint.
+            </p>
+            <nav className="mt-4 flex flex-wrap gap-4" aria-label="One Triangle research checkpoint">
+              <a
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+                href={`${labsPageUrl}#offline-phone-slice-01`}
+              >
+                Open the One Triangle software experiment
+              </a>
+              <a
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+                href="https://github.com/brogrizzly/archon-llm/blob/prototype/offline-phone-slice-01/docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {triangleSliceCopy.documentationLinkLabel}
+              </a>
+            </nav>
+          </div>
+        </section>
+        <section
           id="compute-backends"
           className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12"
           aria-labelledby="compute-backends-title"
@@ -853,6 +896,7 @@ function LabsPage({
             <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#benchmark-lab">F32 / INT8 comparison</a>
             <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#dynamic-patching">Dynamic Patching</a>
             <a className="inline-flex min-h-11 items-center border border-morgan-cyan px-3 py-2 text-sm font-semibold underline underline-offset-4" href="#backpropagation-lab">Backpropagation Lab</a>
+            <a className="inline-flex min-h-11 items-center border border-morgan-purple px-3 py-2 text-sm font-semibold underline underline-offset-4" href="#offline-phone-slice-01">One Triangle</a>
             <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#iphone-install-guide">iPhone setup</a>
           </nav>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -1002,6 +1046,9 @@ function LabsPage({
             />
           )}
         </Suspense>
+        <Suspense fallback={<div className="mx-auto max-w-[1120px] px-5 py-6 text-sm text-morgan-muted" role="status">Loading the deterministic One Triangle fixture…</div>}>
+          <OfflinePhoneSlice01 />
+        </Suspense>
         <Suspense fallback={<div className="mx-auto max-w-[1120px] px-5 py-6 text-sm text-morgan-muted" role="status">Loading the patching experiment…</div>}>
           <DynamicPatchingLab
             inferenceBusy={inferenceBusy}
@@ -1080,6 +1127,7 @@ function AppContent() {
       targetId === "g4lo-math" ||
       targetId === "benchmark-lab" ||
       targetId === "backpropagation-lab" ||
+      targetId === "offline-phone-slice-01" ||
       targetId === "int4-research-checkpoint" ||
       targetId === "int4-packing"
     ) {
@@ -1124,6 +1172,7 @@ function AppContent() {
   const labsHashes = new Set([
     "benchmark-lab",
     "backpropagation-lab",
+    "offline-phone-slice-01",
     "offline-model-lab",
     "iphone-install-guide",
   ]);
@@ -1210,7 +1259,7 @@ function AppContent() {
         <LearnJourney
           {...learnContent}
           language={language}
-          links={{ lab: labsPageUrl, math: mathReferenceUrl }}
+          links={{ lab: labsPageUrl, math: mathReferenceUrl, evidence: evidencePageUrl }}
           onLaunchDemo={focusTextDemo}
         />
 

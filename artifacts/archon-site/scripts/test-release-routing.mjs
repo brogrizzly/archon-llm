@@ -57,13 +57,14 @@ try {
   }
   assert.ok(ready, `release server did not start: ${stderr}`);
 
-  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse, labsResponse, faviconResponse, mascotResponse] =
+  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse, labsResponse, labsReloadResponse, faviconResponse, mascotResponse] =
     await Promise.all([
       fetch(`${base}/`),
       fetch(`${base}/math/`),
       fetch(`${base}/math/index.html`),
       fetch(`${base}/research/`),
       fetch(`${base}/evidence/`),
+      fetch(`${base}/labs/`),
       fetch(`${base}/labs/`),
       fetch(`${base}/favicon.svg`),
       fetch(`${base}/assets/runway-msc-bigfoot-decal-144.webp`),
@@ -74,6 +75,7 @@ try {
   assert.equal(researchResponse.status, 200);
   assert.equal(evidenceResponse.status, 200);
   assert.equal(labsResponse.status, 200);
+  assert.equal(labsReloadResponse.status, 200, "A direct reload of the Device Lab route must return the static page.");
   assert.equal(faviconResponse.status, 200, "Math guide favicon must resolve on a direct request.");
   assert.equal(mascotResponse.status, 200, "Static brand artwork must be available to offline routes.");
   assert.match(faviconResponse.headers.get("content-type") ?? "", /image\/svg\+xml/);
@@ -81,11 +83,12 @@ try {
   assert.equal(await mathResponse.clone().text(), await mathFileResponse.clone().text());
   const homeHtml = await homeResponse.clone().text();
   assert.notEqual(homeHtml, await mathResponse.clone().text());
-  const [mathHtml, researchHtml, evidenceHtml, labsHtml] = await Promise.all([
+  const [mathHtml, researchHtml, evidenceHtml, labsHtml, labsReloadHtml] = await Promise.all([
     mathResponse.text(),
     researchResponse.text(),
     evidenceResponse.text(),
     labsResponse.text(),
+    labsReloadResponse.text(),
   ]);
   assert.match(mathHtml, /Battery is Truth — Resource Budget/);
   assert.match(mathHtml, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
@@ -105,6 +108,15 @@ try {
   assert.match(labsHtml, /54,096-parameter/);
   assert.match(labsHtml, /Offline model bench/);
   assert.match(labsHtml, /Dynamic Patching · experimental V0\.1/);
+  assert.match(labsHtml, /id="offline-phone-slice-01"/);
+  assert.match(labsHtml, /data-testid="offline-phone-slice-static"/);
+  assert.match(labsHtml, /archon\.triangle\.v1/);
+  assert.match(labsHtml, /HYPOTHESIZED/);
+  assert.match(labsHtml, /Physical iPhone protocol remains pending/);
+  assert.equal(labsReloadHtml, labsHtml, "Direct navigation and reload must serve the same readable Device Lab.");
+  assert.match(evidenceHtml, /id="offline-phone-slice-evidence"/);
+  assert.match(evidenceHtml, /href="\/labs\/#offline-phone-slice-01"/);
+  assert.doesNotMatch(labsHtml, /<script\b/i, "The Device Lab static explainer must not require JavaScript.");
   assert.notEqual(evidenceHtml, labsHtml);
 
   const precacheResponse = await fetch(`${base}/precache-manifest.json`);

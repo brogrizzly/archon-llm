@@ -34,6 +34,18 @@ function renderLesson(stage, stageIndex, data, glossaryEntries) {
   const experiment = stage.id === "experiment"
     ? `<section class="static-example-grid" aria-label="${escapeHtml(stage.title)}">
         <article class="static-panel">
+          <h4>One fixed unitless triangle</h4>
+          <p><code>A=(0,0); B=(4,0); C=(0,3)</code></p>
+          <p><code>area = |det(B−A,C−A)| / 2 = 6</code></p>
+          <p><code>perimeter = |AB| + |BC| + |CA| = 4 + 5 + 3 = 12</code></p>
+          <p>The Device Lab is in English. This fixture does not claim universal truth verification or physical-device results.</p>
+          <p><a href="/labs/#offline-phone-slice-01">${escapeHtml(copy.launchLabLabel)}</a> · <a href="/evidence/#offline-phone-slice-evidence">${escapeHtml(copy.evidenceLinkLabel)}</a></p>
+        </article>
+      </section>`
+    : "";
+  const launchExamples = stage.id === "launch"
+    ? `<section class="static-example-grid" aria-label="Illustrative educational examples">
+        <article class="static-panel">
           <h4>${escapeHtml(copy.nextWordHeading)}</h4>
           <p><strong>${escapeHtml(copy.nextWordPromptLabel)}:</strong> ${escapeHtml(data.nextWord.prompt)} …</p>
           <dl class="static-results">
@@ -66,6 +78,7 @@ function renderLesson(stage, stageIndex, data, glossaryEntries) {
         </ol>
         <p id="g4lo-math"><strong>Bounded G4LO geometry fixture:</strong> <code>√(3² + 4²) = 5 mm</code>. This checks one defined calculation, not every G4LO claim or state meaning.</p>
         <p>${escapeHtml(copy.doctrineDisclaimer)}</p>
+        <p><a href="/evidence/#offline-phone-slice-evidence">${escapeHtml(copy.evidenceLinkLabel)}</a></p>
       </section>`
     : "";
   const launch = stage.id === "launch"
@@ -92,6 +105,7 @@ function renderLesson(stage, stageIndex, data, glossaryEntries) {
         ${glossaryLinks ? `<p class="static-terms"><strong>${escapeHtml(copy.glossaryLinksLabel)}:</strong> ${glossaryLinks}</p>` : ""}
       </article>
       ${experiment}
+      ${launchExamples}
       ${doctrine}
       ${launch}
     </section>`;
