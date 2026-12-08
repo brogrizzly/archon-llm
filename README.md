@@ -79,6 +79,10 @@ about current Archon capabilities.
 - [`docs/archon-webgpu-wasm-research-direction-2026-12-08.md`](docs/archon-webgpu-wasm-research-direction-2026-12-08.md) —
   the dated browser CPU/WASM/WebGPU backend matrix, proposed comparison stages,
   measurement boundaries, and current blockers.
+- [`docs/research/archon-int4-research-directions-2026-12-08.md`](docs/research/archon-int4-research-directions-2026-12-08.md) —
+  dated INT4 control/model research tracks, theoretical raw-size math, and
+  compatibility, quality, energy, and physical-device gates. The Evidence page
+  includes a no-download nibble-packing explainer.
 - [`docs/research/direct-utf8-pilot-postmortem-2026-12-08.md`](docs/research/direct-utf8-pilot-postmortem-2026-12-08.md) —
   the direct UTF-8 counting pilot's observed failures, unknown cause,
   hypotheses, and proposed controlled ablations.

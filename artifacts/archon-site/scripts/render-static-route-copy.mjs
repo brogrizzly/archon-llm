@@ -6,6 +6,9 @@ const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const copy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/release-route-copy.json"), "utf8"),
 );
+const int4Copy = JSON.parse(
+  await readFile(path.join(siteDir, "src/content/int4-research-copy.json"), "utf8"),
+);
 
 function escapeHtml(value) {
   return value
@@ -14,6 +17,79 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+function renderInt4ResearchSection() {
+  const low = int4Copy.packingDefaultLow;
+  const high = int4Copy.packingDefaultHigh;
+  const packedByte = (high << 4) | low;
+  const byteHex = packedByte.toString(16).toUpperCase().padStart(2, "0");
+  const byteBits = packedByte.toString(2).padStart(8, "0");
+  const formatBytes = (parameterCount, bitsPerParameter) => {
+    const byteCount = Math.ceil((parameterCount * bitsPerParameter) / 8);
+    return `${new Intl.NumberFormat("en-US").format(byteCount)} B`;
+  };
+  const candidates = int4Copy.controlTrack.candidates.map((candidate) =>
+    `<li class="panel"><h4>${escapeHtml(candidate.name)}</h4><p>${escapeHtml(candidate.details)}</p></li>`,
+  ).join("\n");
+  const pipeline = int4Copy.pipeline.map((step) => `<li>${escapeHtml(step)}</li>`).join("\n");
+  const examples = int4Copy.examples.map((example) => `<li>${escapeHtml(example)}</li>`).join("\n");
+  const measurements = int4Copy.measurements.map((measurement) => `<li>${escapeHtml(measurement)}</li>`).join("\n");
+  const tableHead = int4Copy.storageFormats.map((format) =>
+    `<th scope="col" style="padding:.65rem;border-bottom:1px solid #36565a">${escapeHtml(format.label)}</th>`,
+  ).join("");
+  const tableRows = int4Copy.storageCounts.map((row) => {
+    const cells = int4Copy.storageFormats.map((format) =>
+      `<td style="padding:.65rem;border-bottom:1px solid #36565a;font-family:ui-monospace,monospace">${formatBytes(row.parameters, format.bits)}</td>`,
+    ).join("");
+    return `<tr><th scope="row" style="padding:.65rem;border-bottom:1px solid #36565a;text-align:left">${escapeHtml(row.label)}</th>${cells}</tr>`;
+  }).join("\n");
+  const questionBlock = (label, question) => (
+    `<blockquote class="runtime-note"><strong>${escapeHtml(label)}</strong><p>${escapeHtml(question)}</p></blockquote>`
+  );
+  return [
+    '<section id="int4-research-checkpoint" class="panel" aria-labelledby="int4-research-title" data-testid="int4-research-explainer">',
+    `  <p class="kicker">${escapeHtml(int4Copy.eyebrow)}</p>`,
+    `  <h2 id="int4-research-title">${escapeHtml(int4Copy.heading)}</h2>`,
+    `  <p>${escapeHtml(int4Copy.intro)}</p>`,
+    `  ${questionBlock("Central research question", int4Copy.centralQuestion)}`,
+    `  ${questionBlock("Secondary question", int4Copy.secondaryQuestion)}`,
+    `  <p class="runtime-note">${escapeHtml(int4Copy.status)}</p>`,
+    '  <details><summary>Track 1 · existing models as controls</summary>',
+    `    <p>${escapeHtml(int4Copy.controlTrack.summary)}</p>`,
+    `    <ul class="grid">${candidates}</ul>`,
+    '  </details>',
+    `  <section aria-labelledby="int4-archon-track-title"><h3 id="int4-archon-track-title">${escapeHtml(int4Copy.archonTrack.heading)}</h3>`,
+    `    <p>${escapeHtml(int4Copy.archonTrack.summary)}</p>`,
+    `    <p>${escapeHtml(int4Copy.archonTrack.variants)}</p>`,
+    `    <p>${escapeHtml(int4Copy.archonTrack.fairness)}</p>`,
+    '  </section>',
+    `  <details><summary>${escapeHtml(int4Copy.pipelineHeading)}</summary><ol>${pipeline}</ol></details>`,
+    `  <details><summary>${escapeHtml(int4Copy.examplesHeading)}</summary><ul>${examples}</ul><p>${escapeHtml(int4Copy.referenceCaveat)}</p></details>`,
+    '  <section id="int4-packing" aria-labelledby="int4-packing-title">',
+    `    <h3 id="int4-packing-title">${escapeHtml(int4Copy.packingHeading)}</h3>`,
+    `    <p>${escapeHtml(int4Copy.packingIntro)}</p>`,
+    `    <p><strong>${escapeHtml(int4Copy.packingHighLabel)}:</strong> ${high} (0x${high.toString(16).toUpperCase()}) · <strong>${escapeHtml(int4Copy.packingLowLabel)}:</strong> ${low} (0x${low.toString(16).toUpperCase()})</p>`,
+    `    <p><code>${escapeHtml(int4Copy.packingFormula)}</code></p>`,
+    `    <p><strong>Packed byte:</strong> <code>0x${byteHex}</code> · binary <code>${byteBits}</code></p>`,
+    `    <p>${escapeHtml(int4Copy.packingExampleNote)}</p>`,
+    `    <p><code>${escapeHtml(int4Copy.affineFormula)}</code></p>`,
+    '  </section>',
+    `  <section aria-labelledby="int4-storage-title"><h3 id="int4-storage-title">${escapeHtml(int4Copy.storageHeading)}</h3>`,
+    `    <p>${escapeHtml(int4Copy.storageIntro)}</p>`,
+    '    <div role="region" aria-label="Theoretical raw weight bytes by parameter count and format" tabindex="0" style="overflow-x:auto;max-width:100%">',
+    '      <table style="width:100%;min-width:40rem;border-collapse:collapse;text-align:left"><caption class="sr-only">Theoretical raw weight bytes, excluding quantization and runtime overhead</caption>',
+    `        <thead><tr><th scope="col" style="padding:.65rem;border-bottom:1px solid #36565a">Parameter count</th>${tableHead}</tr></thead>`,
+    `        <tbody>${tableRows}</tbody>`,
+    '      </table>',
+    '    </div>',
+    `    <p>${escapeHtml(int4Copy.storageExclusions)}</p>`,
+    '  </section>',
+    `  <details><summary>${escapeHtml(int4Copy.measurementHeading)}</summary><ul>${measurements}</ul>`,
+    `    <p>${escapeHtml(int4Copy.governanceNote)}</p><p>${escapeHtml(int4Copy.limitsNote)}</p></details>`,
+    '  <p><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-int4-research-directions-2026-12-08.md">Read the dated INT4 research checkpoint</a></p>',
+    '</section>',
+  ].join("\n");
 }
 
 function flatten(value, prefix = "") {
@@ -194,4 +270,23 @@ if (evidenceHtml.includes(roundStart) && evidenceHtml.includes(roundEnd)) {
 }
 await writeFile(evidencePath, evidenceHtml, "utf8");
 
-console.log("Rendered shared route copy and all seven no-JavaScript research rounds.");
+evidenceHtml = await readFile(evidencePath, "utf8");
+const int4Start = "<!-- ARCHON_INT4_RESEARCH_SECTION_START -->";
+const int4End = "<!-- ARCHON_INT4_RESEARCH_SECTION_END -->";
+const int4Block = renderInt4ResearchSection();
+if (evidenceHtml.includes(int4Start) && evidenceHtml.includes(int4End)) {
+  const start = evidenceHtml.indexOf(int4Start);
+  const end = evidenceHtml.indexOf(int4End, start);
+  if (end < 0) throw new Error("Static Evidence INT4 markers are out of order.");
+  evidenceHtml = `${evidenceHtml.slice(0, start)}${int4Start}\n${int4Block}\n${evidenceHtml.slice(end)}`;
+} else if (evidenceHtml.includes("<!-- ARCHON_INT4_RESEARCH_SECTION -->")) {
+  evidenceHtml = evidenceHtml.replace(
+    "<!-- ARCHON_INT4_RESEARCH_SECTION -->",
+    `${int4Start}\n${int4Block}\n${int4End}`,
+  );
+} else {
+  throw new Error("Static Evidence is missing its INT4 research insertion marker.");
+}
+await writeFile(evidencePath, evidenceHtml, "utf8");
+
+console.log("Rendered shared route copy, INT4 research explainer, and seven no-JavaScript rounds.");
