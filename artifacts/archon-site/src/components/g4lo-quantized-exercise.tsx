@@ -6,6 +6,7 @@ import {
 } from "@workspace/archon-inference/browser";
 import { ArrowDown, Download, LoaderCircle, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import routeCopy from "@/content/release-route-copy.json";
 import { useAccessibilityPreferences, type SiteLanguage } from "./accessibility-settings";
 import { getG4loCopy } from "./g4lo-copy";
 import { getPwaInstallCopy } from "./pwa-install-copy";
@@ -2637,7 +2638,7 @@ export function G4loQuantizedExercise({
               ) : null}
 
               <p className="mt-5 border-l-4 border-morgan-coral bg-morgan-panel px-3 py-2 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-compare">
-                Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.
+                {routeCopy.labs.runtimePublicBpe}
               </p>
               <p className="mt-3 text-sm font-semibold leading-6 text-morgan-cyan" data-testid="dynamic-patch-runtime-status">
                 Per-run generation cap: {runtimeGenerationCap ?? 16} / 16 tokens

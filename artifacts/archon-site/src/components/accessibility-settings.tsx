@@ -286,9 +286,22 @@ export function AccessibilitySettings() {
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
 
+  useEffect(() => {
+    const openFromHash = () => {
+      if (window.location.hash === "#accessibility-settings") {
+        detailsRef.current?.setAttribute("open", "");
+        detailsRef.current?.querySelector("summary")?.focus();
+      }
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, []);
+
   return (
     <details
       ref={detailsRef}
+      id="accessibility-settings"
       className="accessibility-settings relative"
       onKeyDown={(event) => {
         if (event.key === "Escape" && detailsRef.current?.open) {

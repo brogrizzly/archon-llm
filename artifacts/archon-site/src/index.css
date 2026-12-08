@@ -628,7 +628,7 @@ footer { border-top: 1px solid var(--c64-light-blue); }
 }
 @media (max-width: 767px) {
   .hero-section { padding-right: 1.5rem; }
-  .hero-title { font-size: clamp(3.1rem, 11.8vw, 5rem); }
+  .hero-title { font-size: clamp(2.2rem, 8.8vw, 2.8rem); }
   .hero-section .button-primary, .hero-section .button-secondary { width: 100%; justify-content: space-between; }
   .bigfoot-stage { max-width: 430px; }
   .release-aside { border-left: 0; border-top: 1px solid var(--c64-light-blue); }
@@ -688,14 +688,14 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   background: var(--c64-yellow);
 }
 .hero-title {
-  max-width: 16ch;
+  max-width: 19ch;
   margin: 0;
   color: var(--c64-yellow);
   font-family: var(--app-font-sans);
-  font-size: clamp(2.45rem, 7.5vw, 4.75rem);
-  font-weight: 760;
-  line-height: 1.02;
-  letter-spacing: -.055em;
+  font-size: clamp(2.35rem, 5.8vw, 3.8rem);
+  font-weight: 720;
+  line-height: 1.06;
+  letter-spacing: -.04em;
   text-wrap: balance;
 }
 .home-subtitle {
@@ -969,6 +969,7 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   .site-header .brand-mark { column-gap: .5rem; }
   .header-mascot-track { flex-basis: 52px; width: 52px; height: 44px; }
   .header-mascot { width: 50px; height: 42px; }
+  .hero-title { font-size: clamp(2.2rem, 8.8vw, 2.8rem); }
   .hero-section { padding-inline: max(1.1rem, env(safe-area-inset-left)) max(1.1rem, env(safe-area-inset-right)); }
   .home-destination { min-height: 4.75rem; padding: .6rem .55rem; }
   .home-destination-copy strong { font-size: .92rem; }

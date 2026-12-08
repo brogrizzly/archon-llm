@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
-    "build": "node scripts/render-static-math-cards.mjs && node scripts/prepare-public-models.mjs && vite build --config vite.config.ts && node scripts/write-offline-manifest.mjs",
+    "build": "node scripts/render-static-route-copy.mjs && node scripts/render-static-math-cards.mjs && node scripts/prepare-public-models.mjs && vite build --config vite.config.ts && node scripts/write-offline-manifest.mjs",
     "package:offline": "node scripts/package-offline-exercise.mjs",
     "serve": "node server.mjs",
     "test": "node scripts/test-math-reference.mjs && node scripts/test-project-explainer-copy.mjs && node scripts/test-chat-ledger.mjs && node scripts/test-day27-mobile-bridge.mjs && node scripts/test-benchmark-export.mjs && node scripts/test-release-static.mjs",

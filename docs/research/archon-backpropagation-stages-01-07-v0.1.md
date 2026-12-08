@@ -528,7 +528,7 @@ not been verified.
 **Date:** 7 December 2026. This is a fresh local-workspace run, not a public
 deployment audit or physical-phone result.
 
-- `pnpm run test`: Anchor 21/21, Archon inference 101/101, static website
+- `pnpm run test`: Anchor 21/21, Archon inference 102/102, static website
   contracts passed, and Python 82/82. The candidate-parameter checker reported
   2,013,399,040 parameters and kept the candidate unapproved.
 - `pnpm run typecheck`: passed across libraries, site, API, mockup sandbox and
@@ -551,6 +551,29 @@ deployment audit or physical-phone result.
 - Static lab and Evidence pages render the equations and tested summaries
   without JavaScript. The interactive runner is user-triggered; the toy
   experiments do not request or modify Archon model weights.
+
+### Later pre-release visual and traceability pass
+
+The later workspace pass rechecked this stage matrix against
+`docs/research/december-7-master-traceability.md`. It confirmed the same finite
+fixtures and their limits; no physical or model-scale evidence was added.
+
+- The full root test/build pass again reported Anchor 21/21, Archon inference
+  102/102, and Python 82/82. Typecheck and all workspace builds passed.
+- The final Chrome 155 preview audit passed 16 route/viewport/script-mode
+  combinations: `/`, `/evidence/`, `/labs/`, and `/math/`, at 390 × 844 and
+  1440 × 1000, each with JavaScript enabled and disabled. It also rechecked the
+  375/390/430 px math layouts, 200% text scaling, keyboard-accessible equation
+  regions, direct `/math/` navigation/reload, and `/#research-testing` reload.
+- One browser first-load sample measured 545,592 transferred bytes, of which
+  387,557 were JavaScript; first contentful paint was 636 ms and app-ready was
+  638.9 ms. These are volatile Chromium workspace observations, not production
+  or physical-device measurements.
+- The route regression passed for the static math page, reload, cache manifest,
+  build identity, manifest MIME, exact model download sizes/hashes, and missing
+  model handling.
+- The visual fixes remain uncommitted and unpublished. GitHub `main` remains at
+  the pre-release checkpoint; production was not updated or freshly audited.
 
 At this checkpoint the workspace changes are not deployed. Public production
 parity has not been checked or changed.

@@ -204,7 +204,7 @@ async function newPage({
     width,
     height,
     deviceScaleFactor: 1,
-    mobile: true,
+    mobile: width <= 767,
   });
   if (offline) {
     await page.send("Network.emulateNetworkConditions", {
@@ -568,8 +568,12 @@ try {
         appReadyMs: appReady?.startTime ?? null,
         title: document.querySelector('#hero-title')?.textContent?.trim(),
         navReady: Boolean(document.querySelector('[data-testid="link-home-run-archon"]')),
-        evidenceImmediatelyAfterHero:
-          document.querySelector('[data-testid="home-hero"]')?.nextElementSibling?.getAttribute('data-testid') === 'home-evidence-status',
+        evidenceBeforeDestinations: (() => {
+          const hero = document.querySelector('[data-testid="home-hero"]');
+          const evidence = hero?.querySelector('[data-testid="home-evidence-status"]');
+          const destinations = hero?.querySelector('[data-testid="home-destinations"]');
+          return Boolean(evidence && destinations && evidence.compareDocumentPosition(destinations) & Node.DOCUMENT_POSITION_FOLLOWING);
+        })(),
         lazyHostedLoaded: Boolean(document.querySelector('#public-demo')),
         homeGeometryLoaded: Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]')),
         homeGeometryPlaceholder: Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"]')),
@@ -601,7 +605,7 @@ try {
   const initialJsResources = initialResources.filter((item) => item.type === "Script");
   const initialJsTransfer = initialJsResources.reduce((total, item) => total + item.transferBytes, 0);
   assert.equal(initialLoadMetrics.lazyHostedLoaded, false, "Hosted demo must not load on first view.");
-  assert.equal(initialLoadMetrics.evidenceImmediatelyAfterHero, true, "Current evidence should follow the hero directly.");
+  assert.equal(initialLoadMetrics.evidenceBeforeDestinations, true, "Current evidence should appear before the launch destinations.");
   assert.equal(initialLoadMetrics.homeGeometryLoaded, false, "The interactive calculator should wait until the reader reaches it.");
   assert.equal(initialLoadMetrics.homeGeometryPlaceholder, true, "A static 3–4–5 explanation should remain visible before the calculator loads.");
   assert.equal(initialLoadMetrics.benchmarkLoaded, false, "Heavy local benchmark code must stay out of the home page.");
@@ -861,15 +865,25 @@ try {
       title: document.title,
       scriptExecutionDisabled: true,
       mainLandmark: Boolean(main),
+      skipLink: Boolean(document.querySelector('a.static-skip-link[href="#static-reading"]')),
+      brandImageLoaded: (main?.querySelector('img.static-mascot')?.naturalWidth ?? 0) > 0,
+      evidenceBeforeDestinations: (() => {
+        const evidence = main?.querySelector('#static-evidence');
+        const destinations = main?.querySelector('.static-destinations');
+        return Boolean(evidence && destinations && evidence.compareDocumentPosition(destinations) & Node.DOCUMENT_POSITION_FOLLOWING);
+      })(),
+      headerNavigationCount: main?.querySelectorAll('header nav a').length ?? 0,
       headline: main?.querySelector('h1')?.textContent?.trim(),
       howSection: main?.querySelector('[aria-labelledby="static-how"]')?.innerText?.trim(),
       glossaryTerms: terms.filter((term) => text.includes(term)),
       mathHref: main?.querySelector('a[href="/math/"]')?.getAttribute('href'),
       readmeHref: main?.querySelector('a[href*="/README.md"]')?.getAttribute('href'),
       worksCitedHref: main?.querySelector('a[href*="works-cited.md"]')?.getAttribute('href'),
-      evidenceVisible: text.includes('71.8% smaller file') && text.includes('not a trained model'),
-      hostAgreementVisible: text.includes('19/20*') && text.includes('PyTorch CPU') && text.includes('not a correctness or accuracy score'),
-      currentLimitsVisible: text.includes('No physical iPhone battery or energy measurement is available yet') && text.includes('floating point to compute'),
+      evidenceVisible: text.includes('71.8% smaller') && text.includes('no trained 2B weights'),
+      hostAgreementVisible: text.includes('19/20*') && text.includes('PyTorch CPU') && text.includes('not correctness or phone performance'),
+      pilotEvidenceVisible: text.includes('54,096-parameter direct UTF-8 count pilot') &&
+        text.includes('5/10, 2/10, and 3/10'),
+      currentLimitsVisible: text.includes('No physical iPhone battery or energy measurement is available yet') && text.includes('floating-point computation'),
       positioningVisible: text.includes('An inspectable AI research prototype with experimental quantized inference.') &&
         text.includes('Small enough to run. Transparent enough to inspect. Rigorous enough to test.'),
       industryApplicationsVisible: Boolean(main?.querySelector('a[href="/evidence/"]')),
@@ -884,6 +898,10 @@ try {
     };
   })()`);
   assert.equal(staticHomeAudit.mainLandmark, true);
+  assert.equal(staticHomeAudit.skipLink, true);
+  assert.equal(staticHomeAudit.brandImageLoaded, true);
+  assert.equal(staticHomeAudit.evidenceBeforeDestinations, true);
+  assert.ok(staticHomeAudit.headerNavigationCount >= 3);
   assert.equal(staticHomeAudit.headline, "Intelligence under constraint.");
   assert.ok(staticHomeAudit.howSection.includes("3 apples"));
   assert.equal(staticHomeAudit.glossaryTerms.length, 11);
@@ -892,6 +910,7 @@ try {
   assert.ok(staticHomeAudit.worksCitedHref);
   assert.equal(staticHomeAudit.evidenceVisible, true);
   assert.equal(staticHomeAudit.hostAgreementVisible, true);
+  assert.equal(staticHomeAudit.pilotEvidenceVisible, true);
   assert.equal(staticHomeAudit.currentLimitsVisible, true);
   assert.equal(staticHomeAudit.positioningVisible, true);
   assert.equal(staticHomeAudit.industryApplicationsVisible, true);
@@ -935,7 +954,8 @@ try {
       industryResearch: Boolean(document.querySelector('#industry-applications')) &&
         document.querySelector('#industry-applications ol')?.querySelectorAll('li').length === 10,
       humanBoundaries: text.includes('The human remains the 12th Gate'),
-      iPhonePending: text.includes('no physical acceptance is implied'),
+      iPhonePending: text.includes('No physical iPhone result is available') &&
+        text.includes('Still requires an iPhone'),
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
     };
@@ -974,7 +994,8 @@ try {
       sevenRounds: document.querySelectorAll('section[id^="round-"]').length === 7,
       history: text.includes('19/20') && text.includes('One output changed'),
       architectureCorrection: text.includes('BLT dynamic byte patches') && text.includes('not implemented or proven'),
-      phoneNotClaimed: text.includes('no physical acceptance is implied'),
+      phoneNotClaimed: text.includes('No physical iPhone result is available') &&
+        text.includes('Physical iPhone acceptance is a separate pending gate'),
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
     };
@@ -1030,6 +1051,141 @@ try {
   await browser.send("Target.closeTarget", { targetId: staticLabsTarget });
   staticLabsPage.close();
 
+  const routeVisualSpecs = [
+    {
+      path: "/",
+      key: "home",
+      heading: "Intelligence under constraint.",
+      required: ["Current evidence", "71.8% smaller", "19/20*"],
+    },
+    {
+      path: "/evidence/",
+      key: "evidence",
+      heading: "Research & testing",
+      required: ["What the evidence says so far", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+    },
+    {
+      path: "/labs/",
+      key: "labs",
+      heading: "Offline model bench.",
+      required: ["Dequantized F32 compute", "54,096-parameter count pilot", "Backpropagation Lab"],
+    },
+    {
+      path: "/math/",
+      key: "math",
+      heading: "Archon math and evidence",
+      required: ["Battery is Truth", "B=(E,M,T,S,H)", "Anchor"],
+    },
+  ];
+  const routeVisualAudits = [];
+  for (const width of [390, 1440]) {
+    for (const javascriptEnabled of [true, false]) {
+      const height = width === 390 ? 844 : 1000;
+      const { page, targetId } = await newPage({
+        disableJavaScript: !javascriptEnabled,
+        width,
+        height,
+      });
+      for (const spec of routeVisualSpecs) {
+        console.log(`Checking ${spec.path} at ${width}px with ${javascriptEnabled ? "JavaScript" : "JavaScript disabled"}.`);
+        await navigateAndWaitForLoad(
+          page,
+          new URL(spec.path, baseUrl).href,
+          `${spec.path} ${width}px ${javascriptEnabled ? "JavaScript" : "no-JavaScript"} visual audit`,
+        );
+        const audit = await waitFor(
+          () => page.evaluate(`(() => {
+            const main = document.querySelector('main');
+            const headings = main ? [...main.querySelectorAll('h1,h2,h3')] : [];
+            const firstHeading = headings[0];
+            const destinations = document.querySelector('[data-testid="home-destinations"], .static-destinations');
+            const homeEvidence = document.querySelector('[data-testid="home-evidence-status"], #static-evidence');
+            return {
+              title: firstHeading?.textContent?.trim() ?? '',
+              headingLevel: firstHeading?.tagName ?? '',
+              h1Count: main?.querySelectorAll('h1').length ?? 0,
+              pageWidth: document.documentElement.scrollWidth,
+              bodyWidth: document.body.scrollWidth,
+              viewportWidth: window.innerWidth,
+              hasSkipLink: Boolean(document.querySelector('a[href="#main"], a[href="#route-reading"], a[href="#static-reading"]')),
+              homeEvidenceOrder: homeEvidence && destinations
+                ? Boolean(homeEvidence.compareDocumentPosition(destinations) & Node.DOCUMENT_POSITION_FOLLOWING)
+                : true,
+              navigation: [...document.querySelectorAll('header nav a')].map((link) => ({
+                href: new URL(link.getAttribute('href'), location.href).pathname,
+                label: link.textContent.trim()
+              })),
+              logoHome: Boolean([...document.querySelectorAll('header a[href]')].some((link) =>
+                new URL(link.getAttribute('href'), location.href).pathname === '/'
+              )),
+              mascotLoaded: [...document.querySelectorAll('header img')].some((image) =>
+                image.src.includes('bigfoot') && image.naturalWidth > 0
+              ),
+              text: main?.innerText ?? ''
+            };
+          })()`),
+          `${spec.path} ${width}px visible content`,
+        );
+        assert.equal(audit.title, spec.heading, `${spec.path} must preserve its canonical first heading.`);
+        assert.equal(audit.headingLevel, "H1", `${spec.path} must begin with an H1.`);
+        assert.equal(audit.h1Count, 1, `${spec.path} must have one page-level H1.`);
+        assert.equal(audit.hasSkipLink, true, `${spec.path} must provide a skip link.`);
+        assert.equal(audit.logoHome, true, `${spec.path} branding must link home.`);
+        assert.equal(audit.mascotLoaded, true, `${spec.path} must render the Bigfoot artwork with the A wordmark.`);
+        assert.ok(audit.navigation.some((link) => link.href === "/evidence/"), `${spec.path} needs a research link.`);
+        assert.ok(audit.navigation.some((link) => link.href === "/labs/"), `${spec.path} needs a Device Lab link.`);
+        assert.ok(audit.navigation.some((link) => link.href === "/math/"), `${spec.path} needs a math guide link.`);
+        assert.ok(audit.pageWidth <= width + 1, `${spec.path} document overflow at ${width}px: ${JSON.stringify(audit)}`);
+        assert.ok(audit.bodyWidth <= width + 1, `${spec.path} body overflow at ${width}px: ${JSON.stringify(audit)}`);
+        if (spec.path === "/") assert.equal(audit.homeEvidenceOrder, true);
+        const searchableText = audit.text.toLocaleLowerCase();
+        for (const requiredText of spec.required) {
+          assert.ok(searchableText.includes(requiredText.toLocaleLowerCase()), `${spec.path} is missing ${requiredText} (${javascriptEnabled ? "JS" : "no JS"}).`);
+        }
+        routeVisualAudits.push({
+          path: spec.path,
+          width,
+          height,
+          javascriptEnabled,
+          title: audit.title,
+          pageWidth: audit.pageWidth,
+          bodyWidth: audit.bodyWidth,
+          hasSkipLink: audit.hasSkipLink,
+          homeEvidenceOrder: audit.homeEvidenceOrder,
+        });
+      }
+      await browser.send("Target.closeTarget", { targetId });
+      page.close();
+      console.log(`Passed four routes at ${width}px with ${javascriptEnabled ? "JavaScript" : "JavaScript disabled"}.`);
+    }
+  }
+  const accessibilityHashUrl = new URL("/#accessibility-settings", baseUrl).href;
+  const { page: accessibilityHashPage, targetId: accessibilityHashTarget } = await newPage({
+    url: accessibilityHashUrl,
+    width: 390,
+    height: 844,
+  });
+  await navigateAndWaitForLoad(
+    accessibilityHashPage,
+    accessibilityHashUrl,
+    "Math guide accessibility-settings deep link",
+  );
+  const accessibilityHashState = await waitFor(
+    () => accessibilityHashPage.evaluate(`(() => {
+      const details = document.querySelector('#accessibility-settings');
+      return {
+        open: details?.open === true,
+        summaryFocused: details?.querySelector('summary') === document.activeElement,
+        languageControl: Boolean(details?.querySelector('[aria-label*="Language"]'))
+      };
+    })()`),
+    "accessibility settings opened from the static Math guide link",
+  );
+  assert.equal(accessibilityHashState.open, true);
+  assert.equal(accessibilityHashState.summaryFocused, true);
+  await browser.send("Target.closeTarget", { targetId: accessibilityHashTarget });
+  accessibilityHashPage.close();
+
   const { page: staticPage, targetId: staticTarget } = await newPage({
     disableJavaScript: true,
     width: 375,
@@ -1068,8 +1224,9 @@ try {
   assert.equal(directMathLoad.firstPartyScriptCount, 0);
   assert.equal(directMathLoad.stylesheetCount, 0);
   assert.equal(directMathLoad.mainLandmark, true);
-  assert.equal(directMathLoad.cardCount, 9);
-  assert.equal(directMathLoad.mathCount, 12);
+  assert.equal(directMathLoad.cardCount, 10);
+  assert.equal(directMathLoad.mathCount, 13);
+  assert.equal(await staticMathPage.evaluate("Boolean(document.querySelector('#backprop-research'))"), true);
   await reloadAndWaitForLoad(staticMathPage, "direct /math/ reload with JavaScript disabled");
   const directMathReload = await waitFor(
     readDirectMathDocument,
@@ -1079,8 +1236,9 @@ try {
   assert.equal(directMathReload.heading, "Archon math and evidence");
   assert.equal(directMathReload.firstPartyScriptCount, 0);
   assert.equal(directMathReload.stylesheetCount, 0);
-  assert.equal(directMathReload.cardCount, 9);
-  assert.equal(directMathReload.mathCount, 12);
+  assert.equal(directMathReload.cardCount, 10);
+  assert.equal(directMathReload.mathCount, 13);
+  assert.equal(await staticMathPage.evaluate("Boolean(document.querySelector('#backprop-research'))"), true);
   directMathReloadAudit = {
     url: directMathUrl,
     directNavigation: directMathLoad,
@@ -1123,6 +1281,7 @@ try {
           hasStateExample: Boolean(document.querySelector('#state-example')),
           hasCorrelationProposal: Boolean(document.querySelector('#correlation-model')),
           hasResourceBudget: Boolean(document.querySelector('#resource-budget')),
+          hasBackpropResearch: Boolean(document.querySelector('#backprop-research')),
           hasResourceBudgetEquation: document.querySelector('#resource-budget')?.innerText.includes('B = (E, M, T, S, H)') ?? false,
           hasResourceBudgetUnknownHandling: document.querySelector('#resource-budget')?.innerText.includes('unknown, not zero or an estimate') ?? false,
           hasResourceBudgetThermalProxy: document.querySelector('#resource-budget')?.innerText.includes('Temperature rise is a separately labelled thermal proxy') ?? false,
@@ -1147,9 +1306,10 @@ try {
   assert.equal(staticMathAudit.firstPartyScriptCount, 0);
   assert.equal(staticMathAudit.stylesheetCount, 0);
   assert.equal(staticMathAudit.mainLandmark, true);
-  assert.equal(staticMathAudit.cardCount, 9);
-  assert.equal(staticMathAudit.mathCount, 12);
-  assert.equal(staticMathAudit.equationRegions, 12);
+  assert.equal(staticMathAudit.cardCount, 10);
+  assert.equal(staticMathAudit.mathCount, 13);
+  assert.equal(staticMathAudit.equationRegions, 13);
+  assert.equal(staticMathAudit.hasBackpropResearch, true);
   assert.equal(staticMathAudit.hasStateExample, true);
   assert.equal(staticMathAudit.hasCorrelationProposal, true);
   assert.equal(staticMathAudit.hasResourceBudget, true);
@@ -1215,6 +1375,26 @@ try {
     ),
     "The backpropagation equation must expose its own named region.",
   );
+  const researchEquationFocus = await staticMathPage.evaluate(`(() => {
+    const region = document.querySelector('#backprop-research .equation-region');
+    if (!region) return null;
+    region.scrollLeft = 0;
+    region.focus();
+    return {
+      focused: document.activeElement === region,
+      tabIndex: region.tabIndex,
+      role: region.getAttribute('role'),
+      label: region.getAttribute('aria-label'),
+      scrollWidth: region.scrollWidth,
+      clientWidth: region.clientWidth
+    };
+  })()`);
+  assert.ok(researchEquationFocus, "The static Backpropagation equation region must exist.");
+  assert.equal(researchEquationFocus.focused, true);
+  assert.equal(researchEquationFocus.tabIndex, 0);
+  assert.equal(researchEquationFocus.role, "region");
+  assert.ok(researchEquationFocus.label?.includes("scalar and coupled"));
+  assert.ok(researchEquationFocus.scrollWidth >= researchEquationFocus.clientWidth);
   const equationScrollStart = await staticMathPage.evaluate(`(() => {
     const regions = [...document.querySelectorAll('.equation-region')];
     const region = regions.find((element) => element.scrollWidth > element.clientWidth + 2);
@@ -3661,6 +3841,7 @@ try {
            lazyModulesAfterScroll,
          },
          noJavaScriptHomepage: staticHomeAudit,
+        routeVisualAudits,
         staticMathReference: staticMathAudit,
          directRouteReloads: {
            math: directMathReloadAudit,

@@ -1,0 +1,69 @@
+{
+  "home": {
+    "pilotEvidenceNote": "The separate 54,096-parameter direct UTF-8 count pilot scored 5/10, 2/10, and 3/10 on seeds 11, 22, and 33 against a 9/10 target. None passed."
+  },
+  "research": {
+    "documentTitle": "Archon Research & testing",
+    "pageTitle": "Research & testing",
+    "subtitle": "Keep the result beside the limit.",
+    "intro": "Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.",
+    "languageScope": "Research & testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The hosted text demo and Device Lab are in English.",
+    "evidenceHeading": "What the evidence says so far",
+    "evidenceCards": [
+      {
+        "title": "December 4 · BPE host comparison",
+        "body": "F32 384,120 bytes; experimental 8-bit 108,472 bytes; 71.8% smaller storage. The original host PyTorch CPU comparison matched 19/20 raw completions; the expanded comparison matched 77/100. Agreement is not accuracy. Stored INT8 weights are dequantized for floating-point computation."
+      },
+      {
+        "title": "Three direct UTF-8 training runs",
+        "body": "Seeds 11, 22, and 33 scored 5/10, 2/10, and 3/10 held-out count pairs against a 9/10 target. None passed. This narrow synthetic task does not establish general language ability."
+      }
+    ],
+    "releaseChecklistHeading": "December 6 audit and personal release checklist",
+    "releaseChecklist": [
+      "The December 6 production review is historical: it recorded a mismatch between the workspace/GitHub build and the published build while confirming the then-checked model downloads. It is not a current deployment identity or a fresh production check.",
+      "Release checks to keep open: deployment/build parity; model size and hash verification; saved-weight retention and corruption recovery; airplane-mode inference; physical timing, battery and thermal observations; concurrent workloads; independent math checks; safety; accessibility; and generated-mockup comparison.",
+      "Browser tests do not substitute for iPhone Safari Home Screen, VoiceOver, airplane-mode, battery, thermal, or timing checks on the actual phone."
+    ],
+    "sourceLinks": [
+      {
+        "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/research/december-7-master-traceability.md",
+        "label": "Master December 7 traceability checklist"
+      },
+      {
+        "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-backpropagation-stages-01-07-v0.1.md",
+        "label": "Stage 01–07 equations, fixtures, and tests"
+      },
+      {
+        "href": "/labs/#backpropagation-research-experiments",
+        "label": "Open the deterministic Backpropagation Lab"
+      },
+      {
+        "href": "/math/#backprop-research",
+        "label": "Read the static math guide"
+      },
+      {
+        "href": "https://github.com/brogrizzly/archon-llm/blob/main/artifacts/archon-site/scripts/test-pwa-preview.mjs",
+        "label": "PWA and browser test runner"
+      },
+      {
+        "href": "https://github.com/brogrizzly/archon-llm/blob/main/artifacts/archon-site/scripts/test-release-routing.mjs",
+        "label": "Release route and model-integrity tests"
+      },
+      {
+        "href": "https://github.com/brogrizzly/archon-llm/blob/main/lib/anchor-core/test/g4lo-345-fixture.test.ts",
+        "label": "3–4–5 fixture tests"
+      },
+      {
+        "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/evidence-pilot-evaluation.md",
+        "label": "Three-seed evaluation record"
+      }
+    ]
+  },
+  "labs": {
+    "documentTitle": "Archon Device Lab",
+    "pageTitle": "Offline model bench.",
+    "lead": "Historical measurements are labelled by date and environment. Browser checks are not physical iPhone acceptance.",
+    "runtimePublicBpe": "Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy."
+  }
+}
