@@ -80,6 +80,16 @@ patch ledger is not production ProofGate or Anchor's persistent state Ledger.
 No physical time, energy, memory, battery, heat, thermal, Safari, offline, or
 VoiceOver result is claimed; physical iPhone acceptance remains pending. See
 `docs/research/archon-backpropagation-stages-01-07-v0.1.md`.
+The proposed 8 December One Triangle phone slice adds only deterministic
+geometry and adversarial software mocks. Its Watch, Anchor binding, MathCore,
+ProofGate, authorization, and event ledger are explicitly labelled prototype
+substitutes; no direct G4LO or Anchor integration is claimed. It performs no
+model inference, stores no receipt persistently, and does not publish to
+production. Its user-authorized activation is a session-memory demonstration,
+not an authenticated owner action. Physical Safari, offline cold launch,
+VoiceOver, battery, thermal, timing, and local-inference evidence remain
+pending. See
+`docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md`.
 The public BPE files are CC0, data-only downloads with pinned hashes and are not
 automatically cached. The 4 December production audit at
 `76fbdddbef74` is historical. On 7 December, production was found behind the

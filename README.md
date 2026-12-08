@@ -83,6 +83,10 @@ about current Archon capabilities.
   dated INT4 control/model research tracks, theoretical raw-size math, and
   compatibility, quality, energy, and physical-device gates. The Evidence page
   includes a no-download nibble-packing explainer.
+- [`docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md`](docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md) —
+  the proposed One Triangle phone slice, its interface audit, strict input
+  contract, Stage A/B software evidence, 18 acceptance tests, and pending
+  physical-device protocol.
 - [`docs/research/direct-utf8-pilot-postmortem-2026-12-08.md`](docs/research/direct-utf8-pilot-postmortem-2026-12-08.md) —
   the direct UTF-8 counting pilot's observed failures, unknown cause,
   hypotheses, and proposed controlled ablations.

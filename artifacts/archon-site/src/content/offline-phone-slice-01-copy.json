@@ -1,0 +1,68 @@
+{
+  "eyebrow": "8 December 2026 · research checkpoint",
+  "heading": "Archon × G4LO Offline Phone Slice 01 — One Triangle",
+  "maturity": "HYPOTHESIZED",
+  "summary": "A bounded software experiment to inspect one request from strict input through independent recomputation, explicit human approval, a session-only event chain, and deterministic replay. No language model executes in this slice.",
+  "fixture": {
+    "heading": "One fixed unitless triangle",
+    "points": "A=(0,0); B=(4,0); C=(0,3)",
+    "area": "area = |det(B − A, C − A)| / 2 = 6",
+    "perimeter": "AB=4, BC=5, CA=3; perimeter = AB + BC + CA = 12",
+    "textHeading": "Strict UTF-8 text",
+    "textExample": "A=(0,0); B=(4,0); C=(0,3)",
+    "jsonHeading": "Strict JSON",
+    "jsonExample": {
+      "schema": "archon.triangle.v1",
+      "operation": "triangle.measure",
+      "unit": "unitless",
+      "points": {
+        "A": { "x": 0, "y": 0 },
+        "B": { "x": 4, "y": 0 },
+        "C": { "x": 0, "y": 3 }
+      }
+    },
+    "parserLimit": "2,048 UTF-8 bytes; duplicate keys, unknown fields, invalid encoding, non-finite values and degenerate triangles are rejected.",
+    "canonicalization": "Text and JSON normalize to the same sorted-key canonical state. A changed coordinate changes its state digest."
+  },
+  "statusHeading": "What exists in this slice",
+  "statuses": [
+    { "label": "Stage A", "value": "Deterministic parser, geometry fixture, state binding, human decision, session ledger and replay implemented and unit-tested." },
+    { "label": "Stage B", "value": "Adversarial software fixtures for incorrect results, malformed inputs, altered state, simulated resource stops and ledger tampering implemented and unit-tested." },
+    { "label": "Stage C", "value": "Physical local-model inference, offline cold launch and native cancellation are pending." },
+    { "label": "Stage D", "value": "Physical resource evidence and repeated iPhone runs are pending." }
+  ],
+  "pipelineHeading": "Proposed pipeline and prototype boundary",
+  "pipeline": [
+    "Ingress: strict text or JSON parser; no G4LO ingress interface is connected.",
+    "Watch: software telemetry fixtures; physical battery and thermal readings remain unknown.",
+    "Archon: deterministic proposal or adversarial mock; no model execution.",
+    "Anchor binding: fixed schema and digests; not AnchorCore.",
+    "MathCore: separate determinant and Euclidean recomputation; not G4LO MathCore.",
+    "ProofGate: bounded comparison; a software substitute, not production ProofGate.",
+    "Human: explicit approve or decline in the browser; not authenticated owner identity.",
+    "Ledger and replay: session-memory hash chain; not durable or encrypted."
+  ],
+  "modesHeading": "Four comparison modes",
+  "modes": [
+    { "label": "Deterministic software", "status": "Implemented · no model" },
+    { "label": "Adversarial software mock", "status": "Implemented · simulated only" },
+    { "label": "Local model alone", "status": "Proposed · unavailable; no authority" },
+    { "label": "Local model plus G4LO", "status": "Proposed · unavailable; no integration claimed" }
+  ],
+  "resourceHeading": "Proposed resource limits, not physical measurements",
+  "resourceTargets": [
+    "Input ≤ 2,048 UTF-8 bytes; one concurrent software operation.",
+    "Future model envelope: 512 context tokens and 128 output tokens.",
+    "Run timeout target: 15 seconds; validation target: 100 ms of browser software time.",
+    "Future model class: 0.5B parameters, 4-bit artifact around 500 MB; 750 MB peak-memory target; 2 GB free-storage target.",
+    "Future battery policy: stop at 20%; restrict at 21–35%; five-minute session target.",
+    "Future offline policy: zero network after explicit model provisioning; native telemetry is not available yet.",
+    "Serious thermal state stops inference; critical thermal state stops testing. Missing telemetry remains unknown."
+  ],
+  "integrityBoundary": "Receipts and events stay in page memory. SHA-256 checks integrity but does not encrypt data or prove authorship. Sensitive persistent records would require AES-256 encryption and a separate review.",
+  "physicalHeading": "Physical iPhone protocol remains pending",
+  "physicalProtocol": "Proposed conditions: idle; deterministic fixture; local inference; maximum brightness and music without Archon; maximum brightness and music with Archon. Run five minutes each, three repetitions, with cooling between conditions. Record elapsed time, operations, battery observations, thermal observations, responsiveness, device/browser/build/model hashes, failures, offline state and accessibility. Battery percentage is not energy; no physical readings are claimed.",
+  "notProof": "A correct answer for this bounded fixture is not proof of universal mathematical verification, model quality, privacy, safety, phone performance, energy savings, or deployment readiness.",
+  "documentationLinkLabel": "Read the complete dated checkpoint and 18-test acceptance matrix",
+  "evidenceLinkLabel": "Open Research & testing"
+}

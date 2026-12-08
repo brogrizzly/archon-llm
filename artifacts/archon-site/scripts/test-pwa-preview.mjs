@@ -659,10 +659,25 @@ try {
   assert.match(understandStageAudit.explanation, /UTF-8 is a byte encoding/);
   await clickElement(onlinePage, '[data-testid="journey-stage-experiment"]');
   await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-stage-experiment"]')?.getAttribute('aria-current') === 'step' && document.querySelector('#lj-triangle-fixture-heading'))`),
+    "One Triangle worked fixture",
+  );
+  const triangleStageAudit = await onlinePage.evaluate(`(() => ({
+    heading: document.querySelector('#lj-triangle-fixture-heading')?.textContent,
+    points: document.querySelector('.lj-triangle-fixture, .lj-experiment-stack code')?.textContent,
+    labLink: document.querySelector('.lj-lesson-links a[href*="offline-phone-slice-01"]')?.getAttribute('href'),
+    probabilityExampleHidden: !document.querySelector('.lj-word-demo'),
+  }))()`);
+  assert.match(triangleStageAudit.heading, /same points/i);
+  assert.match(triangleStageAudit.points, /A=\(0,0\).*B=\(4,0\).*C=\(0,3\)/);
+  assert.match(triangleStageAudit.labLink, /offline-phone-slice-01/);
+  assert.equal(triangleStageAudit.probabilityExampleHidden, true);
+  await clickElement(onlinePage, '[data-testid="journey-stage-launch"]');
+  await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('.lj-word-demo') && document.querySelector('.lj-weight-demo'))`),
     "Experiment controls",
   );
-  const experimentStageAudit = await onlinePage.evaluate(`(() => {
+  const launchStageAudit = await onlinePage.evaluate(`(() => {
     const field = document.querySelector('.lj-number-field input');
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
     setter.call(field, '2000000000');
@@ -673,9 +688,9 @@ try {
       storage: [...document.querySelectorAll('.lj-weight-result strong')].map((item) => item.textContent.trim()),
     };
   })()`);
-  assert.equal(experimentStageAudit.visible, true);
-  assert.deepEqual(experimentStageAudit.choices, ["mat 55%", "floor 25%", "chair 15%", "moon 5%"]);
-  assert.deepEqual(experimentStageAudit.storage, ["8 GB", "4 GB", "2 GB", "1 GB"]);
+  assert.equal(launchStageAudit.visible, true);
+  assert.deepEqual(launchStageAudit.choices, ["mat 55%", "floor 25%", "chair 15%", "moon 5%"]);
+  assert.deepEqual(launchStageAudit.storage, ["8 GB", "4 GB", "2 GB", "1 GB"]);
   await clickElement(onlinePage, '.lj-choice');
   assert.equal(
     await onlinePage.evaluate(`document.querySelector('.lj-choice')?.getAttribute('aria-pressed')`),
@@ -1007,19 +1022,28 @@ try {
     2,
   );
   const { page: directLabsPage, targetId: directLabsTarget } = await newPage({
-    url: new URL("/labs/", baseUrl).href,
+    url: new URL("/labs/#offline-phone-slice-01", baseUrl).href,
   });
   await waitFor(
-    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab'))`),
-    "direct /labs/ navigation",
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab') && document.querySelector('[data-testid="offline-phone-slice-01"]'))`),
+    "direct /labs/#offline-phone-slice-01 navigation",
   );
   const directLabsPath = await directLabsPage.evaluate(`location.pathname`);
   assert.equal(directLabsPath, "/labs/");
   await reloadAndWaitForLoad(directLabsPage, "direct /labs/ reload");
   await waitFor(
-    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab'))`),
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab') && document.querySelector('[data-testid="offline-phone-slice-01"]'))`),
     "direct /labs/ app hydration after reload",
   );
+  const sliceRouteAudit = await directLabsPage.evaluate(`({
+    title: document.querySelector('#offline-phone-slice-title')?.textContent?.trim(),
+    execution: document.querySelector('[data-testid="text-model-execution"]')?.innerText,
+    runButton: document.querySelector('[data-testid="button-triangle-run"]')?.textContent?.trim(),
+    sectionFocused: document.activeElement?.id === 'offline-phone-slice-01',
+  })`);
+  assert.match(sliceRouteAudit.title, /One Triangle/);
+  assert.match(sliceRouteAudit.execution, /no/i);
+  assert.equal(sliceRouteAudit.runButton, "Run software fixture");
   await browser.send("Target.closeTarget", { targetId: directLabsTarget });
   directLabsPage.close();
   await navigateAndWaitForLoad(onlinePage, baseUrl, "return from evidence to homepage");
@@ -2429,9 +2453,9 @@ try {
   const journeyControlNames = axTree.nodes
     .filter((node) => node.role?.value === "button" || node.role?.value === "link")
     .map((node) => node.name?.value || "")
-    .filter((name) => ["Discover", "Understand", "Experiment", "Inspect", "Launch"]
+    .filter((name) => ["Discover", "Understand", "One Triangle", "Inspect", "Experiment"]
       .some((label) => name.includes(label)));
-  for (const label of ["Discover", "Understand", "Experiment", "Inspect", "Launch"]) {
+  for (const label of ["Discover", "Understand", "One Triangle", "Inspect", "Experiment"]) {
     assert.ok(
       journeyControlNames.some((name) => name.includes(label)),
       `The accessibility tree must expose ${label} as a named journey control.`,
@@ -2443,7 +2467,7 @@ try {
   await press(onlinePage, "Enter");
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="button-journey-launch-demo"]'))`),
-    "keyboard navigation opened the Launch stage",
+    "keyboard navigation opened the Experiment stage",
   );
   await onlinePage.evaluate(`document.querySelector('[data-testid="button-journey-launch-demo"]').focus()`);
   await press(onlinePage, "Enter");

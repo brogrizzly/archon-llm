@@ -189,6 +189,8 @@ html[data-high-contrast="high"] .learn-journey {
 .lj-launch-actions > p { margin: 0; color: var(--lj-muted); }
 .lj-launch-actions nav { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
 .lj-launch-actions a { display: inline-flex; min-height: 44px; align-items: center; color: var(--lj-cyan); text-decoration: underline; text-underline-offset: .18em; }
+.lj-lesson-links { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin-top: .9rem; }
+.lj-lesson-links a { display: inline-flex; min-height: 44px; align-items: center; color: var(--lj-cyan); text-decoration: underline; text-underline-offset: .18em; }
 
 .learn-journey button:focus-visible,
 .learn-journey select:focus-visible,

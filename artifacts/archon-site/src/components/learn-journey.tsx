@@ -93,6 +93,7 @@ export type LearnJourneyCopy = {
   launchDemoLabel: string;
   launchLabLabel: string;
   launchMathLabel: string;
+  evidenceLinkLabel: string;
   launchDemoDescription: string;
   simulationLabel: string;
   resetSimulation: string;
@@ -114,7 +115,7 @@ export type LearnJourneyProps = {
   nextWord: NextWordInteractiveData;
   weightCalculator: WeightCalculatorData;
   triangleDoctrine: TriangleDoctrineData;
-  links: { lab: string; math: string };
+  links: { lab: string; math: string; evidence: string };
   onLaunchDemo?: () => void;
 };
 
@@ -451,6 +452,20 @@ export function LearnJourney({
 
           {activeStage === "experiment" && (
             <div className="lj-experiment-stack">
+              <section className="lj-interactive-card" aria-labelledby="lj-triangle-fixture-heading">
+                <h3 id="lj-triangle-fixture-heading">{currentLesson.heading}</h3>
+                <p className="lj-prompt"><code>A=(0,0); B=(4,0); C=(0,3)</code></p>
+                <p className="lj-body">{currentLesson.explanations.technical}</p>
+                <nav className="lj-lesson-links" aria-label="One Triangle resources">
+                  <a href={`${links.lab}#offline-phone-slice-01`}>{copy.launchLabLabel}</a>
+                  <a href={`${links.evidence}#offline-phone-slice-evidence`}>{copy.evidenceLinkLabel}</a>
+                </nav>
+              </section>
+            </div>
+          )}
+
+          {activeStage === "launch" && (
+            <div className="lj-experiment-stack">
               <section className="lj-interactive-card lj-word-demo" aria-labelledby="lj-word-heading">
               <p className="lj-card-index">{copy.interactiveIndexes.nextWord}</p>
               <h3 id="lj-word-heading">{copy.nextWordHeading}</h3>
@@ -535,6 +550,9 @@ export function LearnJourney({
                 </div>
                 <p className="lj-disclaimer">{copy.doctrineDisclaimer}</p>
               </section>
+              <nav className="lj-lesson-links" aria-label={copy.evidenceLinkLabel}>
+                <a href={`${links.evidence}#offline-phone-slice-evidence`}>{copy.evidenceLinkLabel}</a>
+              </nav>
             </div>
           )}
           {activeStage === "launch" && (
