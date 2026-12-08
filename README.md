@@ -27,6 +27,17 @@ for current implementation boundaries.
 > proposed 2B configuration remains unapproved. Anchor's G4LO formula is
 > recorded, while its execution semantics remain incomplete.
 
+## Central research question
+
+> “Can a bunch of little AIs working together do the job of one big AI without
+> burning as much electricity?”
+
+We are testing the hypothesis that small models running on personal devices can
+share intelligence to complete a task with less total electricity. This has not
+been proved; coordinating models could use more energy. Distributed execution,
+shared intelligence, and lower total energy are research questions, not claims
+about current Archon capabilities.
+
 ## Project areas
 
 - [`anchor/`](anchor/README.md) — the mathematical specification and
@@ -150,6 +161,14 @@ offline behavior, phone-layout and accessibility results, and whether each
 observation came from browser automation or a physical device. The math guide
 uses five parts—**Explain, Define, Calculate, Test, Disclose**—and keeps
 unresolved semantics explicit.
+
+The homepage also provides a translated, five-stage **Learn, Experiment,
+Inspect, Launch** journey with beginner, intermediate, and technical reading
+levels. Its generated semantic HTML keeps the core lessons, equations, and
+glossary readable without JavaScript; the probability and model-size
+interactions are labelled simulations, not live inference. See
+[`docs/archon-learn-journey-2026-12-08.md`](docs/archon-learn-journey-2026-12-08.md)
+for the content boundary, historical evidence, and release status.
 
 The workspace Device Lab also contains a bounded Dynamic Patching V0.1
 experiment. It validates local JSON data, requires a separate explicit approval
