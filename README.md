@@ -176,11 +176,16 @@ observation came from browser automation or a physical device. The math guide
 uses five parts—**Explain, Define, Calculate, Test, Disclose**—and keeps
 unresolved semantics explicit.
 
-The homepage also provides a translated, five-stage **Learn, Experiment,
-Inspect, Launch** journey with beginner, intermediate, and technical reading
-levels. Its generated semantic HTML keeps the core lessons, equations, and
-glossary readable without JavaScript; the probability and model-size
-interactions are labelled simulations, not live inference. See
+The homepage also provides a translated, five-stage **Discover → Understand →
+One Triangle → Inspect → Experiment** journey. Beginner, intermediate, and
+technical reading levels change the explanation and the page controls: beginner
+opens a guided glossary entry, intermediate shows the triangle derivation, and
+technical exposes the strict JSON/UTF-8 contract and a Device Lab link. Stage
+progress, reading level, and glossary state persist locally. Generated semantic
+HTML keeps the lessons and glossary readable without JavaScript; the probability
+and model-size interactions are simulations, not live inference. The
+[One Triangle software experiment and evidence checkpoint](docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md)
+are linked from the website's Labs and Evidence routes. See
 [`docs/archon-learn-journey-2026-12-08.md`](docs/archon-learn-journey-2026-12-08.md)
 for the content boundary, historical evidence, and release status.
 

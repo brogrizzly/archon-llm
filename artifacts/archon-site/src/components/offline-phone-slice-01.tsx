@@ -115,6 +115,13 @@ export function OfflinePhoneSlice01() {
   const latestResult = receipt?.mathResult ?? null;
   const canDecide = Boolean(isCurrentProposal && currentStateDigest);
   const activeEvents = ledger.events;
+  const receiptSessionActivation = receipt
+    ? ledger.activeReceiptId === receipt.receiptId
+      ? "active in this session"
+      : ledger.events.some((event) => event.type === "rollback" && event.receiptId === receipt.receiptId)
+        ? "rolled back in this session"
+        : "not active"
+    : "not active";
   const visibleScenario = useMemo(
     () => scenarios.find((item) => item.value === scenario)?.label ?? scenario,
     [scenario],
@@ -536,7 +543,8 @@ export function OfflinePhoneSlice01() {
                   <span className="border border-morgan-line px-2 py-1">Physical testing: {receipt.gate.physicalEvidenceStatus}</span>
                 </div>
                 <p className="mt-3 text-sm"><strong>Human decision:</strong> {receipt.authorization}</p>
-                <p className="mt-1 text-sm" data-testid="result-triangle-commit"><strong>Commit:</strong> {receipt.commit}</p>
+                <p className="mt-1 text-sm" data-testid="result-triangle-commit"><strong>Receipt commit field:</strong> {receipt.commit}</p>
+                <p className="mt-1 text-sm" data-testid="result-triangle-session-activation"><strong>Session activation:</strong> {receiptSessionActivation}</p>
                 <p className="mt-2 text-xs leading-5 text-morgan-muted">Mode: {receipt.mode}; evidence class: {receipt.evidenceClass}. All mock values are simulated.</p>
               </article>
 

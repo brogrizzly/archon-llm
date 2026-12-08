@@ -1085,6 +1085,56 @@ try {
   assert.match(sliceRouteAudit.title, /One Triangle/);
   assert.match(sliceRouteAudit.execution, /no/i);
   assert.equal(sliceRouteAudit.runButton, "Run software fixture");
+  await clickElement(directLabsPage, '[data-testid="button-triangle-run"]');
+  await waitFor(
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="result-triangle-receipt"]'))`),
+    "One Triangle deterministic receipt",
+  );
+  const triangleReceiptAudit = await directLabsPage.evaluate(`({
+    area: document.querySelector('[data-testid="result-triangle-receipt"]')?.innerText.includes('6'),
+    perimeter: document.querySelector('[data-testid="result-triangle-receipt"]')?.innerText.includes('12'),
+    gate: document.querySelector('[data-testid="result-triangle-gate"]')?.textContent,
+    commit: document.querySelector('[data-testid="result-triangle-commit"]')?.textContent,
+    activation: document.querySelector('[data-testid="result-triangle-session-activation"]')?.textContent,
+    execution: document.querySelector('[data-testid="text-model-execution"]')?.innerText,
+  })`);
+  assert.equal(triangleReceiptAudit.area, true);
+  assert.equal(triangleReceiptAudit.perimeter, true);
+  assert.match(triangleReceiptAudit.gate, /PASS/);
+  assert.match(triangleReceiptAudit.commit, /not-committed/);
+  assert.match(triangleReceiptAudit.activation, /not active/);
+  assert.match(triangleReceiptAudit.execution, /no/i);
+  await clickElement(directLabsPage, '[data-testid="button-triangle-approve"]');
+  await waitFor(
+    () => directLabsPage.evaluate(`document.querySelector('[data-testid="status-triangle-run"]')?.textContent?.includes('activated in the temporary')`),
+    "explicit human authorization and temporary activation",
+  );
+  assert.match(
+    await directLabsPage.evaluate(`document.querySelector('[data-testid="result-triangle-session-activation"]')?.textContent`),
+    /active in this session/,
+  );
+  assert.ok(
+    await directLabsPage.evaluate(`document.querySelectorAll('[data-testid^="event-row-"]').length >= 3`),
+    "The in-memory ledger must show proposal, approval, and activation events.",
+  );
+  await clickElement(directLabsPage, '[data-testid="button-triangle-replay"]');
+  await waitFor(
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="status-triangle-replay"]'))`),
+    "deterministic session replay",
+  );
+  assert.match(
+    await directLabsPage.evaluate(`document.querySelector('[data-testid="status-triangle-replay"]')?.textContent`),
+    /verified/i,
+  );
+  await clickElement(directLabsPage, '[data-testid="button-triangle-rollback"]');
+  await waitFor(
+    () => directLabsPage.evaluate(`document.querySelector('[data-testid="status-triangle-run"]')?.textContent?.includes('rolled back to the empty baseline')`),
+    "session-memory rollback",
+  );
+  assert.match(
+    await directLabsPage.evaluate(`document.querySelector('[data-testid="result-triangle-session-activation"]')?.textContent`),
+    /rolled back in this session/,
+  );
   await browser.send("Target.closeTarget", { targetId: directLabsTarget });
   directLabsPage.close();
   await navigateAndWaitForLoad(onlinePage, baseUrl, "return from evidence to homepage");
@@ -1179,6 +1229,43 @@ try {
   assert.ok(staticHomeAudit.bodyWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticHomeTarget });
   staticHomePage.close();
+
+  const { page: staticSliceLabPage, targetId: staticSliceLabTarget } = await newPage({
+    disableJavaScript: true,
+    width: 390,
+  });
+  await navigateAndWaitForLoad(
+    staticSliceLabPage,
+    new URL("/labs/#offline-phone-slice-01", baseUrl).href,
+    "direct no-JavaScript One Triangle Device Lab",
+  );
+  const staticTriangleAudit = await staticSliceLabPage.evaluate(`(() => {
+    const section = document.querySelector('#offline-phone-slice-01');
+    const text = (section?.innerText || '').replace(/\\s+/g, ' ').trim();
+    return {
+      section: Boolean(section),
+      title: section?.querySelector('h2')?.textContent?.trim(),
+      fixture: text.includes('A=(0,0); B=(4,0); C=(0,3)') &&
+        text.includes('area = |det(B − A, C − A)| / 2 = 6') &&
+        text.includes('perimeter = AB + BC + CA = 12'),
+      proposedModes: text.includes('Local model alone') && text.includes('Proposed · unavailable'),
+      physicalPending: text.includes('Physical iPhone protocol remains pending') && text.includes('no physical readings are claimed'),
+      viewportWidth: window.innerWidth,
+      pageWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      landmarks: Boolean(document.querySelector('main#route-reading') && document.querySelector('nav[aria-label="Main navigation"]')),
+    };
+  })()`);
+  assert.equal(staticTriangleAudit.section, true);
+  assert.match(staticTriangleAudit.title, /One Triangle/);
+  assert.equal(staticTriangleAudit.fixture, true);
+  assert.equal(staticTriangleAudit.proposedModes, true);
+  assert.equal(staticTriangleAudit.physicalPending, true);
+  assert.equal(staticTriangleAudit.landmarks, true);
+  assert.ok(staticTriangleAudit.pageWidth <= 390);
+  assert.ok(staticTriangleAudit.bodyWidth <= 390);
+  await browser.send("Target.closeTarget", { targetId: staticSliceLabTarget });
+  staticSliceLabPage.close();
 
   const { page: staticResearchPage, targetId: staticResearchTarget } = await newPage({
     disableJavaScript: true,
@@ -1372,19 +1459,19 @@ try {
       path: "/",
       key: "home",
       heading: "A language model you can inspect.",
-      required: ["Historical evidence", "71.8% smaller", "19/20*", "Learn, Experiment, Inspect, Launch"],
+      required: ["Historical evidence", "71.8% smaller", "19/20*", "Discover, Understand, One Triangle, Inspect, Experiment"],
     },
     {
       path: "/evidence/",
       key: "evidence",
       heading: "Research & testing",
-      required: ["What the evidence says so far", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+      required: ["What the evidence says so far", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
     },
     {
       path: "/labs/",
       key: "labs",
       heading: "Offline model bench.",
-      required: ["Dequantized F32 compute", "54,096-parameter count pilot", "Backpropagation Lab"],
+      required: ["Dequantized F32 compute", "54,096-parameter count pilot", "Backpropagation Lab", "One Triangle"],
     },
     {
       path: "/math/",
