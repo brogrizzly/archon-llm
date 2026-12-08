@@ -1072,6 +1072,18 @@ try {
         text.includes('total measured energy per correctly completed task') &&
         text.includes('Optional · not native INT4') &&
         text.includes('native INT4 arithmetic'),
+      utf8PilotPostmortem: (() => {
+        const section = document.querySelector('#direct-utf8-postmortem');
+        const body = section?.textContent?.replace(/\\s+/g, ' ') || '';
+        return Boolean(section) &&
+          body.includes('No causal explanation has been established') &&
+          body.includes('15/20 exact answers') &&
+          body.includes('5/10 complete pairs') &&
+          body.includes('Hypotheses only—not findings') &&
+          body.includes('p²') &&
+          body.includes('Don't spend electricity predicting what you can calculate') &&
+          body.includes('BLT dynamic patching remains an unimplemented research candidate');
+      })(),
       industryResearch: Boolean(document.querySelector('#industry-applications')) &&
         document.querySelector('#industry-applications ol')?.querySelectorAll('li').length === 10,
       humanBoundaries: text.includes('The human remains the 12th Gate'),
@@ -1087,6 +1099,7 @@ try {
   assert.equal(staticResearchAudit.byteArchitectureCorrection, true);
   assert.equal(staticResearchAudit.computeBackends, true);
   assert.equal(staticResearchAudit.computeMeasurementLimits, true);
+  assert.equal(staticResearchAudit.utf8PilotPostmortem, true);
   assert.equal(staticResearchAudit.industryResearch, true);
   assert.equal(staticResearchAudit.humanBoundaries, true);
   assert.equal(staticResearchAudit.iPhonePending, true);
@@ -1127,6 +1140,17 @@ try {
         text.includes('WebGPU · packed INT4 storage'),
       computeMeasurementLimits: text.includes('Battery percentage, elapsed time, and operation counts are proxies, not joules') &&
         text.includes('No claim of lower energy or iPhone GPU support is established'),
+      utf8PilotPostmortem: (() => {
+        const section = document.querySelector('#direct-utf8-postmortem');
+        const body = section?.textContent?.replace(/\\s+/g, ' ') || '';
+        return Boolean(section) &&
+          body.includes('No causal explanation has been established') &&
+          body.includes('15/20 exact answers') &&
+          body.includes('5/10 complete pairs') &&
+          body.includes('Hypotheses only—not findings') &&
+          body.includes('Don't spend electricity predicting what you can calculate') &&
+          body.includes('BLT dynamic patching remains an unimplemented research candidate');
+      })(),
       phoneNotClaimed: text.includes('No physical iPhone result is available') &&
         text.includes('Physical iPhone acceptance is a separate pending gate'),
       viewportWidth: window.innerWidth,
@@ -1139,6 +1163,7 @@ try {
   assert.equal(staticEvidenceAudit.architectureCorrection, true);
   assert.equal(staticEvidenceAudit.computeBackends, true);
   assert.equal(staticEvidenceAudit.computeMeasurementLimits, true);
+  assert.equal(staticEvidenceAudit.utf8PilotPostmortem, true);
   assert.equal(staticEvidenceAudit.phoneNotClaimed, true);
   assert.ok(staticEvidenceAudit.pageWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticEvidenceTarget });

@@ -1,6 +1,7 @@
 {
   "home": {
-    "pilotEvidenceNote": "The separate 54,096-parameter direct UTF-8 count pilot scored 5/10, 2/10, and 3/10 on seeds 11, 22, and 33 against a 9/10 target. None passed."
+    "pilotEvidenceNote": "The separate 54,096-parameter direct UTF-8 count pilot scored 5/10, 2/10, and 3/10 on seeds 11, 22, and 33 against a 9/10 target. None passed.",
+    "pilotEvidenceLink": "Why did it miss? See the hypotheses and proposed tests."
   },
   "research": {
     "documentTitle": "Archon Research & testing",
@@ -79,6 +80,88 @@
       ],
       "routingNote": "Future G4LO energy-aware routing should consider measured efficiency and quality, available resource budgets, and human authorization—not speed alone. This routing policy is proposed, not implemented.",
       "limitNote": "No WebGPU or WASM inference backend is currently implemented. No claim of lower energy or iPhone GPU support is established; Safari/WebGPU compatibility and all physical iPhone, battery, thermal, and energy measurements remain pending."
+    },
+    "utf8Pilot": {
+      "eyebrow": "8 December 2026 · hypothesis checkpoint",
+      "heading": "Why did the direct UTF-8 pilot miss its target?",
+      "unknown": "We know the scores. We do not know why the pilot missed its target. No causal explanation has been established.",
+      "architecture": "The recorded run manifest lists 54,096 parameters; 2 layers; hidden size 48; intermediate size 96; 4 attention heads; 2 key/value heads; head dimension 12; vocabulary 258; context 96; and an 8-byte output cap. These configuration values do not explain the outcome.",
+      "grading": "The frozen synthetic test set had 20 answers in 10 present/absent pairs. The grader trims each generated answer and requires exact string equality. A pair counts only when both answers are correct. The target was at least 9/10 complete pairs and no invented count for missing values.",
+      "resultsHeading": "Observed held-out scores",
+      "results": [
+        {
+          "seed": "Seed 11",
+          "answers": "15/20 exact answers",
+          "pairs": "5/10 complete pairs"
+        },
+        {
+          "seed": "Seed 22",
+          "answers": "12/20 exact answers",
+          "pairs": "2/10 complete pairs"
+        },
+        {
+          "seed": "Seed 33",
+          "answers": "13/20 exact answers",
+          "pairs": "3/10 complete pairs"
+        }
+      ],
+      "resultSummary": "None of the three seeds met the 9/10 target. All three avoided invented numeric counts for missing-value cases. This is a narrow synthetic task, not a general language-ability or energy result.",
+      "hypothesesHeading": "Hypotheses only—not findings",
+      "hypotheses": [
+        "Byte segmentation and tracking Unicode characters or record/item boundaries may make some examples harder.",
+        "The pilot's residual-stream or attention-head capacity may be too narrow; the recorded dimensions alone do not establish this.",
+        "Producing an exact count may impose a burden that a small next-byte model handles poorly.",
+        "Strict paired grading may amplify per-answer misses; the ten-pair sample and three-seed variation may also make scores unstable.",
+        "Length extrapolation or positional effects may affect some prompts or generated answers.",
+        "Training data, optimization settings, checkpoint selection, or interactions among them may matter."
+      ],
+      "pairCaveat": "If both answers had the same accuracy p and their errors were independent, the chance of both being right would be p². Those assumptions have not been established here; do not use p² to explain these scores.",
+      "lengthCaveat": "UTF-8 bytes per BPE token varies with language, script, and content. Measure actual sequence lengths on the same examples; do not assume a fixed conversion ratio.",
+      "ablationsHeading": "Proposed controlled tests",
+      "ablations": [
+        "Report per-question exact correctness and complete-pair correctness.",
+        "Compare ASCII and multibyte UTF-8 examples with task structure held fixed.",
+        "Ablate explicit record, item, and answer boundaries.",
+        "Report results by input/output length bucket; test context and position limits separately.",
+        "Add independent seeds and held-out examples before drawing conclusions about variance.",
+        "Compare compact BPE and direct UTF-8 at matched parameter and compute budgets on the same frozen workload.",
+        "Compare direct generation with deterministic MathCore extraction and independent validation; this is a proposal, not an existing integration."
+      ],
+      "energyNote": "Preserve the failed baseline. Compare measured energy per correctly completed task only when joules are measured and quality is comparable; keep elapsed time, battery observations, and operation counts as separate proxies.",
+      "principle": "Don't spend electricity predicting what you can calculate.",
+      "principleNote": "This is a research principle, not a measured energy result. Compare the full cost of generation, calculation, validation, retries, and data movement.",
+      "bltNote": "BLT dynamic patching remains an unimplemented research candidate, not a diagnosis or selected architecture. Any future test must measure training, inference, memory, patch-selection, and coordination overhead.",
+      "sourcesHeading": "Evidence and implementation sources",
+      "sources": [
+        {
+          "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/research/direct-utf8-pilot-postmortem-2026-12-08.md",
+          "label": "Full dated hypothesis checkpoint"
+        },
+        {
+          "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/evidence-pilot-evaluation.md",
+          "label": "Frozen evaluation report"
+        },
+        {
+          "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/model-card.md",
+          "label": "Model card and configuration boundary"
+        },
+        {
+          "href": "https://github.com/brogrizzly/archon-llm/blob/main/evals/evidence/train.py",
+          "label": "Training, selection, and exact-pair grading"
+        },
+        {
+          "href": "https://github.com/brogrizzly/archon-llm/blob/main/evals/evidence/prepare.py",
+          "label": "Frozen synthetic split preparation"
+        },
+        {
+          "href": "https://github.com/brogrizzly/archon-llm/blob/main/archon/tests/test_evidence_pilot.py",
+          "label": "Evidence-pilot regression tests"
+        },
+        {
+          "href": "https://github.com/brogrizzly/archon-llm/releases/download/owner-authorized-pilot-2026-12-03/owner-authorized-pilot-2026-12-03.zip",
+          "label": "CC0 reproducibility archive"
+        }
+      ]
     },
     "sourceLinks": [
       {

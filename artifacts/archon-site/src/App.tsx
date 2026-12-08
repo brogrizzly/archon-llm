@@ -636,6 +636,97 @@ function ResearchPage() {
             </nav>
           </div>
         </section>
+        <section
+          id="direct-utf8-postmortem"
+          className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12"
+          aria-labelledby="direct-utf8-postmortem-title"
+          data-testid="direct-utf8-postmortem"
+        >
+          <div className="rounded-sm border border-morgan-line bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              {routeCopy.research.utf8Pilot.eyebrow}
+            </p>
+            <h2 id="direct-utf8-postmortem-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              {routeCopy.research.utf8Pilot.heading}
+            </h2>
+            <p className="mt-3 border-l-2 border-morgan-coral pl-3 font-semibold leading-7">
+              {routeCopy.research.utf8Pilot.unknown}
+            </p>
+            <p className="mt-3 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.utf8Pilot.architecture}
+            </p>
+            <p className="mt-3 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.utf8Pilot.grading}
+            </p>
+            <h3 className="mt-5 text-lg font-bold">
+              {routeCopy.research.utf8Pilot.resultsHeading}
+            </h3>
+            <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+              {routeCopy.research.utf8Pilot.results.map((result) => (
+                <li className="border border-morgan-line p-4" key={result.seed}>
+                  <h4 className="font-semibold">{result.seed}</h4>
+                  <p className="mt-2 text-sm">{result.answers}</p>
+                  <p className="font-code text-sm text-morgan-cyan">{result.pairs}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.utf8Pilot.resultSummary}
+            </p>
+            <details className="mt-4 border-y border-morgan-line py-2">
+              <summary className="flex min-h-12 cursor-pointer items-center font-semibold">
+                {routeCopy.research.utf8Pilot.hypothesesHeading}
+              </summary>
+              <ul className="list-disc space-y-2 py-3 pl-6 text-sm leading-6 text-morgan-muted">
+                {routeCopy.research.utf8Pilot.hypotheses.map((hypothesis) => (
+                  <li key={hypothesis}>{hypothesis}</li>
+                ))}
+              </ul>
+            </details>
+            <p className="mt-4 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.utf8Pilot.pairCaveat}
+            </p>
+            <p className="mt-2 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.utf8Pilot.lengthCaveat}
+            </p>
+            <details className="mt-4 border-y border-morgan-line py-2">
+              <summary className="flex min-h-12 cursor-pointer items-center font-semibold">
+                {routeCopy.research.utf8Pilot.ablationsHeading}
+              </summary>
+              <ul className="list-decimal space-y-2 py-3 pl-6 text-sm leading-6 text-morgan-muted">
+                {routeCopy.research.utf8Pilot.ablations.map((ablation) => (
+                  <li key={ablation}>{ablation}</li>
+                ))}
+              </ul>
+            </details>
+            <p className="mt-4 border-l-2 border-morgan-yellow bg-morgan-page p-4 text-lg font-bold text-morgan-coral">
+              {routeCopy.research.utf8Pilot.principle}
+            </p>
+            <p className="mt-2 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.utf8Pilot.principleNote}
+            </p>
+            <p className="mt-3 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.utf8Pilot.energyNote}
+            </p>
+            <p className="mt-3 border-l-2 border-morgan-cyan pl-3 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.utf8Pilot.bltNote}
+            </p>
+            <h3 className="mt-5 text-lg font-bold">{routeCopy.research.utf8Pilot.sourcesHeading}</h3>
+            <nav className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="Direct UTF-8 pilot sources">
+              {routeCopy.research.utf8Pilot.sources.map((source) => (
+                <a
+                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  href={source.href}
+                  key={source.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {source.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+        </section>
         <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the research page…</div>}>
           <ResearchRounds language="en-US" />
           <IndustryApplications />
@@ -1054,7 +1145,14 @@ function AppContent() {
           <p id="home-evidence-note" className="home-evidence-note">
             {presentation.evidenceNote}
             {(language === "en-US" || language === "en-GB") && (
-              <> <span data-route-copy="home.pilotEvidenceNote">{routeCopy.home.pilotEvidenceNote}</span></>
+              <>
+                {" "}
+                <span data-route-copy="home.pilotEvidenceNote">{routeCopy.home.pilotEvidenceNote}</span>
+                {" "}
+                <a className="underline underline-offset-4" href="/evidence/#direct-utf8-postmortem" data-testid="direct-utf8-explainer-link">
+                  {routeCopy.home.pilotEvidenceLink}
+                </a>
+              </>
             )}
           </p>
         </section>

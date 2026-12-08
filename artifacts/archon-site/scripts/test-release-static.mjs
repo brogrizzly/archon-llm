@@ -28,6 +28,10 @@ const computeResearch = await readFile(
   path.resolve(siteDir, "../../docs/archon-webgpu-wasm-research-direction-2026-12-08.md"),
   "utf8",
 );
+const utf8PilotPostmortem = await readFile(
+  path.resolve(siteDir, "../../docs/research/direct-utf8-pilot-postmortem-2026-12-08.md"),
+  "utf8",
+);
 const routeCopy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/release-route-copy.json"), "utf8"),
 );
@@ -57,6 +61,11 @@ assert.match(appSource, /routeCopy\.home\.pilotEvidenceNote/);
 const homeSummaryGrid = landing.match(/<div class="static-grid">([\s\S]*?)<\/div>/)?.[1] ?? "";
 assert.doesNotMatch(homeSummaryGrid, /54,096/, "The detailed pilot belongs in the shared evidence note, not an extra homepage-only card.");
 assert.match(landing, /54,096-parameter direct UTF-8 count pilot/);
+assert.match(landing, /href="\/evidence\/#direct-utf8-postmortem"/);
+assert.ok(
+  landing.includes(`data-route-copy="home.pilotEvidenceLink">${escapeHtml(routeCopy.home.pilotEvidenceLink)}</a>`),
+  "Static homepage must link its direct UTF-8 pilot result to the explainer.",
+);
 assert.ok(
   landing.indexOf('id="static-evidence"') < landing.indexOf("ARCHON_LEARN_JOURNEY_STATIC"),
   "No-JS homepage must show dated evidence before the learning journey.",
@@ -69,6 +78,8 @@ assert.match(research, /rel="icon"[^>]+favicon\.svg/);
 assert.match(research, /id="round-07"/);
 assert.match(research, /id="compute-backends"/);
 assert.match(evidence, /id="compute-backends"/);
+assert.match(research, /id="direct-utf8-postmortem"/);
+assert.match(evidence, /id="direct-utf8-postmortem"/);
 assert.match(research, /Can a bunch of little AIs working together do the job of one big AI without burning as much electricity\?/);
 assert.match(evidence, /Can a bunch of little AIs working together do the job of one big AI without burning as much electricity\?/);
 assert.match(research, /direct-byte baselines, BLT dynamic byte patches/);
@@ -116,6 +127,21 @@ for (const backend of routeCopy.research.computeDirection.backends) {
 }
 assert.ok(routeCopy.research.computeDirection.backends[0].details.includes("Math.fround"));
 assert.match(computeResearch, /total energy per\s+correctly completed task/i);
+assert.match(utf8PilotPostmortem, /The cause of the missed target is unknown/);
+assert.match(utf8PilotPostmortem, /15\/20 \| 5\/10 \| 9\/10/);
+assert.match(utf8PilotPostmortem, /equal accuracy `p` and their errors were independent/);
+assert.match(utf8PilotPostmortem, /Don't spend electricity predicting what you can calculate/);
+for (const hypothesis of routeCopy.research.utf8Pilot.hypotheses) {
+  assert.ok(research.includes(hypothesis), `Static research route must include hypothesis: ${hypothesis}`);
+  assert.ok(evidence.includes(hypothesis), `Static evidence route must include hypothesis: ${hypothesis}`);
+  assert.ok(utf8PilotPostmortem.includes(hypothesis));
+}
+for (const ablation of routeCopy.research.utf8Pilot.ablations) {
+  assert.ok(research.includes(ablation), `Static research route must include proposed ablation: ${ablation}`);
+  assert.ok(evidence.includes(ablation), `Static evidence route must include proposed ablation: ${ablation}`);
+  assert.ok(utf8PilotPostmortem.includes(ablation));
+}
+assert.ok(routeCopy.research.utf8Pilot.ablations[6].includes("not an existing integration"));
 assert.match(labs, /Offline model bench/);
 assert.doesNotMatch(labs, /bench \/ beach/i);
 assert.match(labs, /Dynamic Patching · experimental V0\.1/);

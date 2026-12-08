@@ -79,6 +79,9 @@ about current Archon capabilities.
 - [`docs/archon-webgpu-wasm-research-direction-2026-12-08.md`](docs/archon-webgpu-wasm-research-direction-2026-12-08.md) —
   the dated browser CPU/WASM/WebGPU backend matrix, proposed comparison stages,
   measurement boundaries, and current blockers.
+- [`docs/research/direct-utf8-pilot-postmortem-2026-12-08.md`](docs/research/direct-utf8-pilot-postmortem-2026-12-08.md) —
+  the direct UTF-8 counting pilot's observed failures, unknown cause,
+  hypotheses, and proposed controlled ablations.
 - [`docs/research-review-001.md`](docs/research-review-001.md) — curated sources,
   research goals, and limits on transferring literature or device claims to
   Archon.

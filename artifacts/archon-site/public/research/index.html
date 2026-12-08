@@ -114,6 +114,59 @@
           <a href="https://developer.chrome.com/blog/new-in-webgpu-123">DP4a WGSL reference</a>
         </nav>
       </section>
+      <section id="direct-utf8-postmortem" class="panel" aria-labelledby="direct-utf8-postmortem-title" data-testid="direct-utf8-postmortem">
+        <p class="kicker" data-route-copy="research.utf8Pilot.eyebrow">8 December 2026 · hypothesis checkpoint</p>
+        <h2 id="direct-utf8-postmortem-title" data-route-copy="research.utf8Pilot.heading">Why did the direct UTF-8 pilot miss its target?</h2>
+        <p class="runtime-note" data-route-copy="research.utf8Pilot.unknown">We know the scores. We do not know why the pilot missed its target. No causal explanation has been established.</p>
+        <p data-route-copy="research.utf8Pilot.architecture">The recorded run manifest lists 54,096 parameters; 2 layers; hidden size 48; intermediate size 96; 4 attention heads; 2 key/value heads; head dimension 12; vocabulary 258; context 96; and an 8-byte output cap. These configuration values do not explain the outcome.</p>
+        <p data-route-copy="research.utf8Pilot.grading">The frozen synthetic test set had 20 answers in 10 present/absent pairs. The grader trims each generated answer and requires exact string equality. A pair counts only when both answers are correct. The target was at least 9/10 complete pairs and no invented count for missing values.</p>
+        <h3 data-route-copy="research.utf8Pilot.resultsHeading">Observed held-out scores</h3>
+        <div class="grid">
+          <article class="panel"><h4 data-route-copy="research.utf8Pilot.results.0.seed">Seed 11</h4><p data-route-copy="research.utf8Pilot.results.0.answers">15/20 exact answers</p><p data-route-copy="research.utf8Pilot.results.0.pairs">5/10 complete pairs</p></article>
+          <article class="panel"><h4 data-route-copy="research.utf8Pilot.results.1.seed">Seed 22</h4><p data-route-copy="research.utf8Pilot.results.1.answers">12/20 exact answers</p><p data-route-copy="research.utf8Pilot.results.1.pairs">2/10 complete pairs</p></article>
+          <article class="panel"><h4 data-route-copy="research.utf8Pilot.results.2.seed">Seed 33</h4><p data-route-copy="research.utf8Pilot.results.2.answers">13/20 exact answers</p><p data-route-copy="research.utf8Pilot.results.2.pairs">3/10 complete pairs</p></article>
+        </div>
+        <p data-route-copy="research.utf8Pilot.resultSummary">None of the three seeds met the 9/10 target. All three avoided invented numeric counts for missing-value cases. This is a narrow synthetic task, not a general language-ability or energy result.</p>
+        <details>
+          <summary data-route-copy="research.utf8Pilot.hypothesesHeading">Hypotheses only—not findings</summary>
+          <ul>
+            <li data-route-copy="research.utf8Pilot.hypotheses.0">Byte segmentation and tracking Unicode characters or record/item boundaries may make some examples harder.</li>
+            <li data-route-copy="research.utf8Pilot.hypotheses.1">The pilot's residual-stream or attention-head capacity may be too narrow; the recorded dimensions alone do not establish this.</li>
+            <li data-route-copy="research.utf8Pilot.hypotheses.2">Producing an exact count may impose a burden that a small next-byte model handles poorly.</li>
+            <li data-route-copy="research.utf8Pilot.hypotheses.3">Strict paired grading may amplify per-answer misses; the ten-pair sample and three-seed variation may also make scores unstable.</li>
+            <li data-route-copy="research.utf8Pilot.hypotheses.4">Length extrapolation or positional effects may affect some prompts or generated answers.</li>
+            <li data-route-copy="research.utf8Pilot.hypotheses.5">Training data, optimization settings, checkpoint selection, or interactions among them may matter.</li>
+          </ul>
+        </details>
+        <p data-route-copy="research.utf8Pilot.pairCaveat">If both answers had the same accuracy p and their errors were independent, the chance of both being right would be p². Those assumptions have not been established here; do not use p² to explain these scores.</p>
+        <p data-route-copy="research.utf8Pilot.lengthCaveat">UTF-8 bytes per BPE token varies with language, script, and content. Measure actual sequence lengths on the same examples; do not assume a fixed conversion ratio.</p>
+        <details>
+          <summary data-route-copy="research.utf8Pilot.ablationsHeading">Proposed controlled tests</summary>
+          <ol>
+            <li data-route-copy="research.utf8Pilot.ablations.0">Report per-question exact correctness and complete-pair correctness.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.1">Compare ASCII and multibyte UTF-8 examples with task structure held fixed.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.2">Ablate explicit record, item, and answer boundaries.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.3">Report results by input/output length bucket; test context and position limits separately.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.4">Add independent seeds and held-out examples before drawing conclusions about variance.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.5">Compare compact BPE and direct UTF-8 at matched parameter and compute budgets on the same frozen workload.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.6">Compare direct generation with deterministic MathCore extraction and independent validation; this is a proposal, not an existing integration.</li>
+          </ol>
+        </details>
+        <blockquote class="runtime-note"><p data-route-copy="research.utf8Pilot.principle">Don't spend electricity predicting what you can calculate.</p></blockquote>
+        <p data-route-copy="research.utf8Pilot.principleNote">This is a research principle, not a measured energy result. Compare the full cost of generation, calculation, validation, retries, and data movement.</p>
+        <p data-route-copy="research.utf8Pilot.energyNote">Preserve the failed baseline. Compare measured energy per correctly completed task only when joules are measured and quality is comparable; keep elapsed time, battery observations, and operation counts as separate proxies.</p>
+        <p data-route-copy="research.utf8Pilot.bltNote">BLT dynamic patching remains an unimplemented research candidate, not a diagnosis or selected architecture. Any future test must measure training, inference, memory, patch-selection, and coordination overhead.</p>
+        <h3 data-route-copy="research.utf8Pilot.sourcesHeading">Evidence and implementation sources</h3>
+        <nav aria-label="Direct UTF-8 pilot sources">
+          <a data-route-copy="research.utf8Pilot.sources.0.label" href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/direct-utf8-pilot-postmortem-2026-12-08.md">Full dated hypothesis checkpoint</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.1.label" href="https://github.com/brogrizzly/archon-llm/blob/main/docs/evidence-pilot-evaluation.md">Frozen evaluation report</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.2.label" href="https://github.com/brogrizzly/archon-llm/blob/main/docs/model-card.md">Model card and configuration boundary</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.3.label" href="https://github.com/brogrizzly/archon-llm/blob/main/evals/evidence/train.py">Training, selection, and exact-pair grading</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.4.label" href="https://github.com/brogrizzly/archon-llm/blob/main/evals/evidence/prepare.py">Frozen synthetic split preparation</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.5.label" href="https://github.com/brogrizzly/archon-llm/blob/main/archon/tests/test_evidence_pilot.py">Evidence-pilot regression tests</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.6.label" href="https://github.com/brogrizzly/archon-llm/releases/download/owner-authorized-pilot-2026-12-03/owner-authorized-pilot-2026-12-03.zip">CC0 reproducibility archive</a>
+        </nav>
+      </section>
       <nav aria-label="Research page navigation">
         <a href="#round-01">Runtime</a><a href="#round-02">Quantization</a><a href="#round-03">Device constraints</a>
         <a href="#round-04">MathCore</a><a href="#round-05">Language</a><a href="#round-06">Safety</a><a href="#round-07">Human experience</a>
