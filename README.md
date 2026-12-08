@@ -82,6 +82,9 @@ for current implementation boundaries.
 - [`docs/research/archon-backpropagation-stages-01-07-v0.1.md`](docs/research/archon-backpropagation-stages-01-07-v0.1.md) —
   complete two-weight derivations, F32 patch proofs, signed quantization,
   resource constraints, reproducible results, tests, and pending iPhone gate.
+- [`docs/research/december-7-master-traceability.md`](docs/research/december-7-master-traceability.md) —
+  request-by-request status, evidence, deployment boundary, and exact remaining
+  gaps for the December 7 research and release work.
 - [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md) —
   F32 versus experimental INT8 files, host output changes, and phone-test limits.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a

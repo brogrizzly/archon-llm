@@ -8,6 +8,7 @@ import {
   composeF32Patches,
   createF32Patch,
   createPatchCompositionLedger,
+  encodeF32LittleEndian,
   preparePatchPromotion,
   proveF32PatchComposition,
   recoverInterruptedPatchPromotion,
@@ -264,5 +265,17 @@ describe("Backpropagation Stages 04/05 modular F32 patch proof and rollback", ()
     assert.deepEqual(rolled.ledger.activePatchIds, ["previous"]);
     assert.deepEqual(rolled.ledger.baseWeights, [0, 0]);
     assert.equal(rolled.ledger.events.at(-1)?.kind, "rollback");
+  });
+
+  it("reconstructs the nonzero immutable base byte-for-byte on rollback", async () => {
+    const ledger = await createPatchCompositionLedger([2, 1], ["toy-active"]);
+    const originalBytes = encodeF32LittleEndian(ledger.baseWeights);
+    const rolled = await rollbackPatchPromotion(ledger);
+    assert.equal(rolled.baseVerified, true);
+    assert.deepEqual(
+      encodeF32LittleEndian(rolled.ledger.baseWeights),
+      originalBytes,
+    );
+    assert.equal(rolled.ledger.baseSha256, ledger.baseSha256);
   });
 });

@@ -246,7 +246,8 @@ import or redefine that runtime.
 The earlier one-weight governance fixture checks strict rejection at
 \(\eta=0.15\). In a separately authorized clipped-proposal mode, the raw delta
 is \(4.05\), the bounded delta is \(0.5\), \(w\) becomes \(3\), and target loss
-changes \(20.25\to9\). The declared frozen-anchor loss changes \(0\to1\).
+changes \(20.25\to9\). In the unguarded comparison, \(w=6.55\) and loss is
+\(58.5225\). The declared frozen-anchor loss changes \(0\to1\) in clipped mode.
 The multi-weight comparisons are in Stage 02.
 
 ## Stage 04 — immutable modular F32 patch artifacts
@@ -282,7 +283,7 @@ Applied alone, \(A\) reaches \((1,2)\), and \(B\) reaches
 
 \[
 w_0+A+B=(16/13,15/13),\quad L_x=1,\quad
-L_y=132496/28561\approx4.639053254.
+L_y=(364/169)^2=132496/28561\approx4.639053254.
 \]
 
 The overlap cosine is
@@ -371,11 +372,18 @@ are separately reported.
 ### Disclose
 
 All loss evaluations use dequantized floating-point values. The comparison of a
-fused requantization with separate quantized patch buffers is a two-value
-software fixture; it does not establish runtime acceleration. No experiment in
-this stage performs native INT8 matrix computation, modifies a model block,
-demonstrates storage savings for a full checkpoint, or measures battery or
-energy.
+fused requantization with separately quantized patch buffers is a two-value
+software fixture. At base \((2,1)\), patches \(A,B\), and scale \(2/127\), the
+fused dequantized result is \((1.2283464566929134,1.1496062992125984)\), the
+separate-buffer result is
+\((1.2283464670181274,1.1653543710708618)\), and maximum absolute difference
+is \(0.015748071858263435\). This records a numerical difference, not runtime
+acceleration. The regression test asserts these outputs and difference. No
+experiment in this stage performs native INT8 matrix computation, modifies a
+model block, demonstrates storage savings for a full checkpoint, or measures
+battery or energy. Quantized artifact activation and a quantized-patch rollback
+path are not implemented; the tested byte-exact rollback applies to the
+immutable F32 base.
 
 ## Stage 07 — resource-constrained learning math
 
@@ -499,7 +507,8 @@ The stage-specific tests check:
 - symmetric and affine signed INT8 boundaries, ties-to-even, zero range,
   include-zero calibration, saturation, scale pinning, clipping/revalidation,
   quantization error, disappearing changes, lattice budgets/masks/tie-breaks,
-  survival ratio greater than one, and rollback;
+  survival ratio greater than one, exact fused-versus-separate buffer output,
+  and F32-base byte-exact rollback;
 - resource denominators, negative gain, measured-power integration, unknown
   readings, preflight rejection, failed-attempt accounting, overrun stop,
   deterministic replay and feasible-only Pareto filtering.

@@ -19,6 +19,11 @@ const stageProtocol = await readFile(
   path.resolve(siteDir, "../../docs/research/archon-backpropagation-stages-01-07-v0.1.md"),
   "utf8",
 );
+const traceability = await readFile(
+  path.resolve(siteDir, "../../docs/research/december-7-master-traceability.md"),
+  "utf8",
+);
+const readme = await readFile(path.resolve(siteDir, "../../README.md"), "utf8");
 
 assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not need JavaScript");
 assert.match(landing, /01 · Run Archon/);
@@ -41,6 +46,8 @@ assert.match(research, /id="industry-applications"/);
 assert.match(research, /Distributed AI networks/);
 assert.doesNotMatch(evidence, /<script\b/i, "Static evidence must read without JavaScript.");
 assert.match(evidence, /id="backpropagation-roadmap"/);
+assert.match(evidence, /id="december-7-completeness"/);
+assert.match(evidence, /Requested<\/th><th scope="col">Implemented<\/th><th scope="col">Tested<\/th><th scope="col">Deployed/);
 assert.match(evidence, /d<var>L<\/var>\/d<var>w<\/var>=18<var>w<\/var>−72/);
 assert.match(evidence, /exact boundaries 1\/18 and 1\/9/);
 assert.match(evidence, /±1e−7/);
@@ -99,6 +106,8 @@ for (const stageId of [
 }
 assert.match(labs, /3<var>w<\/var><sub>1<\/sub>\+2<var>w<\/var><sub>2<\/sub>−7/);
 assert.match(labs, /132496\/28561/);
+assert.match(labs, /w=6\.55, and loss 58\.5225/);
+assert.match(labs, /maximum absolute difference \.015748071858263435/);
 assert.match(labs, /Q6\.4 nine neighbors/);
 assert.match(labs, /B=\(E,M,T,S,H\)/);
 assert.match(labs, /Gain per second is emitted only for explicitly measured positive elapsed time/);
@@ -110,6 +119,9 @@ assert.match(labs, /href="\.\.\/favicon\.svg"/);
 assert.match(math, /Battery is Truth — Resource Budget/);
 assert.match(math, /class="brand-square" aria-hidden="true">A/);
 assert.match(math, /id="state-vector"/);
+assert.match(math, /id="backprop-research"/);
+assert.match(math, /december-7-master-traceability\.md/);
+assert.match(readme, /docs\/research\/december-7-master-traceability\.md/);
 assert.match(server, /urlPathname === "\/math" \|\| urlPathname === "\/math\/"/);
 assert.match(server, /urlPathname === "\/labs" \|\| urlPathname === "\/labs\/"/);
 assert.match(server, /\["\.webmanifest", "application\/manifest\+json; charset=utf-8"\]/);
@@ -121,7 +133,10 @@ assert.match(manifestWriter, /labs\/index\.html/);
 assert.match(manifestWriter, /optional lab chunks cache only when fetched/);
 assert.match(stageProtocol, /Feasibility of a target line and anchor circle/);
 assert.match(stageProtocol, /132496\/28561/);
+assert.match(stageProtocol, /0\.015748071858263435/);
 assert.match(stageProtocol, /Stage 07 — resource-constrained learning math/);
 assert.match(stageProtocol, /Physical iPhone testing — pending/);
+assert.match(traceability, /Exact remaining gaps/);
+assert.match(traceability, /native INT8 matrix compute and quantized-patch activation are not implemented/i);
 
 console.log("Static release contract: no-JS reading now includes Backpropagation Stages 01–07 equations/results and a pending physical-phone gate.");

@@ -137,8 +137,9 @@ describe("Backpropagation Stage 06 quantization-aware toy patches", () => {
       [[-1, 1], [3 / 13, -11 / 13]],
       2 / 127,
     );
-    assert.ok(Number.isFinite(comparison.maxAbsDifference));
+    assert.deepEqual(comparison.fused, [1.2283464566929134, 1.1496062992125984]);
+    assert.deepEqual(comparison.separate, [1.2283464670181274, 1.1653543710708618]);
+    assert.ok(Math.abs(comparison.maxAbsDifference - 0.015748071858263435) < 1e-12);
     assert.match(comparison.note, /Toy arithmetic only/);
-    assert.ok(comparison.maxAbsDifference >= 0);
   });
 });

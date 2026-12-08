@@ -43,6 +43,7 @@
           <a href="#benchmark-lab">F32 and INT8 comparison</a>
           <a href="#dynamic-patching">Dynamic Patching</a>
           <a href="#backpropagation-lab">Backpropagation Lab</a>
+          <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/december-7-master-traceability.md">December 7 traceability checklist</a>
           <a href="#iphone-install-guide">iPhone setup</a>
           <a href="#count-pilot">54,096-parameter pilot</a>
         </nav>
@@ -127,11 +128,11 @@
 
           <h3 id="backprop-stage-03-lab">Stage 03 — proposed six-coordinate governance mapping</h3>
           <p>The software toy treats x (target improvement), y (frozen anchor/held-out loss), t (session/rate/step horizon), d (per-step and cumulative drift), a (human approval and binary mask), and e (compute/validation budget) as separate hard gates. These are heterogeneous constraints, not an unnormalized Euclidean distance. This is a proposed Archon optimizer mapping; it does not redefine canonical G4LO S semantics or constitute production ProofGate.</p>
-          <p>Separate one-weight fixture: strict η=.15 rejects before gradient work. An explicitly authorized clipped-proposal example starts with raw δ=4.05, clips to .5, reaches w=3, and changes target loss 20.25→9. Its declared anchor loss is 0→1. Stage 02 also checks mask enforcement, post-projection step/drift, authorization, and preflight accounting.</p>
+          <p>Separate one-weight fixture: strict η=.15 rejects before gradient work. Unguarded SGD instead gives raw δ=4.05, w=6.55, and loss 58.5225. In a separately authorized clipped-proposal mode, δ=.5, w=3, and loss 20.25→9; its declared anchor loss is 0→1. Stage 02 also checks mask enforcement, post-projection step/drift, authorization, and preflight accounting.</p>
 
           <h3 id="backprop-stage-04-lab">Stage 04 — modular F32 patch artifacts</h3>
           <p>A patch is bound to a base hash, unique ID, target component, tensor ID and mask, shape, F32 dtype, little-endian payload, payload hash, canonical metadata hash, provenance, scope, and authorization. Composition sorts IDs and rounds each addition to Float32. Payload bytes are encapsulated behind defensive copies; freezing an object does not freeze typed-array contents. Hashes detect changes against a declared digest; they do not prove provenance or authorship.</p>
-          <p>On base (2,1), A=(−1,1) and B=(3/13,−11/13) each pass alone at different exact intersections. Together they produce (16/13,15/13), target loss 1 and anchor loss 132496/28561≈4.639053254. Their overlap cosine is −14/√260≈−.86824. The composed proof rejects. Separate disjoint and positively compatible fixtures pass their own task losses; another pair with cosine +1 still fails when composed, so geometry is only a diagnostic.</p>
+          <p>On base (2,1), A=(−1,1) and B=(3/13,−11/13) each pass alone at different exact intersections. Together they produce (16/13,15/13), target loss 1 and anchor loss (364/169)²=132496/28561≈4.639053254. Their overlap cosine is −14/√260≈−.86824. The composed proof rejects. Separate disjoint and positively compatible fixtures pass their own task losses; another pair with cosine +1 still fails when composed, so geometry is only a diagnostic.</p>
           <p>Promotion requires the exact passing proof for the same base and patch IDs, then separate human approval and an atomic in-memory activation. The demo can simulate interrupted activation/recovery and hash-verify rollback to the immutable base. It does not alter Archon weights and is not Anchor’s durable Ledger or production ProofGate.</p>
 
           <h3 id="backprop-stage-05-lab">Stage 05 — toy proof, approval, activation and rollback</h3>
@@ -153,6 +154,7 @@
             </table>
           </div>
           <p>Baseline quantization residual norm is 1/127≈.007874016. The Q6.4 ratio may exceed 1; a zero F32 displacement is reported N/A. These are storage-code and dequantized arithmetic experiments, not model-block or battery evidence.</p>
+          <p>Fused requantization versus separately quantized patch buffers, using base (2,1), A and B, and scale 2/127: fused dequantized values (1.2283464566929134, 1.1496062992125984); separate-buffer values (1.2283464670181274, 1.1653543710708618); maximum absolute difference .015748071858263435. The test asserts these toy values. This is not a model-block or runtime-speed test.</p>
 
           <h3 id="backprop-stage-07-lab">Stage 07 — resource-constrained learning</h3>
           <p><strong>Battery is Truth — Resource Budget:</strong> B=(E,M,T,S,H): energy, peak memory, elapsed time, storage and heat are different quantities, not a scalar sum. Suggested units are joules, peak bytes, seconds, storage bytes and dissipated-heat joules where measurable. Temperature change is a separate proxy. Battery percentage is not energy. Missing measurements stay unknown.</p>
@@ -173,7 +175,7 @@
           </div>
           <p>The feasible nondominated set for this finite comparison is tangent projection, F32 patches A and B, Q6.3 and Q6.4. The 8-byte F32 figure is two values; the 6-byte toy INT8 figure counts two codes plus one 4-byte scale and assumes zero point 0. Metadata, software, runtime and full-model storage are excluded. These are not real-model size results and do not imply a universal winner.</p>
           <p><strong>Physical iPhone acceptance remains pending.</strong> No elapsed seconds, joules, battery readings, heat, temperature, memory or VoiceOver results are claimed. Browser automation is not a physical phone test.</p>
-          <p><a href="../evidence/#backpropagation-roadmap">Read the complete reproducible Stage 01–07 protocol and evidence matrix</a>. <a href="../evidence/#backprop-stage-08">Physical iPhone acceptance gate</a>.</p>
+          <p><a href="../evidence/#backpropagation-roadmap">Read the complete reproducible Stage 01–07 protocol and evidence matrix</a>. <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/december-7-master-traceability.md">Open the master checklist for every December 7 request</a>. <a href="../evidence/#backprop-stage-08">Physical iPhone acceptance gate</a>.</p>
         </section>
 
         <section id="iphone-install-guide" aria-labelledby="iphone-title">
