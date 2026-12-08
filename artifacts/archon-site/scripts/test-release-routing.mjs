@@ -7,7 +7,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const workspaceRoot = path.resolve(siteDir, "../..");
 const publicDir = path.join(siteDir, "dist", "public");
+const artifactConfig = await readFile(
+  path.join(siteDir, ".replit-artifact", "artifact.toml"),
+  "utf8",
+);
+assert.match(
+  artifactConfig,
+  /args\s*=\s*\[\s*"node",\s*"artifacts\/archon-site\/server\.mjs"\s*\]/,
+  "Production must launch the site server from the workspace root using its artifact-relative path.",
+);
 const manifest = JSON.parse(
   await readFile(path.join(publicDir, "models/archon-bpe-manifest.json"), "utf8"),
 );
@@ -25,8 +35,8 @@ async function findOpenPort() {
 }
 
 const port = await findOpenPort();
-const child = spawn(process.execPath, ["server.mjs"], {
-  cwd: siteDir,
+const child = spawn(process.execPath, ["artifacts/archon-site/server.mjs"], {
+  cwd: workspaceRoot,
   env: { ...process.env, PORT: String(port) },
   stdio: ["ignore", "ignore", "pipe"],
 });
