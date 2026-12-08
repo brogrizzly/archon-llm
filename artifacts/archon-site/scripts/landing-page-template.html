@@ -7,6 +7,7 @@
   .static-skip-link:focus { transform: translateY(0); }
   .static-reader header, .static-reader nav { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
   .static-reader header { justify-content: space-between; margin-bottom: 1.4rem; border-bottom: 1px solid #36565a; padding-bottom: .8rem; }
+  .static-reader .static-brand-group { display: inline-flex; align-items: center; gap: .65rem; }
   .static-reader .static-mark { display: inline-grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.3rem/1 monospace; }
   .static-reader .static-wordmark { color: #f4f4f4; font: 800 1.35rem/1 monospace; letter-spacing: -.08em; text-decoration: none; }
   .static-reader .static-mascot { width: 4.5rem; height: 2.75rem; object-fit: contain; vertical-align: middle; }
@@ -53,7 +54,10 @@
 <a class="static-skip-link" href="#static-reading">Skip to main content</a>
 <main id="static-reading" class="static-reader">
   <header aria-label="Archon">
-    <a href="/" aria-label="archon. home"><span class="static-mark" aria-hidden="true">A</span> <span class="static-wordmark">archon.</span> <img class="static-mascot" src="/assets/runway-msc-bigfoot-decal-144.webp" width="144" height="88" alt="" aria-hidden="true"></a>
+    <div class="static-brand-group">
+      <a href="/labs/#archon-chat" aria-label="Open Archon chat using the local model"><span class="static-mark" aria-hidden="true">A</span></a>
+      <a href="/" aria-label="archon. home"><span class="static-wordmark">archon.</span><img class="static-mascot" src="/assets/runway-msc-bigfoot-decal-144.webp" width="144" height="88" alt="" aria-hidden="true"></a>
+    </div>
     <nav aria-label="Main navigation">
       <a href="/evidence/">Research &amp; testing</a>
       <a href="/labs/">Device Lab</a>

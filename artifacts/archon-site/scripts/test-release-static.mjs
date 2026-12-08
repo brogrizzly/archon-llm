@@ -47,6 +47,8 @@ const escapeHtml = (value) => value
   .replaceAll("'", "&#39;");
 
 assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not need JavaScript");
+assert.match(landing, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
+assert.match(landing, /href="\/" aria-label="archon\. home"/);
 assert.match(landing, /Historical evidence · 4 December 2026/);
 assert.match(landing, /href="\/evidence\/"/);
 assert.match(landing, /href="\/labs\/"/);
@@ -214,9 +216,15 @@ assert.match(labs, /Safari may evict website storage/);
 assert.match(labs, /href="\.\.\/manifest\.webmanifest"/);
 assert.match(labs, /href="\.\.\/favicon\.svg"/);
 assert.match(labs, /data-route-copy="labs\.pageTitle"/);
+assert.match(labs, /href="\.\/#archon-chat" aria-label="Open Archon chat using the local model"/);
+assert.match(labs, /<section id="archon-chat"/);
+assert.match(labs, /the chat does not run/);
 assert.match(labs, /brand-mascot/);
+assert.match(evidence, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
+assert.match(research, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
 assert.match(math, /Battery is Truth — Resource Budget/);
 assert.match(math, /class="brand-square" aria-hidden="true">A/);
+assert.match(math, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
 assert.match(math, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
 assert.match(math, /href="\/#accessibility-settings"/);
 assert.match(math, /href="\/evidence\/"/);

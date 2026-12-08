@@ -486,13 +486,27 @@ async function openChat(page) {
       ),
     "Archon chat panel opened",
   );
+  await waitFor(
+    () => page.evaluate(`(() => {
+      const button = document.querySelector('[data-testid="button-chat-submit"]');
+      if (!button) return false;
+      const rect = button.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= window.innerHeight;
+    })()`),
+    "the chat composer and send button are visible after opening",
+  );
   const panel = await page.evaluate(`({
     title: document.querySelector('[data-testid="panel-archon-chat"] h2')?.innerText,
     focusTag: document.activeElement?.tagName,
     focusText: document.activeElement?.innerText,
     inputFontSize: getComputedStyle(document.querySelector('[data-testid="input-chat-prompt"]')).fontSize,
     sendHeight: Math.round(document.querySelector('[data-testid="button-chat-submit"]').getBoundingClientRect().height),
+    sendVisible: (() => {
+      const rect = document.querySelector('[data-testid="button-chat-submit"]').getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= window.innerHeight;
+    })(),
     localOnly: /does not send your prompt to a remote model/i.test(document.querySelector('[data-testid="panel-archon-chat"]').innerText),
+    pilotLabel: /94,528-parameter BPE pilot.*not the unbuilt 2B model/i.test(document.querySelector('[data-testid="panel-archon-chat"]').innerText),
     modelReady: document.querySelector('[data-testid="status-model-ready"]')?.innerText
   })`);
   return { ...panel, launcher };
@@ -1214,6 +1228,11 @@ try {
       dynamicPatching: text.includes('Dynamic Patching · experimental V0.1') &&
         text.includes('does not train the model') &&
         text.includes('not an owner identity system'),
+      chatDestination: document.querySelector('.brand-link a[href="./#archon-chat"]')?.getAttribute('aria-label'),
+      chatFallback: Boolean(main?.querySelector('#archon-chat')) &&
+        text.includes('the chat does not run') &&
+        text.includes('94,528-parameter experimental BPE pilot') &&
+        text.includes('files are never downloaded automatically'),
       noPhoneClaim: text.includes('not evidence of physical iPhone installation'),
       pageWidth: document.documentElement.scrollWidth,
     };
@@ -1227,6 +1246,8 @@ try {
   assert.equal(staticLabsAudit.storageEviction, true);
   assert.equal(staticLabsAudit.pilot, true);
   assert.equal(staticLabsAudit.dynamicPatching, true);
+  assert.match(staticLabsAudit.chatDestination, /Open Archon chat/i);
+  assert.equal(staticLabsAudit.chatFallback, true);
   assert.equal(staticLabsAudit.noPhoneClaim, true);
   assert.ok(staticLabsAudit.pageWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticLabsTarget });
@@ -1890,8 +1911,9 @@ try {
       },
       brandMark: {
         monogram: document.querySelector(".brand-monogram")?.textContent?.trim(),
-        wordmark: [...(document.querySelector(".brand-mark")?.children || [])]
-          .find((child) => child.classList.contains("text-[17px]"))?.textContent?.trim(),
+        wordmark: document.querySelector(".brand-wordmark")?.textContent?.trim(),
+        chatHref: document.querySelector('[data-testid="link-archon-chat"]')?.getAttribute("href"),
+        homeHref: document.querySelector('[data-testid="link-archon-home"]')?.getAttribute("href"),
       },
       accessTarget: access.width >= 44 && access.height >= 44,
       duplicateDestinationCards: Boolean(document.querySelector("#home-destinations")),
@@ -1920,6 +1942,8 @@ try {
   assert.match(readingPath.headerMascot.source, /runway-msc-bigfoot-decal-144/);
   assert.equal(readingPath.brandMark.monogram, "A");
   assert.equal(readingPath.brandMark.wordmark, "archon.");
+  assert.equal(readingPath.brandMark.chatHref, "/labs/#archon-chat");
+  assert.equal(readingPath.brandMark.homeHref, "/");
   assert.equal(readingPath.noLaunchMenu, true);
   assert.equal(readingPath.noSeparateHamburger, true);
   assert.equal(readingPath.accessTarget, true);
@@ -2812,14 +2836,25 @@ try {
   for (const number of ["01", "02", "03", "04", "05", "06", "07"]) {
     assert.ok(stageLabLinks.links.some((link) => link.href?.includes(`#backprop-stage-${number}-lab`) || (number === "01" && link.href?.includes("#backpropagation-lab"))), `Stage ${number} needs a direct lab link: ${JSON.stringify(stageLabLinks.links)}`);
   }
-  await navigateAndWaitForLoad(
-    onlinePage,
-    new URL("/labs/", baseUrl).toString(),
-    "open Device Lab before exercising its local chat dock",
+  await onlinePage.evaluate(`document.querySelector('[data-testid="link-archon-chat"]').click()`);
+  await waitFor(
+    () => onlinePage.evaluate(`location.pathname === '/labs/' && Boolean(document.querySelector('[data-testid="panel-archon-chat"]'))`),
+    "the A mark opens Archon chat in the Device Lab",
   );
+  const logoChatLaunch = await onlinePage.evaluate(`({
+    title: document.querySelector('[data-testid="panel-archon-chat"] h2')?.innerText,
+    modelStatus: document.querySelector('[data-testid="status-model-ready"]')?.innerText,
+    focusTag: document.activeElement?.tagName,
+    instructions: document.querySelector('[data-testid="panel-archon-chat"]')?.innerText || ''
+  })`);
+  assert.equal(logoChatLaunch.title, "Archon chat");
+  assert.match(logoChatLaunch.modelStatus, /Local model not ready/i);
+  assert.equal(logoChatLaunch.focusTag, "H2");
+  assert.match(logoChatLaunch.instructions, /Load both verified model files/);
+  await onlinePage.evaluate(`document.querySelector('[data-testid="button-chat-close"]').click()`);
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="button-chat-open"]'))`),
-    "chat launcher mounted in Device Lab",
+    "chat launcher returns after closing the A-mark launch",
   );
   await loadSavedAndCompare(onlinePage);
 
@@ -2832,8 +2867,10 @@ try {
   assert.ok(chatOpen.launcher.height >= 44);
   assert.equal(chatOpen.focusTag, "H2", "Opening chat should move keyboard focus into the panel.");
   assert.match(chatOpen.modelReady, /Local model ready/i);
+  assert.equal(chatOpen.pilotLabel, true);
   assert.equal(chatOpen.inputFontSize, "16px", "iPhone text input must avoid browser zoom.");
   assert.ok(chatOpen.sendHeight >= 44, "Touch controls must be at least 44 CSS pixels tall.");
+  assert.equal(chatOpen.sendVisible, true, "Opening Archon chat should expose the send control without clipping.");
   assert.equal(chatOpen.localOnly, true);
   await onlinePage.send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
@@ -3143,6 +3180,12 @@ try {
     `document.activeElement === document.querySelector('[data-testid="button-chat-open"]')`,
   );
   assert.equal(chatFocusRestored, true);
+  await onlinePage.evaluate(`document.querySelector('[data-testid="link-archon-chat"]').click()`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="panel-archon-chat"]'))`),
+    "the A mark reopens chat while already in the Device Lab",
+  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="button-chat-close"]').click()`);
   const chatNetworkRequests = onlinePage.events
     .slice(chatNetworkEventStart)
     .filter((event) => event.method === "Network.requestWillBeSent")

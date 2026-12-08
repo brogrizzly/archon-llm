@@ -424,20 +424,41 @@ function Mark() {
           : language === 'uk'
             ? 'Головна Archon'
             : 'Archon home';
+  const chatLabel = language === 'es'
+    ? 'Abrir el chat local de Archon'
+    : language === 'fr'
+      ? 'Ouvrir le chat local Archon'
+      : language === 'ja'
+        ? 'Archon のローカルチャットを開く'
+        : language === 'ko'
+          ? 'Archon 로컬 채팅 열기'
+          : language === 'uk'
+            ? 'Відкрити локальний чат Archon'
+            : 'Open Archon local chat';
   return (
-    <a href="/" className="brand-mark inline-flex items-center gap-3" aria-label={homeLabel} data-testid="link-archon-home">
-      <span className="brand-monogram grid h-10 w-10 place-items-center font-code text-[15px]">A</span>
-      <span className="text-[17px] font-semibold tracking-[-.04em]">archon<span className="text-morgan-yellow">.</span></span>
-      <span className="header-mascot-track" aria-hidden="true" data-testid="header-mascot-track">
-        <img
-          className="header-mascot"
-          src={runwayBigfootDecal}
-          alt=""
-          draggable={false}
-          data-testid="header-mascot"
-        />
-      </span>
-    </a>
+    <div className="brand-mark inline-flex items-center gap-3">
+      <a
+        href={`${labsPageUrl}#archon-chat`}
+        className="inline-flex min-h-12 min-w-12 items-center justify-center"
+        aria-label={chatLabel}
+        onClick={() => window.dispatchEvent(new Event("archon-open-chat"))}
+        data-testid="link-archon-chat"
+      >
+        <span className="brand-monogram grid h-10 w-10 place-items-center font-code text-[15px]">A</span>
+      </a>
+      <a href="/" className="brand-home-link inline-flex items-center gap-3" aria-label={homeLabel} data-testid="link-archon-home">
+        <span className="brand-wordmark text-[17px] font-semibold tracking-[-.04em]">archon<span className="text-morgan-yellow">.</span></span>
+        <span className="header-mascot-track" aria-hidden="true" data-testid="header-mascot-track">
+          <img
+            className="header-mascot"
+            src={runwayBigfootDecal}
+            alt=""
+            draggable={false}
+            data-testid="header-mascot"
+          />
+        </span>
+      </a>
+    </div>
   );
 }
 
@@ -749,11 +770,14 @@ function ResearchPage() {
 
 function LabsPage({
   offlineShellReadiness,
+  launchChatOnMount = false,
 }: {
   offlineShellReadiness: ReturnType<typeof useOfflineShellReadiness>;
+  launchChatOnMount?: boolean;
 }) {
   const { language } = useAccessibilityPreferences();
   const [selectedExperiment, setSelectedExperiment] = useState<"public-bpe" | "direct-utf8">("public-bpe");
+  const [chatLaunchPending, setChatLaunchPending] = useState(launchChatOnMount);
   const [referenceFile, setReferenceFile] = useState<File | null>(null);
   const [quantizedFile, setQuantizedFile] = useState<File | null>(null);
   const [directUtf8File, setDirectUtf8File] = useState<File | null>(null);
@@ -781,6 +805,7 @@ function LabsPage({
     () => runtimeTransitionBusyRef.current,
     [],
   );
+  const markChatLaunchHandled = useCallback(() => setChatLaunchPending(false), []);
   const clearSelections = () => {
     setReferenceFile(null);
     setQuantizedFile(null);
@@ -790,6 +815,14 @@ function LabsPage({
   const pwaCopy = getPwaInstallCopy(language);
   useEffect(() => {
     document.title = routeCopy.labs.documentTitle;
+  }, []);
+  useEffect(() => {
+    const openLocalChat = () => {
+      setSelectedExperiment("public-bpe");
+      setChatLaunchPending(true);
+    };
+    window.addEventListener("archon-open-chat", openLocalChat);
+    return () => window.removeEventListener("archon-open-chat", openLocalChat);
   }, []);
   return (
     <div id="top" className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
@@ -843,7 +876,7 @@ function LabsPage({
             <p className="mt-2">No verified physical iPhone timing, battery, energy-per-token, thermal or VoiceOver results are available. The browser cannot substitute for those measurements.</p>
           </div>
         </section>
-        <section className="mx-auto max-w-[1120px] px-5 md:px-12" aria-labelledby="local-experiment-choice-title" data-testid="shared-local-experiment-loader">
+        <section id="shared-model-loader" className="mx-auto max-w-[1120px] px-5 md:px-12" aria-labelledby="local-experiment-choice-title" data-testid="shared-local-experiment-loader">
           <div className="rounded-sm border border-morgan-line bg-morgan-panel p-4 sm:p-5">
             <h2 id="local-experiment-choice-title" className="font-code text-sm uppercase tracking-[.12em]">Choose one local model experiment</h2>
             <label className="mt-3 grid max-w-2xl gap-2 text-sm font-semibold" htmlFor="local-experiment-choice">
@@ -947,6 +980,8 @@ function LabsPage({
               runtimeGenerationCap={runtimeGenerationCap}
               runtimeTransitionBusy={runtimeTransitionBusy}
               isRuntimeTransitionBusy={isRuntimeTransitionActive}
+               openChatOnMount={chatLaunchPending}
+               onChatLaunchHandled={markChatLaunchHandled}
               referenceFile={referenceFile}
               quantizedFile={quantizedFile}
             />
@@ -1094,7 +1129,12 @@ function AppContent() {
       (labsHashes.has(currentHash) || currentHash === "g4lo-math")) ||
     (currentPath === "/" && labsHashes.has(currentHash));
   if (isLabsPage) {
-    return <LabsPage offlineShellReadiness={offlineShellReadiness} />;
+    return (
+      <LabsPage
+        offlineShellReadiness={offlineShellReadiness}
+        launchChatOnMount={currentHash === "archon-chat"}
+      />
+    );
   }
   if (isResearchPage) return <ResearchPage />;
   return (
