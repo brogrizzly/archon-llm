@@ -50,6 +50,8 @@ assert.match(evidence, /id="december-7-completeness"/);
 assert.match(evidence, /Requested<\/th><th scope="col">Implemented<\/th><th scope="col">Tested<\/th><th scope="col">Deployed/);
 assert.match(evidence, /d<var>L<\/var>\/d<var>w<\/var>=18<var>w<\/var>−72/);
 assert.match(evidence, /exact boundaries 1\/18 and 1\/9/);
+assert.match(evidence, /∇Lx=2r\(3,2\), ∇Ly=4q\(w1,w2\)/);
+assert.match(evidence, /target-compatible w1=\[1\.6333,1\.7000\]/);
 assert.match(evidence, /±1e−7/);
 assert.match(evidence, /±1e−10/);
 for (const stage of [
@@ -120,6 +122,7 @@ assert.match(math, /Battery is Truth — Resource Budget/);
 assert.match(math, /class="brand-square" aria-hidden="true">A/);
 assert.match(math, /id="state-vector"/);
 assert.match(math, /id="backprop-research"/);
+assert.match(math, /q<sub>s<\/sub>=clip\(roundEven\(v\/s\),−127,127\)/);
 assert.match(math, /december-7-master-traceability\.md/);
 assert.match(readme, /docs\/research\/december-7-master-traceability\.md/);
 assert.match(server, /urlPathname === "\/math" \|\| urlPathname === "\/math\/"/);
@@ -137,6 +140,8 @@ assert.match(stageProtocol, /0\.015748071858263435/);
 assert.match(stageProtocol, /Stage 07 — resource-constrained learning math/);
 assert.match(stageProtocol, /Physical iPhone testing — pending/);
 assert.match(traceability, /Exact remaining gaps/);
-assert.match(traceability, /native INT8 matrix compute and quantized-patch activation are not implemented/i);
+assert.match(traceability, /native INT8 matrix compute and quantized-patch activation\s+are not implemented/i);
+assert.match(traceability, /Target gain \| Anchor regression \| Gradient\/training ops/);
+assert.match(traceability, /0\.9918422535/);
 
 console.log("Static release contract: no-JS reading now includes Backpropagation Stages 01–07 equations/results and a pending physical-phone gate.");

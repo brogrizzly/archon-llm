@@ -515,7 +515,7 @@ Adam:
             <p>The scalar stage checks a derivative by hand. The two-weight stages compare target improvement with a separate frozen-anchor constraint. These analytic fixtures do not show that a language model learned or became safer.</p>
           </section>
           <section class="part">
-            <h3>Define and calculate</h3>
+            <h3>Define</h3>
             <p>In the scalar fixture, all values are dimensionless. Its exact recurrence gives the named learning-rate boundaries.</p>
             <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable scalar and coupled Backpropagation equations">
               <math display="block" aria-label="y equals 3w, loss equals 3w minus 12 squared, derivative equals 18w minus 72, error recurrence is one minus 18 eta times error.">
@@ -536,19 +536,19 @@ Solutions: (1,2) and (29/13,2/13)
 At η=.05, raw candidate=(1.7,.8), Lx=.09, Ly=2.1609</pre>
               <p class="scroll-hint">Use the text fallback or focus this region and scroll the equation horizontally.</p>
             </div>
-            <p>Stage 02 uses thresholds <code>Lx≤.01</code>, <code>Ly≤.05</code>, cumulative radius <code>1.6</code>, and a matched <code>50</code>-unit budget across raw SGD, reject-only, tangent projection/retraction, and λ=.25 regularization.</p>
+            <p>Stage 02 uses thresholds <code>Lx≤.01</code>, <code>Ly≤.05</code>, cumulative radius <code>1.6</code>, and a matched <code>50</code>-unit budget across raw SGD, reject-only, tangent projection/retraction, and λ=.25 regularization. The approximate intervals were checked for each partial mask: with <code>[1,0]</code>, target <code>w1=[1.6333,1.7000]</code> versus anchor <code>[1.9433,2.0551]</code>; with <code>[0,1]</code>, target <code>w2=[.4500,.5500]</code> versus anchor <code>[.8811,1.1062]</code>. They do not overlap for these declared thresholds.</p>
           </section>
           <section class="part">
-            <h3>Proposed governance, not canonical G4LO</h3>
+            <h3>Calculate</h3>
             <p>The software toy treats <code>S=(x,y,t,d,a,e)</code> as six different hard gates, not a Euclidean norm. It does not redefine G4LO. Strict η=.15 rejects before work; unguarded δ=4.05 gives w=6.55 and loss 58.5225. Explicitly authorized clipping to .5 gives w=3 and loss 20.25→9.</p>
           </section>
           <section class="part">
-            <h3>Patch and quantization evidence</h3>
+            <h3>Test</h3>
             <p>For base (2,1), A=(−1,1), B=(3/13,−11/13): the combined weights are (16/13,15/13), target loss 1, anchor loss (364/169)²=132496/28561, and overlap cosine −14/√260. Composition fails the anchor proof. F32 rollback re-encodes and verifies the immutable base bytes/hash.</p>
-            <p>Stage 06 tests symmetric [−127,127] and affine [−128,127] storage with explicit scales, zero points, ties-to-even, saturation, pinned and recalibrated candidates, and nine-neighbor search. Fused versus separate quantized buffers in the two-value fixture differ by max absolute 0.015748071858263435. This is not a model block: computation remains dequantized F32, not native INT8. Quantized-patch activation/rollback is not implemented.</p>
+            <p>Stage 06 uses <code>q<sub>s</sub>=clip(roundEven(v/s),−127,127)</code>, <code>v̂=sq<sub>s</sub></code> for symmetric codes and <code>q<sub>a</sub>=clip(roundEven(v/s)+z,−128,127)</code>, <code>v̂=s(q<sub>a</sub>−z)</code> for affine codes, with include-zero calibration. It tests explicit scales, zero points, ties-to-even, saturation, pinned and recalibrated candidates, and nine-neighbor search. Fused versus separate quantized buffers in the two-value fixture differ by max absolute 0.015748071858263435. This is not a model block: computation remains dequantized F32, not native INT8. Quantized-patch activation/rollback is not implemented.</p>
           </section>
           <section class="part">
-            <h3>Resource vector and test record</h3>
+            <h3>Disclose</h3>
             <p><code>B=(E,M,T,S,H)</code> keeps energy, peak memory, elapsed time, storage and heat separate. Gain is <code>Lx(old)-Lx(new)</code>; gain/second and gain/joule require explicitly measured positive denominators. Missing phone readings remain unknown. The finite Pareto set is tangent projection, F32 patches A/B, Q6.3 and Q6.4—not a universal ranking.</p>
             <p><strong>Requested / implemented / tested:</strong> the named fixtures and browser paths are tested in the workspace. <strong>Deployed:</strong> this checkpoint is in GitHub and the workspace preview only; no production deployment or fresh public audit was performed. Physical iPhone, Safari, VoiceOver, battery, thermal and native INT8 tests remain pending or unsupported.</p>
             <p><a href="../labs/#backpropagation-lab">Read the static Device Lab equations and results</a>. <a href="../evidence/#december-7-completeness">Open the website traceability status</a>. <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/december-7-master-traceability.md">Open the complete checklist and named test evidence</a>.</p>

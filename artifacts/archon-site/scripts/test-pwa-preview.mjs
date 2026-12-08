@@ -1068,8 +1068,9 @@ try {
   assert.equal(directMathLoad.firstPartyScriptCount, 0);
   assert.equal(directMathLoad.stylesheetCount, 0);
   assert.equal(directMathLoad.mainLandmark, true);
-  assert.equal(directMathLoad.cardCount, 9);
-  assert.equal(directMathLoad.mathCount, 12);
+  assert.equal(directMathLoad.cardCount, 10);
+  assert.equal(directMathLoad.mathCount, 13);
+  assert.equal(await staticMathPage.evaluate("Boolean(document.querySelector('#backprop-research'))"), true);
   await reloadAndWaitForLoad(staticMathPage, "direct /math/ reload with JavaScript disabled");
   const directMathReload = await waitFor(
     readDirectMathDocument,
@@ -1079,8 +1080,9 @@ try {
   assert.equal(directMathReload.heading, "Archon math and evidence");
   assert.equal(directMathReload.firstPartyScriptCount, 0);
   assert.equal(directMathReload.stylesheetCount, 0);
-  assert.equal(directMathReload.cardCount, 9);
-  assert.equal(directMathReload.mathCount, 12);
+  assert.equal(directMathReload.cardCount, 10);
+  assert.equal(directMathReload.mathCount, 13);
+  assert.equal(await staticMathPage.evaluate("Boolean(document.querySelector('#backprop-research'))"), true);
   directMathReloadAudit = {
     url: directMathUrl,
     directNavigation: directMathLoad,
@@ -1123,6 +1125,7 @@ try {
           hasStateExample: Boolean(document.querySelector('#state-example')),
           hasCorrelationProposal: Boolean(document.querySelector('#correlation-model')),
           hasResourceBudget: Boolean(document.querySelector('#resource-budget')),
+          hasBackpropResearch: Boolean(document.querySelector('#backprop-research')),
           hasResourceBudgetEquation: document.querySelector('#resource-budget')?.innerText.includes('B = (E, M, T, S, H)') ?? false,
           hasResourceBudgetUnknownHandling: document.querySelector('#resource-budget')?.innerText.includes('unknown, not zero or an estimate') ?? false,
           hasResourceBudgetThermalProxy: document.querySelector('#resource-budget')?.innerText.includes('Temperature rise is a separately labelled thermal proxy') ?? false,
@@ -1147,9 +1150,10 @@ try {
   assert.equal(staticMathAudit.firstPartyScriptCount, 0);
   assert.equal(staticMathAudit.stylesheetCount, 0);
   assert.equal(staticMathAudit.mainLandmark, true);
-  assert.equal(staticMathAudit.cardCount, 9);
-  assert.equal(staticMathAudit.mathCount, 12);
-  assert.equal(staticMathAudit.equationRegions, 12);
+  assert.equal(staticMathAudit.cardCount, 10);
+  assert.equal(staticMathAudit.mathCount, 13);
+  assert.equal(staticMathAudit.equationRegions, 13);
+  assert.equal(staticMathAudit.hasBackpropResearch, true);
   assert.equal(staticMathAudit.hasStateExample, true);
   assert.equal(staticMathAudit.hasCorrelationProposal, true);
   assert.equal(staticMathAudit.hasResourceBudget, true);
@@ -1215,6 +1219,26 @@ try {
     ),
     "The backpropagation equation must expose its own named region.",
   );
+  const researchEquationFocus = await staticMathPage.evaluate(`(() => {
+    const region = document.querySelector('#backprop-research .equation-region');
+    if (!region) return null;
+    region.scrollLeft = 0;
+    region.focus();
+    return {
+      focused: document.activeElement === region,
+      tabIndex: region.tabIndex,
+      role: region.getAttribute('role'),
+      label: region.getAttribute('aria-label'),
+      scrollWidth: region.scrollWidth,
+      clientWidth: region.clientWidth
+    };
+  })()`);
+  assert.ok(researchEquationFocus, "The static Backpropagation equation region must exist.");
+  assert.equal(researchEquationFocus.focused, true);
+  assert.equal(researchEquationFocus.tabIndex, 0);
+  assert.equal(researchEquationFocus.role, "region");
+  assert.ok(researchEquationFocus.label?.includes("scalar and coupled"));
+  assert.ok(researchEquationFocus.scrollWidth >= researchEquationFocus.clientWidth);
   const equationScrollStart = await staticMathPage.evaluate(`(() => {
     const regions = [...document.querySelectorAll('.equation-region')];
     const region = regions.find((element) => element.scrollWidth > element.clientWidth + 2);

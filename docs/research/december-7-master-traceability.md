@@ -1,7 +1,7 @@
 # Archon December 7 Master Traceability Checklist
 
 **Scope:** December 7, 2026 requests in this project conversation  
-**Audit recorded:** 8 December 2026  
+**Audit recorded:** 7 December 2026
 **Baseline before this audit update:** `main` / workspace commit
 `4b1da6bf9dece35cd06836379c2ea0083a648be6`  
 **Production status:** not deployed or freshly audited in this checkpoint
@@ -77,6 +77,12 @@ and anchor-regularized SGD with \(\lambda=.25\). Both one-coordinate masks
 were checked. Thresholds are \(L_x\le.01,L_y\le.05\), cumulative L2 radius
 1.6, and 50 evaluation units. Only tangent projection passed those finite
 full-mask thresholds; this is not a general regression or forgetting result.
+For mask \([1,0]\), target-compatible \(w_1\) is approximately
+\([1.6333,1.7000]\), versus anchor-compatible \([1.9433,2.0551]\). For mask
+\([0,1]\), target-compatible \(w_2\) is \([.4500,.5500]\), versus
+anchor-compatible \([.8811,1.1062]\). The intervals are disjoint for the
+declared approximate thresholds; this was calculated and tested, not inferred
+from exact-intersection failure.
 
 **Proposed six-gate example**
 
@@ -139,42 +145,70 @@ observations/proxies. The finite feasible Pareto set is tangent projection,
 F32 patches A and B, Q6.3 and Q6.4, under the named toy budgets. The result is
 not a universal method ranking.
 
+The comparison uses the same base, losses, \(\eta=.05\), 50-unit cap and final
+gates for raw SGD, reject-only, tangent projection, \(\lambda=.25\)
+regularization, F32 A/B, pinned Q6.3 and lattice Q6.4. The recorded feasible
+Pareto candidates are:
+
+| Candidate | Target gain | Anchor regression | Gradient/training ops | Validation evaluations | Total units | Toy payload bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Tangent projection | 0.9918422535 | approximately 0 | 15 | 16 | 31 | 0 |
+| Analytic F32 patch A | 1 | 0 | 0 | 2 | 2 | 8 |
+| Analytic F32 patch B | 1 | 0 | 0 | 2 | 2 | 8 |
+| Pinned Q6.3 A | .9994419989 | .0002499571 | 0 | 1 | 1 | 6 |
+| Fixed-lattice Q6.4 | 1 | .00138384 | 0 | 9 | 9 | 6 |
+
+The payload values are toy-only: 8 bytes for two F32 values, or 6 bytes for two
+INT8 codes plus one 4-byte scale; they exclude manifests, runtime and model
+storage. Raw SGD, reject-only, and regularized SGD fail at least one declared
+final gate. Zero/negative denominators, negative gains, rejected-work costs,
+exhausted budgets, unknown measurements, rollback, and deterministic replay are
+covered by `backprop-stage07-resources.test.ts`.
+
 ## Earlier December 7 requirements retained
 
 | Requested area | Implemented | Tested | Deployed | Evidence / limit |
 | --- | --- | --- | --- | --- |
-| Original research intent, not superiority claims or commercial commitments | Yes | Static page checks | No new production release | Homepage/research copy frames curiosity-driven work and asks where, when and under which constraints it is useful. |
+| Original research intent, not superiority claims or commercial commitments | Yes | Static page checks | No new production release | “How much useful intelligence can we deliver within the computational resources people already possess?” Discover where, when and under what constraints Archon is useful; do not try to prove superiority. |
+| Homepage positioning and seven-round research path | Yes | No-JS and responsive browser checks | No | “An inspectable AI research prototype with experimental quantized inference.” “Small enough to run. Transparent enough to inspect. Rigorous enough to test.” Actual capabilities and candidates remain separately labelled. |
 | Triangle Doctrine, human authority and skeptical G4LO boundaries | Yes as project framing; partial as system implementation | Existing math and release tests | Not this checkpoint | Probability proposes; MathCore validates; Ledger remembers; Human authorizes; Reality has the last word. Claims, outputs, logs and state are not truth or authority. |
+| “Battery is truth; Assimilate before you accumulate” research discipline | Yes as a research principle | Documentation check | Not this checkpoint | Preserve failures and baselines before scaling; resource measurements remain distinct and unknown unless measured. |
 | The resource-budget proposal \(B=(E,M,T,S,H)\) | Yes as proposed doctrine | Static and runtime tests for unknown/measurement rules | Not this checkpoint | No fabricated energy, battery, memory, heat or temperature values. |
-| Seven research rounds, BLT correction and industry applications as hypotheses | Yes in existing Research/Evidence content | No- JS reading and navigation checks | Not this checkpoint | BLT, hybrids, applications and benefits remain candidates/hypotheses, not implemented claims. |
+| Seven research rounds, BLT correction and industry applications as hypotheses | Yes in existing Research/Evidence content | No-JS reading and navigation checks | Not this checkpoint | Round 05 compares BPE, direct-byte, BLT dynamic patches and possible hybrids. BLT, hybrids, applications and benefits remain candidates/hypotheses, not implemented claims. |
 | Dynamic Patching V0.1 safety boundary | Yes, constrained local JSON prototypes | Inference and PWA suites | Not this checkpoint | No arbitrary executable code, remote auto-install, automatic activation, safety bypass, autonomous learning or weight updates. Approval UI is not authenticated owner identity. |
 | Day 27 mobile clipboard/voice bridge | Yes as bounded prototype | Existing inference and PWA tests | Not this checkpoint | Digests are not secrecy; modality is unknown unless observed; remote speech is opt-in; physical validation false. |
 | Strict UTF-8 handling and failed direct-byte pilot | Yes | Codec, tokenizer, training and pilot test suites | No new checkpoint deployed | Seeds 11/22/33 remain 5/10, 2/10, 3/10 against 9/10. Failure is preserved, not overwritten by the toy experiments. |
 | Original parameter goal and smoke-test boundaries | Yes | Candidate validator, inference tests | No new checkpoint deployed | The 2,013,399,040-parameter candidate is counted but unapproved/untrained. The separate 94,528-parameter pilot is not a full model. |
 | Purple A / `archon.` wordmark, Bigfoot artwork, C64 palette and language scope | Preserved | Chromium viewport/navigation checks | Current production parity not confirmed | Browser accessibility/zoom checks are not physical VoiceOver acceptance. |
-| Release routing, build identity, downloads and offline behavior | Workspace implementation | Release routing and Chrome PWA tests | No | `/math/` static route, manifest MIME, build-info and model hashes were checked in workspace. No fresh public audit after this commit. |
+| Release routes, static math, build identity, downloads and offline behavior | Workspace implementation | Release routing and Chrome PWA tests | No | `/math/` serves static content without scripts/styles, survives direct load/reload, and the Research deep link reloads. Manifest MIME, build-info and pinned hashes were checked. Public parity was not rechecked. |
+| First-release checklist: downloads, persistence, airplane-mode run, timing, concurrency, thermal behavior, math/safety/accessibility, mockup parity | Partial | Chromium covers routes, saved-file relaunch/hash recovery, named math gates and responsive text/keyboard checks | No | Safari eviction, airplane-mode hardware, real concurrent-device workloads, thermal/battery measurements, VoiceOver and generated-mockup visual drift remain open. |
+| December 4 historical public-BPE baseline | Preserved | Historical host comparison is documented; not rerun in this audit | No new production audit | F32 384,120 B; INT8 108,472 B; 71.8% file-size reduction; original host PyTorch CPU run matched 19/20 raw outputs. Agreement is not accuracy; compute dequantizes to F32. |
 
 ## Verification record
 
 These results are workspace-only. They do not prove production behavior.
 
-- The root unit/type/build suites were rerun after the checklist assertions were
-  added; exact counts and outcomes are recorded in the final audit message.
-- `pnpm run typecheck` and the root production build passed for the Stage 01–07
-  implementation commit.
+- `pnpm run test`: Anchor 21/21, Archon inference 102/102, Python 82/82;
+  static math/release and project-copy suites passed. The site checks reported
+  9 canonical five-part math cards, 24 glossary terms, 13 labelled MathML
+  equations, 7 locales/147 glossary entries, 68 Day 27 assertions and 14
+  benchmark-import checks. Candidate accounting matched 2,013,399,040 and
+  remained `candidate-not-approved`.
+- `pnpm run typecheck` and the root package build passed. A non-blocking PyTorch
+  warning noted that NumPy is not installed; the Python suite still passed.
 - `pnpm --filter @workspace/archon-site run test:pwa` passed in headless Chrome
-  155.0.8059.79: no-JS static math, direct `/math/` and
+  155.0.8059.79: no-JS static math with 10 visible math sections, direct `/math/` and
   `/#research-testing` reloads, 375/390/430 px viewport checks, 200% text
-  scaling, model download hashes/sizes, saved-weight offline relaunch, corrupted
-  file rejection/recovery, and simulated hidden-page stopping.
-- The same browser run sampled 532,714 transferred bytes (385,043 JavaScript),
-  324 ms first contentful paint and 648 ms app-ready time at the preview. This
+  scaling, keyboard-scrollable named equation regions, model download
+  hashes/sizes, saved-weight offline relaunch, corrupted-file rejection/recovery,
+  and simulated hidden-page stopping.
+- The latest browser sample transferred 532,714 bytes (385,043 JavaScript),
+  with 308 ms first contentful paint and 605.2 ms app-ready time at the preview. This
   sample is not a phone or public production measurement.
 - `test:release-routing` verified static route, reload, cache manifest,
   build-info, manifest MIME, model byte/hash, and missing-model behavior.
-
-The final test run also includes exact fused/separate buffer outputs and
-nonzero-base byte-rollback assertions added during this audit.
+- Inference regression tests assert exact fused/separate Stage 06 buffers and
+  byte-equal/hash-equal reconstruction of the nonzero F32 base.
 
 ## Exact remaining gaps
 
