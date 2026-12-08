@@ -94,7 +94,7 @@ assert.deepEqual(
 assert.equal(english.weightCalculator.parameterCount, 2_000_000_000);
 assert.match(english.lessons.understand.explanations.beginner, /UTF-8.*different job/);
 assert.match(english.lessons.understand.archonConnection, /BLT.*research candidates, not implementations/);
-assert.match(english.lessons.experiment.explanations.technical, /area.*6.*perimeter.*12/);
+assert.match(english.lessons.experiment.explanations.technical, /[Aa]rea.*6.*[Pp]erimeter.*12/);
 assert.match(english.lessons.experiment.archonConnection, /No language model runs here/);
 assert.match(english.lessons.inspect.explanations.technical, /not a universal verifier/);
 assert.match(english.lessons.launch.explanations.technical, /not trained/);

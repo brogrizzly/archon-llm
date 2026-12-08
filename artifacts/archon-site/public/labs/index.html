@@ -79,7 +79,66 @@
           <p><a href="#benchmark-lab">Continue to comparison details</a></p>
         </section>
         <!-- ARCHON_OFFLINE_PHONE_SLICE_START -->
-        <!-- ARCHON_OFFLINE_PHONE_SLICE_END -->
+<section id="offline-phone-slice-01" class="panel" aria-labelledby="offline-phone-slice-title" data-testid="offline-phone-slice-static">
+  <p class="kicker">8 December 2026 · research checkpoint · proposed branch prototype/offline-phone-slice-01</p>
+  <h2 id="offline-phone-slice-title">Archon × G4LO Offline Phone Slice 01 — One Triangle</h2>
+  <p class="runtime-note"><strong>Maturity: HYPOTHESIZED.</strong> A bounded software experiment to inspect one request from strict input through independent recomputation, explicit human approval, a session-only event chain, and deterministic replay. No language model executes in this slice.</p>
+  <h3>One fixed unitless triangle</h3>
+  <p><code>A=(0,0); B=(4,0); C=(0,3)</code></p>
+  <p><code>area = |det(B − A, C − A)| / 2 = 6</code></p>
+  <p><code>AB=4, BC=5, CA=3; perimeter = AB + BC + CA = 12</code></p>
+  <details><summary>Strict UTF-8 text</summary><pre>A=(0,0); B=(4,0); C=(0,3)</pre></details>
+  <details><summary>Strict JSON</summary><pre>{
+  &quot;schema&quot;: &quot;archon.triangle.v1&quot;,
+  &quot;operation&quot;: &quot;triangle.measure&quot;,
+  &quot;unit&quot;: &quot;unitless&quot;,
+  &quot;points&quot;: {
+    &quot;A&quot;: {
+      &quot;x&quot;: 0,
+      &quot;y&quot;: 0
+    },
+    &quot;B&quot;: {
+      &quot;x&quot;: 4,
+      &quot;y&quot;: 0
+    },
+    &quot;C&quot;: {
+      &quot;x&quot;: 0,
+      &quot;y&quot;: 3
+    }
+  }
+}</pre></details>
+  <p>2,048 UTF-8 bytes; duplicate keys, unknown fields, invalid encoding, non-finite values and degenerate triangles are rejected.</p><p>Text and JSON normalize to the same sorted-key canonical state. A changed coordinate changes its state digest.</p>
+  <h3>Proposed pipeline and prototype boundary</h3><ol><li>Ingress: strict text or JSON parser; no G4LO ingress interface is connected.</li>
+<li>Watch: software telemetry fixtures; physical battery and thermal readings remain unknown.</li>
+<li>Archon: deterministic proposal or adversarial mock; no model execution.</li>
+<li>Anchor binding: fixed schema and digests; not AnchorCore.</li>
+<li>MathCore: separate determinant and Euclidean recomputation; not G4LO MathCore.</li>
+<li>ProofGate: bounded comparison; a software substitute, not production ProofGate.</li>
+<li>Human: explicit approve or decline in the browser; not authenticated owner identity.</li>
+<li>Ledger and replay: session-memory hash chain; not durable or encrypted.</li></ol>
+  <h3>Four comparison modes</h3>
+  <div class="table-scroll" role="region" tabindex="0" aria-label="Slice 01 comparison modes"><table><caption>Only deterministic software and adversarial software mock are implemented.</caption><thead><tr><th scope="col">Mode</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row">Deterministic software</th><td>Implemented · no model</td></tr>
+<tr><th scope="row">Adversarial software mock</th><td>Implemented · simulated only</td></tr>
+<tr><th scope="row">Local model alone</th><td>Proposed · unavailable; no authority</td></tr>
+<tr><th scope="row">Local model plus G4LO</th><td>Proposed · unavailable; no integration claimed</td></tr></tbody></table></div>
+  <h3>What exists in this slice</h3><div class="grid"><article class="panel"><h3>Stage A</h3><p>Deterministic parser, geometry fixture, state binding, human decision, session ledger and replay implemented and unit-tested.</p></article>
+<article class="panel"><h3>Stage B</h3><p>Adversarial software fixtures for incorrect results, malformed inputs, altered state, simulated resource stops and ledger tampering implemented and unit-tested.</p></article>
+<article class="panel"><h3>Stage C</h3><p>Physical local-model inference, offline cold launch and native cancellation are pending.</p></article>
+<article class="panel"><h3>Stage D</h3><p>Physical resource evidence and repeated iPhone runs are pending.</p></article></div>
+  <h3>Proposed resource limits, not physical measurements</h3><ul><li>Input ≤ 2,048 UTF-8 bytes; one concurrent software operation.</li>
+<li>Future model envelope: 512 context tokens and 128 output tokens.</li>
+<li>Run timeout target: 15 seconds; validation target: 100 ms of browser software time.</li>
+<li>Future model class: 0.5B parameters, 4-bit artifact around 500 MB; 750 MB peak-memory target; 2 GB free-storage target.</li>
+<li>Future battery policy: stop at 20%; restrict at 21–35%; five-minute session target.</li>
+<li>Future offline policy: zero network after explicit model provisioning; native telemetry is not available yet.</li>
+<li>Serious thermal state stops inference; critical thermal state stops testing. Missing telemetry remains unknown.</li></ul>
+  <h3>Physical iPhone protocol remains pending</h3><p>Proposed conditions: idle; deterministic fixture; local inference; maximum brightness and music without Archon; maximum brightness and music with Archon. Run five minutes each, three repetitions, with cooling between conditions. Record elapsed time, operations, battery observations, thermal observations, responsiveness, device/browser/build/model hashes, failures, offline state and accessibility. Battery percentage is not energy; no physical readings are claimed.</p>
+  <p class="runtime-note">Receipts and events stay in page memory. SHA-256 checks integrity but does not encrypt data or prove authorship. Sensitive persistent records would require AES-256 encryption and a separate review.</p>
+  <p>A correct answer for this bounded fixture is not proof of universal mathematical verification, model quality, privacy, safety, phone performance, energy savings, or deployment readiness.</p>
+  <nav aria-label="One Triangle documentation"><a href="/evidence/#offline-phone-slice-evidence">Open Research &amp; testing</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md">Read the complete dated checkpoint and 18-test acceptance matrix</a></nav>
+  <p>JavaScript is required for the interactive software fixture. This no-JavaScript checkpoint remains readable and does not run a model.</p>
+</section>
+<!-- ARCHON_OFFLINE_PHONE_SLICE_END -->
 
         <section id="benchmark-lab" aria-labelledby="benchmark-title">
           <h2 id="benchmark-title">Compare the F32 reference and experimental INT8 file</h2>

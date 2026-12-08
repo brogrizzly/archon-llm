@@ -628,7 +628,7 @@ function ResearchPage() {
               </a>
               <a
                 className="inline-flex min-h-11 items-center underline underline-offset-4"
-                href="https://github.com/brogrizzly/archon-llm/blob/prototype/offline-phone-slice-01/docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md"
+                href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md"
                 target="_blank"
                 rel="noreferrer"
               >

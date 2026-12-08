@@ -27,7 +27,7 @@ function renderOfflinePhoneSlice01({ evidence = false } = {}) {
   const statuses = copy.statuses.map(({ label, value }) =>
     `<li class="panel"><strong>${escapeHtml(label)}</strong><p>${escapeHtml(value)}</p></li>`,
   ).join("\n");
-  const docsHref = "https://github.com/brogrizzly/archon-llm/blob/prototype/offline-phone-slice-01/docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md";
+  const docsHref = "https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md";
   if (evidence) {
     return [
       `<section id="offline-phone-slice-evidence" class="panel" aria-labelledby="offline-phone-slice-evidence-title">`,
