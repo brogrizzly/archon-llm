@@ -48,6 +48,8 @@ journey, glossary, and G4LO exercise are translated into English (US), English
 Device Lab, and the hosted text demo remain in English.
 The research question and its hypothesis appear in the homepage and guided
 explainer in those supported languages.
+The English research explainer also links to the dated
+[browser CPU/WASM/WebGPU research direction](archon-webgpu-wasm-research-direction-2026-12-08.md).
 
 ## Static and interactive boundary
 

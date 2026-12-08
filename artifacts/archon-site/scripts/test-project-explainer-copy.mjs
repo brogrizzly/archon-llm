@@ -223,7 +223,8 @@ const applicationDefinitions = industrySource
   .split("const applications = [")[1]
   ?.split("] as const;")[0] ?? "";
 const staticApplications = staticResearchSource
-  .split("<ol>")[1]
+  .split('id="industry-applications"')[1]
+  ?.split("<ol>")[1]
   ?.split("</ol>")[0] ?? "";
 assert.equal((applicationDefinitions.match(/title:/g) ?? []).length, 10);
 assert.equal((staticApplications.match(/<li>/g) ?? []).length, 10);

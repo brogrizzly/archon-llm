@@ -38,6 +38,9 @@ function flatten(value, prefix = "") {
 }
 
 const routeStrings = new Map(flatten(copy));
+const computeDirectionKeys = [...routeStrings.keys()].filter((key) =>
+  key.startsWith("research.computeDirection."),
+);
 
 function replaceMarkedCopy(html, keys, fileName) {
   let output = html;
@@ -93,7 +96,8 @@ const routeFiles = [
       "research.sourceLinks.5.label",
       "research.sourceLinks.6.label",
       "research.sourceLinks.7.label",
-      "labs.runtimePublicBpe"
+      "labs.runtimePublicBpe",
+      ...computeDirectionKeys,
     ],
   },
   {
@@ -121,6 +125,7 @@ const routeFiles = [
       "research.sourceLinks.5.label",
       "research.sourceLinks.6.label",
       "research.sourceLinks.7.label",
+      ...computeDirectionKeys,
     ],
   },
   {

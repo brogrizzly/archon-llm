@@ -24,6 +24,10 @@ const traceability = await readFile(
   "utf8",
 );
 const readme = await readFile(path.resolve(siteDir, "../../README.md"), "utf8");
+const computeResearch = await readFile(
+  path.resolve(siteDir, "../../docs/archon-webgpu-wasm-research-direction-2026-12-08.md"),
+  "utf8",
+);
 const routeCopy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/release-route-copy.json"), "utf8"),
 );
@@ -63,6 +67,10 @@ assert.match(research, /id="round-01"/);
 assert.match(research, /<div id="root">/);
 assert.match(research, /rel="icon"[^>]+favicon\.svg/);
 assert.match(research, /id="round-07"/);
+assert.match(research, /id="compute-backends"/);
+assert.match(evidence, /id="compute-backends"/);
+assert.match(research, /Can a bunch of little AIs working together do the job of one big AI without burning as much electricity\?/);
+assert.match(evidence, /Can a bunch of little AIs working together do the job of one big AI without burning as much electricity\?/);
 assert.match(research, /direct-byte baselines, BLT dynamic byte patches/);
 assert.match(research, /id="industry-applications"/);
 assert.match(research, /Distributed AI networks/);
@@ -98,6 +106,16 @@ for (const stage of [
 assert.match(evidence, /Battery percent is not energy/);
 assert.match(evidence, /temperature delta is not heat energy/);
 assert.match(evidence, /archon-backpropagation-stages-01-07-v0\.1\.md/);
+assert.match(readme, /docs\/archon-webgpu-wasm-research-direction-2026-12-08\.md/);
+assert.match(computeResearch, /WASM is not required for WebGPU/);
+assert.match(computeResearch, /not native INT4 compute/);
+assert.match(computeResearch, /Math\.fround/);
+for (const backend of routeCopy.research.computeDirection.backends) {
+  assert.ok(research.includes(backend.title), `Static research route must include ${backend.title}.`);
+  assert.ok(evidence.includes(backend.title), `Static evidence route must include ${backend.title}.`);
+}
+assert.ok(routeCopy.research.computeDirection.backends[0].details.includes("Math.fround"));
+assert.match(computeResearch, /total energy per\s+correctly completed task/i);
 assert.match(labs, /Offline model bench/);
 assert.doesNotMatch(labs, /bench \/ beach/i);
 assert.match(labs, /Dynamic Patching · experimental V0\.1/);

@@ -1048,7 +1048,7 @@ try {
   );
   const staticResearchAudit = await staticResearchPage.evaluate(`(() => {
     const main = document.querySelector('main#route-reading');
-    const text = main?.innerText || '';
+    const text = (main?.innerText || '').replace(/\\s+/g, ' ').trim();
     const rounds = [...document.querySelectorAll('section[id^="round-"]')];
     return {
       inertModuleReferences: document.querySelectorAll('script[type="module"]').length,
@@ -1058,6 +1058,20 @@ try {
       byteArchitectureCorrection: text.toLowerCase().includes('strict utf-8 is an input/output constraint') &&
         text.includes('BLT dynamic byte patches') &&
         text.includes('not implemented or proven'),
+      computeBackends: document.querySelector('#compute-backends') &&
+        text.includes('Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?') &&
+        text.includes('JavaScript CPU · FP32 reference') &&
+        text.includes('JavaScript Number with accumulation rounded by Math.fround') &&
+        text.includes('JavaScript CPU · INT8 stored weights') &&
+        text.includes('Optional WebAssembly CPU') &&
+        text.includes('WebGPU · INT8 storage with floating-point WGSL') &&
+        text.includes('WebGPU · packed INT8 DP4a') &&
+        text.includes('WebGPU · packed INT4 storage') &&
+        text.includes('WebAssembly is optional and is not required for WebGPU'),
+      computeMeasurementLimits: text.includes('Battery percentage, elapsed time, and operation counts are proxies, not joules') &&
+        text.includes('total measured energy per correctly completed task') &&
+        text.includes('Optional · not native INT4') &&
+        text.includes('native INT4 arithmetic'),
       industryResearch: Boolean(document.querySelector('#industry-applications')) &&
         document.querySelector('#industry-applications ol')?.querySelectorAll('li').length === 10,
       humanBoundaries: text.includes('The human remains the 12th Gate'),
@@ -1071,6 +1085,8 @@ try {
   assert.equal(staticResearchAudit.roundCount, 7);
   assert.equal(staticResearchAudit.allRoundsNamed, true);
   assert.equal(staticResearchAudit.byteArchitectureCorrection, true);
+  assert.equal(staticResearchAudit.computeBackends, true);
+  assert.equal(staticResearchAudit.computeMeasurementLimits, true);
   assert.equal(staticResearchAudit.industryResearch, true);
   assert.equal(staticResearchAudit.humanBoundaries, true);
   assert.equal(staticResearchAudit.iPhonePending, true);
@@ -1095,12 +1111,22 @@ try {
   );
   const staticEvidenceAudit = await staticEvidencePage.evaluate(`(() => {
     const main = document.querySelector('main#route-reading');
-    const text = main?.innerText || '';
+    const text = (main?.innerText || '').replace(/\\s+/g, ' ').trim();
     return {
       inertModuleReferences: document.querySelectorAll('script[type="module"]').length,
       sevenRounds: document.querySelectorAll('section[id^="round-"]').length === 7,
       history: text.includes('19/20') && text.includes('One output changed'),
       architectureCorrection: text.includes('BLT dynamic byte patches') && text.includes('not implemented or proven'),
+      computeBackends: document.querySelector('#compute-backends') &&
+        text.includes('Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?') &&
+        text.includes('JavaScript CPU · FP32 reference') &&
+        text.includes('JavaScript Number with accumulation rounded by Math.fround') &&
+        text.includes('JavaScript CPU · INT8 stored weights') &&
+        text.includes('Optional WebAssembly CPU') &&
+        text.includes('WebGPU · packed INT8 DP4a') &&
+        text.includes('WebGPU · packed INT4 storage'),
+      computeMeasurementLimits: text.includes('Battery percentage, elapsed time, and operation counts are proxies, not joules') &&
+        text.includes('No claim of lower energy or iPhone GPU support is established'),
       phoneNotClaimed: text.includes('No physical iPhone result is available') &&
         text.includes('Physical iPhone acceptance is a separate pending gate'),
       viewportWidth: window.innerWidth,
@@ -1111,6 +1137,8 @@ try {
   assert.equal(staticEvidenceAudit.sevenRounds, true);
   assert.equal(staticEvidenceAudit.history, true);
   assert.equal(staticEvidenceAudit.architectureCorrection, true);
+  assert.equal(staticEvidenceAudit.computeBackends, true);
+  assert.equal(staticEvidenceAudit.computeMeasurementLimits, true);
   assert.equal(staticEvidenceAudit.phoneNotClaimed, true);
   assert.ok(staticEvidenceAudit.pageWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticEvidenceTarget });
@@ -1169,7 +1197,7 @@ try {
       path: "/evidence/",
       key: "evidence",
       heading: "Research & testing",
-      required: ["What the evidence says so far", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+      required: ["What the evidence says so far", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
     },
     {
       path: "/labs/",

@@ -25,6 +25,61 @@
       "Release checks to keep open: deployment/build parity; model size and hash verification; saved-weight retention and corruption recovery; airplane-mode inference; physical timing, battery and thermal observations; concurrent workloads; independent math checks; safety; accessibility; and generated-mockup comparison.",
       "Browser tests do not substitute for iPhone Safari Home Screen, VoiceOver, airplane-mode, battery, thermal, or timing checks on the actual phone."
     ],
+    "computeDirection": {
+      "eyebrow": "8 December 2026 · research checkpoint, not implementation",
+      "heading": "Compare compute paths, not backend labels",
+      "questionLabel": "Central research question",
+      "question": "Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?",
+      "intro": "This is a staged research plan. Keep the JavaScript reference backend; compare alternatives on the same pinned model, inputs, decoding settings, and task rubric. WebAssembly is optional and is not required for WebGPU.",
+      "backendHeading": "Backend matrix",
+      "backends": [
+        {
+          "title": "JavaScript CPU · FP32 reference",
+          "status": "Implemented · preserve as baseline",
+          "details": "Model tensors and outputs use Float32Array; projection multiplication and addition use JavaScript Number with accumulation rounded by Math.fround. Keep this baseline and fallback; it is not a native WGSL or WASM kernel."
+        },
+        {
+          "title": "JavaScript CPU · INT8 stored weights",
+          "status": "Implemented · dequantized F32",
+          "details": "Weights are stored in INT8 form, then dequantized for floating-point computation. This reduces file size; it is not native INT8 arithmetic."
+        },
+        {
+          "title": "Optional WebAssembly CPU",
+          "status": "Proposed · not implemented",
+          "details": "A possible optimized CPU fallback. Each build must name its actual arithmetic, such as scalar F32, SIMD F32, or a tested integer kernel; WASM alone does not identify the arithmetic."
+        },
+        {
+          "title": "WebGPU · INT8 storage with floating-point WGSL",
+          "status": "Proposed · not implemented",
+          "details": "Shaders may unpack stored INT8 weights and apply scales, then perform floating-point operations. Smaller stored weights do not make this native INT8 compute."
+        },
+        {
+          "title": "WebGPU · packed INT8 DP4a",
+          "status": "Optional · feature-gated",
+          "details": "Use packed 8-bit dot products only when packed_4x8_integer_dot_product is available. Detect support, report it, and fall back otherwise; browser and device support varies."
+        },
+        {
+          "title": "WebGPU · packed INT4 storage",
+          "status": "Optional · not native INT4",
+          "details": "Pack 4-bit values, then explicitly expand them to 8-bit lanes for a supported DP4a path or dequantize to floating point. Do not describe either route as native INT4 arithmetic."
+        }
+      ],
+      "sequenceHeading": "Proposed stages",
+      "sequence": [
+        "Preserve and measure both JavaScript CPU baselines on one fixed, hashed model and identical test workloads.",
+        "If useful, compare an optional WASM CPU backend and disclose the exact arithmetic used by its kernels.",
+        "Prototype WebGPU with floating-point WGSL first; then test optional packed INT8 DP4a and packed INT4 expansion with feature detection and graceful fallback.",
+        "Begin with one model on one device. Only then study two models on one device, two physical devices, specialization, and a bounded mesh; count network and coordination costs."
+      ],
+      "measurementHeading": "What a fair comparison measures",
+      "measurements": [
+        "Record model storage bytes, peak memory where measurable, time to first output, throughput, task quality, workload identity, artifact hashes, actual backend, and fallback reason.",
+        "On physical devices, record battery observations and external temperature separately. Battery percentage, elapsed time, and operation counts are proxies, not joules.",
+        "Report total measured energy per correctly completed task only when joules were actually measured and task quality is comparable. Include network, coordination, synchronization, retries, idle work, and infrastructure costs where measurable; otherwise mark them unknown."
+      ],
+      "routingNote": "Future G4LO energy-aware routing should consider measured efficiency and quality, available resource budgets, and human authorization—not speed alone. This routing policy is proposed, not implemented.",
+      "limitNote": "No WebGPU or WASM inference backend is currently implemented. No claim of lower energy or iPhone GPU support is established; Safari/WebGPU compatibility and all physical iPhone, battery, thermal, and energy measurements remain pending."
+    },
     "sourceLinks": [
       {
         "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/research/december-7-master-traceability.md",

@@ -76,6 +76,9 @@ about current Archon capabilities.
 - [`docs/four-arm-byte-research-protocol.md`](docs/four-arm-byte-research-protocol.md) —
   a proposed, not-yet-run BPE/UTF-8-byte research design, gated on physical
   iPhone acceptance.
+- [`docs/archon-webgpu-wasm-research-direction-2026-12-08.md`](docs/archon-webgpu-wasm-research-direction-2026-12-08.md) —
+  the dated browser CPU/WASM/WebGPU backend matrix, proposed comparison stages,
+  measurement boundaries, and current blockers.
 - [`docs/research-review-001.md`](docs/research-review-001.md) — curated sources,
   research goals, and limits on transferring literature or device claims to
   Archon.

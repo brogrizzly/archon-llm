@@ -568,6 +568,74 @@ function ResearchPage() {
             </nav>
           </div>
         </section>
+        <section
+          id="compute-backends"
+          className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12"
+          aria-labelledby="compute-backends-title"
+          data-testid="compute-backend-research"
+        >
+          <div className="rounded-sm border border-morgan-line bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              {routeCopy.research.computeDirection.eyebrow}
+            </p>
+            <h2 id="compute-backends-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              {routeCopy.research.computeDirection.heading}
+            </h2>
+            <blockquote className="mt-4 border-l-2 border-morgan-coral pl-4">
+              <p className="text-sm font-semibold text-morgan-coral">
+                {routeCopy.research.computeDirection.questionLabel}
+              </p>
+              <p className="mt-1 text-lg font-semibold leading-7">
+                {routeCopy.research.computeDirection.question}
+              </p>
+            </blockquote>
+            <p className="mt-4 max-w-3xl leading-7 text-morgan-muted">
+              {routeCopy.research.computeDirection.intro}
+            </p>
+            <h3 className="mt-6 text-xl font-bold">
+              {routeCopy.research.computeDirection.backendHeading}
+            </h3>
+            <ul className="mt-3 grid gap-3 md:grid-cols-2">
+              {routeCopy.research.computeDirection.backends.map((backend) => (
+                <li className="border border-morgan-line p-4" key={backend.title}>
+                  <h4 className="font-semibold">{backend.title}</h4>
+                  <p className="mt-1 font-code text-xs uppercase tracking-wide text-morgan-cyan">
+                    {backend.status}
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-morgan-muted">{backend.details}</p>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-6 text-xl font-bold">
+              {routeCopy.research.computeDirection.sequenceHeading}
+            </h3>
+            <ol className="mt-2 list-decimal space-y-2 pl-6 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.computeDirection.sequence.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+            <h3 className="mt-6 text-xl font-bold">
+              {routeCopy.research.computeDirection.measurementHeading}
+            </h3>
+            <ul className="mt-2 list-disc space-y-2 pl-6 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.computeDirection.measurements.map((measurement) => (
+                <li key={measurement}>{measurement}</li>
+              ))}
+            </ul>
+            <p className="mt-4 border-l-2 border-morgan-cyan pl-3 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.computeDirection.routingNote}
+            </p>
+            <p className="mt-3 border-l-2 border-morgan-coral pl-3 text-sm leading-6 text-morgan-muted">
+              {routeCopy.research.computeDirection.limitNote}
+            </p>
+            <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="WebGPU research references">
+              <a className="underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-webgpu-wasm-research-direction-2026-12-08.md" target="_blank" rel="noreferrer">
+                Read the dated project checkpoint
+              </a>
+              <a className="underline underline-offset-4" href="https://gpuweb.github.io/gpuweb/wgsl/" target="_blank" rel="noreferrer">W3C WGSL specification</a>
+              <a className="underline underline-offset-4" href="https://developer.mozilla.org/en-US/docs/Web/API/WGSLLanguageFeatures" target="_blank" rel="noreferrer">WGSL feature detection</a>
+              <a className="underline underline-offset-4" href="https://developer.chrome.com/blog/new-in-webgpu-123" target="_blank" rel="noreferrer">DP4a WGSL reference</a>
+            </nav>
+          </div>
+        </section>
         <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the research page…</div>}>
           <ResearchRounds language="en-US" />
           <IndustryApplications />
