@@ -2,6 +2,9 @@
   "en-US": {
     "copy": {
       "tagline": "A language model you can inspect.",
+      "researchQuestion": "Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?",
+      "researchHypothesisLabel": "Research hypothesis",
+      "researchHypothesis": "Small models running on personal devices may share intelligence to finish a task using less electricity overall. We have not proved it, and coordinating models could use more energy.",
       "journeyHeading": "Learn, Experiment, Inspect, Launch",
       "journeyDescription": "A guided path through the ideas and evidence behind Archon.",
       "progressLabel": "Journey progress",
@@ -164,6 +167,9 @@
   "en-GB": {
     "copy": {
       "tagline": "A language model you can inspect.",
+      "researchQuestion": "Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?",
+      "researchHypothesisLabel": "Research hypothesis",
+      "researchHypothesis": "Small models running on personal devices may share intelligence to finish a task using less electricity overall. We have not proved it, and coordinating models could use more energy.",
       "journeyHeading": "Learn, Experiment, Inspect, Launch",
       "journeyDescription": "A guided path through the ideas and evidence behind Archon.",
       "progressLabel": "Journey progress",
@@ -303,6 +309,9 @@
   "es": {
     "copy": {
       "tagline": "Un modelo de lenguaje que puedes inspeccionar.",
+      "researchQuestion": "¿Puede un grupo de pequeñas IA que trabajan juntas hacer el trabajo de una gran IA sin consumir tanta electricidad?",
+      "researchHypothesisLabel": "Hipótesis de investigación",
+      "researchHypothesis": "Varios modelos pequeños en dispositivos personales podrían compartir información para completar una tarea con menos electricidad en total. No lo hemos demostrado; coordinarlos también podría consumir más energía.",
       "journeyHeading": "Aprender, experimentar, inspeccionar y probar",
       "journeyDescription": "Un recorrido guiado por las ideas y las pruebas de Archon.",
       "progressLabel": "Progreso del recorrido",
@@ -442,6 +451,9 @@
   "fr": {
     "copy": {
       "tagline": "Un modèle de langage que vous pouvez inspecter.",
+      "researchQuestion": "Un groupe de petites IA travaillant ensemble peut-il faire le travail d’une grande IA sans consommer autant d’électricité ?",
+      "researchHypothesisLabel": "Hypothèse de recherche",
+      "researchHypothesis": "De petits modèles sur des appareils personnels pourraient partager leur intelligence pour accomplir une tâche avec moins d’électricité au total. Ce n’est pas démontré, et leur coordination peut aussi consommer plus d’énergie.",
       "journeyHeading": "Apprendre, expérimenter, inspecter, lancer",
       "journeyDescription": "Un parcours guidé parmi les idées et les preuves d’Archon.",
       "progressLabel": "Progression du parcours",
@@ -581,6 +593,9 @@
   "ja": {
     "copy": {
       "tagline": "中身を調べられる言語モデル。",
+      "researchQuestion": "小さなAIたちが協力すれば、ひとつの大きなAIと同じ仕事を、より少ない電力でできるでしょうか？",
+      "researchHypothesisLabel": "研究仮説",
+      "researchHypothesis": "個人の端末で動く小さなモデルが知識を共有すれば、全体の電力を減らせるかもしれません。まだ実証されておらず、連携にかえって電力がかかる可能性もあります。",
       "journeyHeading": "学ぶ・試す・確かめる・起動する",
       "journeyDescription": "Archonの考え方と証拠をたどるガイドです。",
       "progressLabel": "学習の進捗",
@@ -720,6 +735,9 @@
   "ko": {
     "copy": {
       "tagline": "살펴볼 수 있는 언어 모델.",
+      "researchQuestion": "작은 AI 여러 개가 함께 일하면 큰 AI 하나의 일을 더 적은 전기로 해낼 수 있을까요?",
+      "researchHypothesisLabel": "연구 가설",
+      "researchHypothesis": "개인 기기에서 실행되는 작은 모델들이 지식을 나누어 과제를 수행하면 전체 전기를 덜 쓸 수도 있습니다. 아직 입증되지 않았으며, 모델을 조정하는 데 오히려 전기가 더 들 수도 있습니다.",
       "journeyHeading": "배우고, 실험하고, 확인하고, 실행하기",
       "journeyDescription": "Archon의 아이디어와 근거를 따라가는 안내입니다.",
       "progressLabel": "학습 진행",
@@ -859,6 +877,9 @@
   "ko": {
     "copy": {
       "tagline": "살펴볼 수 있는 언어 모델.",
+      "researchQuestion": "작은 AI 여러 개가 함께 일하면 큰 AI 하나의 일을 더 적은 전기로 해낼 수 있을까요?",
+      "researchHypothesisLabel": "연구 가설",
+      "researchHypothesis": "개인 기기에서 실행되는 작은 모델들이 지식을 나누어 과제를 수행하면 전체 전기를 덜 쓸 수도 있습니다. 아직 입증되지 않았으며, 모델을 조정하는 데 오히려 전기가 더 들 수도 있습니다.",
       "journeyHeading": "배우고, 실험하고, 확인하고, 실행하기",
       "journeyDescription": "Archon의 아이디어와 근거를 따라가는 안내입니다.",
       "progressLabel": "학습 진행",
@@ -998,6 +1019,9 @@
   "uk": {
     "copy": {
       "tagline": "Мовна модель, яку можна перевірити.",
+      "researchQuestion": "Чи можуть кілька малих ШІ разом виконати роботу одного великого ШІ, витративши менше електроенергії?",
+      "researchHypothesisLabel": "Дослідницька гіпотеза",
+      "researchHypothesis": "Малі моделі на особистих пристроях можуть ділитися знаннями й виконувати завдання з меншими загальними витратами електроенергії. Це ще не доведено, а координація може збільшити споживання.",
       "journeyHeading": "Навчайтеся, експериментуйте, перевіряйте, запускайте",
       "journeyDescription": "Покроковий шлях через ідеї та докази Archon.",
       "progressLabel": "Прогрес навчання",

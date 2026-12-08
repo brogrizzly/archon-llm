@@ -263,7 +263,6 @@ const homeCopy: Record<SiteLanguage, {
   researchTesting: string;
   badge: string;
   title: string;
-  intro: string;
   goal: string;
   goalText: string;
   guide: string;
@@ -284,7 +283,6 @@ const homeCopy: Record<SiteLanguage, {
     researchTesting: 'Research & testing',
     badge: 'Independent experiment · iPhone-first',
     title: 'A language model you can inspect.',
-    intro: 'Can we build useful AI that runs locally, consumes fewer resources and shows its work?',
     goal: 'Battery is truth.',
     goalText: 'Design goal: reduce energy per generated token. No iPhone measurement yet.',
     guide: 'Read the beginner guide', tryDemo: 'Try the text generator',
@@ -304,7 +302,6 @@ const homeCopy: Record<SiteLanguage, {
     researchTesting: 'Research & testing',
     badge: 'Independent experiment · iPhone-first',
     title: 'A language model you can inspect.',
-    intro: 'Can we build useful AI that runs locally, consumes fewer resources and shows its work?',
     goal: 'Battery is truth.',
     goalText: 'Design goal: reduce energy per generated token. No iPhone measurement yet.',
     guide: 'Read the beginner guide', tryDemo: 'Try the text generator',
@@ -324,7 +321,6 @@ const homeCopy: Record<SiteLanguage, {
     researchTesting: 'Investigación y pruebas',
     badge: 'Experimento independiente · pregunta centrada en iPhone',
     title: 'Un modelo de lenguaje que puedes inspeccionar.',
-    intro: '¿Podemos crear una IA útil que funcione localmente, use menos recursos y muestre cómo llega a sus respuestas?',
     goal: 'La batería dice la verdad.',
     goalText: 'Meta de diseño: reducir la energía por token generado. Aún no hay mediciones en iPhone.',
     guide: 'Leer la guía para principiantes', tryDemo: 'Probar el generador de texto',
@@ -344,7 +340,6 @@ const homeCopy: Record<SiteLanguage, {
     researchTesting: 'Recherche et tests',
     badge: 'Expérience indépendante · approche iPhone d’abord',
     title: 'Un modèle linguistique que vous pouvez inspecter.',
-    intro: 'Peut-on créer une IA utile qui fonctionne localement, consomme moins de ressources et montre son travail ?',
     goal: 'La batterie dit la vérité.',
     goalText: 'Objectif de conception : réduire l’énergie par jeton généré. Pas encore de mesure sur iPhone.',
     guide: 'Lire le guide pour débuter', tryDemo: 'Essayer le générateur de texte',
@@ -364,7 +359,6 @@ const homeCopy: Record<SiteLanguage, {
     researchTesting: '研究とテスト',
     badge: '独立した実験 · iPhoneを起点に考える',
     title: '調べられる言語モデル。',
-    intro: '役立つAIを端末内で動かし、資源の使用を抑え、その処理を示すことはできるでしょうか。',
     goal: 'バッテリーが真実を示す。',
     goalText: '設計目標：生成トークンあたりのエネルギーを減らすこと。iPhoneでの測定はまだありません。',
     guide: '初心者向けガイドを読む', tryDemo: '文章生成を試す',
@@ -384,7 +378,6 @@ const homeCopy: Record<SiteLanguage, {
     researchTesting: '연구 및 테스트',
     badge: '독립 실험 · 아이폰부터 살펴보기',
     title: '살펴볼 수 있는 언어 모델.',
-    intro: '유용한 AI를 기기 안에서 실행하고, 자원을 적게 쓰며, 어떻게 답했는지 보여줄 수 있을까요?',
     goal: '배터리가 진실을 보여줍니다.',
     goalText: '설계 목표: 생성 토큰당 에너지 사용을 줄이는 것입니다. 아직 iPhone에서 측정하지 않았습니다.',
     guide: '초보자 안내 읽기', tryDemo: '텍스트 생성기 체험하기',
@@ -404,7 +397,6 @@ const homeCopy: Record<SiteLanguage, {
     researchTesting: 'Дослідження й тестування',
     badge: 'Незалежний експеримент · спершу питання iPhone',
     title: 'Мовна модель, яку можна перевірити.',
-    intro: 'Чи можна створити корисний ШІ, що працює локально, споживає менше ресурсів і показує свою роботу?',
     goal: 'Батарея показує правду.',
     goalText: 'Мета розробки: зменшити енергію на згенерований токен. На iPhone це ще не вимірювали.',
     guide: 'Прочитати пояснення для початківців', tryDemo: 'Спробувати генератор тексту',
@@ -968,7 +960,10 @@ function AppContent() {
             <h1 id="hero-title" className="hero-title">{learnContent.copy.tagline}</h1>
             <p className="home-positioning" data-testid="home-positioning">{presentation.positioning}</p>
             <p className="home-subtitle" data-testid="home-subtitle">{presentation.subtitle}</p>
-            <p className="home-question" data-testid="home-question">{text.intro}</p>
+            <p className="home-question" data-testid="home-question">{learnContent.copy.researchQuestion}</p>
+            <p className="home-research-hypothesis" data-testid="home-research-hypothesis">
+              <strong>{learnContent.copy.researchHypothesisLabel}:</strong> {learnContent.copy.researchHypothesis}
+            </p>
             <div className="energy-goal" data-testid="energy-per-token-goal">
               <p className="energy-goal-title font-code">{text.goal}</p>
               <p className="energy-goal-copy">{text.goalText}</p>

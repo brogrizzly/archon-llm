@@ -15,6 +15,8 @@
   .static-reader h2 { margin: 0 0 .6rem; font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.15; }
   .static-reader p { max-width: 68ch; }
   .static-reader .static-lead { font-size: clamp(1.1rem, 4vw, 1.4rem); font-weight: 700; }
+  .static-reader .static-hypothesis { max-width: 68ch; margin: .5rem 0 1rem; border-left: 2px solid #ff927e; padding-left: .75rem; color: #b8c3c2; }
+  .static-reader .static-hypothesis strong { color: #ffb19f; }
   .static-reader .static-panel { margin-top: 1rem; padding: 1rem; border: 1px solid #36565a; background: #10363b; }
   .static-reader .static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
   .static-reader .static-destinations { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1rem 0; }
@@ -62,7 +64,9 @@
   <h1>A language model you can inspect.</h1>
   <p class="static-lead">An inspectable AI research prototype with experimental quantized inference.</p>
   <p class="static-lead">Small enough to run. Transparent enough to inspect. Rigorous enough to test.</p>
-  <p>Can we build useful AI that runs locally, uses the resources people already have, and shows what it did? Archon is agentic software in development. Its language model is one component, not the whole system.</p>
+  <p class="static-lead" data-testid="home-question"><!-- ARCHON_RESEARCH_QUESTION --></p>
+  <p class="static-hypothesis"><strong><!-- ARCHON_RESEARCH_HYPOTHESIS_LABEL -->:</strong> <!-- ARCHON_RESEARCH_HYPOTHESIS --></p>
+  <p>Archon is agentic software in development. Its language model is one component, not the whole system.</p>
   <p><strong>Battery is truth.</strong> Reducing energy per generated token is a design goal. No physical iPhone battery or energy measurement is available yet.</p>
   <section class="static-panel" aria-labelledby="static-evidence">
     <p class="static-kicker">Historical results · host computer, not iPhone</p>

@@ -53,6 +53,9 @@ export type TriangleDoctrineData = {
 
 export type LearnJourneyCopy = {
   tagline: string;
+  researchQuestion: string;
+  researchHypothesisLabel: string;
+  researchHypothesis: string;
   journeyHeading: string;
   journeyDescription: string;
   progressLabel: string;
@@ -295,6 +298,10 @@ export function LearnJourney({
         <div className="lj-intro">
           <p className="lj-eyebrow">{copy.journeyDescription}</p>
           <h2 id="beginner-title">{copy.journeyHeading}</h2>
+          <p className="lj-research-question">{copy.researchQuestion}</p>
+          <p className="lj-research-hypothesis">
+            <strong>{copy.researchHypothesisLabel}:</strong> {copy.researchHypothesis}
+          </p>
         </div>
 
         <nav className="lj-steps" aria-label={copy.stageNamesLabel} data-testid="journey-stage-navigation">

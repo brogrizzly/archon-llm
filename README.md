@@ -27,6 +27,17 @@ for current implementation boundaries.
 > proposed 2B configuration remains unapproved. Anchor's G4LO formula is
 > recorded, while its execution semantics remain incomplete.
 
+## Central research question
+
+> “Can a bunch of little AIs working together do the job of one big AI without
+> burning as much electricity?”
+
+We are testing the hypothesis that small models running on personal devices can
+share intelligence to complete a task with less total electricity. This has not
+been proved; coordinating models could use more energy. Distributed execution,
+shared intelligence, and lower total energy are research questions, not claims
+about current Archon capabilities.
+
 ## Project areas
 
 - [`anchor/`](anchor/README.md) — the mathematical specification and

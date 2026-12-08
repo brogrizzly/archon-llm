@@ -22,6 +22,17 @@ appears before the five-stage learning journey:
 5. **Launch** — the existing hosted text demo, local Device Lab, and static
    mathematics guide, with their limitations stated.
 
+The homepage and guided explanation also carry Archon's central research
+question, exactly:
+
+> Can a bunch of little AIs working together do the job of one big AI without
+> burning as much electricity?
+
+The plain-language hypothesis is that small models running on personal devices
+could share intelligence to complete a task with less total electricity. This
+is not a proven result; coordination could instead increase energy use. Archon
+has no current evidence that distributed small models save electricity.
+
 Every lesson has a plain-language explanation, everyday example, exercise, and
 an explanation of how the idea relates to Archon. Readers can switch among
 beginner, intermediate, and technical explanations, move forward and back, use
@@ -35,6 +46,8 @@ languages, large text, math display, and high contrast. The entry page, guided
 journey, glossary, and G4LO exercise are translated into English (US), English
 (UK), Spanish, French, Japanese, Korean, and Ukrainian. Research & testing,
 Device Lab, and the hosted text demo remain in English.
+The research question and its hypothesis appear in the homepage and guided
+explainer in those supported languages.
 
 ## Static and interactive boundary
 
@@ -95,11 +108,13 @@ The workspace production build completed. A headless Chrome 155 browser audit
 passed all four routes (`/`, `/evidence/`, `/labs/`, `/math/`) at 390 × 844 and
 1440 × 1000, both with JavaScript and with JavaScript disabled. It verified the
 static homepage landmarks, glossary, lessons, navigation and evidence; keyboard
-journey navigation; the Spanish language selection across a reload; the
+journey navigation; the exact central research question and its labelled,
+unproven small-model energy hypothesis in both interactive and static HTML;
+the Spanish language selection across a reload; the
 illustrative probability and storage controls; and the hosted demo without
 loading the local benchmark or model weights on the first view. The measured
-first view transferred 677,412 bytes, including 487,383 JavaScript bytes;
-first contentful paint was 452 ms and the app-ready marker was 774 ms in this
+first view transferred 681,689 bytes, including 490,137 JavaScript bytes;
+first contentful paint was 376 ms and the app-ready marker was 703 ms in this
 browser run. These are one-run local browser measurements, not a device or
 production benchmark.
 

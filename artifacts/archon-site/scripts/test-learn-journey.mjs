@@ -73,11 +73,20 @@ for (const locale of locales) {
   assert.ok(data.copy.weightOverheadNote.trim());
   assert.ok(data.copy.doctrineDisclaimer.trim());
   assert.ok(data.copy.launchDemoDescription.trim());
+  assert.ok(data.copy.researchQuestion.trim(), `${locale} research question`);
+  assert.ok(data.copy.researchHypothesisLabel.trim(), `${locale} research hypothesis label`);
+  assert.ok(data.copy.researchHypothesis.trim(), `${locale} research hypothesis`);
   assert.ok(data.copy.readingLevels.beginner && data.copy.readingLevels.intermediate && data.copy.readingLevels.technical);
 }
 
 const english = content["en-US"];
 assert.equal(english.copy.tagline, "A language model you can inspect.");
+assert.equal(
+  english.copy.researchQuestion,
+  "Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?",
+);
+assert.match(english.copy.researchHypothesis, /personal devices may share intelligence/);
+assert.match(english.copy.researchHypothesis, /not proved/i);
 assert.deepEqual(
   english.nextWord.choices.map(({ text, probability }) => [text, probability]),
   [["mat", 55], ["floor", 25], ["chair", 15], ["moon", 5]],
@@ -99,6 +108,8 @@ assert.doesNotMatch(rendered, /<script\b/i, "static learning journey must not re
 assert.match(rendered, /<section[^>]+aria-labelledby="static-learn-title"/);
 assert.match(rendered, /<nav[^>]+aria-label=/);
 assert.match(rendered, /<h2 id="static-learn-title">Learn, Experiment, Inspect, Launch<\/h2>/);
+assert.match(rendered, /Can a bunch of little AIs working together do the job of one big AI without burning as much electricity\?/);
+assert.match(rendered, /Small models running on personal devices may share intelligence/);
 assert.match(rendered, /id="learn-discover"/);
 assert.match(rendered, /id="learn-understand"/);
 assert.match(rendered, /id="learn-experiment"/);
@@ -113,6 +124,8 @@ assert.match(rendered, /static-term-triangle-doctrine/);
 assert.match(rendered, /<details class="static-level">/);
 assert.match(template, /<!-- ARCHON_LEARN_JOURNEY_STATIC -->/);
 assert.match(template, /A language model you can inspect\./);
+assert.match(template, /ARCHON_RESEARCH_QUESTION/);
+assert.match(template, /ARCHON_RESEARCH_HYPOTHESIS/);
 assert.match(template, /Historical evidence · 4 December 2026/);
 assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 assert.match(css, /min-height: 48px/);

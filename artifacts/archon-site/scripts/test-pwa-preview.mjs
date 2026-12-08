@@ -973,6 +973,9 @@ try {
       headerNavigationCount: main?.querySelectorAll('header nav a').length ?? 0,
       headline: main?.querySelector('h1')?.textContent?.trim(),
       journeySection: main?.querySelector('#learn-journey')?.innerText?.trim(),
+      researchQuestionVisible: text.includes('Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?'),
+      researchHypothesisVisible: text.includes('Small models running on personal devices may share intelligence to finish a task using less electricity overall.') &&
+        text.includes('coordinating models could use more energy'),
       glossaryTerms: terms.filter((term) => text.includes(term)),
       glossaryCount: main?.querySelectorAll('#static-glossary dt').length ?? 0,
       stageCount: main?.querySelectorAll('.static-journey-nav a').length ?? 0,
@@ -1005,6 +1008,8 @@ try {
   assert.equal(staticHomeAudit.headline, "A language model you can inspect.");
   assert.ok(staticHomeAudit.journeySection.includes("A programme follows rules"));
   assert.equal(staticHomeAudit.glossaryTerms.length, 11);
+  assert.equal(staticHomeAudit.researchQuestionVisible, true);
+  assert.equal(staticHomeAudit.researchHypothesisVisible, true);
   assert.equal(staticHomeAudit.glossaryCount, 28);
   assert.equal(staticHomeAudit.stageCount, 5);
   assert.equal(staticHomeAudit.mathHref, "/math/");
@@ -1791,7 +1796,8 @@ try {
       headline: document.querySelector("#hero-title")?.textContent?.trim(),
       positioning: document.querySelector("[data-testid='home-positioning']")?.textContent?.trim(),
       subtitle: document.querySelector("[data-testid='home-subtitle']")?.textContent?.trim(),
-      intro: document.querySelector("[data-testid='home-question']")?.textContent?.trim(),
+      researchQuestion: document.querySelector("[data-testid='home-question']")?.textContent?.trim(),
+      researchHypothesis: document.querySelector("[data-testid='home-research-hypothesis']")?.textContent?.trim(),
       links,
       researchRoute: links.some((link) => link.href === "/evidence/"),
       evidenceRoute: links.some((link) => link.href === "/labs/"),
@@ -1823,7 +1829,9 @@ try {
   assert.equal(readingPath.headline, "A language model you can inspect.");
   assert.equal(readingPath.positioning, "An inspectable AI research prototype with experimental quantized inference.");
   assert.equal(readingPath.subtitle, "Small enough to run. Transparent enough to inspect. Rigorous enough to test.");
-  assert.equal(readingPath.intro, "Can we build useful AI that runs locally, consumes fewer resources and shows its work?");
+  assert.equal(readingPath.researchQuestion, "Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?");
+  assert.match(readingPath.researchHypothesis, /personal devices may share intelligence/);
+  assert.match(readingPath.researchHypothesis, /not proved|not proven/i);
   assert.equal(readingPath.links.length, 3);
   assert.equal(readingPath.journeyStages.length, 5);
   assert.equal(readingPath.researchRoute, true);

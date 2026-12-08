@@ -30,6 +30,10 @@ const staticHomeSource = await readFile(
   path.join(packageRoot, "scripts/landing-page-template.html"),
   "utf8",
 );
+const manifestWriterSource = await readFile(
+  path.join(packageRoot, "scripts/write-offline-manifest.mjs"),
+  "utf8",
+);
 const staticResearchSource = await readFile(
   path.join(packageRoot, "public/research/index.html"),
   "utf8",
@@ -286,9 +290,14 @@ assert.match(appSource, /href=\{labsPageUrl\}/);
 assert.doesNotMatch(appSource, /Open Research &amp; testing[\s\S]{0,300}href=\{evidencePageUrl\}[\s\S]{0,300}Open evidence and labs/);
 assert.match(staticResearchSource, /id="industry-applications"/);
 assert.match(
-  appSource,
-  /Can we build useful AI that runs locally, consumes fewer resources and shows its work\?/,
+  journeyCopySource,
+  /Can a bunch of little AIs working together do the job of one big AI without burning as much electricity\?/,
 );
+assert.match(appSource, /learnContent\.copy\.researchQuestion/);
+assert.match(appSource, /learnContent\.copy\.researchHypothesis/);
+assert.match(staticHomeSource, /ARCHON_RESEARCH_QUESTION/);
+assert.match(staticHomeSource, /ARCHON_RESEARCH_HYPOTHESIS/);
+assert.match(manifestWriterSource, /staticResearchCopy\.researchQuestion/);
 assert.match(appSource, /agentic software|you can inspect\./i);
 assert.match(appSource, /language model is one component/);
 assert.match(journeyCopySource, /deterministic checks and human authority are separate design goals/);

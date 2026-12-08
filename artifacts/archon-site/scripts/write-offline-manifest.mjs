@@ -134,6 +134,24 @@ let landingTemplate = await readFile(landingTemplatePath, "utf8");
 const journeyCopyByLocale = JSON.parse(
   await readFile(path.join(siteDir, "src/content/learn-journey-copy.json"), "utf8"),
 );
+const staticResearchCopy = journeyCopyByLocale["en-GB"].copy;
+const escapeHtml = (value) =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+for (const [marker, value] of [
+  ["<!-- ARCHON_RESEARCH_QUESTION -->", staticResearchCopy.researchQuestion],
+  ["<!-- ARCHON_RESEARCH_HYPOTHESIS_LABEL -->", staticResearchCopy.researchHypothesisLabel],
+  ["<!-- ARCHON_RESEARCH_HYPOTHESIS -->", staticResearchCopy.researchHypothesis],
+]) {
+  if (landingTemplate.split(marker).length !== 2) {
+    throw new Error(`Static homepage must contain exactly one ${marker} marker.`);
+  }
+  landingTemplate = landingTemplate.replace(marker, escapeHtml(value));
+}
 const explainerCopySource = await readFile(
   path.join(siteDir, "src/components/project-explainer-copy.ts"),
   "utf8",

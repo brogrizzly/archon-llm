@@ -111,6 +111,8 @@ export function renderLearnJourneyStatic(data, glossaryEntries) {
     <p class="static-kicker">${escapeHtml(copy.journeyDescription)}</p>
     <h2 id="static-learn-title">${escapeHtml(copy.journeyHeading)}</h2>
     <p class="static-lead">${escapeHtml(copy.tagline)}</p>
+    <p class="static-lead">${escapeHtml(copy.researchQuestion)}</p>
+    <p class="static-hypothesis"><strong>${escapeHtml(copy.researchHypothesisLabel)}:</strong> ${escapeHtml(copy.researchHypothesis)}</p>
     <nav class="static-journey-nav" aria-label="${escapeHtml(copy.stageNamesLabel)}">
       <ol>${stages.map((stage) => `<li><a href="#learn-${escapeHtml(stage.id)}">${escapeHtml(stage.label)}</a></li>`).join("")}</ol>
     </nav>

@@ -81,6 +81,9 @@ html[data-high-contrast="high"] .learn-journey {
   text-transform: uppercase;
 }
 .lj-intro h2 { margin: .5rem 0 0; max-width: 20ch; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; }
+.lj-research-question { max-width: 48ch; margin: .8rem 0 0; color: var(--lj-coral); font-size: clamp(1.15rem, 2.6vw, 1.45rem); font-weight: 650; line-height: 1.4; }
+.lj-research-hypothesis { max-width: 68ch; margin: .55rem 0 0; border-left: 2px solid var(--lj-line); padding-left: .75rem; color: var(--lj-muted); font-size: .98rem; line-height: 1.55; }
+.lj-research-hypothesis strong { color: var(--lj-coral); }
 
 .lj-steps { position: relative; margin: .6rem 0 2.3rem; }
 .lj-steps ol { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; list-style: none; margin: 0; padding: 0; }
