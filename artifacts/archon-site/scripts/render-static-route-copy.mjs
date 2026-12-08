@@ -38,6 +38,12 @@ function flatten(value, prefix = "") {
 }
 
 const routeStrings = new Map(flatten(copy));
+const computeDirectionKeys = [...routeStrings.keys()].filter((key) =>
+  key.startsWith("research.computeDirection."),
+);
+const utf8PilotKeys = [...routeStrings.keys()].filter((key) =>
+  key.startsWith("research.utf8Pilot.") && !key.endsWith(".href"),
+);
 
 function replaceMarkedCopy(html, keys, fileName) {
   let output = html;
@@ -66,7 +72,7 @@ function replaceMarkedCopy(html, keys, fileName) {
 const routeFiles = [
   {
     file: "scripts/landing-page-template.html",
-    keys: ["home.pilotEvidenceNote"],
+    keys: ["home.pilotEvidenceNote", "home.pilotEvidenceLink"],
   },
   {
     file: "public/evidence/index.html",
@@ -93,7 +99,9 @@ const routeFiles = [
       "research.sourceLinks.5.label",
       "research.sourceLinks.6.label",
       "research.sourceLinks.7.label",
-      "labs.runtimePublicBpe"
+      "labs.runtimePublicBpe",
+      ...computeDirectionKeys,
+      ...utf8PilotKeys,
     ],
   },
   {
@@ -121,6 +129,8 @@ const routeFiles = [
       "research.sourceLinks.5.label",
       "research.sourceLinks.6.label",
       "research.sourceLinks.7.label",
+      ...computeDirectionKeys,
+      ...utf8PilotKeys,
     ],
   },
   {

@@ -74,6 +74,98 @@
         </details>
         <p>Full research records: <a data-route-copy="research.sourceLinks.0.label" href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/december-7-master-traceability.md">Master December 7 traceability checklist</a> · <a data-route-copy="research.sourceLinks.1.label" href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-backpropagation-stages-01-07-v0.1.md">Stage 01–07 equations, fixtures, and tests</a> · <a data-route-copy="research.sourceLinks.2.label" href="/labs/#backpropagation-research-experiments">Open the deterministic Backpropagation Lab</a> · <a data-route-copy="research.sourceLinks.3.label" href="/math/#backprop-research">Read the static math guide</a> · <a data-route-copy="research.sourceLinks.4.label" href="https://github.com/brogrizzly/archon-llm/blob/main/artifacts/archon-site/scripts/test-pwa-preview.mjs">PWA and browser test runner</a> · <a data-route-copy="research.sourceLinks.5.label" href="https://github.com/brogrizzly/archon-llm/blob/main/artifacts/archon-site/scripts/test-release-routing.mjs">Release route and model-integrity tests</a> · <a data-route-copy="research.sourceLinks.6.label" href="https://github.com/brogrizzly/archon-llm/blob/main/lib/anchor-core/test/g4lo-345-fixture.test.ts">3–4–5 fixture tests</a> · <a data-route-copy="research.sourceLinks.7.label" href="https://github.com/brogrizzly/archon-llm/blob/main/docs/evidence-pilot-evaluation.md">Three-seed evaluation record</a>.</p>
       </section>
+      <section id="compute-backends" class="panel" aria-labelledby="compute-backends-title" data-testid="compute-backend-research">
+        <p class="kicker" data-route-copy="research.computeDirection.eyebrow">8 December 2026 · research checkpoint, not implementation</p>
+        <h2 id="compute-backends-title" data-route-copy="research.computeDirection.heading">Compare compute paths, not backend labels</h2>
+        <blockquote class="runtime-note">
+          <strong data-route-copy="research.computeDirection.questionLabel">Central research question</strong>
+          <p data-route-copy="research.computeDirection.question">Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?</p>
+        </blockquote>
+        <p data-route-copy="research.computeDirection.intro">This is a staged research plan. Keep the JavaScript reference backend; compare alternatives on the same pinned model, inputs, decoding settings, and task rubric. WebAssembly is optional and is not required for WebGPU.</p>
+        <h3 data-route-copy="research.computeDirection.backendHeading">Backend matrix</h3>
+        <div class="grid">
+          <article class="panel"><h4 data-route-copy="research.computeDirection.backends.0.title">JavaScript CPU · FP32 reference</h4><p class="kicker" data-route-copy="research.computeDirection.backends.0.status">Implemented · preserve as baseline</p><p data-route-copy="research.computeDirection.backends.0.details">Model tensors and outputs use Float32Array; projection multiplication and addition use JavaScript Number with accumulation rounded by Math.fround. Keep this baseline and fallback; it is not a native WGSL or WASM kernel.</p></article>
+          <article class="panel"><h4 data-route-copy="research.computeDirection.backends.1.title">JavaScript CPU · INT8 stored weights</h4><p class="kicker" data-route-copy="research.computeDirection.backends.1.status">Implemented · dequantized F32</p><p data-route-copy="research.computeDirection.backends.1.details">Weights are stored in INT8 form, then dequantized for floating-point computation. This reduces file size; it is not native INT8 arithmetic.</p></article>
+          <article class="panel"><h4 data-route-copy="research.computeDirection.backends.2.title">Optional WebAssembly CPU</h4><p class="kicker" data-route-copy="research.computeDirection.backends.2.status">Proposed · not implemented</p><p data-route-copy="research.computeDirection.backends.2.details">A possible optimized CPU fallback. Each build must name its actual arithmetic, such as scalar F32, SIMD F32, or a tested integer kernel; WASM alone does not identify the arithmetic.</p></article>
+          <article class="panel"><h4 data-route-copy="research.computeDirection.backends.3.title">WebGPU · INT8 storage with floating-point WGSL</h4><p class="kicker" data-route-copy="research.computeDirection.backends.3.status">Proposed · not implemented</p><p data-route-copy="research.computeDirection.backends.3.details">Shaders may unpack stored INT8 weights and apply scales, then perform floating-point operations. Smaller stored weights do not make this native INT8 compute.</p></article>
+          <article class="panel"><h4 data-route-copy="research.computeDirection.backends.4.title">WebGPU · packed INT8 DP4a</h4><p class="kicker" data-route-copy="research.computeDirection.backends.4.status">Optional · feature-gated</p><p data-route-copy="research.computeDirection.backends.4.details">Use packed 8-bit dot products only when packed_4x8_integer_dot_product is available. Detect support, report it, and fall back otherwise; browser and device support varies.</p></article>
+          <article class="panel"><h4 data-route-copy="research.computeDirection.backends.5.title">WebGPU · packed INT4 storage</h4><p class="kicker" data-route-copy="research.computeDirection.backends.5.status">Optional · not native INT4</p><p data-route-copy="research.computeDirection.backends.5.details">Pack 4-bit values, then explicitly expand them to 8-bit lanes for a supported DP4a path or dequantize to floating point. Do not describe either route as native INT4 arithmetic.</p></article>
+        </div>
+        <h3 data-route-copy="research.computeDirection.sequenceHeading">Proposed stages</h3>
+        <ol>
+          <li data-route-copy="research.computeDirection.sequence.0">Preserve and measure both JavaScript CPU baselines on one fixed, hashed model and identical test workloads.</li>
+          <li data-route-copy="research.computeDirection.sequence.1">If useful, compare an optional WASM CPU backend and disclose the exact arithmetic used by its kernels.</li>
+          <li data-route-copy="research.computeDirection.sequence.2">Prototype WebGPU with floating-point WGSL first; then test optional packed INT8 DP4a and packed INT4 expansion with feature detection and graceful fallback.</li>
+          <li data-route-copy="research.computeDirection.sequence.3">Begin with one model on one device. Only then study two models on one device, two physical devices, specialization, and a bounded mesh; count network and coordination costs.</li>
+        </ol>
+        <h3 data-route-copy="research.computeDirection.measurementHeading">What a fair comparison measures</h3>
+        <ul>
+          <li data-route-copy="research.computeDirection.measurements.0">Record model storage bytes, peak memory where measurable, time to first output, throughput, task quality, workload identity, artifact hashes, actual backend, and fallback reason.</li>
+          <li data-route-copy="research.computeDirection.measurements.1">On physical devices, record battery observations and external temperature separately. Battery percentage, elapsed time, and operation counts are proxies, not joules.</li>
+          <li data-route-copy="research.computeDirection.measurements.2">Report total measured energy per correctly completed task only when joules were actually measured and task quality is comparable. Include network, coordination, synchronization, retries, idle work, and infrastructure costs where measurable; otherwise mark them unknown.</li>
+        </ul>
+        <p class="panel" data-route-copy="research.computeDirection.routingNote">Future G4LO energy-aware routing should consider measured efficiency and quality, available resource budgets, and human authorization—not speed alone. This routing policy is proposed, not implemented.</p>
+        <p class="runtime-note" data-route-copy="research.computeDirection.limitNote">No WebGPU or WASM inference backend is currently implemented. No claim of lower energy or iPhone GPU support is established; Safari/WebGPU compatibility and all physical iPhone, battery, thermal, and energy measurements remain pending.</p>
+        <nav aria-label="WebGPU research references">
+          <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-webgpu-wasm-research-direction-2026-12-08.md">Dated project checkpoint</a> ·
+          <a href="https://gpuweb.github.io/gpuweb/wgsl/">W3C WGSL specification</a> ·
+          <a href="https://developer.mozilla.org/en-US/docs/Web/API/WGSLLanguageFeatures">WGSL feature detection</a> ·
+          <a href="https://developer.chrome.com/blog/new-in-webgpu-123">DP4a WGSL reference</a>
+        </nav>
+      </section>
+      <section id="direct-utf8-postmortem" class="panel" aria-labelledby="direct-utf8-postmortem-title" data-testid="direct-utf8-postmortem">
+        <p class="kicker" data-route-copy="research.utf8Pilot.eyebrow">8 December 2026 · hypothesis checkpoint</p>
+        <h2 id="direct-utf8-postmortem-title" data-route-copy="research.utf8Pilot.heading">Why did the direct UTF-8 pilot miss its target?</h2>
+        <p class="runtime-note" data-route-copy="research.utf8Pilot.unknown">We know the scores. We do not know why the pilot missed its target. No causal explanation has been established.</p>
+        <p data-route-copy="research.utf8Pilot.architecture">The recorded run manifest lists 54,096 parameters; 2 layers; hidden size 48; intermediate size 96; 4 attention heads; 2 key/value heads; head dimension 12; vocabulary 258; context 96; and an 8-byte output cap. These configuration values do not explain the outcome.</p>
+        <p data-route-copy="research.utf8Pilot.grading">The frozen synthetic test set had 20 answers in 10 present/absent pairs. The grader trims each generated answer and requires exact string equality. A pair counts only when both answers are correct. The target was at least 9/10 complete pairs and no invented count for missing values.</p>
+        <h3 data-route-copy="research.utf8Pilot.resultsHeading">Observed held-out scores</h3>
+        <div class="grid">
+          <article class="panel"><h4 data-route-copy="research.utf8Pilot.results.0.seed">Seed 11</h4><p data-route-copy="research.utf8Pilot.results.0.answers">15/20 exact answers</p><p data-route-copy="research.utf8Pilot.results.0.pairs">5/10 complete pairs</p></article>
+          <article class="panel"><h4 data-route-copy="research.utf8Pilot.results.1.seed">Seed 22</h4><p data-route-copy="research.utf8Pilot.results.1.answers">12/20 exact answers</p><p data-route-copy="research.utf8Pilot.results.1.pairs">2/10 complete pairs</p></article>
+          <article class="panel"><h4 data-route-copy="research.utf8Pilot.results.2.seed">Seed 33</h4><p data-route-copy="research.utf8Pilot.results.2.answers">13/20 exact answers</p><p data-route-copy="research.utf8Pilot.results.2.pairs">3/10 complete pairs</p></article>
+        </div>
+        <p data-route-copy="research.utf8Pilot.resultSummary">None of the three seeds met the 9/10 target. All three avoided invented numeric counts for missing-value cases. This is a narrow synthetic task, not a general language-ability or energy result.</p>
+        <details>
+          <summary data-route-copy="research.utf8Pilot.hypothesesHeading">Hypotheses only—not findings</summary>
+          <ul>
+            <li data-route-copy="research.utf8Pilot.hypotheses.0">Byte segmentation and tracking Unicode characters or record/item boundaries may make some examples harder.</li>
+            <li data-route-copy="research.utf8Pilot.hypotheses.1">The pilot's residual-stream or attention-head capacity may be too narrow; the recorded dimensions alone do not establish this.</li>
+            <li data-route-copy="research.utf8Pilot.hypotheses.2">Producing an exact count may impose a burden that a small next-byte model handles poorly.</li>
+            <li data-route-copy="research.utf8Pilot.hypotheses.3">Strict paired grading may amplify per-answer misses; the ten-pair sample and three-seed variation may also make scores unstable.</li>
+            <li data-route-copy="research.utf8Pilot.hypotheses.4">Length extrapolation or positional effects may affect some prompts or generated answers.</li>
+            <li data-route-copy="research.utf8Pilot.hypotheses.5">Training data, optimization settings, checkpoint selection, or interactions among them may matter.</li>
+          </ul>
+        </details>
+        <p data-route-copy="research.utf8Pilot.pairCaveat">If both answers had the same accuracy p and their errors were independent, the chance of both being right would be p². Those assumptions have not been established here; do not use p² to explain these scores.</p>
+        <p data-route-copy="research.utf8Pilot.lengthCaveat">UTF-8 bytes per BPE token varies with language, script, and content. Measure actual sequence lengths on the same examples; do not assume a fixed conversion ratio.</p>
+        <details>
+          <summary data-route-copy="research.utf8Pilot.ablationsHeading">Proposed controlled tests</summary>
+          <ol>
+            <li data-route-copy="research.utf8Pilot.ablations.0">Report per-question exact correctness and complete-pair correctness.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.1">Compare ASCII and multibyte UTF-8 examples with task structure held fixed.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.2">Ablate explicit record, item, and answer boundaries.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.3">Report results by input/output length bucket; test context and position limits separately.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.4">Add independent seeds and held-out examples before drawing conclusions about variance.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.5">Compare compact BPE and direct UTF-8 at matched parameter and compute budgets on the same frozen workload.</li>
+            <li data-route-copy="research.utf8Pilot.ablations.6">Compare direct generation with deterministic MathCore extraction and independent validation; this is a proposal, not an existing integration.</li>
+          </ol>
+        </details>
+        <blockquote class="runtime-note"><p data-route-copy="research.utf8Pilot.principle">Don't spend electricity predicting what you can calculate.</p></blockquote>
+        <p data-route-copy="research.utf8Pilot.principleNote">This is a research principle, not a measured energy result. Compare the full cost of generation, calculation, validation, retries, and data movement.</p>
+        <p data-route-copy="research.utf8Pilot.energyNote">Preserve the failed baseline. Compare measured energy per correctly completed task only when joules are measured and quality is comparable; keep elapsed time, battery observations, and operation counts as separate proxies.</p>
+        <p data-route-copy="research.utf8Pilot.bltNote">BLT dynamic patching remains an unimplemented research candidate, not a diagnosis or selected architecture. Any future test must measure training, inference, memory, patch-selection, and coordination overhead.</p>
+        <h3 data-route-copy="research.utf8Pilot.sourcesHeading">Evidence and implementation sources</h3>
+        <nav aria-label="Direct UTF-8 pilot sources">
+          <a data-route-copy="research.utf8Pilot.sources.0.label" href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/direct-utf8-pilot-postmortem-2026-12-08.md">Full dated hypothesis checkpoint</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.1.label" href="https://github.com/brogrizzly/archon-llm/blob/main/docs/evidence-pilot-evaluation.md">Frozen evaluation report</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.2.label" href="https://github.com/brogrizzly/archon-llm/blob/main/docs/model-card.md">Model card and configuration boundary</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.3.label" href="https://github.com/brogrizzly/archon-llm/blob/main/evals/evidence/train.py">Training, selection, and exact-pair grading</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.4.label" href="https://github.com/brogrizzly/archon-llm/blob/main/evals/evidence/prepare.py">Frozen synthetic split preparation</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.5.label" href="https://github.com/brogrizzly/archon-llm/blob/main/archon/tests/test_evidence_pilot.py">Evidence-pilot regression tests</a> ·
+          <a data-route-copy="research.utf8Pilot.sources.6.label" href="https://github.com/brogrizzly/archon-llm/releases/download/owner-authorized-pilot-2026-12-03/owner-authorized-pilot-2026-12-03.zip">CC0 reproducibility archive</a>
+        </nav>
+      </section>
       <p class="runtime-note" data-route-copy="labs.runtimePublicBpe">Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.</p>
       <nav aria-label="Evidence page navigation">
         <a href="#round-01">Seven research rounds</a>

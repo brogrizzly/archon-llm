@@ -50,6 +50,11 @@ invented count on a missing-value case. All three seeds avoided invented
 counts, but **0/3 met the accuracy target**. The target was not met; these
 results do not support a reliability or generalization claim.
 
+The cause of the missed target is unknown. The recorded dimensions and scores
+do not establish a mechanism. A dated checkpoint lists testable hypotheses and
+proposed controlled ablations without treating them as findings:
+[`research/direct-utf8-pilot-postmortem-2026-12-08.md`](research/direct-utf8-pilot-postmortem-2026-12-08.md).
+
 All 20 start-state outputs per seed were `::::::::` and stopped at the
 8-byte cap: no correct answers or complete pairs, but no empty outputs. The
 selected held-out outputs stopped at EOS; the complete raw prompts, expected
