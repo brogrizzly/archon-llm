@@ -150,6 +150,12 @@ html[data-high-contrast="high"] .learn-journey {
 .lj-interactive-card { border: 1px solid var(--lj-line); border-top: 3px solid var(--lj-cyan); background: rgb(9 39 43 / .76); padding: 1.1rem; }
 .lj-interactive-card h3 { margin: .55rem 0 .85rem; font-size: 1.2rem; line-height: 1.25; }
 .lj-experiment-stack { display: grid; grid-column: 3; gap: .8rem; align-self: start; }
+.lj-level-activity { grid-column: 2 / 4; border: 1px solid var(--lj-line); border-left: 3px solid var(--lj-cyan); background: var(--lj-panel); padding: 1rem; }
+.lj-level-activity > summary { min-height: 44px; cursor: pointer; font-weight: 700; }
+.lj-level-activity ol { margin: .75rem 0 0; padding-left: 1.4rem; color: var(--lj-muted); }
+.lj-level-activity li { margin: .35rem 0; }
+.lj-level-activity pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--lj-page); border: 1px solid var(--lj-line); padding: .75rem; font: .78rem/1.5 ui-monospace, monospace; }
+.lj-level-activity a { display: inline-flex; min-height: 44px; align-items: center; color: var(--lj-cyan); text-decoration: underline; text-underline-offset: .18em; }
 .lj-word-demo { margin-top: .15rem; }
 .lj-prompt-label { margin: 0; color: var(--lj-muted); font-size: .8rem; }
 .lj-prompt { margin: .25rem 0 1rem; color: var(--lj-lime); font-size: 1.15rem; }
@@ -223,7 +229,7 @@ html[data-high-contrast="high"] .learn-journey {
   .lj-main { grid-template-columns: 1fr; gap: 1rem; }
   .lj-stage-index { order: 0; }
   .lj-lesson { order: 1; }
-  .lj-experiment-stack, .lj-inspection-stack, .lj-launch-actions { grid-column: 1; }
+  .lj-experiment-stack, .lj-inspection-stack, .lj-launch-actions, .lj-level-activity { grid-column: 1; }
   .lj-inspection-stack { grid-template-columns: 1fr; }
   .lj-glossary dl { grid-template-columns: 1fr; }
   .lj-pagination { gap: .5rem; }

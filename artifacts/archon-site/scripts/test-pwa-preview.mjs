@@ -672,6 +672,47 @@ try {
   assert.match(triangleStageAudit.points, /A=\(0,0\).*B=\(4,0\).*C=\(0,3\)/);
   assert.match(triangleStageAudit.labLink, /offline-phone-slice-01/);
   assert.equal(triangleStageAudit.probabilityExampleHidden, true);
+  assert.ok(
+    await onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
+    "Technical reading mode must expose the strict JSON contract.",
+  );
+  await onlinePage.evaluate(`(() => {
+    const level = document.querySelector('[data-testid="select-journey-reading-level"]');
+    level.value = 'intermediate';
+    level.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-intermediate-activity"]'))`),
+    "intermediate reading mode calculation trace",
+  );
+  assert.equal(
+    await onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
+    false,
+  );
+  await onlinePage.evaluate(`(() => {
+    const level = document.querySelector('[data-testid="select-journey-reading-level"]');
+    level.value = 'beginner';
+    level.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-beginner-activity"]'))`),
+    "beginner reading mode guided glossary action",
+  );
+  await clickElement(onlinePage, '[data-testid="journey-beginner-activity"] button');
+  assert.equal(
+    await onlinePage.evaluate(`!document.querySelector('#lj-glossary')?.hidden`),
+    true,
+    "Beginner reading mode must open the linked glossary entry.",
+  );
+  await onlinePage.evaluate(`(() => {
+    const level = document.querySelector('[data-testid="select-journey-reading-level"]');
+    level.value = 'technical';
+    level.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
+    "technical reading mode restored",
+  );
   await clickElement(onlinePage, '[data-testid="journey-stage-launch"]');
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('.lj-word-demo') && document.querySelector('.lj-weight-demo'))`),

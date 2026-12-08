@@ -122,6 +122,16 @@ export type LearnJourneyProps = {
 const stageOrder: JourneyStageId[] = ["discover", "understand", "experiment", "inspect", "launch"];
 const gigabyte = 1_000_000_000;
 const journeyStorageKey = "archon-learn-journey-v1";
+const triangleJsonExample = JSON.stringify({
+  schema: "archon.triangle.v1",
+  operation: "triangle.measure",
+  unit: "unitless",
+  points: {
+    A: { x: 0, y: 0 },
+    B: { x: 4, y: 0 },
+    C: { x: 0, y: 3 },
+  },
+}, null, 2);
 
 function readSavedJourneyPreferences() {
   if (typeof window === "undefined") return {};
@@ -246,7 +256,7 @@ export function LearnJourney({
   };
 
   return (
-    <section id="plain-language" className="learn-journey" lang={language} aria-labelledby="beginner-title">
+    <section id="plain-language" className="learn-journey" lang={language} aria-labelledby="beginner-title" data-reading-level={readingLevel}>
       <div className="lj-shell">
         <div className="lj-utility">
           <button
@@ -449,6 +459,44 @@ export function LearnJourney({
               <p className="lj-speech-privacy">{copy.speechPrivacyNote}</p>
             </div>
           </article>
+
+          {activeStage === "experiment" && readingLevel === "beginner" && (
+            <aside className="lj-level-activity" data-testid="journey-beginner-activity">
+              <h4>{currentLesson.heading}</h4>
+              <p>{currentLesson.example}</p>
+              <button
+                type="button"
+                className="lj-secondary-button"
+                onClick={() => {
+                  const firstTerm = currentLesson.glossaryTerms[0];
+                  setRequestedGlossaryTerm(firstTerm ?? null);
+                  setGlossaryOpen(true);
+                }}
+              >
+                {copy.glossaryButton}
+              </button>
+            </aside>
+          )}
+          {activeStage === "experiment" && readingLevel === "intermediate" && (
+            <details className="lj-level-activity" open data-testid="journey-intermediate-activity">
+              <summary>{copy.exerciseLabel}</summary>
+              <p>{currentLesson.explanations.intermediate}</p>
+              <ol>
+                <li><code>A=(0,0), B=(4,0), C=(0,3)</code></li>
+                <li><code>|det(B−A,C−A)| / 2 = 6</code></li>
+                <li><code>|AB| + |BC| + |CA| = 4 + 5 + 3 = 12</code></li>
+              </ol>
+            </details>
+          )}
+          {activeStage === "experiment" && readingLevel === "technical" && (
+            <details className="lj-level-activity" data-testid="journey-technical-activity">
+              <summary>{currentLesson.heading}</summary>
+              <p>{currentLesson.explanations.technical}</p>
+              <pre>{triangleJsonExample}</pre>
+              <p><code>UTF-8 input limit: 2,048 bytes · duplicate keys and unknown fields rejected</code></p>
+              <a href={`${links.lab}#offline-phone-slice-01`}>{copy.launchLabLabel}</a>
+            </details>
+          )}
 
           {activeStage === "experiment" && (
             <div className="lj-experiment-stack">

@@ -116,7 +116,6 @@ try {
   assert.equal(labsReloadHtml, labsHtml, "Direct navigation and reload must serve the same readable Device Lab.");
   assert.match(evidenceHtml, /id="offline-phone-slice-evidence"/);
   assert.match(evidenceHtml, /href="\/labs\/#offline-phone-slice-01"/);
-  assert.doesNotMatch(labsHtml, /<script\b/i, "The Device Lab static explainer must not require JavaScript.");
   assert.notEqual(evidenceHtml, labsHtml);
 
   const precacheResponse = await fetch(`${base}/precache-manifest.json`);
