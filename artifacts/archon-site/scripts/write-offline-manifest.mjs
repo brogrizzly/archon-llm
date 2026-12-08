@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
+import { renderLearnJourneyStatic } from "./render-learn-journey-static.mjs";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const workspaceRoot = path.resolve(siteDir, "../..");
@@ -128,7 +130,70 @@ if (
 ) {
   throw new Error("The built homepage root and module entry point could not be located.");
 }
-const landingTemplate = await readFile(landingTemplatePath, "utf8");
+let landingTemplate = await readFile(landingTemplatePath, "utf8");
+const journeyCopyByLocale = JSON.parse(
+  await readFile(path.join(siteDir, "src/content/learn-journey-copy.json"), "utf8"),
+);
+const explainerCopySource = await readFile(
+  path.join(siteDir, "src/components/project-explainer-copy.ts"),
+  "utf8",
+);
+const compiledExplainerCopy = ts.transpile(explainerCopySource, {
+  module: ts.ModuleKind.CommonJS,
+  target: ts.ScriptTarget.ES2022,
+});
+const loadedExplainerCopy = { exports: {} };
+new Function("exports", "require", "module", compiledExplainerCopy)(
+  loadedExplainerCopy.exports,
+  () => {
+    throw new Error("Static glossary copy must not load runtime dependencies.");
+  },
+  loadedExplainerCopy,
+);
+const baseGlossary = loadedExplainerCopy.exports
+  .getProjectExplainerCopy("en-GB")
+  .glossary;
+const baseGlossaryIds = [
+  "model",
+  "training",
+  "prompt",
+  "inference",
+  "checkpoint",
+  "seed",
+  "held-out-test-pair",
+  "validation-set",
+  "token",
+  "utf-8-byte",
+  "eos",
+  "archon",
+  "archon-llm",
+  "anchor",
+  "mathcore",
+  "proofgate",
+  "ledger",
+  "g4lo",
+  "morgan",
+  "independent-quantized-model",
+  "blt",
+];
+if (baseGlossary.length !== baseGlossaryIds.length) {
+  throw new Error("Static homepage and interactive glossary term counts do not match.");
+}
+const staticGlossary = [
+  ...baseGlossary.map((entry, index) => ({
+    id: baseGlossaryIds[index],
+    ...entry,
+  })),
+  ...journeyCopyByLocale["en-GB"].extraGlossary,
+];
+const journeyMarker = "<!-- ARCHON_LEARN_JOURNEY_STATIC -->";
+if (landingTemplate.split(journeyMarker).length !== 2) {
+  throw new Error("Static homepage must contain exactly one learning journey marker.");
+}
+landingTemplate = landingTemplate.replace(
+  journeyMarker,
+  renderLearnJourneyStatic(journeyCopyByLocale["en-GB"], staticGlossary),
+);
 const landingDocument = `${html.slice(0, rootContentStart)}\n${landingTemplate}\n${html.slice(rootCloseStart)}`;
 await writeFile(path.join(outputDir, "index.html"), landingDocument, "utf8");
 const homepageHtml = await readFile(path.join(outputDir, "index.html"), "utf8");

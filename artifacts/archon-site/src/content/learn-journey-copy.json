@@ -1,0 +1,1137 @@
+{
+  "en-US": {
+    "copy": {
+      "tagline": "A language model you can inspect.",
+      "journeyHeading": "Learn, Experiment, Inspect, Launch",
+      "journeyDescription": "A guided path through the ideas and evidence behind Archon.",
+      "progressLabel": "Journey progress",
+      "stagePosition": "Step {current} of {total}",
+      "previous": "Back",
+      "next": "Next",
+      "readingLevelLabel": "Reading level",
+      "readingLevels": { "beginner": "Beginner", "intermediate": "Intermediate", "technical": "Technical" },
+      "glossaryButton": "Open glossary",
+      "glossaryHeading": "Glossary",
+      "glossaryClose": "Close glossary",
+      "readAloud": "Read this lesson aloud",
+      "stopReading": "Stop reading",
+      "speechUnsupported": "Read-aloud is not available in this browser.",
+      "speechPrivacyNote": "Read-aloud uses a voice supplied by your browser or device; voice processing depends on that system.",
+      "lessonLabel": "The idea",
+      "exampleLabel": "Everyday example",
+      "exerciseLabel": "Try this",
+      "connectionLabel": "Where Archon fits",
+      "glossaryLinksLabel": "Words to look up",
+      "takeawayLabel": "Keep in mind",
+      "nextWordHeading": "Choose a possible next word",
+      "nextWordPromptLabel": "The prompt",
+      "nextWordDisclaimer": "Illustration only: these percentages are supplied for this lesson. They are not live model inference or measured model probabilities.",
+      "selectedChoice": "You selected",
+      "weightHeading": "Estimate raw weight storage",
+      "parameterCountLabel": "Hypothetical parameter count",
+      "weightFormula": "Bytes ≈ parameters × bits per weight ÷ 8; decimal GB = bytes ÷ 1,000,000,000.",
+      "weightOverheadNote": "At 2,000,000,000 parameters: FP32 8 GB, FP16 4 GB, INT8 2 GB, INT4 1 GB. These are hypothetical weight bytes only; overhead is excluded.",
+      "doctrineHeading": "Explore the Triangle Doctrine",
+      "doctrineSubtitle": "Select a role to inspect its place in this proposed human-governed workflow.",
+      "doctrineRoles": {
+        "probability": { "name": "Probability proposes", "description": "The language model suggests a candidate." },
+        "mathcore": { "name": "MathCore validates", "description": "Check only claims that have a defined independent test." },
+        "ledger": { "name": "Ledger remembers", "description": "A proposed inspectable history; this interaction stores nothing." },
+        "human": { "name": "Human authorizes", "description": "A person decides whether a consequential action may proceed." }
+      },
+      "doctrineDisclaimer": "This is a simulation, not an authorization system. MathCore cannot verify every kind of truth; the Ledger here is not persistent; clicking a role changes no external state. Human authority remains necessary.",
+      "simulationLabel": "Teaching simulation",
+      "resetSimulation": "Reset",
+      "simulationState": "{count} of {total} roles explored",
+      "completedLabel": "Journey complete",
+      "stageNamesLabel": "Learning stages",
+      "launchDemoLabel": "Open the hosted text demo",
+      "launchLabLabel": "Open the local Device Lab",
+      "launchMathLabel": "Read the static math guide",
+      "launchDemoDescription": "The hosted 94,528-parameter text pilot needs an internet connection and runs on Replit. It is not the proposed 2B model.",
+      "interactiveIndexes": { "nextWord": "01 / SUPPLIED EXAMPLE", "weight": "02 / HYPOTHETICAL STORAGE", "doctrine": "01 / PROPOSED WORKFLOW" }
+    },
+    "stages": [
+      { "id": "discover", "label": "Discover", "title": "Rules, learning and likely words", "summary": "Start with the difference between fixed instructions and learned predictions." },
+      { "id": "understand", "label": "Understand", "title": "Numbers, text and two model jobs", "summary": "See what parameters, tokens, UTF-8, training and inference mean." },
+      { "id": "experiment", "label": "Experiment", "title": "Try a probability table and a size estimate", "summary": "Interact with supplied examples without mistaking them for live inference." },
+      { "id": "inspect", "label": "Inspect", "title": "Check claims, calculations and authority", "summary": "Separate a model proposal from a calculation and a human decision." },
+      { "id": "launch", "label": "Launch", "title": "Choose what to try today", "summary": "Know what runs online, what can run locally, and what still needs a real device." }
+    ],
+    "lessons": {
+      "discover": {
+        "heading": "A program follows rules; a language model predicts text.",
+        "explanations": {
+          "beginner": "Conventional software follows instructions people wrote. An AI model uses patterns learned from examples. A language model predicts likely text; likely does not mean true.",
+          "intermediate": "A conventional program executes specified operations. A language model maps context to a distribution over possible next tokens, then a decoding rule selects or samples output.",
+          "technical": "The model computes scores from learned parameters and context, then decoding produces a sequence. Statistical plausibility is not evidence, proof, intent or authority."
+        },
+        "example": "A calculator applies a fixed rule to 2 + 2. A phone keyboard may suggest the next word from context; the suggestion can still be wrong.",
+        "exercise": "Write down one answer that a fixed calculator can check, then one autocomplete suggestion that needs a person to verify.",
+        "archonConnection": "Archon is agentic software in development. Its probabilistic language model is one component; deterministic checks and human authority are separate design goals.",
+        "takeaway": "A prediction is not proof.",
+        "glossaryTerms": ["model", "archon", "archon-llm", "probability"]
+      },
+      "understand": {
+        "heading": "A model uses parameters, text encodings and two different processes.",
+        "explanations": {
+          "beginner": "Parameters are learned numbers. A tokenizer turns text into model-specific tokens; UTF-8 encodes text as bytes, which is a different job. Training adjusts parameters from examples; inference uses saved parameters to produce an output.",
+          "intermediate": "A checkpoint stores parameter values and configuration. Tokenization maps text to vocabulary IDs, while UTF-8 represents text as bytes. Training updates parameters; inference runs the chosen checkpoint without updating it.",
+          "technical": "UTF-8 is a byte encoding, not a tokenizer architecture. Token IDs depend on a vocabulary and tokenizer. Training applies an optimization procedure to parameters; inference evaluates a fixed checkpoint and decoding policy."
+        },
+        "example": "The word “café” has four Unicode letters and five UTF-8 bytes. Its token count depends on the tokenizer; do not guess it from the byte count.",
+        "exercise": "Compare the characters in “café” with its five UTF-8 bytes. Then explain why a tokenizer may split it differently.",
+        "archonConnection": "Archon has a small BPE pilot and a separate direct-UTF-8 counting experiment. The direct-byte results missed their target; BLT and hybrid designs remain research candidates, not implementations.",
+        "takeaway": "Bytes, tokens, training and inference are not interchangeable terms.",
+        "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
+      },
+      "experiment": {
+        "heading": "A probability example can teach without running a model.",
+        "explanations": {
+          "beginner": "A language model can assign different chances to possible next words. The example below uses fixed numbers chosen for teaching. The storage calculator estimates weight files for a hypothetical model.",
+          "intermediate": "The four supplied next-word values form an illustrative distribution. They are not produced by Archon. The size estimate multiplies parameter count by bits per weight and excludes runtime and training overhead.",
+          "technical": "The next-token values are static pedagogical inputs, not logits or calibrated probabilities from inference. Storage is a lower-bound estimate for raw packed weights using decimal GB; formats and metadata can add overhead."
+        },
+        "example": "For “The cat sat on the …”, this lesson supplies 55% mat, 25% floor, 15% chair and 5% moon. The 2B calculator gives 8/4/2/1 GB of raw weights for FP32/FP16/INT8/INT4.",
+        "exercise": "Choose a word in the fixed example. Then change the hypothetical parameter count and compare the four storage estimates.",
+        "archonConnection": "The public pilot has 94,528 parameters, not 2B. Its stored INT8 file is dequantized for floating-point computation; this calculator does not measure runtime, accuracy or energy.",
+        "takeaway": "An estimate or simulation is not an experiment result.",
+        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+      },
+      "inspect": {
+        "heading": "A claim, a calculation and an authorization are different.",
+        "explanations": {
+          "beginner": "A language model can produce a plausible but false or unsupported statement; this is often called a hallucination. A calculator can check a defined equation, but it cannot decide whether every claim is true or whether an action is allowed.",
+          "intermediate": "G4LO treats claims, outputs, logs and state skeptically. A defined fixture such as √(3² + 4²) = 5 mm can be checked independently; unresolved meanings and real-world authorization require separate evidence and a human.",
+          "technical": "The Triangle Doctrine proposes Probability proposes, MathCore validates checkable claims, Ledger remembers, and Human authorizes. MathCore's domain is bounded by explicit tests; this diagram is a simulation, not a universal verifier or connected ProofGate."
+        },
+        "example": "If a model says a displacement is 5 mm for steps of 3 mm and 4 mm, square, add and take the square root. The fixture checks that calculation, not the source data or every meaning in G4LO.",
+        "exercise": "Check 3² + 4² = 25 and √25 = 5. Then name one question arithmetic alone cannot answer: who may authorize an action?",
+        "archonConnection": "The existing geometry exercise shows one bounded check. Anchor, MathCore, ProofGate and a persistent Ledger describe the wider design; this teaching simulation does not connect to them.",
+        "takeaway": "Verification has a scope, and a human remains the authorizing gate.",
+        "glossaryTerms": ["hallucination", "g4lo", "mathcore", "proofgate", "ledger", "triangle-doctrine"]
+      },
+      "launch": {
+        "heading": "Try the prototype without confusing it with the goal.",
+        "explanations": {
+          "beginner": "Local AI means the model runs on your device rather than sending each inference to a hosted service. Today’s hosted text demo needs internet. The local lab requires you to choose verified files and start an experiment.",
+          "intermediate": "Offline use requires both a cached app shell and model files saved by an explicit user action. Browser storage can be evicted. No physical iPhone inference, battery, thermal or VoiceOver result is claimed.",
+          "technical": "The site hosts a 94,528-parameter smoke-test model and provides user-triggered local experiments with public verified bundles. The proposed 2,013,399,040-parameter model is not trained; browser checks do not establish Safari or device behavior."
+        },
+        "example": "A downloaded reference book can open in airplane mode after it is saved. A web app also needs its app files and model weights available locally; either can be missing or evicted.",
+        "exercise": "Open the Device Lab instructions. Check the manual iPhone list, but leave device, battery, heat and VoiceOver results pending until a real phone test is performed.",
+        "archonConnection": "The hosted pilot is available now with internet. Local inference is a user-triggered experiment, not a finished 2B model or proof of privacy, efficiency or offline reliability.",
+        "takeaway": "Choose the demo or local lab; neither represents the full research goal.",
+        "glossaryTerms": ["local-ai", "inference", "archon", "independent-quantized-model"]
+      }
+    },
+    "nextWord": {
+      "prompt": "The cat sat on the",
+      "choices": [
+        { "text": "mat", "probability": 55 },
+        { "text": "floor", "probability": 25 },
+        { "text": "chair", "probability": 15 },
+        { "text": "moon", "probability": 5 }
+      ]
+    },
+    "weightCalculator": {
+      "parameterCount": 2000000000,
+      "formats": [
+        { "id": "FP32", "bitsPerWeight": 32 },
+        { "id": "FP16", "bitsPerWeight": 16 },
+        { "id": "INT8", "bitsPerWeight": 8 },
+        { "id": "INT4", "bitsPerWeight": 4 }
+      ]
+    },
+    "triangleDoctrine": {
+      "roles": [
+        { "id": "probability" },
+        { "id": "mathcore" },
+        { "id": "ledger" },
+        { "id": "human" }
+      ]
+    },
+    "extraGlossary": [
+      { "id": "parameter", "term": "Parameter", "definition": "A learned number in a model. The count does not by itself show how useful or capable the model is." },
+      { "id": "probability", "term": "Probability", "definition": "A numerical description of possible outcomes under a stated model or assumption; it is not a guarantee." },
+      { "id": "tokenization", "term": "Tokenization", "definition": "Mapping text to units from a model-specific vocabulary. Tokens are not necessarily characters or UTF-8 bytes." },
+      { "id": "quantization", "term": "Quantization", "definition": "Representing values with fewer bits to reduce storage; it can change values and does not prove faster or native integer computation." },
+      { "id": "hallucination", "term": "Hallucination", "definition": "A plausible-sounding model output that is false, unsupported or not grounded in the supplied evidence." },
+      { "id": "local-ai", "term": "Local AI", "definition": "Inference performed on the user's device. Local execution alone does not prove privacy, offline readiness or resource efficiency." },
+      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "A proposed workflow: Probability proposes, MathCore validates checkable claims, Ledger remembers, and Human authorizes. It is not universal truth verification." }
+    ]
+  },
+  "en-GB": {
+    "copy": {
+      "tagline": "A language model you can inspect.",
+      "journeyHeading": "Learn, Experiment, Inspect, Launch",
+      "journeyDescription": "A guided path through the ideas and evidence behind Archon.",
+      "progressLabel": "Journey progress",
+      "stagePosition": "Step {current} of {total}",
+      "previous": "Back",
+      "next": "Next",
+      "readingLevelLabel": "Reading level",
+      "readingLevels": { "beginner": "Beginner", "intermediate": "Intermediate", "technical": "Technical" },
+      "glossaryButton": "Open glossary",
+      "glossaryHeading": "Glossary",
+      "glossaryClose": "Close glossary",
+      "readAloud": "Read this lesson aloud",
+      "stopReading": "Stop reading",
+      "speechUnsupported": "Read-aloud is not available in this browser.",
+      "speechPrivacyNote": "Read-aloud uses a voice supplied by your browser or device; voice processing depends on that system.",
+      "lessonLabel": "The idea",
+      "exampleLabel": "Everyday example",
+      "exerciseLabel": "Try this",
+      "connectionLabel": "Where Archon fits",
+      "glossaryLinksLabel": "Words to look up",
+      "takeawayLabel": "Keep in mind",
+      "nextWordHeading": "Choose a possible next word",
+      "nextWordPromptLabel": "The prompt",
+      "nextWordDisclaimer": "Illustration only: these percentages are supplied for this lesson. They are not live model inference or measured model probabilities.",
+      "selectedChoice": "You selected",
+      "weightHeading": "Estimate raw weight storage",
+      "parameterCountLabel": "Hypothetical parameter count",
+      "weightFormula": "Bytes ≈ parameters × bits per weight ÷ 8; decimal GB = bytes ÷ 1,000,000,000.",
+      "weightOverheadNote": "At 2,000,000,000 parameters: FP32 8 GB, FP16 4 GB, INT8 2 GB, INT4 1 GB. These are hypothetical weight bytes only; overhead is excluded.",
+      "doctrineHeading": "Explore the Triangle Doctrine",
+      "doctrineSubtitle": "Select a role to inspect its place in this proposed human-governed workflow.",
+      "doctrineRoles": {
+        "probability": { "name": "Probability proposes", "description": "The language model suggests a candidate." },
+        "mathcore": { "name": "MathCore validates", "description": "Check only claims that have a defined independent test." },
+        "ledger": { "name": "Ledger remembers", "description": "A proposed inspectable history; this interaction stores nothing." },
+        "human": { "name": "Human authorises", "description": "A person decides whether a consequential action may proceed." }
+      },
+      "doctrineDisclaimer": "This is a simulation, not an authorisation system. MathCore cannot verify every kind of truth; the Ledger here is not persistent; clicking a role changes no external state. Human authority remains necessary.",
+      "simulationLabel": "Teaching simulation",
+      "resetSimulation": "Reset",
+      "simulationState": "{count} of {total} roles explored",
+      "completedLabel": "Journey complete",
+      "stageNamesLabel": "Learning stages",
+      "launchDemoLabel": "Open the hosted text demo",
+      "launchLabLabel": "Open the local Device Lab",
+      "launchMathLabel": "Read the static maths guide",
+      "launchDemoDescription": "The hosted 94,528-parameter text pilot needs an internet connection and runs on Replit. It is not the proposed 2B model.",
+      "interactiveIndexes": { "nextWord": "01 / SUPPLIED EXAMPLE", "weight": "02 / HYPOTHETICAL STORAGE", "doctrine": "01 / PROPOSED WORKFLOW" }
+    },
+    "stages": [
+      { "id": "discover", "label": "Discover", "title": "Rules, learning and likely words", "summary": "Start with the difference between fixed instructions and learned predictions." },
+      { "id": "understand", "label": "Understand", "title": "Numbers, text and two model jobs", "summary": "See what parameters, tokens, UTF-8, training and inference mean." },
+      { "id": "experiment", "label": "Experiment", "title": "Try a probability table and a size estimate", "summary": "Interact with supplied examples without mistaking them for live inference." },
+      { "id": "inspect", "label": "Inspect", "title": "Check claims, calculations and authority", "summary": "Separate a model proposal from a calculation and a human decision." },
+      { "id": "launch", "label": "Launch", "title": "Choose what to try today", "summary": "Know what runs online, what can run locally, and what still needs a real device." }
+    ],
+    "lessons": {
+      "discover": {
+        "heading": "A programme follows rules; a language model predicts text.",
+        "explanations": {
+          "beginner": "Conventional software follows instructions people wrote. An AI model uses patterns learnt from examples. A language model predicts likely text; likely does not mean true.",
+          "intermediate": "A conventional programme executes specified operations. A language model maps context to a distribution over possible next tokens, then a decoding rule selects or samples output.",
+          "technical": "The model computes scores from learnt parameters and context, then decoding produces a sequence. Statistical plausibility is not evidence, proof, intent or authority."
+        },
+        "example": "A calculator applies a fixed rule to 2 + 2. A phone keyboard may suggest the next word from context; the suggestion can still be wrong.",
+        "exercise": "Write down one answer that a fixed calculator can check, then one autocomplete suggestion that needs a person to verify.",
+        "archonConnection": "Archon is agentic software in development. Its probabilistic language model is one component; deterministic checks and human authority are separate design goals.",
+        "takeaway": "A prediction is not proof.",
+        "glossaryTerms": ["model", "archon", "archon-llm", "probability"]
+      },
+      "understand": {
+        "heading": "A model uses parameters, text encodings and two different processes.",
+        "explanations": {
+          "beginner": "Parameters are learnt numbers. A tokenizer turns text into model-specific tokens; UTF-8 encodes text as bytes, which is a different job. Training adjusts parameters from examples; inference uses saved parameters to produce an output.",
+          "intermediate": "A checkpoint stores parameter values and configuration. Tokenisation maps text to vocabulary IDs, while UTF-8 represents text as bytes. Training updates parameters; inference runs the chosen checkpoint without updating it.",
+          "technical": "UTF-8 is a byte encoding, not a tokenizer architecture. Token IDs depend on a vocabulary and tokenizer. Training applies an optimisation procedure to parameters; inference evaluates a fixed checkpoint and decoding policy."
+        },
+        "example": "The word “café” has four Unicode letters and five UTF-8 bytes. Its token count depends on the tokenizer; do not guess it from the byte count.",
+        "exercise": "Compare the characters in “café” with its five UTF-8 bytes. Then explain why a tokenizer may split it differently.",
+        "archonConnection": "Archon has a small BPE pilot and a separate direct-UTF-8 counting experiment. The direct-byte results missed their target; BLT and hybrid designs remain research candidates, not implementations.",
+        "takeaway": "Bytes, tokens, training and inference are not interchangeable terms.",
+        "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
+      },
+      "experiment": {
+        "heading": "A probability example can teach without running a model.",
+        "explanations": {
+          "beginner": "A language model can assign different chances to possible next words. The example below uses fixed numbers chosen for teaching. The storage calculator estimates weight files for a hypothetical model.",
+          "intermediate": "The four supplied next-word values form an illustrative distribution. They are not produced by Archon. The size estimate multiplies parameter count by bits per weight and excludes runtime and training overhead.",
+          "technical": "The next-token values are static pedagogical inputs, not logits or calibrated probabilities from inference. Storage is a lower-bound estimate for raw packed weights using decimal GB; formats and metadata can add overhead."
+        },
+        "example": "For “The cat sat on the …”, this lesson supplies 55% mat, 25% floor, 15% chair and 5% moon. The 2B calculator gives 8/4/2/1 GB of raw weights for FP32/FP16/INT8/INT4.",
+        "exercise": "Choose a word in the fixed example. Then change the hypothetical parameter count and compare the four storage estimates.",
+        "archonConnection": "The public pilot has 94,528 parameters, not 2B. Its stored INT8 file is dequantised for floating-point computation; this calculator does not measure runtime, accuracy or energy.",
+        "takeaway": "An estimate or simulation is not an experiment result.",
+        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+      },
+      "inspect": {
+        "heading": "A claim, a calculation and an authorisation are different.",
+        "explanations": {
+          "beginner": "A language model can produce a plausible but false or unsupported statement; this is often called a hallucination. A calculator can check a defined equation, but it cannot decide whether every claim is true or whether an action is allowed.",
+          "intermediate": "G4LO treats claims, outputs, logs and state sceptically. A defined fixture such as √(3² + 4²) = 5 mm can be checked independently; unresolved meanings and real-world authorisation require separate evidence and a human.",
+          "technical": "The Triangle Doctrine proposes Probability proposes, MathCore validates checkable claims, Ledger remembers, and Human authorises. MathCore's domain is bounded by explicit tests; this diagram is a simulation, not a universal verifier or connected ProofGate."
+        },
+        "example": "If a model says a displacement is 5 mm for steps of 3 mm and 4 mm, square, add and take the square root. The fixture checks that calculation, not the source data or every meaning in G4LO.",
+        "exercise": "Check 3² + 4² = 25 and √25 = 5. Then name one question arithmetic alone cannot answer: who may authorise an action?",
+        "archonConnection": "The existing geometry exercise shows one bounded check. Anchor, MathCore, ProofGate and a persistent Ledger describe the wider design; this teaching simulation does not connect to them.",
+        "takeaway": "Verification has a scope, and a human remains the authorising gate.",
+        "glossaryTerms": ["hallucination", "g4lo", "mathcore", "proofgate", "ledger", "triangle-doctrine"]
+      },
+      "launch": {
+        "heading": "Try the prototype without confusing it with the goal.",
+        "explanations": {
+          "beginner": "Local AI means the model runs on your device rather than sending each inference to a hosted service. Today’s hosted text demo needs internet. The local lab requires you to choose verified files and start an experiment.",
+          "intermediate": "Offline use requires both a cached app shell and model files saved by an explicit user action. Browser storage can be evicted. No physical iPhone inference, battery, thermal or VoiceOver result is claimed.",
+          "technical": "The site hosts a 94,528-parameter smoke-test model and provides user-triggered local experiments with public verified bundles. The proposed 2,013,399,040-parameter model is not trained; browser checks do not establish Safari or device behaviour."
+        },
+        "example": "A downloaded reference book can open in airplane mode after it is saved. A web app also needs its app files and model weights available locally; either can be missing or evicted.",
+        "exercise": "Open the Device Lab instructions. Check the manual iPhone list, but leave device, battery, heat and VoiceOver results pending until a real phone test is performed.",
+        "archonConnection": "The hosted pilot is available now with internet. Local inference is a user-triggered experiment, not a finished 2B model or proof of privacy, efficiency or offline reliability.",
+        "takeaway": "Choose the demo or local lab; neither represents the full research goal.",
+        "glossaryTerms": ["local-ai", "inference", "archon", "independent-quantized-model"]
+      }
+    },
+    "nextWord": { "prompt": "The cat sat on the", "choices": [{ "text": "mat", "probability": 55 }, { "text": "floor", "probability": 25 }, { "text": "chair", "probability": 15 }, { "text": "moon", "probability": 5 }] },
+    "weightCalculator": { "parameterCount": 2000000000, "formats": [{ "id": "FP32", "bitsPerWeight": 32 }, { "id": "FP16", "bitsPerWeight": 16 }, { "id": "INT8", "bitsPerWeight": 8 }, { "id": "INT4", "bitsPerWeight": 4 }] },
+    "triangleDoctrine": { "roles": [{ "id": "probability" }, { "id": "mathcore" }, { "id": "ledger" }, { "id": "human" }] },
+    "extraGlossary": [
+      { "id": "parameter", "term": "Parameter", "definition": "A learnt number in a model. The count does not by itself show how useful or capable the model is." },
+      { "id": "probability", "term": "Probability", "definition": "A numerical description of possible outcomes under a stated model or assumption; it is not a guarantee." },
+      { "id": "tokenization", "term": "Tokenisation", "definition": "Mapping text to units from a model-specific vocabulary. Tokens are not necessarily characters or UTF-8 bytes." },
+      { "id": "quantization", "term": "Quantisation", "definition": "Representing values with fewer bits to reduce storage; it can change values and does not prove faster or native integer computation." },
+      { "id": "hallucination", "term": "Hallucination", "definition": "A plausible-sounding model output that is false, unsupported or not grounded in the supplied evidence." },
+      { "id": "local-ai", "term": "Local AI", "definition": "Inference performed on the user's device. Local execution alone does not prove privacy, offline readiness or resource efficiency." },
+      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "A proposed workflow: Probability proposes, MathCore validates checkable claims, Ledger remembers, and Human authorises. It is not universal truth verification." }
+    ]
+  },
+  "es": {
+    "copy": {
+      "tagline": "Un modelo de lenguaje que puedes inspeccionar.",
+      "journeyHeading": "Aprender, experimentar, inspeccionar y probar",
+      "journeyDescription": "Un recorrido guiado por las ideas y las pruebas de Archon.",
+      "progressLabel": "Progreso del recorrido",
+      "stagePosition": "Paso {current} de {total}",
+      "previous": "Atrás",
+      "next": "Siguiente",
+      "readingLevelLabel": "Nivel de lectura",
+      "readingLevels": { "beginner": "Principiante", "intermediate": "Intermedio", "technical": "Técnico" },
+      "glossaryButton": "Abrir glosario",
+      "glossaryHeading": "Glosario",
+      "glossaryClose": "Cerrar glosario",
+      "readAloud": "Leer esta lección en voz alta",
+      "stopReading": "Detener lectura",
+      "speechUnsupported": "Este navegador no ofrece lectura en voz alta.",
+      "speechPrivacyNote": "La lectura usa una voz del navegador o del dispositivo; el tratamiento de voz depende de ese sistema.",
+      "lessonLabel": "La idea",
+      "exampleLabel": "Ejemplo cotidiano",
+      "exerciseLabel": "Pruébalo",
+      "connectionLabel": "Cómo encaja Archon",
+      "glossaryLinksLabel": "Palabras para consultar",
+      "takeawayLabel": "Recuerda",
+      "nextWordHeading": "Elige una posible palabra siguiente",
+      "nextWordPromptLabel": "La frase",
+      "nextWordDisclaimer": "Solo es una ilustración: los porcentajes se proporcionan para esta lección. No son inferencia en vivo ni probabilidades medidas del modelo.",
+      "selectedChoice": "Elegiste",
+      "weightHeading": "Estima el almacenamiento de los pesos",
+      "parameterCountLabel": "Cantidad hipotética de parámetros",
+      "weightFormula": "Bytes ≈ parámetros × bits por peso ÷ 8; GB decimales = bytes ÷ 1.000.000.000.",
+      "weightOverheadNote": "Con 2.000.000.000 de parámetros: FP32 8 GB, FP16 4 GB, INT8 2 GB, INT4 1 GB. Solo son bytes hipotéticos de pesos; se excluye la sobrecarga.",
+      "doctrineHeading": "Explora la Doctrina del Triángulo",
+      "doctrineSubtitle": "Selecciona un rol para ver su lugar en este flujo de trabajo propuesto y gobernado por personas.",
+      "doctrineRoles": {
+        "probability": { "name": "La probabilidad propone", "description": "El modelo de lenguaje sugiere una opción." },
+        "mathcore": { "name": "MathCore valida", "description": "Solo se comprueban afirmaciones con una prueba independiente definida." },
+        "ledger": { "name": "Ledger recuerda", "description": "Un historial inspeccionable propuesto; esta interacción no guarda nada." },
+        "human": { "name": "La persona autoriza", "description": "Una persona decide si puede continuar una acción importante." }
+      },
+      "doctrineDisclaimer": "Es una simulación, no un sistema de autorización. MathCore no puede verificar todo tipo de verdad; aquí Ledger no es persistente; pulsar un rol no cambia ningún estado externo. La autoridad humana sigue siendo necesaria.",
+      "simulationLabel": "Simulación didáctica",
+      "resetSimulation": "Reiniciar",
+      "simulationState": "{count} de {total} roles explorados",
+      "completedLabel": "Recorrido completo",
+      "stageNamesLabel": "Etapas de aprendizaje",
+      "launchDemoLabel": "Abrir la demo de texto alojada",
+      "launchLabLabel": "Abrir el laboratorio local",
+      "launchMathLabel": "Leer la guía matemática estática",
+      "launchDemoDescription": "El piloto de texto alojado tiene 94.528 parámetros, necesita internet y se ejecuta en Replit. No es el modelo propuesto de 2B.",
+      "interactiveIndexes": { "nextWord": "01 / EJEMPLO DADO", "weight": "02 / ALMACENAMIENTO HIPOTÉTICO", "doctrine": "01 / FLUJO PROPUESTO" }
+    },
+    "stages": [
+      { "id": "discover", "label": "Descubrir", "title": "Reglas, aprendizaje y palabras probables", "summary": "Empieza por distinguir las instrucciones fijas de las predicciones aprendidas." },
+      { "id": "understand", "label": "Entender", "title": "Números, texto y dos tareas del modelo", "summary": "Conoce los parámetros, los tokens, UTF-8, el entrenamiento y la inferencia." },
+      { "id": "experiment", "label": "Experimentar", "title": "Prueba una tabla de probabilidad y un cálculo de tamaño", "summary": "Interactúa con ejemplos dados sin confundirlos con inferencia real." },
+      { "id": "inspect", "label": "Inspeccionar", "title": "Comprobar afirmaciones, cálculos y autoridad", "summary": "Separa una propuesta del modelo, un cálculo y una decisión humana." },
+      { "id": "launch", "label": "Probar", "title": "Elige qué probar hoy", "summary": "Descubre qué funciona en línea, qué puede funcionar localmente y qué requiere un dispositivo real." }
+    ],
+    "lessons": {
+      "discover": {
+        "heading": "Un programa sigue reglas; un modelo de lenguaje predice texto.",
+        "explanations": {
+          "beginner": "El software convencional sigue instrucciones escritas por personas. Un modelo de IA usa patrones aprendidos de ejemplos. Un modelo de lenguaje predice texto probable; probable no significa verdadero.",
+          "intermediate": "Un programa convencional ejecuta operaciones especificadas. Un modelo de lenguaje asigna una distribución a los siguientes tokens posibles según el contexto; después una regla de decodificación selecciona o muestrea la salida.",
+          "technical": "El modelo calcula puntuaciones a partir de parámetros aprendidos y del contexto, y la decodificación produce una secuencia. La plausibilidad estadística no es prueba, verdad ni autoridad."
+        },
+        "example": "Una calculadora aplica una regla fija a 2 + 2. El teclado del teléfono puede sugerir la siguiente palabra según el contexto; aún puede equivocarse.",
+        "exercise": "Escribe una respuesta que pueda comprobar una calculadora y una sugerencia de autocompletado que una persona deba verificar.",
+        "archonConnection": "Archon es software agéntico en desarrollo. Su modelo probabilístico de lenguaje es un componente; las comprobaciones deterministas y la autoridad humana son objetivos separados.",
+        "takeaway": "Una predicción no es una prueba.",
+        "glossaryTerms": ["model", "archon", "archon-llm", "probability"]
+      },
+      "understand": {
+        "heading": "El modelo usa parámetros, representaciones de texto y dos procesos distintos.",
+        "explanations": {
+          "beginner": "Los parámetros son números aprendidos. El tokenizador convierte texto en tokens propios del modelo; UTF-8 codifica texto como bytes, que es otra tarea. El entrenamiento ajusta parámetros con ejemplos; la inferencia usa los parámetros guardados para producir una salida.",
+          "intermediate": "Un checkpoint guarda valores de parámetros y configuración. La tokenización asigna identificadores de vocabulario; UTF-8 representa texto como bytes. El entrenamiento actualiza parámetros y la inferencia ejecuta un checkpoint fijo.",
+          "technical": "UTF-8 es una codificación de bytes, no una arquitectura de tokenización. Los identificadores dependen del vocabulario y el tokenizador. El entrenamiento optimiza parámetros; la inferencia evalúa un checkpoint fijo y una política de decodificación."
+        },
+        "example": "La palabra “café” tiene cuatro letras Unicode y cinco bytes UTF-8. La cantidad de tokens depende del tokenizador; no se deduce de los bytes.",
+        "exercise": "Compara las letras de “café” con sus cinco bytes UTF-8 y explica por qué un tokenizador puede dividirla de otra manera.",
+        "archonConnection": "Archon tiene un pequeño piloto BPE y un experimento distinto de conteo directo UTF-8. Este último no alcanzó su objetivo; BLT y los enfoques híbridos siguen siendo candidatos de investigación.",
+        "takeaway": "Bytes, tokens, entrenamiento e inferencia no son términos intercambiables.",
+        "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
+      },
+      "experiment": {
+        "heading": "Un ejemplo de probabilidad puede enseñar sin ejecutar un modelo.",
+        "explanations": {
+          "beginner": "Un modelo de lenguaje puede asignar posibilidades distintas a las próximas palabras. Este ejemplo usa números fijos para enseñar. La calculadora estima el almacenamiento de un modelo hipotético.",
+          "intermediate": "Los cuatro valores siguientes son una distribución ilustrativa; Archon no los produjo. El tamaño multiplica parámetros por bits por peso y excluye la sobrecarga de ejecución y entrenamiento.",
+          "technical": "Los valores de siguiente token son entradas pedagógicas estáticas, no logits ni probabilidades calibradas de inferencia. El almacenamiento estima pesos empaquetados en GB decimales y excluye metadatos y sobrecarga."
+        },
+        "example": "Para “The cat sat on the …”, esta lección asigna 55% a mat, 25% a floor, 15% a chair y 5% a moon. Con 2B parámetros, calcula 8/4/2/1 GB para FP32/FP16/INT8/INT4.",
+        "exercise": "Elige una palabra del ejemplo fijo y cambia la cantidad hipotética de parámetros para comparar los cuatro tamaños.",
+        "archonConnection": "El piloto público tiene 94.528 parámetros, no 2B. El archivo INT8 se convierte a punto flotante para calcular; esto no mide ejecución, precisión ni energía.",
+        "takeaway": "Una estimación o simulación no es un resultado experimental.",
+        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+      },
+      "inspect": {
+        "heading": "Una afirmación, un cálculo y una autorización son cosas distintas.",
+        "explanations": {
+          "beginner": "Un modelo puede producir una afirmación plausible pero falsa o sin respaldo: a veces se llama alucinación. Una calculadora comprueba una ecuación definida, pero no decide si toda afirmación es verdadera o si se permite una acción.",
+          "intermediate": "G4LO trata con cautela las afirmaciones, salidas, registros y estados. Puede comprobarse de forma independiente un caso como √(3² + 4²) = 5 mm; los significados sin resolver y la autorización real requieren pruebas y una persona.",
+          "technical": "La Doctrina del Triángulo propone: la probabilidad propone, MathCore valida afirmaciones comprobables, Ledger recuerda y la persona autoriza. No es un verificador universal ni ProofGate conectado."
+        },
+        "example": "Si un modelo dice que un desplazamiento es 5 mm para pasos de 3 mm y 4 mm, eleva al cuadrado, suma y saca la raíz. El caso comprueba ese cálculo, no los datos ni todos los significados de G4LO.",
+        "exercise": "Comprueba 3² + 4² = 25 y √25 = 5. Después nombra una pregunta que la aritmética no puede resolver: ¿quién puede autorizar una acción?",
+        "archonConnection": "El ejercicio existente muestra una comprobación acotada. Anchor, MathCore, ProofGate y Ledger describen el diseño general; esta simulación no se conecta a ellos.",
+        "takeaway": "La verificación tiene límites y una persona conserva la autoridad.",
+        "glossaryTerms": ["hallucination", "g4lo", "mathcore", "proofgate", "ledger", "triangle-doctrine"]
+      },
+      "launch": {
+        "heading": "Prueba el prototipo sin confundirlo con el objetivo.",
+        "explanations": {
+          "beginner": "La IA local ejecuta el modelo en tu dispositivo en vez de enviar cada inferencia a un servicio alojado. La demo actual necesita internet. El laboratorio local requiere seleccionar archivos verificados e iniciar la prueba.",
+          "intermediate": "El uso sin conexión requiere los archivos de la aplicación y el modelo guardados mediante una acción explícita. El navegador puede borrar su almacenamiento. No hay resultados físicos de iPhone, batería, temperatura o VoiceOver.",
+          "technical": "El sitio aloja un modelo de prueba de 94.528 parámetros y ofrece experimentos locales iniciados por el usuario. El modelo propuesto de 2.013.399.040 parámetros no está entrenado; las pruebas del navegador no prueban el comportamiento en Safari o en un dispositivo."
+        },
+        "example": "Un libro descargado puede abrirse en modo avión si se guardó. Una aplicación web también necesita sus archivos y los pesos del modelo disponibles localmente; cualquiera puede faltar o ser eliminado.",
+        "exercise": "Abre las instrucciones del Device Lab y consulta la lista para iPhone. Deja pendientes las mediciones de dispositivo, batería, calor y VoiceOver hasta realizar una prueba física.",
+        "archonConnection": "La demo alojada está disponible con internet. La inferencia local es un experimento explícito, no un modelo 2B terminado ni una prueba de privacidad, eficiencia o fiabilidad sin conexión.",
+        "takeaway": "Elige la demo o el laboratorio local; ninguno representa todo el objetivo de investigación.",
+        "glossaryTerms": ["local-ai", "inference", "archon", "independent-quantized-model"]
+      }
+    },
+    "nextWord": { "prompt": "The cat sat on the", "choices": [{ "text": "mat", "probability": 55 }, { "text": "floor", "probability": 25 }, { "text": "chair", "probability": 15 }, { "text": "moon", "probability": 5 }] },
+    "weightCalculator": { "parameterCount": 2000000000, "formats": [{ "id": "FP32", "bitsPerWeight": 32 }, { "id": "FP16", "bitsPerWeight": 16 }, { "id": "INT8", "bitsPerWeight": 8 }, { "id": "INT4", "bitsPerWeight": 4 }] },
+    "triangleDoctrine": { "roles": [{ "id": "probability" }, { "id": "mathcore" }, { "id": "ledger" }, { "id": "human" }] },
+    "extraGlossary": [
+      { "id": "parameter", "term": "Parámetro", "definition": "Un número aprendido del modelo. La cantidad no demuestra por sí sola su utilidad o capacidad." },
+      { "id": "probability", "term": "Probabilidad", "definition": "Descripción numérica de resultados posibles bajo un modelo o supuesto; no es una garantía." },
+      { "id": "tokenization", "term": "Tokenización", "definition": "Asignar texto a unidades de un vocabulario específico. Los tokens no siempre son caracteres ni bytes UTF-8." },
+      { "id": "quantization", "term": "Cuantización", "definition": "Representar valores con menos bits para reducir almacenamiento; puede cambiarlos y no demuestra cálculo entero nativo." },
+      { "id": "hallucination", "term": "Alucinación", "definition": "Salida plausible de un modelo que es falsa, carece de respaldo o no se basa en las pruebas proporcionadas." },
+      { "id": "local-ai", "term": "IA local", "definition": "Inferencia ejecutada en el dispositivo de la persona. Ejecutar localmente no demuestra privacidad, uso sin conexión ni eficiencia." },
+      { "id": "triangle-doctrine", "term": "Doctrina del Triángulo", "definition": "Flujo propuesto: la probabilidad propone, MathCore valida afirmaciones comprobables, Ledger recuerda y la persona autoriza. No verifica toda verdad." }
+    ]
+  },
+  "fr": {
+    "copy": {
+      "tagline": "Un modèle de langage que vous pouvez inspecter.",
+      "journeyHeading": "Apprendre, expérimenter, inspecter, lancer",
+      "journeyDescription": "Un parcours guidé parmi les idées et les preuves d’Archon.",
+      "progressLabel": "Progression du parcours",
+      "stagePosition": "Étape {current} sur {total}",
+      "previous": "Retour",
+      "next": "Suivant",
+      "readingLevelLabel": "Niveau de lecture",
+      "readingLevels": { "beginner": "Débutant", "intermediate": "Intermédiaire", "technical": "Technique" },
+      "glossaryButton": "Ouvrir le glossaire",
+      "glossaryHeading": "Glossaire",
+      "glossaryClose": "Fermer le glossaire",
+      "readAloud": "Lire cette leçon à voix haute",
+      "stopReading": "Arrêter la lecture",
+      "speechUnsupported": "La lecture à voix haute n’est pas disponible dans ce navigateur.",
+      "speechPrivacyNote": "La lecture utilise une voix fournie par le navigateur ou l’appareil ; son traitement dépend de ce système.",
+      "lessonLabel": "L’idée",
+      "exampleLabel": "Exemple quotidien",
+      "exerciseLabel": "À essayer",
+      "connectionLabel": "La place d’Archon",
+      "glossaryLinksLabel": "Mots à consulter",
+      "takeawayLabel": "À retenir",
+      "nextWordHeading": "Choisissez un prochain mot possible",
+      "nextWordPromptLabel": "La phrase",
+      "nextWordDisclaimer": "Illustration uniquement : les pourcentages sont fournis pour cette leçon. Ce ne sont ni une inférence en direct ni des probabilités mesurées du modèle.",
+      "selectedChoice": "Vous avez choisi",
+      "weightHeading": "Estimer le stockage brut des poids",
+      "parameterCountLabel": "Nombre hypothétique de paramètres",
+      "weightFormula": "Octets ≈ paramètres × bits par poids ÷ 8 ; GB décimaux = octets ÷ 1 000 000 000.",
+      "weightOverheadNote": "Pour 2 000 000 000 paramètres : FP32 8 GB, FP16 4 GB, INT8 2 GB, INT4 1 GB. Il s’agit uniquement d’octets hypothétiques de poids ; la surcharge est exclue.",
+      "doctrineHeading": "Explorer la Doctrine du Triangle",
+      "doctrineSubtitle": "Choisissez un rôle pour voir sa place dans ce flux de travail proposé et gouverné par l’humain.",
+      "doctrineRoles": {
+        "probability": { "name": "La probabilité propose", "description": "Le modèle de langage suggère une option." },
+        "mathcore": { "name": "MathCore valide", "description": "Vérifier uniquement les affirmations ayant un test indépendant défini." },
+        "ledger": { "name": "Ledger mémorise", "description": "Un historique vérifiable proposé ; cette interaction ne stocke rien." },
+        "human": { "name": "L’humain autorise", "description": "Une personne décide si une action importante peut continuer." }
+      },
+      "doctrineDisclaimer": "Ceci est une simulation, pas un système d’autorisation. MathCore ne vérifie pas toutes les vérités ; Ledger n’est pas persistant ici ; un clic ne change aucun état externe. L’autorité humaine reste nécessaire.",
+      "simulationLabel": "Simulation pédagogique",
+      "resetSimulation": "Réinitialiser",
+      "simulationState": "{count} rôle(s) sur {total} exploré(s)",
+      "completedLabel": "Parcours terminé",
+      "stageNamesLabel": "Étapes d’apprentissage",
+      "launchDemoLabel": "Ouvrir la démo de texte hébergée",
+      "launchLabLabel": "Ouvrir le Device Lab local",
+      "launchMathLabel": "Lire le guide mathématique statique",
+      "launchDemoDescription": "Le pilote de texte hébergé compte 94 528 paramètres, nécessite Internet et fonctionne sur Replit. Ce n’est pas le modèle 2B proposé.",
+      "interactiveIndexes": { "nextWord": "01 / EXEMPLE FOURNI", "weight": "02 / STOCKAGE HYPOTHÉTIQUE", "doctrine": "01 / FLUX PROPOSÉ" }
+    },
+    "stages": [
+      { "id": "discover", "label": "Découvrir", "title": "Règles, apprentissage et mots probables", "summary": "Commencez par distinguer les instructions fixes des prédictions apprises." },
+      { "id": "understand", "label": "Comprendre", "title": "Nombres, texte et deux tâches du modèle", "summary": "Découvrez les paramètres, les tokens, UTF-8, l’entraînement et l’inférence." },
+      { "id": "experiment", "label": "Expérimenter", "title": "Essayer un tableau de probabilités et une estimation", "summary": "Interagissez avec des exemples fournis sans les confondre avec une inférence réelle." },
+      { "id": "inspect", "label": "Inspecter", "title": "Vérifier affirmations, calculs et autorité", "summary": "Distinguez la proposition du modèle, le calcul et la décision humaine." },
+      { "id": "launch", "label": "Lancer", "title": "Choisir quoi essayer aujourd’hui", "summary": "Voyez ce qui fonctionne en ligne, localement et ce qui demande encore un vrai appareil." }
+    ],
+    "lessons": {
+      "discover": {
+        "heading": "Un programme suit des règles ; un modèle de langage prédit du texte.",
+        "explanations": {
+          "beginner": "Un logiciel classique suit des instructions écrites par des personnes. Un modèle d’IA utilise des motifs appris à partir d’exemples. Un modèle de langage prédit du texte probable ; probable ne veut pas dire vrai.",
+          "intermediate": "Un programme classique exécute des opérations spécifiées. Un modèle de langage associe au contexte une distribution sur les prochains tokens possibles, puis une règle de décodage choisit ou échantillonne la sortie.",
+          "technical": "Le modèle calcule des scores à partir des paramètres appris et du contexte, puis le décodage produit une séquence. La plausibilité statistique n’est ni preuve, ni vérité, ni autorité."
+        },
+        "example": "Une calculatrice applique une règle fixe à 2 + 2. Le clavier d’un téléphone peut proposer le prochain mot selon le contexte ; il peut se tromper.",
+        "exercise": "Notez une réponse qu’une calculatrice peut vérifier, puis une suggestion de saisie automatique qu’une personne doit contrôler.",
+        "archonConnection": "Archon est un logiciel agentique en développement. Son modèle de langage probabiliste est un composant ; les vérifications déterministes et l’autorité humaine sont des objectifs distincts.",
+        "takeaway": "Une prédiction n’est pas une preuve.",
+        "glossaryTerms": ["model", "archon", "archon-llm", "probability"]
+      },
+      "understand": {
+        "heading": "Le modèle utilise des paramètres, des représentations de texte et deux processus.",
+        "explanations": {
+          "beginner": "Les paramètres sont des nombres appris. Un tokenizer transforme le texte en tokens propres au modèle ; UTF-8 encode le texte en octets, ce qui est différent. L’entraînement ajuste les paramètres ; l’inférence utilise les valeurs enregistrées pour produire une sortie.",
+          "intermediate": "Un checkpoint conserve les paramètres et la configuration. La tokenisation associe le texte à des identifiants de vocabulaire ; UTF-8 représente le texte en octets. L’entraînement met à jour les paramètres ; l’inférence exécute un checkpoint fixe.",
+          "technical": "UTF-8 est un encodage d’octets, pas une architecture de tokenisation. Les identifiants dépendent du vocabulaire et du tokenizer. L’entraînement optimise les paramètres ; l’inférence évalue un checkpoint fixe et une politique de décodage."
+        },
+        "example": "Le mot « café » comporte quatre lettres Unicode et cinq octets UTF-8. Le nombre de tokens dépend du tokenizer ; il ne se déduit pas du nombre d’octets.",
+        "exercise": "Comparez les lettres de « café » à ses cinq octets UTF-8, puis expliquez pourquoi un tokenizer peut le découper autrement.",
+        "archonConnection": "Archon possède un petit pilote BPE et un autre essai de comptage direct UTF-8. Ce dernier n’a pas atteint son objectif ; BLT et les hybrides restent des pistes de recherche.",
+        "takeaway": "Octets, tokens, entraînement et inférence ne sont pas interchangeables.",
+        "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
+      },
+      "experiment": {
+        "heading": "Un exemple de probabilité peut enseigner sans exécuter de modèle.",
+        "explanations": {
+          "beginner": "Un modèle de langage peut attribuer des chances différentes aux prochains mots. Cet exemple utilise des nombres fixes à des fins pédagogiques. Le calculateur estime le stockage d’un modèle hypothétique.",
+          "intermediate": "Les quatre valeurs fournies forment une distribution illustrative ; Archon ne les a pas produites. L’estimation multiplie le nombre de paramètres par les bits par poids et exclut les frais d’exécution et d’entraînement.",
+          "technical": "Les valeurs du token suivant sont des entrées pédagogiques statiques, pas des logits ou probabilités calibrées de l’inférence. Le stockage estime les poids bruts empaquetés en GB décimaux et exclut métadonnées et surcharge."
+        },
+        "example": "Pour « The cat sat on the … », cette leçon fournit 55 % mat, 25 % floor, 15 % chair et 5 % moon. Pour 2B paramètres, le calcul donne 8/4/2/1 GB en FP32/FP16/INT8/INT4.",
+        "exercise": "Choisissez un mot dans l’exemple fixe, puis modifiez le nombre hypothétique de paramètres pour comparer les quatre tailles.",
+        "archonConnection": "Le pilote public compte 94 528 paramètres, pas 2B. Le fichier INT8 est reconverti en virgule flottante pour le calcul ; ce calcul ne mesure ni vitesse, ni précision, ni énergie.",
+        "takeaway": "Une estimation ou simulation n’est pas un résultat expérimental.",
+        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+      },
+      "inspect": {
+        "heading": "Une affirmation, un calcul et une autorisation sont différents.",
+        "explanations": {
+          "beginner": "Un modèle peut produire une affirmation plausible mais fausse ou sans fondement, parfois appelée hallucination. Une calculatrice vérifie une équation définie, mais ne décide pas si toute affirmation est vraie ni si une action est permise.",
+          "intermediate": "G4LO traite avec méfiance affirmations, sorties, journaux et état. Un cas comme √(3² + 4²) = 5 mm peut être vérifié séparément ; les significations non résolues et l’autorisation réelle exigent des preuves et une personne.",
+          "technical": "La Doctrine du Triangle propose : Probability proposes, MathCore valide les affirmations vérifiables, Ledger se souvient et l’humain autorise. Ce n’est ni un vérificateur universel ni un ProofGate connecté."
+        },
+        "example": "Si un modèle annonce un déplacement de 5 mm pour des pas de 3 mm et 4 mm, mettez au carré, additionnez et prenez la racine. Le cas vérifie ce calcul, pas les données ni tous les sens de G4LO.",
+        "exercise": "Vérifiez 3² + 4² = 25 et √25 = 5. Nommez ensuite une question que l’arithmétique ne résout pas : qui peut autoriser une action ?",
+        "archonConnection": "L’exercice existant montre une vérification limitée. Anchor, MathCore, ProofGate et Ledger décrivent le projet global ; cette simulation ne s’y connecte pas.",
+        "takeaway": "La vérification a un périmètre et l’humain garde l’autorité.",
+        "glossaryTerms": ["hallucination", "g4lo", "mathcore", "proofgate", "ledger", "triangle-doctrine"]
+      },
+      "launch": {
+        "heading": "Essayez le prototype sans le confondre avec l’objectif.",
+        "explanations": {
+          "beginner": "L’IA locale exécute le modèle sur votre appareil plutôt que d’envoyer chaque inférence à un service hébergé. La démo actuelle exige Internet. Le laboratoire local demande de choisir des fichiers vérifiés et de lancer un essai.",
+          "intermediate": "L’utilisation hors ligne nécessite la coque de l’application et des fichiers de modèle enregistrés par une action explicite. Le navigateur peut les effacer. Aucun résultat physique iPhone, batterie, thermique ou VoiceOver n’est revendiqué.",
+          "technical": "Le site héberge un modèle de test de 94 528 paramètres et propose des expériences locales déclenchées par l’utilisateur. Le modèle proposé de 2 013 399 040 paramètres n’est pas entraîné ; les tests navigateur ne prouvent pas le comportement de Safari ou d’un appareil."
+        },
+        "example": "Un livre téléchargé peut s’ouvrir en mode avion s’il est enregistré. Une application Web a aussi besoin de ses fichiers et des poids du modèle disponibles localement ; l’un ou l’autre peut manquer ou être évincé.",
+        "exercise": "Ouvrez les instructions du Device Lab et consultez la liste iPhone. Laissez les mesures d’appareil, batterie, chaleur et VoiceOver en attente jusqu’à un vrai test.",
+        "archonConnection": "La démo hébergée fonctionne aujourd’hui avec Internet. L’inférence locale est une expérience déclenchée par l’utilisateur, pas un modèle 2B terminé ni une preuve de confidentialité, d’efficacité ou de fiabilité hors ligne.",
+        "takeaway": "Choisissez la démo ou le laboratoire local ; aucun ne représente tout l’objectif de recherche.",
+        "glossaryTerms": ["local-ai", "inference", "archon", "independent-quantized-model"]
+      }
+    },
+    "nextWord": { "prompt": "Le chat s’est assis sur le", "choices": [{ "text": "tapis", "probability": 55 }, { "text": "sol", "probability": 25 }, { "text": "fauteuil", "probability": 15 }, { "text": "la lune", "probability": 5 }] },
+    "weightCalculator": { "parameterCount": 2000000000, "formats": [{ "id": "FP32", "bitsPerWeight": 32 }, { "id": "FP16", "bitsPerWeight": 16 }, { "id": "INT8", "bitsPerWeight": 8 }, { "id": "INT4", "bitsPerWeight": 4 }] },
+    "triangleDoctrine": { "roles": [{ "id": "probability" }, { "id": "mathcore" }, { "id": "ledger" }, { "id": "human" }] },
+    "extraGlossary": [
+      { "id": "parameter", "term": "Paramètre", "definition": "Nombre appris dans un modèle. Le nombre de paramètres ne prouve pas à lui seul son utilité ou sa capacité." },
+      { "id": "probability", "term": "Probabilité", "definition": "Description numérique de résultats possibles selon un modèle ou une hypothèse ; ce n’est pas une garantie." },
+      { "id": "tokenization", "term": "Tokenisation", "definition": "Association du texte à des unités d’un vocabulaire propre au modèle. Les tokens ne sont pas nécessairement des caractères ou des octets UTF-8." },
+      { "id": "quantization", "term": "Quantification", "definition": "Représenter les valeurs avec moins de bits pour réduire le stockage ; cela peut modifier les valeurs et ne prouve pas un calcul entier natif." },
+      { "id": "hallucination", "term": "Hallucination", "definition": "Sortie plausible d’un modèle mais fausse, sans fondement ou non étayée par les éléments fournis." },
+      { "id": "local-ai", "term": "IA locale", "definition": "Inférence exécutée sur l’appareil de la personne. L’exécution locale ne prouve ni confidentialité, ni disponibilité hors ligne, ni efficacité." },
+      { "id": "triangle-doctrine", "term": "Doctrine du Triangle", "definition": "Flux proposé : Probability proposes, MathCore valide les affirmations vérifiables, Ledger se souvient et l’humain autorise. Ce n’est pas une vérification universelle de la vérité." }
+    ]
+  },
+  "ja": {
+    "copy": {
+      "tagline": "中身を調べられる言語モデル。",
+      "journeyHeading": "学ぶ・試す・確かめる・起動する",
+      "journeyDescription": "Archonの考え方と証拠をたどるガイドです。",
+      "progressLabel": "学習の進捗",
+      "stagePosition": "{total}段階中{current}段階",
+      "previous": "戻る",
+      "next": "次へ",
+      "readingLevelLabel": "説明の詳しさ",
+      "readingLevels": { "beginner": "入門", "intermediate": "中級", "technical": "技術向け" },
+      "glossaryButton": "用語集を開く",
+      "glossaryHeading": "用語集",
+      "glossaryClose": "用語集を閉じる",
+      "readAloud": "このレッスンを読み上げる",
+      "stopReading": "読み上げを止める",
+      "speechUnsupported": "このブラウザーでは読み上げを利用できません。",
+      "speechPrivacyNote": "読み上げにはブラウザーまたは端末の音声を使います。音声処理はそのシステムの仕様によります。",
+      "lessonLabel": "考え方",
+      "exampleLabel": "身近な例",
+      "exerciseLabel": "試してみる",
+      "connectionLabel": "Archonとの関係",
+      "glossaryLinksLabel": "用語を調べる",
+      "takeawayLabel": "覚えておくこと",
+      "nextWordHeading": "次に来る候補を選ぶ",
+      "nextWordPromptLabel": "文",
+      "nextWordDisclaimer": "これは説明用の例です。割合はレッスン用に用意したもので、実際の推論結果や測定された確率ではありません。",
+      "selectedChoice": "選択した候補",
+      "weightHeading": "重みの保存容量を見積もる",
+      "parameterCountLabel": "仮定するパラメーター数",
+      "weightFormula": "バイト数 ≈ パラメーター数 × 1重みあたりのbit数 ÷ 8。十進GB = バイト数 ÷ 1,000,000,000。",
+      "weightOverheadNote": "2,000,000,000パラメーターの場合：FP32 8 GB、FP16 4 GB、INT8 2 GB、INT4 1 GB。重みだけの仮定値で、追加容量は含みません。",
+      "doctrineHeading": "Triangle Doctrineを試す",
+      "doctrineSubtitle": "提案されている人間中心の流れで、各役割の位置を確認します。",
+      "doctrineRoles": {
+        "probability": { "name": "確率が提案する", "description": "言語モデルが候補を示します。" },
+        "mathcore": { "name": "MathCoreが検証する", "description": "独立した検査方法が定義された主張だけを確認します。" },
+        "ledger": { "name": "Ledgerが記録する", "description": "記録可能な履歴の構想です。この操作は何も保存しません。" },
+        "human": { "name": "人が承認する", "description": "重要な操作を進めてよいか、人が判断します。" }
+      },
+      "doctrineDisclaimer": "これはシミュレーションで、承認システムではありません。MathCoreはあらゆる真偽を検証できず、ここでのLedgerは永続保存せず、役割の選択は外部状態を変更しません。人の権限が必要です。",
+      "simulationLabel": "学習用シミュレーション",
+      "resetSimulation": "リセット",
+      "simulationState": "{total}役割中{count}役割を確認",
+      "completedLabel": "学習完了",
+      "stageNamesLabel": "学習ステップ",
+      "launchDemoLabel": "ホスト型テキストデモを開く",
+      "launchLabLabel": "ローカルDevice Labを開く",
+      "launchMathLabel": "静的な数学ガイドを読む",
+      "launchDemoDescription": "ホスト型テキストパイロットは94,528パラメーターで、インターネットが必要です。Replit上で動作し、提案中の2Bモデルではありません。",
+      "interactiveIndexes": { "nextWord": "01 / 用意された例", "weight": "02 / 仮定した容量", "doctrine": "01 / 提案された流れ" }
+    },
+    "stages": [
+      { "id": "discover", "label": "発見", "title": "規則・学習・次の語の予測", "summary": "固定された指示と、学習された予測の違いから始めます。" },
+      { "id": "understand", "label": "理解", "title": "数値・テキスト・モデルの二つの仕事", "summary": "パラメーター、トークン、UTF-8、訓練、推論を学びます。" },
+      { "id": "experiment", "label": "実験", "title": "確率表と容量の見積もりを試す", "summary": "用意された例を、実際の推論と混同せずに操作します。" },
+      { "id": "inspect", "label": "検証", "title": "主張・計算・権限を分けて考える", "summary": "モデルの提案、計算、人間の判断を区別します。" },
+      { "id": "launch", "label": "起動", "title": "今できることを選ぶ", "summary": "オンラインとローカルでできること、実機確認が必要なことを知ります。" }
+    ],
+    "lessons": {
+      "discover": {
+        "heading": "プログラムは規則に従い、言語モデルは文章を予測します。",
+        "explanations": {
+          "beginner": "通常のソフトウェアは人が書いた指示に従います。AIモデルは例から学んだパターンを使います。言語モデルは可能性の高い文章を予測しますが、それが真実とは限りません。",
+          "intermediate": "通常のプログラムは指定された操作を実行します。言語モデルは文脈から次のトークン候補の分布を計算し、デコード規則で出力を選択またはサンプリングします。",
+          "technical": "モデルは学習済みパラメーターと文脈からスコアを計算し、デコードして系列を出力します。統計的にもっともらしいことは、証拠・証明・権限を意味しません。"
+        },
+        "example": "電卓は2 + 2を固定規則で計算します。スマートフォンのキーボードは文脈から次の語を提案しますが、間違うこともあります。",
+        "exercise": "電卓で確認できる答えを一つ、本人が確認すべき自動補完の候補を一つ書いてください。",
+        "archonConnection": "Archonは開発中のエージェント型ソフトウェアです。確率的な言語モデルは一部であり、決定論的な検査と人の権限は別の設計目標です。",
+        "takeaway": "予測は証明ではありません。",
+        "glossaryTerms": ["model", "archon", "archon-llm", "probability"]
+      },
+      "understand": {
+        "heading": "モデルはパラメーター、テキスト表現、二つの処理を使います。",
+        "explanations": {
+          "beginner": "パラメーターは学習された数値です。トークナイザーはテキストをモデル固有のトークンに変換します。UTF-8はテキストをバイトで符号化します。訓練はパラメーターを調整し、推論は保存済みの値で出力します。",
+          "intermediate": "チェックポイントにはパラメーター値と設定が保存されます。トークン化はテキストを語彙IDへ対応させ、UTF-8はバイト列として表現します。訓練では更新し、推論では固定チェックポイントを実行します。",
+          "technical": "UTF-8はバイト符号化であり、トークナイザーの設計そのものではありません。トークンIDは語彙に依存します。訓練は最適化手順でパラメーターを更新し、推論は固定モデルとデコード方針を評価します。"
+        },
+        "example": "「café」はUnicodeの文字が4つ、UTF-8では5バイトです。トークン数はトークナイザーによるため、バイト数からは決まりません。",
+        "exercise": "「café」の文字数と5個のUTF-8バイトを比べ、トークナイザーが別の分割をする理由を説明してください。",
+        "archonConnection": "Archonには小さなBPEパイロットと、別の直接UTF-8カウント実験があります。後者は目標未達で、BLTやハイブリッドは研究候補であり未実装です。",
+        "takeaway": "バイト、トークン、訓練、推論は同じ意味ではありません。",
+        "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
+      },
+      "experiment": {
+        "heading": "モデルを実行せずに、確率の例から学べます。",
+        "explanations": {
+          "beginner": "言語モデルは次の語に異なる確率を割り当てます。下の例は学習用に用意された固定値です。容量計算機は仮想モデルの重み容量を見積もります。",
+          "intermediate": "四つの値は説明用の分布で、Archonの出力ではありません。容量はパラメーター数と重みあたりのbit数から推定し、実行や訓練の追加分を含みません。",
+          "technical": "次トークンの値は静的な教材入力であり、推論のlogitや校正済み確率ではありません。容量は十進GBの重み保存量の概算で、形式やメタデータの追加分を除きます。"
+        },
+        "example": "「The cat sat on the …」ではmat 55%、floor 25%、chair 15%、moon 5%を例として示します。2Bの計算はFP32/FP16/INT8/INT4で8/4/2/1 GBです。",
+        "exercise": "固定例から語を選び、仮定するパラメーター数を変更して四つの保存量を比べてください。",
+        "archonConnection": "公開パイロットは94,528パラメーターで2Bではありません。INT8保存値は計算前に浮動小数点へ戻します。この計算機は実行速度、精度、エネルギーを測りません。",
+        "takeaway": "見積もりやシミュレーションは実験結果ではありません。",
+        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+      },
+      "inspect": {
+        "heading": "主張・計算・承認は別のものです。",
+        "explanations": {
+          "beginner": "モデルはもっともらしくても、誤りや根拠のない文章を出すことがあります。これをハルシネーションと呼ぶ場合があります。電卓は定義された式を確認できますが、すべての真実や行動の許可は判断できません。",
+          "intermediate": "G4LOは主張、出力、ログ、状態を疑って検証します。√(3² + 4²) = 5 mmのような定義済み例は独立に確認できますが、未定義の意味や実際の権限は別の証拠と人が必要です。",
+          "technical": "Triangle Doctrineは、確率が提案し、MathCoreが検査可能な主張を検証し、Ledgerが記録し、人が承認するという提案です。普遍的な真実検証や接続済みProofGateではありません。"
+        },
+        "example": "3 mmと4 mmの移動が5 mmだという出力なら、二乗して足し、平方根を取ります。この例が確認するのは計算であり、入力データやG4LOのすべての意味ではありません。",
+        "exercise": "3² + 4² = 25、√25 = 5を確かめてください。その後、算術だけでは決められない「誰が行動を承認できるか」を考えてください。",
+        "archonConnection": "既存の幾何演習は一つの限定された検査です。Anchor、MathCore、ProofGate、Ledgerは全体構想であり、この教材シミュレーションとは接続されていません。",
+        "takeaway": "検証範囲には限界があり、人が権限を持ちます。",
+        "glossaryTerms": ["hallucination", "g4lo", "mathcore", "proofgate", "ledger", "triangle-doctrine"]
+      },
+      "launch": {
+        "heading": "試作品と研究目標を混同せずに試してください。",
+        "explanations": {
+          "beginner": "ローカルAIは推論を外部サービスに送らず、自分の端末で実行します。現在のホスト型デモにはインターネットが必要です。ローカル演習では、検証済みファイルを選び、自分で開始します。",
+          "intermediate": "オフライン利用にはアプリ本体と、明示的な操作で保存したモデルファイルの両方が必要です。ブラウザーが保存データを消すことがあります。iPhone、バッテリー、温度、VoiceOverの実測結果はありません。",
+          "technical": "サイトには94,528パラメーターのスモークテストモデルがあり、ユーザー操作によるローカル実験もあります。提案された2,013,399,040パラメーターモデルは未訓練です。ブラウザーテストはSafariや端末動作を証明しません。"
+        },
+        "example": "保存した電子書籍は機内モードでも開けます。Webアプリにもアプリ本体とモデルの両方が必要で、どちらも不足したり削除されたりする可能性があります。",
+        "exercise": "Device Labの手順を開き、実機チェックリストを確認してください。実際に測定するまで、端末・電池・熱・VoiceOverの結果は未実施のままにします。",
+        "archonConnection": "ホスト型パイロットはオンラインで利用できます。ローカル推論は明示的な実験で、完成した2Bモデルでも、プライバシー・効率・オフライン信頼性の証明でもありません。",
+        "takeaway": "デモまたはローカルラボを選べますが、どちらも研究全体ではありません。",
+        "glossaryTerms": ["local-ai", "inference", "archon", "independent-quantized-model"]
+      }
+    },
+    "nextWord": { "prompt": "The cat sat on the", "choices": [{ "text": "mat", "probability": 55 }, { "text": "floor", "probability": 25 }, { "text": "chair", "probability": 15 }, { "text": "moon", "probability": 5 }] },
+    "weightCalculator": { "parameterCount": 2000000000, "formats": [{ "id": "FP32", "bitsPerWeight": 32 }, { "id": "FP16", "bitsPerWeight": 16 }, { "id": "INT8", "bitsPerWeight": 8 }, { "id": "INT4", "bitsPerWeight": 4 }] },
+    "triangleDoctrine": { "roles": [{ "id": "probability" }, { "id": "mathcore" }, { "id": "ledger" }, { "id": "human" }] },
+    "extraGlossary": [
+      { "id": "parameter", "term": "パラメーター", "definition": "モデルで学習される数値です。数の多さだけでは、モデルの有用性や能力は示せません。" },
+      { "id": "probability", "term": "確率", "definition": "指定したモデルや仮定のもとで起こりうる結果の数値表現であり、保証ではありません。" },
+      { "id": "tokenization", "term": "トークン化", "definition": "テキストをモデル固有の語彙単位へ対応させることです。トークンは必ずしも文字やUTF-8バイトではありません。" },
+      { "id": "quantization", "term": "量子化", "definition": "保存量を減らすために少ないbitで値を表す方法です。値は変わることがあり、ネイティブ整数計算の証明にはなりません。" },
+      { "id": "hallucination", "term": "ハルシネーション", "definition": "もっともらしくても、誤り・根拠不足・提供された証拠に基づかないモデル出力です。" },
+      { "id": "local-ai", "term": "ローカルAI", "definition": "利用者の端末で実行する推論です。ローカル実行だけでは、プライバシー、オフライン対応、効率は証明されません。" },
+      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "確率が提案し、MathCoreが検査可能な主張を検証し、Ledgerが記録し、人が承認するという提案です。すべての真実を検証するものではありません。" }
+    ]
+  },
+  "ko": {
+    "copy": {
+      "tagline": "살펴볼 수 있는 언어 모델.",
+      "journeyHeading": "배우고, 실험하고, 확인하고, 실행하기",
+      "journeyDescription": "Archon의 아이디어와 근거를 따라가는 안내입니다.",
+      "progressLabel": "학습 진행",
+      "stagePosition": "{total}단계 중 {current}단계",
+      "previous": "이전",
+      "next": "다음",
+      "readingLevelLabel": "읽기 수준",
+      "readingLevels": { "beginner": "입문", "intermediate": "중급", "technical": "기술" },
+      "glossaryButton": "용어집 열기",
+      "glossaryHeading": "용어집",
+      "glossaryClose": "용어집 닫기",
+      "readAloud": "이 수업 읽어 주기",
+      "stopReading": "읽기 중지",
+      "speechUnsupported": "이 브라우저에서는 읽어 주기를 사용할 수 없습니다.",
+      "speechPrivacyNote": "읽어 주기는 브라우저나 기기에서 제공하는 음성을 사용하며, 음성 처리는 해당 시스템에 따라 다릅니다.",
+      "lessonLabel": "핵심 생각",
+      "exampleLabel": "일상 예시",
+      "exerciseLabel": "해보기",
+      "connectionLabel": "Archon과의 관계",
+      "glossaryLinksLabel": "찾아볼 용어",
+      "takeawayLabel": "기억할 점",
+      "nextWordHeading": "다음에 올 수 있는 단어 선택",
+      "nextWordPromptLabel": "문장",
+      "nextWordDisclaimer": "설명용 예시입니다. 이 비율은 수업을 위해 제공되며 실시간 추론이나 측정된 모델 확률이 아닙니다.",
+      "selectedChoice": "선택한 항목",
+      "weightHeading": "가중치 저장 공간 추정",
+      "parameterCountLabel": "가정한 매개변수 수",
+      "weightFormula": "바이트 ≈ 매개변수 × 가중치당 비트 ÷ 8; 10진 GB = 바이트 ÷ 1,000,000,000.",
+      "weightOverheadNote": "2,000,000,000개 매개변수 기준: FP32 8 GB, FP16 4 GB, INT8 2 GB, INT4 1 GB. 가중치만의 가정값이며 추가 공간은 제외합니다.",
+      "doctrineHeading": "Triangle Doctrine 살펴보기",
+      "doctrineSubtitle": "제안된 인간 통제 작업 흐름에서 각 역할을 선택해 보세요.",
+      "doctrineRoles": {
+        "probability": { "name": "확률이 제안", "description": "언어 모델이 후보를 제안합니다." },
+        "mathcore": { "name": "MathCore가 검증", "description": "독립적인 검사 방법이 정의된 주장만 확인합니다." },
+        "ledger": { "name": "Ledger가 기록", "description": "검토 가능한 기록에 대한 구상이며, 이 상호작용은 저장하지 않습니다." },
+        "human": { "name": "사람이 승인", "description": "중요한 작업을 진행해도 되는지 사람이 결정합니다." }
+      },
+      "doctrineDisclaimer": "이는 시뮬레이션이지 승인 시스템이 아닙니다. MathCore는 모든 종류의 진실을 검증할 수 없고, 여기의 Ledger는 지속 저장되지 않으며, 역할을 눌러도 외부 상태는 바뀌지 않습니다. 사람의 권한이 필요합니다.",
+      "simulationLabel": "학습 시뮬레이션",
+      "resetSimulation": "초기화",
+      "simulationState": "{total}개 중 {count}개 역할 확인",
+      "completedLabel": "학습 완료",
+      "stageNamesLabel": "학습 단계",
+      "launchDemoLabel": "호스팅 텍스트 데모 열기",
+      "launchLabLabel": "로컬 Device Lab 열기",
+      "launchMathLabel": "정적 수학 안내서 읽기",
+      "launchDemoDescription": "호스팅 텍스트 파일럿은 94,528개 매개변수이며 인터넷이 필요하고 Replit에서 실행됩니다. 제안된 2B 모델이 아닙니다.",
+      "interactiveIndexes": { "nextWord": "01 / 제공된 예시", "weight": "02 / 가정한 저장 공간", "doctrine": "01 / 제안된 흐름" }
+    },
+    "stages": [
+      { "id": "discover", "label": "발견", "title": "규칙, 학습, 다음 단어 예측", "summary": "고정된 지시와 학습된 예측의 차이부터 시작합니다." },
+      { "id": "understand", "label": "이해", "title": "숫자, 텍스트, 모델의 두 가지 작업", "summary": "매개변수, 토큰, UTF-8, 학습과 추론을 알아봅니다." },
+      { "id": "experiment", "label": "실험", "title": "확률표와 크기 추정해 보기", "summary": "제공된 예시를 실제 추론과 혼동하지 않고 조작합니다." },
+      { "id": "inspect", "label": "확인", "title": "주장, 계산, 권한 확인", "summary": "모델 제안, 계산, 사람의 결정을 구분합니다." },
+      { "id": "launch", "label": "실행", "title": "오늘 해볼 일을 선택하기", "summary": "온라인과 로컬에서 가능한 일, 실제 기기 확인이 필요한 일을 알아봅니다." }
+    ],
+    "lessons": {
+      "discover": {
+        "heading": "프로그램은 규칙을 따르고 언어 모델은 텍스트를 예측합니다.",
+        "explanations": {
+          "beginner": "일반 소프트웨어는 사람이 작성한 지시를 따릅니다. AI 모델은 예시에서 학습한 패턴을 사용합니다. 언어 모델은 가능성 높은 문장을 예측하지만, 가능성이 높다고 사실인 것은 아닙니다.",
+          "intermediate": "일반 프로그램은 지정된 연산을 실행합니다. 언어 모델은 문맥에 따라 다음 토큰 후보의 분포를 계산하고, 디코딩 규칙으로 출력을 선택하거나 표본 추출합니다.",
+          "technical": "모델은 학습된 매개변수와 문맥에서 점수를 계산한 다음 디코딩으로 시퀀스를 만듭니다. 통계적 개연성은 증거, 증명, 의도 또는 권한이 아닙니다."
+        },
+        "example": "계산기는 2 + 2에 고정된 규칙을 적용합니다. 휴대전화 키보드는 문맥에 따라 다음 단어를 추천할 수 있지만 틀릴 수 있습니다.",
+        "exercise": "계산기로 확인할 수 있는 답 하나와 사람이 확인해야 하는 자동 완성 제안 하나를 적어 보세요.",
+        "archonConnection": "Archon은 개발 중인 에이전트 소프트웨어입니다. 확률적 언어 모델은 한 구성 요소이고, 결정론적 확인과 사람의 권한은 별도의 설계 목표입니다.",
+        "takeaway": "예측은 증명이 아닙니다.",
+        "glossaryTerms": ["model", "archon", "archon-llm", "probability"]
+      },
+      "understand": {
+        "heading": "모델은 매개변수, 텍스트 표현, 두 가지 서로 다른 과정을 사용합니다.",
+        "explanations": {
+          "beginner": "매개변수는 학습된 숫자입니다. 토크나이저는 텍스트를 모델별 토큰으로 바꾸고, UTF-8은 텍스트를 바이트로 인코딩합니다. 학습은 예시로 매개변수를 조정하고, 추론은 저장된 매개변수로 출력을 만듭니다.",
+          "intermediate": "체크포인트에는 매개변수 값과 설정이 저장됩니다. 토큰화는 텍스트를 어휘 ID로 바꾸며, UTF-8은 바이트로 표현합니다. 학습은 값을 업데이트하고 추론은 고정 체크포인트를 실행합니다.",
+          "technical": "UTF-8은 바이트 인코딩이지 토크나이저 구조가 아닙니다. 토큰 ID는 어휘와 토크나이저에 따라 달라집니다. 학습은 최적화로 매개변수를 바꾸고 추론은 고정 체크포인트와 디코딩 정책을 평가합니다."
+        },
+        "example": "“café”는 유니코드 문자 네 개와 UTF-8 바이트 다섯 개입니다. 토큰 수는 토크나이저에 따라 달라지므로 바이트 수로 알 수 없습니다.",
+        "exercise": "“café”의 문자 수와 UTF-8 바이트 다섯 개를 비교하고, 토크나이저가 다르게 나눌 수 있는 이유를 설명하세요.",
+        "archonConnection": "Archon에는 작은 BPE 파일럿과 별도의 직접 UTF-8 계수 실험이 있습니다. 직접 바이트 실험은 목표에 미달했습니다. BLT와 혼합 방식은 연구 후보이며 구현되지 않았습니다.",
+        "takeaway": "바이트, 토큰, 학습, 추론은 서로 바꿔 쓸 수 없습니다.",
+        "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
+      },
+      "experiment": {
+        "heading": "모델을 실행하지 않아도 확률 예시로 배울 수 있습니다.",
+        "explanations": {
+          "beginner": "언어 모델은 다음 단어에 서로 다른 확률을 줄 수 있습니다. 아래 예시는 학습을 위해 고정된 숫자를 사용합니다. 저장 공간 계산기는 가상 모델의 가중치 크기를 추정합니다.",
+          "intermediate": "제공된 네 값은 설명용 분포이며 Archon이 만든 결과가 아닙니다. 크기 계산은 매개변수 수와 가중치당 비트 수를 곱하고 실행 및 학습 추가 공간을 제외합니다.",
+          "technical": "다음 토큰 값은 정적 교육용 입력이며 추론에서 나온 로짓이나 보정된 확률이 아닙니다. 저장 공간은 10진 GB 기준의 원시 가중치 추정치이며 메타데이터와 추가 공간은 제외합니다."
+        },
+        "example": "“The cat sat on the …”의 예시 비율은 mat 55%, floor 25%, chair 15%, moon 5%입니다. 2B 계산은 FP32/FP16/INT8/INT4에서 8/4/2/1 GB입니다.",
+        "exercise": "고정 예시에서 단어를 고른 뒤 가정한 매개변수 수를 바꾸고 네 가지 저장 크기를 비교하세요.",
+        "archonConnection": "공개 파일럿은 94,528개 매개변수로 2B가 아닙니다. 저장된 INT8 파일은 계산 전에 부동소수점으로 변환됩니다. 이 계산기는 실행, 정확도, 에너지를 측정하지 않습니다.",
+        "takeaway": "추정이나 시뮬레이션은 실험 결과가 아닙니다.",
+        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+      },
+      "inspect": {
+        "heading": "주장, 계산, 승인은 서로 다른 일입니다.",
+        "explanations": {
+          "beginner": "모델은 그럴듯하지만 거짓이거나 근거 없는 말을 만들 수 있습니다. 이를 환각이라고 부르기도 합니다. 계산기는 정의된 식을 확인할 수 있지만 모든 주장의 진실이나 행동 허가를 정하지는 못합니다.",
+          "intermediate": "G4LO는 주장, 출력, 로그, 상태를 의심하고 검증합니다. √(3² + 4²) = 5 mm 같은 정의된 예시는 독립적으로 확인할 수 있습니다. 미정의 의미와 실제 권한에는 별도의 증거와 사람이 필요합니다.",
+          "technical": "Triangle Doctrine은 확률이 제안하고, MathCore가 확인 가능한 주장을 검증하고, Ledger가 기록하며, 사람이 승인한다는 제안입니다. 이는 보편적 진실 검증이나 연결된 ProofGate가 아닙니다."
+        },
+        "example": "3 mm와 4 mm 이동의 크기가 5 mm라는 출력이면 제곱해 더한 뒤 제곱근을 구합니다. 이 예시는 계산만 확인하며 입력 데이터나 G4LO의 모든 의미를 확인하지 않습니다.",
+        "exercise": "3² + 4² = 25와 √25 = 5를 확인한 뒤, 산술만으로 답할 수 없는 “누가 행동을 승인할 수 있는가?”를 생각해 보세요.",
+        "archonConnection": "기존 기하 연습은 제한된 계산 하나를 보여 줍니다. Anchor, MathCore, ProofGate, Ledger는 전체 설계이며 이 학습 시뮬레이션은 연결되지 않았습니다.",
+        "takeaway": "검증 범위에는 한계가 있고 사람의 권한은 남아 있습니다.",
+        "glossaryTerms": ["hallucination", "g4lo", "mathcore", "proofgate", "ledger", "triangle-doctrine"]
+      },
+      "launch": {
+        "heading": "시제품을 목표와 혼동하지 않고 사용해 보세요.",
+        "explanations": {
+          "beginner": "로컬 AI는 추론을 호스팅 서비스에 보내지 않고 내 기기에서 실행합니다. 현재 호스팅 데모는 인터넷이 필요합니다. 로컬 실험은 검증된 파일을 직접 고르고 시작해야 합니다.",
+          "intermediate": "오프라인 사용에는 캐시된 앱과 사용자가 저장한 모델 파일이 모두 필요합니다. 브라우저가 저장 공간을 지울 수 있습니다. 실제 iPhone, 배터리, 열, VoiceOver 결과는 없습니다.",
+          "technical": "이 사이트에는 94,528개 매개변수의 스모크 테스트 모델과 사용자 시작 로컬 실험이 있습니다. 제안된 2,013,399,040개 모델은 학습되지 않았으며 브라우저 테스트는 Safari나 기기 동작을 증명하지 않습니다."
+        },
+        "example": "저장한 책은 비행기 모드에서 열 수 있습니다. 웹 앱에는 앱 파일과 모델 가중치도 로컬에 있어야 하며 하나라도 없거나 삭제될 수 있습니다.",
+        "exercise": "Device Lab 안내와 iPhone 체크리스트를 확인하세요. 실제 기기 테스트 전에는 기기, 배터리, 열, VoiceOver 측정 결과를 미실시로 둡니다.",
+        "archonConnection": "호스팅 파일럿은 인터넷에서 이용할 수 있습니다. 로컬 추론은 사용자가 시작하는 실험이며 완성된 2B 모델이나 프라이버시·효율·오프라인 신뢰성의 증거가 아닙니다.",
+        "takeaway": "데모나 로컬 실험실을 선택할 수 있지만 둘 다 전체 연구 목표는 아닙니다.",
+        "glossaryTerms": ["local-ai", "inference", "archon", "independent-quantized-model"]
+      }
+    },
+    "nextWord": { "prompt": "猫が座ったのは", "choices": [{ "text": "マット", "probability": 55 }, { "text": "床", "probability": 25 }, { "text": "椅子", "probability": 15 }, { "text": "月", "probability": 5 }] },
+    "weightCalculator": { "parameterCount": 2000000000, "formats": [{ "id": "FP32", "bitsPerWeight": 32 }, { "id": "FP16", "bitsPerWeight": 16 }, { "id": "INT8", "bitsPerWeight": 8 }, { "id": "INT4", "bitsPerWeight": 4 }] },
+    "triangleDoctrine": { "roles": [{ "id": "probability" }, { "id": "mathcore" }, { "id": "ledger" }, { "id": "human" }] },
+    "extraGlossary": [
+      { "id": "parameter", "term": "パラメーター", "definition": "モデルが学習する数値です。数だけで有用性や能力は分かりません。" },
+      { "id": "probability", "term": "確率", "definition": "特定のモデルや仮定のもとで起こりうる結果を数値で示したもので、保証ではありません。" },
+      { "id": "tokenization", "term": "トークン化", "definition": "テキストをモデル固有の語彙単位に対応させることです。文字やUTF-8バイトと同じとは限りません。" },
+      { "id": "quantization", "term": "量子化", "definition": "保存容量を減らすために少ないbitで値を表します。値が変わることがあり、ネイティブ整数計算を証明しません。" },
+      { "id": "hallucination", "term": "ハルシネーション", "definition": "もっともらしくても誤り、根拠がない、または提供証拠に基づかないモデル出力です。" },
+      { "id": "local-ai", "term": "ローカルAI", "definition": "利用者の端末で行う推論です。ローカル実行だけではプライバシー、オフライン対応、効率を証明できません。" },
+      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "確率が提案し、MathCoreが確認可能な主張を検証し、Ledgerが記録し、人が承認するという提案です。すべての真偽を検証するものではありません。" }
+    ]
+  },
+  "ko": {
+    "copy": {
+      "tagline": "살펴볼 수 있는 언어 모델.",
+      "journeyHeading": "배우고, 실험하고, 확인하고, 실행하기",
+      "journeyDescription": "Archon의 아이디어와 근거를 따라가는 안내입니다.",
+      "progressLabel": "학습 진행",
+      "stagePosition": "{total}단계 중 {current}단계",
+      "previous": "이전",
+      "next": "다음",
+      "readingLevelLabel": "읽기 수준",
+      "readingLevels": { "beginner": "입문", "intermediate": "중급", "technical": "기술" },
+      "glossaryButton": "용어집 열기",
+      "glossaryHeading": "용어집",
+      "glossaryClose": "용어집 닫기",
+      "readAloud": "이 수업 읽어 주기",
+      "stopReading": "읽기 중지",
+      "speechUnsupported": "이 브라우저에서는 읽어 주기를 사용할 수 없습니다.",
+      "speechPrivacyNote": "읽어 주기는 브라우저나 기기에서 제공하는 음성을 사용하며, 음성 처리는 해당 시스템에 따라 다릅니다.",
+      "lessonLabel": "핵심 생각",
+      "exampleLabel": "일상 예시",
+      "exerciseLabel": "해보기",
+      "connectionLabel": "Archon과의 관계",
+      "glossaryLinksLabel": "찾아볼 용어",
+      "takeawayLabel": "기억할 점",
+      "nextWordHeading": "다음에 올 수 있는 단어 선택",
+      "nextWordPromptLabel": "문장",
+      "nextWordDisclaimer": "설명용 예시입니다. 이 비율은 수업을 위해 제공되며 실시간 추론이나 측정된 모델 확률이 아닙니다.",
+      "selectedChoice": "선택한 항목",
+      "weightHeading": "가중치 저장 공간 추정",
+      "parameterCountLabel": "가정한 매개변수 수",
+      "weightFormula": "바이트 ≈ 매개변수 × 가중치당 비트 ÷ 8; 10진 GB = 바이트 ÷ 1,000,000,000.",
+      "weightOverheadNote": "2,000,000,000개 매개변수 기준: FP32 8 GB, FP16 4 GB, INT8 2 GB, INT4 1 GB. 가중치만의 가정값이며 추가 공간은 제외합니다.",
+      "doctrineHeading": "Triangle Doctrine 살펴보기",
+      "doctrineSubtitle": "제안된 인간 통제 작업 흐름에서 각 역할을 선택해 보세요.",
+      "doctrineRoles": {
+        "probability": { "name": "확률이 제안", "description": "언어 모델이 후보를 제안합니다." },
+        "mathcore": { "name": "MathCore가 검증", "description": "독립적인 검사 방법이 정의된 주장만 확인합니다." },
+        "ledger": { "name": "Ledger가 기록", "description": "검토 가능한 기록에 대한 구상이며, 이 상호작용은 저장하지 않습니다." },
+        "human": { "name": "사람이 승인", "description": "중요한 작업을 진행해도 되는지 사람이 결정합니다." }
+      },
+      "doctrineDisclaimer": "이는 시뮬레이션이지 승인 시스템이 아닙니다. MathCore는 모든 종류의 진실을 검증할 수 없고, 여기의 Ledger는 지속 저장되지 않으며, 역할을 눌러도 외부 상태는 바뀌지 않습니다. 사람의 권한이 필요합니다.",
+      "simulationLabel": "학습 시뮬레이션",
+      "resetSimulation": "초기화",
+      "simulationState": "{total}개 중 {count}개 역할 확인",
+      "completedLabel": "학습 완료",
+      "stageNamesLabel": "학습 단계",
+      "launchDemoLabel": "호스팅 텍스트 데모 열기",
+      "launchLabLabel": "로컬 Device Lab 열기",
+      "launchMathLabel": "정적 수학 안내서 읽기",
+      "launchDemoDescription": "호스팅 텍스트 파일럿은 94,528개 매개변수이며 인터넷이 필요하고 Replit에서 실행됩니다. 제안된 2B 모델이 아닙니다.",
+      "interactiveIndexes": { "nextWord": "01 / 제공된 예시", "weight": "02 / 가정한 저장 공간", "doctrine": "01 / 제안된 흐름" }
+    },
+    "stages": [
+      { "id": "discover", "label": "발견", "title": "규칙, 학습, 다음 단어 예측", "summary": "고정된 지시와 학습된 예측의 차이부터 시작합니다." },
+      { "id": "understand", "label": "이해", "title": "숫자, 텍스트, 모델의 두 가지 작업", "summary": "매개변수, 토큰, UTF-8, 학습과 추론을 알아봅니다." },
+      { "id": "experiment", "label": "실험", "title": "확률표와 크기 추정해 보기", "summary": "제공된 예시를 실제 추론과 혼동하지 않고 조작합니다." },
+      { "id": "inspect", "label": "확인", "title": "주장, 계산, 권한 확인", "summary": "모델 제안, 계산, 사람의 결정을 구분합니다." },
+      { "id": "launch", "label": "실행", "title": "오늘 해볼 일을 선택하기", "summary": "온라인과 로컬에서 가능한 일, 실제 기기 확인이 필요한 일을 알아봅니다." }
+    ],
+    "lessons": {
+      "discover": {
+        "heading": "프로그램은 규칙을 따르고 언어 모델은 텍스트를 예측합니다.",
+        "explanations": {
+          "beginner": "일반 소프트웨어는 사람이 작성한 지시를 따릅니다. AI 모델은 예시에서 학습한 패턴을 사용합니다. 언어 모델은 가능성 높은 문장을 예측하지만, 가능성이 높다고 사실인 것은 아닙니다.",
+          "intermediate": "일반 프로그램은 지정된 연산을 실행합니다. 언어 모델은 문맥에 따라 다음 토큰 후보의 분포를 계산하고, 디코딩 규칙으로 출력을 선택하거나 표본 추출합니다.",
+          "technical": "모델은 학습된 매개변수와 문맥에서 점수를 계산한 다음 디코딩으로 시퀀스를 만듭니다. 통계적 개연성은 증거, 증명, 의도 또는 권한이 아닙니다."
+        },
+        "example": "계산기는 2 + 2에 고정된 규칙을 적용합니다. 휴대전화 키보드는 문맥에 따라 다음 단어를 추천할 수 있지만 틀릴 수 있습니다.",
+        "exercise": "계산기로 확인할 수 있는 답 하나와 사람이 확인해야 하는 자동 완성 제안 하나를 적어 보세요.",
+        "archonConnection": "Archon은 개발 중인 에이전트 소프트웨어입니다. 확률적 언어 모델은 한 구성 요소이고, 결정론적 확인과 사람의 권한은 별도의 설계 목표입니다.",
+        "takeaway": "예측은 증명이 아닙니다.",
+        "glossaryTerms": ["model", "archon", "archon-llm", "probability"]
+      },
+      "understand": {
+        "heading": "모델은 매개변수, 텍스트 표현, 두 가지 서로 다른 과정을 사용합니다.",
+        "explanations": {
+          "beginner": "매개변수는 학습된 숫자입니다. 토크나이저는 텍스트를 모델별 토큰으로 바꾸고, UTF-8은 텍스트를 바이트로 인코딩합니다. 학습은 예시로 매개변수를 조정하고, 추론은 저장된 매개변수로 출력을 만듭니다.",
+          "intermediate": "체크포인트에는 매개변수 값과 설정이 저장됩니다. 토큰화는 텍스트를 어휘 ID로 바꾸며, UTF-8은 바이트로 표현합니다. 학습은 값을 업데이트하고 추론은 고정 체크포인트를 실행합니다.",
+          "technical": "UTF-8은 바이트 인코딩이지 토크나이저 구조가 아닙니다. 토큰 ID는 어휘와 토크나이저에 따라 달라집니다. 학습은 최적화로 매개변수를 바꾸고 추론은 고정 체크포인트와 디코딩 정책을 평가합니다."
+        },
+        "example": "“café”는 유니코드 문자 네 개와 UTF-8 바이트 다섯 개입니다. 토큰 수는 토크나이저에 따라 달라지므로 바이트 수로 알 수 없습니다.",
+        "exercise": "“café”의 문자 수와 UTF-8 바이트 다섯 개를 비교하고, 토크나이저가 다르게 나눌 수 있는 이유를 설명하세요.",
+        "archonConnection": "Archon에는 작은 BPE 파일럿과 별도의 직접 UTF-8 계수 실험이 있습니다. 직접 바이트 실험은 목표에 미달했습니다. BLT와 혼합 방식은 연구 후보이며 구현되지 않았습니다.",
+        "takeaway": "바이트, 토큰, 학습, 추론은 서로 바꿔 쓸 수 없습니다.",
+        "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
+      },
+      "experiment": {
+        "heading": "모델을 실행하지 않아도 확률 예시로 배울 수 있습니다.",
+        "explanations": {
+          "beginner": "언어 모델은 다음 단어에 서로 다른 확률을 줄 수 있습니다. 아래 예시는 학습을 위해 고정된 숫자를 사용합니다. 저장 공간 계산기는 가상 모델의 가중치 크기를 추정합니다.",
+          "intermediate": "제공된 네 값은 설명용 분포이며 Archon이 만든 결과가 아닙니다. 크기 계산은 매개변수 수와 가중치당 비트 수를 곱하고 실행 및 학습 추가 공간을 제외합니다.",
+          "technical": "다음 토큰 값은 정적 교육용 입력이며 추론에서 나온 로짓이나 보정된 확률이 아닙니다. 저장 공간은 10진 GB 기준의 원시 가중치 추정치이며 메타데이터와 추가 공간은 제외합니다."
+        },
+        "example": "“The cat sat on the …”의 예시 비율은 mat 55%, floor 25%, chair 15%, moon 5%입니다. 2B 계산은 FP32/FP16/INT8/INT4에서 8/4/2/1 GB입니다.",
+        "exercise": "고정 예시에서 단어를 고른 뒤 가정한 매개변수 수를 바꾸고 네 가지 저장 크기를 비교하세요.",
+        "archonConnection": "공개 파일럿은 94,528개 매개변수로 2B가 아닙니다. 저장된 INT8 파일은 계산 전에 부동소수점으로 변환됩니다. 이 계산기는 실행, 정확도, 에너지를 측정하지 않습니다.",
+        "takeaway": "추정이나 시뮬레이션은 실험 결과가 아닙니다.",
+        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+      },
+      "inspect": {
+        "heading": "주장, 계산, 승인은 서로 다른 일입니다.",
+        "explanations": {
+          "beginner": "모델은 그럴듯하지만 거짓이거나 근거 없는 말을 만들 수 있습니다. 이를 환각이라고 부르기도 합니다. 계산기는 정의된 식을 확인할 수 있지만 모든 주장의 진실이나 행동 허가를 정하지는 못합니다.",
+          "intermediate": "G4LO는 주장, 출력, 로그, 상태를 의심하고 검증합니다. √(3² + 4²) = 5 mm 같은 정의된 예시는 독립적으로 확인할 수 있습니다. 미정의 의미와 실제 권한에는 별도의 증거와 사람이 필요합니다.",
+          "technical": "Triangle Doctrine은 확률이 제안하고, MathCore가 확인 가능한 주장을 검증하고, Ledger가 기록하며, 사람이 승인한다는 제안입니다. 이는 보편적 진실 검증이나 연결된 ProofGate가 아닙니다."
+        },
+        "example": "3 mm와 4 mm 이동의 크기가 5 mm라는 출력이면 제곱해 더한 뒤 제곱근을 구합니다. 이 예시는 계산만 확인하며 입력 데이터나 G4LO의 모든 의미를 확인하지 않습니다.",
+        "exercise": "3² + 4² = 25와 √25 = 5를 확인한 뒤, 산술만으로 답할 수 없는 “누가 행동을 승인할 수 있는가?”를 생각해 보세요.",
+        "archonConnection": "기존 기하 연습은 제한된 계산 하나를 보여 줍니다. Anchor, MathCore, ProofGate, Ledger는 전체 설계이며 이 학습 시뮬레이션은 연결되지 않았습니다.",
+        "takeaway": "검증 범위에는 한계가 있고 사람의 권한은 남아 있습니다.",
+        "glossaryTerms": ["hallucination", "g4lo", "mathcore", "proofgate", "ledger", "triangle-doctrine"]
+      },
+      "launch": {
+        "heading": "시제품을 목표와 혼동하지 않고 사용해 보세요.",
+        "explanations": {
+          "beginner": "로컬 AI는 추론을 호스팅 서비스에 보내지 않고 내 기기에서 실행합니다. 현재 호스팅 데모는 인터넷이 필요합니다. 로컬 실험은 검증된 파일을 직접 고르고 시작해야 합니다.",
+          "intermediate": "오프라인 사용에는 캐시된 앱과 사용자가 저장한 모델 파일이 모두 필요합니다. 브라우저가 저장 공간을 지울 수 있습니다. 실제 iPhone, 배터리, 열, VoiceOver 결과는 없습니다.",
+          "technical": "이 사이트에는 94,528개 매개변수의 스모크 테스트 모델과 사용자 시작 로컬 실험이 있습니다. 제안된 2,013,399,040개 모델은 학습되지 않았으며 브라우저 테스트는 Safari나 기기 동작을 증명하지 않습니다."
+        },
+        "example": "저장한 책은 비행기 모드에서 열 수 있습니다. 웹 앱에는 앱 파일과 모델 가중치도 로컬에 있어야 하며 하나라도 없거나 삭제될 수 있습니다.",
+        "exercise": "Device Lab 안내와 iPhone 체크리스트를 확인하세요. 실제 기기 테스트 전에는 기기, 배터리, 열, VoiceOver 측정 결과를 미실시로 둡니다.",
+        "archonConnection": "호스팅 파일럿은 인터넷에서 이용할 수 있습니다. 로컬 추론은 사용자가 시작하는 실험이며 완성된 2B 모델이나 프라이버시·효율·오프라인 신뢰성의 증거가 아닙니다.",
+        "takeaway": "데모나 로컬 실험실을 선택할 수 있지만 둘 다 전체 연구 목표는 아닙니다.",
+        "glossaryTerms": ["local-ai", "inference", "archon", "independent-quantized-model"]
+      }
+    },
+    "nextWord": { "prompt": "고양이가 앉은 곳은", "choices": [{ "text": "매트", "probability": 55 }, { "text": "바닥", "probability": 25 }, { "text": "의자", "probability": 15 }, { "text": "달", "probability": 5 }] },
+    "weightCalculator": { "parameterCount": 2000000000, "formats": [{ "id": "FP32", "bitsPerWeight": 32 }, { "id": "FP16", "bitsPerWeight": 16 }, { "id": "INT8", "bitsPerWeight": 8 }, { "id": "INT4", "bitsPerWeight": 4 }] },
+    "triangleDoctrine": { "roles": [{ "id": "probability" }, { "id": "mathcore" }, { "id": "ledger" }, { "id": "human" }] },
+    "extraGlossary": [
+      { "id": "parameter", "term": "매개변수", "definition": "모델이 학습하는 숫자입니다. 매개변수 수만으로 유용성이나 능력을 알 수 없습니다." },
+      { "id": "probability", "term": "확률", "definition": "정해진 모델이나 가정 아래 가능한 결과를 수치로 나타낸 것이며 보장은 아닙니다." },
+      { "id": "tokenization", "term": "토큰화", "definition": "텍스트를 모델별 어휘 단위로 매핑하는 과정입니다. 토큰은 문자나 UTF-8 바이트와 다를 수 있습니다." },
+      { "id": "quantization", "term": "양자화", "definition": "저장 공간을 줄이려고 더 적은 비트로 값을 표현합니다. 값이 달라질 수 있고 네이티브 정수 계산을 증명하지 않습니다." },
+      { "id": "hallucination", "term": "환각", "definition": "그럴듯해도 틀렸거나 근거가 없거나 제공된 증거에 기반하지 않은 모델 출력입니다." },
+      { "id": "local-ai", "term": "로컬 AI", "definition": "사용자 기기에서 수행하는 추론입니다. 로컬 실행만으로 개인정보 보호, 오프라인 준비, 자원 효율을 증명하지 않습니다." },
+      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "확률이 제안하고, MathCore가 확인 가능한 주장을 검증하고, Ledger가 기록하고, 사람이 승인하는 제안된 흐름입니다. 모든 진실을 검증하지 않습니다." }
+    ]
+  },
+  "uk": {
+    "copy": {
+      "tagline": "Мовна модель, яку можна перевірити.",
+      "journeyHeading": "Навчайтеся, експериментуйте, перевіряйте, запускайте",
+      "journeyDescription": "Покроковий шлях через ідеї та докази Archon.",
+      "progressLabel": "Прогрес навчання",
+      "stagePosition": "Крок {current} із {total}",
+      "previous": "Назад",
+      "next": "Далі",
+      "readingLevelLabel": "Рівень пояснення",
+      "readingLevels": { "beginner": "Початковий", "intermediate": "Середній", "technical": "Технічний" },
+      "glossaryButton": "Відкрити глосарій",
+      "glossaryHeading": "Глосарій",
+      "glossaryClose": "Закрити глосарій",
+      "readAloud": "Прочитати урок уголос",
+      "stopReading": "Зупинити читання",
+      "speechUnsupported": "У цьому браузері немає озвучення.",
+      "speechPrivacyNote": "Озвучення використовує голос браузера або пристрою; обробка голосу залежить від цієї системи.",
+      "lessonLabel": "Ідея",
+      "exampleLabel": "Повсякденний приклад",
+      "exerciseLabel": "Спробуйте",
+      "connectionLabel": "Зв’язок з Archon",
+      "glossaryLinksLabel": "Терміни для перегляду",
+      "takeawayLabel": "Пам’ятайте",
+      "nextWordHeading": "Виберіть можливе наступне слово",
+      "nextWordPromptLabel": "Фраза",
+      "nextWordDisclaimer": "Лише ілюстрація: відсотки задано для цього уроку. Це не поточне виведення моделі й не виміряні ймовірності.",
+      "selectedChoice": "Ви вибрали",
+      "weightHeading": "Оцініть обсяг сховища для ваг",
+      "parameterCountLabel": "Гіпотетична кількість параметрів",
+      "weightFormula": "Байти ≈ параметри × біти на вагу ÷ 8; десяткові GB = байти ÷ 1 000 000 000.",
+      "weightOverheadNote": "Для 2 000 000 000 параметрів: FP32 8 GB, FP16 4 GB, INT8 2 GB, INT4 1 GB. Це лише гіпотетичний обсяг ваг; накладні витрати не враховано.",
+      "doctrineHeading": "Дослідіть Доктрину трикутника",
+      "doctrineSubtitle": "Виберіть роль, щоб побачити її місце в запропонованому процесі під контролем людини.",
+      "doctrineRoles": {
+        "probability": { "name": "Імовірність пропонує", "description": "Мовна модель пропонує варіант." },
+        "mathcore": { "name": "MathCore перевіряє", "description": "Перевіряються лише твердження з визначеним незалежним тестом." },
+        "ledger": { "name": "Ledger зберігає", "description": "Запропонована перевірювана історія; ця взаємодія нічого не зберігає." },
+        "human": { "name": "Людина дозволяє", "description": "Людина вирішує, чи можна продовжити важливу дію." }
+      },
+      "doctrineDisclaimer": "Це симуляція, а не система дозволів. MathCore не перевіряє всі види істини; цей Ledger не є постійним; натискання ролі не змінює зовнішній стан. Людські повноваження залишаються необхідними.",
+      "simulationLabel": "Навчальна симуляція",
+      "resetSimulation": "Скинути",
+      "simulationState": "Переглянуто ролей: {count} із {total}",
+      "completedLabel": "Навчання завершено",
+      "stageNamesLabel": "Етапи навчання",
+      "launchDemoLabel": "Відкрити розміщену текстову демоверсію",
+      "launchLabLabel": "Відкрити локальну Device Lab",
+      "launchMathLabel": "Читати статичний математичний посібник",
+      "launchDemoDescription": "Розміщений текстовий пілот має 94 528 параметрів, потребує інтернету й працює на Replit. Це не запропонована модель 2B.",
+      "interactiveIndexes": { "nextWord": "01 / ЗАДАНИЙ ПРИКЛАД", "weight": "02 / ГІПОТЕТИЧНЕ СХОВИЩЕ", "doctrine": "01 / ЗАПРОПОНОВАНИЙ ПРОЦЕС" }
+    },
+    "stages": [
+      { "id": "discover", "label": "Відкрити", "title": "Правила, навчання й імовірні слова", "summary": "Почніть із різниці між фіксованими інструкціями та навченими прогнозами." },
+      { "id": "understand", "label": "Зрозуміти", "title": "Числа, текст і дві задачі моделі", "summary": "Дізнайтеся про параметри, токени, UTF-8, навчання та виведення." },
+      { "id": "experiment", "label": "Експеримент", "title": "Спробуйте таблицю ймовірностей і оцінку розміру", "summary": "Взаємодійте із заданими прикладами, не сприймаючи їх як реальне виведення." },
+      { "id": "inspect", "label": "Перевірити", "title": "Перевірка тверджень, обчислень і повноважень", "summary": "Відокремте пропозицію моделі від обчислення та людського рішення." },
+      { "id": "launch", "label": "Запустити", "title": "Оберіть, що спробувати сьогодні", "summary": "Дізнайтеся, що працює онлайн, що може працювати локально і що потребує реального пристрою." }
+    ],
+    "lessons": {
+      "discover": {
+        "heading": "Програма виконує правила; мовна модель прогнозує текст.",
+        "explanations": {
+          "beginner": "Звичайне програмне забезпечення виконує інструкції, написані людьми. Модель ШІ використовує закономірності з прикладів. Мовна модель прогнозує ймовірний текст, але ймовірність не означає істину.",
+          "intermediate": "Звичайна програма виконує визначені операції. Мовна модель обчислює розподіл можливих наступних токенів за контекстом, а правило декодування вибирає або семплює вихід.",
+          "technical": "Модель обчислює оцінки з навчених параметрів і контексту, а декодування формує послідовність. Статистична правдоподібність не є доказом, істинністю чи повноваженням."
+        },
+        "example": "Калькулятор застосовує фіксоване правило до 2 + 2. Клавіатура телефона може запропонувати наступне слово за контекстом, але помилитися.",
+        "exercise": "Запишіть одну відповідь, яку перевірить калькулятор, і одну підказку автодоповнення, яку має перевірити людина.",
+        "archonConnection": "Archon — агентне програмне забезпечення в розробці. Імовірнісна мовна модель є одним компонентом; детерміновані перевірки та людські повноваження — окремі цілі.",
+        "takeaway": "Прогноз — не доказ.",
+        "glossaryTerms": ["model", "archon", "archon-llm", "probability"]
+      },
+      "understand": {
+        "heading": "Модель використовує параметри, подання тексту та два різні процеси.",
+        "explanations": {
+          "beginner": "Параметри — навчені числа. Токенізатор перетворює текст на токени моделі; UTF-8 кодує текст байтами, це інше завдання. Навчання змінює параметри за прикладами; виведення використовує збережені параметри для відповіді.",
+          "intermediate": "Checkpoint зберігає значення параметрів і конфігурацію. Токенізація зіставляє текст з ID словника, а UTF-8 представляє текст байтами. Навчання оновлює параметри; виведення запускає фіксований checkpoint.",
+          "technical": "UTF-8 — байтове кодування, а не архітектура токенізації. ID токенів залежать від словника й токенізатора. Навчання оптимізує параметри; виведення оцінює фіксований checkpoint і політику декодування."
+        },
+        "example": "Слово «café» має чотири літери Unicode і п’ять байтів UTF-8. Кількість токенів залежить від токенізатора, а не від кількості байтів.",
+        "exercise": "Порівняйте символи «café» з п’ятьма байтами UTF-8 і поясніть, чому токенізатор може розділити його інакше.",
+        "archonConnection": "В Archon є малий BPE-пілот і окремий експеримент прямого підрахунку UTF-8. Він не досяг цілі; BLT і гібриди залишаються кандидатами дослідження.",
+        "takeaway": "Байти, токени, навчання та виведення — різні поняття.",
+        "glossaryTerms": ["parameter", "checkpoint", "token", "utf-8-byte", "tokenization", "training", "inference", "blt"]
+      },
+      "experiment": {
+        "heading": "Приклад імовірності навчає без запуску моделі.",
+        "explanations": {
+          "beginner": "Мовна модель може задавати різні шанси наступним словам. Нижче наведено фіксовані навчальні числа. Калькулятор оцінює сховище для гіпотетичної моделі.",
+          "intermediate": "Чотири задані значення утворюють ілюстративний розподіл; їх не видала Archon. Оцінка множить кількість параметрів на біти ваги та не враховує витрати виконання й навчання.",
+          "technical": "Значення наступного токена — статичні навчальні дані, а не logits або відкалібровані ймовірності. Сховище оцінює сирі ваги в десяткових GB без метаданих і накладних витрат."
+        },
+        "example": "Для «The cat sat on the …» приклад задає mat 55%, floor 25%, chair 15%, moon 5%. Для 2B обчислення дає 8/4/2/1 GB у FP32/FP16/INT8/INT4.",
+        "exercise": "Оберіть слово з фіксованого прикладу, змініть гіпотетичну кількість параметрів і порівняйте чотири оцінки.",
+        "archonConnection": "Публічний пілот має 94 528 параметрів, не 2B. Збережені INT8 ваги перетворюються на числа з рухомою комою. Калькулятор не вимірює швидкість, точність чи енергію.",
+        "takeaway": "Оцінка чи симуляція не є результатом експерименту.",
+        "glossaryTerms": ["probability", "parameter", "quantization", "inference"]
+      },
+      "inspect": {
+        "heading": "Твердження, обчислення й дозвіл — різні речі.",
+        "explanations": {
+          "beginner": "Модель може створити правдоподібне, але хибне або непідтверджене твердження; це називають галюцинацією. Калькулятор перевіряє визначене рівняння, але не вирішує, чи все правдиве й чи дозволена дія.",
+          "intermediate": "G4LO скептично ставиться до тверджень, виходів, журналів і стану. Приклад √(3² + 4²) = 5 mm можна перевірити окремо; невизначені значення та реальний дозвіл потребують доказів і людини.",
+          "technical": "Доктрина трикутника пропонує: Probability proposes, MathCore перевіряє твердження з визначеними тестами, Ledger пам’ятає, Human authorizes. Це не універсальна перевірка істини й не підключений ProofGate."
+        },
+        "example": "Якщо модель каже, що переміщення на 3 mm і 4 mm дорівнює 5 mm, піднесіть значення до квадрата, додайте й добудьте корінь. Перевірка охоплює обчислення, а не дані чи всі значення G4LO.",
+        "exercise": "Перевірте 3² + 4² = 25 та √25 = 5. Потім назвіть питання, на яке арифметика не відповість: хто може дозволити дію?",
+        "archonConnection": "Наявна геометрична вправа показує одну обмежену перевірку. Anchor, MathCore, ProofGate та Ledger описують ширший задум; ця симуляція не підключена до них.",
+        "takeaway": "Перевірка має межі, а повноваження залишаються за людиною.",
+        "glossaryTerms": ["hallucination", "g4lo", "mathcore", "proofgate", "ledger", "triangle-doctrine"]
+      },
+      "launch": {
+        "heading": "Спробуйте прототип, не плутаючи його з метою.",
+        "explanations": {
+          "beginner": "Локальний ШІ запускає модель на вашому пристрої замість надсилання кожного запиту до мережевого сервісу. Нинішня демонстрація потребує інтернету. У локальній лабораторії ви самі вибираєте перевірені файли й запускаєте експеримент.",
+          "intermediate": "Для офлайн-роботи потрібні кешована оболонка й файли моделі, збережені явною дією користувача. Браузер може їх видалити. Результати фізичного iPhone, батареї, тепла й VoiceOver відсутні.",
+          "technical": "Сайт містить smoke-test модель на 94 528 параметрів і локальні експерименти за дією користувача. Запропоновану модель на 2 013 399 040 параметрів не навчено; браузерні тести не підтверджують поведінку Safari чи пристрою."
+        },
+        "example": "Збережена книжка відкривається в режимі польоту. Вебзастосунку також потрібні локальні файли програми й ваги моделі; будь-чого може бракувати або його може видалити браузер.",
+        "exercise": "Відкрийте інструкції Device Lab і перегляньте список iPhone. Не позначайте вимірювання пристрою, батареї, тепла чи VoiceOver виконаними без фізичного тесту.",
+        "archonConnection": "Мережева демонстрація доступна онлайн. Локальне виведення — експеримент за дією користувача, а не готова модель 2B і не доказ приватності, ефективності чи офлайн-надійності.",
+        "takeaway": "Оберіть демонстрацію або локальну лабораторію; жодна не є всією метою дослідження.",
+        "glossaryTerms": ["local-ai", "inference", "archon", "independent-quantized-model"]
+      }
+    },
+    "nextWord": { "prompt": "Кіт сів на", "choices": [{ "text": "килимок", "probability": 55 }, { "text": "підлогу", "probability": 25 }, { "text": "стілець", "probability": 15 }, { "text": "місяць", "probability": 5 }] },
+    "weightCalculator": { "parameterCount": 2000000000, "formats": [{ "id": "FP32", "bitsPerWeight": 32 }, { "id": "FP16", "bitsPerWeight": 16 }, { "id": "INT8", "bitsPerWeight": 8 }, { "id": "INT4", "bitsPerWeight": 4 }] },
+    "triangleDoctrine": { "roles": [{ "id": "probability" }, { "id": "mathcore" }, { "id": "ledger" }, { "id": "human" }] },
+    "extraGlossary": [
+      { "id": "parameter", "term": "Параметр", "definition": "Навчене число в моделі. Сама кількість параметрів не доводить корисність або можливості моделі." },
+      { "id": "probability", "term": "Імовірність", "definition": "Числовий опис можливих результатів за певної моделі або припущення; це не гарантія." },
+      { "id": "tokenization", "term": "Токенізація", "definition": "Відображення тексту в одиниці словника конкретної моделі. Токени не обов’язково є символами чи байтами UTF-8." },
+      { "id": "quantization", "term": "Квантування", "definition": "Подання значень меншою кількістю бітів для зменшення сховища; значення можуть змінитися, а нативна цілочисельна арифметика не доведена." },
+      { "id": "hallucination", "term": "Галюцинація", "definition": "Правдоподібний вихід моделі, який є хибним, непідтвердженим або не спирається на надані докази." },
+      { "id": "local-ai", "term": "Локальний ШІ", "definition": "Виведення на пристрої користувача. Локальна робота сама по собі не доводить приватність, офлайн-готовність чи ефективність." },
+      { "id": "triangle-doctrine", "term": "Доктрина трикутника", "definition": "Запропонований процес: Probability proposes, MathCore перевіряє твердження з визначеними тестами, Ledger пам’ятає, Human authorizes. Це не універсальна перевірка істини." }
+    ]
+  }
+}

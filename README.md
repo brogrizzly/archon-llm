@@ -151,6 +151,14 @@ observation came from browser automation or a physical device. The math guide
 uses five parts—**Explain, Define, Calculate, Test, Disclose**—and keeps
 unresolved semantics explicit.
 
+The homepage also provides a translated, five-stage **Learn, Experiment,
+Inspect, Launch** journey with beginner, intermediate, and technical reading
+levels. Its generated semantic HTML keeps the core lessons, equations, and
+glossary readable without JavaScript; the probability and model-size
+interactions are labelled simulations, not live inference. See
+[`docs/archon-learn-journey-2026-12-08.md`](docs/archon-learn-journey-2026-12-08.md)
+for the content boundary, historical evidence, and release status.
+
 The workspace Device Lab also contains a bounded Dynamic Patching V0.1
 experiment. It validates local JSON data, requires a separate explicit approval
 and activation, records local patch events, and can only reduce a per-run BPE

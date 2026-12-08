@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
+import { renderLearnJourneyStatic } from "./render-learn-journey-static.mjs";
+
+const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.resolve(siteDir, "../..");
+const [journeySource, explainerSource, template, css] = await Promise.all([
+  readFile(path.join(siteDir, "src/content/learn-journey-copy.json"), "utf8"),
+  readFile(path.join(siteDir, "src/components/project-explainer-copy.ts"), "utf8"),
+  readFile(path.join(siteDir, "scripts/landing-page-template.html"), "utf8"),
+  readFile(path.join(siteDir, "src/components/learn-journey.css"), "utf8"),
+]);
+const content = JSON.parse(journeySource);
+const compiledExplainer = ts.transpile(explainerSource, {
+  module: ts.ModuleKind.CommonJS,
+  target: ts.ScriptTarget.ES2022,
+});
+const explainerModule = { exports: {} };
+new Function("exports", "require", "module", compiledExplainer)(
+  explainerModule.exports,
+  () => {
+    throw new Error("Glossary source must not load runtime dependencies.");
+  },
+  explainerModule,
+);
+const glossaryIds = [
+  "model", "training", "prompt", "inference", "checkpoint", "seed",
+  "held-out-test-pair", "validation-set", "token", "utf-8-byte", "eos",
+  "archon", "archon-llm", "anchor", "mathcore", "proofgate", "ledger",
+  "g4lo", "morgan", "independent-quantized-model", "blt",
+];
+const expectedStages = ["discover", "understand", "experiment", "inspect", "launch"];
+const locales = ["en-US", "en-GB", "es", "fr", "ja", "ko", "uk"];
+
+for (const locale of locales) {
+  const data = content[locale];
+  assert.ok(data, `Missing locale ${locale}.`);
+  assert.deepEqual(data.stages.map((stage) => stage.id), expectedStages, `${locale} stage order`);
+  assert.equal(data.lessons && Object.keys(data.lessons).length, expectedStages.length);
+
+  const baseGlossary = explainerModule.exports.getProjectExplainerCopy(locale).glossary;
+  assert.equal(baseGlossary.length, glossaryIds.length, `${locale} base glossary source changed`);
+  const allGlossaryIds = new Set([...glossaryIds, ...data.extraGlossary.map((term) => term.id)]);
+  assert.equal(data.extraGlossary.length, 7, `${locale} extra glossary count`);
+  for (const stage of data.stages) {
+    const lesson = data.lessons[stage.id];
+    assert.ok(lesson.heading.trim(), `${locale}/${stage.id} lesson heading`);
+    for (const level of ["beginner", "intermediate", "technical"]) {
+      assert.ok(lesson.explanations[level]?.trim(), `${locale}/${stage.id}/${level} explanation`);
+    }
+    for (const key of ["example", "exercise", "archonConnection", "takeaway"]) {
+      assert.ok(lesson[key]?.trim(), `${locale}/${stage.id}/${key}`);
+    }
+    for (const glossaryId of lesson.glossaryTerms) {
+      assert.ok(allGlossaryIds.has(glossaryId), `${locale}/${stage.id}: unknown glossary ${glossaryId}`);
+    }
+  }
+
+  assert.deepEqual(data.nextWord.choices.map(({ probability }) => probability), [55, 25, 15, 5]);
+  assert.equal(data.nextWord.choices.reduce((sum, choice) => sum + choice.probability, 0), 100);
+  assert.deepEqual(data.weightCalculator.formats.map(({ id }) => id), ["FP32", "FP16", "INT8", "INT4"]);
+  const rawGb = data.weightCalculator.formats.map(
+    (format) => data.weightCalculator.parameterCount * format.bitsPerWeight / 8 / 1_000_000_000,
+  );
+  assert.deepEqual(rawGb, [8, 4, 2, 1]);
+  assert.deepEqual(data.triangleDoctrine.roles.map((role) => role.id), [
+    "probability", "mathcore", "ledger", "human",
+  ]);
+  assert.ok(data.copy.nextWordDisclaimer.trim());
+  assert.ok(data.copy.weightOverheadNote.trim());
+  assert.ok(data.copy.doctrineDisclaimer.trim());
+  assert.ok(data.copy.launchDemoDescription.trim());
+  assert.ok(data.copy.readingLevels.beginner && data.copy.readingLevels.intermediate && data.copy.readingLevels.technical);
+}
+
+const english = content["en-US"];
+assert.equal(english.copy.tagline, "A language model you can inspect.");
+assert.deepEqual(
+  english.nextWord.choices.map(({ text, probability }) => [text, probability]),
+  [["mat", 55], ["floor", 25], ["chair", 15], ["moon", 5]],
+);
+assert.equal(english.weightCalculator.parameterCount, 2_000_000_000);
+assert.match(english.lessons.understand.explanations.beginner, /UTF-8.*different job/);
+assert.match(english.lessons.understand.archonConnection, /BLT.*research candidates, not implementations/);
+assert.match(english.lessons.inspect.explanations.technical, /not a universal verifier/);
+assert.match(english.lessons.launch.explanations.technical, /not trained/);
+assert.match(english.lessons.launch.exercise, /until a real phone test is performed/);
+
+const baseGlossary = explainerModule.exports.getProjectExplainerCopy("en-GB").glossary;
+const staticGlossary = [
+  ...baseGlossary.map((entry, index) => ({ id: glossaryIds[index], ...entry })),
+  ...content["en-GB"].extraGlossary,
+];
+const rendered = renderLearnJourneyStatic(content["en-GB"], staticGlossary);
+assert.doesNotMatch(rendered, /<script\b/i, "static learning journey must not require JavaScript");
+assert.match(rendered, /<section[^>]+aria-labelledby="static-learn-title"/);
+assert.match(rendered, /<nav[^>]+aria-label=/);
+assert.match(rendered, /<h2 id="static-learn-title">Learn, Experiment, Inspect, Launch<\/h2>/);
+assert.match(rendered, /id="learn-discover"/);
+assert.match(rendered, /id="learn-understand"/);
+assert.match(rendered, /id="learn-experiment"/);
+assert.match(rendered, /id="learn-inspect"/);
+assert.match(rendered, /id="learn-launch"/);
+assert.match(rendered, /id="g4lo-math"/);
+assert.match(rendered, /√\(3² \+ 4²\) = 5 mm/);
+assert.match(rendered, /55%/);
+assert.match(rendered, /2,000,000,000 parameters: FP32 8 GB, FP16 4 GB, INT8 2 GB, INT4 1 GB/);
+assert.match(rendered, /not a universal verifier/);
+assert.match(rendered, /static-term-triangle-doctrine/);
+assert.match(rendered, /<details class="static-level">/);
+assert.match(template, /<!-- ARCHON_LEARN_JOURNEY_STATIC -->/);
+assert.match(template, /A language model you can inspect\./);
+assert.match(template, /Historical evidence · 4 December 2026/);
+assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+assert.match(css, /min-height: 48px/);
+
+console.log(`Learn journey content and static rendering passed: ${locales.length} locales, ${expectedStages.length} stages each, 1 no-JavaScript rendering check.`);

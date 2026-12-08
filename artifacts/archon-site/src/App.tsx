@@ -7,7 +7,8 @@ import {
   type SiteLanguage,
 } from '@/components/accessibility-settings';
 import { getPwaInstallCopy } from '@/components/pwa-install-copy';
-import { ProjectExplainer } from '@/components/project-explainer';
+import { LearnJourney } from '@/components/learn-journey';
+import { getLearnJourneyContent } from '@/components/learn-journey-content';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
@@ -97,7 +98,7 @@ const homePresentation: Record<SiteLanguage, {
       { title: "Device Lab", detail: "Browser tests · phone checks manual" },
       { title: "Inspect Ledger", detail: "Evidence and open questions" },
     ],
-    evidenceTitle: "Current evidence",
+    evidenceTitle: "Historical evidence · 4 December 2026",
     evidence: [
       { label: "INT8 FILE", value: "71.8% smaller", detail: "than the F32 reference" },
       { label: "2B CANDIDATE", value: "Counted, not trained", detail: "no trained 2B weights" },
@@ -117,7 +118,7 @@ const homePresentation: Record<SiteLanguage, {
       { title: "Device Lab", detail: "Browser tests · phone checks manual" },
       { title: "Inspect Ledger", detail: "Evidence and open questions" },
     ],
-    evidenceTitle: "Current evidence",
+    evidenceTitle: "Historical evidence · 4 December 2026",
     evidence: [
       { label: "INT8 FILE", value: "71.8% smaller", detail: "than the F32 reference" },
       { label: "2B CANDIDATE", value: "Counted, not trained", detail: "no trained 2B weights" },
@@ -137,7 +138,7 @@ const homePresentation: Record<SiteLanguage, {
       { title: "Laboratorio de dispositivos", detail: "Pruebas en navegador · móvil manual" },
       { title: "Inspeccionar Ledger", detail: "Evidencia y preguntas abiertas" },
     ],
-    evidenceTitle: "Evidencia actual",
+    evidenceTitle: "Evidencia histórica · 4 de diciembre de 2026",
     evidence: [
       { label: "ARCHIVO INT8", value: "71,8 % más pequeño", detail: "que la referencia F32" },
       { label: "CANDIDATO 2B", value: "Contado, no entrenado", detail: "sin pesos 2B entrenados" },
@@ -157,7 +158,7 @@ const homePresentation: Record<SiteLanguage, {
       { title: "Laboratoire d’appareils", detail: "Tests navigateur · téléphone manuel" },
       { title: "Inspecter le Ledger", detail: "Preuves et questions ouvertes" },
     ],
-    evidenceTitle: "État des preuves",
+    evidenceTitle: "Résultats historiques · 4 décembre 2026",
     evidence: [
       { label: "FICHIER INT8", value: "71,8 % plus petit", detail: "que la référence F32" },
       { label: "CANDIDAT 2B", value: "Compté, non entraîné", detail: "aucun poids 2B entraîné" },
@@ -177,7 +178,7 @@ const homePresentation: Record<SiteLanguage, {
       { title: "端末ラボ", detail: "ブラウザ試験 · 実機試験は未実施" },
       { title: "Ledgerを確認", detail: "証拠と未解決の質問" },
     ],
-    evidenceTitle: "現在の証拠",
+    evidenceTitle: "過去の結果 · 2026年12月4日",
     evidence: [
       { label: "INT8ファイル", value: "71.8%小さい", detail: "F32参照との比較" },
       { label: "2B候補", value: "数えたが未訓練", detail: "訓練済み2B重みなし" },
@@ -197,7 +198,7 @@ const homePresentation: Record<SiteLanguage, {
       { title: "기기 실험실", detail: "브라우저 테스트 · 실제 기기 테스트 대기" },
       { title: "Ledger 확인", detail: "근거와 미해결 질문" },
     ],
-    evidenceTitle: "현재 근거",
+    evidenceTitle: "과거 결과 · 2026년 12월 4일",
     evidence: [
       { label: "INT8 파일", value: "71.8% 더 작음", detail: "F32 기준과 비교" },
       { label: "2B 후보", value: "개수만 계산, 미훈련", detail: "훈련된 2B 가중치 없음" },
@@ -217,7 +218,7 @@ const homePresentation: Record<SiteLanguage, {
       { title: "Лабораторія пристроїв", detail: "Тести в браузері · телефон окремо" },
       { title: "Перевірити Ledger", detail: "Докази й відкриті питання" },
     ],
-    evidenceTitle: "Поточні докази",
+    evidenceTitle: "Історичні результати · 4 грудня 2026 року",
     evidence: [
       { label: "ФАЙЛ INT8", value: "на 71,8 % менший", detail: "за еталон F32" },
       { label: "КАНДИДАТ 2B", value: "Порахований, не навчений", detail: "ваг 2B після навчання немає" },
@@ -282,7 +283,7 @@ const homeCopy: Record<SiteLanguage, {
     start: 'Beginner guide', research: 'Sources & project files',
     researchTesting: 'Research & testing',
     badge: 'Independent experiment · iPhone-first',
-    title: 'Intelligence under constraint.',
+    title: 'A language model you can inspect.',
     intro: 'Can we build useful AI that runs locally, consumes fewer resources and shows its work?',
     goal: 'Battery is truth.',
     goalText: 'Design goal: reduce energy per generated token. No iPhone measurement yet.',
@@ -302,7 +303,7 @@ const homeCopy: Record<SiteLanguage, {
     start: 'Beginner guide', research: 'Sources & project files',
     researchTesting: 'Research & testing',
     badge: 'Independent experiment · iPhone-first',
-    title: 'Intelligence under constraint.',
+    title: 'A language model you can inspect.',
     intro: 'Can we build useful AI that runs locally, consumes fewer resources and shows its work?',
     goal: 'Battery is truth.',
     goalText: 'Design goal: reduce energy per generated token. No iPhone measurement yet.',
@@ -322,7 +323,7 @@ const homeCopy: Record<SiteLanguage, {
     start: 'Guía para principiantes', research: 'Fuentes y archivos del proyecto',
     researchTesting: 'Investigación y pruebas',
     badge: 'Experimento independiente · pregunta centrada en iPhone',
-    title: 'Inteligencia bajo límites.',
+    title: 'Un modelo de lenguaje que puedes inspeccionar.',
     intro: '¿Podemos crear una IA útil que funcione localmente, use menos recursos y muestre cómo llega a sus respuestas?',
     goal: 'La batería dice la verdad.',
     goalText: 'Meta de diseño: reducir la energía por token generado. Aún no hay mediciones en iPhone.',
@@ -342,7 +343,7 @@ const homeCopy: Record<SiteLanguage, {
     start: 'Guide pour débuter', research: 'Sources et fichiers du projet',
     researchTesting: 'Recherche et tests',
     badge: 'Expérience indépendante · approche iPhone d’abord',
-    title: 'Intelligence sous contrainte.',
+    title: 'Un modèle linguistique que vous pouvez inspecter.',
     intro: 'Peut-on créer une IA utile qui fonctionne localement, consomme moins de ressources et montre son travail ?',
     goal: 'La batterie dit la vérité.',
     goalText: 'Objectif de conception : réduire l’énergie par jeton généré. Pas encore de mesure sur iPhone.',
@@ -362,7 +363,7 @@ const homeCopy: Record<SiteLanguage, {
     start: '初心者向けガイド', research: '出典とプロジェクト資料',
     researchTesting: '研究とテスト',
     badge: '独立した実験 · iPhoneを起点に考える',
-    title: '制約の中のインテリジェンス。',
+    title: '調べられる言語モデル。',
     intro: '役立つAIを端末内で動かし、資源の使用を抑え、その処理を示すことはできるでしょうか。',
     goal: 'バッテリーが真実を示す。',
     goalText: '設計目標：生成トークンあたりのエネルギーを減らすこと。iPhoneでの測定はまだありません。',
@@ -382,7 +383,7 @@ const homeCopy: Record<SiteLanguage, {
     start: '초보자 안내', research: '출처 및 프로젝트 파일',
     researchTesting: '연구 및 테스트',
     badge: '독립 실험 · 아이폰부터 살펴보기',
-    title: '제약 속의 지능.',
+    title: '살펴볼 수 있는 언어 모델.',
     intro: '유용한 AI를 기기 안에서 실행하고, 자원을 적게 쓰며, 어떻게 답했는지 보여줄 수 있을까요?',
     goal: '배터리가 진실을 보여줍니다.',
     goalText: '설계 목표: 생성 토큰당 에너지 사용을 줄이는 것입니다. 아직 iPhone에서 측정하지 않았습니다.',
@@ -402,7 +403,7 @@ const homeCopy: Record<SiteLanguage, {
     start: 'Пояснення для початківців', research: 'Джерела й файли проєкту',
     researchTesting: 'Дослідження й тестування',
     badge: 'Незалежний експеримент · спершу питання iPhone',
-    title: 'Інтелект в умовах обмежень.',
+    title: 'Мовна модель, яку можна перевірити.',
     intro: 'Чи можна створити корисний ШІ, що працює локально, споживає менше ресурсів і показує свою роботу?',
     goal: 'Батарея показує правду.',
     goalText: 'Мета розробки: зменшити енергію на згенерований токен. На iPhone це ще не вимірювали.',
@@ -853,6 +854,7 @@ function AppContent() {
   const { language } = useAccessibilityPreferences();
   const text = homeCopy[language];
   const presentation = homePresentation[language];
+  const learnContent = getLearnJourneyContent(language);
   const offlineShellReadiness = useOfflineShellReadiness();
   const [hostedDemoReady, setHostedDemoReady] = useState(() =>
     typeof window !== "undefined" &&
@@ -866,13 +868,6 @@ function AppContent() {
     setHostedDemoReady(true);
     focusWhenRendered("public-demo");
   };
-  const homePaths = [
-    { id: "run-archon", href: "#public-demo", activate: focusTextDemo },
-    { id: "research-testing", href: evidencePageUrl },
-    { id: "explore-anchor", href: `${mathReferenceUrl}#anchor-title` },
-    { id: "device-lab", href: labsPageUrl },
-    { id: "inspect-ledger", href: `${mathReferenceUrl}#ledger` },
-  ];
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (!hash) return;
@@ -970,7 +965,7 @@ function AppContent() {
         <section className="hero-section relative mx-auto max-w-[1440px] px-5 pb-8 pt-7 md:px-12 md:pb-12 md:pt-12 lg:px-[7.4%]" aria-labelledby="hero-title" data-testid="home-hero">
           <div className="home-intro">
             <p className="home-kicker font-code"><span aria-hidden="true" />{text.badge}</p>
-            <h1 id="hero-title" className="hero-title">{text.title}</h1>
+            <h1 id="hero-title" className="hero-title">{learnContent.copy.tagline}</h1>
             <p className="home-positioning" data-testid="home-positioning">{presentation.positioning}</p>
             <p className="home-subtitle" data-testid="home-subtitle">{presentation.subtitle}</p>
             <p className="home-question" data-testid="home-question">{text.intro}</p>
@@ -1001,58 +996,18 @@ function AppContent() {
           </p>
         </section>
 
-          <nav id="home-destinations" className="home-destinations" aria-label={text.mainNavigation} data-testid="home-destinations">
-            {homePaths.map((path, index) => {
-              const destination = presentation.destinations[index];
-              return (
-                <a
-                  key={path.id}
-                  href={path.href}
-                  onClick={path.activate}
-                  className={`home-destination home-destination-${path.id}`}
-                  data-testid={`link-home-${path.id}`}
-                >
-                  <span className="home-destination-index font-code" aria-hidden="true">0{index + 1}</span>
-                  <span className="home-destination-copy">
-                    <strong>{destination.title}</strong>
-                    <small>{destination.detail}</small>
-                  </span>
-                  <ArrowUpRight className="home-destination-arrow" size={17} aria-hidden="true" />
-                </a>
-              );
-            })}
-          </nav>
-
         </section>
+
+        <LearnJourney
+          {...learnContent}
+          language={language}
+          links={{ lab: labsPageUrl, math: mathReferenceUrl }}
+          onLaunchDemo={focusTextDemo}
+        />
 
         <HomeG4loCalculatorGate />
 
-        <div className="layer-transition layer-transition-reading" data-testid="reading-layer-label">
-          <span className="font-code">READ / STATIC GUIDE</span>
-          <p>Start with the explanation, equations and evidence. Reading does not run a model.</p>
-        </div>
-        <ProjectExplainer />
-
         <div lang="en">
-        <section id="approach" className="scroll-mt-8 bg-morgan-blue text-morgan-ink" aria-labelledby="approach-title">
-          <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 md:grid-cols-[.8fr_1.2fr] md:px-12 md:py-24 lg:px-[7.4%]">
-            <div>
-              <p className="mb-5 font-code text-[12px] uppercase tracking-[.2em] text-morgan-yellow">A rule that stays human</p>
-              <h2 id="approach-title" className="font-editorial text-5xl leading-[1.02] tracking-[-.04em] md:text-6xl">People stay in charge.</h2>
-            </div>
-            <div className="max-w-[650px] md:pt-10">
-              <p className="text-xl leading-[1.6] text-morgan-ink">Archon is agentic software built around the principle that artificial intelligence should be inspectable, resource-aware, mathematically constrained, and accountable to the human operating it. The model can suggest words, but it cannot make a decision for you.</p>
-              <p className="mt-5 text-lg leading-[1.6] text-morgan-ink">In the count test, compare its guess with the expected answer. In the geometry exercise, inspect the calculation separately from the model’s output.</p>
-              <p className="mt-6 max-w-[560px] leading-7 text-morgan-ink">These are small experiments, not advice. They show what matched, what missed, and what is still unknown.</p>
-              <nav className="mt-8 flex flex-wrap gap-3" aria-label="Continue exploring Archon">
-                <a href={mathReferenceUrl} className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-morgan-line px-4 py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow" data-testid="link-story-math">Open the math guide <ArrowUpRight size={16} /></a>
-                <a href={evidencePageUrl} className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-morgan-line px-4 py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow" data-testid="link-story-docs">Open Research &amp; testing <ArrowUpRight size={16} /></a>
-                <a href={labsPageUrl} className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-morgan-line px-4 py-3 text-sm font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow" data-testid="link-story-evidence">Open Device Lab <ArrowUpRight size={16} /></a>
-              </nav>
-            </div>
-          </div>
-        </section>
-
         <section id="use-archon" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="use-title">
           <div className="layer-transition layer-transition-lab" data-testid="interactive-layer-label">
             <span className="font-code">LAB / USER-TRIGGERED</span>

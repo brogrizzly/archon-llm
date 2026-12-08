@@ -1,0 +1,123 @@
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function renderGlossaryLinks(ids, entries) {
+  return ids
+    .map((id) => {
+      const entry = entries.find((item) => item.id === id);
+      return entry
+        ? `<a href="#static-term-${escapeHtml(id)}">${escapeHtml(entry.term)}</a>`
+        : "";
+    })
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function renderLesson(stage, stageIndex, data, glossaryEntries) {
+  const { copy } = data;
+  const lesson = data.lessons[stage.id];
+  const levels = copy.readingLevels;
+  const stageNumber = String(stageIndex + 1).padStart(2, "0");
+  const extraLevels = ["intermediate", "technical"]
+    .map((level) => `<details class="static-level">
+      <summary>${escapeHtml(levels[level])}</summary>
+      <p>${escapeHtml(lesson.explanations[level])}</p>
+    </details>`)
+    .join("");
+  const glossaryLinks = renderGlossaryLinks(lesson.glossaryTerms, glossaryEntries);
+  const experiment = stage.id === "experiment"
+    ? `<section class="static-example-grid" aria-label="${escapeHtml(stage.title)}">
+        <article class="static-panel">
+          <h4>${escapeHtml(copy.nextWordHeading)}</h4>
+          <p><strong>${escapeHtml(copy.nextWordPromptLabel)}:</strong> ${escapeHtml(data.nextWord.prompt)} …</p>
+          <dl class="static-results">
+            ${data.nextWord.choices.map((choice) => `<div><dt>${escapeHtml(choice.text)}</dt><dd>${choice.probability}%</dd></div>`).join("")}
+          </dl>
+          <p>${escapeHtml(copy.nextWordDisclaimer)}</p>
+        </article>
+        <article class="static-panel">
+          <h4>${escapeHtml(copy.weightHeading)}</h4>
+          <p>${escapeHtml(copy.weightFormula)}</p>
+          <dl class="static-results">
+            ${data.weightCalculator.formats.map((format) => {
+              const bytes = data.weightCalculator.parameterCount * format.bitsPerWeight / 8;
+              const gigabytes = bytes / 1_000_000_000;
+              return `<div><dt>${format.id}</dt><dd>${gigabytes.toFixed(0)} GB</dd></div>`;
+            }).join("")}
+          </dl>
+          <p>${escapeHtml(copy.weightOverheadNote)}</p>
+        </article>
+      </section>`
+    : "";
+  const doctrine = stage.id === "inspect"
+    ? `<section class="static-panel" aria-labelledby="static-doctrine-title">
+        <h4 id="static-doctrine-title">${escapeHtml(copy.doctrineHeading)}</h4>
+        <ol class="static-doctrine">
+          ${data.triangleDoctrine.roles.map((role) => {
+            const item = copy.doctrineRoles[role.id];
+            return `<li><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.description)}</span></li>`;
+          }).join("")}
+        </ol>
+        <p id="g4lo-math"><strong>Bounded G4LO geometry fixture:</strong> <code>√(3² + 4²) = 5 mm</code>. This checks one defined calculation, not every G4LO claim or state meaning.</p>
+        <p>${escapeHtml(copy.doctrineDisclaimer)}</p>
+      </section>`
+    : "";
+  const launch = stage.id === "launch"
+    ? `<p class="static-destinations">
+        <a href="#public-demo">${escapeHtml(copy.launchDemoLabel)}</a>
+        <a href="/labs/">${escapeHtml(copy.launchLabLabel)}</a>
+        <a href="/math/">${escapeHtml(copy.launchMathLabel)}</a>
+      </p>
+      <p>${escapeHtml(copy.launchDemoDescription)}</p>`
+    : "";
+
+  return `<section id="learn-${escapeHtml(stage.id)}" class="static-panel static-lesson" aria-labelledby="static-learn-${escapeHtml(stage.id)}">
+      <p class="static-kicker">${stageNumber} / ${escapeHtml(stage.label)}</p>
+      <h3 id="static-learn-${escapeHtml(stage.id)}">${escapeHtml(stage.title)}</h3>
+      <p>${escapeHtml(stage.summary)}</p>
+      <article class="static-panel static-idea">
+        <h4>${escapeHtml(lesson.heading)}</h4>
+        <p>${escapeHtml(lesson.explanations.beginner)}</p>
+        ${extraLevels}
+        <p><strong>${escapeHtml(copy.exampleLabel)}:</strong> ${escapeHtml(lesson.example)}</p>
+        <p><strong>${escapeHtml(copy.exerciseLabel)}:</strong> ${escapeHtml(lesson.exercise)}</p>
+        <p><strong>${escapeHtml(copy.connectionLabel)}:</strong> ${escapeHtml(lesson.archonConnection)}</p>
+        <p><strong>${escapeHtml(copy.takeawayLabel)}:</strong> ${escapeHtml(lesson.takeaway)}</p>
+        ${glossaryLinks ? `<p class="static-terms"><strong>${escapeHtml(copy.glossaryLinksLabel)}:</strong> ${glossaryLinks}</p>` : ""}
+      </article>
+      ${experiment}
+      ${doctrine}
+      ${launch}
+    </section>`;
+}
+
+export function renderLearnJourneyStatic(data, glossaryEntries) {
+  const { copy, stages } = data;
+  const renderedLessons = stages
+    .map((stage, index) => renderLesson(stage, index, data, glossaryEntries))
+    .join("\n");
+  const glossary = glossaryEntries.map((entry) => `<div>
+      <dt id="static-term-${escapeHtml(entry.id)}">${escapeHtml(entry.term)}</dt>
+      <dd>${escapeHtml(entry.definition)}</dd>
+    </div>`).join("\n");
+
+  return `<section id="learn-journey" class="static-panel" aria-labelledby="static-learn-title" lang="en-GB">
+    <p class="static-kicker">${escapeHtml(copy.journeyDescription)}</p>
+    <h2 id="static-learn-title">${escapeHtml(copy.journeyHeading)}</h2>
+    <p class="static-lead">${escapeHtml(copy.tagline)}</p>
+    <nav class="static-journey-nav" aria-label="${escapeHtml(copy.stageNamesLabel)}">
+      <ol>${stages.map((stage) => `<li><a href="#learn-${escapeHtml(stage.id)}">${escapeHtml(stage.label)}</a></li>`).join("")}</ol>
+    </nav>
+    ${renderedLessons}
+    <section id="static-glossary" class="static-panel" aria-labelledby="static-glossary-title">
+      <h3 id="static-glossary-title">${escapeHtml(copy.glossaryHeading)}</h3>
+      <dl class="static-glossary">${glossary}</dl>
+    </section>
+  </section>`;
+}

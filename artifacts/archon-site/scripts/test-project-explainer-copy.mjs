@@ -10,7 +10,11 @@ const source = await readFile(
   "utf8",
 );
 const componentSource = await readFile(
-  path.join(packageRoot, "src/components/project-explainer.tsx"),
+  path.join(packageRoot, "src/components/learn-journey.tsx"),
+  "utf8",
+);
+const journeyCopySource = await readFile(
+  path.join(packageRoot, "src/content/learn-journey-copy.json"),
   "utf8",
 );
 const appSource = await readFile(path.join(packageRoot, "src/App.tsx"), "utf8");
@@ -183,21 +187,12 @@ assert.match(equationSource, /squareRatio\("t", "t"\)/);
 assert.match(equationSource, /fontSize: "1\.25em"/);
 for (const anchor of [
   'id="plain-language"',
-  'href="#evidence-pilot"',
-  'href="#ai-glossary"',
-  'id="ai-glossary"',
+  'data-testid="button-journey-glossary"',
+  'data-testid="button-journey-next"',
+  'data-testid="button-read-aloud"',
+  'data-testid="button-journey-launch-demo"',
 ]) {
-  assert.ok(componentSource.includes(anchor), `Stable guide link missing: ${anchor}`);
-}
-for (const controlLabel of [
-  "Known count",
-  "Zero count",
-  "Missing count",
-  "Run evidence pilot",
-  "Expected answer",
-  "Actual model output",
-]) {
-  assert.ok(componentSource.includes(controlLabel), `Demo label missing: ${controlLabel}`);
+  assert.ok(componentSource.includes(anchor), `Learning journey control missing: ${anchor}`);
 }
 assert.ok(appSource.includes('data-testid="conversation-starter"'));
 assert.ok(appSource.includes("A conversation starter · not a product pitch"));
@@ -207,7 +202,7 @@ assert.ok(
   ),
   "The homepage must preserve the owner’s conversation-first invitation",
 );
-assert.match(appSource, /Intelligence under constraint\./);
+assert.match(appSource, /A language model you can inspect\./);
 assert.match(appSource, /An inspectable AI research prototype with experimental quantized inference\./);
 assert.match(appSource, /Small enough to run\. Transparent enough to inspect\. Rigorous enough to test\./);
 assert.match(appSource, /Research & testing/);
@@ -218,7 +213,7 @@ assert.match(researchRoundsSource, /Byte Latent Transformer \(BLT\) dynamic byte
 assert.match(researchRoundsSource, /possible original G4LO-informed hybrid approaches/);
 assert.match(researchRoundsSource, /Architecture is a hypothesis, not doctrine/);
 assert.match(researchRoundsSource, /neither is implemented or proven/);
-assert.match(artifactConfig, /\[services\.production\.run\]\s+args = \[ "node", "server\.mjs" \]/);
+assert.match(artifactConfig, /\[services\.production\.run\]\s+args = \[ "node", "artifacts\/archon-site\/server\.mjs" \]/);
 assert.match(releaseServerSource, /urlPathname === "\/math" \|\| urlPathname === "\/math\/"/);
 const applicationDefinitions = industrySource
   .split("const applications = [")[1]
@@ -296,14 +291,12 @@ assert.match(
 );
 assert.match(appSource, /agentic software|you can inspect\./i);
 assert.match(appSource, /language model is one component/);
-assert.match(appSource, /resource-aware, mathematically constrained/);
+assert.match(journeyCopySource, /deterministic checks and human authority are separate design goals/);
 assert.match(appSource, /archon-positioning-2026-12-05\.md/);
 assert.match(appSource, /Battery is truth/);
-assert.match(appSource, /People stay in charge\./);
-assert.match(appSource, /data-testid="link-story-math"/);
-assert.match(appSource, /data-testid="link-story-docs"/);
-assert.match(appSource, /data-testid=\{`link-home-\$\{path\.id\}`\}/);
-assert.match(appSource, /href: "#public-demo"/);
+assert.match(journeyCopySource, /"tagline": "A language model you can inspect\."/);
+assert.match(appSource, /learnContent\.copy\.tagline/);
+assert.match(appSource, /<LearnJourney/);
 assert.match(appSource, /runway-msc-bigfoot-decal-144\.webp/);
 assert.doesNotMatch(appSource, /images\/brand\/morgan-company-logo\.webp/);
 assert.match(publicDemoSource, /id="public-demo"/);
@@ -327,5 +320,5 @@ assert.ok(
 );
 
 console.log(
-  `Passed: ${locales.length} locales, ${locales.length * englishTerms.length} one-sentence glossary entries, three beginner steps, and five iPhone setup steps per locale.`,
+  `Passed: ${locales.length} locales, ${locales.length * englishTerms.length} glossary entries, and guided learning journey integration.`,
 );

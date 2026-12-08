@@ -38,14 +38,10 @@ const escapeHtml = (value) => value
   .replaceAll("'", "&#39;");
 
 assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not need JavaScript");
-assert.match(landing, /01 · Run Archon/);
-assert.match(landing, /02 · Research &amp; testing/);
-assert.match(landing, /04 · Device Lab/);
-assert.match(landing, /Current evidence/);
+assert.match(landing, /Historical evidence · 4 December 2026/);
 assert.match(landing, /href="\/evidence\/"/);
 assert.match(landing, /href="\/labs\/"/);
-assert.match(landing, /Intelligence under constraint/);
-assert.match(landing, /√\(3² \+ 4²\) = 5 m/);
+assert.match(landing, /A language model you can inspect\./);
 assert.match(landing, /94,528-parameter text generator/);
 assert.match(landing, /HOST OUTPUT AGREEMENT · 19\/20\*/);
 assert.match(landing, /PHYSICAL IPHONE/);
@@ -58,8 +54,8 @@ const homeSummaryGrid = landing.match(/<div class="static-grid">([\s\S]*?)<\/div
 assert.doesNotMatch(homeSummaryGrid, /54,096/, "The detailed pilot belongs in the shared evidence note, not an extra homepage-only card.");
 assert.match(landing, /54,096-parameter direct UTF-8 count pilot/);
 assert.ok(
-  landing.indexOf('id="static-evidence"') < landing.indexOf('class="static-destinations"'),
-  "No-JS homepage must show current evidence before the launch destinations.",
+  landing.indexOf('id="static-evidence"') < landing.indexOf("ARCHON_LEARN_JOURNEY_STATIC"),
+  "No-JS homepage must show dated evidence before the learning journey.",
 );
 assert.match(landing, /static-skip-link/);
 assert.match(landing, /static-mascot/);
