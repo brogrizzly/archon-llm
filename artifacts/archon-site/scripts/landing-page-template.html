@@ -3,12 +3,15 @@
   .static-reader * { box-sizing: border-box; }
   .static-reader a { color: #a8f5ff; text-decoration: underline; text-underline-offset: .18em; }
   .static-reader :focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
+  .static-skip-link { position: absolute; z-index: 5; inset: 0 auto auto 0; transform: translateY(-150%); padding: .75rem 1rem; background: #ffd85a; color: #080808; }
+  .static-skip-link:focus { transform: translateY(0); }
   .static-reader header, .static-reader nav { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
   .static-reader header { justify-content: space-between; margin-bottom: 1.4rem; border-bottom: 1px solid #444; padding-bottom: .8rem; }
   .static-reader .static-mark { display: inline-grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.3rem/1 monospace; }
   .static-reader .static-wordmark { color: #f4f4f4; font: 800 1.35rem/1 monospace; letter-spacing: -.08em; text-decoration: none; }
+  .static-reader .static-mascot { width: 4.5rem; height: 2.75rem; object-fit: contain; vertical-align: middle; }
   .static-reader .static-kicker { color: #ffd85a; font: .8rem/1.4 monospace; text-transform: uppercase; letter-spacing: .12em; }
-  .static-reader h1 { max-width: 16ch; margin: .35rem 0 .7rem; font-size: clamp(2.25rem, 10vw, 4.5rem); line-height: 1; letter-spacing: -.055em; }
+  .static-reader h1 { max-width: 19ch; margin: .35rem 0 .7rem; font: 720 clamp(2.35rem, 5.8vw, 3.8rem)/1.06 system-ui, sans-serif; letter-spacing: -.04em; }
   .static-reader h2 { margin: 0 0 .6rem; font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.15; }
   .static-reader p { max-width: 68ch; }
   .static-reader .static-lead { font-size: clamp(1.1rem, 4vw, 1.4rem); font-weight: 700; }
@@ -23,11 +26,13 @@
   .static-reader li + li { margin-top: .45rem; }
   .static-reader figure { max-width: 560px; margin: 1rem auto 0; }
   .static-reader figure img { display: block; width: 100%; height: auto; }
+  @media (max-width: 767px) { .static-reader h1 { font-size: clamp(2.2rem, 8.8vw, 2.8rem); } }
   @media (max-width: 420px) { .static-reader header { align-items: flex-start; } }
 </style>
+<a class="static-skip-link" href="#static-reading">Skip to main content</a>
 <main id="static-reading" class="static-reader">
   <header aria-label="Archon">
-    <a href="/" aria-label="archon. home"><span class="static-mark" aria-hidden="true">A</span> <span class="static-wordmark">archon.</span></a>
+    <a href="/" aria-label="archon. home"><span class="static-mark" aria-hidden="true">A</span> <span class="static-wordmark">archon.</span> <img class="static-mascot" src="/assets/runway-msc-bigfoot-decal-144.webp" width="144" height="88" alt="" aria-hidden="true"></a>
     <nav aria-label="Main navigation">
       <a href="/evidence/">Research &amp; testing</a>
       <a href="/labs/">Device Lab</a>
@@ -40,6 +45,19 @@
   <p class="static-lead">Small enough to run. Transparent enough to inspect. Rigorous enough to test.</p>
   <p>Can we build useful AI that runs locally, uses the resources people already have, and shows what it did? Archon is agentic software in development. Its language model is one component, not the whole system.</p>
   <p><strong>Battery is truth.</strong> Reducing energy per generated token is a design goal. No physical iPhone battery or energy measurement is available yet.</p>
+  <section class="static-panel" aria-labelledby="static-evidence">
+    <p class="static-kicker">Historical results · host computer, not iPhone</p>
+    <h2 id="static-evidence">Current evidence</h2>
+    <div class="static-grid">
+      <p><strong>INT8 FILE · 71.8% smaller:</strong> than the F32 reference.</p>
+      <p><strong>HOST OUTPUT AGREEMENT · 19/20*:</strong> F32/INT8 raw text matched.</p>
+      <p><strong>2B CANDIDATE:</strong> counted, not trained; no trained 2B weights.</p>
+      <p><strong>PHYSICAL IPHONE:</strong> validation pending; no phone benchmark.</p>
+    </div>
+    <p><strong>*</strong> The original host PyTorch CPU comparison produced identical raw completions for 19 of 20 fixed prompts. That is output agreement—not correctness or phone performance. The 71.8% figure compares file sizes only; this browser runtime dequantizes weights for floating-point computation.</p>
+    <p id="home-evidence-pilot-note" data-route-copy="home.pilotEvidenceNote">The separate 54,096-parameter direct UTF-8 count pilot scored 5/10, 2/10, and 3/10 on seeds 11, 22, and 33 against a 9/10 target. None passed.</p>
+    <p><a href="/evidence/#research-testing">Open Research &amp; testing for dates, hashes, test scope, and limitations</a>.</p>
+  </section>
   <nav class="static-destinations" aria-label="Explore Archon">
     <a href="#public-demo">01 · Run Archon</a>
     <a href="/evidence/">02 · Research &amp; testing</a>
@@ -47,18 +65,6 @@
     <a href="/labs/">04 · Device Lab</a>
     <a href="/math/#ledger">05 · Inspect Ledger</a>
   </nav>
-  <section class="static-panel" aria-labelledby="static-evidence">
-    <p class="static-kicker">Historical results · host computer, not iPhone</p>
-    <h2 id="static-evidence">Current evidence</h2>
-    <div class="static-grid">
-      <p><strong>71.8% smaller file:</strong> experimental INT8 storage versus F32. The browser converts weights back to floating point to compute; native INT8 arithmetic is not established.</p>
-      <p><strong>19/20* host output agreement:</strong> the original fixed-prompt comparison had identical raw completions on 19 of 20 cases. It is not a correctness or accuracy score.</p>
-      <p><strong>54,096-parameter count pilot:</strong> seed 11 scored 5/10 held-out pairs; seeds 22 and 33 scored 2/10 and 3/10. None met the 9/10 target.</p>
-      <p><strong>2B candidate:</strong> a counted design proposal, not a trained model. Physical iPhone testing remains pending.</p>
-    </div>
-    <p><strong>*</strong> Historical host PyTorch CPU result; one completion changed. These results do not establish quality or phone performance.</p>
-    <p><a href="/evidence/#research-testing">Open Research &amp; testing for dates, hashes, test scope, and limitations</a>.</p>
-  </section>
   <section class="static-panel" aria-labelledby="static-how">
     <p class="static-kicker">Start with the simple version</p>
     <h2 id="static-how">How does Archon work?</h2>

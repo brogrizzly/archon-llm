@@ -24,6 +24,18 @@ const traceability = await readFile(
   "utf8",
 );
 const readme = await readFile(path.resolve(siteDir, "../../README.md"), "utf8");
+const routeCopy = JSON.parse(
+  await readFile(path.join(siteDir, "src/content/release-route-copy.json"), "utf8"),
+);
+const routeCopyRenderer = await readFile(path.join(siteDir, "scripts/render-static-route-copy.mjs"), "utf8");
+const appSource = await readFile(path.join(siteDir, "src/App.tsx"), "utf8");
+const accessibilitySettings = await readFile(path.join(siteDir, "src/components/accessibility-settings.tsx"), "utf8");
+const escapeHtml = (value) => value
+  .replaceAll("&", "&amp;")
+  .replaceAll("<", "&lt;")
+  .replaceAll(">", "&gt;")
+  .replaceAll('"', "&quot;")
+  .replaceAll("'", "&#39;");
 
 assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not need JavaScript");
 assert.match(landing, /01 · Run Archon/);
@@ -35,8 +47,22 @@ assert.match(landing, /href="\/labs\/"/);
 assert.match(landing, /Intelligence under constraint/);
 assert.match(landing, /√\(3² \+ 4²\) = 5 m/);
 assert.match(landing, /94,528-parameter text generator/);
-assert.match(landing, /54,096-parameter count pilot/);
-assert.match(landing, /19\/20\* host output agreement/);
+assert.match(landing, /HOST OUTPUT AGREEMENT · 19\/20\*/);
+assert.match(landing, /PHYSICAL IPHONE/);
+assert.ok(
+  landing.includes(`data-route-copy="home.pilotEvidenceNote">${escapeHtml(routeCopy.home.pilotEvidenceNote)}</p>`),
+  "Static and rendered homepage evidence must share the direct UTF-8 pilot result.",
+);
+assert.match(appSource, /routeCopy\.home\.pilotEvidenceNote/);
+const homeSummaryGrid = landing.match(/<div class="static-grid">([\s\S]*?)<\/div>/)?.[1] ?? "";
+assert.doesNotMatch(homeSummaryGrid, /54,096/, "The detailed pilot belongs in the shared evidence note, not an extra homepage-only card.");
+assert.match(landing, /54,096-parameter direct UTF-8 count pilot/);
+assert.ok(
+  landing.indexOf('id="static-evidence"') < landing.indexOf('class="static-destinations"'),
+  "No-JS homepage must show current evidence before the launch destinations.",
+);
+assert.match(landing, /static-skip-link/);
+assert.match(landing, /static-mascot/);
 assert.match(research, /id="round-01"/);
 assert.match(research, /<div id="root">/);
 assert.match(research, /rel="icon"[^>]+favicon\.svg/);
@@ -44,7 +70,14 @@ assert.match(research, /id="round-07"/);
 assert.match(research, /direct-byte baselines, BLT dynamic byte patches/);
 assert.match(research, /id="industry-applications"/);
 assert.match(research, /Distributed AI networks/);
+assert.match(research, /class="skip-link"/);
+assert.match(research, /href="\/labs\/"/);
+assert.match(research, /brand-mascot/);
 assert.doesNotMatch(evidence, /<script\b/i, "Static evidence must read without JavaScript.");
+assert.equal((evidence.match(/id="round-0[1-7]"/g) ?? []).length, 7, "Static Evidence must retain all seven research rounds.");
+assert.match(evidence, /class="skip-link"/);
+assert.match(evidence, /href="\/labs\/"/);
+assert.match(evidence, /brand-mascot/);
 assert.match(evidence, /id="backpropagation-roadmap"/);
 assert.match(evidence, /id="december-7-completeness"/);
 assert.match(evidence, /Requested<\/th><th scope="col">Implemented<\/th><th scope="col">Tested<\/th><th scope="col">Deployed/);
@@ -118,8 +151,40 @@ assert.match(evidence, /Physical iPhone acceptance is a separate pending gate/);
 assert.match(labs, /Safari may evict website storage/);
 assert.match(labs, /href="\.\.\/manifest\.webmanifest"/);
 assert.match(labs, /href="\.\.\/favicon\.svg"/);
+assert.match(labs, /data-route-copy="labs\.pageTitle"/);
+assert.match(labs, /brand-mascot/);
 assert.match(math, /Battery is Truth — Resource Budget/);
 assert.match(math, /class="brand-square" aria-hidden="true">A/);
+assert.match(math, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
+assert.match(math, /href="\/#accessibility-settings"/);
+assert.match(math, /href="\/evidence\/"/);
+assert.match(math, /href="\/labs\/"/);
+assert.match(math, /src="\/assets\/runway-msc-bigfoot-decal-144\.webp"/);
+assert.match(manifestWriter, /assets\/runway-msc-bigfoot-decal-144\.webp/);
+assert.doesNotMatch(manifestWriter, /evidenceRouteHtml/, "The offline build must preserve separate static Research and Evidence pages.");
+assert.doesNotMatch(manifestWriter, /researchSource/, "The offline build must not overwrite static Evidence with the Research route.");
+assert.match(manifestWriter, /for \(const route of \["research", "evidence", "labs"\]\)/);
+assert.match(routeCopyRenderer, /Rendered shared route copy/);
+assert.match(appSource, /routeCopy\.research\.pageTitle/);
+assert.match(appSource, /routeCopy\.labs\.runtimePublicBpe/);
+assert.match(accessibilitySettings, /id="accessibility-settings"/);
+assert.match(accessibilitySettings, /openFromHash/);
+for (const [key, value] of [
+  ["research.pageTitle", routeCopy.research.pageTitle],
+  ["research.subtitle", routeCopy.research.subtitle],
+  ["research.languageScope", routeCopy.research.languageScope],
+  ["research.evidenceHeading", routeCopy.research.evidenceHeading],
+  ["research.evidenceCards.0.body", routeCopy.research.evidenceCards[0].body],
+  ["research.evidenceCards.1.body", routeCopy.research.evidenceCards[1].body],
+  ["research.releaseChecklistHeading", routeCopy.research.releaseChecklistHeading],
+  ["labs.pageTitle", routeCopy.labs.pageTitle],
+  ["labs.lead", routeCopy.labs.lead],
+  ["labs.runtimePublicBpe", routeCopy.labs.runtimePublicBpe],
+]) {
+  const expectedText = escapeHtml(value);
+  const targets = key.startsWith("research.") ? [research, evidence] : [labs];
+  assert.ok(targets.every((page) => page.includes(expectedText)), `Static route should render shared copy ${key}.`);
+}
 assert.match(math, /id="state-vector"/);
 assert.match(math, /id="backprop-research"/);
 assert.match(math, /q<sub>s<\/sub>=clip\(roundEven\(v\/s\),−127,127\)/);

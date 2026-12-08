@@ -6,6 +6,7 @@ import {
   Square,
 } from "lucide-react";
 import type { ReactElement } from "react";
+import routeCopy from "@/content/release-route-copy.json";
 
 export type BenchmarkMode =
   | "quick"
@@ -439,7 +440,7 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
             </fieldset>
 
             <p className="mb-3 border-l-4 border-morgan-coral bg-morgan-panel px-3 py-2 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-benchmark">
-              Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.
+              {routeCopy.labs.runtimePublicBpe}
             </p>
               <p className="mb-3 text-sm font-semibold leading-6 text-morgan-cyan" data-testid="dynamic-patch-benchmark-cap">
                 Per-run generation cap: {props.runtimeGenerationCap ?? 16} / 16 tokens

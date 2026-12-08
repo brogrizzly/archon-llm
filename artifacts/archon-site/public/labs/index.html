@@ -5,26 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#071e24" />
     <meta name="description" content="Manual, bounded Archon model experiments and iPhone setup notes." />
-    <title>Device Lab — Archon</title>
+    <title data-route-copy="labs.documentTitle">Archon Device Lab</title>
     <link rel="manifest" href="../manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <style>
+      .brand-mascot { width: 4.5rem; height: 2.75rem; object-fit: contain; }
       .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
       .table-scroll table { border-collapse: collapse; min-width: 48rem; width: 100%; }
       .table-scroll th, .table-scroll td { border-bottom: 1px solid #31505a; padding: .55rem; text-align: left; vertical-align: top; }
       .table-scroll th { color: #f2d876; }
       .table-scroll caption { padding: .5rem 0; text-align: left; }
       .table-scroll:focus-visible { outline: 3px solid #f2d876; outline-offset: 3px; }
+      .runtime-note { border-left: 4px solid #ff8a80; padding: .75rem; background: #211419; font-weight: 700; }
+      .skip-link { position: absolute; z-index: 5; inset: 0 auto auto 0; transform: translateY(-150%); padding: .75rem 1rem; background: #f2d876; color: #071e24; }
+      .skip-link:focus { transform: translateY(0); }
     </style>
     <!-- ARCHON_BUILD_ASSETS -->
   </head>
   <body>
+    <a class="skip-link" href="#route-reading">Skip to main content</a>
     <div id="root">
       <header class="static-site-header">
         <a class="brand-link" href="../" aria-label="Archon home">
           <span class="brand-square" aria-hidden="true">A</span>
           <span>archon.</span>
+          <img class="brand-mascot" src="../assets/runway-msc-bigfoot-decal-144.webp" alt="" aria-hidden="true" width="144" height="88">
         </a>
         <nav aria-label="Main navigation">
           <a href="../">Home</a>
@@ -35,7 +41,9 @@
       </header>
       <main id="route-reading" class="static-main">
         <p class="eyebrow">Device Lab · English</p>
-        <h1>Try one small experiment at a time.</h1>
+        <h1 data-route-copy="labs.pageTitle">Offline model bench.</h1>
+        <p class="lead" data-route-copy="labs.lead">Historical measurements are labelled by date and environment. Browser checks are not physical iPhone acceptance.</p>
+        <p class="runtime-note" data-route-copy="labs.runtimePublicBpe">Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.</p>
         <p class="lead">The lab is manual. Choose a model, verify its files, then start a bounded run yourself. It does not silently download or switch to a remote model.</p>
 
         <nav aria-label="Device Lab sections">
@@ -58,7 +66,7 @@
 
         <section id="benchmark-lab" aria-labelledby="benchmark-title">
           <h2 id="benchmark-title">Compare the F32 reference and experimental INT8 file</h2>
-          <p class="callout"><strong>Runtime: Dequantized F32 compute · Not native INT8.</strong> 71.8% is file-size reduction only; 19/20 is host-side output agreement, not accuracy.</p>
+          <p class="runtime-note" data-route-copy="labs.runtimePublicBpe">Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.</p>
           <p>The F32 file is 384,120 bytes. The experimental row-wise 8-bit file is 108,472 bytes, a historical 71.8% storage reduction. The runtime expands weights to floating-point values before computation.</p>
           <p>The original host comparison produced 19/20 identical raw completions, with one changed output. The expanded host comparison produced 77/100 matching raw outputs, with 23 changed. These are output-agreement counts, not correctness or quality scores. They are not phone results.</p>
           <p>When the interactive app is available, select both public files, check their pinned hashes, and press Compare. The downloadable offline exercise ZIP is a separate user-initiated download and must be opened and installed by the user.</p>

@@ -47,7 +47,7 @@ try {
   }
   assert.ok(ready, `release server did not start: ${stderr}`);
 
-  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse, labsResponse] =
+  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse, labsResponse, faviconResponse, mascotResponse] =
     await Promise.all([
       fetch(`${base}/`),
       fetch(`${base}/math/`),
@@ -55,6 +55,8 @@ try {
       fetch(`${base}/research/`),
       fetch(`${base}/evidence/`),
       fetch(`${base}/labs/`),
+      fetch(`${base}/favicon.svg`),
+      fetch(`${base}/assets/runway-msc-bigfoot-decal-144.webp`),
     ]);
   assert.equal(homeResponse.status, 200);
   assert.equal(mathResponse.status, 200);
@@ -62,8 +64,13 @@ try {
   assert.equal(researchResponse.status, 200);
   assert.equal(evidenceResponse.status, 200);
   assert.equal(labsResponse.status, 200);
+  assert.equal(faviconResponse.status, 200, "Math guide favicon must resolve on a direct request.");
+  assert.equal(mascotResponse.status, 200, "Static brand artwork must be available to offline routes.");
+  assert.match(faviconResponse.headers.get("content-type") ?? "", /image\/svg\+xml/);
+  assert.match(mascotResponse.headers.get("content-type") ?? "", /image\/webp/);
   assert.equal(await mathResponse.clone().text(), await mathFileResponse.clone().text());
-  assert.notEqual(await homeResponse.clone().text(), await mathResponse.clone().text());
+  const homeHtml = await homeResponse.clone().text();
+  assert.notEqual(homeHtml, await mathResponse.clone().text());
   const [mathHtml, researchHtml, evidenceHtml, labsHtml] = await Promise.all([
     mathResponse.text(),
     researchResponse.text(),
@@ -71,8 +78,20 @@ try {
     labsResponse.text(),
   ]);
   assert.match(mathHtml, /Battery is Truth — Resource Budget/);
-  assert.match(researchHtml, /Seven rounds/);
-  assert.match(evidenceHtml, /Seven rounds/);
+  assert.match(mathHtml, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
+  assert.match(mathHtml, /href="\/#accessibility-settings"/);
+  assert.match(researchHtml, /Seven research rounds/);
+  assert.match(evidenceHtml, /Seven research rounds/);
+  assert.notEqual(researchHtml, evidenceHtml, "Research and Evidence must remain distinct static routes.");
+  assert.match(evidenceHtml, /id="december-7-completeness"/);
+  assert.match(researchHtml, /id="industry-applications"/);
+  assert.match(researchHtml, /<h1[^>]*>Research &amp; testing<\/h1>/);
+  assert.match(evidenceHtml, /<h1[^>]*>Research &amp; testing<\/h1>/);
+  assert.equal((evidenceHtml.match(/id="round-0[1-7]"/g) ?? []).length, 7);
+  assert.ok(
+    homeHtml.indexOf('id="static-evidence"') < homeHtml.indexOf('class="static-destinations"'),
+    "Static homepage must place current evidence above launch navigation.",
+  );
   assert.match(labsHtml, /54,096-parameter/);
   assert.match(labsHtml, /Offline model bench/);
   assert.match(labsHtml, /Dynamic Patching · experimental V0\.1/);

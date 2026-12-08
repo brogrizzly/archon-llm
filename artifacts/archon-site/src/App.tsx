@@ -10,6 +10,7 @@ import { getPwaInstallCopy } from '@/components/pwa-install-copy';
 import { ProjectExplainer } from '@/components/project-explainer';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
+import routeCopy from '@/content/release-route-copy.json';
 
 const HomeG4loGeometryCalculator = lazy(() =>
   import('@/components/g4lo-geometry-calculator').then((module) => ({
@@ -431,7 +432,7 @@ function Mark() {
             ? 'Головна Archon'
             : 'Archon home';
   return (
-    <a href="#top" className="brand-mark inline-flex items-center gap-3" aria-label={homeLabel} data-testid="link-archon-home">
+    <a href="/" className="brand-mark inline-flex items-center gap-3" aria-label={homeLabel} data-testid="link-archon-home">
       <span className="brand-monogram grid h-10 w-10 place-items-center font-code text-[15px]">A</span>
       <span className="text-[17px] font-semibold tracking-[-.04em]">archon<span className="text-morgan-yellow">.</span></span>
       <span className="header-mascot-track" aria-hidden="true" data-testid="header-mascot-track">
@@ -450,12 +451,13 @@ function Mark() {
 function RouteHeader() {
   const { language } = useAccessibilityPreferences();
   const text = homeCopy[language];
+  const currentPath = window.location.pathname;
   return (
     <header className="site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%]">
       <Mark />
       <nav className="site-header-research-nav" aria-label={text.mainNavigation}>
-        <a href={evidencePageUrl}>Research &amp; testing</a>
-        <a href={labsPageUrl}>Device Lab</a>
+        <a href={evidencePageUrl} aria-current={/\/(evidence|research)\/?$/.test(currentPath) ? 'page' : undefined}>Research &amp; testing</a>
+        <a href={labsPageUrl} aria-current={/\/labs\/?$/.test(currentPath) ? 'page' : undefined}>Device Lab</a>
         <a href={mathReferenceUrl}>Math guide</a>
       </nav>
       <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -517,6 +519,10 @@ function HomeG4loCalculatorGate() {
 }
 
 function ResearchPage() {
+  useEffect(() => {
+    document.title = routeCopy.research.documentTitle;
+  }, []);
+
   return (
     <div id="top" className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
@@ -524,38 +530,48 @@ function ResearchPage() {
       </a>
       <RouteHeader />
       <main id="main" tabIndex={-1}>
-        <section className="mx-auto max-w-[1120px] px-5 pb-6 pt-5 md:px-12" aria-label="Research language scope">
+        <section className="mx-auto max-w-[1120px] px-5 pb-5 pt-6 md:px-12" aria-labelledby="research-page-title">
+          <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">Research / evidence checkpoint</p>
+          <h1 id="research-page-title" className="mt-2 max-w-[20ch] text-3xl font-bold leading-tight tracking-[-.035em] sm:text-4xl">
+            {routeCopy.research.pageTitle}
+          </h1>
+          <p className="mt-2 text-xl font-semibold text-morgan-cyan">{routeCopy.research.subtitle}</p>
+          <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">{routeCopy.research.intro}</p>
+        </section>
+        <section className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12" aria-label="Research language scope">
           <p className="border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted">
-            Research &amp; testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The hosted text demo and Device Lab are in English.
+            {routeCopy.research.languageScope}
           </p>
         </section>
         <section className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12" aria-labelledby="research-evidence-title" data-testid="research-evidence-summary">
           <div className="rounded-sm border border-morgan-line bg-morgan-panel p-5 sm:p-7">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">Results are dated; open rounds stay open</p>
-            <h2 id="research-evidence-title" className="mt-2 font-editorial text-3xl">What the evidence says so far</h2>
+            <h2 id="research-evidence-title" className="mt-2 text-2xl font-bold sm:text-3xl">{routeCopy.research.evidenceHeading}</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <article className="border border-morgan-line p-4">
-                <h3 className="font-semibold">December 4 · BPE host comparison</h3>
-                <p className="mt-2 text-sm leading-6 text-morgan-muted">F32 384,120 bytes; experimental 8-bit 108,472 bytes; 71.8% smaller storage. The original host PyTorch CPU test matched 19/20 raw completions; the expanded comparison matched 77/100. These are agreement counts, not accuracy. Stored INT8 weights are dequantized for F32 computation.</p>
-              </article>
-              <article className="border border-morgan-line p-4">
-                <h3 className="font-semibold">Three direct UTF-8 training runs</h3>
-                <p className="mt-2 text-sm leading-6 text-morgan-muted">Seeds 11, 22, and 33 scored 5/10, 2/10, and 3/10 held-out count pairs against a 9/10 target. None passed. This narrow synthetic task does not establish general language ability.</p>
-              </article>
+              {routeCopy.research.evidenceCards.map((card) => (
+                <article className="border border-morgan-line p-4" key={card.title}>
+                  <h3 className="font-semibold">{card.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-morgan-muted">{card.body}</p>
+                </article>
+              ))}
             </div>
             <details className="mt-4 border-y border-morgan-line py-2">
-              <summary className="flex min-h-12 cursor-pointer items-center font-semibold">December 6 audit and personal release checklist</summary>
+              <summary className="flex min-h-12 cursor-pointer items-center font-semibold">{routeCopy.research.releaseChecklistHeading}</summary>
               <div className="space-y-3 py-3 text-sm leading-6 text-morgan-muted">
-                <p>The December 6 production review is historical: it recorded a mismatch between the workspace/GitHub build and the published build while confirming the then-checked model downloads. It is not a current deployment identity or a fresh production check.</p>
-                <p>Release checks to keep open: deployment/build parity; model size and hash verification; saved-weight retention and corruption recovery; airplane-mode inference; physical timing, battery and thermal observations; concurrent workloads; independent math checks; safety; and accessibility.</p>
-                <p>Current workspace browser tests and physical iPhone acceptance are separate evidence. No browser result substitutes for Safari Home Screen, VoiceOver, airplane-mode, battery, thermal, or timing tests on the actual phone.</p>
+                {routeCopy.research.releaseChecklist.map((item) => <p key={item}>{item}</p>)}
               </div>
             </details>
             <nav className="mt-4 flex flex-wrap gap-3" aria-label="Reproducible evidence and test sources">
-              <a className="min-h-11 underline underline-offset-4" href={`${repo}/blob/main/artifacts/archon-site/scripts/test-pwa-preview.mjs`} target="_blank" rel="noreferrer">PWA and browser test runner</a>
-              <a className="min-h-11 underline underline-offset-4" href={`${repo}/blob/main/artifacts/archon-site/scripts/test-release-routing.mjs`} target="_blank" rel="noreferrer">Release route and model-integrity tests</a>
-              <a className="min-h-11 underline underline-offset-4" href={`${repo}/blob/main/lib/anchor-core/test/g4lo-345-fixture.test.ts`} target="_blank" rel="noreferrer">3–4–5 fixture tests</a>
-              <a className="min-h-11 underline underline-offset-4" href={`${repo}/blob/main/docs/evidence-pilot-evaluation.md`} target="_blank" rel="noreferrer">Three-seed evaluation record</a>
+              {routeCopy.research.sourceLinks.map((link) => (
+                <a
+                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  href={link.href}
+                  key={link.href}
+                  {...(link.href.startsWith('https://') ? { target: '_blank', rel: 'noreferrer' } : {})}
+                >
+                  {link.label}
+                </a>
+              ))}
             </nav>
           </div>
         </section>
@@ -620,6 +636,9 @@ function LabsPage({
     setSharedModelStatus("Selected file handles cleared. No worker is loaded.");
   };
   const pwaCopy = getPwaInstallCopy(language);
+  useEffect(() => {
+    document.title = routeCopy.labs.documentTitle;
+  }, []);
   return (
     <div id="top" className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
@@ -629,15 +648,13 @@ function LabsPage({
       <main id="main" tabIndex={-1}>
         <section className="mx-auto max-w-[1120px] px-5 py-8 md:px-12" aria-labelledby="evidence-page-title">
           <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">Device Lab / offline model bench</p>
-          <h1 id="evidence-page-title" className="mt-2 font-editorial text-4xl leading-tight tracking-[-.04em] sm:text-5xl">
-            Offline model bench.
+          <h1 id="evidence-page-title" className="mt-2 text-3xl font-bold leading-tight tracking-[-.035em] sm:text-4xl">
+            {routeCopy.labs.pageTitle}
           </h1>
-          <p className="mt-4 max-w-3xl text-base leading-7 text-morgan-muted">
-            Historical measurements are labelled by date and environment. Browser checks are not physical iPhone acceptance.
-          </p>
+          <p className="mt-3 max-w-3xl text-base leading-7 text-morgan-muted">{routeCopy.labs.lead}</p>
           <p className="mt-5 border-l-4 border-morgan-yellow bg-morgan-blue/40 p-4 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-page">
             {selectedExperiment === "public-bpe"
-              ? "Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy."
+              ? routeCopy.labs.runtimePublicBpe
               : "Runtime: Direct UTF-8 seed-11 task pilot. This is a bounded local software experiment, not a general model or physical-device result."}
           </p>
           <nav className="mt-4 flex flex-wrap gap-2" aria-label="Device Lab sections">
@@ -942,6 +959,7 @@ function AppContent() {
         <nav aria-label={text.mainNavigation} className="site-header-research-nav">
           <a href={evidencePageUrl} data-testid="link-header-research-testing">{text.researchTesting}</a>
           <a href={labsPageUrl}>Device Lab</a>
+          <a href={mathReferenceUrl}>Math guide</a>
         </nav>
         <div className="order-2 ml-auto flex shrink-0 items-center gap-2">
           <AccessibilitySettings />
@@ -961,6 +979,27 @@ function AppContent() {
               <p className="energy-goal-copy">{text.goalText}</p>
             </div>
           </div>
+
+        <section className="home-evidence mx-auto max-w-[1440px] px-5 py-5 md:px-12 lg:px-[7.4%]" aria-labelledby="home-evidence-title" data-testid="home-evidence-status">
+          <div className="home-evidence-heading">
+            <h2 id="home-evidence-title" className="font-code">{presentation.evidenceTitle}</h2>
+            <span className="font-code" aria-hidden="true">03 / STATUS</span>
+          </div>
+          <dl className="home-evidence-list">
+            {presentation.evidence.map((item) => (
+              <div className="home-evidence-item" key={item.label} aria-describedby={item.footnote ? "home-evidence-note" : undefined}>
+                <dt className="font-code">{item.label}</dt>
+                <dd><strong>{item.value}</strong><span>{item.detail}</span></dd>
+              </div>
+            ))}
+          </dl>
+          <p id="home-evidence-note" className="home-evidence-note">
+            {presentation.evidenceNote}
+            {(language === "en-US" || language === "en-GB") && (
+              <> <span data-route-copy="home.pilotEvidenceNote">{routeCopy.home.pilotEvidenceNote}</span></>
+            )}
+          </p>
+        </section>
 
           <nav id="home-destinations" className="home-destinations" aria-label={text.mainNavigation} data-testid="home-destinations">
             {homePaths.map((path, index) => {
@@ -984,22 +1023,6 @@ function AppContent() {
             })}
           </nav>
 
-        </section>
-
-        <section className="home-evidence mx-auto max-w-[1440px] px-5 py-7 md:px-12 lg:px-[7.4%]" aria-labelledby="home-evidence-title" data-testid="home-evidence-status">
-          <div className="home-evidence-heading">
-            <h2 id="home-evidence-title" className="font-code">{presentation.evidenceTitle}</h2>
-            <span className="font-code" aria-hidden="true">03 / STATUS</span>
-          </div>
-          <dl className="home-evidence-list">
-            {presentation.evidence.map((item) => (
-              <div className="home-evidence-item" key={item.label} aria-describedby={item.footnote ? "home-evidence-note" : undefined}>
-                <dt className="font-code">{item.label}</dt>
-                <dd><strong>{item.value}</strong><span>{item.detail}</span></dd>
-              </div>
-            ))}
-          </dl>
-          <p id="home-evidence-note" className="home-evidence-note">{presentation.evidenceNote}</p>
         </section>
 
         <HomeG4loCalculatorGate />

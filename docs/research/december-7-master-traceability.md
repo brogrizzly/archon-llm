@@ -212,6 +212,34 @@ These results are workspace-only. They do not prove production behavior.
 - Inference regression tests assert exact fused/separate Stage 06 buffers and
   byte-equal/hash-equal reconstruction of the nonzero F32 base.
 
+### Later pre-release visual audit — local working tree
+
+This follow-up reconciled the seven stages with the source and finite tests
+without changing the research fixtures. It also resolved the six visual-audit
+findings. These results are not a new commit, GitHub push, or production release.
+
+- The final full build reran tests and typecheck: Anchor 21/21, Archon inference
+  102/102, Python 82/82; all passed. Website static contracts, the 68 Day 27
+  checks, and 14 benchmark-import checks also passed. Candidate accounting
+  remains 2,013,399,040 and `candidate-not-approved`.
+- The final headless Chrome 155 run passed all 16 combinations of four routes
+  (`/`, `/evidence/`, `/labs/`, `/math/`), two viewports (390 × 844 and
+  1440 × 1000), and JavaScript on/off. No horizontal overflow was detected.
+  The separate math checks also covered 375/390/430 px, 200% text scaling,
+  keyboard-focusable named equation regions, direct `/math/` load/reload, and
+  `/#research-testing` reload.
+- One preview first-load sample reported 545,592 transferred bytes, 387,557
+  JavaScript bytes, 636 ms first contentful paint, and 638.9 ms app-ready.
+  These browser-workspace timings are not public or physical-device evidence.
+- Static/rendered homepage evidence now uses the same pilot result; the static
+  route generator no longer overwrites distinct Evidence and Research pages.
+  Each route has a semantic H1, consistent navigation, a skip link and the
+  purple A/`archon.` brand with Bigfoot artwork. This confirms workspace
+  presentation only.
+- Local branch and remote `main` both remain at the supplied pre-release
+  checkpoint `fafdfb7de2c3711f8d8fbbcdbc9131e129d5e90c`; the visual fixes and
+  this note are uncommitted. No push or deployment occurred.
+
 ## Exact remaining gaps
 
 1. **Production:** this audit does not publish. The current public URL has not

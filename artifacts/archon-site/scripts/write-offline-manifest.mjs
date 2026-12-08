@@ -138,16 +138,7 @@ if (builtScripts.length === 0) {
   throw new Error("The built application entry point is missing.");
 }
 const builtAppAssets = [...builtStyles, ...builtScripts].join("\n    ");
-const researchSource = await readFile(
-  path.join(outputDir, "research", "index.html"),
-  "utf8",
-);
-await writeFile(
-  path.join(outputDir, "evidence", "index.html"),
-  researchSource,
-  "utf8",
-);
-for (const route of ["evidence", "labs"]) {
+for (const route of ["research", "evidence", "labs"]) {
   const routePath = path.join(outputDir, route, "index.html");
   const routeHtml = await readFile(routePath, "utf8");
   if (!routeHtml.includes("<!-- ARCHON_BUILD_ASSETS -->")) {
@@ -159,15 +150,6 @@ for (const route of ["evidence", "labs"]) {
     "utf8",
   );
 }
-const evidenceRouteHtml = await readFile(
-  path.join(outputDir, "evidence", "index.html"),
-  "utf8",
-);
-await writeFile(
-  path.join(outputDir, "research", "index.html"),
-  evidenceRouteHtml,
-  "utf8",
-);
 if (
   !/href="[^"]*manifest\.webmanifest"/.test(homepageHtml) ||
   !/href="[^"]*favicon\.svg"/.test(homepageHtml) ||
@@ -189,6 +171,7 @@ const coreReaderFiles = [
   "favicon.svg",
   "build-info.json",
   "models/archon-bpe-manifest.json",
+  "assets/runway-msc-bigfoot-decal-144.webp",
   "images/brand/Morgan-Moth-Still.webp",
   ...referencedAppAssets,
 ];
