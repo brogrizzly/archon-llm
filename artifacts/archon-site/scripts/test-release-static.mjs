@@ -15,6 +15,10 @@ const [landing, research, evidence, labs, math, server, worker, manifestWriter] 
     readFile(path.join(siteDir, "public/service-worker.js"), "utf8"),
     readFile(path.join(siteDir, "scripts/write-offline-manifest.mjs"), "utf8"),
   ]);
+const stageProtocol = await readFile(
+  path.resolve(siteDir, "../../docs/research/archon-backpropagation-stages-01-07-v0.1.md"),
+  "utf8",
+);
 
 assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not need JavaScript");
 assert.match(landing, /01 · Run Archon/);
@@ -37,23 +41,25 @@ assert.match(research, /id="industry-applications"/);
 assert.match(research, /Distributed AI networks/);
 assert.doesNotMatch(evidence, /<script\b/i, "Static evidence must read without JavaScript.");
 assert.match(evidence, /id="backpropagation-roadmap"/);
-assert.match(evidence, /d<var>L<\/var>\/d<var>w<\/var> = 18<var>w<\/var> − 72/);
-assert.match(evidence, /η = 1\/18 and η = 1\/9/);
+assert.match(evidence, /d<var>L<\/var>\/d<var>w<\/var>=18<var>w<\/var>−72/);
+assert.match(evidence, /exact boundaries 1\/18 and 1\/9/);
 assert.match(evidence, /±1e−7/);
 assert.match(evidence, /±1e−10/);
 for (const stage of [
-  "01 · Scalar baseline",
-  "02 · Small-network chain rule",
-  "03 · G4LO-constrained updates",
-  "04 · Independent weight deltas",
-  "05 · ProofGate regressions and Ledger rollback",
-  "06 · Quantized compatibility",
-  "07 · Physical iPhone resources",
+  "01 · Scalar calculus — implemented and tested",
+  "02 · Coupled two-weight methods — implemented and executed",
+  "03 · Six-coordinate update governance — proposed mapping, tested toy",
+  "04 · Modular F32 patch artifacts — implemented analytical fixture",
+  "05 · Proof, approval, activation and rollback — tested toy ledger",
+  "06 · Quantization-aware patches — implemented two-weight toy",
+  "07 · Resource-constrained learning — implemented finite comparison",
+  "Physical iPhone acceptance — pending, not run",
 ]) {
   assert.ok(evidence.includes(stage), `Static Evidence must include ${stage}.`);
 }
-assert.match(evidence, /Battery percentage is not direct energy/);
-assert.match(evidence, /thermal delta requires instrumentation/);
+assert.match(evidence, /Battery percent is not energy/);
+assert.match(evidence, /temperature delta is not heat energy/);
+assert.match(evidence, /archon-backpropagation-stages-01-07-v0\.1\.md/);
 assert.match(labs, /Offline model bench/);
 assert.doesNotMatch(labs, /bench \/ beach/i);
 assert.match(labs, /Dynamic Patching · experimental V0\.1/);
@@ -74,6 +80,30 @@ assert.match(labs, /w<\/var><sub>new<\/sub> = <var>w<\/var> − η/);
 assert.match(labs, /separate scalar candidate/);
 assert.match(labs, /does not subtract a floating-point delta/);
 assert.match(labs, /not native INT8 computation/);
+assert.match(labs, /id="backpropagation-research-experiments"/);
+assert.match(labs, /aria-label="Backpropagation experiment stages"/);
+assert.match(evidence, /aria-label="Open each implemented Backpropagation experiment"/);
+for (const stageId of [
+  "backpropagation-lab",
+  "backprop-stage-02-lab",
+  "backprop-stage-03-lab",
+  "backprop-stage-04-lab",
+  "backprop-stage-05-lab",
+  "backprop-stage-06-lab",
+  "backprop-stage-07-lab",
+]) {
+  assert.ok(labs.includes(`id="${stageId}"`), `Static Device Lab must expose ${stageId}.`);
+  if (stageId !== "backpropagation-lab") {
+    assert.ok(evidence.includes(`/labs/#${stageId}`), `Static Evidence must link to ${stageId}.`);
+  }
+}
+assert.match(labs, /3<var>w<\/var><sub>1<\/sub>\+2<var>w<\/var><sub>2<\/sub>−7/);
+assert.match(labs, /132496\/28561/);
+assert.match(labs, /Q6\.4 nine neighbors/);
+assert.match(labs, /B=\(E,M,T,S,H\)/);
+assert.match(labs, /Gain per second is emitted only for explicitly measured positive elapsed time/);
+assert.match(evidence, /Stages 01–07 are implemented deterministic software experiments/);
+assert.match(evidence, /Physical iPhone acceptance is a separate pending gate/);
 assert.match(labs, /Safari may evict website storage/);
 assert.match(labs, /href="\.\.\/manifest\.webmanifest"/);
 assert.match(labs, /href="\.\.\/favicon\.svg"/);
@@ -89,5 +119,9 @@ assert.match(manifestWriter, /research\/index\.html/);
 assert.match(manifestWriter, /evidence\/index\.html/);
 assert.match(manifestWriter, /labs\/index\.html/);
 assert.match(manifestWriter, /optional lab chunks cache only when fetched/);
+assert.match(stageProtocol, /Feasibility of a target line and anchor circle/);
+assert.match(stageProtocol, /132496\/28561/);
+assert.match(stageProtocol, /Stage 07 — resource-constrained learning math/);
+assert.match(stageProtocol, /Physical iPhone testing — pending/);
 
-console.log("Static release contract: no-JS homepage, four routes, roadmap, Device Lab, math guide, BLT correction, strategy hypotheses, MIME/routing rules, and offline reader shell passed.");
+console.log("Static release contract: no-JS reading now includes Backpropagation Stages 01–07 equations/results and a pending physical-phone gate.");

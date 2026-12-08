@@ -100,6 +100,8 @@ language ability.
 
 Specification and stage ledger:
 [Backpropagation Lab V0.1](docs/backpropagation-lab-v0.1.md).
+Complete reproducible record:
+[Stages 01–07 research protocol](docs/research/archon-backpropagation-stages-01-07-v0.1.md).
 
 - [x] Add a software-only scalar calculus fixture with `y=3w`, `L=(3w-12)^2`,
   `dL/dw=18w-72`, exact `1/18` and `1/9` rate boundaries, governed rejection,
@@ -108,22 +110,26 @@ Specification and stage ledger:
   discard by rereading and hash-verifying the baseline rather than subtracting.
 - [x] Add an illustrative scalar INT8 quantize/dequantize preview with declared
   scale, zero point, rounding, and saturation; no model weights are quantized.
-- [x] Add the seven-stage evidence roadmap; mark only Stage 01 implemented and
-  keep Stages 02–07 proposed or pending.
-- [ ] Stage 02: verify a frozen small network's chain rule and per-layer norms
-  against central finite differences under declared tolerances.
-- [ ] Stage 03: define and test all six canonical G4LO state coordinates before
-  proposing any constrained update; scalar stability is not a G4LO bound.
-- [ ] Stage 04: research independent model-weight deltas bound to immutable
-  model identity and tensor metadata; do not conflate these with G4LO
-  `WeightDelta` provenance records.
-- [ ] Stage 05: define finite ProofGate regression checks, explicit human
-  approval, and Ledger rollback; the current lab has no integration or
-  promotion path.
-- [ ] Stage 06: test model-level quantized compatibility; the scalar preview is
-  not native INT8 computation.
-- [ ] Stage 07: run physical iPhone resource and accessibility checks. Battery
-  observations are not direct energy; thermal change requires instrumentation.
+- [x] Stage 02: execute the specified two-weight analytic fixture, four matched
+  regimes, both masks, finite-difference checks and 50-unit evaluation budget.
+  This is not a neural-network chain-rule or model-quality run.
+- [x] Stage 03: implement a proposed six-coordinate update-governance mapping
+  and test its one-/two-weight toy gates. Do not call it canonical G4LO S.
+- [x] Stage 04: implement hash-bound immutable F32 analytical patch artifacts,
+  defensive payload copies, canonical composition and drift checks. No trained
+  model delta was created.
+- [x] Stage 05: implement finite toy proof, separate human approval, in-memory
+  activation, interrupted-write recovery and hash-verified rollback. Not
+  integrated with production ProofGate or Anchor's persistent Ledger.
+- [x] Stage 06: implement signed INT8 patch-storage cases, saturation guards,
+  recalibration and bounded lattice search. Arithmetic remains dequantized F32;
+  model-level/native-INT8 compatibility is not tested.
+- [x] Stage 07: implement bounded resource preflight/accounting and execute the
+  finite matched Pareto comparison. Operation counts are software proxies;
+  physical time, energy, memory, battery and thermal readings are unknown.
+- [ ] Physical iPhone acceptance: repeat the documented profile with actual
+  device observations and accessibility checks. Battery observations are not
+  direct energy; thermal change requires instrumentation.
 
 ## Next research sprint: four controlled arms
 

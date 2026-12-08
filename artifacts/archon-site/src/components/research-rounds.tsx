@@ -52,7 +52,7 @@ type ResearchCopy = {
 const backpropStages = [
   {
     title: "Scalar baseline",
-    status: "Implemented · software fixture only",
+    status: "Implemented and tested · software fixture only",
     criterion: "Verify y = 3w, L = (3w − 12)², dL/dw = 18w − 72, exact 1/18 and 1/9 boundaries, governed rejection, finite-difference gradient, discard-and-hash rollback, and the toy INT8 mapping.",
     result: "Default w = 2.5 and η = 0.05 produce gradient −27, proposed delta +1.35, new w = 3.85, and loss 20.25 → 0.2025. This is an equation result, not a model-training result.",
     failure: "No neural-network, model-quality, energy, or device outcome is claimed at this stage. Any failed automated assertion remains a failure, not a passed experiment.",
@@ -60,58 +60,67 @@ const backpropStages = [
     checkpoint: "V0.1 scalar teaching lab; no model checkpoint changed.",
   },
   {
-    title: "Small-network chain rule",
-    status: "Proposed · not run",
-    criterion: "Use a frozen small network; compare analytic gradients with central finite differences and report per-layer gradient norms with fixed numerical tolerances.",
-    result: "Not run; no measured result.",
-    failure: "Not run; failure status is unknown, not zero.",
-    evidence: "No linked experiment yet.",
-    checkpoint: "Proposed; agree the fixture and tolerance before execution.",
+    title: "Coupled two-weight update regimes",
+    status: "Implemented and executed · analytic fixture only",
+    criterion: "Check ∇Lx=2r(3,2), ∇Ly=4q(w1,w2), line-circle feasibility, exact/approximate masks, and four matched regimes from the same (2,1) start, η=.05, thresholds .01/.05, radius 1.6, and 50 evaluation units.",
+    result: "One step gives δ=(−.3,−.2), (1.7,.8), Lx=.09, Ly=2.1609. Full-mask tangent projection reached Lx=.0081577465 and Ly≈0 in 15 accepted steps / 31 units. SGD and λ=.25 regularization used 49 units and exhausted the remaining preflight; reject-only retained the base.",
+    failure: "Unconstrained SGD ended at anchor loss 1.3313609467; regularized SGD ended at target .0281454931 and anchor .3506032189. The [1,0] and [0,1] masks were checked against approximate intervals and found non-overlapping.",
+    evidence: "Central finite differences, target-only limit (23/13,11/13) with exact anchor loss 225/169, both exact intersections, all attempts and budget counters are shown in the Device Lab.",
+    checkpoint: "Deterministic two-weight software result; not neural-network or forgetting-prevention evidence.",
   },
   {
-    title: "G4LO-constrained updates",
-    status: "Bounded toy implemented · multi-weight study proposed",
-    criterion: "Exercise six heterogeneous proposed gates: target-loss improvement, frozen held-out anchor loss, session/attempt/rate policy, post-projection per-step and cumulative drift, explicit session approval plus binary mask, and preflight compute/validation budgets. Recheck mask and norms after projection.",
-    result: "One-weight fixture: strict η=0.15 rejects before gradient work. Separately authorized clipped η=0.15 proposes raw δ=4.05, clips to δ=0.5, gives w=3 and target loss 20.25→9; frozen anchor loss 0→1 passes its declared tolerance.",
-    failure: "The user's proposed update-governance mapping is not the canonical G4LO S meaning. The multi-weight optimizer comparison has not run; no neural-network or physical result is claimed.",
-    evidence: "Bounded Stage 03 software tests and interactive toy are linked from Device Lab; they are not a durable G4LO Ledger or production ProofGate.",
-    checkpoint: "One-weight software prototype only; matched gated-versus-SGD/Adam study remains proposed.",
+    title: "Six-coordinate governance gates",
+    status: "Implemented and tested · proposed mapping only",
+    criterion: "Exercise heterogeneous x/y/t/d/a/e gates; mask raw gradients; enforce session, rate, attempt, step/cumulative drift, human approval and compute/validation preflight; recheck after projection.",
+    result: "Strict η=.15 rejects before gradient work. Separately authorized clipped mode uses raw δ=4.05, clips to .5, reaches w=3, loss 20.25→9, and anchor loss 0→1. The coupled study tests binary masks and projection.",
+    failure: "This is a proposed Archon optimizer mapping, not canonical G4LO S semantics, not production ProofGate, and not an Anchor state transition.",
+    evidence: "One-weight and two-weight tests verify budget accounting, gates, masks, expiry, explicit authorization, and rollback. See the interactive trace and source tests.",
+    checkpoint: "Bounded software toy only; no general update-safety claim.",
   },
   {
-    title: "Independent weight deltas",
-    status: "Proposed · not run",
-    criterion: "Bind a candidate delta to an immutable model hash, exact tensor names, shapes, dtypes, provenance, and resource limits; compare applying and discarding against original bytes.",
-    result: "Not run. The current overlay is one scalar teaching value, not a neural parameter delta.",
-    failure: "Not run; do not confuse a neural parameter delta with G4LO WeightDelta state/provenance records.",
-    evidence: "No compatible model-delta implementation or linked test evidence.",
-    checkpoint: "Future research only; current model weights remain unchanged.",
+    title: "F32 modular patch artifacts",
+    status: "Implemented and tested · analytical deltas",
+    criterion: "Bind separate patch payloads to exact base SHA-256, IDs, masks, tensor shape/dtype/endianness, canonical metadata/payload hashes, scope, provenance, and explicit human approval; compose in canonical order with F32 rounding.",
+    result: "On base (2,1), A=(−1,1) and B=(3/13,−11/13) each reach a distinct exact target/anchor intersection alone. A+B reaches (16/13,15/13), target loss 1 and anchor loss 132496/28561≈4.6390533; overlap cosine −14/√260≈−.86824.",
+    failure: "The antagonistic composition fails its proof even though both solo fixtures pass. These are hand-authored analytic patches, not trained deltas; disjoint scope or positive cosine alone does not establish compatibility.",
+    evidence: "Tests cover defensive byte copies, payload/metadata tampering, base mismatch, duplicates, scope, nonfinite values, rounding order, drift, and F32 error.",
+    checkpoint: "Toy artifact contract only; no Archon model tensor was changed.",
   },
   {
-    title: "ProofGate regressions and Ledger rollback",
-    status: "Proposed · not integrated",
-    criterion: "Use a finite named regression suite with explicit tolerances, record changed outputs and failures, require explicit human approval before any promotion, and verify rollback by original bytes/hash.",
-    result: "Not run. There is no Backprop Lab integration with production ProofGate or Anchor's state Ledger.",
-    failure: "Not run; the local candidate panel is not authorization or an append-only Ledger.",
-    evidence: "No linked integration evidence.",
-    checkpoint: "Proposed; no promotion path exists in V0.1.",
+    title: "Toy proof, approval, and rollback",
+    status: "Implemented and tested · in-memory demo ledger",
+    criterion: "Recompute solo and composed target/retention losses; bound evaluation units; require matching base and patch identities plus explicit approval before atomic activation; recover interrupted writes and hash-check rollback.",
+    result: "Distinct disjoint and positively compatible toy pairs pass their own two-task checks. The page can explicitly activate the disjoint pair in an in-memory demo list, simulate interrupted activation/recovery, and roll back to the verified base.",
+    failure: "Proof and event records are software prototypes, not production ProofGate or Anchor's durable state Ledger. A finite fixture suite does not imply universal zero regression.",
+    evidence: "Tests cover successful/failed proofs, geometric diagnostics, tampering, unauthorized scope, budget exhaustion, activation boundaries, recovery, and exact base-hash rollback.",
+    checkpoint: "No persistent model promotion or production authority exists.",
   },
   {
-    title: "Quantized compatibility",
-    status: "Proposed · scalar preview only",
-    criterion: "For a fixed compatible model and dataset, compare candidate quantized representations with the float reference using declared output tolerances, storage, memory, and timing measures.",
-    result: "Only an illustrative scalar INT8 quantize/dequantize preview exists; it is not native INT8 compute or model evidence.",
-    failure: "Model-level compatibility was not tested.",
-    evidence: "Toy scalar cases show both a sub-half-scale change vanishing and another crossing a quantization bin.",
-    checkpoint: "Model compatibility is proposed; no model weights were quantized here.",
+    title: "Quantization-aware toy patches",
+    status: "Implemented and tested · dequantized F32 arithmetic",
+    criterion: "Compare pinned and recalibrated signed INT8 patches and a bounded nine-neighbor lattice under the same target, anchor, mask, drift, and evaluation checks; record codes, saturation, residual and displacement survival.",
+    result: "Q6.1's (−.004,+.003) patch changes zero codes and has zero displacement survival; parity fails. Q6.2 recalibrated B and Q6.3 pinned A pass. Q6.4 tests 9 neighbors: 7 feasible, selects codes (112,7), loss target≈0 and anchor .00138384, survival ratio 1.02203.",
+    failure: "Pinned Q6.2 saturates and fails; explicit clipped recalibration still fails parity. This uses simulated dequantized F32 arithmetic, not native INT8 compute or a model block.",
+    evidence: "Baseline quantization residual norm .00787402. Symmetric signed [−127,127], affine signed [−128,127], ties-to-even, zero range and clipping cases are unit tested.",
+    checkpoint: "Two-weight storage/code experiment only; no model, phone, energy, or battery result.",
   },
   {
-    title: "Physical iPhone resources",
-    status: "Proposed · physical test pending",
-    criterion: "On a named iPhone/browser/build, repeat a fixed workload and record elapsed time, memory where exposed, battery observations, thermal state, offline behavior, and accessibility checks.",
-    result: "Not run on a physical phone. Battery percentage is an observation, not direct energy measurement; thermal change is reportable only with an instrumented measurement.",
-    failure: "Physical validation remains pending; unavailable readings must stay unknown.",
-    evidence: "No physical iPhone run recorded.",
-    checkpoint: "Await physical-device testing; browser simulation is not acceptance.",
+    title: "Resource-constrained learning math",
+    status: "Implemented and executed · finite toy comparison",
+    criterion: "Preflight bounded inference/training/validation/storage costs; count rejected attempts; record actual use without reversing counters; optimize target gain with frozen-anchor, temporal, rate, drift, mask/authorization and resource limits.",
+    result: "With 50 evaluation units, feasible nondominated candidates are tangent projection (gain .9918423, anchor regression≈0, 31 units), F32 patches A and B (gain 1, regression 0, 2 units each), Q6.3 (gain .9994420, regression .00024996, 1 unit), and Q6.4 (gain 1, regression .00138384, 9 units). A and B tie on these toy metrics.",
+    failure: "Raw SGD, reject-only, and λ=.25 regularization are not feasible under the complete target/anchor/budget criteria. All device elapsed time, joules, battery change, and heat are unknown, so no per-second/per-joule or device Pareto result is claimed.",
+    evidence: "Deterministic replay, zero/negative gains, invalid denominators, trapezoidal integration, missing measurements, preflight rejection, actual overrun, failure accounting and feasible-only Pareto checks are tested.",
+    checkpoint: "Software-only stage; Pareto ranking applies only to listed toy metrics and limits.",
+  },
+  {
+    title: "Physical iPhone acceptance",
+    status: "Pending · not run",
+    criterion: "On a named iPhone and Safari build, test the fixed profile, offline relaunch, accessibility, timing, memory where available, battery observations and instrumented thermal/resource observations.",
+    result: "No physical device observations supplied. Browser tests are not phone acceptance.",
+    failure: "Elapsed time, energy, battery, heat, VoiceOver, storage retention and thermal behavior remain unknown on iPhone.",
+    evidence: "Await user-operated Profile B observations; preserve missing values as unknown.",
+    checkpoint: "Separate physical acceptance gate; do not mark passed from software-model tests.",
   },
 ] as const;
 
@@ -602,18 +611,23 @@ export function ResearchRounds({ language }: { language: SiteLanguage }) {
         tabIndex={-1}
       >
         <div className="rr-section-heading">
-          <h3 id="backpropagation-roadmap-title">Backpropagation research · seven stages</h3>
-          <span aria-hidden="true">01—07</span>
+          <h3 id="backpropagation-roadmap-title">Backpropagation research · seven software stages plus phone gate</h3>
+          <span aria-hidden="true">01—08</span>
         </div>
         <p className="rr-backprop-intro">
-          This is a separate proposed learning roadmap, not a claim that model
-          training or all seven stages are complete. Stage 01 is a bounded
-          scalar software fixture; the six later stages remain open unless
-          evidence is recorded here.
+          Stages 01–07 are implemented deterministic software experiments or
+          analytic fixtures, not model training or phone validation. Physical
+          iPhone acceptance is a separate pending gate. Each result is limited
+          to its stated fixture and finite criteria.
         </p>
         <ol className="rr-list" aria-label="Seven Backpropagation research stages">
           {backpropStages.map((stage, index) => {
             const number = String(index + 1).padStart(2, "0");
+            const labHref = index === 0
+              ? "/labs/#backpropagation-lab"
+              : index < 7
+                ? `/labs/#backprop-stage-${number}-lab`
+                : "/evidence/#backprop-stage-08";
             return (
               <li className="rr-card" id={`backprop-stage-${number}`} key={stage.title} tabIndex={-1}>
                 <div className="rr-card-heading">
@@ -628,12 +642,21 @@ export function ResearchRounds({ language }: { language: SiteLanguage }) {
                   <div className="rr-field"><dt>Evidence</dt><dd>{stage.evidence}</dd></div>
                   <div className="rr-field"><dt>Checkpoint</dt><dd>{stage.checkpoint}</dd></div>
                 </dl>
+                <a className="rr-back-link" href={labHref}>
+                  {index < 7 ? "Open this stage in Device Lab" : "Read the pending phone checklist"}
+                </a>
               </li>
             );
           })}
         </ol>
-        <a className="rr-back-link" href="/labs/#backpropagation-lab">
-          Open Backpropagation Lab V0.1
+        <a className="rr-back-link" href="/labs/#backpropagation-research-experiments">
+          Open Backpropagation stages 02–07 and interactive results
+        </a>
+        <a
+          className="rr-back-link"
+          href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-backpropagation-stages-01-07-v0.1.md"
+        >
+          Read the complete derivations, fixtures, and test protocol
         </a>
       </section>
     </section>

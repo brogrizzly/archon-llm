@@ -69,15 +69,17 @@ authenticated owner approval, ProofGate, Anchor's state Ledger, or a weight
 delta. No remote install or automatic activation exists. See
 `docs/dynamic-patching-v0.1.md`; keep its browser tests separate from physical
 iPhone acceptance, which remains outstanding.
-The Device Lab also has Backpropagation Lab V0.1, a dimensionless scalar
-calculus teaching fixture with exact stability boundaries, governed rejection,
-and a separate scalar-only candidate overlay. It does not train or modify
-Archon model weights. Rollback rereads and verifies immutable baseline bytes;
-the optional INT8 operation is only a scalar quantize/dequantize illustration.
-The associated roadmap marks only Stage 01 implemented and leaves stages 02–07
-proposed or pending. This lab is not ProofGate, Anchor's state Ledger, or a
-neural-network stability guarantee. See
-`docs/backpropagation-lab-v0.1.md`; physical iPhone tests remain outstanding.
+The Device Lab also has Backpropagation Lab V0.1 with deterministic software
+Stages 01–07: scalar calculus; coupled two-weight regimes and masks; a proposed
+six-coordinate governance mapping; immutable analytical F32 patch artifacts;
+toy proof, explicit approval, in-memory activation, recovery and hash rollback;
+signed INT8 storage experiments using dequantized F32 arithmetic; and
+resource-constrained comparison. It does not train or modify Archon weights.
+The proposed x/y/t/d/a/e mapping does not redefine canonical G4LO S. The toy
+patch ledger is not production ProofGate or Anchor's persistent state Ledger.
+No physical time, energy, memory, battery, heat, thermal, Safari, offline, or
+VoiceOver result is claimed; physical iPhone acceptance remains pending. See
+`docs/research/archon-backpropagation-stages-01-07-v0.1.md`.
 The public BPE files are CC0, data-only downloads with pinned hashes and are not
 automatically cached. The 4 December production audit at
 `76fbdddbef74` is historical. On 7 December, production was found behind the

@@ -8,7 +8,11 @@
     "./browser": "./src/browser/index.ts",
     "./dynamic-patching": "./src/dynamic-patching.ts",
     "./backprop-lab": "./src/backprop-lab.ts",
-    "./backprop-governance": "./src/backprop-governance.ts"
+    "./backprop-governance": "./src/backprop-governance.ts",
+    "./backprop-coupled-experiment": "./src/backprop-coupled-experiment.ts",
+    "./backprop-patch-research": "./src/backprop-patch-research.ts",
+    "./backprop-quantization": "./src/backprop-quantization.ts",
+    "./backprop-stage07-resources": "./src/backprop-stage07-resources.ts"
   },
   "dependencies": {
     "@workspace/anchor-core": "workspace:*"

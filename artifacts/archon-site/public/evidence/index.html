@@ -91,50 +91,31 @@
         <p>Use the <a href="/evidence/#benchmark-lab">interactive recording form</a> with JavaScript enabled. Exports remain local files unless you deliberately share them; no upload or publication occurs here.</p>
       </section>
       <section id="backpropagation-roadmap" class="panel" lang="en" aria-labelledby="backpropagation-roadmap-title">
-        <p class="kicker">BACKPROPAGATION RESEARCH · SEVEN STAGES</p>
-        <h2 id="backpropagation-roadmap-title">A scalar lesson first; wider claims later.</h2>
-        <p>This separate roadmap does not claim that a model was trained. Stage 01 is a software-only scalar calculus fixture. Stages 02–07 are proposed and not run unless evidence is recorded here.</p>
-        <p><strong>Static equation:</strong> <var>y</var> = 3<var>w</var>; target <var>t</var> = 12; <var>L</var> = (3<var>w</var> − 12)²; d<var>L</var>/d<var>w</var> = 18<var>w</var> − 72. The update is <var>w</var><sub>new</sub> = <var>w</var> − η(d<var>L</var>/d<var>w</var>), and error <var>e</var> = <var>w</var> − 4 follows <var>e</var><sub>new</sub> = (1 − 18η)<var>e</var>.</p>
-        <p>Starting at <var>w</var> = 2.5 with η = 0.05 gives gradient −27, proposed delta +1.35, new <var>w</var> = 3.85, and loss 20.25 → 0.2025. These are scalar fixture calculations, not model or phone measurements. Exact rate boundaries are tested at η = 1/18 and η = 1/9. The finite-difference check tolerance is ±1e−7; named fixture checks use ±1e−10.</p>
-        <p>Governed mode rejects persistent oscillation and divergence; the separate educational simulation can display those unstable recurrences. The scalar bound does not establish safe neural-network or G4LO updates.</p>
-        <ol aria-label="Seven Backpropagation research stages">
-          <li>
-            <h3>01 · Scalar baseline — implemented, software fixture only</h3>
-            <dl>
-              <dt>Test criteria</dt><dd>Check the derivative, default update, zero rate, exact boundaries, finite-difference gradient, governed rejection, candidate overlay rollback by original bytes/hash, and toy INT8 rounding/saturation.</dd>
-              <dt>Result</dt><dd>Default scalar result is shown above. Automated test status is recorded after the current suite runs; no model checkpoint was changed.</dd>
-              <dt>Failure record</dt><dd>No model-quality, energy, or physical-device result is included in this stage.</dd>
-              <dt>Evidence</dt><dd><a href="/labs/#backpropagation-lab">Backpropagation Lab V0.1</a>; source-level tests are part of the repository.</dd>
-              <dt>Checkpoint</dt><dd>Scalar teaching fixture only; promotion is not implemented.</dd>
-            </dl>
-          </li>
-          <li>
-            <h3>02 · Small-network chain rule — proposed, not run</h3>
-            <dl><dt>Test criteria</dt><dd>Compare analytic gradients with central finite differences on a frozen small network; report per-layer norms and tolerances.</dd><dt>Result</dt><dd>Not run; no result.</dd><dt>Failure record</dt><dd>Not run; failure status is unknown, not zero.</dd><dt>Evidence</dt><dd>None linked yet.</dd><dt>Checkpoint</dt><dd>Define fixtures and tolerances first.</dd></dl>
-          </li>
-          <li>
-            <h3>03 · G4LO-constrained updates — proposed, semantics prerequisite open</h3>
-            <dl><dt>Test criteria</dt><dd>Define and test the canonical meaning and units of all six components in S before specifying or testing update bounds.</dd><dt>Result</dt><dd>Not run. Scalar stability is not a G4LO bound.</dd><dt>Failure record</dt><dd>Not run; six-coordinate update semantics are not established here.</dd><dt>Evidence</dt><dd>None linked yet.</dd><dt>Checkpoint</dt><dd>Blocked on canonical semantics and independent fixtures.</dd></dl>
-          </li>
-          <li>
-            <h3>04 · Independent weight deltas — proposed, not run</h3>
-            <dl><dt>Test criteria</dt><dd>Bind candidate deltas to immutable model hashes, tensor names/shapes/dtypes, provenance, and resource limits; verify discard against original bytes.</dd><dt>Result</dt><dd>Not run. The current overlay is one scalar teaching value, not a model parameter delta.</dd><dt>Failure record</dt><dd>Not run. A neural weight delta is distinct from G4LO WeightDelta state/provenance records.</dd><dt>Evidence</dt><dd>No compatible model-delta implementation.</dd><dt>Checkpoint</dt><dd>Future research only; model weights remain unchanged.</dd></dl>
-          </li>
-          <li>
-            <h3>05 · ProofGate regressions and Ledger rollback — proposed, not integrated</h3>
-            <dl><dt>Test criteria</dt><dd>Use a finite named regression suite with explicit tolerances, retain changed outputs and failures, require human approval for any promotion, and verify rollback by bytes/hash.</dd><dt>Result</dt><dd>Not run; this lab is not integrated with ProofGate or Anchor's state Ledger.</dd><dt>Failure record</dt><dd>Not run; the local candidate panel is not authorization or an append-only Ledger.</dd><dt>Evidence</dt><dd>None linked yet.</dd><dt>Checkpoint</dt><dd>No promotion path exists in V0.1.</dd></dl>
-          </li>
-          <li>
-            <h3>06 · Quantized compatibility — proposed; scalar preview only</h3>
-            <dl><dt>Test criteria</dt><dd>Compare compatible model outputs to a float reference with declared tolerances; record storage, memory, and timing separately.</dd><dt>Result</dt><dd>Only a toy scalar quantize/dequantize preview exists; this is not native INT8 compute or model evidence.</dd><dt>Failure record</dt><dd>Model-level compatibility was not tested.</dd><dt>Evidence</dt><dd>The scalar preview shows a sub-half-scale change that vanishes and one that crosses a quantization bin.</dd><dt>Checkpoint</dt><dd>Model compatibility remains proposed; no model weights were quantized here.</dd></dl>
-          </li>
-          <li>
-            <h3>07 · Physical iPhone resources — proposed, pending</h3>
-            <dl><dt>Test criteria</dt><dd>Record a named device/browser/build, repeated workload, elapsed time, exposed memory, battery observations, instrumented thermal state, offline behavior, and accessibility.</dd><dt>Result</dt><dd>Not run on a physical phone.</dd><dt>Failure record</dt><dd>Physical validation remains pending; unavailable measurements stay unknown.</dd><dt>Evidence</dt><dd>None recorded. Battery percentage is not direct energy; thermal delta requires instrumentation.</dd><dt>Checkpoint</dt><dd>Await physical-device testing; browser simulation is not acceptance.</dd></dl>
-          </li>
+        <p class="kicker">BACKPROPAGATION RESEARCH · STAGES 01–07 + PHYSICAL GATE</p>
+        <h2 id="backpropagation-roadmap-title">A small equation, then bounded tests.</h2>
+        <p>Stages 01–07 are implemented deterministic software experiments using analytic scalar and two-weight fixtures. They do not train or modify Archon weights, prove neural-network safety, or establish device performance. Physical iPhone acceptance is a separate pending gate.</p>
+        <p><strong>Static scalar equation.</strong> <var>y</var>=3<var>w</var>; target <var>t</var>=12; <var>L</var>=(3<var>w</var>−12)²; d<var>L</var>/d<var>w</var>=18<var>w</var>−72. With <var>e</var>=<var>w</var>−4, the recurrence is <var>e</var><sub>new</sub>=(1−18η)<var>e</var>. Starting at <var>w</var>=2.5 and η=.05 gives gradient −27, delta +1.35, <var>w</var><sub>new</sub>=3.85, and loss 20.25→.2025. Central-difference tolerance is 1e−7 (±1e−7); named scalar fixtures use 1e−10 (±1e−10).</p>
+        <nav aria-label="Open each implemented Backpropagation experiment">
+          <a href="/labs/#backpropagation-lab">01 · Scalar calculus</a>
+          <a href="/labs/#backprop-stage-02-lab">02 · Coupled updates</a>
+          <a href="/labs/#backprop-stage-03-lab">03 · Governance gates</a>
+          <a href="/labs/#backprop-stage-04-lab">04 · F32 artifacts</a>
+          <a href="/labs/#backprop-stage-05-lab">05 · Proof and rollback</a>
+          <a href="/labs/#backprop-stage-06-lab">06 · Quantization</a>
+          <a href="/labs/#backprop-stage-07-lab">07 · Resource math</a>
+        </nav>
+        <ol aria-label="Backpropagation software stages and physical acceptance">
+          <li><h3>01 · Scalar calculus — implemented and tested</h3><p>Checks exact boundaries 1/18 and 1/9, finite differences, governed rejection, explicit teaching mode, candidate isolation and hash-verified baseline rollback. No model checkpoint changed.</p></li>
+          <li><h3>02 · Coupled two-weight methods — implemented and executed</h3><p>Uses Lx=(3w1+2w2−7)² and Ly=(w1²+w2²−5)² from (2,1). At η=.05, the first raw candidate is (1.7,.8), Lx=.09, Ly=2.1609. Full-mask tangent projection reached target loss .0081577465 and anchor loss approximately zero in 31/50 evaluation units. Raw SGD and λ=.25 regularization exhausted budget and failed anchor/target gates; reject-only retained the base. Both partial masks were checked and their approximate target/anchor intervals do not overlap.</p></li>
+          <li><h3>03 · Six-coordinate update governance — proposed mapping, tested toy</h3><p>x/y/t/d/a/e are separate hard gates for improvement, frozen anchor, session/rate/attempt policy, drift, authorization/mask and compute/validation budget. This does not define canonical G4LO S or production ProofGate. Strict η=.15 rejects; separately authorized clipping gives raw delta 4.05, clipped .5, w=3, loss 20.25→9.</p></li>
+          <li><h3>04 · Modular F32 patch artifacts — implemented analytical fixture</h3><p>Hash-bound little-endian two-value F32 patches use defensive byte copies, explicit masks, canonical ordering and rounding. On base (2,1), A=(−1,1) and B=(3/13,−11/13) pass alone at two exact intersections; their composition has target loss 1 and anchor loss 132496/28561≈4.6390533, so it fails.</p></li>
+          <li><h3>05 · Proof, approval, activation and rollback — tested toy ledger</h3><p>Recomputes solo/composed losses, checks exact proof identity and base, requires separate explicit human approval, simulates interrupted-write recovery and verifies rollback by SHA-256. The in-memory event list is not the persistent Anchor Ledger or production ProofGate. Disjoint and compatible fixtures pass; another +1 cosine pair still fails after composition.</p></li>
+          <li><h3>06 · Quantization-aware patches — implemented two-weight toy</h3><p>Symmetric signed [−127,127] and affine signed [−128,127] quantizers use ties-to-even and explicit saturation. Q6.1 micro-change alters zero codes and fails parity; pinned Q6.2 saturates and fails, recalibrated Q6.2 and pinned Q6.3 pass, and Q6.4 checks 9 neighbors and selects (112,7) from 7 feasible. Arithmetic after dequantization is F32, not native INT8.</p></li>
+          <li><h3>07 · Resource-constrained learning — implemented finite comparison</h3><p>B=(E,M,T,S,H) keeps energy, peak memory, elapsed time, storage and heat as separate quantities. Feasible nondominated toy candidates are tangent projection, analytic F32 patches A and B, Q6.3 and Q6.4. Per-second/per-joule values require positive measured denominators. This run has no physical time, energy, memory, battery or thermal readings.</p></li>
+          <li id="backprop-stage-08"><h3>Physical iPhone acceptance — pending, not run</h3><p>Requires a named device/Safari/build, repeated fixed workload, elapsed time, memory where available, observed battery change, instrumented heat/thermal readings, offline relaunch and accessibility checks. Battery percent is not energy; temperature delta is not heat energy. Browser automation is not phone acceptance.</p></li>
         </ol>
-        <p>A finite regression suite and stated tolerances can detect named regressions; passing it does not prove universal zero regression.</p>
-        <p><a href="/labs/#backpropagation-lab">Open the interactive scalar lab</a></p>
+        <p>Finite regressions and explicit tolerances can detect named failures; passing does not prove universal zero regression. Full equations, Stage 04–07 fixture derivations, operation budgets, failure records and tests are in the <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-backpropagation-stages-01-07-v0.1.md">versioned research protocol on GitHub</a>.</p>
+        <p><a href="/labs/#backpropagation-research-experiments">Run the deterministic Stage 02–07 lab with explicit local approval</a></p>
       </section>
     </main>
     </div>

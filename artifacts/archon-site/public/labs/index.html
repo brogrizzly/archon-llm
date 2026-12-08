@@ -9,6 +9,14 @@
     <link rel="manifest" href="../manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <style>
+      .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+      .table-scroll table { border-collapse: collapse; min-width: 48rem; width: 100%; }
+      .table-scroll th, .table-scroll td { border-bottom: 1px solid #31505a; padding: .55rem; text-align: left; vertical-align: top; }
+      .table-scroll th { color: #f2d876; }
+      .table-scroll caption { padding: .5rem 0; text-align: left; }
+      .table-scroll:focus-visible { outline: 3px solid #f2d876; outline-offset: 3px; }
+    </style>
     <!-- ARCHON_BUILD_ASSETS -->
   </head>
   <body>
@@ -79,8 +87,93 @@
             <dt>Candidate overlay</dt><dd>Stores a separate scalar candidate and its base hash. Discarding it rereads the original base bytes and verifies their SHA-256; it does not subtract a floating-point delta.</dd>
             <dt>Quantization preview</dt><dd>Toy signed INT8 example only: scale 0.25, zero point 0, nearest ties-to-even, saturation [−128, 127]. This is not native INT8 computation or model quantization.</dd>
           </dl>
-          <p>The interactive plot and update controls require JavaScript; this static explanation does not. The scalar rate bound is not a neural-network or G4LO safety bound. Candidate promotion is not implemented; any future promotion must be reviewed and explicitly human-approved.</p>
-          <p><a href="../evidence/#backpropagation-roadmap">Read the seven stages, criteria, result fields, failures, and checkpoint status</a></p>
+          <p>The interactive plot and update controls require JavaScript; this static explanation does not. The scalar rate bound is not a neural-network or G4LO safety bound. Model-weight promotion is not implemented. A separate in-memory analytical patch-list demonstration requires explicit approval and can only activate its fixed toy artifacts.</p>
+          <p><a href="../evidence/#backpropagation-roadmap">Read the seven software stages, the separate phone gate, criteria, failures, and checkpoint status</a></p>
+        </section>
+
+        <section id="backpropagation-research-experiments" aria-labelledby="backpropagation-research-title">
+          <p class="eyebrow">Research stages 02–07 · 7 December 2026 · deterministic software fixtures</p>
+          <h2 id="backpropagation-research-title">Coupled learning, patches and resource gates</h2>
+          <p>These are two-weight analytic experiments. No Archon weights are trained, changed, or promoted. They use no model service, phone, energy meter, or thermal sensor. The interactive runner needs JavaScript; the equations and actual fixture results below remain readable without it.</p>
+
+          <nav aria-label="Backpropagation experiment stages">
+            <a href="#backpropagation-lab">01 · Scalar calculus</a>
+            <a href="#backprop-stage-02-lab">02 · Coupled updates</a>
+            <a href="#backprop-stage-03-lab">03 · Governance gates</a>
+            <a href="#backprop-stage-04-lab">04 · F32 artifacts</a>
+            <a href="#backprop-stage-05-lab">05 · Proof and rollback</a>
+            <a href="#backprop-stage-06-lab">06 · Quantization</a>
+            <a href="#backprop-stage-07-lab">07 · Resource math</a>
+          </nav>
+
+          <h3 id="backprop-stage-02-lab">Stage 02 — coupled two-weight fixture</h3>
+          <p><strong>Explain.</strong> A target line and a frozen anchor circle let us see target progress and constraint regression separately.</p>
+          <p><strong>Define.</strong> Base <var>w</var><sub>0</sub>=(2,1), target loss <var>L</var><sub>x</sub>=(3<var>w</var><sub>1</sub>+2<var>w</var><sub>2</sub>−7)², anchor loss <var>L</var><sub>y</sub>=(<var>w</var><sub>1</sub>²+<var>w</var><sub>2</sub>²−5)². The gradients are ∇L<sub>x</sub>=2<var>r</var>(3,2), ∇L<sub>y</sub>=4<var>q</var>(<var>w</var><sub>1</sub>,<var>w</var><sub>2</sub>), where <var>r</var>=3<var>w</var><sub>1</sub>+2<var>w</var><sub>2</sub>−7 and <var>q</var>=<var>w</var><sub>1</sub>²+<var>w</var><sub>2</sub>²−5. Tangent projection uses ∇<var>q</var>=2(<var>w</var><sub>1</sub>,<var>w</var><sub>2</sub>), not ∇L<sub>y</sub>.</p>
+          <p><strong>Calculate.</strong> At (2,1), ∇L<sub>x</sub>=(6,4). With η=.05 the raw update is (−.3,−.2), giving (1.7,.8), L<sub>x</sub>=.09, L<sub>y</sub>=2.1609. The line 3<var>w</var><sub>1</sub>+2<var>w</var><sub>2</sub>=<var>b</var> intersects the radius-√5 circle only if |<var>b</var>|≤√65. For <var>b</var>=7, both (1,2) and (29/13,2/13) are exact zero-loss intersections. Constants 10 and 14 are infeasible. The target-only limit is (23/13,11/13), whose anchor loss is exactly 225/169≈1.3313609467.</p>
+          <p><strong>Test.</strong> The finite suite checks gradients against central differences (absolute error &lt;1e−7), both intersections, both partial masks, all four regimes, attempt counters, and a 50-evaluation-unit cap.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable two-weight regime results">
+            <table>
+              <caption>Actual deterministic full-mask results; loss thresholds .01/.05, radius 1.6, η=.05.</caption>
+              <thead><tr><th scope="col">Method</th><th scope="col">Final weights</th><th scope="col">Target / anchor loss</th><th scope="col">Attempts, accepted/rejected</th><th scope="col">Units</th><th scope="col">Outcome</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Unconstrained SGD</th><td>(1.7692307692, .8461538462)</td><td>≈7.98×10⁻²⁶ / 1.3313609467</td><td>25; 24/1</td><td>49/50</td><td>Budget exhausted; anchor gate fails</td></tr>
+                <tr><th scope="row">Reject-only gate</th><td>(2,1)</td><td>1 / 0</td><td>1; 0/1</td><td>3/50</td><td>Not feasible; base retained</td></tr>
+                <tr><th scope="row">Tangent projection and retraction</th><td>(2.2266314584, .2052129344)</td><td>.0081577465 / ≈0</td><td>15; 15/0</td><td>31/50</td><td>Passes declared toy thresholds</td></tr>
+                <tr><th scope="row">Anchor-regularized SGD, λ=.25</th><td>(2.0286007236, .5409820075)</td><td>.0281454931 / .3506032189</td><td>25; 24/1</td><td>49/50</td><td>Budget exhausted; final thresholds fail</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>For mask [1,0], target-compatible <var>w</var><sub>1</sub> values are [1.6333,1.7], while anchor-compatible values are approximately [1.9433,2.0551]. For mask [0,1], target-compatible <var>w</var><sub>2</sub> values are [.45,.55], while anchor-compatible values are approximately [.881,1.106]. The intervals are disjoint under these declared approximate thresholds. “Feasible” applies only to this toy fixture; it is not a language-model forgetting guarantee.</p>
+
+          <h3 id="backprop-stage-03-lab">Stage 03 — proposed six-coordinate governance mapping</h3>
+          <p>The software toy treats x (target improvement), y (frozen anchor/held-out loss), t (session/rate/step horizon), d (per-step and cumulative drift), a (human approval and binary mask), and e (compute/validation budget) as separate hard gates. These are heterogeneous constraints, not an unnormalized Euclidean distance. This is a proposed Archon optimizer mapping; it does not redefine canonical G4LO S semantics or constitute production ProofGate.</p>
+          <p>Separate one-weight fixture: strict η=.15 rejects before gradient work. An explicitly authorized clipped-proposal example starts with raw δ=4.05, clips to .5, reaches w=3, and changes target loss 20.25→9. Its declared anchor loss is 0→1. Stage 02 also checks mask enforcement, post-projection step/drift, authorization, and preflight accounting.</p>
+
+          <h3 id="backprop-stage-04-lab">Stage 04 — modular F32 patch artifacts</h3>
+          <p>A patch is bound to a base hash, unique ID, target component, tensor ID and mask, shape, F32 dtype, little-endian payload, payload hash, canonical metadata hash, provenance, scope, and authorization. Composition sorts IDs and rounds each addition to Float32. Payload bytes are encapsulated behind defensive copies; freezing an object does not freeze typed-array contents. Hashes detect changes against a declared digest; they do not prove provenance or authorship.</p>
+          <p>On base (2,1), A=(−1,1) and B=(3/13,−11/13) each pass alone at different exact intersections. Together they produce (16/13,15/13), target loss 1 and anchor loss 132496/28561≈4.639053254. Their overlap cosine is −14/√260≈−.86824. The composed proof rejects. Separate disjoint and positively compatible fixtures pass their own task losses; another pair with cosine +1 still fails when composed, so geometry is only a diagnostic.</p>
+          <p>Promotion requires the exact passing proof for the same base and patch IDs, then separate human approval and an atomic in-memory activation. The demo can simulate interrupted activation/recovery and hash-verify rollback to the immutable base. It does not alter Archon weights and is not Anchor’s durable Ledger or production ProofGate.</p>
+
+          <h3 id="backprop-stage-05-lab">Stage 05 — toy proof, approval, activation and rollback</h3>
+          <p>This is an analytical fixture, not an independently trained patch. Its event list is an in-memory software ledger; no model state is promoted.</p>
+
+          <h3 id="backprop-stage-06-lab">Stage 06 — quantization-aware toy cases</h3>
+          <p>Symmetric signed INT8 uses q=clip(roundEven(v/s),−127,127), dequantized as s·q, with zero point 0; zero range uses s=1. Affine signed INT8 uses signed codes [−128,127], include-zero calibration, s=(v<sub>max</sub>−v<sub>min</sub>)/255, z=clip(roundEven(−128−v<sub>min</sub>/s),−128,127), q=clip(roundEven(v/s)+z,−128,127), and dequantized s(q−z). Rounding is ties-to-even; saturation and residual norm are logged.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable quantization case results">
+            <table>
+              <caption>Actual two-value results; arithmetic after dequantization is floating point, not native INT8.</caption>
+              <thead><tr><th scope="col">Case</th><th scope="col">Scale / codes</th><th scope="col">Dequantized weights</th><th scope="col">Target / anchor loss</th><th scope="col">Code changes / saturation</th><th scope="col">Outcome</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Q6.1 pinned micro</th><td>2/127; (127,64)</td><td>(2,1.007874016)</td><td>1.0317440635 / .0002499571</td><td>0 / 0</td><td>Rejected parity; patch displacement disappears</td></tr>
+                <tr><th scope="row">Q6.2 pinned B</th><td>2/127; (127,10)</td><td>(2,.157480315)</td><td>.4692789386 / .9510149433</td><td>1 / 1</td><td>Scale-pin rejection; clip-and-revalidate also fails</td></tr>
+                <tr><th scope="row">Q6.2 recalibrated B</th><td>.01756511205; (127,9)</td><td>(2.230769231,.1580860085)</td><td>.0000719055 / .0000017491</td><td>2 / 0</td><td>Accepted by toy criteria</td></tr>
+                <tr><th scope="row">Q6.3 pinned A</th><td>2/127; (64,127)</td><td>(1.007874016,2)</td><td>.0005580011 / .0002499571</td><td>2 / 0</td><td>Accepted by toy criteria</td></tr>
+                <tr><th scope="row">Q6.4 nine neighbors</th><td>.02; selected (112,7)</td><td>(2.24,.14)</td><td>≈0 / .00138384</td><td>2 / 0</td><td>7/9 feasible; displacement survival 1.02203</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Baseline quantization residual norm is 1/127≈.007874016. The Q6.4 ratio may exceed 1; a zero F32 displacement is reported N/A. These are storage-code and dequantized arithmetic experiments, not model-block or battery evidence.</p>
+
+          <h3 id="backprop-stage-07-lab">Stage 07 — resource-constrained learning</h3>
+          <p><strong>Battery is Truth — Resource Budget:</strong> B=(E,M,T,S,H): energy, peak memory, elapsed time, storage and heat are different quantities, not a scalar sum. Suggested units are joules, peak bytes, seconds, storage bytes and dissipated-heat joules where measurable. Temperature change is a separate proxy. Battery percentage is not energy. Missing measurements stay unknown.</p>
+          <p>Target gain G=L<sub>x,old</sub>−L<sub>x,new</sub>. Gain per second is emitted only for explicitly measured positive elapsed time; gain per joule only for explicitly measured positive energy. Negative gain stays negative. Energy may be computed from measured power with E≈Σ((P<sub>i</sub>+P<sub>i+1</sub>)/2)(t<sub>i+1</sub>−t<sub>i</sub>); unmeasured browser timing or battery percent is never converted to joules.</p>
+          <p>The toy constrained objective maximizes target gain while independently checking frozen anchor loss, rate/session/attempt horizon, per-step and cumulative L2/L∞ drift, human authorization and masks, and resource budgets. Worst-case costs are preflighted; rejected attempts are counted; actual costs remain recorded; overruns stop later work. This comparison reports operation counts, not measured energy, elapsed time, battery, heat, or peak memory.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable resource comparison">
+            <table>
+              <caption>Finite Pareto comparison; only these analytic toy metrics and caps are considered.</caption>
+              <thead><tr><th scope="col">Feasible candidate</th><th scope="col">Target gain</th><th scope="col">Anchor regression</th><th scope="col">Training / validation ops</th><th scope="col">Total units</th><th scope="col">Toy storage bytes</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Tangent projection</th><td>.9918422535</td><td>≈0</td><td>15 / 16</td><td>31</td><td>0</td></tr>
+                <tr><th scope="row">Analytic F32 patch A</th><td>1</td><td>0</td><td>0 / 2</td><td>2</td><td>8</td></tr>
+                <tr><th scope="row">Analytic F32 patch B</th><td>1</td><td>0</td><td>0 / 2</td><td>2</td><td>8</td></tr>
+                <tr><th scope="row">Q6.3 pinned A</th><td>.9994419989</td><td>.0002499571</td><td>0 / 1</td><td>1</td><td>6</td></tr>
+                <tr><th scope="row">Q6.4 fixed lattice</th><td>1</td><td>.00138384</td><td>0 / 9</td><td>9</td><td>6</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The feasible nondominated set for this finite comparison is tangent projection, F32 patches A and B, Q6.3 and Q6.4. The 8-byte F32 figure is two values; the 6-byte toy INT8 figure counts two codes plus one 4-byte scale and assumes zero point 0. Metadata, software, runtime and full-model storage are excluded. These are not real-model size results and do not imply a universal winner.</p>
+          <p><strong>Physical iPhone acceptance remains pending.</strong> No elapsed seconds, joules, battery readings, heat, temperature, memory or VoiceOver results are claimed. Browser automation is not a physical phone test.</p>
+          <p><a href="../evidence/#backpropagation-roadmap">Read the complete reproducible Stage 01–07 protocol and evidence matrix</a>. <a href="../evidence/#backprop-stage-08">Physical iPhone acceptance gate</a>.</p>
         </section>
 
         <section id="iphone-install-guide" aria-labelledby="iphone-title">
