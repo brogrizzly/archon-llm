@@ -95,3 +95,10 @@ and thermal results remain pending.
 - [W3C WebGPU Shading Language (WGSL)](https://gpuweb.github.io/gpuweb/wgsl/)
 - [MDN: WGSLLanguageFeatures](https://developer.mozilla.org/en-US/docs/Web/API/WGSLLanguageFeatures)
 - [Chrome for Developers: DP4a built-in functions support in WGSL](https://developer.chrome.com/blog/new-in-webgpu-123)
+
+## Related INT4 checkpoint
+
+The separate [8 December INT4 research direction](research/archon-int4-research-directions-2026-12-08.md)
+adds existing-model controls, independent Archon precision experiments, nibble
+packing, and theoretical raw-weight sizes. It preserves this backend matrix;
+neither checkpoint implements a new inference backend.

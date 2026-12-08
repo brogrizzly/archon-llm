@@ -1016,9 +1016,9 @@ try {
   const directLabsPath = await directLabsPage.evaluate(`location.pathname`);
   assert.equal(directLabsPath, "/labs/");
   await reloadAndWaitForLoad(directLabsPage, "direct /labs/ reload");
-  assert.equal(
-    await directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab'))`),
-    true,
+  await waitFor(
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab'))`),
+    "direct /labs/ app hydration after reload",
   );
   await browser.send("Target.closeTarget", { targetId: directLabsTarget });
   directLabsPage.close();
