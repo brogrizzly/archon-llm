@@ -32,6 +32,7 @@ const utf8PilotPostmortem = await readFile(
   path.resolve(siteDir, "../../docs/research/direct-utf8-pilot-postmortem-2026-12-08.md"),
   "utf8",
 );
+const normalizedUtf8PilotPostmortem = utf8PilotPostmortem.replace(/\s+/g, " ");
 const routeCopy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/release-route-copy.json"), "utf8"),
 );
@@ -46,6 +47,8 @@ const escapeHtml = (value) => value
   .replaceAll("'", "&#39;");
 
 assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not need JavaScript");
+assert.match(landing, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
+assert.match(landing, /href="\/" aria-label="archon\. home"/);
 assert.match(landing, /Historical evidence · 4 December 2026/);
 assert.match(landing, /href="\/evidence\/"/);
 assert.match(landing, /href="\/labs\/"/);
@@ -132,14 +135,35 @@ assert.match(utf8PilotPostmortem, /15\/20 \| 5\/10 \| 9\/10/);
 assert.match(utf8PilotPostmortem, /equal accuracy `p` and their errors were independent/);
 assert.match(utf8PilotPostmortem, /Don't spend electricity predicting what you can calculate/);
 for (const hypothesis of routeCopy.research.utf8Pilot.hypotheses) {
-  assert.ok(research.includes(hypothesis), `Static research route must include hypothesis: ${hypothesis}`);
-  assert.ok(evidence.includes(hypothesis), `Static evidence route must include hypothesis: ${hypothesis}`);
-  assert.ok(utf8PilotPostmortem.includes(hypothesis));
+  assert.ok(research.includes(escapeHtml(hypothesis)), `Static research route must include hypothesis: ${hypothesis}`);
+  assert.ok(evidence.includes(escapeHtml(hypothesis)), `Static evidence route must include hypothesis: ${hypothesis}`);
 }
 for (const ablation of routeCopy.research.utf8Pilot.ablations) {
-  assert.ok(research.includes(ablation), `Static research route must include proposed ablation: ${ablation}`);
-  assert.ok(evidence.includes(ablation), `Static evidence route must include proposed ablation: ${ablation}`);
-  assert.ok(utf8PilotPostmortem.includes(ablation));
+  assert.ok(research.includes(escapeHtml(ablation)), `Static research route must include proposed ablation: ${ablation}`);
+  assert.ok(evidence.includes(escapeHtml(ablation)), `Static evidence route must include proposed ablation: ${ablation}`);
+}
+for (const source of routeCopy.research.utf8Pilot.sources) {
+  assert.ok(research.includes(`href="${source.href}"`), `Static research route must link ${source.label}.`);
+  assert.ok(evidence.includes(`href="${source.href}"`), `Static evidence route must link ${source.label}.`);
+  assert.ok(research.includes(escapeHtml(source.label)));
+  assert.ok(evidence.includes(escapeHtml(source.label)));
+}
+for (const phrase of [
+  "Byte segmentation",
+  "residual-stream or attention-head capacity",
+  "Producing an exact count",
+  "Strict paired grading",
+  "Length extrapolation",
+  "Training data, optimization settings",
+  "per-question exact correctness",
+  "ASCII and multibyte UTF-8",
+  "explicit record, item, and answer boundaries",
+  "input and output length buckets",
+  "more independent seeds",
+  "compact BPE model",
+  "deterministic count extraction through MathCore",
+]) {
+  assert.ok(normalizedUtf8PilotPostmortem.includes(phrase), `Checkpoint must retain ${phrase}.`);
 }
 assert.ok(routeCopy.research.utf8Pilot.ablations[6].includes("not an existing integration"));
 assert.match(labs, /Offline model bench/);
@@ -192,9 +216,15 @@ assert.match(labs, /Safari may evict website storage/);
 assert.match(labs, /href="\.\.\/manifest\.webmanifest"/);
 assert.match(labs, /href="\.\.\/favicon\.svg"/);
 assert.match(labs, /data-route-copy="labs\.pageTitle"/);
+assert.match(labs, /href="\.\/#archon-chat" aria-label="Open Archon chat using the local model"/);
+assert.match(labs, /<section id="archon-chat"/);
+assert.match(labs, /the chat does not run/);
 assert.match(labs, /brand-mascot/);
+assert.match(evidence, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
+assert.match(research, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
 assert.match(math, /Battery is Truth — Resource Budget/);
 assert.match(math, /class="brand-square" aria-hidden="true">A/);
+assert.match(math, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
 assert.match(math, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
 assert.match(math, /href="\/#accessibility-settings"/);
 assert.match(math, /href="\/evidence\/"/);

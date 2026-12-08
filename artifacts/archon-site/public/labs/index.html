@@ -10,6 +10,11 @@
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <style>
+      .static-site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
+      .brand-link, .brand-link > a { display: inline-flex; align-items: center; gap: .6rem; }
+      .brand-link > a { min-height: 2.75rem; color: inherit; text-decoration: none; }
+      .brand-square { display: inline-grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.25rem/1 ui-monospace, monospace; }
+      .brand-link > a:last-child { font: 800 1.35rem/1 ui-monospace, monospace; letter-spacing: -.08em; }
       .brand-mascot { width: 4.5rem; height: 2.75rem; object-fit: contain; }
       .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
       .table-scroll table { border-collapse: collapse; min-width: 48rem; width: 100%; }
@@ -27,11 +32,15 @@
     <a class="skip-link" href="#route-reading">Skip to main content</a>
     <div id="root">
       <header class="static-site-header">
-        <a class="brand-link" href="../" aria-label="Archon home">
-          <span class="brand-square" aria-hidden="true">A</span>
-          <span>archon.</span>
-          <img class="brand-mascot" src="../assets/runway-msc-bigfoot-decal-144.webp" alt="" aria-hidden="true" width="144" height="88">
-        </a>
+        <div class="brand-link">
+          <a href="./#archon-chat" aria-label="Open Archon chat using the local model">
+            <span class="brand-square" aria-hidden="true">A</span>
+          </a>
+          <a href="../" aria-label="Archon home">
+            <span>archon.</span>
+            <img class="brand-mascot" src="../assets/runway-msc-bigfoot-decal-144.webp" alt="" aria-hidden="true" width="144" height="88">
+          </a>
+        </div>
         <nav aria-label="Main navigation">
           <a href="../">Home</a>
           <a href="../evidence/">Research &amp; testing</a>
@@ -45,6 +54,11 @@
         <p class="lead" data-route-copy="labs.lead">Historical measurements are labelled by date and environment. Browser checks are not physical iPhone acceptance.</p>
         <p class="runtime-note" data-route-copy="labs.runtimePublicBpe">Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.</p>
         <p class="lead">The lab is manual. Choose a model, verify its files, then start a bounded run yourself. It does not silently download or switch to a remote model.</p>
+        <section id="archon-chat" class="static-panel" aria-labelledby="static-archon-chat-title">
+          <h2 id="static-archon-chat-title">Archon chat</h2>
+          <p>Use the A mark to open the local chat panel. It runs the 94,528-parameter experimental BPE pilot in this browser after you select and verify its model files; files are never downloaded automatically, and prompts are not sent to a remote model.</p>
+          <p>With JavaScript disabled, this explanation remains readable but the chat does not run. Select the verified model files in the interactive Device Lab before typing.</p>
+        </section>
 
         <nav aria-label="Device Lab sections">
           <a href="#offline-model-lab">Offline model bench</a>

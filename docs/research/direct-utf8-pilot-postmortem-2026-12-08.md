@@ -79,7 +79,7 @@ Keep the original failed results as the baseline. Pre-register the scoring and
 selection rules, use matched data splits and compute budgets where applicable,
 and publish failures as well as improvements.
 
-1. Report exact correctness per question as well as complete-pair correctness.
+1. Report per-question exact correctness and complete-pair correctness.
 2. Compare ASCII and multibyte UTF-8 examples while holding task structure and
    answer expectations fixed.
 3. Ablate explicit record, item, and answer boundaries.

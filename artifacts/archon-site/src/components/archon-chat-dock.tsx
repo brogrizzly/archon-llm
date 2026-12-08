@@ -70,14 +70,19 @@ export function ArchonChatDock({
   const launcherRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const transcriptRef = useRef<HTMLDivElement>(null);
-  const previouslyOpenRef = useRef(open);
+  const previouslyOpenRef = useRef(false);
   const titleId = `${instanceId}-title`;
   const promptId = `${instanceId}-prompt`;
   const speechWarningId = `${instanceId}-speech-warning`;
   const noRemoteId = `${instanceId}-no-remote`;
 
   useEffect(() => {
-    if (open && !previouslyOpenRef.current) headingRef.current?.focus();
+    if (open && !previouslyOpenRef.current) {
+      headingRef.current?.focus();
+      requestAnimationFrame(() => {
+        document.getElementById("archon-chat")?.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+    }
     if (!open && previouslyOpenRef.current) launcherRef.current?.focus();
     previouslyOpenRef.current = open;
   }, [open]);
@@ -100,7 +105,7 @@ export function ArchonChatDock({
   };
 
   return (
-    <aside className="archon-chat-dock" data-testid="archon-chat-dock">
+    <aside id="archon-chat" className="archon-chat-dock" data-testid="archon-chat-dock">
       {!open ? (
         <button
           ref={launcherRef}
@@ -149,7 +154,7 @@ export function ArchonChatDock({
               <strong>Local inference only.</strong> If the model is unavailable, this demo does not send your prompt to a remote model.
             </p>
             <p className="archon-chat-note">
-              Experimental 8-bit weight storage; this browser runtime dequantizes weights to floating-point values for computation.
+              This chat uses the public 94,528-parameter BPE pilot, not the unbuilt 2B model. It stores experimental 8-bit weights but dequantizes them for floating-point computation.
             </p>
             <p className="archon-chat-warning">
               Local receipts save full SHA-256 digests, not prompt text. A digest is not secrecy: do not enter sensitive prompts.
@@ -161,13 +166,6 @@ export function ArchonChatDock({
               <a href="#g4lo-math" className="archon-chat-link">G4LO math check</a>
               <a href="#benchmark-lab" className="archon-chat-link">Timing and manual battery tests</a>
             </nav>
-            {!modelReady && (
-              <p className="archon-chat-note">
-                Load both verified model files in the{" "}
-                <a href="#g4lo-math" className="archon-chat-link">G4LO test module</a>{" "}
-                before running local chat.
-              </p>
-            )}
           </div>
 
           <div
@@ -179,6 +177,13 @@ export function ArchonChatDock({
           >
             {busy ? `A local model task is in progress. ${status}` : status}
           </div>
+          {!modelReady && (
+            <p className="archon-chat-note px-4 pb-2" data-testid="chat-load-guidance">
+              Load both verified model files before running chat.{" "}
+              <a href="#shared-model-loader" className="archon-chat-link">Go to the Device Lab model loader</a>.
+              Nothing downloads automatically.
+            </p>
+          )}
 
           {error && (
             <p className="archon-chat-error" role="alert" data-testid="status-chat-error">
@@ -399,7 +404,7 @@ export function ArchonChatDock({
         .archon-chat-nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .76rem; }
         .archon-chat-status { min-height: 38px; padding: .55rem 1rem; color: var(--chat-yellow); font-family: var(--app-font-mono, monospace); font-size: .76rem; }
         .archon-chat-error { margin: 0 .8rem .5rem; border-left: 3px solid #d38a79; background: rgb(211 138 121 / .1); padding: .55rem .65rem; color: #f0b4a1; font-size: .85rem; }
-        .archon-chat-transcript { display: flex; min-height: 92px; flex: 1 1 auto; flex-direction: column; gap: .7rem; overflow-y: auto; overscroll-behavior: contain; padding: .25rem 1rem .8rem; }
+        .archon-chat-transcript { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; gap: .7rem; overflow-y: auto; overscroll-behavior: contain; padding: .25rem 1rem .8rem; }
         .archon-chat-empty { display: grid; grid-template-columns: 2.3rem 1fr; column-gap: .8rem; align-content: center; min-height: 100px; border: 1px dashed var(--chat-line); padding: .85rem; color: var(--chat-muted); }
         .archon-chat-empty-index { grid-row: span 2; align-self: center; color: var(--chat-yellow); font-family: var(--app-font-mono, monospace); font-size: 1.1rem; }
         .archon-chat-empty p { margin: 0; color: var(--chat-ink); font-weight: 650; }
@@ -443,7 +448,12 @@ export function ArchonChatDock({
           .archon-chat-launch { min-height: 48px; gap: .45rem; padding: .45rem .6rem; }
           .archon-chat-launch-label { display: none; }
           .archon-chat-launch-label-short { display: inline; }
-          .archon-chat-panel { width: calc(100vw - 1.3rem); max-height: min(780px, calc(100dvh - 1.3rem - env(safe-area-inset-top))); }
+          .archon-chat-panel {
+            width: calc(100vw - 1.3rem);
+            height: min(760px, calc(100dvh - 1.3rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+            max-height: min(760px, calc(100dvh - 1.3rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+          }
+          .archon-chat-notes { max-height: min(30vh, 240px); overflow-y: auto; overscroll-behavior: contain; }
           .archon-chat-shortcut { display: none; }
           .archon-chat-actions { justify-content: space-between; }
           .archon-chat-clear, .archon-chat-export, .archon-chat-send { flex: 1; }

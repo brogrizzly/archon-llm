@@ -532,6 +532,8 @@ export function G4loQuantizedExercise({
   runtimeGenerationCap,
   runtimeTransitionBusy,
   isRuntimeTransitionBusy,
+  openChatOnMount = false,
+  onChatLaunchHandled,
   referenceFile,
   quantizedFile,
 }: {
@@ -542,6 +544,8 @@ export function G4loQuantizedExercise({
   runtimeGenerationCap?: number | null;
   runtimeTransitionBusy?: boolean;
   isRuntimeTransitionBusy?: () => boolean;
+  openChatOnMount?: boolean;
+  onChatLaunchHandled?: () => void;
   referenceFile: File | null;
   quantizedFile: File | null;
 }) {
@@ -632,6 +636,11 @@ export function G4loQuantizedExercise({
     typeof navigator === "undefined" ? false : navigator.onLine,
   );
   const [chatOpen, setChatOpen] = useState(false);
+  useEffect(() => {
+    if (!openChatOnMount) return;
+    setChatOpen(true);
+    onChatLaunchHandled?.();
+  }, [onChatLaunchHandled, openChatOnMount]);
   const [chatDraft, setChatDraft] = useState("");
   const [chatMessages, setChatMessages] = useState<ArchonChatMessage[]>([]);
   const [chatLedger, setChatLedger] = useState<ArchonChatLedgerEntry[]>([]);
