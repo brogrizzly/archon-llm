@@ -1,0 +1,218 @@
+# Archon December 7 Master Traceability Checklist
+
+**Scope:** December 7, 2026 requests in this project conversation  
+**Audit recorded:** 8 December 2026  
+**Baseline before this audit update:** `main` / workspace commit
+`4b1da6bf9dece35cd06836379c2ea0083a648be6`  
+**Production status:** not deployed or freshly audited in this checkpoint
+
+This is the index for the complete December 7 request set, not a claim that
+every requested system capability is production-ready. It distinguishes
+implementation, software tests, physical evidence and deployment.
+
+## Status legend and release summary
+
+- **Requested:** explicitly required in the December 7 work.
+- **Implemented:** code or documentation exists in the project.
+- **Tested:** a named automated or owner-provided test result exists. A test
+  does not establish a broader claim than its fixture.
+- **Deployed:** this exact checkpoint is confirmed at the public production URL.
+
+| Requested | Implemented | Tested | Deployed | Evidence or blocker |
+| --- | --- | --- | --- | --- |
+| Reconcile the complete research and stabilization scope | Yes | Yes, finite workspace suites below | No | Current production URL was not checked after this workspace checkpoint; no publish was performed. |
+| Keep mathematics, assumptions, results and limits traceable on the site and in GitHub docs | Yes | Static contract and Chromium checks | No | Static Labs, Math, Evidence and this checklist link to the versioned protocol; production parity remains unknown. |
+| Keep physical iPhone acceptance separate from browser evidence | Yes, protocol prepared | Browser UI only; no physical run | No | iPhone/Safari, VoiceOver, actual timing, battery, thermal and memory observations remain pending. |
+
+At the start of this audit, branch `main` and the workspace were synchronized
+at the baseline commit listed above. The audit additions are reviewed and
+synchronized as a separate checkpoint; the exact resulting commit is reported
+in the final audit message. GitHub synchronization is not a production
+deployment.
+
+## Stage-by-stage mathematical traceability
+
+| Request | Implemented | Tested | Deployed | Evidence and scope |
+| --- | --- | --- | --- | --- |
+| **01 · Scalar calculus:** preserve \(y=3w\), \(L=(3w-12)^2\), derivative \(18w-72\), recurrence and exact rate boundaries | Yes | Yes | No | `backprop-lab.ts`, its tests, static Labs, Math, Evidence, and the full protocol. Dimensionless teaching fixture only. |
+| **02 · Coupled two-weight fixture:** base \((2,1)\), target/anchor losses, gradients, both intersections, four methods, masks, thresholds, and 50 units | Yes | Yes, deterministic suite and browser lab | No | Full derivation and actual outcome table in the Stage 01–07 protocol. Analytic two-weight comparison, not neural-network learning. |
+| **03 · Six-coordinate governance:** \(S=(x,y,t,d,a,e)\), hard gates, clipped versus rejected proposals, preflight and rejected costs | Partial by design | Yes, toy gates and numeric fixture | No | Mapping is an Archon research proposal, not canonical G4LO semantics. Strict \(\eta=.15\) rejects; unguarded \(w=6.55,L=58.5225\); explicitly approved clipping yields \(w=3,L=9\). |
+| **04 · Immutable F32 patch artifacts:** identity, base, tensor, mask, metadata/payload digests, provenance, scope, canonical composition and defensive copies | Yes, analytical prototype | Yes | No | Hashes detect changed bytes against a digest; they do not establish authorship or trust. No learned patch was made. |
+| **05 · Proof and rollback:** solo/composed evaluation, explicit human approval, atomic toy activation, interrupted-write recovery and base restoration | Partial by design | Yes, including nonzero-base byte equality and SHA-256 verification | No | The local proof/event ledger is not production ProofGate or Anchor's durable Ledger. The immutable F32 base is reconstructed and byte/hash checked. |
+| **06 · Quantization-aware patches:** symmetric/affine INT8 storage, pinned/recalibrated cases, lattice search and fused/separate comparison | Partial by design | Yes, exact two-value outputs asserted | No | Toy storage arithmetic only. Fused and separate buffers are compared, but no model block is altered, no native INT8 compute is run, and no quantized-patch activation/rollback path exists. |
+| **07 · Resource-constrained learning:** distinct resource vector, gain rates, preflight, rejected-cost accounting and matched Pareto comparison | Yes, finite toy | Yes | No | Operation counts are proxies. Physical elapsed time, energy, memory, battery, heat and temperature are unknown; no per-second or per-joule result is reported. |
+| **Physical gate:** repeatable first-iPhone Profile B and accessibility checks | Protocol only | Not run | No | Waiting for actual owner-operated phone observations. Do not mark passed from Chromium. |
+
+### Preserved equations and exact fixture values
+
+**Scalar recurrence**
+
+\[
+y=3w,\quad L=(3w-12)^2,\quad \frac{dL}{dw}=18w-72,\quad
+e_{\text{new}}=(1-18\eta)e.
+\]
+
+- \(0<\eta<1/18\): monotonic convergence; \(\eta=1/18\): one-step solution.
+- \(1/18<\eta<1/9\): damped oscillation; \(\eta=1/9\): persistent oscillation;
+  \(\eta>1/9\): divergence; negative rates are rejected.
+- At \(w=2.5,\eta=.05\), gradient \(-27\), delta \(+1.35\), new \(w=3.85\),
+  and loss \(20.25\to.2025\).
+
+**Coupled target and frozen anchor**
+
+\[
+w_0=(2,1),\quad L_x=(3w_1+2w_2-7)^2,\quad
+L_y=(w_1^2+w_2^2-5)^2,
+\]
+\[
+\nabla L_x=2r(3,2),\quad \nabla L_y=4q(w_1,w_2),\quad
+\nabla q=2(w_1,w_2).
+\]
+
+The exact intersections are \((1,2)\) and \((29/13,2/13)\). At
+\(\eta=.05\), the raw target gradient is \((6,4)\), delta \((-.3,-.2)\),
+candidate \((1.7,.8)\), \(L_x=.09\), \(L_y=2.1609\). The four matched regimes
+are unconstrained SGD, reject-only, tangent projection plus circle retraction,
+and anchor-regularized SGD with \(\lambda=.25\). Both one-coordinate masks
+were checked. Thresholds are \(L_x\le.01,L_y\le.05\), cumulative L2 radius
+1.6, and 50 evaluation units. Only tangent projection passed those finite
+full-mask thresholds; this is not a general regression or forgetting result.
+
+**Proposed six-gate example**
+
+The six gates are heterogeneous and checked independently. At \(w=2.5\) and
+\(\eta=.15\), the unguarded raw \(\delta=4.05\) gives \(w=6.55\) and
+\(L=58.5225\). Strict governance rejects before gradient work. An explicitly
+authorized clipped proposal uses \(\delta=.5\), gives \(w=3\), and reduces the
+toy loss \(20.25\to9\); its declared anchor loss changes \(0\to1\). Clipping is
+not silently applied in strict mode.
+
+**Patch-composition fixture**
+
+\[
+A=(-1,1),\quad B=(3/13,-11/13),\quad
+w_0+A+B=(16/13,15/13).
+\]
+
+The solo target/anchor intersections are valid in this analytic fixture.
+Composition has target loss \(1\), anchor loss
+\((364/169)^2=132496/28561\), and overlap cosine \(-14/\sqrt{260}\). The proof
+rejects this composition. Separate disjoint and compatible fixtures pass;
+another positive-cosine pair fails its composed loss gate. This is evidence
+that geometric diagnostics do not replace outcome recomputation.
+
+**Stage 06 storage fixtures**
+
+Symmetric quantization uses signed codes \([-127,127]\), zero point \(0\),
+ties-to-even and explicit saturation. Affine quantization uses \([-128,127]\),
+include-zero calibration and an explicit affine zero point. Tests cover zero
+range, ties, saturation and bounds.
+
+- Q6.1 micro patch \((-.004,+.003)\): no pinned codes change; parity fails.
+- Q6.2 pinned \(B\): saturates and rejects; explicit clipping still fails
+  parity. Recalibrated \(B\) passes its toy gates.
+- Q6.3 pinned \(A\) passes its toy gates.
+- Q6.4 searches at most nine neighboring codes, accounts for all candidates,
+  and deterministically chooses \((112,7)\) from seven feasible neighbors.
+- At base \((2,1)\), patches A/B and scale \(2/127\), fused dequantized values
+  are \((1.2283464566929134,1.1496062992125984)\); separately quantized
+  buffers give \((1.2283464670181274,1.1653543710708618)\). The maximum absolute
+  difference is \(0.015748071858263435\). This is an arithmetic comparison,
+  not a speed or model-block result.
+
+The quantization path is storage encoding followed by dequantized floating
+point arithmetic. Native INT8 matrix compute and quantized-patch activation
+are not implemented. Byte-exact rollback is verified for the immutable F32
+base; do not imply a quantized-patch rollback implementation exists.
+
+**Stage 07 resource math**
+
+\[
+B=(E,M,T,S,H),\quad G=L_x(w_{\rm old})-L_x(w_{\rm new}).
+\]
+
+The vector contains distinct energy, peak-memory, elapsed-time, storage and
+heat quantities; it is not a scalar sum. Gain per time or energy is emitted
+only for explicitly measured positive denominators. Energy integration uses
+measured power and time; battery percentage and temperature change are separate
+observations/proxies. The finite feasible Pareto set is tangent projection,
+F32 patches A and B, Q6.3 and Q6.4, under the named toy budgets. The result is
+not a universal method ranking.
+
+## Earlier December 7 requirements retained
+
+| Requested area | Implemented | Tested | Deployed | Evidence / limit |
+| --- | --- | --- | --- | --- |
+| Original research intent, not superiority claims or commercial commitments | Yes | Static page checks | No new production release | Homepage/research copy frames curiosity-driven work and asks where, when and under which constraints it is useful. |
+| Triangle Doctrine, human authority and skeptical G4LO boundaries | Yes as project framing; partial as system implementation | Existing math and release tests | Not this checkpoint | Probability proposes; MathCore validates; Ledger remembers; Human authorizes; Reality has the last word. Claims, outputs, logs and state are not truth or authority. |
+| The resource-budget proposal \(B=(E,M,T,S,H)\) | Yes as proposed doctrine | Static and runtime tests for unknown/measurement rules | Not this checkpoint | No fabricated energy, battery, memory, heat or temperature values. |
+| Seven research rounds, BLT correction and industry applications as hypotheses | Yes in existing Research/Evidence content | No- JS reading and navigation checks | Not this checkpoint | BLT, hybrids, applications and benefits remain candidates/hypotheses, not implemented claims. |
+| Dynamic Patching V0.1 safety boundary | Yes, constrained local JSON prototypes | Inference and PWA suites | Not this checkpoint | No arbitrary executable code, remote auto-install, automatic activation, safety bypass, autonomous learning or weight updates. Approval UI is not authenticated owner identity. |
+| Day 27 mobile clipboard/voice bridge | Yes as bounded prototype | Existing inference and PWA tests | Not this checkpoint | Digests are not secrecy; modality is unknown unless observed; remote speech is opt-in; physical validation false. |
+| Strict UTF-8 handling and failed direct-byte pilot | Yes | Codec, tokenizer, training and pilot test suites | No new checkpoint deployed | Seeds 11/22/33 remain 5/10, 2/10, 3/10 against 9/10. Failure is preserved, not overwritten by the toy experiments. |
+| Original parameter goal and smoke-test boundaries | Yes | Candidate validator, inference tests | No new checkpoint deployed | The 2,013,399,040-parameter candidate is counted but unapproved/untrained. The separate 94,528-parameter pilot is not a full model. |
+| Purple A / `archon.` wordmark, Bigfoot artwork, C64 palette and language scope | Preserved | Chromium viewport/navigation checks | Current production parity not confirmed | Browser accessibility/zoom checks are not physical VoiceOver acceptance. |
+| Release routing, build identity, downloads and offline behavior | Workspace implementation | Release routing and Chrome PWA tests | No | `/math/` static route, manifest MIME, build-info and model hashes were checked in workspace. No fresh public audit after this commit. |
+
+## Verification record
+
+These results are workspace-only. They do not prove production behavior.
+
+- The root unit/type/build suites were rerun after the checklist assertions were
+  added; exact counts and outcomes are recorded in the final audit message.
+- `pnpm run typecheck` and the root production build passed for the Stage 01–07
+  implementation commit.
+- `pnpm --filter @workspace/archon-site run test:pwa` passed in headless Chrome
+  155.0.8059.79: no-JS static math, direct `/math/` and
+  `/#research-testing` reloads, 375/390/430 px viewport checks, 200% text
+  scaling, model download hashes/sizes, saved-weight offline relaunch, corrupted
+  file rejection/recovery, and simulated hidden-page stopping.
+- The same browser run sampled 532,714 transferred bytes (385,043 JavaScript),
+  324 ms first contentful paint and 648 ms app-ready time at the preview. This
+  sample is not a phone or public production measurement.
+- `test:release-routing` verified static route, reload, cache manifest,
+  build-info, manifest MIME, model byte/hash, and missing-model behavior.
+
+The final test run also includes exact fused/separate buffer outputs and
+nonzero-base byte-rollback assertions added during this audit.
+
+## Exact remaining gaps
+
+1. **Production:** this audit does not publish. The current public URL has not
+   been rechecked against the audit commit. A fresh public audit and any
+   production deployment require a separate explicit release action.
+2. **Physical iPhone/Safari/VoiceOver:** Profile B timing, airplane-mode cold
+   relaunch, actual battery observations, instrumented heat/thermal readings,
+   memory, concurrent workloads, storage eviction and accessibility acceptance
+   remain unrun. Browser emulation is not a substitute.
+3. **Canonical G4LO:** the experimental \(x,y,t,d,a,e\) mapping does not settle
+   canonical G4LO coordinate semantics. No production ProofGate, authenticated
+   human authorizer, or integration into Anchor's persistent state Ledger was
+   added.
+4. **Model scale and quantization:** no network-level Stage 02, trained
+   independent patch, full-model quantization, native INT8 kernel, fused model
+   block, or energy comparison was run. The fused/separate numbers above are
+   only a two-value storage arithmetic fixture.
+5. **Quantized rollback:** Stage 05 verifies exact F32 base reconstruction.
+   There is no quantized patch activation/promotion path to roll back.
+6. **Generated mockup drift:** no visual comparison of generated mockups against
+   the current production site was performed in this audit.
+7. **Resource measurements:** elapsed time, joules, peak memory, storage use
+   attributable to a phone, battery, heat and temperature remain unknown for
+   the learning experiments. Do not publish proxy counts as physical readings.
+
+## Source map
+
+- Scalar, coupled, patch, quantization and resource fixtures:
+  `lib/archon-inference/src/backprop-*.ts`
+- Corresponding automated tests:
+  `lib/archon-inference/test/backprop-*.test.ts`
+- Static equations/results:
+  `artifacts/archon-site/public/labs/index.html` and
+  `artifacts/archon-site/public/math/index.html`
+- Evidence roadmap and public status summary:
+  `artifacts/archon-site/public/evidence/index.html`
+- Complete Stage 01–07 derivations:
+  `docs/research/archon-backpropagation-stages-01-07-v0.1.md`
+- Prior mobile bridge and dynamic patch boundaries:
+  `docs/archon-day27-mobile-bridge.md` and `docs/dynamic-patching-v0.1.md`

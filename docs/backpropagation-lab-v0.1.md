@@ -1,7 +1,8 @@
 # Backpropagation Lab V0.1
 
-**Status:** Stage 01 scalar software fixture; no model training or weight
-promotion. Stages 02–07 below are proposed and not run.
+**Status:** Stages 01–07 are implemented deterministic software fixtures or
+analytical experiments; no model training or model-weight promotion has occurred.
+Physical iPhone acceptance remains a separate pending gate.
 
 This note defines the small calculus exercise in the Device Lab. It is a
 deterministic teaching calculation, not an Archon training run, a G4LO bound,
@@ -104,13 +105,13 @@ The finite V0.1 regression suite checks:
   sub-half-scale changes that respectively vanish and cross a quantization bin.
 
 These tests are a finite set of named checks with explicit tolerances. Passing
-them would not establish universal zero regression.
+them does not establish universal zero regression.
 
-The candidate overlay is only a separate scalar teaching value. It is not
-persistent, it is not a model weight delta, and it is never promoted into the
-inference runtime. The immutable fixture remains the baseline. Candidate
-promotion is not implemented; any future model change must preserve an explicit
-review and human-approval boundary. No autonomous model updates are allowed.
+The candidate overlay here is only a separate scalar teaching value. It is not
+persistent and is never promoted into the inference runtime. A separate
+two-value analytical patch-list demo has a local in-memory activation path with
+explicit approval, recovery, and base-hash rollback; it cannot promote model
+weights. No autonomous model updates are allowed.
 
 ### Toy INT8 preview
 
@@ -126,24 +127,29 @@ evidence of lower energy.
   starting value lies at a ties-to-even boundary: the first maps to code `10`,
   while the second maps to code `11` and dequantizes to `2.75`.
 
-## Seven-stage research roadmap
+## Research stages and current status
 
-Only Stage 01 is implemented, as a software-only scalar fixture. The remaining
-stages are proposed, not run:
+Stages 01–07 now have deterministic scalar, two-weight, patch, quantization and
+resource-accounting software evidence. They are not neural-network or model-scale
+experiments. Physical iPhone acceptance is a separate pending gate; browser
+simulation is not physical acceptance.
 
-| Stage | Scope | Reproducible criteria and status |
+| Stage | Scope | Current checkpoint |
 | --- | --- | --- |
-| 01 · Scalar baseline | Exact derivative, update recurrence, boundaries, candidate discard, and scalar quantization preview | Implemented in the Device Lab; automated result is reported in the release test record. No model checkpoint changed. |
-| 02 · Small-network chain rule | Analytic gradients and per-layer norms | Proposed. Freeze a small network and compare gradients with central finite differences under declared tolerances. |
-| 03 · G4LO-constrained updates | Mathematical constraints on updates | Proposed and blocked. Define and test the canonical meaning and units of all six coordinates in `S` before claiming or testing bounds. Scalar stability is not a G4LO bound. |
-| 04 · Independent weight deltas | Candidate model parameter changes | Proposed. Bind exact tensor names, shapes, dtypes, provenance, resource limits, and immutable base hash. A neural parameter delta is distinct from G4LO `WeightDelta` state/provenance records. |
-| 05 · ProofGate regressions and Ledger rollback | Human-governed promotion and recovery | Proposed, not integrated with this lab. Define a finite regression set and tolerances, retain changed outputs and failures, require explicit human approval, and verify rollback against original bytes/hash. The local overlay is not ProofGate or Anchor's append-only state Ledger. |
-| 06 · Quantized compatibility | Model-level quantized representation | Proposed. The current toy scalar preview is not native INT8 compute. Compare compatible model outputs against a float reference and separately record file size, memory, and time. |
-| 07 · Physical iPhone resources | First constrained hardware reference | Proposed and pending. Record device/browser/build, repeated workload, elapsed time, memory where exposed, offline behavior, accessibility, and observed battery/thermal state. Battery percentage is not direct energy; thermal delta requires instrumentation. |
+| 01 | Scalar derivative and rate boundaries | Implemented, tested; dimensionless fixture only |
+| 02 | Coupled target/anchor two-weight methods and masks | Implemented and executed; four methods, both exact solutions, interval feasibility and 50-unit budget |
+| 03 | Six-coordinate update governance | Proposed Archon mapping, tested software toy; not canonical G4LO semantics |
+| 04 | Immutable F32 patch artifacts | Implemented and tested; analytic deltas only |
+| 05 | Proof, explicit approval, in-memory activation, recovery and hash rollback | Implemented/tested prototype; not production ProofGate or Anchor Ledger |
+| 06 | Signed INT8 patch storage and fixed-lattice search | Implemented and tested; dequantized F32 arithmetic, not native INT8 |
+| 07 | Resource-constrained learning and finite Pareto comparison | Implemented and executed; operation proxies only, physical readings unknown |
+| Physical gate | iPhone performance, accessibility, offline, battery, thermal and memory | Pending; not run |
 
-Stages need reproducible fixtures, results, retained failures, evidence, and a
-checkpoint before they can be called complete. Missing measurements stay
-unknown. Browser simulation is not physical iPhone acceptance.
+The full versioned protocol contains the complete derivations, exact outputs,
+resource definitions, tolerances, test matrices, and pending phone checklist:
+[`docs/research/archon-backpropagation-stages-01-07-v0.1.md`](research/archon-backpropagation-stages-01-07-v0.1.md).
+The Evidence page and Device Lab provide static readable summaries and a
+user-triggered deterministic runner. Missing physical readings remain unknown.
 
 ## Implementation references
 
@@ -151,6 +157,9 @@ unknown. Browser simulation is not physical iPhone acceptance.
   [`lib/archon-inference/src/backprop-lab.ts`](../lib/archon-inference/src/backprop-lab.ts)
 - Unit tests:
   [`lib/archon-inference/test/backprop-lab.test.ts`](../lib/archon-inference/test/backprop-lab.test.ts)
+- Coupled experiment, proposed six-gate mapping, F32 patch proof, quantization,
+  and Stage 07 resource ledger:
+  [`docs/research/archon-backpropagation-stages-01-07-v0.1.md`](research/archon-backpropagation-stages-01-07-v0.1.md)
 - Interactive lab:
   [`artifacts/archon-site/src/components/backpropagation-lab.tsx`](../artifacts/archon-site/src/components/backpropagation-lab.tsx)
 - No-JavaScript lab explanation:

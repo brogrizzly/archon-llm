@@ -13,6 +13,7 @@ import {
   type ScalarUpdateMode,
 } from "@workspace/archon-inference/backprop-lab";
 import { BackpropGovernanceToy } from "./backprop-governance-toy";
+import { BackpropResearchStages } from "./backprop-research-stages";
 
 function format(value: number): string {
   if (!Number.isFinite(value)) return "Unavailable: non-finite result";
@@ -447,14 +448,15 @@ export function BackpropagationLab() {
         <section className="mt-6 border-t border-morgan-line pt-4" aria-labelledby="backprop-limitations-heading">
           <h3 id="backprop-limitations-heading" className="text-lg font-bold">What this does not show</h3>
           <ul className="mt-2 grid gap-2 text-sm leading-6">
-            <li>Stage 01 is a scalar calculus fixture only. It does not train, tune, or promote a model.</li>
-            <li>A scalar learning-rate bound does not establish safe updates for a neural network or G4LO.</li>
-            <li>Candidate promotion is not implemented. Any future promotion must remain explicit, reviewed, and human-approved; autonomous model updates are out of scope.</li>
+            <li>Stages 01–06 are bounded educational or analytic software fixtures. They do not train or update Archon model weights.</li>
+            <li>Scalar and two-weight learning-rate results do not establish safe updates for a neural network or define canonical G4LO semantics.</li>
+            <li>Only the isolated in-memory patch-list demo supports approval and rollback. It is not Anchor, production ProofGate, or a persistent model-promotion path; autonomous model updates are out of scope.</li>
             <li>Quantize/dequantize values are a toy storage preview, not native INT8 compute or evidence of energy savings.</li>
-            <li>Per-layer norms, six-coordinate G4LO semantics, model weight deltas, ProofGate/Ledger integration, and physical iPhone resources remain future stages.</li>
+            <li>Per-layer neural norms, learned model weight deltas, model-scale ProofGate/Ledger integration, measured device resources, and physical iPhone tests remain proposed or pending.</li>
           </ul>
         </section>
         <BackpropGovernanceToy />
+        <BackpropResearchStages />
         <a className="mt-5 inline-flex min-h-12 items-center border border-morgan-cyan px-4 py-2 underline underline-offset-4" href="/evidence/#backpropagation-roadmap">
           See the seven-stage research roadmap
         </a>

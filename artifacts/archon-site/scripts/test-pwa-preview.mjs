@@ -2246,7 +2246,7 @@ try {
   assert.match(unstableScalarTrace, /Loss before/);
   assert.match(
     await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-quantization-preview"]')?.innerText || ''`),
-    /not native INT8 computation/i,
+    /not native INT8 model computation/i,
   );
 
   await onlinePage.evaluate(`document.querySelector('#backprop-eta').focus()`);
@@ -2287,14 +2287,105 @@ try {
     "educational candidate was discarded and immutable base reverified",
   );
 
+  await onlinePage.evaluate(`document.querySelector('#backpropagation-research-experiments')?.scrollIntoView({ block: 'start' })`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="button-run-backprop-research"]'))`),
+    "the Stage 02–07 deterministic research runner is mounted",
+  );
+  assert.equal(
+    await onlinePage.evaluate(`document.querySelector('[data-testid="button-run-backprop-research"]')?.disabled`),
+    true,
+    "The lab must require an explicit local run approval.",
+  );
+  await clickElement(onlinePage, '[data-testid="checkbox-run-coupled-lab"]');
+  await clickElement(onlinePage, '[data-testid="button-run-backprop-research"]');
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="backprop-research-results"]'))`),
+    "the coupled, patch, quantization and Stage 07 results rendered",
+    30_000,
+  );
+  const stageExperimentResults = await onlinePage.evaluate(`({
+    status: document.querySelector('[data-testid="backprop-research-status"]')?.innerText || '',
+    coupledRows: document.querySelectorAll('[data-testid="coupled-runs-table"] tbody tr').length,
+    geometry: document.querySelector('[data-testid="coupled-geometry-plot"]')?.innerText || '',
+    antagonist: document.querySelector('[data-testid="patch-proof-antagonistic-exact"]')?.innerText || '',
+    q61: document.querySelector("[data-testid='stage06-row-Q6.1']")?.innerText || '',
+    q64: document.querySelector("[data-testid='stage06-row-Q6.4']")?.innerText || '',
+    pareto: document.querySelector('[data-testid="stage07-candidates"]')?.innerText || '',
+    runActivationDisabled: document.querySelector('[data-testid="button-activate-toy-patches"]')?.disabled
+  })`);
+  assert.match(stageExperimentResults.status, /No model weights.*phone.*energy meter/i);
+  assert.equal(stageExperimentResults.coupledRows, 8);
+  assert.match(stageExperimentResults.geometry, /both valid exact solutions/i);
+  assert.match(stageExperimentResults.antagonist, /PROOF_REJECTED/);
+  assert.match(stageExperimentResults.q61, /REJECTED_PARITY/);
+  assert.match(stageExperimentResults.q64, /ACCEPTED/);
+  assert.match(stageExperimentResults.pareto, /tangent-projected/);
+  assert.match(stageExperimentResults.pareto, /f32-analytic-patch-B/);
+  assert.equal(stageExperimentResults.runActivationDisabled, true);
+  const stageJumpLinks = await onlinePage.evaluate(`({
+    links: [...document.querySelectorAll('[aria-label="Backpropagation experiment stages"] a')]
+      .map((link) => ({ href: link.getAttribute('href'), targetExists: Boolean(document.querySelector(link.getAttribute('href'))) }))
+  })`);
+  assert.equal(stageJumpLinks.links.length, 6);
+  assert.ok(stageJumpLinks.links.every((link) => link.targetExists), "Each interactive stage jump must resolve to a rendered stage.");
+  await clickElement(onlinePage, '[data-testid="button-recover-interrupted-promotion"]');
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="patch-ledger-state"]')?.innerText.includes('recovery')`),
+    "interrupted toy activation recovered before promotion",
+  );
+  await clickElement(onlinePage, '[data-testid="checkbox-patch-activation"]');
+  await clickElement(onlinePage, '[data-testid="button-activate-toy-patches"]');
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="patch-ledger-state"]')?.innerText.includes('task-a, task-b')`),
+    "separately approved toy pair activated in the in-memory ledger",
+  );
+  await clickElement(onlinePage, '[data-testid="button-rollback-toy-patches"]');
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="patch-ledger-state"]')?.innerText.includes('Active demo IDs: none')`),
+    "toy patch rollback restored the empty active list",
+  );
+  assert.match(
+    await onlinePage.evaluate(`document.querySelector('[data-testid="backprop-research-status"]')?.innerText || ''`),
+    /immutable base hash was rechecked/i,
+  );
+  const stage07ViewportChecks = [];
+  for (const width of [375, 390, 430]) {
+    await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    stage07ViewportChecks.push(await onlinePage.evaluate(`({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      results: Math.round(document.querySelector('[data-testid="backprop-research-results"]').getBoundingClientRect().width)
+    })`));
+  }
+  assert.ok(stage07ViewportChecks.every((item) => item.document <= item.viewport), "Stage result tables must scroll locally without page-width overflow.");
+  await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await onlinePage.evaluate(`document.documentElement.style.fontSize = '24px'`);
+  assert.equal(
+    await onlinePage.evaluate(`document.documentElement.scrollWidth > window.innerWidth`),
+    false,
+    "Stage result content must support increased text size without page overflow.",
+  );
+  await onlinePage.evaluate(`document.documentElement.style.fontSize = ''`);
+
   await navigateAndWaitForLoad(
     onlinePage,
     new URL("/evidence/#backpropagation-roadmap", baseUrl).toString(),
     "open the no-JS-backed Evidence route with its interactive roadmap",
   );
   await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('#backpropagation-roadmap') && document.querySelectorAll('#backpropagation-roadmap li').length === 7)`),
-    "Evidence route exposes all seven Backpropagation stages",
+    () => onlinePage.evaluate(`Boolean(document.querySelector('#backpropagation-roadmap') && document.querySelectorAll('#backpropagation-roadmap li').length === 8)`),
+    "Evidence route exposes seven software stages and the separate physical gate",
   );
   const stage01Evidence = await onlinePage.evaluate(`({
     language: document.querySelector('#backpropagation-roadmap')?.getAttribute('lang'),
@@ -2303,9 +2394,26 @@ try {
   })`);
   assert.equal(stage01Evidence.language, "en");
   assert.match(stage01Evidence.status, /Scalar baseline/);
-  assert.match(stage01Evidence.future, /G4LO-constrained updates/);
-  assert.match(stage01Evidence.future, /Physical iPhone resources/);
-  await navigateAndWaitForLoad(onlinePage, baseUrl, "return to home after Backpropagation Lab checks");
+  assert.match(stage01Evidence.future, /Six-coordinate governance gates/);
+  assert.match(stage01Evidence.future, /Physical iPhone acceptance/);
+  const stageLabLinks = await onlinePage.evaluate(`({
+    links: [...document.querySelectorAll('#backpropagation-roadmap li a')]
+      .map((link) => ({ href: link.getAttribute('href'), label: link.innerText }))
+  })`);
+  assert.equal(stageLabLinks.links.length, 8);
+  for (const number of ["01", "02", "03", "04", "05", "06", "07"]) {
+    assert.ok(stageLabLinks.links.some((link) => link.href?.includes(`#backprop-stage-${number}-lab`) || (number === "01" && link.href?.includes("#backpropagation-lab"))), `Stage ${number} needs a direct lab link: ${JSON.stringify(stageLabLinks.links)}`);
+  }
+  await navigateAndWaitForLoad(
+    onlinePage,
+    new URL("/labs/", baseUrl).toString(),
+    "open Device Lab before exercising its local chat dock",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="button-chat-open"]'))`),
+    "chat launcher mounted in Device Lab",
+  );
+  await loadSavedAndCompare(onlinePage);
 
   const chatNetworkEventStart = onlinePage.events.length;
   const chatOpen = await openChat(onlinePage);
@@ -2907,7 +3015,7 @@ try {
   assert.ok(cacheSummary.cacheNames.some((name) => name.startsWith("archon-offline-shell-")));
   assert.equal(cacheSummary.weightFilesCached, false);
   assert.match(cacheSummary.modelStatus, /not verified in this session/i);
-  assert.match(cacheSummary.storageStatus, /files were re-verified and saved locally/i);
+  assert.match(cacheSummary.storageStatus, /saved files passed the local SHA-256 checks/i);
 
   await browser.send("Target.closeTarget", { targetId: onlineTarget });
   onlinePage.close();

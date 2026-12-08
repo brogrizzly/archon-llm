@@ -167,6 +167,10 @@ export function coupledAnchorConstraintGradient(w: WeightVector): WeightVector {
   return vec(2 * w[0], 2 * w[1]);
 }
 
+export function lineCircleFeasible(targetConstant: number): boolean {
+  return Number.isFinite(targetConstant) && Math.abs(targetConstant) <= Math.sqrt(65);
+}
+
 export function coupledMetrics(w: WeightVector): CoupledMetrics {
   const targetLoss = coupledTargetLoss(w);
   const anchorLoss = coupledAnchorLoss(w);
@@ -276,7 +280,7 @@ function gatesFor(
   const metrics = coupledMetrics(w);
   const step = norm(sub(w, current));
   return Object.freeze({
-    x: metrics.targetLoss <= COUPLED_FIXTURE.targetThreshold,
+    x: coupledTargetLoss(current) - metrics.targetLoss > 0,
     y: metrics.anchorLoss <= COUPLED_FIXTURE.anchorThreshold,
     t: attempt <= COUPLED_FIXTURE.maxAttempts,
     d: step <= COUPLED_FIXTURE.radius && metrics.driftFromBase <= COUPLED_FIXTURE.radius,
@@ -361,8 +365,10 @@ export function runCoupledExperiment(input: {
     learningRate <= 0 ||
     !Number.isInteger(maxAttempts) ||
     maxAttempts < 1 ||
+    maxAttempts > COUPLED_FIXTURE.maxAttempts ||
     !Number.isInteger(evaluationBudget) ||
     evaluationBudget < 1 ||
+    evaluationBudget > COUPLED_FIXTURE.maxEvaluationUnits ||
     !input.mask.every((value) => value === 0 || value === 1) ||
     (lambda !== null && (!Number.isFinite(lambda) || lambda < 0))
   ) {
@@ -394,7 +400,7 @@ export function runCoupledExperiment(input: {
     });
   }
 
-  let current = initial;
+  let current: WeightVector = initial;
   let evaluationUnits = 0;
   let gradientEvaluations = 0;
   let validationEvaluations = 0;
@@ -520,7 +526,6 @@ export function runCoupledExperiment(input: {
       Number.isFinite(proposedMetrics.driftFromBase);
     const constraintsPass =
       hasFiniteMetrics &&
-      proposedMetrics.targetLoss <= COUPLED_FIXTURE.targetThreshold &&
       proposedMetrics.anchorLoss <= COUPLED_FIXTURE.anchorThreshold &&
       stepNorm <= COUPLED_FIXTURE.radius &&
       proposedMetrics.driftFromBase <= COUPLED_FIXTURE.radius &&
@@ -530,10 +535,14 @@ export function runCoupledExperiment(input: {
       input.regime === "reject-only-gate" ||
       input.regime === "tangent-projected";
     const accepted =
-      input.regime === "unconstrained-sgd" ||
-      input.regime === "anchor-regularized-sgd" ||
-      (shouldGate && improvementPass && constraintsPass);
-    const reason = !projectionValid
+      hasFiniteMetrics &&
+      finiteVector(proposed) &&
+      (input.regime === "unconstrained-sgd" ||
+        input.regime === "anchor-regularized-sgd" ||
+        (shouldGate && improvementPass && constraintsPass));
+    const reason = !hasFiniteMetrics || !finiteVector(proposed)
+      ? "Non-finite candidate metrics rejected; gradient and validation evaluation costs remain charged."
+      : !projectionValid
       ? projectionReason
       : !improvementPass && shouldGate
         ? "Candidate did not improve target loss; rejected without changing active weights."
@@ -543,7 +552,7 @@ export function runCoupledExperiment(input: {
             ? "Unconstrained SGD control accepted the bounded finite proposal."
             : input.regime === "anchor-regularized-sgd"
               ? `Regularized SGD accepted a finite proposal using λ=${lambda}; hard gates are reported, not imposed during this control run.`
-              : "Candidate improved target loss and passed the declared target, anchor, drift, authority, and budget gates.";
+            : "Candidate improved target loss and passed anchor, drift, authority, and budget checks; the final target-loss threshold is evaluated separately.";
     const gates = gatesFor(proposed, mask, attempt, true, before);
     if (accepted) {
       current = proposed;
@@ -573,6 +582,12 @@ export function runCoupledExperiment(input: {
       gates,
     }));
 
+    if (!hasFiniteMetrics || !finiteVector(proposed)) {
+      status = "NOT_FEASIBLE";
+      stopReason = "Non-finite candidate loss or state was rejected after charging its evaluation costs.";
+      break;
+    }
+
     const currentMetrics = coupledMetrics(current);
     const isFeasible =
       currentMetrics.targetLoss <= COUPLED_FIXTURE.targetThreshold &&
@@ -588,6 +603,15 @@ export function runCoupledExperiment(input: {
       // proposal cannot improve. Record one rejected attempt, then stop.
       status = "NOT_FEASIBLE";
       stopReason = "Reject-only gate retained the base after its first failed candidate.";
+      break;
+    }
+    if (
+      input.regime === "tangent-projected" &&
+      !accepted &&
+      norm(methodGradient) <= 1e-14
+    ) {
+      status = "NOT_FEASIBLE";
+      stopReason = "No target-improving direction remains inside the authorized tangent subspace.";
       break;
     }
   }

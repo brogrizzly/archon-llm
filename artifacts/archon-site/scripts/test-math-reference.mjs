@@ -68,7 +68,11 @@ for (const id of cardIds) {
 const fivePartHeadings = ["Explain", "Define", "Calculate", "Test", "Disclose"];
 for (const heading of fivePartHeadings) {
   const count = [...html.matchAll(new RegExp(`<h3>${heading}</h3>`, "g"))].length;
-  assert.equal(count, cardIds.length, `${heading} must appear once in each math card.`);
+  assert.equal(
+    count,
+    cardIds.length + 1,
+    `${heading} must appear in each math card and the Backpropagation research card.`,
+  );
 }
 
 const glossaryEntries = [...glossary.matchAll(/^- \*\*(.+?):\*\* (.+)$/gm)].map(
