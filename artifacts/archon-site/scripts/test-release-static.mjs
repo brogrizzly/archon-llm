@@ -56,6 +56,10 @@ const triangleSliceComponent = await readFile(
   path.join(siteDir, "src/components/offline-phone-slice-01.tsx"),
   "utf8",
 );
+const triangleModelWorker = await readFile(
+  path.join(siteDir, "src/workers/public-bpe-comparison-worker.ts"),
+  "utf8",
+);
 const normalizedUtf8PilotPostmortem = utf8PilotPostmortem.replace(/\s+/g, " ");
 const routeCopy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/release-route-copy.json"), "utf8"),
@@ -351,7 +355,8 @@ assert.match(labs, /archon\.triangle\.v1/);
 assert.match(labs, /A=\(0,0\); B=\(4,0\); C=\(0,3\)/);
 assert.match(labs, /area = \|det\(B − A, C − A\)\| \/ 2 = 6/);
 assert.match(labs, /perimeter = AB \+ BC \+ CA = 12/);
-assert.match(labs, /No language model executes in this slice/);
+assert.match(labs, /actual local BPE comparison/i);
+assert.match(labs, /does not download weights automatically/i);
 assert.match(labs, /Physical iPhone protocol remains pending/);
 assert.match(labs, /SHA-256 checks integrity but does not encrypt/);
 assert.match(readme, /docs\/research\/archon-g4lo-offline-phone-slice-01-2026-12-08\.md/);
@@ -372,6 +377,17 @@ assert.deepEqual(triangleSliceCopy.fixture.jsonExample, {
   },
 });
 assert.match(triangleSliceComponent, /Inspect the complete receipt, including nullable fields/);
+assert.match(triangleSliceComponent, /Actual local BPE F32 \/ INT8-stored comparison/);
+assert.match(triangleSliceComponent, /prepareTriangleModelRequest/);
+assert.match(triangleSliceComponent, /evaluateTriangleModelCandidate/);
+assert.match(triangleSliceComponent, /Export evidence JSON/);
+assert.match(triangleSliceComponent, /navigator\.onLine is only a browser connectivity hint/);
+assert.match(triangleSliceComponent, /cancel\(\)/);
+assert.match(triangleSliceComponent, /raw prompts and model text are not exported/i);
+assert.match(appSource, /triangleModelRuntimeRef=\{triangleModelRuntimeRef\}/);
+assert.match(appSource, /modelReady=\{sharedModelStatus\?\.startsWith/);
+assert.match(triangleModelWorker, /type: "triangle-compare"/);
+assert.match(triangleModelWorker, /runtimeBackend:/);
 assert.match(appSource, /offline-phone-slice-01/);
 
 console.log("Static release contract: no-JS reading now includes Backpropagation Stages 01–07 equations/results and a pending physical-phone gate.");

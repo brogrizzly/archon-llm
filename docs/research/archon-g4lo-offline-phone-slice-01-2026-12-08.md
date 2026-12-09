@@ -289,3 +289,82 @@ proposals. No large model download is required or started.
 - Perform the phone protocol and capture real evidence before claiming
   airplane-mode inference, thermal safety, battery use, energy, timing, or
   VoiceOver results.
+
+## 9 December 2026 addendum — opt-in local BPE comparison
+
+The workspace extends the earlier software-only slice with an optional actual
+inference path. It reuses the existing Device Lab's single public BPE worker
+and its already-loaded, SHA-256-verified F32 and experimental row-wise INT8
+bundles. It does not create a second model loader, duplicate resident weights,
+automatically download files, or call a hosted inference endpoint. The INT8
+stored bundle is dequantized and evaluated with floating-point operations; this
+is not native INT8 arithmetic.
+
+The model receives a deterministic prompt rendered from the validated
+`archon.triangle.v1` state. The independent browser-side geometry routine
+computes determinant area and Euclidean perimeter before model execution. Each
+model result is accepted only if it is strict JSON using
+`archon.triangle.result.v1`, contains exactly the schema, area, and perimeter
+fields, and matches both independently computed values within the existing
+numeric tolerance. Output agreement between F32 and INT8-stored runs is
+recorded separately from correctness against the fixture.
+
+Hard limits in this first UI are 2,048 UTF-8 input bytes, a generated prompt no
+larger than 512 UTF-8 bytes, one comparison at a time, output choices of 4, 8,
+or 16 tokens, and a timeout choice of 5, 10, or 15 seconds. The shared runner
+can impose a lower token cap. A timeout, explicit cancel, page-background event,
+worker error, malformed input, or failed comparison does not become an
+approvable candidate. Stopping terminates and unloads the shared worker; the
+model pair must be loaded and verified again.
+
+The separate page-memory evidence stream distinguishes proposal, validation,
+rejection, and human authorization events. It records input/state digests,
+model-file digests, build identity, runtime label, candidate summaries,
+correctness per model, output agreement, generation timing, total browser
+elapsed time, and the `navigator.onLine` hint. It leaves raw prompt and output
+text out of the evidence export. The hint does not instrument browser-wide or
+device-level traffic. Battery percentage, joules, heat, temperature, and
+physical telemetry remain null/unknown. Export requires a user action; evidence
+is otherwise lost when the page session ends. SHA-256 checks byte identity but
+does not establish source authenticity.
+
+The human approval control only labels the selected result as accepted evidence
+for this fixture. It cannot activate a G4LO state change. Anchor binding,
+canonical MathCore, ProofGate, Watch, authenticated authorization, and durable
+Ledger integration are not implemented by this slice.
+
+### Workspace handoff for the physical iPhone
+
+This is a manual protocol, not a claim of completed device validation:
+
+1. Provision the app shell and both public BPE files while online. Confirm the
+   displayed file hashes, then opt to save them on the device and keep a
+   separate Files backup.
+2. Relaunch the installed web app in airplane mode. Confirm the shell opens
+   and the saved model pair verifies. If a file is missing or fails integrity
+   verification, stop; reselect verified files after reconnecting.
+3. Open `/labs/#offline-phone-slice-01`. Select **Actual local BPE F32 / INT8-stored comparison** and run one fixed triangle. Choose the 4-token cap and 15-second ceiling for the first trial. Export JSON explicitly.
+4. Repeat after a force-close/relaunch. Record the device, iOS/Safari or Home
+   Screen build, browser build identity, model hashes, elapsed times, failures,
+   accessibility observations, airplane-mode state, and coarse battery and
+   thermal observations separately.
+5. Compare with the proposed idle and maximum-brightness/music conditions only
+   when a person can supervise and cool the device between runs. Do not run an
+   automatic stress loop. Stop for serious heat or discomfort. Do not convert
+   battery percentage or temperature change into joules.
+
+The two model outputs are generated sequentially by the current worker, so
+elapsed time and per-model timings describe this browser implementation, not a
+future native INT8 backend. The browser's offline indicator does not prove the
+absence of all device traffic. A successful Chromium/PWA check is not physical
+Safari, VoiceOver, iPhone thermal, battery, or energy evidence.
+
+### Addendum verification status
+
+The code now implements actual local browser-worker comparison, strict model
+result validation, separate evidence events, explicit approval/decline for the
+evidence label, JSON export, configured time/token caps, cancellation, and the
+existing hidden-page worker stop. Automated test outcomes are recorded in the
+release handoff after the full regression and PWA checks run. Until those checks
+are complete, this addendum does not claim their success. Physical iPhone
+acceptance remains pending.

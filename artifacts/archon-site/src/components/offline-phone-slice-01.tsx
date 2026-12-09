@@ -7,6 +7,8 @@ import {
   TRIANGLE_PROTOCOL,
   TRIANGLE_RUN_TIMEOUT_MS,
   TRIANGLE_TEXT_FIXTURE,
+  evaluateTriangleModelCandidate,
+  prepareTriangleModelRequest,
   TRIANGLE_VALIDATION_TARGET_MS,
   activateTriangleReceipt,
   appendTriangleLedgerEvent,
@@ -22,8 +24,62 @@ import {
   type TriangleMockScenario,
   type TriangleReceipt,
   type TriangleRunMode,
+  type TriangleModelCandidateEvaluation,
 } from "@workspace/archon-inference/offline-phone-slice-01";
 import copy from "@/content/offline-phone-slice-01-copy.json";
+import type { TriangleModelRuntime, TriangleRuntimeComparison } from "@/lib/triangle-model-runtime";
+
+type TriangleModelAttempt = {
+  id: string;
+  timestamp: string;
+  inputFormat: TriangleInputFormat;
+  inputBytes: number | null;
+  inputDigest: string | null;
+  stateDigest: string | null;
+  promptBytes: number | null;
+  comparison: TriangleRuntimeComparison | null;
+  elapsedMs: number | null;
+  outputAgreement: boolean | null;
+  referenceEvaluation: TriangleModelCandidateEvaluation | null;
+  quantizedEvaluation: TriangleModelCandidateEvaluation | null;
+  selectedCandidate: "reference" | "quantized";
+  authorization: "pending" | "approved" | "declined" | "not-eligible";
+  observedOnline: boolean | null;
+  failure: string | null;
+};
+
+type TriangleModelEvidenceEvent = {
+  sequence: number;
+  type: "proposal" | "validation" | "rejection" | "authorization";
+  timestamp: string;
+  attemptId: string;
+  details: Record<string, unknown>;
+};
+
+function downloadJsonEvidence(events: readonly TriangleModelEvidenceEvent[]) {
+  const evidence = {
+    schema: "archon.triangle-model-evidence.v1",
+    exportedAt: new Date().toISOString(),
+    evidenceClass: "actual-local-browser-model-execution",
+    persistence: "page-memory-until-explicit-export",
+    events,
+    limitations: [
+      "navigator.onLine is only a browser connectivity hint; network-device traffic is not instrumented.",
+      "Battery, energy, thermal, temperature, and physical-device telemetry are unknown.",
+      "The browser worker is a software runtime; this export does not prove physical iPhone execution.",
+      "SHA-256 identifies bytes but does not authenticate their source.",
+      "This is not a canonical G4LO, Anchor, ProofGate, Watch, or persistent Ledger receipt.",
+      "Raw prompt and model text are omitted; output correctness and agreement are recorded separately.",
+    ],
+  };
+  const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `archon-one-triangle-evidence-${new Date().toISOString().replaceAll(":", "-")}.json`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
 
 const scenarios: { value: TriangleMockScenario; label: string }[] = [
   { value: "correct", label: "Correct candidate · simulated" },
@@ -87,16 +143,31 @@ function EventRow({ event }: { event: TriangleLedgerEvent }) {
   );
 }
 
-export function OfflinePhoneSlice01() {
+export function OfflinePhoneSlice01({
+  triangleModelRuntimeRef,
+  modelReady = false,
+}: {
+  triangleModelRuntimeRef?: { current: TriangleModelRuntime | null };
+  modelReady?: boolean;
+}) {
   const [format, setFormat] = useState<TriangleInputFormat>("json");
   const [jsonInput, setJsonInput] = useState(TRIANGLE_JSON_FIXTURE);
   const [textInput, setTextInput] = useState(TRIANGLE_TEXT_FIXTURE);
   const [mode, setMode] = useState<TriangleRunMode>("deterministic");
+  const [executionChoice, setExecutionChoice] = useState<"deterministic" | "adversarial-mock" | "actual-local-model">("deterministic");
   const [scenario, setScenario] = useState<TriangleMockScenario>("correct");
+  const [modelCandidate, setModelCandidate] = useState<"reference" | "quantized">("quantized");
+  const [modelOutputLimit, setModelOutputLimit] = useState<4 | 8 | 16>(8);
+  const [modelTimeout, setModelTimeout] = useState<5_000 | 10_000 | 15_000>(10_000);
+  const [modelAttempts, setModelAttempts] = useState<TriangleModelAttempt[]>([]);
+  const [modelEvidenceEvents, setModelEvidenceEvents] = useState<TriangleModelEvidenceEvent[]>([]);
+  const [modelMessage, setModelMessage] = useState("Actual inference is available only after the public BPE pair is explicitly loaded and verified in the shared Device Lab worker.");
+  const [modelBusy, setModelBusy] = useState(false);
+  const modelRunActive = useRef(false);
   const [receipt, setReceipt] = useState<TriangleReceipt | null>(null);
   const [proposalBinding, setProposalBinding] = useState<{ format: TriangleInputFormat; raw: string } | null>(null);
   const [ledger, setLedger] = useState<TriangleLedgerState>(initialLedger);
-  const [message, setMessage] = useState("Ready. No model is loaded or executed.");
+  const [message, setMessage] = useState("Deterministic software is the default. Actual local inference requires explicit loading of verified public weights.");
   const [error, setError] = useState<string | null>(null);
   const [replayReport, setReplayReport] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -104,6 +175,15 @@ export function OfflinePhoneSlice01() {
 
   const rawInput = format === "json" ? jsonInput : textInput;
   const mock = mode === "adversarial-mock";
+  const latestModelAttempt = modelAttempts.at(-1) ?? null;
+  const selectedModelEvaluation =
+    latestModelAttempt?.[modelCandidate === "reference" ? "referenceEvaluation" : "quantizedEvaluation"] ?? null;
+  const appendModelEvidence = (event: Omit<TriangleModelEvidenceEvent, "sequence">) => {
+    setModelEvidenceEvents((events) => [
+      ...events.slice(-98),
+      { ...event, sequence: (events.at(-1)?.sequence ?? 0) + 1 },
+    ]);
+  };
   const isCurrentProposal = Boolean(
     receipt && receipt.gate.status === "PASS" &&
     receipt.authorization === "pending" &&
@@ -129,7 +209,187 @@ export function OfflinePhoneSlice01() {
 
   useEffect(() => () => {
     runGeneration.current += 1;
+    if (modelRunActive.current) triangleModelRuntimeRef?.current?.cancel();
   }, []);
+
+  const runLocalModel = async () => {
+    const generation = ++runGeneration.current;
+    const attemptId = crypto.randomUUID();
+    const startedAt = performance.now();
+    const timestamp = new Date().toISOString();
+    let prepared: Awaited<ReturnType<typeof prepareTriangleModelRequest>> | null = null;
+    setModelBusy(true);
+    modelRunActive.current = true;
+    setError(null);
+    setModelMessage("Validating strict UTF-8 input, then running both verified local BPE bundles…");
+    try {
+      const runtime = triangleModelRuntimeRef?.current;
+      if (!runtime) {
+        throw new Error("No ready shared BPE worker. Load and verify both public model files in Offline Model Bench first.");
+      }
+      prepared = await prepareTriangleModelRequest({ rawInput, format });
+      appendModelEvidence({
+        type: "proposal",
+        timestamp,
+        attemptId,
+        details: {
+          evidenceClass: "actual-local-browser-model-execution",
+          inputFormat: format,
+          inputBytes: prepared.inputBytes,
+          inputDigest: prepared.inputDigest,
+          stateDigest: prepared.stateDigest,
+          promptBytes: prepared.promptBytes,
+          outputTokenLimit: modelOutputLimit,
+          timeoutMs: modelTimeout,
+          networkObservation: typeof navigator === "undefined" ? null : navigator.onLine,
+          networkObservationScope: "navigator.onLine hint only; browser-wide and device-level traffic are not instrumented",
+        },
+      });
+      const comparison = await runtime.run(prepared.prompt, modelOutputLimit, modelTimeout);
+      if (runGeneration.current !== generation) return;
+      const referenceEvaluation = evaluateTriangleModelCandidate(
+        comparison.reference.text,
+        prepared.mathResult,
+      );
+      const quantizedEvaluation = evaluateTriangleModelCandidate(
+        comparison.quantized.text,
+        prepared.mathResult,
+      );
+      const outputAgreement =
+        comparison.reference.text === comparison.quantized.text &&
+        comparison.reference.finishReason === comparison.quantized.finishReason;
+      const attempt: TriangleModelAttempt = {
+        id: attemptId,
+        timestamp,
+        inputFormat: format,
+        inputBytes: prepared.inputBytes,
+        inputDigest: prepared.inputDigest,
+        stateDigest: prepared.stateDigest,
+        promptBytes: prepared.promptBytes,
+        comparison,
+        elapsedMs: performance.now() - startedAt,
+        outputAgreement,
+        referenceEvaluation,
+        quantizedEvaluation,
+        selectedCandidate: modelCandidate,
+        authorization:
+          (modelCandidate === "reference" ? referenceEvaluation : quantizedEvaluation).status === "PASS"
+            ? "pending"
+            : "not-eligible",
+        observedOnline: typeof navigator === "undefined" ? null : navigator.onLine,
+        failure: null,
+      };
+      setModelAttempts((attempts) => [...attempts.slice(-24), attempt]);
+      appendModelEvidence({
+        type: "validation",
+        timestamp: new Date().toISOString(),
+        attemptId,
+        details: {
+          build: comparison.build,
+          runtimeBackend: comparison.runtimeBackend,
+          modelDigests: {
+            f32: comparison.referenceDigest,
+            int8StoredDequantizedF32: comparison.quantizedDigest,
+          },
+          elapsedMs: attempt.elapsedMs,
+          outputAgreement,
+          correctness: {
+            f32: referenceEvaluation.status,
+            int8StoredDequantizedF32: quantizedEvaluation.status,
+          },
+          candidateSummaries: {
+            f32: referenceEvaluation.candidate,
+            int8StoredDequantizedF32: quantizedEvaluation.candidate,
+          },
+          validationReasons: {
+            f32: referenceEvaluation.reasons,
+            int8StoredDequantizedF32: quantizedEvaluation.reasons,
+          },
+          authorization: attempt.authorization,
+          physicalTelemetry: { batteryPercent: null, energyJoules: null, temperature: null, thermalState: null },
+        },
+      });
+      setModelMessage(
+        `Actual local model execution finished. F32 ${referenceEvaluation.status}; INT8-stored/dequantized-F32 ${quantizedEvaluation.status}. Agreement and correctness are separate.`,
+      );
+    } catch (cause) {
+      if (runGeneration.current !== generation) return;
+      const failure = cause instanceof Error ? cause.message : "Local model execution failed.";
+      const attempt: TriangleModelAttempt = {
+        id: attemptId,
+        timestamp,
+        inputFormat: format,
+        inputBytes: prepared?.inputBytes ?? null,
+        inputDigest: prepared?.inputDigest ?? null,
+        stateDigest: prepared?.stateDigest ?? null,
+        promptBytes: prepared?.promptBytes ?? null,
+        comparison: null,
+        elapsedMs: performance.now() - startedAt,
+        outputAgreement: null,
+        referenceEvaluation: null,
+        quantizedEvaluation: null,
+        selectedCandidate: modelCandidate,
+        authorization: "not-eligible",
+        observedOnline: typeof navigator === "undefined" ? null : navigator.onLine,
+        failure,
+      };
+      setModelAttempts((attempts) => [...attempts.slice(-24), attempt]);
+      appendModelEvidence({
+        type: prepared ? "rejection" : "rejection",
+        timestamp: new Date().toISOString(),
+        attemptId,
+        details: {
+          reason: failure,
+          inputFormat: format,
+          inputBytes: prepared?.inputBytes ?? null,
+          inputDigest: prepared?.inputDigest ?? null,
+          stateDigest: prepared?.stateDigest ?? null,
+          elapsedMs: attempt.elapsedMs,
+          authorization: "not-eligible",
+          networkObservation: attempt.observedOnline,
+          physicalTelemetry: { batteryPercent: null, energyJoules: null, temperature: null, thermalState: null },
+        },
+      });
+      setError(failure);
+      setModelMessage("The actual local run failed or was stopped. The failure is recorded in this page session; no candidate is eligible for approval.");
+    } finally {
+      modelRunActive.current = false;
+      if (runGeneration.current === generation) setModelBusy(false);
+    }
+  };
+
+  const decideModelAttempt = (decision: "approve" | "decline") => {
+    if (
+      !latestModelAttempt ||
+      latestModelAttempt.selectedCandidate !== modelCandidate ||
+      !selectedModelEvaluation ||
+      selectedModelEvaluation.status !== "PASS" ||
+      latestModelAttempt.authorization !== "pending"
+    ) return;
+    setModelAttempts((attempts) =>
+      attempts.map((attempt) =>
+        attempt.id === latestModelAttempt.id
+          ? { ...attempt, authorization: decision === "approve" ? "approved" : "declined" }
+          : attempt,
+      ),
+    );
+    appendModelEvidence({
+      type: "authorization",
+      timestamp: new Date().toISOString(),
+      attemptId: latestModelAttempt.id,
+      details: {
+        decision: decision === "approve" ? "human-approved-as-matching-fixture" : "human-declined",
+        candidate: modelCandidate,
+        stateDigest: latestModelAttempt.stateDigest,
+        note: "This decision labels the evidence only; it does not commit state or invoke a canonical G4LO/Anchor Ledger.",
+      },
+    });
+    setModelMessage(
+      decision === "approve"
+        ? "Human approval recorded for this evidence summary only; no state was committed."
+        : "Human decline recorded. No candidate was committed.",
+    );
+  };
 
   const updateScenario = (next: TriangleMockScenario) => {
     setScenario(next);
@@ -352,12 +612,12 @@ export function OfflinePhoneSlice01() {
             </div>
             <div className="min-w-[10rem] border-l-2 border-morgan-purple pl-3" data-testid="text-model-execution">
               <span className="block font-code text-xs uppercase tracking-wider text-morgan-muted">Actual model execution</span>
-              <strong className="font-code text-lg text-morgan-yellow">no</strong>
+                <strong className="font-code text-lg text-morgan-yellow">optional · local only</strong>
             </div>
           </div>
           <ol className="mt-5 grid list-none grid-cols-2 gap-2 p-0 text-xs sm:grid-cols-3 lg:grid-cols-6" aria-label="Experiment maturity stages">
-            <li className="border border-morgan-yellow bg-morgan-yellow/10 p-2 text-morgan-yellow"><strong>Current</strong><br />Hypothesized</li>
-            <li className="border border-morgan-line p-2 text-morgan-muted"><strong>Proposed</strong><br />comparison modes</li>
+            <li className="border border-morgan-yellow bg-morgan-yellow/10 p-2 text-morgan-yellow"><strong>Current</strong><br />bounded browser experiment</li>
+            <li className="border border-morgan-line p-2 text-morgan-muted"><strong>Implemented</strong><br />shared BPE comparison</li>
             <li className="border border-morgan-line p-2 text-morgan-muted"><strong>Implemented</strong><br />software fixture</li>
             <li className="border border-morgan-line p-2 text-morgan-muted"><strong>Tested</strong><br />software only</li>
             <li className="border border-morgan-line p-2 text-morgan-muted"><strong>Physical test</strong><br />pending</li>
@@ -412,43 +672,83 @@ export function OfflinePhoneSlice01() {
               <legend className="font-semibold">Execution mode</legend>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 <label className="flex min-h-12 items-start gap-2 border border-morgan-line p-3">
-                  <input type="radio" name="triangle-mode" value="deterministic" checked={mode === "deterministic"} onChange={() => setMode("deterministic")} data-testid="radio-triangle-mode-deterministic" />
+                  <input type="radio" name="triangle-mode" value="deterministic" checked={executionChoice === "deterministic"} onChange={() => { setExecutionChoice("deterministic"); setMode("deterministic"); }} data-testid="radio-triangle-mode-deterministic" />
                   <span><strong className="block">Deterministic software</strong><small className="text-morgan-muted">No model; repeatable math fixture.</small></span>
                 </label>
                 <label className="flex min-h-12 items-start gap-2 border border-morgan-line p-3">
-                  <input type="radio" name="triangle-mode" value="adversarial-mock" checked={mock} onChange={() => setMode("adversarial-mock")} data-testid="radio-triangle-mode-mock" />
+                  <input type="radio" name="triangle-mode" value="adversarial-mock" checked={executionChoice === "adversarial-mock"} onChange={() => { setExecutionChoice("adversarial-mock"); setMode("adversarial-mock"); }} data-testid="radio-triangle-mode-mock" />
                   <span><strong className="block">Adversarial software mock</strong><small className="text-morgan-muted">Every result is simulated.</small></span>
+                </label>
+                <label className="flex min-h-12 items-start gap-2 border border-morgan-cyan p-3 sm:col-span-2">
+                  <input type="radio" name="triangle-mode" value="actual-local-model" checked={executionChoice === "actual-local-model"} onChange={() => setExecutionChoice("actual-local-model")} data-testid="radio-triangle-mode-actual-local" />
+                  <span><strong className="block">Actual local BPE F32 / INT8-stored comparison</strong><small className="text-morgan-muted">Runs only after explicit verified loading. INT8 weights are dequantized for floating-point compute; this is not native INT8 arithmetic.</small></span>
                 </label>
               </div>
             </fieldset>
 
-            <div className="mt-4 grid gap-2">
+            <div className={`mt-4 grid gap-2 ${executionChoice === "adversarial-mock" ? "" : "opacity-70"}`}>
               <label htmlFor="triangle-mock-scenario" className="font-semibold">Mock scenario</label>
               <select
                 id="triangle-mock-scenario"
                 className="min-h-12 w-full border border-morgan-line bg-morgan-page px-3 text-base text-morgan-ink"
                 value={scenario}
                 onChange={(event) => updateScenario(event.currentTarget.value as TriangleMockScenario)}
-                disabled={!mock}
+                disabled={!mock || executionChoice !== "adversarial-mock"}
                 data-testid="select-triangle-scenario"
               >
                 {scenarios.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
               <p className="text-xs leading-5 text-morgan-muted" data-testid="text-scenario-evidence">
-                {mock ? `Selected: ${visibleScenario}. This fixture is simulated, never a physical reading.` : "Enable adversarial software mock to select a scenario."}
+                {executionChoice === "adversarial-mock" ? `Selected: ${visibleScenario}. This fixture is simulated, never a physical reading.` : "Select adversarial software mock to choose a simulated scenario."}
               </p>
             </div>
+
+            {executionChoice === "actual-local-model" && (
+              <div className="mt-4 grid gap-3 border border-morgan-cyan p-3 sm:grid-cols-2" data-testid="triangle-local-model-controls">
+                <label className="grid gap-2 text-sm font-semibold" htmlFor="triangle-model-candidate">
+                  Candidate for human review
+                  <select id="triangle-model-candidate" className="min-h-11 border border-morgan-line bg-morgan-page px-3 text-base font-normal" value={modelCandidate} onChange={(event) => setModelCandidate(event.currentTarget.value as "reference" | "quantized")}>
+                    <option value="reference">F32 reference output</option>
+                    <option value="quantized">INT8-stored, dequantized F32 output</option>
+                  </select>
+                </label>
+                <label className="grid gap-2 text-sm font-semibold" htmlFor="triangle-model-output-limit">
+                  Maximum generated tokens
+                  <select id="triangle-model-output-limit" className="min-h-11 border border-morgan-line bg-morgan-page px-3 text-base font-normal" value={modelOutputLimit} onChange={(event) => setModelOutputLimit(Number(event.currentTarget.value) as 4 | 8 | 16)}>
+                    <option value={4}>4 tokens</option>
+                    <option value={8}>8 tokens</option>
+                    <option value={16}>16 tokens</option>
+                  </select>
+                </label>
+                <label className="grid gap-2 text-sm font-semibold" htmlFor="triangle-model-timeout">
+                  Timeout
+                  <select id="triangle-model-timeout" className="min-h-11 border border-morgan-line bg-morgan-page px-3 text-base font-normal" value={modelTimeout} onChange={(event) => setModelTimeout(Number(event.currentTarget.value) as 5_000 | 10_000 | 15_000)}>
+                    <option value={5000}>5 seconds</option>
+                    <option value={10000}>10 seconds</option>
+                    <option value={15000}>15 seconds</option>
+                  </select>
+                </label>
+                <p className="self-end text-xs leading-5 text-morgan-muted sm:col-span-2">
+                  The shared model pair must already be loaded and hash-verified above. No download starts here; only one bounded comparison uses the existing worker and weights.
+                </p>
+              </div>
+            )}
 
             <div className="mt-5 flex flex-wrap gap-3">
               <button
                 type="button"
                 className="min-h-12 border border-morgan-yellow bg-morgan-yellow px-4 py-2 font-semibold text-morgan-ink disabled:cursor-wait disabled:opacity-50"
-                onClick={() => void run()}
-                disabled={busy}
+                onClick={() => void (executionChoice === "actual-local-model" ? runLocalModel() : run())}
+                disabled={busy || modelBusy || (executionChoice === "actual-local-model" && (!modelReady || !triangleModelRuntimeRef?.current))}
                 data-testid="button-triangle-run"
               >
-                {busy ? "Running bounded fixture…" : "Run software fixture"}
+                {busy || modelBusy ? "Running bounded experiment…" : executionChoice === "actual-local-model" ? "Run actual local comparison" : "Run software fixture"}
               </button>
+              {executionChoice === "actual-local-model" && modelBusy && (
+                <button type="button" className="min-h-12 border border-morgan-light-red px-4 py-2 font-semibold" onClick={() => triangleModelRuntimeRef?.current?.cancel()} data-testid="button-triangle-model-cancel">
+                  Cancel and unload worker
+                </button>
+              )}
               <button
                 type="button"
                 className="min-h-12 border border-morgan-line px-4 py-2 font-semibold text-morgan-cyan"
@@ -468,16 +768,16 @@ export function OfflinePhoneSlice01() {
 
           <aside className="min-w-0">
             <section className="border border-morgan-line border-t-2 border-t-morgan-purple bg-morgan-page p-4" aria-labelledby="comparison-heading">
-              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-purple">Not available in this slice</p>
-              <h3 id="comparison-heading" className="mt-1 text-lg font-bold">Later comparison modes</h3>
+              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-purple">Model comparison · implemented in browser worker</p>
+              <h3 id="comparison-heading" className="mt-1 text-lg font-bold">Actual local model + independent math</h3>
               <ul className="mt-3 grid gap-3 text-sm leading-5">
                 <li className="border-l-2 border-morgan-line pl-3">
-                  <strong>Proposed · isolated local model</strong>
-                  <span className="block text-morgan-muted">No authority. Not implemented; no model is loaded.</span>
+                  <strong>F32 reference and experimental INT8-stored pair</strong>
+                  <span className="block text-morgan-muted">Uses the one already-loaded public BPE worker. Both candidate outputs are independently checked; agreement is not correctness.</span>
                 </li>
                 <li className="border-l-2 border-morgan-line pl-3">
-                  <strong>Proposed · local model + G4LO</strong>
-                  <span className="block text-morgan-muted">Not implemented; no direct Anchor, MathCore, ProofGate, Watch, or Ledger integration is claimed.</span>
+                  <strong>G4LO-governed local inference</strong>
+                  <span className="block text-morgan-muted">Not implemented; no direct Anchor, MathCore, ProofGate, Watch, or persistent Ledger integration is claimed.</span>
                 </li>
               </ul>
             </section>
@@ -503,7 +803,7 @@ export function OfflinePhoneSlice01() {
                 This browser ledger is a temporary software substitute held in component memory only. SHA-256 provides integrity checks, not encryption. Persistent sensitive receipts would require AES-256 encryption and a separate design review.
               </p>
               <p className="mt-2 text-sm leading-6 text-morgan-muted">
-                No localStorage, IndexedDB, cookies, model download, or remote call is used by this component.
+                This component starts no download, makes no model API call, and stores no model weights. The optional actual-model mode reuses the explicitly loaded shared BPE worker; evidence download is user-triggered.
               </p>
             </section>
           </aside>
@@ -603,9 +903,93 @@ export function OfflinePhoneSlice01() {
           ) : (
             <div className="mt-4 border border-dashed border-morgan-line p-5" data-testid="empty-triangle-result">
               <h4 className="font-bold">No run yet</h4>
-              <p className="mt-1 text-sm leading-6 text-morgan-muted">Run the deterministic software fixture or choose an adversarial mock to create an inspectable proposal. Nothing runs automatically.</p>
+              <p className="mt-1 text-sm leading-6 text-morgan-muted">Run the deterministic fixture, an adversarial mock, or explicitly enabled local BPE comparison after loading verified weights. Nothing runs automatically.</p>
             </div>
           )}
+
+          <section className="mt-5 border border-morgan-cyan bg-morgan-page p-4" aria-labelledby="triangle-model-result-heading" data-testid="triangle-model-evidence">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-cyan">Separate actual-inference evidence</p>
+                <h4 id="triangle-model-result-heading" className="mt-1 text-lg font-bold">Shared local BPE run</h4>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <span className="border border-morgan-line px-2 py-1 text-xs" data-testid="triangle-output-agreement">
+                  Output agreement: {latestModelAttempt?.outputAgreement === null || latestModelAttempt?.outputAgreement === undefined ? "unknown" : latestModelAttempt.outputAgreement ? "match" : "different"}
+                </span>
+                <span className="border border-morgan-line px-2 py-1 text-xs" data-testid="triangle-model-correctness">
+                  Correctness: F32 {latestModelAttempt?.referenceEvaluation?.status ?? "unknown"} / INT8-stored {latestModelAttempt?.quantizedEvaluation?.status ?? "unknown"}
+                </span>
+              </div>
+            </div>
+            <p className="mt-2 text-sm leading-6 text-morgan-muted" role="status" aria-live="polite" data-testid="status-triangle-model">
+              {modelMessage}
+            </p>
+            {latestModelAttempt && (
+              <>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {([
+                    ["reference", "F32 reference", latestModelAttempt.referenceEvaluation, latestModelAttempt.comparison?.reference],
+                    ["quantized", "INT8-stored · dequantized F32 compute", latestModelAttempt.quantizedEvaluation, latestModelAttempt.comparison?.quantized],
+                  ] as const).map(([key, label, evaluation, output]) => (
+                    <article className="min-w-0 border border-morgan-line p-3" key={key} data-testid={`triangle-model-${key}`}>
+                      <h5 className="font-semibold">{label}</h5>
+                      <dl className="mt-2 grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-2 gap-y-1 text-sm">
+                        <dt className="text-morgan-muted">Validation</dt><dd className="font-code">{evaluation?.status ?? "not run"}</dd>
+                        <dt className="text-morgan-muted">Candidate area</dt><dd className="font-code">{formatNumber(evaluation?.candidate?.area)}</dd>
+                        <dt className="text-morgan-muted">Candidate perimeter</dt><dd className="font-code">{formatNumber(evaluation?.candidate?.perimeter)}</dd>
+                        <dt className="text-morgan-muted">Finish reason</dt><dd className="break-words font-code">{output?.finishReason ?? "unknown"}</dd>
+                        <dt className="text-morgan-muted">Tokens / generation</dt><dd className="font-code">{output ? `${output.tokenCount} / ${output.durationMs.toFixed(2)} ms` : "unknown"}</dd>
+                        <dt className="text-morgan-muted">To first token</dt><dd className="font-code">{output?.firstTokenMs === null || output?.firstTokenMs === undefined ? "unknown" : `${output.firstTokenMs.toFixed(2)} ms`}</dd>
+                      </dl>
+                      {evaluation?.reasons.map((reason) => <p className="mt-2 text-xs leading-5 text-morgan-light-red" key={reason}>{reason}</p>)}
+                    </article>
+                  ))}
+                </div>
+                <dl className="mt-4 grid gap-x-3 gap-y-2 break-words text-xs sm:grid-cols-[10rem_1fr]">
+                  <dt className="text-morgan-muted">Attempt ID</dt><dd className="font-code">{latestModelAttempt.id}</dd>
+                  <dt className="text-morgan-muted">Input SHA-256</dt><dd className="font-code">{latestModelAttempt.inputDigest ?? "unavailable; input failed validation"}</dd>
+                  <dt className="text-morgan-muted">Build</dt><dd className="font-code">{latestModelAttempt.comparison ? `${latestModelAttempt.comparison.build.version ?? "unknown"} · ${latestModelAttempt.comparison.build.commit ?? "unknown"}` : "unknown"}</dd>
+                  <dt className="text-morgan-muted">F32 model SHA-256</dt><dd className="font-code">{latestModelAttempt.comparison?.referenceDigest ?? "not loaded / run failed"}</dd>
+                  <dt className="text-morgan-muted">INT8-stored SHA-256</dt><dd className="font-code">{latestModelAttempt.comparison?.quantizedDigest ?? "not loaded / run failed"}</dd>
+                  <dt className="text-morgan-muted">Runtime backend</dt><dd>{latestModelAttempt.comparison?.runtimeBackend ?? "not observed"}</dd>
+                  <dt className="text-morgan-muted">Wall time</dt><dd className="font-code">{latestModelAttempt.elapsedMs === null ? "unknown" : `${latestModelAttempt.elapsedMs.toFixed(2)} ms`}</dd>
+                  <dt className="text-morgan-muted">Online hint</dt><dd>{latestModelAttempt.observedOnline === null ? "unknown" : latestModelAttempt.observedOnline ? "navigator.onLine = true" : "navigator.onLine = false; not proof of zero traffic"}</dd>
+                  <dt className="text-morgan-muted">Battery / energy / heat</dt><dd>Unknown; not measured by this experiment.</dd>
+                  <dt className="text-morgan-muted">Human decision</dt><dd>{latestModelAttempt.authorization}</dd>
+                  {latestModelAttempt.failure && <><dt className="text-morgan-muted">Failure</dt><dd role="alert">{latestModelAttempt.failure}</dd></>}
+                </dl>
+                {latestModelAttempt.authorization === "pending" && (
+                  <div className="mt-4 flex flex-wrap gap-2" aria-label="Human authorization of model evidence">
+                    <button type="button" className="min-h-11 border border-morgan-yellow bg-morgan-yellow px-3 py-2 font-semibold text-morgan-ink disabled:opacity-50" onClick={() => decideModelAttempt("approve")} disabled={latestModelAttempt.selectedCandidate !== modelCandidate || selectedModelEvaluation?.status !== "PASS"} data-testid="button-triangle-model-approve">Approve matching result as evidence</button>
+                    <button type="button" className="min-h-11 border border-morgan-line px-3 py-2 font-semibold" onClick={() => decideModelAttempt("decline")} data-testid="button-triangle-model-decline">Decline</button>
+                    <p className="basis-full text-xs leading-5 text-morgan-muted">This records your decision about the selected output only. It does not authorize a state change or create a canonical G4LO/Anchor receipt.</p>
+                  </div>
+                )}
+              </>
+            )}
+            {modelEvidenceEvents.length > 0 ? (
+              <details className="mt-4 border border-morgan-line p-3">
+                <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-morgan-cyan underline underline-offset-4">Inspect session evidence events ({modelEvidenceEvents.length})</summary>
+                <ol className="mt-3 grid gap-2">
+                  {modelEvidenceEvents.map((event) => (
+                    <li key={event.sequence} className="border-l-2 border-morgan-cyan pl-3 text-xs">
+                      <strong>{String(event.sequence).padStart(2, "0")} · {event.type}</strong> · {event.timestamp}
+                      <pre className="mt-1 max-w-full overflow-x-auto whitespace-pre-wrap break-all font-code">{pretty(event.details)}</pre>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            ) : (
+              <p className="mt-3 text-sm text-morgan-muted">No actual-model run or failure has been recorded in this page session.</p>
+            )}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" className="min-h-11 border border-morgan-cyan px-3 py-2 text-sm font-semibold disabled:opacity-50" onClick={() => downloadJsonEvidence(modelEvidenceEvents)} disabled={modelEvidenceEvents.length === 0} data-testid="button-triangle-export-evidence">
+                Export evidence JSON
+              </button>
+              <span className="self-center text-xs text-morgan-muted">Explicit download only. Raw prompts and model text are not exported; evidence exists in page memory until you leave.</span>
+            </div>
+          </section>
         </section>
 
         <section className="mt-7 border-t border-morgan-line pt-5" aria-labelledby="ledger-heading">
@@ -642,7 +1026,7 @@ export function OfflinePhoneSlice01() {
             Scope: software-only request parsing and triangle-fixture comparison. A passing result is not proof of universal math correctness, phone performance, energy use, privacy, safety, or deployment readiness.
           </p>
           <p className="mt-2">
-            Physical testing is pending. This prototype is not deployed, has no model execution, and does not establish an integration with Anchor, MathCore, ProofGate, Watch, or a persistent Ledger.
+            Actual BPE execution is an opt-in browser-worker experiment; it does not establish physical iPhone execution or an integration with Anchor, MathCore, ProofGate, Watch, or a persistent Ledger. Physical testing is pending.
           </p>
         </footer>
       </div>

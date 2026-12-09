@@ -84,9 +84,9 @@ about current Archon capabilities.
   compatibility, quality, energy, and physical-device gates. The Evidence page
   includes a no-download nibble-packing explainer.
 - [`docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md`](docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md) —
-  the proposed One Triangle phone slice, its interface audit, strict input
-  contract, Stage A/B software evidence, 18 acceptance tests, and pending
-  physical-device protocol.
+  the One Triangle interface audit, strict input contract, deterministic and
+  adversarial evidence, actual local BPE comparison design, 18 acceptance
+  tests, and pending physical-device protocol.
 - [`docs/research/direct-utf8-pilot-postmortem-2026-12-08.md`](docs/research/direct-utf8-pilot-postmortem-2026-12-08.md) —
   the direct UTF-8 counting pilot's observed failures, unknown cause,
   hypotheses, and proposed controlled ablations.
@@ -188,6 +188,15 @@ and model-size interactions are simulations, not live inference. The
 are linked from the website's Labs and Evidence routes. See
 [`docs/archon-learn-journey-2026-12-08.md`](docs/archon-learn-journey-2026-12-08.md)
 for the content boundary, historical evidence, and release status.
+
+The One Triangle lab's optional actual-inference mode reuses the already-loaded,
+SHA-256-verified public BPE F32 and experimental INT8-stored bundles in one
+browser worker. The INT8 weights are dequantized for floating-point compute.
+The model proposes candidate area/perimeter values; deterministic geometry
+checks them independently. Output agreement is not correctness. An explicit
+human decision labels the evidence only and does not commit state. Evidence is
+page-memory-only until a user exports JSON; no raw prompt or output text is
+included. Browser offline tests are not physical iPhone Safari evidence.
 
 The workspace Device Lab also contains a bounded Dynamic Patching V0.1
 experiment. It validates local JSON data, requires a separate explicit approval

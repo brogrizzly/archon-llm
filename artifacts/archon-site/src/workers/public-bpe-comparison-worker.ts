@@ -15,6 +15,12 @@ type WorkerRequest =
     }
   | { type: "compare"; prompt: string; maxGeneratedTokens?: number }
   | {
+      type: "triangle-compare";
+      requestId: string;
+      prompt: string;
+      maxGeneratedTokens: number;
+    }
+  | {
       type: "chat";
       requestId: string;
       prompt: string;
@@ -69,6 +75,28 @@ type WorkerResponse =
       referenceFirstTokenMs: number | null;
       quantizedFirstTokenMs: number | null;
     }
+  | {
+      type: "triangle-comparison";
+      requestId: string;
+      reference: {
+        text: string | null;
+        finishReason: string;
+        tokenCount: number;
+        durationMs: number;
+        firstTokenMs: number | null;
+      };
+      quantized: {
+        text: string | null;
+        finishReason: string;
+        tokenCount: number;
+        durationMs: number;
+        firstTokenMs: number | null;
+      };
+      referenceDigest: string;
+      quantizedDigest: string;
+      runtimeBackend: string;
+    }
+  | { type: "triangle-error"; requestId: string; message: string }
   | {
       type: "chat-result";
       requestId: string;
@@ -190,6 +218,63 @@ workerScope.onmessage = async (event) => {
         type: "error",
         phase: "run",
         message: "Load both verified model files before comparing outputs.",
+      });
+      return;
+    }
+
+    if (event.data.type === "triangle-compare") {
+      const request = event.data;
+      if (
+        typeof request.requestId !== "string" ||
+        request.requestId.length < 1 ||
+        request.requestId.length > 128 ||
+        typeof request.prompt !== "string" ||
+        new TextEncoder().encode(request.prompt).byteLength > 512 ||
+        !Number.isInteger(request.maxGeneratedTokens) ||
+        request.maxGeneratedTokens < 1 ||
+        request.maxGeneratedTokens > 16 ||
+        request.maxGeneratedTokens > models.reference.maxGeneratedTokens ||
+        request.maxGeneratedTokens > models.quantized.maxGeneratedTokens
+      ) {
+        workerScope.postMessage({
+          type: "triangle-error",
+          requestId: typeof request.requestId === "string" ? request.requestId : "",
+          message: "Triangle inference exceeds the verified 512-byte prompt or 16-token output limit.",
+        });
+        return;
+      }
+
+      const referenceRun = runTimedGeneration(
+        models.reference,
+        request.prompt,
+        request.maxGeneratedTokens,
+      );
+      const quantizedRun = runTimedGeneration(
+        models.quantized,
+        request.prompt,
+        request.maxGeneratedTokens,
+      );
+      workerScope.postMessage({
+        type: "triangle-comparison",
+        requestId: request.requestId,
+        reference: {
+          text: referenceRun.output.text,
+          finishReason: referenceRun.output.finishReason,
+          tokenCount: referenceRun.output.tokenCount,
+          durationMs: referenceRun.durationMs,
+          firstTokenMs: referenceRun.firstTokenMs,
+        },
+        quantized: {
+          text: quantizedRun.output.text,
+          finishReason: quantizedRun.output.finishReason,
+          tokenCount: quantizedRun.output.tokenCount,
+          durationMs: quantizedRun.durationMs,
+          firstTokenMs: quantizedRun.firstTokenMs,
+        },
+        referenceDigest: models.reference.bundleSha256,
+        quantizedDigest: models.quantized.bundleSha256,
+        runtimeBackend:
+          "JavaScript Web Worker · F32 reference plus row-wise INT8 stored weights dequantized for floating-point compute",
       });
       return;
     }
@@ -413,6 +498,17 @@ workerScope.onmessage = async (event) => {
     });
   } catch (error) {
     if (event.data.type === "load") models = null;
+    if (event.data.type === "triangle-compare") {
+      workerScope.postMessage({
+        type: "triangle-error",
+        requestId: event.data.requestId,
+        message:
+          error instanceof Error
+            ? error.message
+            : "The local triangle inference comparison could not finish.",
+      });
+      return;
+    }
     workerScope.postMessage({
       type: "error",
       phase: event.data.type === "load" ? "load" : "run",

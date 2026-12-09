@@ -5,7 +5,7 @@ import {
   type PublicBpeBundleExpectation,
 } from "@workspace/archon-inference/browser";
 import { ArrowDown, Download, LoaderCircle, Square } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import routeCopy from "@/content/release-route-copy.json";
 import { useAccessibilityPreferences, type SiteLanguage } from "./accessibility-settings";
 import { getG4loCopy } from "./g4lo-copy";
@@ -55,6 +55,10 @@ import {
   type MobilePromptEnvelope,
   type WorkerProposalResponse,
 } from "@/prototypes/day27/mobile-prompt-bridge";
+import type {
+  TriangleModelRuntime,
+  TriangleRuntimeComparison,
+} from "@/lib/triangle-model-runtime";
 
 type BundleRecord = PublicBpeBundleExpectation & {
   readonly file: string;
@@ -215,6 +219,16 @@ type WorkerMessage =
       readonly referenceFirstTokenMs: number | null;
       readonly quantizedFirstTokenMs: number | null;
     }
+  | {
+      readonly type: "triangle-comparison";
+      readonly requestId: string;
+      readonly reference: TriangleRuntimeComparison["reference"];
+      readonly quantized: TriangleRuntimeComparison["quantized"];
+      readonly referenceDigest: string;
+      readonly quantizedDigest: string;
+      readonly runtimeBackend: string;
+    }
+  | { readonly type: "triangle-error"; readonly requestId: string; readonly message: string }
   | {
       readonly type: "chat-result";
       readonly requestId: string;
@@ -532,6 +546,7 @@ export function G4loQuantizedExercise({
   runtimeGenerationCap,
   runtimeTransitionBusy,
   isRuntimeTransitionBusy,
+  triangleModelRuntimeRef,
   openChatOnMount = false,
   onChatLaunchHandled,
   referenceFile,
@@ -544,6 +559,7 @@ export function G4loQuantizedExercise({
   runtimeGenerationCap?: number | null;
   runtimeTransitionBusy?: boolean;
   isRuntimeTransitionBusy?: () => boolean;
+  triangleModelRuntimeRef?: { current: TriangleModelRuntime | null };
   openChatOnMount?: boolean;
   onChatLaunchHandled?: () => void;
   referenceFile: File | null;
@@ -677,6 +693,12 @@ export function G4loQuantizedExercise({
   const modelLoadStartedAtRef = useRef<number | null>(null);
   const modelLoadDurationMsRef = useRef<number | null>(null);
   const workerRef = useRef<ComparisonWorker | null>(null);
+  const pendingTriangleRequestRef = useRef<{
+    requestId: string;
+    resolve: (result: TriangleRuntimeComparison) => void;
+    reject: (error: Error) => void;
+    timeoutHandle: number;
+  } | null>(null);
   const verifiedRuntimeIdentityRef = useRef<Day27RuntimeIdentity | null>(null);
   const day27BridgeRef = useRef<Day27MobilePromptBridge | null>(null);
   if (!day27BridgeRef.current) {
@@ -1060,6 +1082,7 @@ export function G4loQuantizedExercise({
   useEffect(() => {
     const stopWhenHidden = () => {
       if (document.visibilityState !== "hidden") return;
+      rejectPendingTriangleRequest("Triangle inference stopped because the page went into the background.");
       chatSubmissionGenerationRef.current += 1;
       if (speechRecognitionRef.current) {
         stopBrowserSpeech(
@@ -1094,6 +1117,7 @@ export function G4loQuantizedExercise({
     document.addEventListener("visibilitychange", stopWhenHidden);
     return () => {
       document.removeEventListener("visibilitychange", stopWhenHidden);
+      rejectPendingTriangleRequest("The shared model runner was unloaded.");
       workerRef.current?.terminate();
       workerRef.current = null;
     };
@@ -1134,7 +1158,16 @@ export function G4loQuantizedExercise({
     !busy &&
     !benchmarkRunning;
 
+  const rejectPendingTriangleRequest = (message: string) => {
+    const pending = pendingTriangleRequestRef.current;
+    if (!pending) return;
+    pendingTriangleRequestRef.current = null;
+    window.clearTimeout(pending.timeoutHandle);
+    pending.reject(new Error(message));
+  };
+
   const stopWorker = (message = copy.stopped) => {
+    rejectPendingTriangleRequest(message);
     recordInterruptedBenchmark(message);
     finishActiveChat("stopped_user", "Generation stopped. The prompt remains in the input.");
     workerRef.current?.terminate();
@@ -1146,6 +1179,98 @@ export function G4loQuantizedExercise({
     setStatus(message);
     setError(null);
   };
+
+  const runTriangleModelComparison = useCallback(
+    (
+      promptText: string,
+      maxGeneratedTokens: number,
+      timeoutMs: number,
+    ): Promise<TriangleRuntimeComparison> => {
+      if (runtimeTransitionBusy || isRuntimeTransitionBusy?.()) {
+        return Promise.reject(new Error("Wait for the current runtime transition to finish."));
+      }
+      if (!workerReady || !workerRef.current || !verifiedRuntimeIdentityRef.current) {
+        return Promise.reject(new Error("Load and verify the public BPE F32/INT8 pair first."));
+      }
+      if (busyRef.current || benchmarkRunningRef.current) {
+        return Promise.reject(new Error("Another local model job is active. One worker job is allowed at a time."));
+      }
+      const promptBytes = new TextEncoder().encode(promptText).byteLength;
+      const effectiveCap = Math.min(runtimeGenerationCap ?? 16, 16);
+      if (
+        promptBytes > modelPromptLimitBytes ||
+        !Number.isInteger(maxGeneratedTokens) ||
+        maxGeneratedTokens < 1 ||
+        maxGeneratedTokens > effectiveCap ||
+        !Number.isInteger(timeoutMs) ||
+        timeoutMs < 1_000 ||
+        timeoutMs > 15_000
+      ) {
+        return Promise.reject(new Error("Triangle inference exceeds its prompt, output, or 15-second runtime limit."));
+      }
+
+      const worker = workerRef.current;
+      const requestId = crypto.randomUUID();
+      setBusy(true);
+      setComparison(null);
+      setStatus("Running one bounded F32/INT8 local comparison…");
+      return new Promise<TriangleRuntimeComparison>((resolve, reject) => {
+        const timeoutHandle = window.setTimeout(() => {
+          if (pendingTriangleRequestRef.current?.requestId !== requestId) return;
+          rejectPendingTriangleRequest("Triangle inference exceeded its selected time limit; the shared worker was unloaded.");
+          stopWorker("Triangle inference timed out and was stopped. Reload the verified model pair before another run.");
+        }, timeoutMs);
+        pendingTriangleRequestRef.current = {
+          requestId,
+          resolve,
+          reject,
+          timeoutHandle,
+        };
+        try {
+          worker.postMessage({
+            type: "triangle-compare",
+            requestId,
+            prompt: promptText,
+            maxGeneratedTokens,
+          });
+        } catch (cause) {
+          rejectPendingTriangleRequest(
+            cause instanceof Error ? cause.message : "The local worker did not accept the triangle request.",
+          );
+          setBusy(false);
+        }
+      });
+    },
+    [
+      isRuntimeTransitionBusy,
+      runtimeGenerationCap,
+      runtimeTransitionBusy,
+      workerReady,
+    ],
+  );
+
+  const cancelTriangleModelComparison = useCallback(() => {
+    if (!pendingTriangleRequestRef.current) return;
+    stopWorker("Triangle inference was cancelled. The shared worker was unloaded; no late result can be approved.");
+  }, []);
+
+  useEffect(() => {
+    if (!triangleModelRuntimeRef) return;
+    const runtime: TriangleModelRuntime = {
+      run: runTriangleModelComparison,
+      cancel: cancelTriangleModelComparison,
+    };
+    triangleModelRuntimeRef.current = runtime;
+    return () => {
+      if (triangleModelRuntimeRef.current === runtime) {
+        triangleModelRuntimeRef.current = null;
+      }
+    };
+  }, [
+    cancelTriangleModelComparison,
+    runTriangleModelComparison,
+    triangleModelRuntimeRef,
+  ]);
   useEffect(() => {
     const previous = selectedFilesRef.current;
     if (
@@ -1163,6 +1288,7 @@ export function G4loQuantizedExercise({
       readonly quantized: ArrayBuffer;
     } | null = null,
   ) => {
+    rejectPendingTriangleRequest("The shared model worker was replaced before the triangle comparison finished.");
     workerRef.current?.terminate();
     workerInitializationStartedAtRef.current = performance.now();
     const worker = new Worker(
@@ -1227,6 +1353,35 @@ export function G4loQuantizedExercise({
               setStorageBusy(false);
             });
         }
+      } else if (message.type === "triangle-comparison") {
+        const pending = pendingTriangleRequestRef.current;
+        if (!pending || pending.requestId !== message.requestId) return;
+        pendingTriangleRequestRef.current = null;
+        window.clearTimeout(pending.timeoutHandle);
+        setBusy(false);
+        setStatus("The F32 and INT8-stored BPE candidates finished in the shared local worker.");
+        setError(null);
+        pending.resolve({
+          requestId: message.requestId,
+          reference: message.reference,
+          quantized: message.quantized,
+          referenceDigest: message.referenceDigest,
+          quantizedDigest: message.quantizedDigest,
+          runtimeBackend: message.runtimeBackend,
+          build: {
+            version: buildInfo.version === "unavailable" ? null : buildInfo.version,
+            commit: buildInfo.commit === "unavailable" ? null : buildInfo.commit,
+          },
+        });
+      } else if (message.type === "triangle-error") {
+        const pending = pendingTriangleRequestRef.current;
+        if (!pending || pending.requestId !== message.requestId) return;
+        pendingTriangleRequestRef.current = null;
+        window.clearTimeout(pending.timeoutHandle);
+        setBusy(false);
+        setError(message.message);
+        setStatus("The local triangle comparison was rejected; no candidate can be approved.");
+        pending.reject(new Error(message.message));
       } else if (message.type === "comparison") {
         setComparison({
           reference: {
@@ -1422,6 +1577,7 @@ export function G4loQuantizedExercise({
             : "Benchmark stopped between local inference runs.",
         );
       } else {
+        rejectPendingTriangleRequest(message.message);
         if (activeChatRef.current) {
           finishActiveChat(
             message.phase === "load" ? "worker_error" : "runtime_error",
@@ -1443,6 +1599,7 @@ export function G4loQuantizedExercise({
     };
     worker.onerror = () => {
       if (workerRef.current !== worker) return;
+      rejectPendingTriangleRequest(copy.unexpectedWorker);
       worker.terminate();
       workerRef.current = null;
       verifiedRuntimeIdentityRef.current = null;

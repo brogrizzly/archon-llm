@@ -80,15 +80,19 @@ patch ledger is not production ProofGate or Anchor's persistent state Ledger.
 No physical time, energy, memory, battery, heat, thermal, Safari, offline, or
 VoiceOver result is claimed; physical iPhone acceptance remains pending. See
 `docs/research/archon-backpropagation-stages-01-07-v0.1.md`.
-The proposed 8 December One Triangle phone slice adds only deterministic
-geometry and adversarial software mocks. Its Watch, Anchor binding, MathCore,
-ProofGate, authorization, and event ledger are explicitly labelled prototype
-substitutes; no direct G4LO or Anchor integration is claimed. It performs no
-model inference, stores no receipt persistently, and does not publish to
-production. Its user-authorized activation is a session-memory demonstration,
-not an authenticated owner action. Physical Safari, offline cold launch,
-VoiceOver, battery, thermal, timing, and local-inference evidence remain
-pending. See
+The 8 December One Triangle phone slice combines deterministic geometry and
+adversarial software mocks with an opt-in comparison using the existing public
+BPE F32 and experimental INT8-stored bundles in the shared browser worker. The
+INT8-stored weights are dequantized for floating-point compute. The worker must
+already have explicitly loaded and verified the model pair; the slice does not
+download weights. Candidate output is checked independently against the fixed
+triangle math, while output agreement and correctness remain separate. Its
+Watch, Anchor binding, MathCore, ProofGate, authorization, and event ledger are
+prototype substitutes; no direct G4LO or Anchor integration is claimed. Model
+evidence stays in page memory until explicit JSON export; it omits raw prompts
+and model output. Human approval labels evidence only and does not commit state.
+Physical Safari, cold-launch, VoiceOver, battery, thermal, and iPhone timing
+evidence remain pending. See
 `docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md`.
 The public BPE files are CC0, data-only downloads with pinned hashes and are not
 automatically cached. The 4 December production audit at

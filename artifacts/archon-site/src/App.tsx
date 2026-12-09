@@ -13,6 +13,7 @@ import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
+import type { TriangleModelRuntime } from '@/lib/triangle-model-runtime';
 
 const HomeG4loGeometryCalculator = lazy(() =>
   import('@/components/g4lo-geometry-calculator').then((module) => ({
@@ -837,6 +838,7 @@ function LabsPage({
   const [inferenceBusy, setInferenceBusy] = useState(false);
   const inferenceBusyRef = useRef(false);
   const [runtimeTransitionBusy, setRuntimeTransitionBusy] = useState(false);
+  const triangleModelRuntimeRef = useRef<TriangleModelRuntime | null>(null);
   const runtimeTransitionBusyRef = useRef(false);
   const reportInferenceBusy = useCallback((busy: boolean) => {
     inferenceBusyRef.current = busy;
@@ -1030,6 +1032,7 @@ function LabsPage({
               runtimeGenerationCap={runtimeGenerationCap}
               runtimeTransitionBusy={runtimeTransitionBusy}
               isRuntimeTransitionBusy={isRuntimeTransitionActive}
+              triangleModelRuntimeRef={triangleModelRuntimeRef}
                openChatOnMount={chatLaunchPending}
                onChatLaunchHandled={markChatLaunchHandled}
               referenceFile={referenceFile}
@@ -1047,7 +1050,10 @@ function LabsPage({
           )}
         </Suspense>
         <Suspense fallback={<div className="mx-auto max-w-[1120px] px-5 py-6 text-sm text-morgan-muted" role="status">Loading the deterministic One Triangle fixture…</div>}>
-          <OfflinePhoneSlice01 />
+          <OfflinePhoneSlice01
+            triangleModelRuntimeRef={triangleModelRuntimeRef}
+            modelReady={sharedModelStatus?.startsWith("Public BPE file pair verified and loaded") ?? false}
+          />
         </Suspense>
         <Suspense fallback={<div className="mx-auto max-w-[1120px] px-5 py-6 text-sm text-morgan-muted" role="status">Loading the patching experiment…</div>}>
           <DynamicPatchingLab

@@ -63,14 +63,14 @@ function renderOfflinePhoneSlice01({ evidence = false } = {}) {
     `  <p>${escapeHtml(copy.fixture.parserLimit)}</p><p>${escapeHtml(copy.fixture.canonicalization)}</p>`,
     `  <h3>${escapeHtml(copy.pipelineHeading)}</h3><ol>${pipeline}</ol>`,
     `  <h3>${escapeHtml(copy.modesHeading)}</h3>`,
-    `  <div class="table-scroll" role="region" tabindex="0" aria-label="Slice 01 comparison modes"><table><caption>Only deterministic software and adversarial software mock are implemented.</caption><thead><tr><th scope="col">Mode</th><th scope="col">Status</th></tr></thead><tbody>${modes}</tbody></table></div>`,
+    `  <div class="table-scroll" role="region" tabindex="0" aria-label="Slice 01 comparison modes"><table><caption>Actual local BPE comparison reuses the verified shared browser worker; canonical G4LO integration remains proposed.</caption><thead><tr><th scope="col">Mode</th><th scope="col">Status</th></tr></thead><tbody>${modes}</tbody></table></div>`,
     `  <h3>${escapeHtml(copy.statusHeading)}</h3><div class="grid">${stages}</div>`,
     `  <h3>${escapeHtml(copy.resourceHeading)}</h3><ul>${resourceTargets}</ul>`,
     `  <h3>${escapeHtml(copy.physicalHeading)}</h3><p>${escapeHtml(copy.physicalProtocol)}</p>`,
     `  <p class="runtime-note">${escapeHtml(copy.integrityBoundary)}</p>`,
     `  <p>${escapeHtml(copy.notProof)}</p>`,
     `  <nav aria-label="One Triangle documentation"><a href="/evidence/#offline-phone-slice-evidence">${escapeHtml(copy.evidenceLinkLabel)}</a> · <a href="${docsHref}">${escapeHtml(copy.documentationLinkLabel)}</a></nav>`,
-    `  <p>JavaScript is required for the interactive software fixture. This no-JavaScript checkpoint remains readable and does not run a model.</p>`,
+    `  <p>JavaScript is required for interactive experiments. The actual local comparison additionally requires explicit verified model loading in Offline Model Bench and does not download weights automatically. The no-JavaScript guide remains readable but cannot run inference.</p>`,
     `</section>`,
   ].join("\n");
 }

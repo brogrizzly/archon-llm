@@ -10,8 +10,10 @@ import {
   appendTriangleLedgerEventsAtomically,
   calculateTriangleMathCore,
   canonicalTriangleState,
+  evaluateTriangleModelCandidate,
   decideTriangleReceipt,
   parseTriangleInput,
+  prepareTriangleModelRequest,
   replayTriangleLedgerVerified,
   rollbackTriangleLedger,
   runTriangleExecution,
@@ -36,6 +38,43 @@ describe("Archon × G4LO Offline Phone Slice 01 — One Triangle", () => {
       perimeter: 12,
       sideLengths: { ab: 4, bc: 5, ca: 3 },
     });
+  });
+
+  it("prepares a bounded model prompt and independently validates exact result JSON", async () => {
+    const prepared = await prepareTriangleModelRequest({
+      rawInput: TRIANGLE_JSON_FIXTURE,
+      format: "json",
+    });
+    assert.equal(prepared.inputBytes, new TextEncoder().encode(TRIANGLE_JSON_FIXTURE).byteLength);
+    assert.ok(prepared.promptBytes <= 512);
+    assert.deepEqual(prepared.mathResult, {
+      area: 6,
+      perimeter: 12,
+      sideLengths: { ab: 4, bc: 5, ca: 3 },
+    });
+    const valid = evaluateTriangleModelCandidate(
+      '{"schema":"archon.triangle.result.v1","area":6,"perimeter":12}',
+      prepared.mathResult,
+    );
+    assert.equal(valid.status, "PASS");
+    assert.deepEqual(valid.candidate, { area: 6, perimeter: 12 });
+  });
+
+  it("rejects malformed, duplicate-key, extra-field, wrong, and non-finite model outputs", async () => {
+    const prepared = await prepareTriangleModelRequest({
+      rawInput: TRIANGLE_TEXT_FIXTURE,
+      format: "text",
+    });
+    for (const output of [
+      null,
+      "{",
+      '{"schema":"archon.triangle.result.v1","area":6,"area":6,"perimeter":12}',
+      '{"schema":"archon.triangle.result.v1","area":6,"perimeter":12,"approved":true}',
+      '{"schema":"archon.triangle.result.v1","area":6,"perimeter":11}',
+      '{"schema":"archon.triangle.result.v1","area":1e999,"perimeter":12}',
+    ]) {
+      assert.equal(evaluateTriangleModelCandidate(output, prepared.mathResult).status, "FAIL");
+    }
   });
 
   it("makes a deterministic no-model proposal and records an unknown physical-resource status", async () => {
