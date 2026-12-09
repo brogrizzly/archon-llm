@@ -385,6 +385,9 @@ assert.match(triangleSliceComponent, /navigator\.onLine is only a browser connec
 assert.match(triangleSliceComponent, /cancel\(\)/);
 assert.match(triangleSliceComponent, /independentThirdPartyReplication: "pending"/);
 assert.match(triangleSliceComponent, /modelManifest: comparison\.modelManifest/);
+assert.match(triangleSliceComponent, /cleanEnvironmentCommands/);
+assert.match(triangleSliceComponent, /candidateOutputs/);
+assert.match(triangleSliceComponent, /runtimeIdentity: runIdentity/);
 assert.match(triangleSliceComponent, /TRIANGLE_MATH_TOLERANCE/);
 assert.ok(triangleSliceCopy.reproductionSteps.length >= 4);
 assert.match(triangleSliceCopy.reproductionAcceptance, /1e−12/);

@@ -454,10 +454,18 @@ pending.
   still exceeded the model's 64-token context. The current worker counts tokens
   with the loaded tokenizer before inference and rejects requests whose prompt
   plus output cap exceeds context.
-- A clean isolated checkout reproduction is still being checked; independent
-  third-party reproduction remains pending. No production deployment or GitHub
-  push was performed for these changes. Physical iPhone, VoiceOver, battery,
-  temperature, and energy results remain unknown.
+- A clean isolated Git worktree at checkpoint
+  `87bba5d0fa67ea2b3a0a1e15f90fa5c95fe112ec` reproduced the frozen-lockfile
+  dependency install from the local pnpm cache, website build, typecheck, and
+  test suite without an owner account or inference API. The clean-checkout suite
+  passed 21 Anchor tests, 122 inference tests, and 82 Python tests; two Python
+  private-bundle tests correctly skipped because private workspace artifacts
+  were absent. This worktree used the preinstalled Replit Python 3.13/PyTorch
+  2.15 environment, so a fully independent Python toolchain installation is
+  still unverified.
+- Independent third-party reproduction remains pending. No production
+  deployment or GitHub push was performed for these changes. Physical iPhone,
+  VoiceOver, battery, temperature, and energy results remain unknown.
 
 ### Workspace handoff for the physical iPhone
 
