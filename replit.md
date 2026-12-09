@@ -131,11 +131,14 @@ authentication, or Anchor's state Ledger. It does not change weights or support
 learned parameter deltas. Keep the immutable base and physical iPhone limits
 clear. Read [`docs/dynamic-patching-v0.1.md`](docs/dynamic-patching-v0.1.md).
 
-The Device Lab's December 8 One Triangle slice is a deterministic and
-adversarial software-only prototype. It does not execute a model or claim direct
-Anchor/G4LO integration; its resource telemetry is unknown or explicitly
-simulated. Physical Safari, offline-inference, VoiceOver, battery, thermal, and
-timing validation remain pending. Read
+The Device Lab's December 8 One Triangle slice now also has an opt-in actual
+local comparison using the shared public BPE F32 and experimental INT8-stored
+worker after explicit verification. INT8 weights are dequantized for
+floating-point compute. The experiment does not download weights, and candidate
+outputs are independently checked against the triangle fixture. It does not
+claim direct Anchor/G4LO integration or native INT8 arithmetic; evidence remains
+in page memory until explicit JSON export. Physical Safari, offline cold launch,
+VoiceOver, battery, thermal, and physical timing remain pending. Read
 [`docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md`](docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md)
 before changing this experiment.
 

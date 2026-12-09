@@ -2,7 +2,7 @@
   "eyebrow": "8 December 2026 · research checkpoint",
   "heading": "Archon × G4LO Offline Phone Slice 01 — One Triangle",
   "maturity": "HYPOTHESIZED",
-  "summary": "A bounded software experiment to inspect one request from strict input through independent recomputation, explicit human approval, a session-only event chain, and deterministic replay. No language model executes in this slice.",
+  "summary": "A bounded browser experiment with a deterministic software path, adversarial mocks, and an opt-in actual local BPE F32/INT8-stored comparison after explicit verified loading. Independent math checks, human decisions, and session-only evidence do not constitute canonical G4LO integration.",
   "fixture": {
     "heading": "One fixed unitless triangle",
     "points": "A=(0,0); B=(4,0); C=(0,3)",
@@ -28,14 +28,14 @@
   "statuses": [
     { "label": "Stage A", "value": "Deterministic parser, geometry fixture, state binding, human decision, session ledger and replay implemented and unit-tested." },
     { "label": "Stage B", "value": "Adversarial software fixtures for incorrect results, malformed inputs, altered state, simulated resource stops and ledger tampering implemented and unit-tested." },
-    { "label": "Stage C", "value": "Physical local-model inference, offline cold launch and native cancellation are pending." },
+    { "label": "Stage C", "value": "Public BPE inference runs in the existing shared browser worker; physical iPhone inference, cold-launch acceptance, and Safari background behavior are pending." },
     { "label": "Stage D", "value": "Physical resource evidence and repeated iPhone runs are pending." }
   ],
   "pipelineHeading": "Proposed pipeline and prototype boundary",
   "pipeline": [
     "Ingress: strict text or JSON parser; no G4LO ingress interface is connected.",
     "Watch: software telemetry fixtures; physical battery and thermal readings remain unknown.",
-    "Archon: deterministic proposal or adversarial mock; no model execution.",
+    "Archon: deterministic proposal, adversarial mock, or explicitly invoked local BPE comparison; no automatic model action.",
     "Anchor binding: fixed schema and digests; not AnchorCore.",
     "MathCore: separate determinant and Euclidean recomputation; not G4LO MathCore.",
     "ProofGate: bounded comparison; a software substitute, not production ProofGate.",
@@ -46,8 +46,8 @@
   "modes": [
     { "label": "Deterministic software", "status": "Implemented · no model" },
     { "label": "Adversarial software mock", "status": "Implemented · simulated only" },
-    { "label": "Local model alone", "status": "Proposed · unavailable; no authority" },
-    { "label": "Local model plus G4LO", "status": "Proposed · unavailable; no integration claimed" }
+    { "label": "Public BPE F32/INT8-stored comparison", "status": "Implemented · actual browser worker; explicit verified load required; no authority" },
+    { "label": "Local model plus canonical G4LO", "status": "Proposed · unavailable; no integration claimed" }
   ],
   "resourceHeading": "Proposed resource limits, not physical measurements",
   "resourceTargets": [

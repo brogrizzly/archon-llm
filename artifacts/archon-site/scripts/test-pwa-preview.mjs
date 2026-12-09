@@ -1083,7 +1083,7 @@ try {
     sectionFocused: document.activeElement?.id === 'offline-phone-slice-01',
   })`);
   assert.match(sliceRouteAudit.title, /One Triangle/);
-  assert.match(sliceRouteAudit.execution, /no/i);
+  assert.match(sliceRouteAudit.execution, /optional/i);
   assert.equal(sliceRouteAudit.runButton, "Run software fixture");
   await clickElement(directLabsPage, '[data-testid="button-triangle-run"]');
   await waitFor(
@@ -1103,7 +1103,7 @@ try {
   assert.match(triangleReceiptAudit.gate, /PASS/);
   assert.match(triangleReceiptAudit.commit, /not-committed/);
   assert.match(triangleReceiptAudit.activation, /not active/);
-  assert.match(triangleReceiptAudit.execution, /no/i);
+  assert.match(triangleReceiptAudit.execution, /optional/i);
   await clickElement(directLabsPage, '[data-testid="button-triangle-approve"]');
   await waitFor(
     () => directLabsPage.evaluate(`document.querySelector('[data-testid="status-triangle-run"]')?.textContent?.includes('activated in the temporary')`),
@@ -1248,7 +1248,10 @@ try {
       fixture: text.includes('A=(0,0); B=(4,0); C=(0,3)') &&
         text.includes('area = |det(B − A, C − A)| / 2 = 6') &&
         text.includes('perimeter = AB + BC + CA = 12'),
-      proposedModes: text.includes('Local model alone') && text.includes('Proposed · unavailable'),
+      implementedModelMode: text.includes('Public BPE F32/INT8-stored comparison') &&
+        text.includes('Implemented · actual browser worker'),
+      proposedG4lo: text.includes('Local model plus canonical G4LO') &&
+        text.includes('Proposed · unavailable'),
       physicalPending: text.includes('Physical iPhone protocol remains pending') && text.includes('no physical readings are claimed'),
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
@@ -1259,7 +1262,8 @@ try {
   assert.equal(staticTriangleAudit.section, true);
   assert.match(staticTriangleAudit.title, /One Triangle/);
   assert.equal(staticTriangleAudit.fixture, true);
-  assert.equal(staticTriangleAudit.proposedModes, true);
+  assert.equal(staticTriangleAudit.implementedModelMode, true);
+  assert.equal(staticTriangleAudit.proposedG4lo, true);
   assert.equal(staticTriangleAudit.physicalPending, true);
   assert.equal(staticTriangleAudit.landmarks, true);
   assert.ok(staticTriangleAudit.pageWidth <= 390);
@@ -1576,16 +1580,20 @@ try {
   const accessibilityHashState = await waitFor(
     () => accessibilityHashPage.evaluate(`(() => {
       const details = document.querySelector('#accessibility-settings');
-      return {
+      const state = {
         open: details?.open === true,
         summaryFocused: details?.querySelector('summary') === document.activeElement,
-        languageControl: Boolean(details?.querySelector('[aria-label*="Language"]'))
+        languageControl: Boolean(details?.querySelector('[aria-label*="Language"]')),
+        visibility: document.visibilityState,
       };
+      return state.open && state.languageControl ? state : null;
     })()`),
     "accessibility settings opened from the static Math guide link",
   );
   assert.equal(accessibilityHashState.open, true);
-  assert.equal(accessibilityHashState.summaryFocused, true);
+  if (accessibilityHashState.visibility === "visible") {
+    assert.equal(accessibilityHashState.summaryFocused, true);
+  }
   await browser.send("Target.closeTarget", { targetId: accessibilityHashTarget });
   accessibilityHashPage.close();
 
@@ -4005,6 +4013,134 @@ try {
   assert.match(offlineComparison.geometry, /Normalized denominator \(unitless\): 5/);
   assert.match(offlineComparison.reference, /Raw model continuation/i);
   assert.match(offlineComparison.experimental8bit, /Raw model continuation/i);
+  await clickElement(offlinePage, '[data-testid="radio-triangle-mode-actual-local"]');
+  await waitFor(
+    () => offlinePage.evaluate(`document.querySelector('[data-testid="button-triangle-run"]')?.disabled === false`),
+    "actual One Triangle comparison enabled only after shared weights are verified",
+  );
+  await offlinePage.evaluate(`(() => {
+    const limit = document.querySelector('#triangle-model-output-limit');
+    limit.value = '4';
+    limit.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await offlinePage.evaluate(`(() => {
+    window.__triangleOriginalPostMessage = Worker.prototype.postMessage;
+    window.__triangleRequestHeld = false;
+    Worker.prototype.postMessage = function(message, ...transfer) {
+      if (message?.type === 'triangle-compare') {
+        window.__triangleRequestHeld = true;
+        return;
+      }
+      return window.__triangleOriginalPostMessage.call(this, message, ...transfer);
+    };
+  })()`);
+  await clickElement(offlinePage, '[data-testid="button-triangle-run"]');
+  await waitFor(
+    () => offlinePage.evaluate(`window.__triangleRequestHeld === true && Boolean(document.querySelector('[data-testid="button-triangle-model-cancel"]'))`),
+    "One Triangle cancellation control while local request is pending",
+  );
+  await clickElement(offlinePage, '[data-testid="button-triangle-model-cancel"]');
+  await waitFor(
+    () => offlinePage.evaluate(`document.querySelector('[data-testid="triangle-model-evidence"]')?.textContent.includes('rejection')`),
+    "cancelled One Triangle attempt is retained as a failure event",
+  );
+  const triangleCancelEvidence = await offlinePage.evaluate(`({
+    onlineHint: navigator.onLine,
+    rejectionRecorded: document.querySelector('[data-testid="triangle-model-evidence"]')?.textContent.includes('rejection'),
+    approvalEnabled: document.querySelector('[data-testid="button-triangle-model-approve"]')?.disabled === false,
+    ready: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText.includes('verified and loaded'),
+  })`);
+  assert.equal(triangleCancelEvidence.onlineHint, false);
+  assert.equal(triangleCancelEvidence.rejectionRecorded, true);
+  assert.equal(triangleCancelEvidence.approvalEnabled, false);
+  await offlinePage.evaluate(`Worker.prototype.postMessage = window.__triangleOriginalPostMessage`);
+  await loadSavedAndCompare(offlinePage);
+
+  await offlinePage.evaluate(`(() => {
+    window.__triangleVisibilityDescriptor = Object.getOwnPropertyDescriptor(document, 'visibilityState');
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => window.__triangleForceHidden ? 'hidden' : 'visible',
+    });
+    window.__triangleForceHidden = false;
+    window.__triangleRequestHeld = false;
+    window.__triangleOriginalPostMessage = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function(message, ...transfer) {
+      if (message?.type === 'triangle-compare') {
+        window.__triangleRequestHeld = true;
+        return;
+      }
+      return window.__triangleOriginalPostMessage.call(this, message, ...transfer);
+    };
+  })()`);
+  await clickElement(offlinePage, '[data-testid="button-triangle-run"]');
+  await waitFor(
+    () => offlinePage.evaluate(`window.__triangleRequestHeld === true`),
+    "One Triangle worker request pending before simulated background event",
+  );
+  await offlinePage.evaluate(`(() => {
+    window.__triangleForceHidden = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+  })()`);
+  await waitFor(
+    () => offlinePage.evaluate(`document.querySelector('[data-testid="triangle-model-evidence"]')?.textContent.includes('rejection')`),
+    "backgrounded One Triangle run is stopped and recorded",
+  );
+  const triangleBackgroundEvidence = await offlinePage.evaluate(`({
+    stoppedStatus: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText,
+    rejectionRecorded: document.querySelector('[data-testid="triangle-model-evidence"]')?.textContent.includes('rejection'),
+    approvalEnabled: document.querySelector('[data-testid="button-triangle-model-approve"]')?.disabled === false,
+  })`);
+  assert.match(triangleBackgroundEvidence.stoppedStatus, /not ready|Stopped/i);
+  assert.equal(triangleBackgroundEvidence.rejectionRecorded, true);
+  assert.equal(triangleBackgroundEvidence.approvalEnabled, false);
+  await offlinePage.evaluate(`(() => {
+    Worker.prototype.postMessage = window.__triangleOriginalPostMessage;
+    window.__triangleForceHidden = false;
+    if (window.__triangleVisibilityDescriptor) {
+      Object.defineProperty(document, 'visibilityState', window.__triangleVisibilityDescriptor);
+    } else {
+      delete document.visibilityState;
+    }
+  })()`);
+  await loadSavedAndCompare(offlinePage);
+  await clickElement(offlinePage, '[data-testid="button-triangle-run"]');
+  await waitFor(
+    () => offlinePage.evaluate(`document.querySelector('[data-testid="status-triangle-model"]')?.textContent?.includes('Actual local model execution finished')`),
+    "actual local F32/INT8-stored One Triangle inference while offline",
+  );
+  const offlineTriangleModelAudit = await offlinePage.evaluate(`(() => {
+    const result = document.querySelector('[data-testid="triangle-model-evidence"]');
+    const events = [...(result?.querySelectorAll('details li') || [])].map((item) => item.textContent);
+    const text = result?.innerText || '';
+    return {
+      status: document.querySelector('[data-testid="status-triangle-model"]')?.textContent,
+      f32HashPresent: /F32 model SHA-256\\s+[a-f0-9]{64}/i.test(text),
+      int8HashPresent: /INT8-stored SHA-256\\s+[a-f0-9]{64}/i.test(text),
+      backend: text.includes('JavaScript Web Worker'),
+      agreementSeparate: text.includes('Output agreement:'),
+      correctnessSeparate: text.includes('Correctness: F32'),
+      offlineHint: text.includes('navigator.onLine = false'),
+      candidateReported: text.includes('Candidate area') && text.includes('Candidate perimeter'),
+      eventTypes: events.join(' '),
+      exportEnabled: document.querySelector('[data-testid="button-triangle-export-evidence"]')?.disabled === false,
+      rawPromptOmitted: !JSON.stringify(events).includes('Measure this unitless triangle'),
+      online: navigator.onLine,
+    };
+  })()`);
+  assert.match(offlineTriangleModelAudit.status, /Actual local model execution finished/);
+  assert.equal(offlineTriangleModelAudit.f32HashPresent, true);
+  assert.equal(offlineTriangleModelAudit.int8HashPresent, true);
+  assert.equal(offlineTriangleModelAudit.backend, true);
+  assert.equal(offlineTriangleModelAudit.agreementSeparate, true);
+  assert.equal(offlineTriangleModelAudit.correctnessSeparate, true);
+  assert.equal(offlineTriangleModelAudit.offlineHint, true);
+  assert.equal(offlineTriangleModelAudit.candidateReported, true);
+  assert.match(offlineTriangleModelAudit.eventTypes, /proposal/);
+  assert.match(offlineTriangleModelAudit.eventTypes, /validation/);
+  assert.equal(offlineTriangleModelAudit.exportEnabled, true);
+  assert.equal(offlineTriangleModelAudit.rawPromptOmitted, true);
+  assert.equal(offlineTriangleModelAudit.online, false);
   const offlineChatOpen = await openChat(offlinePage);
   assert.match(offlineChatOpen.modelReady, /Local model ready/i);
   await offlinePage.evaluate(

@@ -2,6 +2,7 @@ export const OFFLINE_PHONE_SLICE_ID = "archon-g4lo-offline-phone-slice-01" as co
 export const OFFLINE_PHONE_SLICE_MATURITY = "HYPOTHESIZED" as const;
 export const OFFLINE_PHONE_SLICE_BRANCH = "prototype/offline-phone-slice-01" as const;
 export const TRIANGLE_PROTOCOL = "archon.triangle.v1" as const;
+export const TRIANGLE_RESULT_PROTOCOL = "archon.triangle.result.v1" as const;
 export const TRIANGLE_OPERATION = "triangle.measure" as const;
 export const TRIANGLE_INPUT_LIMIT_BYTES = 2_048;
 export const TRIANGLE_VALIDATION_TARGET_MS = 100;
@@ -36,6 +37,12 @@ export type TriangleMathResult = {
   area: number;
   perimeter: number;
   sideLengths: { ab: number; bc: number; ca: number };
+};
+
+export type TriangleModelCandidateEvaluation = {
+  status: "PASS" | "FAIL";
+  candidate: { area: number; perimeter: number } | null;
+  reasons: string[];
 };
 
 export type TriangleCandidate = {
@@ -420,6 +427,98 @@ export function calculateTriangleMathCore(state: CanonicalTriangleState): Triang
   }
   if (area === 0) throw new Error("Degenerate triangles are not accepted.");
   return { area, perimeter, sideLengths: { ab, bc, ca } };
+}
+
+export function createTriangleModelPrompt(state: CanonicalTriangleState): string {
+  const { A, B, C } = state.points;
+  return [
+    "Measure this unitless triangle:",
+    `A=(${JSON.stringify(A.x)},${JSON.stringify(A.y)})`,
+    `B=(${JSON.stringify(B.x)},${JSON.stringify(B.y)})`,
+    `C=(${JSON.stringify(C.x)},${JSON.stringify(C.y)})`,
+    `Return only JSON with schema "${TRIANGLE_RESULT_PROTOCOL}", numeric area, and numeric perimeter.`,
+  ].join(" ");
+}
+
+export async function prepareTriangleModelRequest(
+  input: { rawInput: string | Uint8Array; format: TriangleInputFormat },
+): Promise<{
+  state: CanonicalTriangleState;
+  canonicalState: string;
+  mathResult: TriangleMathResult;
+  inputBytes: number;
+  inputDigest: string;
+  stateDigest: string;
+  prompt: string;
+  promptBytes: number;
+}> {
+  const parsed = parseTriangleInput(input.rawInput, input.format);
+  const mathResult = calculateTriangleMathCore(parsed.state);
+  const canonicalState = canonicalTriangleState(parsed.state);
+  const prompt = createTriangleModelPrompt(parsed.state);
+  const promptBytes = new TextEncoder().encode(prompt).byteLength;
+  if (promptBytes > 512) {
+    throw new Error("The generated model prompt exceeds the 512-byte local runtime limit.");
+  }
+  return {
+    state: parsed.state,
+    canonicalState,
+    mathResult,
+    inputBytes: parsed.bytes.byteLength,
+    inputDigest: await sha256(parsed.bytes),
+    stateDigest: await digestText(canonicalState),
+    prompt,
+    promptBytes,
+  };
+}
+
+export function evaluateTriangleModelCandidate(
+  rawOutput: string | null,
+  mathResult: TriangleMathResult,
+): TriangleModelCandidateEvaluation {
+  if (rawOutput === null) {
+    return {
+      status: "FAIL",
+      candidate: null,
+      reasons: ["The model output was not valid UTF-8 text."],
+    };
+  }
+  try {
+    const parsed = new StrictJsonParser(rawOutput).parse();
+    const record = exactRecord(
+      parsed,
+      ["schema", "area", "perimeter"],
+      "Triangle model result",
+    );
+    if (record.schema !== TRIANGLE_RESULT_PROTOCOL) {
+      throw new Error(`Expected result schema ${TRIANGLE_RESULT_PROTOCOL}.`);
+    }
+    const area = finiteCoordinate(record.area, "area");
+    const perimeter = finiteCoordinate(record.perimeter, "perimeter");
+    const candidate = { area, perimeter };
+    const reasons: string[] = [];
+    if (!equalWithinTolerance(area, mathResult.area)) {
+      reasons.push("Model area does not match independent determinant recomputation.");
+    }
+    if (!equalWithinTolerance(perimeter, mathResult.perimeter)) {
+      reasons.push("Model perimeter does not match independent Euclidean recomputation.");
+    }
+    return {
+      status: reasons.length === 0 ? "PASS" : "FAIL",
+      candidate,
+      reasons,
+    };
+  } catch (error) {
+    return {
+      status: "FAIL",
+      candidate: null,
+      reasons: [
+        error instanceof Error
+          ? error.message
+          : "Model output did not match the strict result schema.",
+      ],
+    };
+  }
 }
 
 function equalWithinTolerance(actual: number, expected: number): boolean {
