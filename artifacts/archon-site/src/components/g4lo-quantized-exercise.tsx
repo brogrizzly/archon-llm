@@ -227,6 +227,8 @@ type WorkerMessage =
       readonly referenceDigest: string;
       readonly quantizedDigest: string;
       readonly runtimeBackend: string;
+      readonly promptTokenCounts: { readonly reference: number; readonly quantized: number };
+      readonly contextTokenLimits: { readonly reference: number; readonly quantized: number };
     }
   | { readonly type: "triangle-error"; readonly requestId: string; readonly message: string }
   | {
@@ -1257,6 +1259,39 @@ export function G4loQuantizedExercise({
   useEffect(() => {
     if (!triangleModelRuntimeRef) return;
     const runtime: TriangleModelRuntime = {
+      getIdentity: () => {
+        const verified = verifiedRuntimeIdentityRef.current;
+        if (
+          !workerReady ||
+          !verified ||
+          !manifest ||
+          verified.modelDigest !== manifest.files.quantized.sha256
+        ) {
+          return null;
+        }
+        return {
+          build: {
+            version: buildInfo.version === "unavailable" ? null : buildInfo.version,
+            commit: buildInfo.commit === "unavailable" ? null : buildInfo.commit,
+          },
+          runtimeBackend:
+            "JavaScript Web Worker · F32 reference plus row-wise INT8 stored weights dequantized for floating-point compute",
+          modelManifest: {
+            seed: manifest.seed,
+            parameterCount: manifest.parameter_count,
+            sourceCheckpointSha256: manifest.source_checkpoint_sha256,
+            tokenizerSha256: manifest.tokenizer_sha256,
+          },
+          modelDigests: {
+            reference: manifest.files.reference.sha256,
+            quantized: manifest.files.quantized.sha256,
+          },
+          contextTokenLimits: {
+            reference: manifest.architecture.context_length,
+            quantized: manifest.architecture.context_length,
+          },
+        };
+      },
       run: runTriangleModelComparison,
       cancel: cancelTriangleModelComparison,
     };
@@ -1268,8 +1303,11 @@ export function G4loQuantizedExercise({
     };
   }, [
     cancelTriangleModelComparison,
+    buildInfo,
+    manifest,
     runTriangleModelComparison,
     triangleModelRuntimeRef,
+    workerReady,
   ]);
   useEffect(() => {
     const previous = selectedFilesRef.current;
@@ -1372,6 +1410,14 @@ export function G4loQuantizedExercise({
             version: buildInfo.version === "unavailable" ? null : buildInfo.version,
             commit: buildInfo.commit === "unavailable" ? null : buildInfo.commit,
           },
+          modelManifest: {
+            seed: manifest?.seed ?? null,
+            parameterCount: manifest?.parameter_count ?? null,
+            sourceCheckpointSha256: manifest?.source_checkpoint_sha256 ?? null,
+            tokenizerSha256: manifest?.tokenizer_sha256 ?? null,
+          },
+          promptTokenCounts: message.promptTokenCounts,
+          contextTokenLimits: message.contextTokenLimits,
         });
       } else if (message.type === "triangle-error") {
         const pending = pendingTriangleRequestRef.current;

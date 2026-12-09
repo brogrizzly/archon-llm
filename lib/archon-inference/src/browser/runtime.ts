@@ -1356,6 +1356,13 @@ function encodePrompt(model: ArchonBrowserModel, prompt: string): number[] {
   return [model.tokenizer.bosId, ...tokenIds];
 }
 
+export function countLocalPromptTokens(
+  model: ArchonBrowserModel,
+  prompt: string,
+): number {
+  return encodePrompt(model, prompt).length;
+}
+
 function decodeOutput(
   model: ArchonBrowserModel,
   tokenIds: readonly number[],

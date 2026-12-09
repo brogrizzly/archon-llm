@@ -35,6 +35,9 @@ function renderOfflinePhoneSlice01({ evidence = false } = {}) {
       `  <h2 id="offline-phone-slice-evidence-title">${escapeHtml(copy.heading)}</h2>`,
       `  <p>${escapeHtml(copy.summary)}</p>`,
       `  <ul class="grid">${statuses}</ul>`,
+      `  <h3>${escapeHtml(copy.reproductionHeading)}</h3>`,
+      `  <p>${escapeHtml(copy.reproductionSummary)}</p>`,
+      `  <p>${escapeHtml(copy.reproductionAcceptance)}</p>`,
       `  <p class="runtime-note">${escapeHtml(copy.notProof)}</p>`,
       `  <nav aria-label="One Triangle research checkpoint"><a href="/labs/#offline-phone-slice-01">Open the interactive Device Lab fixture</a> · <a href="${docsHref}">${escapeHtml(copy.documentationLinkLabel)}</a></nav>`,
       `</section>`,
@@ -46,6 +49,7 @@ function renderOfflinePhoneSlice01({ evidence = false } = {}) {
     `<tr><th scope="row">${escapeHtml(label)}</th><td>${escapeHtml(status)}</td></tr>`,
   ).join("\n");
   const resourceTargets = copy.resourceTargets.map((target) => `<li>${escapeHtml(target)}</li>`).join("\n");
+  const reproductionSteps = copy.reproductionSteps.map((step) => `<li>${escapeHtml(step)}</li>`).join("\n");
   const stages = copy.statuses.map(({ label, value }) =>
     `<article class="panel"><h3>${escapeHtml(label)}</h3><p>${escapeHtml(value)}</p></article>`,
   ).join("\n");
@@ -66,6 +70,7 @@ function renderOfflinePhoneSlice01({ evidence = false } = {}) {
     `  <div class="table-scroll" role="region" tabindex="0" aria-label="Slice 01 comparison modes"><table><caption>Actual local BPE comparison reuses the verified shared browser worker; canonical G4LO integration remains proposed.</caption><thead><tr><th scope="col">Mode</th><th scope="col">Status</th></tr></thead><tbody>${modes}</tbody></table></div>`,
     `  <h3>${escapeHtml(copy.statusHeading)}</h3><div class="grid">${stages}</div>`,
     `  <h3>${escapeHtml(copy.resourceHeading)}</h3><ul>${resourceTargets}</ul>`,
+    `  <h3>${escapeHtml(copy.reproductionHeading)}</h3><p>${escapeHtml(copy.reproductionSummary)}</p><ol>${reproductionSteps}</ol><p>${escapeHtml(copy.reproductionAcceptance)}</p>`,
     `  <h3>${escapeHtml(copy.physicalHeading)}</h3><p>${escapeHtml(copy.physicalProtocol)}</p>`,
     `  <p class="runtime-note">${escapeHtml(copy.integrityBoundary)}</p>`,
     `  <p>${escapeHtml(copy.notProof)}</p>`,

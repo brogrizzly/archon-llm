@@ -94,6 +94,10 @@ and model output. Human approval labels evidence only and does not commit state.
 Physical Safari, cold-launch, VoiceOver, battery, thermal, and iPhone timing
 evidence remain pending. See
 `docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md`.
+Independent clean-environment reproduction without the owner's account or a
+proprietary AI service is mandatory; export pinned build/model identity, runtime,
+seed, fixtures, tolerances, repeated trials, and failures. Third-party
+replication remains pending.
 The public BPE files are CC0, data-only downloads with pinned hashes and are not
 automatically cached. The 4 December production audit at
 `76fbdddbef74` is historical. On 7 December, production was found behind the

@@ -333,6 +333,132 @@ for this fixture. It cannot activate a G4LO state change. Anchor binding,
 canonical MathCore, ProofGate, Watch, authenticated authorization, and durable
 Ledger integration are not implemented by this slice.
 
+### Mandatory independent reproducibility contract
+
+Independent reproducibility is a release requirement for this experiment, not
+an optional future enhancement. A person who does not have the owner's account
+and does not use a proprietary AI service must be able to run the deterministic
+fixture and reproduce or independently replicate the model/device comparisons
+using public, redistributable, pinned artifacts.
+
+The current public BPE manifest identifies the 94,528-parameter model, training
+seed `7331`, tokenizer digest, source-checkpoint digest, and both public
+CC0-1.0 weight files. The published manifest currently specifies:
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| F32 reference weights | 384,120 | `755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69` |
+| Experimental row-wise INT8-stored weights | 108,472 | `675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd` |
+| Training source checkpoint | — | `34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593` |
+| Tokenizer | — | `46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137` |
+
+Before each run, compare the loaded file hashes and byte lengths to the manifest.
+SHA-256 confirms byte identity, not authenticity; the public source commit and
+manifest must also be pinned. The browser comparison uses deterministic argmax
+generation and records the training seed separately from inference settings.
+The worker counts prompt tokens with the verified model tokenizer and rejects
+the run if prompt plus requested output exceeds the model's 64-token context.
+The outer generated-prompt limit remains 512 UTF-8 bytes; passing that byte
+limit alone does not imply the model-context check will pass.
+The exported JSON records the build commit, model file and checkpoint/tokenizer
+hashes, seed, runtime backend, browser user-agent/version, fixed input/state
+digests, per-candidate output SHA-256/UTF-8 byte lengths/finish reasons,
+acceptance rules, timings, decisions, failures, and nullable physical
+telemetry. It omits raw prompt/output text. Every model event is retained in
+session memory; after 600 evidence events the UI refuses another run until the
+complete JSON is exported, rather than silently dropping old failures.
+
+#### Exact reproducibility versus replication
+
+- Exact deterministic checks require the same source/build identity, canonical
+  input/state bytes, model/tokenizer hashes, and the same deterministic fixture
+  result. The triangle uses integer coordinates `A=(0,0)`, `B=(4,0)`,
+  `C=(0,3)` and must produce area `6` and perimeter `12`.
+- Geometry acceptance uses
+  `|actual − expected| ≤ 1e−12 × max(1, |expected|)`. The fixed integer
+  geometry is exactly representable in binary64; the small tolerance is a
+  numerical guard for the independent calculation, not an allowance for model
+  quality or arithmetic error.
+- Model output agreement means exact equality of generated text and finish
+  reason. It is reported separately from strict-schema correctness and
+  independent geometry validation. Agreement alone never passes correctness.
+- Performance has no declared pass threshold. Run at least three supervised
+  trials per condition; report each trial, all failed/stopped runs, median and
+  range, and exact browser/device/build/model identifiers. Do not compare raw
+  timings across devices as if they should match.
+- Deterministic replay, statistical replication across seeds/examples, and
+  device-performance repeatability are distinct evidence classes. Report
+  missing seeds, missing telemetry, and unavailable devices as unknown, not
+  passes.
+
+#### Clean-environment reproduction
+
+Use a clean checkout at the exact `build.commit` value in the exported evidence.
+The current documented toolchain is Node.js `24.22.3` and pnpm `10.26.1`;
+record actual versions if they differ. The website build also needs Python 3.13
+and the pinned PyTorch dependency listed in `archon/requirements.txt`, because
+the build regenerates the public model files from the tracked checkpoint.
+
+```sh
+git clone https://github.com/brogrizzly/archon-llm.git
+cd archon-llm
+git checkout <build.commit from the exported evidence>
+pnpm install --frozen-lockfile
+python3 -m pip install -r archon/requirements.txt
+PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build
+pnpm --filter @workspace/archon-inference run test
+pnpm run typecheck
+```
+
+For a local build, the public CC0 model files must be provisioned from the
+project's public Offline Model Bench or rebuilt from the documented checkpoint;
+verify their hashes before use. A clean browser profile can run the fixture
+without an owner account or AI API key. In the website, load the public F32 and
+INT8-stored files explicitly, confirm both digests, then run the fixed triangle.
+For cold-offline trials, provision first, save the verified files, disconnect
+the network, relaunch, and preserve both success and failure exports. The
+`navigator.onLine` value is only a browser hint; it does not prove zero device
+traffic.
+
+The JSON schema is `archon.triangle-model-evidence.v1`. It includes fixture
+definition, tolerance and rule, clean-environment prerequisites/commands,
+runtime information, per-attempt proposal/validation/rejection/authorization
+events, model/build hashes, per-candidate output hashes and finish reasons,
+timing, and failure details. The raw prompt and generated text remain omitted.
+Do not remove failed trials when calculating repeated-trial summaries.
+
+Independent third-party clean-checkout replication has **not** yet been
+reported. A successful test in the maintainer's Replit workspace or its
+Chromium automation does not satisfy that requirement. Physical iPhone, Safari,
+VoiceOver, cold relaunch, battery, thermal, and resource results also remain
+pending.
+
+#### Maintainer-workspace verification (9 December 2026)
+
+- `pnpm run typecheck` passed.
+- `pnpm run test` passed: Anchor core 21 tests, Archon inference 122 tests, and
+  Python 82 tests. Website static checks also passed, including the 68-assertion
+  Day 27 suite, 14 benchmark-import checks, and the seven-locale/five-stage
+  learning-journey contract.
+- The production website build completed. It reports a 515.62 kB minified
+  application JavaScript chunk (159.73 kB gzip), above the 500 kB warning; this
+  is an open bundle-size optimization item, not a test failure.
+- Chromium 155 PWA automation passed the four routes at 390×844 and 1440×1000,
+  with JavaScript both enabled and disabled (16 route/mode combinations). It
+  exercised verified public model files, background/cancel behavior, offline
+  relaunch and actual local One Triangle inference, a corrupted saved-weight
+  rejection/recovery, and separate output-agreement/correctness fields. The
+  automated browser is not physical Safari or an independent device.
+- A prompt/context mismatch found during the earlier browser run was preserved
+  as a test failure and corrected: a prompt that passed the UTF-8 byte limit
+  still exceeded the model's 64-token context. The current worker counts tokens
+  with the loaded tokenizer before inference and rejects requests whose prompt
+  plus output cap exceeds context.
+- A clean isolated checkout reproduction is still being checked; independent
+  third-party reproduction remains pending. No production deployment or GitHub
+  push was performed for these changes. Physical iPhone, VoiceOver, battery,
+  temperature, and energy results remain unknown.
+
 ### Workspace handoff for the physical iPhone
 
 This is a manual protocol, not a claim of completed device validation:

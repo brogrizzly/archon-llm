@@ -138,7 +138,9 @@ floating-point compute. The experiment does not download weights, and candidate
 outputs are independently checked against the triangle fixture. It does not
 claim direct Anchor/G4LO integration or native INT8 arithmetic; evidence remains
 in page memory until explicit JSON export. Physical Safari, offline cold launch,
-VoiceOver, battery, thermal, and physical timing remain pending. Read
+VoiceOver, battery, thermal, and physical timing remain pending. Independent
+clean-environment reproduction without the owner's account or proprietary AI
+service is mandatory; third-party replication remains pending. Read
 [`docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md`](docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md)
 before changing this experiment.
 

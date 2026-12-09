@@ -1475,7 +1475,7 @@ try {
       path: "/labs/",
       key: "labs",
       heading: "Offline model bench.",
-      required: ["Dequantized F32 compute", "54,096-parameter count pilot", "Backpropagation Lab", "One Triangle"],
+      required: ["Dequantized F32 compute", "54,096-parameter count pilot", "Backpropagation Lab", "One Triangle", "Independent reproduction is mandatory"],
     },
     {
       path: "/math/",
@@ -1499,6 +1499,13 @@ try {
           page,
           new URL(spec.path, baseUrl).href,
           `${spec.path} ${width}px ${javascriptEnabled ? "JavaScript" : "no-JavaScript"} visual audit`,
+        );
+        await waitFor(
+          () => page.evaluate(`(() => {
+            const text = document.querySelector('main')?.innerText?.toLocaleLowerCase() ?? '';
+            return ${JSON.stringify(spec.required.map((item) => item.toLocaleLowerCase()))}.every((item) => text.includes(item));
+          })()`),
+          `${spec.path} key content (${javascriptEnabled ? "JS" : "no JS"})`,
         );
         const audit = await waitFor(
           () => page.evaluate(`(() => {
@@ -1583,7 +1590,7 @@ try {
       const state = {
         open: details?.open === true,
         summaryFocused: details?.querySelector('summary') === document.activeElement,
-        languageControl: Boolean(details?.querySelector('[aria-label*="Language"]')),
+        languageControl: Boolean(details?.querySelector('#site-language')),
         visibility: document.visibilityState,
       };
       return state.open && state.languageControl ? state : null;
@@ -2626,6 +2633,13 @@ try {
        Boolean(document.querySelector('#benchmark-lab'))`,
     ),
     "Device Lab link opened /labs/ with its benchmark available",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(
+      document.querySelector('[data-testid="runtime-caveat-compare"]') &&
+      document.querySelector('[data-testid="runtime-caveat-benchmark"]')
+    )`),
+    "hydrated runtime caveats appeared before model controls",
   );
   const runtimeCaveats = await onlinePage.evaluate(`(() => {
     const expected = 'Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.';
@@ -4047,11 +4061,14 @@ try {
   const triangleCancelEvidence = await offlinePage.evaluate(`({
     onlineHint: navigator.onLine,
     rejectionRecorded: document.querySelector('[data-testid="triangle-model-evidence"]')?.textContent.includes('rejection'),
+    identityRecorded: document.querySelector('[data-testid="triangle-model-evidence"]')?.textContent.includes('runtimeIdentity') &&
+      document.querySelector('[data-testid="triangle-model-evidence"]')?.textContent.includes('modelDigests'),
     approvalEnabled: document.querySelector('[data-testid="button-triangle-model-approve"]')?.disabled === false,
     ready: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText.includes('verified and loaded'),
   })`);
   assert.equal(triangleCancelEvidence.onlineHint, false);
   assert.equal(triangleCancelEvidence.rejectionRecorded, true);
+  assert.equal(triangleCancelEvidence.identityRecorded, true);
   assert.equal(triangleCancelEvidence.approvalEnabled, false);
   await offlinePage.evaluate(`Worker.prototype.postMessage = window.__triangleOriginalPostMessage`);
   await loadSavedAndCompare(offlinePage);
@@ -4106,8 +4123,13 @@ try {
   await loadSavedAndCompare(offlinePage);
   await clickElement(offlinePage, '[data-testid="button-triangle-run"]');
   await waitFor(
-    () => offlinePage.evaluate(`document.querySelector('[data-testid="status-triangle-model"]')?.textContent?.includes('Actual local model execution finished')`),
-    "actual local F32/INT8-stored One Triangle inference while offline",
+    () => offlinePage.evaluate(`(() => {
+      const status = document.querySelector('[data-testid="status-triangle-model"]')?.textContent ?? '';
+      const failure = document.querySelector('[data-testid="error-triangle-run"]')?.textContent ?? '';
+      return status.includes('Actual local model execution finished') ||
+        status.includes('failed or was stopped') ? { status, failure } : null;
+    })()`),
+    "actual local F32/INT8-stored One Triangle inference or recorded failure while offline",
   );
   const offlineTriangleModelAudit = await offlinePage.evaluate(`(() => {
     const result = document.querySelector('[data-testid="triangle-model-evidence"]');
@@ -4115,6 +4137,7 @@ try {
     const text = result?.innerText || '';
     return {
       status: document.querySelector('[data-testid="status-triangle-model"]')?.textContent,
+      error: document.querySelector('[data-testid="error-triangle-run"]')?.textContent,
       f32HashPresent: /F32 model SHA-256\\s+[a-f0-9]{64}/i.test(text),
       int8HashPresent: /INT8-stored SHA-256\\s+[a-f0-9]{64}/i.test(text),
       backend: text.includes('JavaScript Web Worker'),
@@ -4122,13 +4145,21 @@ try {
       correctnessSeparate: text.includes('Correctness: F32'),
       offlineHint: text.includes('navigator.onLine = false'),
       candidateReported: text.includes('Candidate area') && text.includes('Candidate perimeter'),
+      promptTokenCountReported: text.includes('Prompt tokens / context'),
+      modelSeedReported: text.includes('Model training seed') && text.includes('7331'),
+      outputDigestReported: events.join(' ').includes('candidateOutputs') &&
+        events.join(' ').includes('"sha256"'),
       eventTypes: events.join(' '),
       exportEnabled: document.querySelector('[data-testid="button-triangle-export-evidence"]')?.disabled === false,
-      rawPromptOmitted: !JSON.stringify(events).includes('Measure this unitless triangle'),
+      rawPromptOmitted: !JSON.stringify(events).includes('A0,0 B4,0 C0,3'),
       online: navigator.onLine,
     };
   })()`);
-  assert.match(offlineTriangleModelAudit.status, /Actual local model execution finished/);
+  assert.match(
+    offlineTriangleModelAudit.status,
+    /Actual local model execution finished/,
+    JSON.stringify(offlineTriangleModelAudit),
+  );
   assert.equal(offlineTriangleModelAudit.f32HashPresent, true);
   assert.equal(offlineTriangleModelAudit.int8HashPresent, true);
   assert.equal(offlineTriangleModelAudit.backend, true);
@@ -4136,6 +4167,13 @@ try {
   assert.equal(offlineTriangleModelAudit.correctnessSeparate, true);
   assert.equal(offlineTriangleModelAudit.offlineHint, true);
   assert.equal(offlineTriangleModelAudit.candidateReported, true);
+  assert.equal(offlineTriangleModelAudit.promptTokenCountReported, true);
+  assert.equal(offlineTriangleModelAudit.modelSeedReported, true);
+  assert.equal(
+    offlineTriangleModelAudit.outputDigestReported,
+    true,
+    JSON.stringify(offlineTriangleModelAudit),
+  );
   assert.match(offlineTriangleModelAudit.eventTypes, /proposal/);
   assert.match(offlineTriangleModelAudit.eventTypes, /validation/);
   assert.equal(offlineTriangleModelAudit.exportEnabled, true);

@@ -6,6 +6,7 @@ export {
 
 export {
   generateG4loGeometryFixture,
+  countLocalPromptTokens,
   generateLocalOutput,
   OFFLINE_TENSOR_SHAPES,
   PUBLIC_BPE_BUNDLE_PINS,

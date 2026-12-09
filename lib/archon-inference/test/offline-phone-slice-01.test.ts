@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   TRIANGLE_INPUT_LIMIT_BYTES,
   TRIANGLE_JSON_FIXTURE,
+  TRIANGLE_MODEL_CONTEXT_TOKENS,
   TRIANGLE_TEXT_FIXTURE,
   activateTriangleReceipt,
   appendTriangleLedgerEvent,
@@ -47,6 +48,15 @@ describe("Archon × G4LO Offline Phone Slice 01 — One Triangle", () => {
     });
     assert.equal(prepared.inputBytes, new TextEncoder().encode(TRIANGLE_JSON_FIXTURE).byteLength);
     assert.ok(prepared.promptBytes <= 512);
+    assert.ok(prepared.promptBytes + 1 + 4 <= TRIANGLE_MODEL_CONTEXT_TOKENS);
+    await assert.rejects(
+      () => prepareTriangleModelRequest({
+        rawInput: TRIANGLE_JSON_FIXTURE,
+        format: "json",
+        maxGeneratedTokens: 17,
+      }),
+      /1–16 token model cap/,
+    );
     assert.deepEqual(prepared.mathResult, {
       area: 6,
       perimeter: 12,

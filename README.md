@@ -85,8 +85,10 @@ about current Archon capabilities.
   includes a no-download nibble-packing explainer.
 - [`docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md`](docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md) —
   the One Triangle interface audit, strict input contract, deterministic and
-  adversarial evidence, actual local BPE comparison design, 18 acceptance
-  tests, and pending physical-device protocol.
+  adversarial evidence, actual local BPE comparison design, mandatory
+  clean-environment reproducibility contract, pinned model hashes, explicit
+  tolerances, 18 acceptance tests, and pending independent and physical-device
+  replication.
 - [`docs/research/direct-utf8-pilot-postmortem-2026-12-08.md`](docs/research/direct-utf8-pilot-postmortem-2026-12-08.md) —
   the direct UTF-8 counting pilot's observed failures, unknown cause,
   hypotheses, and proposed controlled ablations.
