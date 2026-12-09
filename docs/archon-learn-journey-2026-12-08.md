@@ -15,12 +15,13 @@ appears before the five-stage learning journey:
 1. **Discover** — conventional software, learned prediction, and probability.
 2. **Understand** — parameters, tokens versus UTF-8 bytes, training, and
    inference.
-3. **Experiment** — a supplied next-word probability example and a hypothetical
-   raw-weight size calculator.
-4. **Inspect** — hallucinations, one bounded G4LO geometry check, the proposed
-   Triangle Doctrine, and human authorization.
-5. **Launch** — the existing hosted text demo, local Device Lab, and static
-   mathematics guide, with their limitations stated.
+3. **One Triangle** — the fixed 3–4–5 example, with links to the bounded
+   deterministic and adversarial software experiment in the Device Lab.
+4. **Inspect** — hallucinations, the proposed Triangle Doctrine, and human
+   authorization.
+5. **Experiment** — the illustrative next-word example and hypothetical
+   raw-weight size calculator, plus links to the hosted text demo, Device Lab,
+   and static mathematics guide.
 
 The homepage and guided explanation also carry Archon's central research
 question, exactly:
@@ -34,9 +35,13 @@ is not a proven result; coordination could instead increase energy use. Archon
 has no current evidence that distributed small models save electricity.
 
 Every lesson has a plain-language explanation, everyday example, exercise, and
-an explanation of how the idea relates to Archon. Readers can switch among
-beginner, intermediate, and technical explanations, move forward and back, use
-glossary links, and request browser/device read-aloud. The current stage,
+an explanation of how the idea relates to Archon. The three reading levels
+change both the explanation and the page interaction: **Beginner** adds a
+guided glossary activity that opens and focuses a relevant term; **Intermediate**
+shows the step-by-step area and perimeter calculation; **Technical** exposes the
+strict `archon.triangle.v1` JSON example, UTF-8 byte limit, and direct Device Lab
+link. Readers can move forward and back, use glossary links, and request
+browser/device read-aloud. The current stage,
 reading level, and glossary-open preference are stored locally in browser
 `localStorage`; if storage is unavailable, the journey remains usable in that
 tab.
@@ -115,19 +120,20 @@ unproven small-model energy hypothesis in both interactive and static HTML;
 the Spanish language selection across a reload; the
 illustrative probability and storage controls; and the hosted demo without
 loading the local benchmark or model weights on the first view. The measured
-first view transferred 681,689 bytes, including 490,137 JavaScript bytes;
-first contentful paint was 376 ms and the app-ready marker was 703 ms in this
-browser run. These are one-run local browser measurements, not a device or
-production benchmark.
+first view transferred 708,386 bytes, including 513,695 JavaScript bytes;
+first contentful paint was 300 ms and the app-ready marker was 629 ms in this
+browser run. The main JavaScript bundle remains above 500 kB. These are one-run
+local browser measurements, not a device or production benchmark.
 
 `pnpm run typecheck` passed. `pnpm run test` passed: Anchor core 21/21,
-inference 102/102, and Python 82/82; all website static/content suites passed,
+inference 120/120, and Python 82/82; all website static/content suites passed,
 including seven-locale/147-glossary-entry coverage and the new five-stage
-no-JavaScript render check. `pnpm --filter @workspace/archon-site run test:pwa`
-passed, including the route/viewport matrix, language persistence, keyboard
-accessibility checks, offline shell behavior, model-file integrity/recovery,
-and a simulated background-stop test. Browser-generated model text remains raw
-pilot output, not a quality result.
+no-JavaScript render check. The PWA suite passed all 16 combinations of four
+routes, two viewport sizes, and JavaScript on/off; it also passed direct no-JS
+One Triangle navigation and interactive run, approval, replay, and rollback.
+Language persistence, keyboard navigation, offline shell behavior, model-file
+integrity/recovery, and a simulated background-stop test passed. Browser-generated
+model text remains raw pilot output, not a quality result.
 
 The screenshots were reviewed at 390 × 844 and 1440 × 1000. The purple A and
 `archon.` wordmark, Bigfoot header decal, compact evidence grid, and C64 palette
