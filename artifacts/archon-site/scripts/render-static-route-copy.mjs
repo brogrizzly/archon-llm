@@ -35,6 +35,9 @@ function renderOfflinePhoneSlice01({ evidence = false } = {}) {
       `  <h2 id="offline-phone-slice-evidence-title">${escapeHtml(copy.heading)}</h2>`,
       `  <p>${escapeHtml(copy.summary)}</p>`,
       `  <ul class="grid">${statuses}</ul>`,
+      `  <h3>${escapeHtml(copy.reproductionHeading)}</h3>`,
+      `  <p>${escapeHtml(copy.reproductionSummary)}</p>`,
+      `  <p>${escapeHtml(copy.reproductionAcceptance)}</p>`,
       `  <p class="runtime-note">${escapeHtml(copy.notProof)}</p>`,
       `  <nav aria-label="One Triangle research checkpoint"><a href="/labs/#offline-phone-slice-01">Open the interactive Device Lab fixture</a> · <a href="${docsHref}">${escapeHtml(copy.documentationLinkLabel)}</a></nav>`,
       `</section>`,
@@ -46,6 +49,7 @@ function renderOfflinePhoneSlice01({ evidence = false } = {}) {
     `<tr><th scope="row">${escapeHtml(label)}</th><td>${escapeHtml(status)}</td></tr>`,
   ).join("\n");
   const resourceTargets = copy.resourceTargets.map((target) => `<li>${escapeHtml(target)}</li>`).join("\n");
+  const reproductionSteps = copy.reproductionSteps.map((step) => `<li>${escapeHtml(step)}</li>`).join("\n");
   const stages = copy.statuses.map(({ label, value }) =>
     `<article class="panel"><h3>${escapeHtml(label)}</h3><p>${escapeHtml(value)}</p></article>`,
   ).join("\n");
@@ -66,11 +70,12 @@ function renderOfflinePhoneSlice01({ evidence = false } = {}) {
     `  <div class="table-scroll" role="region" tabindex="0" aria-label="Slice 01 comparison modes"><table><caption>Actual local BPE comparison reuses the verified shared browser worker; canonical G4LO integration remains proposed.</caption><thead><tr><th scope="col">Mode</th><th scope="col">Status</th></tr></thead><tbody>${modes}</tbody></table></div>`,
     `  <h3>${escapeHtml(copy.statusHeading)}</h3><div class="grid">${stages}</div>`,
     `  <h3>${escapeHtml(copy.resourceHeading)}</h3><ul>${resourceTargets}</ul>`,
+    `  <h3>${escapeHtml(copy.reproductionHeading)}</h3><p>${escapeHtml(copy.reproductionSummary)}</p><ol>${reproductionSteps}</ol><p>${escapeHtml(copy.reproductionAcceptance)}</p>`,
     `  <h3>${escapeHtml(copy.physicalHeading)}</h3><p>${escapeHtml(copy.physicalProtocol)}</p>`,
     `  <p class="runtime-note">${escapeHtml(copy.integrityBoundary)}</p>`,
     `  <p>${escapeHtml(copy.notProof)}</p>`,
     `  <nav aria-label="One Triangle documentation"><a href="/evidence/#offline-phone-slice-evidence">${escapeHtml(copy.evidenceLinkLabel)}</a> · <a href="${docsHref}">${escapeHtml(copy.documentationLinkLabel)}</a></nav>`,
-    `  <p>JavaScript is required for interactive experiments. The actual local comparison additionally requires explicit verified model loading in Offline Model Bench and does not download weights automatically. The no-JavaScript guide remains readable but cannot run inference.</p>`,
+      `  <p>JavaScript is required for interactive experiments. Browser-local inference retrieves public model weights only after the visitor starts it, then checks their pinned integrity. The no-JavaScript guide remains readable but cannot run inference.</p>`,
     `</section>`,
   ].join("\n");
 }
@@ -145,6 +150,21 @@ function renderInt4ResearchSection() {
     `    <p>${escapeHtml(int4Copy.governanceNote)}</p><p>${escapeHtml(int4Copy.limitsNote)}</p></details>`,
     '  <p><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-int4-research-directions-2026-12-08.md">Read the dated INT4 research checkpoint</a></p>',
     '</section>',
+  ].join("\n");
+}
+
+function renderImplementationRoadmap() {
+  const roadmap = copy.research.implementationRoadmap;
+  const stages = roadmap.stages.map((stage, index) =>
+    `<li class="panel"><p class="kicker">${String(index + 1).padStart(2, "0")} · ${escapeHtml(stage.status)}</p><h3>${escapeHtml(stage.title)}</h3><p>${escapeHtml(stage.body)}</p></li>`,
+  ).join("\n");
+  return [
+    '<section id="implementation-roadmap" class="panel" aria-labelledby="implementation-roadmap-title">',
+    `  <p class="kicker">RESEARCH PATH · STATUS KEPT EXPLICIT</p>`,
+    `  <h2 id="implementation-roadmap-title">${escapeHtml(roadmap.heading)}</h2>`,
+    `  <p>${escapeHtml(roadmap.intro)}</p>`,
+    `  <ol class="grid">${stages}</ol>`,
+    `</section>`,
   ].join("\n");
 }
 
@@ -375,6 +395,20 @@ await renderMarkedSection(
   "<!-- ARCHON_OFFLINE_PHONE_SLICE_EVIDENCE_END -->",
   renderOfflinePhoneSlice01({ evidence: true }),
   "One Triangle Evidence",
+);
+await renderMarkedSection(
+  "public/evidence/index.html",
+  "<!-- ARCHON_IMPLEMENTATION_ROADMAP_START -->",
+  "<!-- ARCHON_IMPLEMENTATION_ROADMAP_END -->",
+  renderImplementationRoadmap(),
+  "implementation roadmap",
+);
+await renderMarkedSection(
+  "public/research/index.html",
+  "<!-- ARCHON_IMPLEMENTATION_ROADMAP_START -->",
+  "<!-- ARCHON_IMPLEMENTATION_ROADMAP_END -->",
+  renderImplementationRoadmap(),
+  "implementation roadmap",
 );
 
 console.log("Rendered static One Triangle explainer for Labs and Evidence.");

@@ -8,7 +8,7 @@
     "pageTitle": "Research & testing",
     "subtitle": "Keep the result beside the limit.",
     "intro": "Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.",
-    "languageScope": "Research & testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The hosted text demo and Device Lab are in English.",
+    "languageScope": "Research & testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.",
     "evidenceHeading": "What the evidence says so far",
     "evidenceCards": [
       {
@@ -26,6 +26,47 @@
       "Release checks to keep open: deployment/build parity; model size and hash verification; saved-weight retention and corruption recovery; airplane-mode inference; physical timing, battery and thermal observations; concurrent workloads; independent math checks; safety; accessibility; and generated-mockup comparison.",
       "Browser tests do not substitute for iPhone Safari Home Screen, VoiceOver, airplane-mode, battery, thermal, or timing checks on the actual phone."
     ],
+    "implementationRoadmap": {
+      "heading": "A staged route from deterministic foundations to larger experiments",
+      "intro": "This is a research roadmap, not a promise that each stage is complete. Prototype fixtures and browser tests do not establish canonical Anchor integration, useful model capability, lower energy, or physical-device readiness.",
+      "stages": [
+        {
+          "title": "Deterministic Anchor semantics and MathCore",
+          "status": "Partial · prototype fixtures only",
+          "body": "Keep the math definition explicit, resolve policy semantics before claiming canonical Anchor behavior, and verify checkable geometry independently."
+        },
+        {
+          "title": "Actual small-model weight updates",
+          "status": "Proposed · not implemented",
+          "body": "Move from hand-built analytical patches to independently trained, reproducible weight updates only after the governing interfaces and rollback evidence are ready."
+        },
+        {
+          "title": "Quantization evaluation",
+          "status": "Partial · stored INT8 with F32 compute",
+          "body": "Compare the same public BPE weights and tasks. The current browser path dequantizes stored INT8 weights for floating-point arithmetic; it is not native INT8 inference."
+        },
+        {
+          "title": "Offline inference runtime",
+          "status": "Implemented in browser prototype · physical acceptance pending",
+          "body": "The site can verify and run public pilot weights in a browser worker and save them locally by user choice. Safari cold-launch and airplane-mode behavior still require real-device checks."
+        },
+        {
+          "title": "Governed inference",
+          "status": "Proposed · no canonical ProofGate/Ledger integration",
+          "body": "Connect proposals to independent checks, ProofGate, explicit human authorization, and an append-only Ledger only when the real interfaces and authorization semantics are available."
+        },
+        {
+          "title": "Controlled scaling",
+          "status": "Proposed · experiments not yet run",
+          "body": "Increase model, workload, and device scope through matched, bounded experiments. Preserve failures and report resource measurements only when actually observed."
+        },
+        {
+          "title": "Independent 2B training",
+          "status": "Future research · counted design only",
+          "body": "The 2B parameter design has been counted but not trained. Training is a later research possibility, not an existing model or release commitment."
+        }
+      ]
+    },
     "computeDirection": {
       "eyebrow": "8 December 2026 · research checkpoint, not implementation",
       "heading": "Compare compute paths, not backend labels",

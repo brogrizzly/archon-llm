@@ -6,7 +6,6 @@ import {
   useAccessibilityPreferences,
   type SiteLanguage,
 } from '@/components/accessibility-settings';
-import { getPwaInstallCopy } from '@/components/pwa-install-copy';
 import { LearnJourney } from '@/components/learn-journey';
 import { getLearnJourneyContent } from '@/components/learn-journey-content';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
@@ -40,9 +39,6 @@ const PublicDemo = lazy(() =>
 );
 const EvidencePilotPreview = lazy(() =>
   import('@/components/evidence-pilot-preview').then((module) => ({ default: module.EvidencePilotPreview })),
-);
-const OfflinePilotExperience = lazy(() =>
-  import('@/components/offline-pilot-experience').then((module) => ({ default: module.OfflinePilotExperience })),
 );
 const G4loQuantizedExercise = lazy(() =>
   import('@/components/g4lo-quantized-exercise').then((module) => ({ default: module.G4loQuantizedExercise })),
@@ -104,7 +100,7 @@ const homePresentation: Record<SiteLanguage, {
     subtitle: "Small enough to run. Transparent enough to inspect. Rigorous enough to test.",
     destinationsTitle: "Explore Archon",
     destinations: [
-      { title: "Run Archon", detail: "Hosted text pilot · Replit + internet" },
+      { title: "Run Archon", detail: "Browser-local pilot · retrieve on request" },
       { title: "Research & testing", detail: "Seven proposed rounds · evidence kept separate" },
       { title: "Explore Anchor", detail: "Math notes · formula unresolved" },
       { title: "Device Lab", detail: "Browser tests · phone checks manual" },
@@ -124,7 +120,7 @@ const homePresentation: Record<SiteLanguage, {
     subtitle: "Small enough to run. Transparent enough to inspect. Rigorous enough to test.",
     destinationsTitle: "Explore Archon",
     destinations: [
-      { title: "Run Archon", detail: "Hosted text pilot · Replit + internet" },
+      { title: "Run Archon", detail: "Browser-local pilot · retrieve on request" },
       { title: "Research & testing", detail: "Seven proposed rounds · evidence kept separate" },
       { title: "Explore Anchor", detail: "Maths notes · formula unresolved" },
       { title: "Device Lab", detail: "Browser tests · phone checks manual" },
@@ -144,7 +140,7 @@ const homePresentation: Record<SiteLanguage, {
     subtitle: "Lo bastante pequeño para ejecutarse. Transparente para inspeccionarlo. Riguroso para probarlo.",
     destinationsTitle: "Explora Archon",
     destinations: [
-      { title: "Ejecutar Archon", detail: "Texto en Replit · requiere internet" },
+      { title: "Ejecutar Archon", detail: "Modelo local del navegador · descargar al solicitarlo" },
       { title: "Investigación y pruebas", detail: "Siete rondas propuestas · evidencia separada" },
       { title: "Explorar Anchor", detail: "Notas matemáticas · fórmula sin resolver" },
       { title: "Laboratorio de dispositivos", detail: "Pruebas en navegador · móvil manual" },
@@ -164,7 +160,7 @@ const homePresentation: Record<SiteLanguage, {
     subtitle: "Assez petit pour fonctionner. Assez transparent pour être inspecté. Assez rigoureux pour être testé.",
     destinationsTitle: "Explorer Archon",
     destinations: [
-      { title: "Lancer Archon", detail: "Texte hébergé sur Replit · internet requis" },
+      { title: "Lancer Archon", detail: "Modèle local du navigateur · téléchargement sur demande" },
       { title: "Recherche et tests", detail: "Sept étapes proposées · preuves séparées" },
       { title: "Explorer Anchor", detail: "Notes de maths · formule non résolue" },
       { title: "Laboratoire d’appareils", detail: "Tests navigateur · téléphone manuel" },
@@ -184,7 +180,7 @@ const homePresentation: Record<SiteLanguage, {
     subtitle: "実行できる小ささ。検証できる透明性。試験に耐える厳密さ。",
     destinationsTitle: "Archonを探る",
     destinations: [
-      { title: "Archonを実行", detail: "Replit上のテキスト生成 · インターネットが必要" },
+      { title: "Archonを実行", detail: "ブラウザー内のモデル · 操作後に取得" },
       { title: "研究とテスト", detail: "提案中の7段階 · 証拠は分けて表示" },
       { title: "Anchorを探る", detail: "数式ノート · 式は未解決" },
       { title: "端末ラボ", detail: "ブラウザ試験 · 実機試験は未実施" },
@@ -204,7 +200,7 @@ const homePresentation: Record<SiteLanguage, {
     subtitle: "실행할 수 있을 만큼 작게. 살펴볼 수 있을 만큼 투명하게. 시험할 수 있을 만큼 엄격하게.",
     destinationsTitle: "Archon 둘러보기",
     destinations: [
-      { title: "Archon 실행", detail: "Replit 호스팅 텍스트 · 인터넷 필요" },
+      { title: "Archon 실행", detail: "브라우저 로컬 모델 · 요청 후 가져오기" },
       { title: "연구 및 테스트", detail: "제안된 7개 단계 · 근거를 구분해 표시" },
       { title: "Anchor 살펴보기", detail: "수학 노트 · 공식 미해결" },
       { title: "기기 실험실", detail: "브라우저 테스트 · 실제 기기 테스트 대기" },
@@ -224,7 +220,7 @@ const homePresentation: Record<SiteLanguage, {
     subtitle: "Достатньо малий для запуску. Прозорий для перевірки. Достатньо строгий для тестування.",
     destinationsTitle: "Дослідити Archon",
     destinations: [
-      { title: "Запустити Archon", detail: "Текст на Replit · потрібен інтернет" },
+      { title: "Запустити Archon", detail: "Модель у браузері · завантаження за запитом" },
       { title: "Дослідження й тестування", detail: "Сім запропонованих раундів · докази окремо" },
       { title: "Дослідити Anchor", detail: "Математичні нотатки · формулу не розв’язано" },
       { title: "Лабораторія пристроїв", detail: "Тести в браузері · телефон окремо" },
@@ -602,6 +598,33 @@ function ResearchPage() {
           </div>
         </section>
         <section
+          id="implementation-roadmap"
+          className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12"
+          aria-labelledby="implementation-roadmap-title"
+          data-testid="implementation-roadmap"
+        >
+          <div className="rounded-sm border border-morgan-line bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">Research path · status kept explicit</p>
+            <h2 id="implementation-roadmap-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              {routeCopy.research.implementationRoadmap.heading}
+            </h2>
+            <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">
+              {routeCopy.research.implementationRoadmap.intro}
+            </p>
+            <ol className="mt-5 grid gap-3 md:grid-cols-2">
+              {routeCopy.research.implementationRoadmap.stages.map((stage, index) => (
+                <li className="min-w-0 border border-morgan-line p-4" key={stage.title}>
+                  <p className="font-code text-xs uppercase tracking-wide text-morgan-cyan">
+                    {String(index + 1).padStart(2, "0")} · {stage.status}
+                  </p>
+                  <h3 className="mt-2 font-semibold">{stage.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-morgan-muted">{stage.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+        <section
           id="offline-phone-slice-01"
           className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12"
           aria-labelledby="offline-phone-slice-evidence-title"
@@ -618,7 +641,7 @@ function ResearchPage() {
               {triangleSliceCopy.summary}
             </p>
             <p className="mt-3 border-l-2 border-morgan-coral pl-3 text-sm leading-6 text-morgan-muted">
-              Stage A/B are software-only. Physical iPhone inference and resource evidence remain pending; the public production site has not been updated with this checkpoint.
+              Stage A/B are software-only. Physical iPhone inference and resource evidence remain pending. This workspace checkpoint has not been published to the current public deployment.
             </p>
             <nav className="mt-4 flex flex-wrap gap-4" aria-label="One Triangle research checkpoint">
               <a
@@ -826,13 +849,11 @@ function LabsPage({
   launchChatOnMount?: boolean;
 }) {
   const { language } = useAccessibilityPreferences();
-  const [selectedExperiment, setSelectedExperiment] = useState<"public-bpe" | "direct-utf8">("public-bpe");
   const [chatLaunchPending, setChatLaunchPending] = useState(launchChatOnMount);
   const [referenceFile, setReferenceFile] = useState<File | null>(null);
   const [quantizedFile, setQuantizedFile] = useState<File | null>(null);
-  const [directUtf8File, setDirectUtf8File] = useState<File | null>(null);
   const [sharedModelStatus, setSharedModelStatus] = useState<string | null>(
-    "No verified model is loaded. Choose the selected experiment's files to begin.",
+    "Historical direct UTF-8 results are shown below; that private checkpoint is not served here. No BPE model is loaded.",
   );
   const [runtimeGenerationCap, setRuntimeGenerationCap] = useState<number | null>(null);
   const [inferenceBusy, setInferenceBusy] = useState(false);
@@ -860,16 +881,13 @@ function LabsPage({
   const clearSelections = () => {
     setReferenceFile(null);
     setQuantizedFile(null);
-    setDirectUtf8File(null);
     setSharedModelStatus("Selected file handles cleared. No worker is loaded.");
   };
-  const pwaCopy = getPwaInstallCopy(language);
   useEffect(() => {
     document.title = routeCopy.labs.documentTitle;
   }, []);
   useEffect(() => {
     const openLocalChat = () => {
-      setSelectedExperiment("public-bpe");
       setChatLaunchPending(true);
     };
     window.addEventListener("archon-open-chat", openLocalChat);
@@ -889,9 +907,7 @@ function LabsPage({
           </h1>
           <p className="mt-3 max-w-3xl text-base leading-7 text-morgan-muted">{routeCopy.labs.lead}</p>
           <p className="mt-5 border-l-4 border-morgan-yellow bg-morgan-blue/40 p-4 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-page">
-            {selectedExperiment === "public-bpe"
-              ? routeCopy.labs.runtimePublicBpe
-              : "Runtime: Direct UTF-8 seed-11 task pilot. This is a bounded local software experiment, not a general model or physical-device result."}
+            {routeCopy.labs.runtimePublicBpe}
           </p>
           <nav className="mt-4 flex flex-wrap gap-2" aria-label="Device Lab sections">
             <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#offline-model-lab">Offline model bench</a>
@@ -930,84 +946,47 @@ function LabsPage({
         </section>
         <section id="shared-model-loader" className="mx-auto max-w-[1120px] px-5 md:px-12" aria-labelledby="local-experiment-choice-title" data-testid="shared-local-experiment-loader">
           <div className="rounded-sm border border-morgan-line bg-morgan-panel p-4 sm:p-5">
-            <h2 id="local-experiment-choice-title" className="font-code text-sm uppercase tracking-[.12em]">Choose one local model experiment</h2>
-            <label className="mt-3 grid max-w-2xl gap-2 text-sm font-semibold" htmlFor="local-experiment-choice">
-              Model set
-              <select
-                id="local-experiment-choice"
-                className="min-h-12 w-full rounded-sm border border-morgan-line bg-morgan-page px-3 text-base"
-                value={selectedExperiment}
-                onChange={(event) => {
-                  setSelectedExperiment(event.currentTarget.value as "public-bpe" | "direct-utf8");
-                  clearSelections();
-                  setSharedModelStatus("The previous worker is unloaded. Select files for this experiment; verification is still required.");
-                }}
-                data-testid="local-experiment-choice"
-              >
-                <option value="public-bpe">Public BPE reference and experimental 8-bit comparison</option>
-                <option value="direct-utf8">Direct UTF-8 counting pilot · seed 11</option>
-              </select>
-            </label>
+            <h2 id="local-experiment-choice-title" className="font-code text-sm uppercase tracking-[.12em]">Public BPE model experiment</h2>
             <div className="mt-4 grid max-w-4xl gap-3 sm:grid-cols-2" data-testid="shared-local-bundle-picker">
-              {selectedExperiment === "public-bpe" ? (
-                <>
-                  <label className="grid gap-2 text-sm font-semibold" htmlFor="input-g4lo-reference-file">
-                    F32 reference file
-                    <input
-                      key={`bpe-reference-${referenceFile?.name ?? "empty"}`}
-                      id="input-g4lo-reference-file"
-                      type="file"
-                      accept=".safetensors,application/octet-stream"
-                      className="min-h-12 w-full rounded-sm border border-morgan-line bg-morgan-page p-2 text-sm file:mr-3 file:min-h-10 file:border-0 file:bg-morgan-yellow file:px-3 file:font-semibold file:text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
-                      aria-describedby="shared-loader-help"
-                      data-testid="input-g4lo-reference-file"
-                      onChange={(event) => {
-                        const file = event.currentTarget.files?.[0] ?? null;
-                        setReferenceFile(file);
-                        setSharedModelStatus(file ? "F32 file selected but not yet verified. Select the experimental INT8 file too, then load the pair." : "F32 file cleared.");
-                      }}
-                    />
-                  </label>
-                  <label className="grid gap-2 text-sm font-semibold" htmlFor="input-g4lo-quantized-file">
-                    Experimental INT8 weight file
-                    <input
-                      key={`bpe-int8-${quantizedFile?.name ?? "empty"}`}
-                      id="input-g4lo-quantized-file"
-                      type="file"
-                      accept=".safetensors,application/octet-stream"
-                      className="min-h-12 w-full rounded-sm border border-morgan-line bg-morgan-page p-2 text-sm file:mr-3 file:min-h-10 file:border-0 file:bg-morgan-yellow file:px-3 file:font-semibold file:text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
-                      aria-describedby="shared-loader-help"
-                      data-testid="input-g4lo-quantized-file"
-                      onChange={(event) => {
-                        const file = event.currentTarget.files?.[0] ?? null;
-                        setQuantizedFile(file);
-                        setSharedModelStatus(file ? "INT8 file selected but not yet verified. Select the F32 reference too, then load the pair." : "INT8 file cleared.");
-                      }}
-                    />
-                  </label>
-                </>
-              ) : (
-                <label className="grid gap-2 text-sm font-semibold sm:col-span-2" htmlFor="input-offline-pilot-bundle">
-                  54,096-parameter direct UTF-8 bundle
+              <>
+                <label className="grid gap-2 text-sm font-semibold sm:col-span-2" htmlFor="input-g4lo-reference-file">
+                  F32 reference file
                   <input
-                    key={`direct-utf8-${directUtf8File?.name ?? "empty"}`}
-                    id="input-offline-pilot-bundle"
+                    key={`bpe-reference-${referenceFile?.name ?? "empty"}`}
+                    id="input-g4lo-reference-file"
                     type="file"
                     accept=".safetensors,application/octet-stream"
                     className="min-h-12 w-full rounded-sm border border-morgan-line bg-morgan-page p-2 text-sm file:mr-3 file:min-h-10 file:border-0 file:bg-morgan-yellow file:px-3 file:font-semibold file:text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
                     aria-describedby="shared-loader-help"
-                    data-testid="input-offline-pilot-bundle"
+                    data-testid="input-g4lo-reference-file"
                     onChange={(event) => {
                       const file = event.currentTarget.files?.[0] ?? null;
-                      setDirectUtf8File(file);
-                      setSharedModelStatus(file ? "Direct UTF-8 file selected. Its size, digest, dimensions, codec and tensors are being verified before a run can start." : "Direct UTF-8 file cleared.");
+                      setReferenceFile(file);
+                      setSharedModelStatus(file ? "F32 file selected but not yet verified. Select the experimental INT8 file too, then load the pair." : "F32 file cleared.");
                     }}
                   />
                 </label>
-              )}
+                <label className="grid gap-2 text-sm font-semibold sm:col-span-2" htmlFor="input-g4lo-quantized-file">
+                  Experimental INT8 weight file
+                  <input
+                    key={`bpe-int8-${quantizedFile?.name ?? "empty"}`}
+                    id="input-g4lo-quantized-file"
+                    type="file"
+                    accept=".safetensors,application/octet-stream"
+                    className="min-h-12 w-full rounded-sm border border-morgan-line bg-morgan-page p-2 text-sm file:mr-3 file:min-h-10 file:border-0 file:bg-morgan-yellow file:px-3 file:font-semibold file:text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+                    aria-describedby="shared-loader-help"
+                    data-testid="input-g4lo-quantized-file"
+                    onChange={(event) => {
+                      const file = event.currentTarget.files?.[0] ?? null;
+                      setQuantizedFile(file);
+                      setSharedModelStatus(file ? "INT8 file selected but not yet verified. Select the F32 reference too, then load the pair." : "INT8 file cleared.");
+                    }}
+                  />
+                </label>
+              </>
             </div>
             <p id="shared-loader-help" className="mt-3 max-w-4xl text-sm leading-6 text-morgan-muted">
-              Files are selected locally and never fetched automatically. The chosen runner verifies format, dimensions, byte length and SHA-256 before inference. Switching experiments terminates its worker and clears file handles; choose the required files again.
+              Historical UTF-8 results below are evidence only; the private checkpoint is not served. The Device Lab can retrieve the public BPE bundle only after an explicit action. Any selected files are checked for format, dimensions, byte length and SHA-256 before inference.
             </p>
             <button
               type="button"
@@ -1023,7 +1002,6 @@ function LabsPage({
           </div>
         </section>
         <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the selected local experiment…</div>}>
-          {selectedExperiment === "public-bpe" ? (
             <G4loQuantizedExercise
               offlineShellReadiness={offlineShellReadiness}
               languageOverride="en-US"
@@ -1038,16 +1016,6 @@ function LabsPage({
               referenceFile={referenceFile}
               quantizedFile={quantizedFile}
             />
-          ) : (
-            <OfflinePilotExperience
-              offlineShellStatus={pwaCopy.appStates[offlineShellReadiness]}
-              onModelStatusChange={setSharedModelStatus}
-              onLocalJobBusyChange={reportInferenceBusy}
-              runtimeTransitionBusy={runtimeTransitionBusy}
-              isRuntimeTransitionBusy={isRuntimeTransitionActive}
-              selectedFile={directUtf8File}
-            />
-          )}
         </Suspense>
         <Suspense fallback={<div className="mx-auto max-w-[1120px] px-5 py-6 text-sm text-morgan-muted" role="status">Loading the deterministic One Triangle fixture…</div>}>
           <OfflinePhoneSlice01
@@ -1101,16 +1069,16 @@ function AppContent() {
   const presentation = homePresentation[language];
   const learnContent = getLearnJourneyContent(language);
   const offlineShellReadiness = useOfflineShellReadiness();
-  const [hostedDemoReady, setHostedDemoReady] = useState(() =>
+  const [localDemoReady, setLocalDemoReady] = useState(() =>
     typeof window !== "undefined" &&
     ["#public-demo", "#evidence-pilot"].includes(window.location.hash),
   );
-  const hostedDemoSentinel = useRef<HTMLDivElement>(null);
+  const localDemoSentinel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     performance.mark("archon-app-ready");
   }, []);
   const focusTextDemo = () => {
-    setHostedDemoReady(true);
+    setLocalDemoReady(true);
     focusWhenRendered("public-demo");
   };
   useEffect(() => {
@@ -1123,7 +1091,7 @@ function AppContent() {
       return;
     }
     if (targetId === "public-demo" || targetId === "evidence-pilot") {
-      setHostedDemoReady(true);
+      setLocalDemoReady(true);
       focusWhenRendered(targetId);
       return;
     }
@@ -1149,17 +1117,17 @@ function AppContent() {
     });
   }, []);
   useEffect(() => {
-    if (hostedDemoReady) return;
-    const sentinel = hostedDemoSentinel.current;
+    if (localDemoReady) return;
+    const sentinel = localDemoSentinel.current;
     if (!sentinel) return;
     if (typeof IntersectionObserver === "undefined") {
-      setHostedDemoReady(true);
+      setLocalDemoReady(true);
       return;
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
-          setHostedDemoReady(true);
+          setLocalDemoReady(true);
           observer.disconnect();
         }
       },
@@ -1167,7 +1135,7 @@ function AppContent() {
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hostedDemoReady]);
+  }, [localDemoReady]);
   const currentPath = window.location.pathname;
   const currentHash = window.location.hash.slice(1);
   const researchHashes = new Set([
@@ -1302,15 +1270,15 @@ function AppContent() {
                 </div>
               </div>
             </div>
-            <div ref={hostedDemoSentinel} data-testid="lazy-hosted-demo">
-              {hostedDemoReady ? (
-                <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the hosted text demo…</div>}>
+            <div ref={localDemoSentinel} data-testid="lazy-local-demo">
+              {localDemoReady ? (
+                <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading browser-local inference controls…</div>}>
                   <PublicDemo />
                   <EvidencePilotPreview />
                 </Suspense>
               ) : (
                 <div className="lab-load-placeholder" role="status">
-                  The hosted text demo loads when you reach it. It needs the internet; model files are not fetched here.
+                  The local inference controls load when you reach them. Model files are not fetched until you press Generate.
                 </div>
               )}
             </div>
@@ -1349,17 +1317,6 @@ function AppContent() {
 
       </main>
 
-      <footer lang="en" className="bg-morgan-blue text-morgan-ink">
-        <div className="mx-auto max-w-[1440px] px-5 py-10 md:px-12 lg:px-[7.4%]">
-          <div className="flex flex-col gap-8 border-b border-morgan-line pb-9 md:flex-row md:items-end md:justify-between">
-            <div><Mark /><p className="mt-4 max-w-[390px] text-base leading-6 text-morgan-ink">Open work, explicit limits, and a clearer path from mathematics to model.</p></div>
-            <div className="flex flex-wrap gap-x-6 gap-y-3 text-base text-morgan-ink"><a className="footer-link" href={mathReferenceUrl}>Math guide and test evidence</a><a className="footer-link" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer">README</a><a className="footer-link" href={`${repo}/blob/main/docs/archon-positioning-2026-12-05.md`} target="_blank" rel="noreferrer">System positioning</a><a className="footer-link" href={`${repo}/blob/main/docs/works-cited.md`} target="_blank" rel="noreferrer">Works Cited</a><a className="footer-link" href={`${repo}/blob/main/docs/anchor-mathematics.md`} target="_blank" rel="noreferrer">Anchor formula notes</a><a className="footer-link" href={repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight className="ml-1 inline" size={16} /></a></div>
-          </div>
-          <div className="flex flex-col gap-2 pt-5 text-sm text-morgan-muted sm:flex-row sm:items-center sm:justify-between"><span>Archon is agentic software in development; its language model is one component.</span><span className="inline-flex items-center gap-2"><Check size={16} /> Preview prompts are not stored or logged.</span></div>
-          <p className="mt-4 max-w-3xl text-sm leading-5 text-morgan-muted">Morgan artwork is owner-provided brand art for the developers behind Archon; it does not imply a legal entity. Project status is stated as documented, not as a performance or capability claim.</p>
-        </div>
-      </footer>
-
       <section
         id="morgan-field-notes"
         className="border-y border-morgan-line bg-morgan-panel"
@@ -1392,6 +1349,18 @@ function AppContent() {
           </figure>
         </div>
       </section>
+
+      <footer lang="en" className="bg-morgan-blue text-morgan-ink">
+        <div className="mx-auto max-w-[1440px] px-5 py-10 md:px-12 lg:px-[7.4%]">
+          <div className="flex flex-col gap-8 border-b border-morgan-line pb-9 md:flex-row md:items-end md:justify-between">
+            <div><Mark /><p className="mt-4 max-w-[390px] text-base leading-6 text-morgan-ink">Open work, explicit limits, and a clearer path from mathematics to model.</p></div>
+            <div className="flex flex-wrap gap-x-6 gap-y-3 text-base text-morgan-ink"><a className="footer-link" href={mathReferenceUrl}>Math guide and test evidence</a><a className="footer-link" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer">README</a><a className="footer-link" href={`${repo}/blob/main/docs/archon-positioning-2026-12-05.md`} target="_blank" rel="noreferrer">System positioning</a><a className="footer-link" href={`${repo}/blob/main/docs/works-cited.md`} target="_blank" rel="noreferrer">Works Cited</a><a className="footer-link" href={`${repo}/blob/main/docs/anchor-mathematics.md`} target="_blank" rel="noreferrer">Anchor formula notes</a><a className="footer-link" href={repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight className="ml-1 inline" size={16} /></a></div>
+          </div>
+          <div className="flex flex-col gap-2 pt-5 text-sm text-morgan-muted sm:flex-row sm:items-center sm:justify-between"><span>Archon is agentic software in development; its language model is one component.</span><span className="inline-flex items-center gap-2"><Check size={16} /> Preview prompts are not stored or logged.</span></div>
+          <p className="mt-4 max-w-3xl text-sm leading-5 text-morgan-muted">Morgan artwork is owner-provided brand art for the developers behind Archon; it does not imply a legal entity. Project status is stated as documented, not as a performance or capability claim.</p>
+        </div>
+      </footer>
+
     </div>
   );
 }

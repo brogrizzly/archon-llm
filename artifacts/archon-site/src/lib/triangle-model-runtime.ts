@@ -20,9 +20,20 @@ export type TriangleRuntimeComparison = {
     sourceCheckpointSha256: string | null;
     tokenizerSha256: string | null;
   };
+  promptTokenCounts: { reference: number; quantized: number };
+  contextTokenLimits: { reference: number; quantized: number };
+};
+
+export type TriangleRuntimeIdentity = {
+  build: { version: string | null; commit: string | null };
+  runtimeBackend: string;
+  modelManifest: TriangleRuntimeComparison["modelManifest"];
+  modelDigests: { reference: string; quantized: string };
+  contextTokenLimits: { reference: number; quantized: number };
 };
 
 export type TriangleModelRuntime = {
+  getIdentity(): TriangleRuntimeIdentity | null;
   run(
     prompt: string,
     maxGeneratedTokens: number,

@@ -60,6 +60,15 @@
     "Serious thermal state stops inference; critical thermal state stops testing. Missing telemetry remains unknown."
   ],
   "integrityBoundary": "Receipts and events stay in page memory. SHA-256 checks integrity but does not encrypt data or prove authorship. Sensitive persistent records would require AES-256 encryption and a separate review.",
+  "reproductionHeading": "Independent reproduction is mandatory",
+  "reproductionSummary": "A person without the owner's account or a proprietary AI service must be able to reproduce the deterministic fixture and independently repeat comparable model/device trials from public, pinned artifacts. Exact reproducibility, statistical replication and performance variability are reported separately.",
+  "reproductionSteps": [
+    "Use a clean source checkout at the exact build commit recorded in the JSON evidence; install Node.js 24 and the frozen pnpm workspace dependencies.",
+    "Obtain the public CC0 BPE F32 and experimental INT8-stored files from Offline Model Bench; verify both file lengths and SHA-256 digests against the public manifest before running. No owner login or inference API is required.",
+    "Use the fixed triangle input and recorded model training seed 7331. Generation uses deterministic argmax; repeat actual runs manually and preserve every output, rejection and failure.",
+    "Run the public unit/typecheck/build commands in the evidence export. For device comparisons, use the documented physical protocol and report browser/runtime versions, build/model hashes, repetitions and all observations."
+  ],
+  "reproductionAcceptance": "Exact checks: input/state and artifact hashes must match; deterministic triangle output must use the exact result schema and pass |actual − expected| ≤ 1e−12 × max(1, |expected|). This tolerance is an explicit binary64 numerical guard for this small geometry fixture, not a model-quality allowance. The worker counts actual tokens with the pinned tokenizer and rejects prompt plus output caps beyond the model's 64-token context. Output agreement requires exact text and finish-reason equality but is not correctness. No performance pass threshold is declared; report at least three supervised repetitions per condition with median, range, failures and device/runtime metadata. Independent third-party replication is pending.",
   "physicalHeading": "Physical iPhone protocol remains pending",
   "physicalProtocol": "Proposed conditions: idle; deterministic fixture; local inference; maximum brightness and music without Archon; maximum brightness and music with Archon. Run five minutes each, three repetitions, with cooling between conditions. Record elapsed time, operations, battery observations, thermal observations, responsiveness, device/browser/build/model hashes, failures, offline state and accessibility. Battery percentage is not energy; no physical readings are claimed.",
   "notProof": "A correct answer for this bounded fixture is not proof of universal mathematical verification, model quality, privacy, safety, phone performance, energy savings, or deployment readiness.",

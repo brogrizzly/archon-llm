@@ -5,6 +5,8 @@ export const TRIANGLE_PROTOCOL = "archon.triangle.v1" as const;
 export const TRIANGLE_RESULT_PROTOCOL = "archon.triangle.result.v1" as const;
 export const TRIANGLE_OPERATION = "triangle.measure" as const;
 export const TRIANGLE_INPUT_LIMIT_BYTES = 2_048;
+export const TRIANGLE_MODEL_MAX_OUTPUT_TOKENS = 16;
+export const TRIANGLE_MODEL_CONTEXT_TOKENS = 64;
 export const TRIANGLE_VALIDATION_TARGET_MS = 100;
 export const TRIANGLE_RUN_TIMEOUT_MS = 15_000;
 export const TRIANGLE_MATH_TOLERANCE = 1e-12;
@@ -431,17 +433,15 @@ export function calculateTriangleMathCore(state: CanonicalTriangleState): Triang
 
 export function createTriangleModelPrompt(state: CanonicalTriangleState): string {
   const { A, B, C } = state.points;
-  return [
-    "Measure this unitless triangle:",
-    `A=(${JSON.stringify(A.x)},${JSON.stringify(A.y)})`,
-    `B=(${JSON.stringify(B.x)},${JSON.stringify(B.y)})`,
-    `C=(${JSON.stringify(C.x)},${JSON.stringify(C.y)})`,
-    `Return only JSON with schema "${TRIANGLE_RESULT_PROTOCOL}", numeric area, and numeric perimeter.`,
-  ].join(" ");
+  return `A${JSON.stringify(A.x)},${JSON.stringify(A.y)} B${JSON.stringify(B.x)},${JSON.stringify(B.y)} C${JSON.stringify(C.x)},${JSON.stringify(C.y)} ${TRIANGLE_RESULT_PROTOCOL} area perimeter`;
 }
 
 export async function prepareTriangleModelRequest(
-  input: { rawInput: string | Uint8Array; format: TriangleInputFormat },
+  input: {
+    rawInput: string | Uint8Array;
+    format: TriangleInputFormat;
+    maxGeneratedTokens?: number;
+  },
 ): Promise<{
   state: CanonicalTriangleState;
   canonicalState: string;
@@ -457,6 +457,14 @@ export async function prepareTriangleModelRequest(
   const canonicalState = canonicalTriangleState(parsed.state);
   const prompt = createTriangleModelPrompt(parsed.state);
   const promptBytes = new TextEncoder().encode(prompt).byteLength;
+  const maxGeneratedTokens = input.maxGeneratedTokens ?? 8;
+  if (
+    !Number.isInteger(maxGeneratedTokens) ||
+    maxGeneratedTokens < 1 ||
+    maxGeneratedTokens > TRIANGLE_MODEL_MAX_OUTPUT_TOKENS
+  ) {
+    throw new RangeError("The requested output limit is outside the verified 1–16 token model cap.");
+  }
   if (promptBytes > 512) {
     throw new Error("The generated model prompt exceeds the 512-byte local runtime limit.");
   }

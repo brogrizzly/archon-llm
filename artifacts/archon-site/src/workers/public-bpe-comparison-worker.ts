@@ -1,4 +1,5 @@
 import {
+  countLocalPromptTokens,
   generateLocalOutput,
   verifyAndLoadPublicBpeBundle,
   type ArchonBrowserModel,
@@ -95,6 +96,8 @@ type WorkerResponse =
       referenceDigest: string;
       quantizedDigest: string;
       runtimeBackend: string;
+      promptTokenCounts: { reference: number; quantized: number };
+      contextTokenLimits: { reference: number; quantized: number };
     }
   | { type: "triangle-error"; requestId: string; message: string }
   | {
@@ -244,6 +247,28 @@ workerScope.onmessage = async (event) => {
         return;
       }
 
+      const referencePromptTokens = countLocalPromptTokens(
+        models.reference,
+        request.prompt,
+      );
+      const quantizedPromptTokens = countLocalPromptTokens(
+        models.quantized,
+        request.prompt,
+      );
+      if (
+        referencePromptTokens + request.maxGeneratedTokens >
+          models.reference.config.contextLength ||
+        quantizedPromptTokens + request.maxGeneratedTokens >
+          models.quantized.config.contextLength
+      ) {
+        workerScope.postMessage({
+          type: "triangle-error",
+          requestId: request.requestId,
+          message: `Prompt tokenization plus the selected output cap exceeds the verified context (${referencePromptTokens}/${quantizedPromptTokens} prompt tokens, ${request.maxGeneratedTokens} output tokens).`,
+        });
+        return;
+      }
+
       const referenceRun = runTimedGeneration(
         models.reference,
         request.prompt,
@@ -275,6 +300,14 @@ workerScope.onmessage = async (event) => {
         quantizedDigest: models.quantized.bundleSha256,
         runtimeBackend:
           "JavaScript Web Worker · F32 reference plus row-wise INT8 stored weights dequantized for floating-point compute",
+        promptTokenCounts: {
+          reference: referencePromptTokens,
+          quantized: quantizedPromptTokens,
+        },
+        contextTokenLimits: {
+          reference: models.reference.config.contextLength,
+          quantized: models.quantized.config.contextLength,
+        },
       });
       return;
     }

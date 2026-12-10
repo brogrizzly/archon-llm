@@ -3,7 +3,9 @@ import {
   OFFLINE_PHONE_SLICE_MATURITY,
   TRIANGLE_JSON_FIXTURE,
   TRIANGLE_INPUT_LIMIT_BYTES,
+  TRIANGLE_MATH_TOLERANCE,
   TRIANGLE_OPERATION,
+  TRIANGLE_RESULT_PROTOCOL,
   TRIANGLE_PROTOCOL,
   TRIANGLE_RUN_TIMEOUT_MS,
   TRIANGLE_TEXT_FIXTURE,
@@ -27,7 +29,11 @@ import {
   type TriangleModelCandidateEvaluation,
 } from "@workspace/archon-inference/offline-phone-slice-01";
 import copy from "@/content/offline-phone-slice-01-copy.json";
-import type { TriangleModelRuntime, TriangleRuntimeComparison } from "@/lib/triangle-model-runtime";
+import type {
+  TriangleModelRuntime,
+  TriangleRuntimeComparison,
+  TriangleRuntimeIdentity,
+} from "@/lib/triangle-model-runtime";
 
 type TriangleModelAttempt = {
   id: string;
@@ -56,12 +62,83 @@ type TriangleModelEvidenceEvent = {
   details: Record<string, unknown>;
 };
 
+const MAX_TRIANGLE_MODEL_EVIDENCE_EVENTS = 600;
+
 function downloadJsonEvidence(events: readonly TriangleModelEvidenceEvent[]) {
+  const validationEvents = events.filter((event) => event.type === "validation");
+  const elapsed = validationEvents
+    .map((event) => event.details.elapsedMs)
+    .filter((value): value is number => typeof value === "number" && Number.isFinite(value))
+    .sort((left, right) => left - right);
+  const medianElapsedMs = elapsed.length === 0
+    ? null
+    : elapsed.length % 2 === 1
+      ? elapsed[Math.floor(elapsed.length / 2)]
+      : (elapsed[elapsed.length / 2 - 1] + elapsed[elapsed.length / 2]) / 2;
   const evidence = {
     schema: "archon.triangle-model-evidence.v1",
     exportedAt: new Date().toISOString(),
     evidenceClass: "actual-local-browser-model-execution",
     persistence: "page-memory-until-explicit-export",
+    reproducibility: {
+      requirement: "A person without the project owner's account or a proprietary AI service can reproduce or independently replicate the experiment.",
+      exactDeterministicScope: "Pinned input bytes, fixed triangle geometry, canonical state, fixture math, and file hashes.",
+      statisticalAndDeviceScope: "Model/runtime and device performance require repeated trials; report every run and failure, then compare distributions rather than expecting timing equality.",
+      independentThirdPartyReplication: "pending",
+      publicPrerequisites: [
+        "Public source checkout at the exported build commit",
+        "Node.js 24 and pnpm workspace dependencies",
+        "Python 3.13 and the pinned PyTorch dependency when rebuilding the website bundle",
+        "Explicitly provisioned public CC0 model files matching the recorded SHA-256 digests",
+        "A browser with Web Workers and Web Crypto",
+      ],
+      cleanEnvironmentCommands: [
+        "pnpm install --frozen-lockfile",
+        "python3 -m pip install -r archon/requirements.txt",
+        "PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build",
+        "pnpm --filter @workspace/archon-inference run test",
+        "pnpm run typecheck",
+      ],
+    },
+    fixture: {
+      protocol: "archon.triangle.v1",
+      operation: "triangle.measure",
+      points: { A: { x: 0, y: 0 }, B: { x: 4, y: 0 }, C: { x: 0, y: 3 } },
+      expected: { area: 6, perimeter: 12 },
+      modelResultProtocol: TRIANGLE_RESULT_PROTOCOL,
+    },
+    acceptance: {
+      geometryTolerance: TRIANGLE_MATH_TOLERANCE,
+      comparisonRule: `abs(actual - expected) <= ${TRIANGLE_MATH_TOLERANCE} * max(1, abs(expected))`,
+      outputAgreement: "exact raw text and finish-reason equality; agreement is not correctness",
+      modelCorrectness: "strict result schema and exact fields, then independent area/perimeter comparison using geometryTolerance",
+      modelContextTokens: 64,
+      contextRule: "verified model tokenizer prompt token count + requested output cap must not exceed the model manifest context length",
+      performance: "no pass threshold declared; preserve per-run times and failures for repeated-trial analysis",
+    },
+    repeatedTrialSummary: {
+      completedValidationRuns: validationEvents.length,
+      rejectedRuns: events.filter((event) => event.type === "rejection").length,
+      elapsedMs: elapsed.length === 0
+        ? { count: 0, minimum: null, median: null, maximum: null }
+        : {
+            count: elapsed.length,
+            minimum: elapsed[0],
+            median: medianElapsedMs,
+            maximum: elapsed.at(-1) ?? null,
+          },
+      interpretation: "Descriptive only; compare at least three supervised repetitions under matched conditions. This summary does not imply a performance pass.",
+    },
+    runtimeEnvironment: {
+      userAgent: typeof navigator === "undefined" ? null : navigator.userAgent,
+      userAgentData: typeof navigator === "undefined"
+        ? null
+        : ("userAgentData" in navigator
+            ? (navigator as Navigator & { userAgentData?: { platform?: string; brands?: Array<{ brand: string; version: string }> } }).userAgentData ?? null
+            : null),
+      javascript: typeof navigator === "undefined" ? null : "enabled",
+      webWorker: "required",
+    },
     events,
     limitations: [
       "navigator.onLine is only a browser connectivity hint; network-device traffic is not instrumented.",
@@ -70,6 +147,7 @@ function downloadJsonEvidence(events: readonly TriangleModelEvidenceEvent[]) {
       "SHA-256 identifies bytes but does not authenticate their source.",
       "This is not a canonical G4LO, Anchor, ProofGate, Watch, or persistent Ledger receipt.",
       "Raw prompt and model text are omitted; output correctness and agreement are recorded separately.",
+      "Independent third-party replication has not been reported.",
     ],
   };
   const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: "application/json" });
@@ -78,7 +156,7 @@ function downloadJsonEvidence(events: readonly TriangleModelEvidenceEvent[]) {
   anchor.href = url;
   anchor.download = `archon-one-triangle-evidence-${new Date().toISOString().replaceAll(":", "-")}.json`;
   anchor.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
 const scenarios: { value: TriangleMockScenario; label: string }[] = [
@@ -109,6 +187,17 @@ const duplicateJsonKey = `{"schema":"${TRIANGLE_PROTOCOL}","schema":"${TRIANGLE_
 
 function pretty(value: unknown): string {
   return JSON.stringify(value, null, 2);
+}
+
+async function sha256Text(value: string | null): Promise<string | null> {
+  if (value === null) return null;
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(value),
+  );
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
 }
 
 function formatNumber(value: number | null | undefined): string {
@@ -180,7 +269,7 @@ export function OfflinePhoneSlice01({
     latestModelAttempt?.[modelCandidate === "reference" ? "referenceEvaluation" : "quantizedEvaluation"] ?? null;
   const appendModelEvidence = (event: Omit<TriangleModelEvidenceEvent, "sequence">) => {
     setModelEvidenceEvents((events) => [
-      ...events.slice(-98),
+      ...events,
       { ...event, sequence: (events.at(-1)?.sequence ?? 0) + 1 },
     ]);
   };
@@ -213,17 +302,23 @@ export function OfflinePhoneSlice01({
   }, []);
 
   const runLocalModel = async () => {
+    if (modelEvidenceEvents.length + 3 > MAX_TRIANGLE_MODEL_EVIDENCE_EVENTS) {
+      setError("The bounded session evidence is full. Export the complete JSON record before starting another model run.");
+      return;
+    }
     const generation = ++runGeneration.current;
     const attemptId = crypto.randomUUID();
     const startedAt = performance.now();
     const timestamp = new Date().toISOString();
     let prepared: Awaited<ReturnType<typeof prepareTriangleModelRequest>> | null = null;
+    let runIdentity: TriangleRuntimeIdentity | null = null;
     setModelBusy(true);
     modelRunActive.current = true;
     setError(null);
     setModelMessage("Validating strict UTF-8 input, then running both verified local BPE bundles…");
     try {
       const runtime = triangleModelRuntimeRef?.current;
+      runIdentity = runtime?.getIdentity() ?? null;
       if (!runtime) {
         throw new Error("No ready shared BPE worker. Load and verify both public model files in Offline Model Bench first.");
       }
@@ -238,10 +333,14 @@ export function OfflinePhoneSlice01({
           inputBytes: prepared.inputBytes,
           inputDigest: prepared.inputDigest,
           stateDigest: prepared.stateDigest,
+          trialOrdinal: modelAttempts.length + 1,
           promptBytes: prepared.promptBytes,
           outputTokenLimit: modelOutputLimit,
           timeoutMs: modelTimeout,
+          generation: "deterministic argmax; training seed is recorded from the pinned model manifest",
+          runtimeIdentity: runIdentity,
           networkObservation: typeof navigator === "undefined" ? null : navigator.onLine,
+          browserRuntime: typeof navigator === "undefined" ? null : navigator.userAgent,
           networkObservationScope: "navigator.onLine hint only; browser-wide and device-level traffic are not instrumented",
         },
       });
@@ -279,7 +378,11 @@ export function OfflinePhoneSlice01({
         observedOnline: typeof navigator === "undefined" ? null : navigator.onLine,
         failure: null,
       };
-      setModelAttempts((attempts) => [...attempts.slice(-24), attempt]);
+      setModelAttempts((attempts) => [...attempts, attempt]);
+      const [referenceOutputSha256, quantizedOutputSha256] = await Promise.all([
+        sha256Text(comparison.reference.text),
+        sha256Text(comparison.quantized.text),
+      ]);
       appendModelEvidence({
         type: "validation",
         timestamp: new Date().toISOString(),
@@ -287,12 +390,52 @@ export function OfflinePhoneSlice01({
         details: {
           build: comparison.build,
           runtimeBackend: comparison.runtimeBackend,
+          modelManifest: comparison.modelManifest,
+          promptTokenCounts: comparison.promptTokenCounts,
+          contextTokenLimits: comparison.contextTokenLimits,
+          trainingSeed: comparison.modelManifest.seed,
+          generation: "deterministic argmax; no inference-time random seed",
+          browserRuntime: typeof navigator === "undefined" ? null : navigator.userAgent,
+          acceptance: {
+            geometryTolerance: TRIANGLE_MATH_TOLERANCE,
+            comparisonRule: `abs(actual - expected) <= ${TRIANGLE_MATH_TOLERANCE} * max(1, abs(expected))`,
+            outputAgreement: "exact raw text and finish-reason equality; not correctness",
+          },
           modelDigests: {
             f32: comparison.referenceDigest,
             int8StoredDequantizedF32: comparison.quantizedDigest,
           },
           elapsedMs: attempt.elapsedMs,
+          trialOrdinal: modelAttempts.length + 1,
           outputAgreement,
+          modelTimings: {
+            f32: {
+              elapsedMs: comparison.reference.durationMs,
+              firstTokenMs: comparison.reference.firstTokenMs,
+              tokenCount: comparison.reference.tokenCount,
+            },
+            int8StoredDequantizedF32: {
+              elapsedMs: comparison.quantized.durationMs,
+              firstTokenMs: comparison.quantized.firstTokenMs,
+              tokenCount: comparison.quantized.tokenCount,
+            },
+          },
+          candidateOutputs: {
+            f32: {
+              sha256: referenceOutputSha256,
+              utf8Bytes: comparison.reference.text === null
+                ? null
+                : new TextEncoder().encode(comparison.reference.text).byteLength,
+              finishReason: comparison.reference.finishReason,
+            },
+            int8StoredDequantizedF32: {
+              sha256: quantizedOutputSha256,
+              utf8Bytes: comparison.quantized.text === null
+                ? null
+                : new TextEncoder().encode(comparison.quantized.text).byteLength,
+              finishReason: comparison.quantized.finishReason,
+            },
+          },
           correctness: {
             f32: referenceEvaluation.status,
             int8StoredDequantizedF32: quantizedEvaluation.status,
@@ -333,13 +476,15 @@ export function OfflinePhoneSlice01({
         observedOnline: typeof navigator === "undefined" ? null : navigator.onLine,
         failure,
       };
-      setModelAttempts((attempts) => [...attempts.slice(-24), attempt]);
+      setModelAttempts((attempts) => [...attempts, attempt]);
       appendModelEvidence({
         type: prepared ? "rejection" : "rejection",
         timestamp: new Date().toISOString(),
         attemptId,
         details: {
           reason: failure,
+          trialOrdinal: modelAttempts.length + 1,
+          runtimeIdentity: runIdentity,
           inputFormat: format,
           inputBytes: prepared?.inputBytes ?? null,
           inputDigest: prepared?.inputDigest ?? null,
@@ -729,7 +874,7 @@ export function OfflinePhoneSlice01({
                   </select>
                 </label>
                 <p className="self-end text-xs leading-5 text-morgan-muted sm:col-span-2">
-                  The shared model pair must already be loaded and hash-verified above. No download starts here; only one bounded comparison uses the existing worker and weights.
+                  The shared model pair must already be loaded and hash-verified above. The worker counts actual tokens with its pinned tokenizer and rejects prompt plus output caps that exceed the pilot's 64-token context. No download starts here; only one bounded comparison uses the existing weights.
                 </p>
               </div>
             )}
@@ -739,7 +884,7 @@ export function OfflinePhoneSlice01({
                 type="button"
                 className="min-h-12 border border-morgan-yellow bg-morgan-yellow px-4 py-2 font-semibold text-morgan-ink disabled:cursor-wait disabled:opacity-50"
                 onClick={() => void (executionChoice === "actual-local-model" ? runLocalModel() : run())}
-                disabled={busy || modelBusy || (executionChoice === "actual-local-model" && (!modelReady || !triangleModelRuntimeRef?.current))}
+                disabled={busy || modelBusy || (executionChoice === "actual-local-model" && (!modelReady || !triangleModelRuntimeRef?.current || modelEvidenceEvents.length + 3 > MAX_TRIANGLE_MODEL_EVIDENCE_EVENTS))}
                 data-testid="button-triangle-run"
               >
                 {busy || modelBusy ? "Running bounded experiment…" : executionChoice === "actual-local-model" ? "Run actual local comparison" : "Run software fixture"}
@@ -795,6 +940,15 @@ export function OfflinePhoneSlice01({
               </ul>
               <h4 className="mt-4 font-semibold">{copy.physicalHeading}</h4>
               <p className="mt-2 text-xs leading-5 text-morgan-muted">{copy.physicalProtocol}</p>
+            </section>
+
+            <section className="mt-4 border border-morgan-cyan p-4" aria-labelledby="reproduction-heading" data-testid="triangle-reproduction-contract">
+              <h3 id="reproduction-heading" className="text-lg font-bold">{copy.reproductionHeading}</h3>
+              <p className="mt-2 text-sm leading-6 text-morgan-muted">{copy.reproductionSummary}</p>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6">
+                {copy.reproductionSteps.map((step) => <li key={step}>{step}</li>)}
+              </ol>
+              <p className="mt-3 text-sm leading-6">{copy.reproductionAcceptance}</p>
             </section>
 
             <section className="mt-4 border-l-4 border-morgan-yellow bg-morgan-blue/40 p-4" aria-labelledby="integrity-heading">
@@ -950,9 +1104,15 @@ export function OfflinePhoneSlice01({
                   <dt className="text-morgan-muted">Attempt ID</dt><dd className="font-code">{latestModelAttempt.id}</dd>
                   <dt className="text-morgan-muted">Input SHA-256</dt><dd className="font-code">{latestModelAttempt.inputDigest ?? "unavailable; input failed validation"}</dd>
                   <dt className="text-morgan-muted">Build</dt><dd className="font-code">{latestModelAttempt.comparison ? `${latestModelAttempt.comparison.build.version ?? "unknown"} · ${latestModelAttempt.comparison.build.commit ?? "unknown"}` : "unknown"}</dd>
+                  <dt className="text-morgan-muted">Model training seed</dt><dd className="font-code">{latestModelAttempt.comparison?.modelManifest.seed ?? "unknown"}</dd>
+                  <dt className="text-morgan-muted">Parameters</dt><dd className="font-code">{latestModelAttempt.comparison?.modelManifest.parameterCount?.toLocaleString() ?? "unknown"}</dd>
+                  <dt className="text-morgan-muted">Checkpoint / tokenizer SHA-256</dt><dd className="font-code">{latestModelAttempt.comparison ? `${latestModelAttempt.comparison.modelManifest.sourceCheckpointSha256 ?? "unknown"} / ${latestModelAttempt.comparison.modelManifest.tokenizerSha256 ?? "unknown"}` : "unknown"}</dd>
                   <dt className="text-morgan-muted">F32 model SHA-256</dt><dd className="font-code">{latestModelAttempt.comparison?.referenceDigest ?? "not loaded / run failed"}</dd>
                   <dt className="text-morgan-muted">INT8-stored SHA-256</dt><dd className="font-code">{latestModelAttempt.comparison?.quantizedDigest ?? "not loaded / run failed"}</dd>
                   <dt className="text-morgan-muted">Runtime backend</dt><dd>{latestModelAttempt.comparison?.runtimeBackend ?? "not observed"}</dd>
+                  <dt className="text-morgan-muted">Prompt tokens / context</dt><dd className="font-code">{latestModelAttempt.comparison ? `${latestModelAttempt.comparison.promptTokenCounts.reference}/${latestModelAttempt.comparison.contextTokenLimits.reference} · ${latestModelAttempt.comparison.promptTokenCounts.quantized}/${latestModelAttempt.comparison.contextTokenLimits.quantized}` : "not observed"}</dd>
+                  <dt className="text-morgan-muted">Browser runtime</dt><dd className="break-all font-code">{typeof navigator === "undefined" ? "unknown" : navigator.userAgent}</dd>
+                  <dt className="text-morgan-muted">Acceptance tolerance</dt><dd className="font-code">1e−12 × max(1, |expected|); deterministic geometry only</dd>
                   <dt className="text-morgan-muted">Wall time</dt><dd className="font-code">{latestModelAttempt.elapsedMs === null ? "unknown" : `${latestModelAttempt.elapsedMs.toFixed(2)} ms`}</dd>
                   <dt className="text-morgan-muted">Online hint</dt><dd>{latestModelAttempt.observedOnline === null ? "unknown" : latestModelAttempt.observedOnline ? "navigator.onLine = true" : "navigator.onLine = false; not proof of zero traffic"}</dd>
                   <dt className="text-morgan-muted">Battery / energy / heat</dt><dd>Unknown; not measured by this experiment.</dd>
@@ -987,7 +1147,7 @@ export function OfflinePhoneSlice01({
               <button type="button" className="min-h-11 border border-morgan-cyan px-3 py-2 text-sm font-semibold disabled:opacity-50" onClick={() => downloadJsonEvidence(modelEvidenceEvents)} disabled={modelEvidenceEvents.length === 0} data-testid="button-triangle-export-evidence">
                 Export evidence JSON
               </button>
-              <span className="self-center text-xs text-morgan-muted">Explicit download only. Raw prompts and model text are not exported; evidence exists in page memory until you leave.</span>
+              <span className="self-center text-xs text-morgan-muted">Explicit download only. Raw prompts and model text are not exported; all session events are kept up to {MAX_TRIANGLE_MODEL_EVIDENCE_EVENTS}, then new runs stop until export.</span>
             </div>
           </section>
         </section>

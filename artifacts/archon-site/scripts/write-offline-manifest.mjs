@@ -112,7 +112,7 @@ if (
 ) {
   throw new Error("The offline app shell is missing a reader page, manifest, or iPhone icon.");
 }
-if (!allFiles.some((file) => /^assets\/offline-inference-worker-[^/]+\.js$/.test(file))) {
+if (!allFiles.some((file) => /^assets\/(?:offline-inference-worker|public-bpe-comparison-worker)-[^/]+\.js$/.test(file))) {
   throw new Error("The local inference worker is missing from the production build.");
 }
 

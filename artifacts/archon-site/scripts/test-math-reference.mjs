@@ -29,7 +29,10 @@ const worksCited = await readFile(
   "utf8",
 );
 
-assert.doesNotMatch(html, /<script\b/i, "Static math page must not need JavaScript.");
+assert.match(html, /<script\b/i, "The static guide may enhance accessibility controls.");
+assert.doesNotMatch(html, /<script\b[^>]*\bsrc=/i, "The guide must not depend on a remote script.");
+assert.match(html, /<noscript>/i, "The guide must explain that settings controls need JavaScript.");
+assert.match(html, /All explanations, MathML, and plain-text equations remain readable/i);
 assert.doesNotMatch(html, /<link\b[^>]*rel=["']stylesheet/i);
 assert.doesNotMatch(html, /@import\s+url\s*\(/i);
 assert.doesNotMatch(html, /\[[^\]]+\]\([^)]+\)/, "HTML must not contain unrendered Markdown links.");
