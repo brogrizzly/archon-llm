@@ -911,7 +911,7 @@ try {
     roundCount: document.querySelectorAll('[data-testid^="research-round-"]').length,
     hasIndustryResearch: Boolean(document.querySelector('#industry-applications')),
     languageScope: document.body.innerText.includes('Research & testing is in English') &&
-      document.body.innerText.includes('hosted text demo and Device Lab are in English'),
+      document.body.innerText.includes('browser-local text demo and Device Lab are in English'),
     hasThreeSeedFailures: ['5/10', '2/10', '3/10'].every((score) => document.body.innerText.includes(score)),
     hasExpandedBpeAgreement: document.body.innerText.includes('77/100'),
     hasReleaseChecklist: document.body.textContent.includes('saved-weight retention and corruption recovery') &&
@@ -975,7 +975,7 @@ try {
   await clickElement(onlinePage, '[data-testid="button-journey-launch-demo"]');
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('#public-demo'))`),
-    "hosted demo chunk loaded after direct user navigation",
+    "browser-local demo chunk loaded after direct user navigation",
   );
   await navigateAndWaitForLoad(
     onlinePage,
@@ -1000,13 +1000,13 @@ try {
     "offline app shell ready and controlling the page",
   );
   const lazyModulesAfterScroll = await onlinePage.evaluate(`({
-    hostedDemo: Boolean(document.querySelector('#public-demo')),
+    localDemo: Boolean(document.querySelector('#public-demo')),
     offlineSetup: Boolean(document.querySelector('#offline-model-lab')),
     deviceLab: Boolean(document.querySelector('#g4lo-math')),
     benchmarkLab: Boolean(document.querySelector('#benchmark-lab')),
   })`);
-  assert.equal(lazyModulesAfterScroll.hostedDemo, false);
-  assert.equal(lazyModulesAfterScroll.offlineSetup, false, "The unselected UTF-8 runner must not be mounted alongside the public BPE runner.");
+  assert.equal(lazyModulesAfterScroll.localDemo, false);
+  assert.equal(lazyModulesAfterScroll.offlineSetup, false, "The unavailable private UTF-8 runner must not be mounted in the public site.");
   assert.equal(lazyModulesAfterScroll.deviceLab, true);
   assert.equal(lazyModulesAfterScroll.benchmarkLab, true);
   const publicSharedLoader = await onlinePage.evaluate(`({
@@ -1017,47 +1017,16 @@ try {
   assert.equal(publicSharedLoader.pickerCount, 2);
   assert.equal(publicSharedLoader.comparisonPickerCount, 2);
   assert.equal(publicSharedLoader.directRunnerMounted, false);
-  await onlinePage.evaluate(`(() => {
-    const choice = document.querySelector('[data-testid="local-experiment-choice"]');
-    choice.value = 'direct-utf8';
-    choice.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
-  await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="offline-pilot-panel"]'))`),
-    "direct UTF-8 runner selected through the shared model chooser",
-  );
-  const directRunnerOnly = await onlinePage.evaluate(`({
-    privateRunner: Boolean(document.querySelector('[data-testid="offline-pilot-panel"]')),
-    publicBenchmark: Boolean(document.querySelector('#benchmark-lab')),
-    sharedStatus: Boolean(document.querySelector('[data-testid="shared-model-loader-status"]')),
-    pickerCount: document.querySelectorAll('[data-testid="shared-local-bundle-picker"] input[type="file"]').length,
-    duplicateRunnerPickerCount: document.querySelectorAll('[data-testid="offline-pilot-panel"] input[type="file"]').length,
-    directFileSelector: Boolean(document.querySelector('[data-testid="input-offline-pilot-bundle"]')),
-    caveat: document.querySelector('[data-testid="runtime-caveat-page"]')?.textContent?.trim(),
-  })`);
-  assert.equal(directRunnerOnly.privateRunner, true);
-  assert.equal(directRunnerOnly.publicBenchmark, false);
-  assert.equal(directRunnerOnly.sharedStatus, true);
-  assert.equal(directRunnerOnly.pickerCount, 1);
-  assert.equal(directRunnerOnly.duplicateRunnerPickerCount, 0);
-  assert.equal(directRunnerOnly.directFileSelector, true);
-  assert.match(directRunnerOnly.caveat, /Direct UTF-8 seed-11/i);
-  assert.doesNotMatch(directRunnerOnly.caveat, /Not native INT8/i);
-  await onlinePage.evaluate(`(() => {
-    const choice = document.querySelector('[data-testid="local-experiment-choice"]');
-    choice.value = 'public-bpe';
-    choice.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
-  await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('#benchmark-lab'))`),
-    "public BPE runner reselected through the shared model chooser",
-  );
   const publicRunnerOnly = await onlinePage.evaluate(`({
     privateRunner: Boolean(document.querySelector('[data-testid="offline-pilot-panel"]')),
     publicBenchmark: Boolean(document.querySelector('#benchmark-lab')),
+    modelChooser: Boolean(document.querySelector('[data-testid="local-experiment-choice"]')),
+    historicalFailures: ['5/10', '2/10', '3/10'].every((score) => document.body.innerText.includes(score)),
   })`);
   assert.equal(publicRunnerOnly.privateRunner, false);
   assert.equal(publicRunnerOnly.publicBenchmark, true);
+  assert.equal(publicRunnerOnly.modelChooser, false);
+  assert.equal(publicRunnerOnly.historicalFailures, true);
   assert.equal(
     await onlinePage.evaluate(`document.querySelectorAll('[data-testid="shared-local-bundle-picker"] input[type="file"]').length`),
     2,
@@ -1066,14 +1035,14 @@ try {
     url: new URL("/labs/#offline-phone-slice-01", baseUrl).href,
   });
   await waitFor(
-    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab') && document.querySelector('[data-testid="offline-phone-slice-01"]'))`),
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="shared-local-experiment-loader"]') && document.querySelector('#benchmark-lab') && document.querySelector('[data-testid="offline-phone-slice-01"]'))`),
     "direct /labs/#offline-phone-slice-01 navigation",
   );
   const directLabsPath = await directLabsPage.evaluate(`location.pathname`);
   assert.equal(directLabsPath, "/labs/");
   await reloadAndWaitForLoad(directLabsPage, "direct /labs/ reload");
   await waitFor(
-    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="local-experiment-choice"]') && document.querySelector('#benchmark-lab') && document.querySelector('[data-testid="offline-phone-slice-01"]'))`),
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="shared-local-experiment-loader"]') && document.querySelector('#benchmark-lab') && document.querySelector('[data-testid="offline-phone-slice-01"]'))`),
     "direct /labs/ app hydration after reload",
   );
   const sliceRouteAudit = await directLabsPage.evaluate(`({
@@ -1184,7 +1153,7 @@ try {
         text.includes('Small enough to run. Transparent enough to inspect. Rigorous enough to test.'),
       industryApplicationsVisible: Boolean(main?.querySelector('a[href="/evidence/"]')),
       resourceBudgetVisible: Boolean(main?.querySelector('a[href="/math/"]')),
-      optionalDirectionsVisible: text.includes('Research & testing, Device Lab and the hosted demo remain in English'),
+      optionalDirectionsVisible: text.includes('Research & testing, Device Lab and the browser-local demo remain in English'),
       researchRoadmapVisible: Boolean(main?.querySelector('a[href="/evidence/"]')),
       languageRoundVisible: text.includes('English (UK), English (US), Spanish, French, Japanese, Korean and Ukrainian'),
       auditAndHashesVisible: !text.includes('776f966ce7dc') && !text.includes('4ba92bd'),
@@ -2135,7 +2104,11 @@ try {
       duplicateDestinationCards: Boolean(document.querySelector("#home-destinations")),
       noLaunchMenu: !document.querySelector('[data-testid="button-launch-menu"]'),
       noSeparateHamburger: !document.querySelector('[data-testid="button-menu"]'),
-      bigfootAtBottom: document.querySelector("#top")?.lastElementChild?.id === "morgan-field-notes",
+      bigfootBeforeFooter: (() => {
+        const artwork = document.querySelector("#morgan-field-notes");
+        const footer = document.querySelector("#top footer");
+        return Boolean(artwork && footer && artwork.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING);
+      })(),
     };
   })()`);
   assert.equal(readingPath.headline, "A language model you can inspect.");
@@ -2164,7 +2137,7 @@ try {
   assert.equal(readingPath.noSeparateHamburger, true);
   assert.equal(readingPath.accessTarget, true);
   assert.equal(readingPath.duplicateDestinationCards, false);
-  assert.equal(readingPath.bigfootAtBottom, true);
+  assert.equal(readingPath.bigfootBeforeFooter, true);
 
   const homepageWidthAudits = [];
   for (const width of [375, 390, 430]) {
@@ -2256,7 +2229,7 @@ try {
   await clickElement(onlinePage, '[data-testid="journey-stage-launch"]');
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="button-journey-launch-demo"]'))`),
-    "Launch stage action before opening hosted demo",
+    "Launch stage action before opening browser-local demo",
   );
   await clickElement(onlinePage, '[data-testid="button-journey-launch-demo"]');
   await waitFor(
@@ -2616,7 +2589,7 @@ try {
   await press(onlinePage, "Enter");
   await waitFor(
     () => onlinePage.evaluate(`location.hash === '#public-demo' && document.activeElement?.id === 'public-demo'`),
-    "keyboard-selected hosted demo action loaded and focused the text demo",
+    "keyboard-selected browser-local demo action loaded and focused the text demo",
   );
   await navigateAndWaitForLoad(onlinePage, baseUrl, "return to homepage for Device Lab journey link");
   await clickElement(onlinePage, '[data-testid="journey-stage-launch"]');
@@ -3995,6 +3968,48 @@ try {
       ),
     "direct offline G4LO anchor navigation and focus",
   );
+  await navigateAndWaitForLoad(
+    offlinePage,
+    new URL("/#public-demo", baseUrl).href,
+    "offline homepage reload for the browser-local demo",
+  );
+  await waitFor(
+    () =>
+      offlinePage.evaluate(
+        `Boolean(document.querySelector('[data-testid="button-run-public-demo"]')) &&
+         Boolean(document.querySelector('#public-demo'))`,
+      ),
+    "cached browser-local demo chunk after offline homepage reload",
+  );
+  await clickElement(offlinePage, '[data-testid="button-run-public-demo"]');
+  await waitFor(
+    () =>
+      offlinePage.evaluate(
+        `Boolean(document.querySelector('[data-testid="result-public-demo"]') ||
+                 document.querySelector('[data-testid="status-public-demo-error"]'))`,
+      ),
+    "offline browser-local generation from saved, verified weights",
+  );
+  const offlineHomepageInference = await offlinePage.evaluate(`({
+    online: navigator.onLine,
+    text: document.querySelector('[data-testid="text-public-demo-response"]')?.textContent || "",
+    error: document.querySelector('[data-testid="status-public-demo-error"]')?.textContent || "",
+    modelStatus: document.querySelector('[data-testid="status-public-demo-loading"]')?.textContent || "",
+    digest: document.querySelector('[data-testid="result-public-demo"]')?.innerText.match(/model SHA-256 ([a-f0-9]{12})/)?.[1] || ""
+  })`);
+  assert.equal(offlineHomepageInference.online, false);
+  assert.equal(offlineHomepageInference.error, "", `Offline homepage inference failed: ${offlineHomepageInference.error}`);
+  assert.ok(offlineHomepageInference.text.length > 0, "Offline inference should return actual generated text.");
+  assert.ok(offlineHomepageInference.digest.length > 0, "Offline output should identify the verified model.");
+  await navigateAndWaitForLoad(
+    offlinePage,
+    new URL("/labs/#g4lo-math", baseUrl).href,
+    "return to the offline Device Lab after homepage inference",
+  );
+  await waitFor(
+    () => offlinePage.evaluate(`Boolean(document.querySelector('#benchmark-lab'))`),
+    "offline Device Lab remounted after homepage inference",
+  );
   const offlinePatchedComparison = await loadSavedAndCompare(offlinePage);
   assert.match(offlinePatchedComparison.reference, /Generated 8 tokens/);
   assert.match(offlinePatchedComparison.experimental8bit, /Generated 8 tokens/);
@@ -4570,6 +4585,7 @@ try {
         },
         cacheSummary,
         freshOfflineTab: offlineInitialState,
+        offlineHomepageInference,
         offlineComparison,
         corruptSavedModel: {
           rejected: corruptRecoveryFailure,

@@ -66,6 +66,13 @@
       .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
       .site-nav a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: 0.4rem 0.65rem; border: 1px solid var(--line); text-decoration: none; }
       .site-nav a[aria-current="page"] { border-color: var(--lime); color: var(--cream); }
+      .accessibility-controls { margin: 0 0 1.5rem; padding: 0.75rem 1rem; border: 1px solid var(--line); background: var(--panel); }
+      .accessibility-controls summary { min-height: 2.75rem; display: flex; align-items: center; }
+      .accessibility-controls form { display: grid; gap: 0.75rem; padding-top: 0.75rem; }
+      .accessibility-controls label { display: grid; gap: 0.25rem; max-width: 30rem; font-weight: 700; }
+      .accessibility-controls select { min-height: 2.75rem; padding: 0.4rem; border: 1px solid var(--line); background: var(--black); color: var(--cream); font: inherit; }
+      .accessibility-controls input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--lime); }
+      .accessibility-controls .checkbox-row { display: flex; align-items: center; gap: 0.7rem; }
       .intro { padding-block: clamp(2.5rem, 8vw, 5rem); }
       .eyebrow { color: var(--teal); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; }
       .lede { max-width: 65ch; color: var(--muted); font-size: 1.1em; }
@@ -96,7 +103,22 @@
         border: 1px solid var(--teal); background: #070b0c;
         scrollbar-color: var(--teal) var(--panel);
       }
-      .equation-region math { display: block; width: max-content; min-width: 100%; margin: 0.25rem 0 0.6rem; font-size: 1.2em; }
+      .equation-region math { display: block; width: max-content; min-width: 100%; margin: 0.25rem 0 0.6rem; color: var(--cream); fill: var(--cream); font-size: 1.2em; }
+      .equation-region math * { color: var(--cream); fill: var(--cream); }
+      html[data-math-display="words"] .equation-region math { display: none; }
+      html[data-math-display="equation"] .equation-region pre { display: none; }
+      html[data-text-size="large"] { font-size: clamp(1.2rem, 1.2rem + 0.35vw, 1.4rem); }
+      html[data-high-contrast="high"] {
+        --black: #000000;
+        --panel: #000000;
+        --cream: #ffffff;
+        --muted: #ffffff;
+        --teal: #9be8ff;
+        --coral: #ffb0a6;
+        --lime: #ffff00;
+        --line: #ffffff;
+        --link: #ffff00;
+      }
       .equation-region pre {
         width: max-content; min-width: 100%; margin: 0.4rem 0 0;
         overflow: visible; color: var(--cream); font-size: 1em; line-height: 1.7;
@@ -166,6 +188,29 @@
         <h1 id="page-title">Archon math and evidence</h1>
         <p class="lede">Plain English comes first. Each card then names its symbols and units, works an example, points to the test evidence, and says what the result cannot prove.</p>
         <p class="plain-note"><strong>Important:</strong> a correct calculation is not the same as a correct model answer or a measurement from a real phone. The full Anchor formula is not ready to calculate.</p>
+        <details class="accessibility-controls">
+          <summary>Accessibility settings · text, contrast and maths</summary>
+          <form id="math-accessibility-form">
+            <label for="math-text-size">Text size
+              <select id="math-text-size" name="textSize">
+                <option value="standard">Standard</option>
+                <option value="large">Larger text</option>
+              </select>
+            </label>
+            <label for="math-display">Math display
+              <select id="math-display" name="mathDisplay">
+                <option value="words">Words and plain-text equations</option>
+                <option value="equation">MathML equations and descriptions</option>
+              </select>
+            </label>
+            <label class="checkbox-row" for="math-high-contrast">
+              <input id="math-high-contrast" name="highContrast" type="checkbox">
+              <span>Higher contrast</span>
+            </label>
+          </form>
+          <p>These controls match the site’s saved text-size, math-display, and contrast preferences. The math guide remains in English; use the home accessibility settings for the supported language choices.</p>
+          <noscript><p>JavaScript is off, so these controls are unavailable. All explanations, MathML, and plain-text equations remain readable.</p></noscript>
+        </details>
         <nav class="contents" aria-label="On this page">
           <strong>Jump to:</strong>
           <ul>
@@ -809,5 +854,54 @@ w = min(1, N_eff / N_req) × V</pre>
         <p>Static reference page; equations and explanations remain available without JavaScript. Physical iPhone VoiceOver behavior is not verified by this browser preview.</p>
       </footer>
     </main>
+    <script>
+      (() => {
+        const storageKey = "archon-accessibility-preferences-v1";
+        const root = document.documentElement;
+        const textSize = document.getElementById("math-text-size");
+        const mathDisplay = document.getElementById("math-display");
+        const highContrast = document.getElementById("math-high-contrast");
+        if (!(textSize instanceof HTMLSelectElement) ||
+            !(mathDisplay instanceof HTMLSelectElement) ||
+            !(highContrast instanceof HTMLInputElement)) return;
+        const supportedLanguages = ["en-US", "en-GB", "es", "fr", "ja", "ko", "uk"];
+        let saved = {};
+        try {
+          const parsed = JSON.parse(localStorage.getItem(storageKey) || "{}");
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) saved = parsed;
+        } catch {}
+        const preferences = {
+          language: supportedLanguages.includes(saved.language) ? saved.language : "en-US",
+          mathDisplay: saved.mathDisplay === "equation" ? "equation" : "words",
+          largeText: saved.largeText === true,
+          highContrast: saved.highContrast === true,
+        };
+        const apply = () => {
+          root.dataset.textSize = preferences.largeText ? "large" : "standard";
+          root.dataset.highContrast = preferences.highContrast ? "high" : "standard";
+          root.dataset.mathDisplay = preferences.mathDisplay;
+          textSize.value = preferences.largeText ? "large" : "standard";
+          mathDisplay.value = preferences.mathDisplay;
+          highContrast.checked = preferences.highContrast;
+        };
+        const persist = () => {
+          apply();
+          try { localStorage.setItem(storageKey, JSON.stringify(preferences)); } catch {}
+        };
+        textSize.addEventListener("change", () => {
+          preferences.largeText = textSize.value === "large";
+          persist();
+        });
+        mathDisplay.addEventListener("change", () => {
+          preferences.mathDisplay = mathDisplay.value === "equation" ? "equation" : "words";
+          persist();
+        });
+        highContrast.addEventListener("change", () => {
+          preferences.highContrast = highContrast.checked;
+          persist();
+        });
+        apply();
+      })();
+    </script>
   </body>
 </html>

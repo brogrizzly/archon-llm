@@ -46,6 +46,7 @@
           <a href="../evidence/">Research &amp; testing</a>
           <a href="./" aria-current="page">Device Lab</a>
           <a href="../math/">Math guide</a>
+          <a href="../#accessibility-settings">Accessibility settings</a>
         </nav>
       </header>
       <main id="route-reading" class="static-main">
@@ -140,7 +141,7 @@
   <p class="runtime-note">Receipts and events stay in page memory. SHA-256 checks integrity but does not encrypt data or prove authorship. Sensitive persistent records would require AES-256 encryption and a separate review.</p>
   <p>A correct answer for this bounded fixture is not proof of universal mathematical verification, model quality, privacy, safety, phone performance, energy savings, or deployment readiness.</p>
   <nav aria-label="One Triangle documentation"><a href="/evidence/#offline-phone-slice-evidence">Open Research &amp; testing</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md">Read the complete dated checkpoint and 18-test acceptance matrix</a></nav>
-  <p>JavaScript is required for interactive experiments. The actual local comparison additionally requires explicit verified model loading in Offline Model Bench and does not download weights automatically. The no-JavaScript guide remains readable but cannot run inference.</p>
+  <p>JavaScript is required for interactive experiments. Browser-local inference retrieves public model weights only after the visitor starts it, then checks their pinned integrity. The no-JavaScript guide remains readable but cannot run inference.</p>
 </section>
 <!-- ARCHON_OFFLINE_PHONE_SLICE_END -->
 

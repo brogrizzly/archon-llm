@@ -44,16 +44,16 @@ component status. The checked-in inference checkpoint is a 94,528-parameter
 pipeline pilot. The proposed 2,013,399,040-parameter architecture is not
 approved or trained. The HUD remains a visual prototype with no connected model
 runtime.
-The public website includes a public BPE smoke-test endpoint, a manual
-browser-local comparison of public F32 and experimental row-wise INT8 BPE
-bundles, and a separate direct UTF-8 evidence bench in the workspace preview.
-The unpublished workspace preview also has a user-triggered local chat dock
-that uses the verified public experimental row-wise INT8 weights. The model
-still runs floating-point operations after dequantization; do not call this
-genuine quantized arithmetic. Chat prompts and replies stay in page memory; the
-separate opt-in browser speech feature may send audio to a browser/vendor. Its
-explicit metadata export omits prompt and reply text and is not Anchor's state
-Ledger. See `docs/archon-iphone-chat-dock.md`.
+The workspace homepage and Device Lab have user-triggered browser-local BPE
+inference using verified public F32 and experimental row-wise INT8-stored
+bundles. The INT8-stored weights are dequantized for floating-point compute.
+The public Python-backed `/api/archon/demo` route returned
+`503 INFERENCE_UNAVAILABLE` on 10 December 2026 because its configured local
+Python process did not start; the root cause is not yet established. The
+browser-local path does not depend on that endpoint and has no remote fallback.
+The published site still serves an older commit until an authorized release.
+Do not conflate workspace browser inference with public production behavior.
+See `docs/research/december-10-consolidation-and-site-repair.md`.
 The isolated Day 27 follow-up adds opaque per-intent IDs, canonical UTF-8
 request digests, and metadata-only proposal receipts in browser IndexedDB. It
 does not import or commit through Anchor, create a ProofGate result, or
@@ -224,9 +224,9 @@ review by qualified counsel.
 ### 6. Transparency and machine identification — Partial
 
 - The HUD remains a visual prototype without a connected model runtime. The
-  website includes the public CC0 BPE smoke-test and a separate,
-  manual browser-local comparison using F32 reference and experimental
-  row-wise INT8 Safetensors copies of the same 94,528-parameter pilot. The
+  workspace website includes a user-triggered browser-local demo and a separate
+  manual comparison using F32 reference and experimental row-wise INT8
+  Safetensors copies of the same 94,528-parameter pilot. The
   download files are public CC0, data-only, pinned by SHA-256, and excluded
   from automatic service-worker caching. The private direct UTF-8 evidence
   checkpoint (seed 11) remains a user-selected local file, with a 96-token
@@ -236,9 +236,9 @@ review by qualified counsel.
   one changed. The expanded 100-prompt suite compares five synthetic prompt
   families on the same host CPU; 23 raw completions changed and 77 matched.
   Browser runtime tests match PyTorch on the 3–4–5 and changed 0.000001
-  prompts. These are output-agreement counts, not quality results. The direct UTF-8 evidence pilot scores 5/10
-  held-out pairs on seed 11 and is below its first-pass threshold. Neither is
-  a production or general-purpose inference service.
+  prompts. These are output-agreement counts, not quality results. The direct
+  UTF-8 evidence pilot scored 5/10, 2/10, and 3/10 on seeds 11, 22, and 33,
+  below its 9/10 target. Neither pilot is a general-purpose model.
 - The built web shell caches first-party app assets and a small public model
   manifest, but not the `.safetensors` downloads. A visitor may explicitly save
   verified public F32/INT8 files in site-local IndexedDB; the page verifies
@@ -258,8 +258,10 @@ review by qualified counsel.
   auto-resume. The browser denied `navigator.storage.persist()` in this run, but
   the IndexedDB files remained available in the tested profile. The service
   worker now precaches only the reader shell and caches lab chunks as they are
-  requested. This workspace build has not been published or audited at the
-  current public URL. Physical Safari install, VoiceOver, OS suspension,
+  requested. On 10 December, the public Python-backed inference route returned
+  `503 INFERENCE_UNAVAILABLE`; its startup root cause remains unconfirmed. The
+  workspace homepage now uses the browser-local model path, but this build has
+  not been published. Physical Safari install, VoiceOver, OS suspension,
   thermal behavior, energy/token, battery, and storage eviction remain
   unverified.
 - Watermarking or C2PA provenance is not implemented; evaluate applicability

@@ -112,6 +112,9 @@ about current Archon capabilities.
 - [`docs/research/december-7-master-traceability.md`](docs/research/december-7-master-traceability.md) —
   request-by-request status, evidence, deployment boundary, and exact remaining
   gaps for the December 7 research and release work.
+- [`docs/research/december-10-consolidation-and-site-repair.md`](docs/research/december-10-consolidation-and-site-repair.md) —
+  browser-local inference repair, dated workspace verification, production API
+  blocker, and physical-device acceptance still pending.
 - [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md) —
   F32 versus experimental INT8 files, host output changes, and phone-test limits.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
@@ -136,6 +139,8 @@ about current Archon capabilities.
 | Pilot data | Tiny project-authored fixture; public CC0 1.0 release confirmed |
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
+| Browser-local public demo | Workspace homepage runs the real BPE pilot after a user action; the published site still needs a new release |
+| Production Python endpoint | `POST /api/archon/demo` returned `503 INFERENCE_UNAVAILABLE` on 10 December 2026; root cause remains unconfirmed |
 | Dynamic Patching V0.1 | Workspace Device Lab prototype: local data overlays, fixed math correction, and a lower-only BPE token cap; no weight changes |
 | Backpropagation Lab V0.1 | Stages 01–07 deterministic scalar/two-weight/patch/quantization/resource fixtures; no model training or model-weight promotion |
 | Full-scale or production weights | None |
@@ -199,6 +204,15 @@ checks them independently. Output agreement is not correctness. An explicit
 human decision labels the evidence only and does not commit state. Evidence is
 page-memory-only until a user exports JSON; no raw prompt or output text is
 included. Browser offline tests are not physical iPhone Safari evidence.
+
+The workspace homepage now uses the same genuine browser-local BPE pilot rather
+than depending on the Python endpoint. A fresh Chrome/155 workspace run retrieved
+the pinned model files after the user pressed **Generate**, verified and loaded
+them, and returned actual model output. That output is experimental, not a
+quality result. Public production still serves commit `70f4336f5c16`; its Python
+endpoint returned `503 INFERENCE_UNAVAILABLE` during the December 10 check. The
+workspace changes have not been published. See the
+[December 10 consolidation checkpoint](docs/research/december-10-consolidation-and-site-repair.md).
 
 The workspace Device Lab also contains a bounded Dynamic Patching V0.1
 experiment. It validates local JSON data, requires a separate explicit approval

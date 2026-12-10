@@ -86,12 +86,12 @@
     <p><a href="/evidence/#direct-utf8-postmortem" data-route-copy="home.pilotEvidenceLink">Why did it miss? See the hypotheses and proposed tests.</a></p>
     <p><a href="/evidence/#research-testing">Open Research &amp; testing for dates, hashes, test scope, and limitations</a>.</p>
   </section>
-  <p>Language coverage: the entry page, guided journey, glossary and G4LO exercise switch among English (UK), English (US), Spanish, French, Japanese, Korean and Ukrainian. Research &amp; testing, Device Lab and the hosted demo remain in English.</p>
+  <p>Language coverage: the entry page, guided journey, glossary and G4LO exercise switch among English (UK), English (US), Spanish, French, Japanese, Korean and Ukrainian. Research &amp; testing, Device Lab and the browser-local demo remain in English.</p>
   <!-- ARCHON_LEARN_JOURNEY_STATIC -->
   <section id="public-demo" class="static-panel" aria-labelledby="static-demo-title">
     <h2 id="static-demo-title">Try the text demo</h2>
-    <p>The hosted 94,528-parameter text generator needs JavaScript and an internet connection; it runs on Replit and is in English. This static reading page does not execute a model.</p>
-    <p>With JavaScript enabled, the hosted demo is available from the Archon app. The local benchmark is separately user-triggered and has no remote fallback.</p>
+    <p>The browser-local 94,528-parameter text pilot needs JavaScript. Its public weight files are retrieved only after you press Generate, then checked against pinned SHA-256 hashes. This static reading page does not execute a model.</p>
+    <p>With JavaScript enabled, inference runs in a browser worker using the public BPE pilot. Experimental INT8-stored weights are dequantized for floating-point compute; this is not native INT8 arithmetic. No canned response or remote inference fallback is used.</p>
     <a href="/labs/#benchmark-lab">Open the user-triggered local benchmark</a>
   </section>
   <section class="static-panel" aria-labelledby="static-reading-title">
