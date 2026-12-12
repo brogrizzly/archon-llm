@@ -1,5 +1,9 @@
 # Archon
 
+## December 12 research and website handoff
+
+Read [the master implementation handoff](docs/research/2026-12-12-replit-master-handoff.md) and [byte-patching/runtime roadmap](docs/research/2026-12-12-byte-patching-runtime-roadmap.md) before new work. These are proposed instructions, not completed implementation. Six historical seeds scored 5/10, 2/10, 3/10, 4/10, 7/10, 4/10; none passed. Seed 55 is investigative only. Eleven-seed execution status must be verified; no old held-out rescoring or architecture changes before baseline gate. Website fixes remain separate from research.
+
 Archon is local-first, human-governed agentic software in development. It is
 designed to process information, reason, propose actions, and operate within
 deterministic, mathematically defined constraints. Its probabilistic language
@@ -134,7 +138,7 @@ about current Archon capabilities.
 | Anchor formula | G4LO formula supplied; `Pi`, numerator semantics, and numeric policy unresolved |
 | Large architecture | Candidate count 2,013,399,040 matches the config and implementation; not approved or trained |
 | Small training pipeline | Reproducible two-layer CPU pilot, independent byte-BPE tokenizer, random initialization |
-| Direct UTF-8 evidence experiment | Three CPU seeds trained; held-out complete-pair scores 5/10, 2/10, 3/10; target not met |
+| Direct UTF-8 evidence experiment | Six historical CPU seeds trained; held-out complete-pair scores 5/10, 2/10, 3/10, 4/10, 7/10, 4/10; 0/6 met target |
 | Industry applications | Ten prospective uses are hypotheses, not sales targets; no industry outcome is established |
 | Pilot data | Tiny project-authored fixture; public CC0 1.0 release confirmed |
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
