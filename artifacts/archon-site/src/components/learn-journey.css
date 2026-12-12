@@ -1,12 +1,12 @@
 .learn-journey {
-  --lj-ink: #f3ecd7;
-  --lj-muted: #b8c5bd;
-  --lj-line: #36565a;
-  --lj-deep: #09272b;
-  --lj-panel: #10363b;
-  --lj-cyan: #79d5cf;
-  --lj-coral: #ff927e;
-  --lj-lime: #d1dc72;
+  --lj-ink: #f1f0e8;
+  --lj-muted: #c4ceca;
+  --lj-line: #527078;
+  --lj-deep: #0b2024;
+  --lj-panel: #12383d;
+  --lj-cyan: #8adce5;
+  --lj-coral: #ff9d8d;
+  --lj-lime: #b8c76f;
   --lj-purple: #7852a4;
   color: var(--lj-ink);
   background:
@@ -89,7 +89,7 @@ html[data-high-contrast="high"] .learn-journey {
 .lj-steps ol { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; list-style: none; margin: 0; padding: 0; }
 .lj-step-track { position: absolute; top: 17px; left: 8%; width: 84%; height: 2px; background: var(--lj-line); }
 .lj-step-track span, .lj-progress-bar span { display: block; width: 100%; height: 100%; background: var(--lj-cyan); transform-origin: left center; transition: transform .35s ease; }
-.lj-step { display: grid; justify-items: center; gap: .45rem; width: 100%; min-height: 60px; border: 0; background: transparent; color: var(--lj-muted); cursor: pointer; font: inherit; }
+.lj-step { display: grid; justify-items: center; gap: .45rem; width: 100%; min-height: 60px; border: 0; background: transparent; color: var(--lj-muted); cursor: pointer; font: inherit; overflow-wrap: anywhere; }
 .lj-step-number { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--lj-line); border-radius: 50%; background: var(--lj-deep); font: 700 .75rem/1 var(--app-font-mono, monospace); }
 .lj-step-label { font-size: .82rem; font-weight: 650; text-align: center; }
 .lj-step:hover .lj-step-number { border-color: var(--lj-coral); }
@@ -162,7 +162,7 @@ html[data-high-contrast="high"] .learn-journey {
 .lj-choice-list { display: grid; gap: .45rem; }
 .lj-choice { display: flex; align-items: center; justify-content: space-between; gap: .7rem; min-height: 48px; border: 1px solid var(--lj-line); background: var(--lj-panel); color: var(--lj-ink); padding: .55rem .75rem; text-align: left; font: inherit; cursor: pointer; }
 .lj-choice:hover { border-color: var(--lj-cyan); }
-.lj-choice.is-selected { border-color: var(--lj-lime); box-shadow: inset 3px 0 var(--lj-lime); }
+.lj-choice.is-selected { border-color: var(--lj-lime); background: #203139; box-shadow: inset 4px 0 var(--lj-lime); color: #ffffff; }
 .lj-choice-probability { color: var(--lj-cyan); font: 700 .82rem/1 var(--app-font-mono, monospace); }
 .lj-selection-note { color: var(--lj-lime); margin: .7rem 0 0; font-size: .9rem; }
 .lj-disclaimer { margin: 1rem 0 0; border-top: 1px solid var(--lj-line); padding-top: .7rem; color: var(--lj-muted); font-size: .78rem; line-height: 1.55; }
@@ -204,6 +204,31 @@ html[data-high-contrast="high"] .learn-journey {
 .learn-journey a:focus-visible {
   outline: 3px solid var(--lj-lime);
   outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--lj-deep);
+}
+
+.learn-journey :where(button, select, input, a, summary) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.learn-journey :where(button, input, select) {
+  accent-color: var(--lj-lime);
+}
+
+.learn-journey :where(button, input, select):disabled {
+  border-color: #789096;
+  background-color: #26383c;
+  color: #d3dcda;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.lj-step:focus-visible,
+.lj-choice:focus-visible,
+.lj-doctrine-node:focus-visible {
+  outline: 3px solid var(--lj-lime);
+  outline-offset: 3px;
 }
 
 @keyframes lj-enter { from { opacity: .45; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -221,7 +246,8 @@ html[data-high-contrast="high"] .learn-journey {
   .lj-level-select { flex: 1; max-width: 220px; }
   .lj-level-select select { width: 100%; }
   .lj-intro { padding-top: 2.2rem; }
-  .lj-steps ol { gap: .05rem; }
+  .lj-steps { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+  .lj-steps ol { min-width: 34rem; gap: .05rem; }
   .lj-step { min-height: 65px; gap: .35rem; }
   .lj-step-number { width: 30px; height: 30px; font-size: .68rem; }
   .lj-step-label { max-width: 5.2rem; font-size: .78rem; line-height: 1.2; overflow-wrap: anywhere; }
@@ -234,6 +260,11 @@ html[data-high-contrast="high"] .learn-journey {
   .lj-glossary dl { grid-template-columns: 1fr; }
   .lj-pagination { gap: .5rem; }
   .lj-pagination button { flex: 1; }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .lj-steps ol { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .lj-step-label { max-width: 8ch; }
 }
 
 @media (prefers-reduced-motion: reduce) {
