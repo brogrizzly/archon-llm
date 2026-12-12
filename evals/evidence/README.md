@@ -37,3 +37,26 @@ reason, checkpoint digest, and totals for correct, incorrect, context-limited,
 and errors. Use only project-authored synthetic prompts with this command.
 An unavailable checkpoint is reported as an error; it is not replaced by a
 fixture answer.
+
+## Seed 55/66/44 development investigation
+
+`scripts/evidence/reproduce-investigation-seed.sh` defaults to seed 55 as an
+investigative baseline only. It calls the original training function without
+modifying its code and uses only the train and validation splits; it does not
+score the held-out split. Explicit seeds 66 and 44 are reserved for the
+validation-loss comparison and missing-value control. Runs write under ignored
+`archon/runs/` and refuse to overwrite existing seed artifacts.
+
+Use `scripts/evidence/evaluate-development.sh` and
+`scripts/evidence/analyze-development-failures.sh` for validation-only
+investigation. The failure analyzer rejects any report not marked as a
+validation split with `heldout_test_used=false`. The old test split has already
+been used for the six-seed evidence and must remain frozen. A fresh untouched
+test set is required for any future final evaluation.
+
+Run `scripts/evidence/verify-evidence-hashes.sh` to check frozen split digests,
+source fingerprints, and the original/follow-up run artifacts against
+`seed-extension-44-55-66-artifacts.json`. It hashes the old test split only for
+integrity and does not score or analyze its examples. The checkpoints and raw
+outputs remain excluded from Git and deployment; the tracked manifest stores
+hashes, not model weights.
