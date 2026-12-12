@@ -156,30 +156,98 @@ The original seed-11/22/33 `results.json` hash remains
 The BPE pilot baseline also remains unchanged at
 `34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593`.
 
-## Reproduction
+## Investigative roles and validation-only comparison
 
-From the repository root, with the recorded Python/PyTorch environment and a
-new output directory:
+The follow-up seeds have deliberately limited roles:
+
+- **Seed 55:** investigative baseline only; it is not a promotion or release
+  candidate.
+- **Seed 66:** validation-loss comparison against seed 55.
+- **Seed 44:** missing-value control, prompted by its held-out numeric answer
+  for an `unknown` target.
+
+The development evaluator was then run on the frozen 48-record validation split
+only. This split was already used for checkpoint selection, so these are
+exploratory diagnostics, not independent validation or a new final test.
+
+| Seed | Role | Recomputed validation loss | Exact answers | Complete pairs | Numeric answers for missing values |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 55 | Investigative baseline only | 0.0672544613480568 | 43/48 | 19/24 | 0 |
+| 66 | Loss comparison against 55 | 0.06397935748100281 | 42/48 | 18/24 | 0 |
+| 44 | Missing-value control | 0.1689605861902237 | 33/48 | 10/24 | 2 |
+
+Seed 66's validation loss was **0.0032751038670539856 lower** than seed 55's,
+but seed 66 had fewer exact answers and complete pairs on this same
+selection/development split. This is only a loss comparison, not evidence that
+seed 66 is a better model. Seed 44 emitted `20` for the two validation prompts
+`pegs ?! drawer 101. peg count?` and `pegs ?! drawer 109. peg count?`; both
+expected `unknown`. These are development-set controls, separate from the one
+invented count on the already-used held-out test.
+
+The complete validation evaluation JSON, including every prompt and output,
+is preserved in the ignored workspace run directory as
+`development-investigation-2026-12-12.json` and was repeated with the finalized
+entrypoint as `development-investigation-verified-2026-12-12.json`. Both runs
+reported the same losses and exact-match counts. The failure-analysis command
+refuses reports that do not declare `split=validation` and
+`heldout_test_used=false`.
+
+## Shell entrypoints
+
+These commands require Bash, Git, Python 3.13.11, and PyTorch 2.15.0+cpu. They
+use no secrets or network services. The baseline runner defaults to seed 55 and
+does not read or score the held-out split; it invokes the existing
+`train(seed, directory)` function unchanged, using only train and validation
+rows. It refuses to overwrite seed artifacts and writes only below ignored
+`archon/runs/`.
 
 ```sh
-./.pythonlibs/bin/python - <<'PY'
-import sys
-import evals.evidence.train as training
+bash scripts/evidence/reproduce-investigation-seed.sh --check-only
+bash scripts/evidence/reproduce-investigation-seed.sh
+bash scripts/evidence/reproduce-investigation-seed.sh --seed 66
+bash scripts/evidence/reproduce-investigation-seed.sh --seed 44
 
-training.SEEDS = (44, 55, 66)
-sys.argv = [
-    "evals.evidence.train",
-    "archon/runs/evidence-v1-seeds-44-55-66-rerun",
-]
-training.main()
-PY
+bash scripts/evidence/evaluate-development.sh \
+  --run-dir archon/runs/evidence-v1-seeds-44-55-66 \
+  --seeds 55,66,44
+
+bash scripts/evidence/analyze-development-failures.sh \
+  --input archon/runs/evidence-v1-seeds-44-55-66/development-investigation-2026-12-12.json
+
+bash scripts/evidence/verify-evidence-hashes.sh
 ```
 
-The runner's `verify()` call must pass before it creates output. Preserve the
-new run separately; do not overwrite `archon/runs/evidence-v1/`. Validation
-loss alone selects checkpoints, and the held-out split is evaluated afterward.
-This report records the actual workspace execution; it does not claim that an
-independent third party has reproduced it.
+`verify-evidence-hashes.sh` checks all three frozen split digests and pinned
+artifact hashes. It hashes the old held-out split for integrity only; it does
+not run inference, print examples, recompute scores, or perform failure
+analysis on it. `evals/evidence/seed-extension-44-55-66-artifacts.json` is the
+machine-readable hash manifest. The full checkpoint and raw result files are
+ignored artifacts, not GitHub files; hash verification on another checkout
+fails clearly until those files are separately reproduced or provided.
+
+The existing held-out set has now been seen by all six seed evaluations and
+must remain frozen. It must not be used for further tuning or exploratory
+failure analysis. Reserve a fresh, untouched test set for any future final
+evaluation.
+
+## Reproduction
+
+To reproduce the seed-55 investigative baseline without evaluating the old
+held-out set:
+
+```sh
+bash scripts/evidence/reproduce-investigation-seed.sh --seed 55
+```
+
+The script checks pinned source/runtime and train/validation hashes before it
+creates output. It calls the original training function, which selects a
+checkpoint on validation loss. It does not evaluate the held-out split.
+Preserve each run separately; never overwrite `archon/runs/evidence-v1/` or
+the existing seed-44/55/66 artifacts. This records a reproducible entrypoint,
+not independent third-party replication.
+
+For this checkpoint, the reproduction command was exercised only with
+`--check-only`; no additional training run was launched.
 
 ## Conclusion
 
