@@ -126,24 +126,24 @@
   --app-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --radius: 0.25rem;
   color-scheme: dark;
-  --c64-black: #000000;
-  --c64-white: #ffffff;
-  --c64-red: #68372b;
-  --c64-cyan: #70a4b2;
+  --c64-black: #0b0e11;
+  --c64-white: #f1f0e8;
+  --c64-red: #a9574d;
+  --c64-cyan: #8adce5;
   --c64-purple: #6f3d86;
   --c64-green: #588d43;
-  --c64-blue: #352879;
+  --c64-blue: #29265b;
   --c64-yellow: #b8c76f;
   --c64-orange: #6f4f25;
   --c64-brown: #433900;
   --c64-light-red: #9a6759;
-  --c64-dark-grey: #444444;
-  --c64-grey: #6c6c6c;
-  --c64-light-green: #9ad284;
-  --c64-light-blue: #6c5eb5;
-  --c64-light-grey: #959595;
+  --c64-dark-grey: #35454c;
+  --c64-grey: #66777d;
+  --c64-light-green: #c9dc8a;
+  --c64-light-blue: #a6a1e0;
+  --c64-light-grey: #c0c8c6;
   --morgan-page: var(--c64-black);
-  --morgan-panel: var(--c64-black);
+  --morgan-panel: #121a1e;
   --morgan-ink: var(--c64-white);
   --morgan-muted: var(--c64-light-grey);
   --morgan-line: var(--c64-dark-grey);
@@ -1011,4 +1011,122 @@ footer { border-top: 1px solid var(--c64-light-blue); }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-destination { transition: none; }
+}
+
+/* Pre-release legibility refinements: keep the C64 signal, soften the black,
+   and make interactive states unmistakable without changing page structure. */
+.archon-site {
+  --morgan-muted: #c4ceca;
+  --morgan-line: #46575d;
+  --c64-yellow: #b8c76f;
+  --c64-cyan: #8adce5;
+  --c64-black: #0b0e11;
+  --morgan-page: #0b0e11;
+  --morgan-panel: #121a1e;
+  color-scheme: dark;
+  line-height: 1.68;
+}
+
+.archon-site .button-primary {
+  background-color: #b8c76f;
+  border-color: #b8c76f;
+  color: #0b0e11;
+  font-weight: 700;
+}
+
+.archon-site .button-primary:hover:not(:disabled) {
+  background-color: #c9d88a;
+  border-color: #c9d88a;
+  color: #0b0e11;
+}
+
+.archon-site .button-primary:disabled,
+.archon-site .button-primary[aria-disabled="true"] {
+  background-color: #78864a;
+  border-color: #78864a;
+  color: #0b0e11;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.archon-site :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #d6e68c;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #0b0e11;
+}
+
+.archon-site :where(input, select, textarea) {
+  max-width: 100%;
+  font: inherit;
+}
+
+.archon-site :where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: #b8c76f;
+}
+
+.archon-site .benchmark-lab :where(button, label, select, input) {
+  touch-action: manipulation;
+}
+
+.archon-site .benchmark-lab label:has(input[type="radio"]:checked) {
+  border-color: #b8c76f;
+  background-color: #29265b;
+  box-shadow: inset 3px 0 #b8c76f;
+}
+
+.archon-site .benchmark-lab label:has(input[type="radio"]:checked) :where(span, strong) {
+  color: #f1f0e8;
+}
+
+.archon-site .benchmark-lab label:has(input[type="radio"]:focus-visible) {
+  outline: 3px solid #d6e68c;
+  outline-offset: 3px;
+}
+
+.archon-site .benchmark-lab :where(button, input, select):disabled,
+.archon-site .benchmark-lab fieldset:disabled label {
+  cursor: not-allowed;
+}
+
+.archon-site .benchmark-lab :where(button, input, select):disabled {
+  opacity: .78;
+}
+
+.archon-site nav[aria-label="Device Lab sections"] {
+  position: sticky;
+  z-index: 15;
+  top: var(--archon-header-height, 0px);
+  max-height: calc(100dvh - var(--archon-header-height, 0px));
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border-block: 1px solid var(--morgan-line);
+  background: #0b0e11;
+  padding: .5rem;
+  scrollbar-width: thin;
+}
+
+.archon-site :where(#offline-model-lab, #benchmark-lab, #dynamic-patching, #backpropagation-lab, #offline-phone-slice-01, #iphone-install-guide) {
+  scroll-margin-top: calc(var(--archon-header-height, 0px) + var(--archon-labs-subnav-height, 0px) + 1rem);
+}
+
+html[data-text-size="large"] .archon-site {
+  line-height: 1.75;
+}
+
+html[data-text-size="large"] .archon-site :where(button, a, input, select, textarea) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .archon-site nav[aria-label="Device Lab sections"] {
+    margin-inline: -.25rem;
+    padding-inline: max(.5rem, env(safe-area-inset-left));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archon-site .header-mascot {
+    animation: none;
+  }
 }
