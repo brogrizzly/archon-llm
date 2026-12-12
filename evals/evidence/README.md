@@ -60,3 +60,33 @@ source fingerprints, and the original/follow-up run artifacts against
 integrity and does not score or analyze its examples. The checkpoints and raw
 outputs remain excluded from Git and deployment; the tracked manifest stores
 hashes, not model weights.
+
+## Preregistered eleven-seed extension
+
+The 12 December extension freezes the original training protocol for seeds
+11, 22, 33, 44, 55, 66, 77, 88, 99, 110, and 121. The preregistration is
+[`direct-utf8-11-seed-preregistration-2026-12-12.md`](../../docs/research/direct-utf8-11-seed-preregistration-2026-12-12.md)
+and its machine-readable plan is
+[`direct-utf8-11-seed-preregistration.json`](direct-utf8-11-seed-preregistration.json).
+
+Seed 55 must first be reproduced in a fresh ignored directory with
+`reproduce-investigation-seed.sh`; the five new seeds run only after its start,
+selected, and selection hashes match the historical seed-55 artifacts:
+
+```sh
+bash scripts/evidence/reproduce-investigation-seed.sh \
+  --seed 55 \
+  --output-dir archon/runs/direct-utf8-seed55-reproduction-2026-12-12
+bash scripts/evidence/run-eleven-seed-study.sh run-new
+bash scripts/evidence/run-eleven-seed-study.sh evaluate-all
+bash scripts/evidence/run-eleven-seed-study.sh write-manifest
+bash scripts/evidence/run-eleven-seed-study.sh verify-manifest
+```
+
+The extension evaluates all eleven selected checkpoints on the frozen
+validation split only. It does not open or score the historical held-out
+examples and does not combine validation results with prior test scores.
+Validation results are descriptive because this split is also used for
+checkpoint selection. Raw outputs and checkpoints remain in ignored
+`archon/runs/`; a clean checkout needs those artifacts reproduced or supplied
+before the new results hash manifest can verify.
