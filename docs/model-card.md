@@ -79,21 +79,25 @@ benchmarks of language ability and must not be used to claim generalization.
 
 ## Experimental direct UTF-8 evidence pilot
 
-The independent, synthetic extraction experiment used three fresh CPU runs
-(seeds 11, 22 and 33), 600 steps per run and a frozen 10-pair / 20-answer
-test split. The validation-selected checkpoint per seed scored 5/10, 2/10 and
-3/10 complete pairs respectively (15/20, 12/20 and 13/20 exact answers).
-Mean selected complete-pair score was 3.33/10, with a range of 2–5/10. No
-selected run invented a count on the missing-value cases, but none met the
-predeclared 9/10 accuracy threshold.
+The independent, synthetic extraction experiment now has six CPU seeds on the
+same frozen 10-pair / 20-answer test split. The original 600-step runs (seeds
+11, 22 and 33) scored 5/10, 2/10 and 3/10 complete pairs respectively (15/20,
+12/20 and 13/20 exact answers). Their mean was 3.33/10. The follow-up seeds 44,
+55 and 66 used the unchanged 600-step protocol and scored 4/10, 7/10 and 4/10
+pairs (13/20, 17/20 and 14/20 exact answers). Across all six selected
+checkpoints, 25/60 pairs and 84/120 individual answers were exact matches;
+the descriptive mean was 4.17/10 pairs. No seed met the predeclared 9/10-pair
+threshold. Seed 44 emitted a numeric answer for one missing-value case; the
+other five seeds did not.
 
 The selected seed-11 checkpoint is included in the owner-authorized CC0
 reproducibility release as well as the unpublished, read-only workspace
 preview. Its 54,096 parameters, frozen split hashes,
 selection steps/losses, start-versus-selected metrics, all per-case outputs,
 and weight digests are recorded in
-[`evidence-pilot-evaluation.md`](evidence-pilot-evaluation.md) and the
-reproducibility release. The existing CC0 BPE checkpoint is unchanged. These
+[`evidence-pilot-evaluation.md`](evidence-pilot-evaluation.md), the
+[seed 44/55/66 follow-up](research/direct-utf8-followup-seeds-44-55-66-2026-12-12.md),
+and the reproducibility release. The existing CC0 BPE checkpoint is unchanged. These
 synthetic results do not represent the separate 49-record manual-corpus pilot,
 whose results are documented in `i-chin-ching-corpus-pilot.md`; they do not
 establish reliable count extraction or generalization.
