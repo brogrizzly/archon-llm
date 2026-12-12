@@ -464,7 +464,16 @@ def analyze_development_failures(input_value: str | Path) -> dict:
         failures = result.get("failures")
         if not isinstance(failures, list):
             raise ValueError(f"Seed {seed} report has no failures list.")
-        missing_errors = result.get("missing_value_numeric_errors", [])
+        missing_errors = result.get(
+            "missing_value_numeric_error_cases",
+            result.get("missing_value_numeric_errors", []),
+        )
+        if isinstance(missing_errors, int):
+            missing_error_count = missing_errors
+        elif isinstance(missing_errors, list):
+            missing_error_count = len(missing_errors)
+        else:
+            raise ValueError(f"Seed {seed} has an invalid missing-value error count.")
         summary["per_seed"][seed] = {
             "role": result.get("role"),
             "failure_count": len(failures),
@@ -476,7 +485,7 @@ def analyze_development_failures(input_value: str | Path) -> dict:
                 }
                 for case in failures
             ],
-            "numeric_answers_for_missing_value_count": len(missing_errors),
+            "numeric_answers_for_missing_value_count": missing_error_count,
         }
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     return summary

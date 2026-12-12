@@ -1,0 +1,218 @@
+{
+  "format": "archon-direct-utf8-eleven-seed-results-manifest-v1",
+  "preregistration_sha256": "4131726069e9896ab04f4d403eb0f1a558a335a64d5c59a9416d11916a111295",
+  "source_sha256": {
+    "evals/evidence/train.py": "8de623c18f33f509d6d3377d48faba087616edf590dedb5985ffea5a96cb6456",
+    "evals/evidence/codec.py": "3ab8794fca1fc0a2f45376c08d4f18afa2b196b12785aab0c80c755827e847dd",
+    "evals/evidence/prepare.py": "617e70628e75b5a1ccccf6b81b5c01eed795f56ba48e3883ec7ca50f803477d5",
+    "archon/model.py": "a5343d6451bbae9b0bd746d1ee6ce82209b46d124e8c5de9356ab3bad6041777",
+    "archon/config.py": "6456007dd137aafc1672ffa97835ed9467918faf47bea37d1d65ac6582ddda12",
+    "archon/tokenizer.py": "87d1e3e4831a4048384cda2a6f50e6c8db1a86f9f80acf17d311bcf909d53485",
+    "evals/evidence/freeze.json": "3f113fa981b48bfd2e1608b45b083714c8266834fa3a184d954312d10845cba0"
+  },
+  "tool_sha256": {
+    "evals/evidence/eleven_seed_study.py": "03a67cf9771226ca7a5ece5f26730f2d31c183c78838e1faf780dd3440fbbbb7",
+    "scripts/evidence/run-eleven-seed-study.sh": "f3e0deaeac6f6bda45c1e310fc4cd23ca73c793a9650a3c74a6ee3c5d9f457bd",
+    "archon/tests/test_eleven_seed_study.py": "19dae609f5757ef2b3fa74119ff92883edbab6d88010795da2ec3d5d85b1c7cb"
+  },
+  "verified_train_validation_splits": {
+    "train": {
+      "records": 1024,
+      "sha256": "da2b10d571df527c5a26b5ad9f74f029fcc3de1fb34903c6f6a55854c8fd861c"
+    },
+    "validation": {
+      "records": 48,
+      "sha256": "6f57ba1ce38e36048e769a02c0c801912424a05eb2a914882287480b6e30a054"
+    }
+  },
+  "split_scored": "validation",
+  "heldout_test_used": false,
+  "historical_test_metrics_included": false,
+  "artifact_storage": "workspace-only ignored archon/runs; checksums only in Git",
+  "run_files": {
+    "archon/runs/evidence-v1/11/start.pt": {
+      "bytes": 223475,
+      "sha256": "03a1baadd1f7fed62e30a4d230ccdc8440749fd6734b29d2c39ec91690116d64"
+    },
+    "archon/runs/evidence-v1/11/selected.pt": {
+      "bytes": 224833,
+      "sha256": "53cd70d88815fe5ddaa214fb228acb5c231acc7c9617b66bbf7503eb542a7a89"
+    },
+    "archon/runs/evidence-v1/11/selection.json": {
+      "bytes": 42,
+      "sha256": "4d5d57e3f97ee6e8f4a75b2572f0947998cf368bea332afdb84e49407f3cfe56"
+    },
+    "archon/runs/evidence-v1/22/start.pt": {
+      "bytes": 223475,
+      "sha256": "70a175b274268df639389253cbb5bcec7fc1b4f868056655b24121658b6300d1"
+    },
+    "archon/runs/evidence-v1/22/selected.pt": {
+      "bytes": 224833,
+      "sha256": "a2c8d56e2d0a1bdf69ae254725a48054bf60857534c02dcbf63f50bb1c26c46a"
+    },
+    "archon/runs/evidence-v1/22/selection.json": {
+      "bytes": 42,
+      "sha256": "f5bee7755b5aba33f99750a17e4ff186c352d15c263eea1af0048f379012446c"
+    },
+    "archon/runs/evidence-v1/33/start.pt": {
+      "bytes": 223475,
+      "sha256": "aa64fae28154b4b6a5e71a5879f77889e360a37ce826082774b321bc4161f6fd"
+    },
+    "archon/runs/evidence-v1/33/selected.pt": {
+      "bytes": 224833,
+      "sha256": "dca612cb56ea235b779dba10eb174cd45860683464e00315591a3b1368976447"
+    },
+    "archon/runs/evidence-v1/33/selection.json": {
+      "bytes": 42,
+      "sha256": "b02f809ad4d717156e2fa9abc8d86087da36243829fff3299e9dc21bcc32f4c4"
+    },
+    "archon/runs/evidence-v1-seeds-44-55-66/44/start.pt": {
+      "bytes": 223475,
+      "sha256": "ced83aba33f794bc6f960b081f6680400e8b13d1e8853c8f3cba72b7f4fabb26"
+    },
+    "archon/runs/evidence-v1-seeds-44-55-66/44/selected.pt": {
+      "bytes": 224833,
+      "sha256": "90b4b251a7640698f6d67a7ddf7f3097eb479668265126f6689ad30ca4432a87"
+    },
+    "archon/runs/evidence-v1-seeds-44-55-66/44/selection.json": {
+      "bytes": 41,
+      "sha256": "5893409dedee6c0a4ead612ec74f01bb43cc58782b8d293aeb9dca23fa8435c2"
+    },
+    "archon/runs/direct-utf8-seed55-reproduction-2026-12-12/55/start.pt": {
+      "bytes": 223475,
+      "sha256": "a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a"
+    },
+    "archon/runs/direct-utf8-seed55-reproduction-2026-12-12/55/selected.pt": {
+      "bytes": 224833,
+      "sha256": "71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4"
+    },
+    "archon/runs/direct-utf8-seed55-reproduction-2026-12-12/55/selection.json": {
+      "bytes": 41,
+      "sha256": "efa7f82aefe228d1ac9a4336ab248d605426f79947123d8ccef9d417ef61e3e7"
+    },
+    "archon/runs/direct-utf8-seed55-reproduction-2026-12-12/55/investigation-metadata.json": {
+      "bytes": 3318,
+      "sha256": "2dc2b33f3e744f0df71abe4072ecbd2b13eec418405ddd2b3ed9ba2cc55bd7d3"
+    },
+    "archon/runs/evidence-v1-seeds-44-55-66/66/start.pt": {
+      "bytes": 223475,
+      "sha256": "dbd9538b5bf74d22e6e7524be6f4f9f1dbec0f3f13566f62bbb193f6f335ea64"
+    },
+    "archon/runs/evidence-v1-seeds-44-55-66/66/selected.pt": {
+      "bytes": 224833,
+      "sha256": "83e5aaa113ebe36a7bdd5497311e79a99b53d2fc39b5a6dfd0246c99c0c50084"
+    },
+    "archon/runs/evidence-v1-seeds-44-55-66/66/selection.json": {
+      "bytes": 42,
+      "sha256": "4c697dc1588c7892812c16ec0f323a0a40f6bdfad766b0832b22527d45cb2e26"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/77/start.pt": {
+      "bytes": 223475,
+      "sha256": "10e12054ee67f65c77f6cf60bfcd5679d1168919ed83cb74f4531baceb54b5f3"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/77/selected.pt": {
+      "bytes": 224833,
+      "sha256": "b9be2193165dfe33c208f1d31e2c3ee9efd21a31883497752c3ff3b7857f286e"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/77/selection.json": {
+      "bytes": 42,
+      "sha256": "4539a5cc5195dcc0433a72b50100f7ec64f34ef0dedea570166e663205b0aa3c"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/77/investigation-metadata.json": {
+      "bytes": 2171,
+      "sha256": "420af8c0c21944bea0ce85b0bd2a7eefda6dca63e17d29c85fd9d8662c3f188c"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/88/start.pt": {
+      "bytes": 223475,
+      "sha256": "ea5ea4230857022a7cff73ad8ce3f409a189604ddbaa837b41338364db8d285e"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/88/selected.pt": {
+      "bytes": 224833,
+      "sha256": "3c5910d3a812f73af938d67fa4c1252f0ad75e55fe8446ce60610a708ac689ab"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/88/selection.json": {
+      "bytes": 42,
+      "sha256": "2a4a935202cfb299a44e49e021f44820484664331d1d1c68c1f3991886ac309e"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/88/investigation-metadata.json": {
+      "bytes": 2171,
+      "sha256": "e7918f8bcb7d7b3cd4a35c56e31237aeacf54c84758b295dcb309a4130332ef7"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/99/start.pt": {
+      "bytes": 223475,
+      "sha256": "cb6671f04c97c21a494cd0f7798b55f0daf8243b66e426a31d43df203551e227"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/99/selected.pt": {
+      "bytes": 224833,
+      "sha256": "b12f653abbd1bc5c85f20020e134deb5abdac857a8bd6e7a027c86cb6bd62c0f"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/99/selection.json": {
+      "bytes": 41,
+      "sha256": "266c0f45d6cdeedd96050a888c653c827f696ee9d70a9bd21559e7e143b73c4c"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/99/investigation-metadata.json": {
+      "bytes": 2170,
+      "sha256": "4b4d0c27371f5c126a498f23ba37470b27fe886cd8a8ee5951bced9dd3e7a7c8"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/110/start.pt": {
+      "bytes": 223475,
+      "sha256": "cbb237cee4d0c91ed072f86b2a49fe97eae66900b03b57706628b6258d8a6539"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/110/selected.pt": {
+      "bytes": 224833,
+      "sha256": "99c93463c90d6a847ac9628e2067736f0e310da2c4a3cfb6d0b5ae1d93e443c4"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/110/selection.json": {
+      "bytes": 41,
+      "sha256": "5c43db55ec48573c142c5e5bb561a950a732f12d0c4a2496ab554436f8665dc1"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/110/investigation-metadata.json": {
+      "bytes": 2170,
+      "sha256": "0979476ee1624954cbebb5ef120280a4b5d9fbf86465cd395c7625c30d74b2f1"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/121/start.pt": {
+      "bytes": 223475,
+      "sha256": "354b8ae0066cea343de0095ed38486ba792c7172e3a02c87e2c8e780ebf64e6d"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/121/selected.pt": {
+      "bytes": 224833,
+      "sha256": "27afd1606df1efafa4a1a1b47526c54b143c4ee237ae6322a12ade1600a83843"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/121/selection.json": {
+      "bytes": 43,
+      "sha256": "d22ceaf0df0627f6fd52949a35317c4bfb3ff3ff13e65ea5834e530b78e4d6a1"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/121/investigation-metadata.json": {
+      "bytes": 2173,
+      "sha256": "64b5ff6b6a9396dc420db9bf1223fa7c6f8d7305ac03d3287d75080f43d54ace"
+    },
+    "archon/runs/evidence-v1-seeds-44-55-66/55/start.pt": {
+      "bytes": 223475,
+      "sha256": "a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a"
+    },
+    "archon/runs/evidence-v1-seeds-44-55-66/55/selected.pt": {
+      "bytes": 224833,
+      "sha256": "71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4"
+    },
+    "archon/runs/evidence-v1-seeds-44-55-66/55/selection.json": {
+      "bytes": 41,
+      "sha256": "efa7f82aefe228d1ac9a4336ab248d605426f79947123d8ccef9d417ef61e3e7"
+    },
+    "archon/runs/direct-utf8-seed55-reproduction-2026-12-12/investigation-manifest.json": {
+      "bytes": 3279,
+      "sha256": "9db38f1b8a01eab190d997c87b8db463f74dd74421f3e65eaa9188a7567915a2"
+    },
+    "archon/runs/direct-utf8-seed55-reproduction-2026-12-12/seed55-reproduction-comparison-preregistered.json": {
+      "bytes": 1282,
+      "sha256": "8d4a57971c4b8763b2ddefbb1ba2deecabae51ef1b2df41038be5a70271cdfd6"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/run-manifest.json": {
+      "bytes": 7680,
+      "sha256": "d2b685767a107145b667e07b7b7ab229c427aa7c896984e30c9f2fc967c5c383"
+    },
+    "archon/runs/direct-utf8-seeds-77-88-99-110-121-2026-12-12/validation-11-seed-results.json": {
+      "bytes": 52043,
+      "sha256": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4"
+    }
+  }
+}

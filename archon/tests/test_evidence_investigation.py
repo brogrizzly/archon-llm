@@ -45,6 +45,38 @@ class EvidenceInvestigationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "validation-only"):
                     investigation.analyze_development_failures(report)
 
+    def test_failure_analysis_accepts_count_from_validation_eleven_seed_report(self):
+        with tempfile.TemporaryDirectory(
+            prefix="validation-report-", dir=investigation.RUNS_ROOT
+        ) as directory:
+            report_path = Path(directory) / "validation.json"
+            report_path.write_text(
+                json.dumps(
+                    {
+                        "split": "validation",
+                        "heldout_test_used": False,
+                        "per_seed": {
+                            "44": {
+                                "role": "missing-value control",
+                                "failures": [
+                                    {
+                                        "prompt": "missing count?",
+                                        "expected": "unknown",
+                                        "raw_output": "20",
+                                    }
+                                ],
+                                "missing_value_numeric_errors": 1,
+                            }
+                        },
+                    }
+                )
+            )
+            with contextlib.redirect_stdout(io.StringIO()):
+                summary = investigation.analyze_development_failures(report_path)
+        self.assertEqual(
+            summary["per_seed"]["44"]["numeric_answers_for_missing_value_count"], 1
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
