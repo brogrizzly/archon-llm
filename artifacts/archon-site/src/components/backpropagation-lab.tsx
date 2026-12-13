@@ -371,7 +371,7 @@ export function BackpropagationLab() {
           <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="button"
-              className="min-h-12 border border-morgan-yellow bg-morgan-yellow px-4 py-2 font-semibold text-morgan-ink disabled:opacity-50"
+              className="button-primary min-h-12 border border-morgan-yellow bg-morgan-yellow px-4 py-2 font-semibold text-[#0b0e11] disabled:opacity-50"
               onClick={applyOneStep}
               disabled={!preview || !baselineHash}
               data-testid="button-backprop-apply-step"

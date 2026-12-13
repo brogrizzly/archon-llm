@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import "./learn-journey.css";
 
@@ -122,6 +122,7 @@ export type LearnJourneyProps = {
 const stageOrder: JourneyStageId[] = ["discover", "understand", "experiment", "inspect", "launch"];
 const gigabyte = 1_000_000_000;
 const journeyStorageKey = "archon-learn-journey-v1";
+const journeyHashPrefix = "#journey-";
 const triangleJsonExample = JSON.stringify({
   schema: "archon.triangle.v1",
   operation: "triangle.measure",
@@ -132,6 +133,12 @@ const triangleJsonExample = JSON.stringify({
     C: { x: 0, y: 3 },
   },
 }, null, 2);
+
+function stageFromHash(hash: string): JourneyStageId | null {
+  if (!hash.startsWith(journeyHashPrefix)) return null;
+  const stage = hash.slice(journeyHashPrefix.length);
+  return stageOrder.includes(stage as JourneyStageId) ? (stage as JourneyStageId) : null;
+}
 
 function readSavedJourneyPreferences() {
   if (typeof window === "undefined") return {};
@@ -158,6 +165,10 @@ export function LearnJourney({
   onLaunchDemo,
 }: LearnJourneyProps) {
   const [activeStage, setActiveStage] = useState<JourneyStageId>(() => {
+    if (typeof window !== "undefined") {
+      const linkedStage = stageFromHash(window.location.hash);
+      if (linkedStage) return linkedStage;
+    }
     const saved = readSavedJourneyPreferences();
     return saved.stage && stageOrder.includes(saved.stage) ? saved.stage : "discover";
   });
@@ -176,6 +187,17 @@ export function LearnJourney({
   const [requestedGlossaryTerm, setRequestedGlossaryTerm] = useState<string | null>(null);
   const [speechAvailable, setSpeechAvailable] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const lastHandledJourneyHash = useRef(
+    typeof window === "undefined" ? "" : window.location.hash,
+  );
+
+  useEffect(() => {
+    const currentState =
+      window.history.state && typeof window.history.state === "object"
+        ? window.history.state
+        : {};
+    window.history.replaceState({ ...currentState, journeyStage: activeStage }, "", window.location.href);
+  }, []);
 
   const currentIndex = stageOrder.indexOf(activeStage);
   const currentStage = stages.find((stage) => stage.id === activeStage) ?? stages[0];
@@ -195,6 +217,42 @@ export function LearnJourney({
       }
     };
   }, [isSpeechSupported]);
+
+  useEffect(() => {
+    const syncStageFromHistory = () => {
+      const hash = window.location.hash;
+      if (hash === lastHandledJourneyHash.current) return;
+      lastHandledJourneyHash.current = hash;
+      if (hash && !stageFromHash(hash)) return;
+      const historyStage = window.history.state?.journeyStage;
+      const stage =
+        stageFromHash(hash) ??
+        (stageOrder.includes(historyStage as JourneyStageId) ? (historyStage as JourneyStageId) : null);
+      if (!stage) return;
+      if (speechAvailable) window.speechSynthesis.cancel();
+      setSpeaking(false);
+      setActiveStage(stage);
+      setSelectedChoice(null);
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => {
+        const journey = document.getElementById("plain-language");
+        if (!journey) return;
+        window.scrollTo({
+          top: Math.max(0, journey.getBoundingClientRect().top + window.scrollY - 12),
+          behavior: reducedMotion ? "auto" : "smooth",
+        });
+        document
+          .querySelector<HTMLButtonElement>(`[data-testid="journey-stage-${stage}"]`)
+          ?.focus({ preventScroll: true });
+      });
+    };
+    window.addEventListener("hashchange", syncStageFromHistory);
+    window.addEventListener("popstate", syncStageFromHistory);
+    return () => {
+      window.removeEventListener("hashchange", syncStageFromHistory);
+      window.removeEventListener("popstate", syncStageFromHistory);
+    };
+  }, [speechAvailable]);
 
   useEffect(() => {
     try {
@@ -235,11 +293,44 @@ export function LearnJourney({
     window.speechSynthesis.speak(utterance);
   };
 
+  const selectStage = (stage: JourneyStageId, focusHeading = false) => {
+    const stageChanged = stage !== activeStage;
+    if (stageChanged) {
+      stopSpeech();
+      setActiveStage(stage);
+      setSelectedChoice(null);
+    }
+    const nextHash = `${journeyHashPrefix}${stage}`;
+    if (window.location.hash !== nextHash) {
+      const currentState =
+        window.history.state && typeof window.history.state === "object"
+          ? window.history.state
+          : {};
+      window.history.pushState(
+        { ...currentState, journeyStage: stage },
+        "",
+        `${window.location.pathname}${window.location.search}${nextHash}`,
+      );
+    }
+    lastHandledJourneyHash.current = nextHash;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => {
+      const journey = document.getElementById("plain-language");
+      if (journey) {
+        window.scrollTo({
+          top: Math.max(0, journey.getBoundingClientRect().top + window.scrollY - 12),
+          behavior: reducedMotion ? "auto" : "smooth",
+        });
+      }
+      if (focusHeading && stageChanged) {
+        document.getElementById("lj-stage-title")?.focus({ preventScroll: true });
+      }
+    });
+  };
+
   const changeStage = (direction: -1 | 1) => {
     const nextIndex = Math.min(stageOrder.length - 1, Math.max(0, currentIndex + direction));
-    stopSpeech();
-    setActiveStage(stageOrder[nextIndex]);
-    setSelectedChoice(null);
+    selectStage(stageOrder[nextIndex], true);
   };
 
   const onParameterChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -329,11 +420,7 @@ export function LearnJourney({
                   className={`lj-step ${stage.id === activeStage ? "is-current" : ""} ${index < currentIndex ? "is-complete" : ""}`}
                   aria-current={stage.id === activeStage ? "step" : undefined}
                   aria-label={`${index + 1}. ${stage.label}`}
-                  onClick={() => {
-                    stopSpeech();
-                    setActiveStage(stage.id);
-                    setSelectedChoice(null);
-                  }}
+                  onClick={() => selectStage(stage.id)}
                   data-testid={`journey-stage-${stage.id}`}
                 >
                   <span className="lj-step-number">{String(index + 1).padStart(2, "0")}</span>
@@ -365,9 +452,9 @@ export function LearnJourney({
             <span className="lj-index-rule" />
             <span>0{stageOrder.length}</span>
           </div>
-          <article className="lj-lesson" aria-labelledby="lj-stage-title">
+          <article id={`journey-${activeStage}`} className="lj-lesson" aria-labelledby="lj-stage-title">
             <p className="lj-stage-label">{currentStage.label}</p>
-            <h3 id="lj-stage-title">{currentStage.title}</h3>
+            <h3 id="lj-stage-title" tabIndex={-1}>{currentStage.title}</h3>
             <p className="lj-stage-summary">{currentStage.summary}</p>
             <div className="lj-lesson-copy">
               <p className="lj-lesson-label">{copy.lessonLabel}</p>
@@ -490,20 +577,33 @@ export function LearnJourney({
           )}
           {activeStage === "experiment" && readingLevel === "technical" && (
             <details className="lj-level-activity" data-testid="journey-technical-activity">
-              <summary>{currentLesson.heading}</summary>
-              <p>{currentLesson.explanations.technical}</p>
+              <summary>Inspect the fixed input and parser limits</summary>
+              <p>The lab uses this explicit JSON fixture. It is a bounded software exercise, not a universal mathematical verifier.</p>
               <pre>{triangleJsonExample}</pre>
               <p><code>UTF-8 input limit: 2,048 bytes · duplicate keys and unknown fields rejected</code></p>
-              <a href={`${links.lab}#offline-phone-slice-01`}>{copy.launchLabLabel}</a>
+              <details>
+                <summary>Optional everyday example</summary>
+                <p>{currentLesson.example}</p>
+              </details>
+              <nav aria-label="One Triangle resources">
+                <a href={`${links.lab}#offline-phone-slice-01`}>{copy.launchLabLabel}</a>
+                <a href={`${links.evidence}#offline-phone-slice-evidence`}>{copy.evidenceLinkLabel}</a>
+              </nav>
             </details>
           )}
 
           {activeStage === "experiment" && (
             <div className="lj-experiment-stack">
               <section className="lj-interactive-card" aria-labelledby="lj-triangle-fixture-heading">
-                <h3 id="lj-triangle-fixture-heading">{currentLesson.heading}</h3>
+                <h3 id="lj-triangle-fixture-heading">
+                  {readingLevel === "technical" ? "One Triangle fixture" : currentLesson.heading}
+                </h3>
                 <p className="lj-prompt"><code>A=(0,0); B=(4,0); C=(0,3)</code></p>
-                <p className="lj-body">{currentLesson.explanations.technical}</p>
+                <p className="lj-body">
+                  {readingLevel === "technical"
+                    ? "The deterministic software path checks the fixture; actual model execution is separate and opt-in."
+                    : currentLesson.explanations.technical}
+                </p>
                 <nav className="lj-lesson-links" aria-label="One Triangle resources">
                   <a href={`${links.lab}#offline-phone-slice-01`}>{copy.launchLabLabel}</a>
                   <a href={`${links.evidence}#offline-phone-slice-evidence`}>{copy.evidenceLinkLabel}</a>

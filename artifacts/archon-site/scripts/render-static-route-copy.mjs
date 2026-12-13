@@ -39,7 +39,7 @@ function renderOfflinePhoneSlice01({ evidence = false } = {}) {
       `  <p>${escapeHtml(copy.reproductionSummary)}</p>`,
       `  <p>${escapeHtml(copy.reproductionAcceptance)}</p>`,
       `  <p class="runtime-note">${escapeHtml(copy.notProof)}</p>`,
-      `  <nav aria-label="One Triangle research checkpoint"><a href="/labs/#offline-phone-slice-01">Open the interactive Device Lab fixture</a> · <a href="${docsHref}">${escapeHtml(copy.documentationLinkLabel)}</a></nav>`,
+      `  <nav aria-label="One Triangle research checkpoint"><a href="../labs/#offline-phone-slice-01">Open the interactive Device Lab fixture</a> · <a href="${docsHref}">${escapeHtml(copy.documentationLinkLabel)}</a></nav>`,
       `</section>`,
     ].join("\n");
   }
@@ -74,8 +74,8 @@ function renderOfflinePhoneSlice01({ evidence = false } = {}) {
     `  <h3>${escapeHtml(copy.physicalHeading)}</h3><p>${escapeHtml(copy.physicalProtocol)}</p>`,
     `  <p class="runtime-note">${escapeHtml(copy.integrityBoundary)}</p>`,
     `  <p>${escapeHtml(copy.notProof)}</p>`,
-    `  <nav aria-label="One Triangle documentation"><a href="/evidence/#offline-phone-slice-evidence">${escapeHtml(copy.evidenceLinkLabel)}</a> · <a href="${docsHref}">${escapeHtml(copy.documentationLinkLabel)}</a></nav>`,
-      `  <p>JavaScript is required for interactive experiments. Browser-local inference retrieves public model weights only after the visitor starts it, then checks their pinned integrity. The no-JavaScript guide remains readable but cannot run inference.</p>`,
+    `  <nav aria-label="One Triangle documentation"><a href="../evidence/#offline-phone-slice-evidence">${escapeHtml(copy.evidenceLinkLabel)}</a> · <a href="${docsHref}">${escapeHtml(copy.documentationLinkLabel)}</a></nav>`,
+    `  <p>JavaScript is required for interactive experiments. Browser-local inference retrieves public model weights only after the visitor starts it, then checks their pinned integrity. The no-JavaScript guide remains readable but cannot run inference.</p>`,
     `</section>`,
   ].join("\n");
 }
@@ -382,11 +382,37 @@ async function renderMarkedSection(file, startMarker, endMarker, html, label) {
   );
 }
 
+async function moveMarkedSectionBefore(file, startMarker, endMarker, targetNeedle, label) {
+  const filePath = path.join(siteDir, file);
+  const source = await readFile(filePath, "utf8");
+  const start = source.indexOf(startMarker);
+  const end = source.indexOf(endMarker, start);
+  if (start < 0 || end < 0) throw new Error(`${file} is missing ${label} insertion markers.`);
+  if (end < start) throw new Error(`${file} has out-of-order ${label} insertion markers.`);
+  const endAfterMarker = end + endMarker.length;
+  const block = source.slice(start, endAfterMarker).trim();
+  const withoutBlock = `${source.slice(0, start)}${source.slice(endAfterMarker)}`;
+  const target = withoutBlock.indexOf(targetNeedle);
+  if (target < 0) throw new Error(`${file} is missing the ${label} destination.`);
+  await writeFile(
+    filePath,
+    `${withoutBlock.slice(0, target).trimEnd()}\n${block}\n\n${withoutBlock.slice(target)}`,
+    "utf8",
+  );
+}
+
 await renderMarkedSection(
   "public/labs/index.html",
   "<!-- ARCHON_OFFLINE_PHONE_SLICE_START -->",
   "<!-- ARCHON_OFFLINE_PHONE_SLICE_END -->",
   renderOfflinePhoneSlice01(),
+  "One Triangle Device Lab",
+);
+await moveMarkedSectionBefore(
+  "public/labs/index.html",
+  "<!-- ARCHON_OFFLINE_PHONE_SLICE_START -->",
+  "<!-- ARCHON_OFFLINE_PHONE_SLICE_END -->",
+  '<section id="iphone-install-guide"',
   "One Triangle Device Lab",
 );
 await renderMarkedSection(

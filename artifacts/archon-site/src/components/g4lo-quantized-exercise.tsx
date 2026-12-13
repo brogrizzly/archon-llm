@@ -5,6 +5,7 @@ import {
   type PublicBpeBundleExpectation,
 } from "@workspace/archon-inference/browser";
 import { ArrowDown, Download, LoaderCircle, Square } from "lucide-react";
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import routeCopy from "@/content/release-route-copy.json";
 import { useAccessibilityPreferences, type SiteLanguage } from "./accessibility-settings";
@@ -553,6 +554,7 @@ export function G4loQuantizedExercise({
   onChatLaunchHandled,
   referenceFile,
   quantizedFile,
+  iphoneGuideContainer = null,
 }: {
   offlineShellReadiness: OfflineShellReadiness;
   languageOverride?: SiteLanguage;
@@ -566,6 +568,7 @@ export function G4loQuantizedExercise({
   onChatLaunchHandled?: () => void;
   referenceFile: File | null;
   quantizedFile: File | null;
+  iphoneGuideContainer?: HTMLElement | null;
 }) {
   const { language, mathDisplay } = useAccessibilityPreferences();
   const copy = getG4loCopy(languageOverride ?? language);
@@ -2471,6 +2474,24 @@ export function G4loQuantizedExercise({
       storageMessage,
     );
 
+  useEffect(() => {
+    const openGuideFromHash = () => {
+      if (window.location.hash !== "#iphone-install-guide") return;
+      const summary = document.getElementById("iphone-install-guide");
+      const details = summary?.closest("details");
+      if (!summary || !details) return;
+      details.open = true;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => {
+        summary.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+        summary.focus({ preventScroll: true });
+      });
+    };
+    openGuideFromHash();
+    window.addEventListener("hashchange", openGuideFromHash);
+    return () => window.removeEventListener("hashchange", openGuideFromHash);
+  }, [iphoneGuideContainer]);
+
   return (
     <>
     <section
@@ -2695,23 +2716,6 @@ export function G4loQuantizedExercise({
               <p className="mt-3 text-sm leading-6 text-morgan-muted">
                 {installCopy.modelFilesNote}
               </p>
-
-              <details className="mt-5 border-y border-morgan-line py-3">
-                <summary
-                  id="iphone-install-guide"
-                  className="flex min-h-12 cursor-pointer items-center font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
-                >
-                  {installCopy.title}
-                </summary>
-                <p className="mt-2 text-sm leading-6 text-morgan-muted">
-                  {installCopy.intro}
-                </p>
-                <ol className="mt-3 list-decimal space-y-2 pb-3 pl-6 text-sm leading-6 text-morgan-muted">
-                  {installCopy.steps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-              </details>
 
               {manifest ? (
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -3008,6 +3012,38 @@ export function G4loQuantizedExercise({
         </div>
       </div>
     </section>
+    {iphoneGuideContainer
+      ? createPortal(
+          <section
+            className="iphone-install-guide-section mx-auto w-full max-w-[1440px] px-5 py-8 md:px-12 lg:px-[7.4%]"
+            aria-labelledby="iphone-install-guide-title"
+            data-testid="iphone-install-guide-section"
+          >
+            <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-6">
+              <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+                Device Lab / iPhone setup
+              </p>
+              <details className="mt-2 border-y border-morgan-line py-3">
+                <summary
+                  id="iphone-install-guide"
+                  className="flex min-h-12 cursor-pointer items-center font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow"
+                >
+                  <span id="iphone-install-guide-title">{installCopy.title}</span>
+                </summary>
+                <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                  {installCopy.intro}
+                </p>
+                <ol className="mt-3 list-decimal space-y-2 pb-3 pl-6 text-sm leading-6 text-morgan-muted">
+                  {installCopy.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </details>
+            </div>
+          </section>,
+          iphoneGuideContainer,
+        )
+      : null}
     <ArchonChatDock
       open={chatOpen}
       onOpenChange={(open) => {

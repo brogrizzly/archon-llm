@@ -8,6 +8,7 @@ import {
 } from '@/components/accessibility-settings';
 import { LearnJourney } from '@/components/learn-journey';
 import { getLearnJourneyContent } from '@/components/learn-journey-content';
+import { LabsSectionNavigation } from '@/components/labs-section-navigation';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
@@ -454,7 +455,7 @@ function Mark() {
       >
         <span className="brand-monogram grid h-10 w-10 place-items-center font-code text-[15px]">A</span>
       </a>
-      <a href="/" className="brand-home-link inline-flex items-center gap-3" aria-label={homeLabel} data-testid="link-archon-home">
+      <a href={`${import.meta.env.BASE_URL}`} className="brand-home-link inline-flex items-center gap-3" aria-label={homeLabel} data-testid="link-archon-home">
         <span className="brand-wordmark text-[17px] font-semibold tracking-[-.04em]">archon<span className="text-morgan-yellow">.</span></span>
         <span className="header-mascot-track" aria-hidden="true" data-testid="header-mascot-track">
           <img
@@ -470,17 +471,20 @@ function Mark() {
   );
 }
 
-function RouteHeader() {
+type MainPage = "home" | "evidence" | "labs" | "math";
+
+function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; sticky?: boolean }) {
   const { language } = useAccessibilityPreferences();
   const text = homeCopy[language];
-  const currentPath = window.location.pathname;
+  const currentPageLabel = currentPage;
   return (
-    <header className="site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%]">
+    <header className={`site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%]${sticky ? " labs-site-header" : ""}`}>
       <Mark />
       <nav className="site-header-research-nav" aria-label={text.mainNavigation}>
-        <a href={evidencePageUrl} aria-current={/\/(evidence|research)\/?$/.test(currentPath) ? 'page' : undefined}>Research &amp; testing</a>
-        <a href={labsPageUrl} aria-current={/\/labs\/?$/.test(currentPath) ? 'page' : undefined}>Device Lab</a>
-        <a href={mathReferenceUrl}>Math guide</a>
+        <a href={`${import.meta.env.BASE_URL}`} aria-current={currentPageLabel === "home" ? "page" : undefined}>Home</a>
+        <a href={evidencePageUrl} aria-current={currentPageLabel === "evidence" ? "page" : undefined}>{text.researchTesting}</a>
+        <a href={labsPageUrl} aria-current={currentPageLabel === "labs" ? "page" : undefined}>Device Lab</a>
+        <a href={mathReferenceUrl} aria-current={currentPageLabel === "math" ? "page" : undefined}>Math guide</a>
       </nav>
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <AccessibilitySettings />
@@ -550,7 +554,7 @@ function ResearchPage() {
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {homeCopy["en-US"].skip}
       </a>
-      <RouteHeader />
+      <RouteHeader currentPage="evidence" />
       <main id="main" tabIndex={-1}>
         <section className="mx-auto max-w-[1120px] px-5 pb-5 pt-6 md:px-12" aria-labelledby="research-page-title">
           <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">Research / evidence checkpoint</p>
@@ -832,7 +836,7 @@ function ResearchPage() {
           <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={mathReferenceUrl}>
             Read the math guide
           </a>
-          <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href="/">
+          <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={`${import.meta.env.BASE_URL}`}>
             Back to the beginning
           </a>
         </nav>
@@ -850,6 +854,7 @@ function LabsPage({
 }) {
   const { language } = useAccessibilityPreferences();
   const [chatLaunchPending, setChatLaunchPending] = useState(launchChatOnMount);
+  const [iphoneGuideContainer, setIphoneGuideContainer] = useState<HTMLDivElement | null>(null);
   const [referenceFile, setReferenceFile] = useState<File | null>(null);
   const [quantizedFile, setQuantizedFile] = useState<File | null>(null);
   const [sharedModelStatus, setSharedModelStatus] = useState<string | null>(
@@ -898,7 +903,7 @@ function LabsPage({
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {homeCopy[language].skip}
       </a>
-      <RouteHeader />
+      <RouteHeader currentPage="labs" sticky />
       <main id="main" tabIndex={-1}>
         <section className="mx-auto max-w-[1120px] px-5 py-8 md:px-12" aria-labelledby="evidence-page-title">
           <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">Device Lab / offline model bench</p>
@@ -909,14 +914,7 @@ function LabsPage({
           <p className="mt-5 border-l-4 border-morgan-yellow bg-morgan-blue/40 p-4 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-page">
             {routeCopy.labs.runtimePublicBpe}
           </p>
-          <nav className="mt-4 flex flex-wrap gap-2" aria-label="Device Lab sections">
-            <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#offline-model-lab">Offline model bench</a>
-            <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#benchmark-lab">F32 / INT8 comparison</a>
-            <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#dynamic-patching">Dynamic Patching</a>
-            <a className="inline-flex min-h-11 items-center border border-morgan-cyan px-3 py-2 text-sm font-semibold underline underline-offset-4" href="#backpropagation-lab">Backpropagation Lab</a>
-            <a className="inline-flex min-h-11 items-center border border-morgan-purple px-3 py-2 text-sm font-semibold underline underline-offset-4" href="#offline-phone-slice-01">One Triangle</a>
-            <a className="inline-flex min-h-11 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4" href="#iphone-install-guide">iPhone setup</a>
-          </nav>
+          <LabsSectionNavigation />
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <article id="historical-baseline" className="min-w-0 border border-morgan-line bg-morgan-panel p-4">
               <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Historical host result · 4 December 2026</p>
@@ -944,9 +942,9 @@ function LabsPage({
             <p className="mt-2">No verified physical iPhone timing, battery, energy-per-token, thermal or VoiceOver results are available. The browser cannot substitute for those measurements.</p>
           </div>
         </section>
-        <section id="shared-model-loader" className="mx-auto max-w-[1120px] px-5 md:px-12" aria-labelledby="local-experiment-choice-title" data-testid="shared-local-experiment-loader">
+        <section id="offline-model-lab" tabIndex={-1} className="mx-auto max-w-[1120px] scroll-mt-8 px-5 md:px-12" aria-labelledby="local-experiment-choice-title" data-testid="shared-local-experiment-loader">
           <div className="rounded-sm border border-morgan-line bg-morgan-panel p-4 sm:p-5">
-            <h2 id="local-experiment-choice-title" className="font-code text-sm uppercase tracking-[.12em]">Public BPE model experiment</h2>
+            <h2 id="local-experiment-choice-title" className="font-code text-sm uppercase tracking-[.12em]">Offline model bench · public BPE experiment</h2>
             <div className="mt-4 grid max-w-4xl gap-3 sm:grid-cols-2" data-testid="shared-local-bundle-picker">
               <>
                 <label className="grid gap-2 text-sm font-semibold sm:col-span-2" htmlFor="input-g4lo-reference-file">
@@ -1015,13 +1013,8 @@ function LabsPage({
                onChatLaunchHandled={markChatLaunchHandled}
               referenceFile={referenceFile}
               quantizedFile={quantizedFile}
+              iphoneGuideContainer={iphoneGuideContainer}
             />
-        </Suspense>
-        <Suspense fallback={<div className="mx-auto max-w-[1120px] px-5 py-6 text-sm text-morgan-muted" role="status">Loading the deterministic One Triangle fixture…</div>}>
-          <OfflinePhoneSlice01
-            triangleModelRuntimeRef={triangleModelRuntimeRef}
-            modelReady={sharedModelStatus?.startsWith("Public BPE file pair verified and loaded") ?? false}
-          />
         </Suspense>
         <Suspense fallback={<div className="mx-auto max-w-[1120px] px-5 py-6 text-sm text-morgan-muted" role="status">Loading the patching experiment…</div>}>
           <DynamicPatchingLab
@@ -1034,10 +1027,17 @@ function LabsPage({
         <Suspense fallback={<div className="mx-auto max-w-[1120px] px-5 py-6 text-sm text-morgan-muted" role="status">Loading scalar calculus fixture…</div>}>
           <BackpropagationLab />
         </Suspense>
+        <Suspense fallback={<div className="mx-auto max-w-[1120px] px-5 py-6 text-sm text-morgan-muted" role="status">Loading the deterministic One Triangle fixture…</div>}>
+          <OfflinePhoneSlice01
+            triangleModelRuntimeRef={triangleModelRuntimeRef}
+            modelReady={sharedModelStatus?.startsWith("Public BPE file pair verified and loaded") ?? false}
+          />
+        </Suspense>
+        <div ref={setIphoneGuideContainer} data-testid="iphone-install-guide-container" />
         <nav className="mx-auto flex max-w-[1120px] flex-wrap gap-3 px-5 py-8 md:px-12" aria-label="Continue reading">
           <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={evidencePageUrl}>Research &amp; testing</a>
           <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={mathReferenceUrl}>Static math guide</a>
-          <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href="/">Back to the beginning</a>
+          <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={`${import.meta.env.BASE_URL}`}>Back to the beginning</a>
         </nav>
       </main>
     </div>
@@ -1048,7 +1048,8 @@ function focusWhenRendered(targetId: string) {
   const focusTarget = () => {
     const target = document.getElementById(targetId);
     if (!(target instanceof HTMLElement)) return false;
-    target.scrollIntoView({ block: "start" });
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
     target.focus({ preventScroll: true });
     return true;
   };
@@ -1100,6 +1101,7 @@ function AppContent() {
       targetId === "iphone-install-guide" ||
       targetId === "g4lo-math" ||
       targetId === "benchmark-lab" ||
+      targetId === "dynamic-patching" ||
       targetId === "backpropagation-lab" ||
       targetId === "offline-phone-slice-01" ||
       targetId === "int4-research-checkpoint" ||
@@ -1113,7 +1115,10 @@ function AppContent() {
       return;
     }
     requestAnimationFrame(() => {
-      document.getElementById(targetId)?.scrollIntoView({ block: "start" });
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
     });
   }, []);
   useEffect(() => {
@@ -1145,10 +1150,12 @@ function AppContent() {
   ]);
   const labsHashes = new Set([
     "benchmark-lab",
+    "dynamic-patching",
     "backpropagation-lab",
     "offline-phone-slice-01",
     "offline-model-lab",
     "iphone-install-guide",
+    "g4lo-math",
   ]);
   const isResearchPage =
     /\/evidence\/?$/.test(currentPath) ||
@@ -1174,6 +1181,7 @@ function AppContent() {
       <header className="site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%]">
         <Mark />
         <nav aria-label={text.mainNavigation} className="site-header-research-nav">
+          <a href={`${import.meta.env.BASE_URL}`} aria-current="page" data-testid="link-header-home">Home</a>
           <a href={evidencePageUrl} data-testid="link-header-research-testing">{text.researchTesting}</a>
           <a href={labsPageUrl}>Device Lab</a>
           <a href={mathReferenceUrl}>Math guide</a>
@@ -1220,7 +1228,7 @@ function AppContent() {
                 {" "}
                 <span data-route-copy="home.pilotEvidenceNote">{routeCopy.home.pilotEvidenceNote}</span>
                 {" "}
-                <a className="underline underline-offset-4" href="/evidence/#direct-utf8-postmortem" data-testid="direct-utf8-explainer-link">
+                <a className="underline underline-offset-4" href={`${evidencePageUrl}#direct-utf8-postmortem`} data-testid="direct-utf8-explainer-link">
                   {routeCopy.home.pilotEvidenceLink}
                 </a>
               </>
@@ -1229,6 +1237,23 @@ function AppContent() {
         </section>
 
         </section>
+
+<section id="efficiency-of-intelligence" lang="en" aria-labelledby="efficiency-title" className="mx-auto max-w-[1120px] px-5 py-10 md:px-12 space-y-4 scroll-mt-8">
+<h2 id="efficiency-title" className="font-editorial text-3xl">Efficiency of Intelligence</h2>
+<p>How much reliable intelligence can we produce within a finite computational and energy budget?</p>
+<p>Two equally necessary tracks: improve learning (eleven seeds, Seed 55 reproduction, training quality) and improve computation (direct UTF-8, fixed and entropy-based byte patches, ragged tensors, CPU, WASM SIMD and WebGPU). Integrate through Anchor, MathCore, ProofGate, human authorization and Ledger.</p>
+<p>Proposed training: eleven seeds at 600, 900, 1,200, 1,800 and 2,400 steps — 55 evaluation checkpoints and 26,400 total steps with a consistent continuation schedule. Historical held-out results remain frozen; fresh final testing is reserved.</p>
+<dl className="grid gap-3 sm:grid-cols-2"><div className="border border-morgan-line rounded-lg p-3"><dt><strong>Accuracy (A)</strong></dt><dd>Correct answers / total answers</dd></div>
+<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Reliability (P)</strong></dt><dd>Correct complete pairs / total pairs</dd></div>
+<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Unknown invention rate (U)</strong></dt><dd>Invented unknown values / unknown cases</dd></div>
+<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Time efficiency (E)</strong></dt><dd>Correct complete answers / elapsed seconds</dd></div>
+<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Memory efficiency (M)</strong></dt><dd>Correct complete answers / peak memory in MiB</dd></div>
+<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Energy efficiency (B)</strong></dt><dd>Correct complete answers / measured joules</dd></div></dl>
+<h3 className="font-editorial text-xl">Reported evidence · CPU fixture</h3><p>Reported CPU reference: 15/15 acceptance checks and 7/7 hardening suites. For 64 patches, 1,000 rows and 64 float32 features, packed allocation was 256,296 bytes versus dense masked 526,336 bytes (51.3% less), with zero reported numerical difference against the scalar oracle. This is a reconstructed CPU fixture, not full-model inference. Seed 55 checkpoint hashes match the reproduction manifest; eleven-seed validation artifacts are recorded, not independently rerun here.</p>
+<p>Battery is Truth. Energy efficiency is N/A until joules are measured or calibrated. Battery percentage and elapsed time are proxies only. Record brightness, audio, concurrent workload, thermal state, repetitions and idle baseline. Report workload, accuracy, coverage, raw versus guarded outputs and units; zero denominators are N/A. Real SIMD, WebGPU, extended training, quantized integration and physical iPhone validation remain pending.</p>
+<p><a className="underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-efficiency-of-intelligence.md">Research methodology</a> · <a className="underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">CPU reference evidence</a> · <a className="underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-byte-patching-runtime-roadmap.md">Byte patching roadmap</a></p>
+<p><a className="underline underline-offset-4" href={labsPageUrl}>Open Device Lab</a></p>
+</section>
 
         <LearnJourney
           {...learnContent}

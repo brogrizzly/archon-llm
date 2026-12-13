@@ -45,6 +45,9 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
   not a ten-feature implementation backlog
 - `docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md` — One Triangle
   slice scope, interface audit, Stage A/B software tests, and pending iPhone gate
+- `docs/research/2026-12-12-website-visual-audit.md` — dated website audit,
+  measured browser/accessibility results, exact social artwork, and unpublished
+  production boundary
 - `AGENTS.md` — contributor governance, current evidence, and open controls
 - `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work
@@ -113,6 +116,17 @@ service worker caches the app shell, not model weights. After setup, visitors
 may explicitly load previously saved and re-verified public weights without
 reselecting them. Safari Home Screen installation and physical-iPhone behavior
 remain unverified.
+
+The 12 December website audit is on an unpublished branch. It corrects
+consistent page navigation, sticky Device Lab section navigation and scroll
+offsets, the full-width iPhone guide, journey deep links, CTA contrast, and
+Bigfoot social-preview metadata without removing the research content. The
+workspace audit measured the requested routes, no-JavaScript pages, mobile and
+landscape layouts, keyboard access, contrast, actual browser-local generation,
+and offline saved-weight relaunch. Production still serves old social metadata
+and returns 404 for the new social image; do not publish or claim it is live
+without authorization. See
+`docs/research/2026-12-12-website-visual-audit.md`.
 
 The unpublished workspace preview now includes an **Open local chat** dock in
 the G4LO module. It uses the existing verified public BPE model worker, the

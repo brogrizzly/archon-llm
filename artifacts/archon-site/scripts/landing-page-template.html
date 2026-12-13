@@ -7,6 +7,8 @@
   .static-skip-link:focus { transform: translateY(0); }
   .static-reader header, .static-reader nav { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
   .static-reader header { justify-content: space-between; margin-bottom: 1.4rem; border-bottom: 1px solid #36565a; padding-bottom: .8rem; }
+  .static-reader nav[aria-label="Main navigation"] a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .4rem .65rem; border: 1px solid #36565a; text-decoration: none; }
+  .static-reader nav[aria-label="Main navigation"] a[aria-current="page"] { border-color: #b8c76f; background: #b8c76f; color: #0b0e11; font-weight: 700; }
   .static-reader .static-brand-group { display: inline-flex; align-items: center; gap: .65rem; }
   .static-reader .static-mark { display: inline-grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.3rem/1 monospace; }
   .static-reader .static-wordmark { color: #f4f4f4; font: 800 1.35rem/1 monospace; letter-spacing: -.08em; text-decoration: none; }
@@ -55,13 +57,15 @@
 <main id="static-reading" class="static-reader">
   <header aria-label="Archon">
     <div class="static-brand-group">
-      <a href="/labs/#archon-chat" aria-label="Open Archon chat using the local model"><span class="static-mark" aria-hidden="true">A</span></a>
+      <a href="/labs/#archon-chat" aria-label="Open Archon chat"><span class="static-mark" aria-hidden="true">A</span></a>
       <a href="/" aria-label="archon. home"><span class="static-wordmark">archon.</span><img class="static-mascot" src="/assets/runway-msc-bigfoot-decal-144.webp" width="144" height="88" alt="" aria-hidden="true"></a>
     </div>
     <nav aria-label="Main navigation">
-      <a href="/evidence/">Research &amp; testing</a>
+      <a href="/" aria-current="page">Home</a>
+      <a href="/evidence/" aria-label="Research and testing roadmap">Research &amp; testing</a>
       <a href="/labs/">Device Lab</a>
       <a href="/math/">Math guide</a>
+      <a href="/math/#accessibility-controls">Aa Access</a>
     </nav>
   </header>
   <p class="static-kicker">Independent experiment · iPhone-first question</p>
@@ -71,7 +75,7 @@
   <p class="static-lead" data-testid="home-question"><!-- ARCHON_RESEARCH_QUESTION --></p>
   <p class="static-hypothesis"><strong><!-- ARCHON_RESEARCH_HYPOTHESIS_LABEL -->:</strong> <!-- ARCHON_RESEARCH_HYPOTHESIS --></p>
   <p>Archon is agentic software in development. Its language model is one component, not the whole system.</p>
-  <p><strong>Battery is truth.</strong> Reducing energy per generated token is a design goal. No physical iPhone battery or energy measurement is available yet.</p>
+  <p><strong>Battery is truth.</strong> Reducing energy per generated token is a design goal. Physical iPhone performance, battery and thermal behavior have not been verified; no energy measurement is available yet.</p>
   <section class="static-panel" aria-labelledby="static-evidence">
     <p class="static-kicker">Historical results · host computer, not iPhone</p>
     <h2 id="static-evidence">Historical evidence · 4 December 2026</h2>
@@ -87,6 +91,22 @@
     <p><a href="/evidence/#research-testing">Open Research &amp; testing for dates, hashes, test scope, and limitations</a>.</p>
   </section>
   <p>Language coverage: the entry page, guided journey, glossary and G4LO exercise switch among English (UK), English (US), Spanish, French, Japanese, Korean and Ukrainian. Research &amp; testing, Device Lab and the browser-local demo remain in English.</p>
+<section id="efficiency-of-intelligence" class="static-panel" lang="en" aria-labelledby="efficiency-title">
+<h2 id="efficiency-title">Efficiency of Intelligence</h2>
+<p>How much reliable intelligence can we produce within a finite computational and energy budget?</p>
+<p>Two equally necessary tracks: improve learning (eleven seeds, Seed 55 reproduction, training quality) and improve computation (direct UTF-8, fixed and entropy-based byte patches, ragged tensors, CPU, WASM SIMD and WebGPU). Integrate through Anchor, MathCore, ProofGate, human authorization and Ledger.</p>
+<p>Proposed training: eleven seeds at 600, 900, 1,200, 1,800 and 2,400 steps — 55 evaluation checkpoints and 26,400 total steps with a consistent continuation schedule. Historical held-out results remain frozen; fresh final testing is reserved.</p>
+<dl><dt><strong>Accuracy (A)</strong></dt><dd>Correct answers / total answers</dd>
+<dt><strong>Reliability (P)</strong></dt><dd>Correct complete pairs / total pairs</dd>
+<dt><strong>Unknown invention rate (U)</strong></dt><dd>Invented unknown values / unknown cases</dd>
+<dt><strong>Time efficiency (E)</strong></dt><dd>Correct complete answers / elapsed seconds</dd>
+<dt><strong>Memory efficiency (M)</strong></dt><dd>Correct complete answers / peak memory in MiB</dd>
+<dt><strong>Energy efficiency (B)</strong></dt><dd>Correct complete answers / measured joules</dd></dl>
+<h3>Reported evidence · CPU fixture</h3><p>Reported CPU reference: 15/15 acceptance checks and 7/7 hardening suites. For 64 patches, 1,000 rows and 64 float32 features, packed allocation was 256,296 bytes versus dense masked 526,336 bytes (51.3% less), with zero reported numerical difference against the scalar oracle. This is a reconstructed CPU fixture, not full-model inference. Seed 55 checkpoint hashes match the reproduction manifest; eleven-seed validation artifacts are recorded, not independently rerun here.</p>
+<p>Battery is Truth. Energy efficiency is N/A until joules are measured or calibrated. Battery percentage and elapsed time are proxies only. Record brightness, audio, concurrent workload, thermal state, repetitions and idle baseline. Report workload, accuracy, coverage, raw versus guarded outputs and units; zero denominators are N/A. Real SIMD, WebGPU, extended training, quantized integration and physical iPhone validation remain pending.</p>
+<p><a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-efficiency-of-intelligence.md">Research methodology</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">CPU reference evidence</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-byte-patching-runtime-roadmap.md">Byte patching roadmap</a></p>
+</section>
+
   <!-- ARCHON_LEARN_JOURNEY_STATIC -->
   <section id="public-demo" class="static-panel" aria-labelledby="static-demo-title">
     <h2 id="static-demo-title">Try the text demo</h2>
@@ -98,7 +118,10 @@
     <h2 id="static-reading-title">Read without running a model</h2>
     <ul>
       <li><a href="/evidence/">Seven-round Research &amp; testing roadmap and historical evidence</a></li>
+      <li><a href="/evidence/#industry-applications">Industry applications as research hypotheses, not commitments</a></li>
       <li><a href="/labs/">Device Lab, model comparison, and iPhone setup</a></li>
+      <li><a href="/math/#resource-budget">Battery is Truth — Resource Budget</a></li>
+      <li>December 6 audit history: published 776f966ce7dc versus workspace/GitHub main 4ba92bd</li>
       <li><a href="/math/">Static math guide with equations and evidence</a></li>
       <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/README.md">Project README and developer notes</a></li>
       <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md">Selected sources and bibliography</a></li>
@@ -106,7 +129,7 @@
     <p>These explanations and guides use semantic HTML and remain readable if JavaScript is unavailable. Interactive inference does not run until you choose a lab action.</p>
   </section>
   <figure aria-labelledby="morgan-art-caption">
-    <img src="/images/brand/Morgan-Moth-Still.webp" width="600" height="400" loading="lazy" alt="Morgan Company Bigfoot surfer artwork.">
+    <img src="/images/brand/Morgan-Moth-Still.webp" width="600" height="400" loading="lazy" alt="Bigfoot carries a Morgan Company surfboard with a pink moth at its tip.">
     <figcaption id="morgan-art-caption">Morgan / field notes · original Bigfoot artwork</figcaption>
   </figure>
 </main>

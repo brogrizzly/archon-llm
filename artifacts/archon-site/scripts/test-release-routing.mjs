@@ -80,8 +80,16 @@ try {
   assert.equal(mascotResponse.status, 200, "Static brand artwork must be available to offline routes.");
   assert.match(faviconResponse.headers.get("content-type") ?? "", /image\/svg\+xml/);
   assert.match(mascotResponse.headers.get("content-type") ?? "", /image\/webp/);
+  const socialImageResponse = await fetch(`${base}/assets/runway-msc-bigfoot-social.webp`);
+  assert.equal(socialImageResponse.status, 200, "The canonical Bigfoot social preview must be served as an image.");
+  assert.match(socialImageResponse.headers.get("content-type") ?? "", /image\/webp/);
+  assert.ok((await socialImageResponse.arrayBuffer()).byteLength > 100_000);
   assert.equal(await mathResponse.clone().text(), await mathFileResponse.clone().text());
   const homeHtml = await homeResponse.clone().text();
+  assert.match(homeHtml, /property="og:image" content="https:\/\/archon-llm\.replit\.app\/assets\/runway-msc-bigfoot-social\.webp"/);
+  assert.match(homeHtml, /property="og:image:width" content="1200"/);
+  assert.match(homeHtml, /property="og:image:height" content="680"/);
+  assert.match(homeHtml, /name="twitter:image" content="https:\/\/archon-llm\.replit\.app\/assets\/runway-msc-bigfoot-social\.webp"/);
   assert.notEqual(homeHtml, await mathResponse.clone().text());
   const [mathHtml, researchHtml, evidenceHtml, labsHtml, labsReloadHtml] = await Promise.all([
     mathResponse.text(),
@@ -91,8 +99,8 @@ try {
     labsReloadResponse.text(),
   ]);
   assert.match(mathHtml, /Battery is Truth — Resource Budget/);
-  assert.match(mathHtml, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
-  assert.match(mathHtml, /href="\/#accessibility-settings"/);
+  assert.match(mathHtml, /rel="icon" type="image\/svg\+xml" href="\.\.\/favicon\.svg"/);
+  assert.match(mathHtml, /href="#accessibility-controls">Aa Access/);
   assert.match(researchHtml, /Seven research rounds/);
   assert.match(evidenceHtml, /Seven research rounds/);
   assert.notEqual(researchHtml, evidenceHtml, "Research and Evidence must remain distinct static routes.");
@@ -102,7 +110,7 @@ try {
   assert.match(evidenceHtml, /<h1[^>]*>Research &amp; testing<\/h1>/);
   assert.equal((evidenceHtml.match(/id="round-0[1-7]"/g) ?? []).length, 7);
   assert.ok(
-    homeHtml.indexOf('id="static-evidence"') < homeHtml.indexOf('class="static-destinations"'),
+    homeHtml.indexOf('id="static-evidence"') < homeHtml.indexOf('class="static-journey-nav"'),
     "Static homepage must place current evidence above launch navigation.",
   );
   assert.match(labsHtml, /54,096-parameter/);
@@ -115,7 +123,7 @@ try {
   assert.match(labsHtml, /Physical iPhone protocol remains pending/);
   assert.equal(labsReloadHtml, labsHtml, "Direct navigation and reload must serve the same readable Device Lab.");
   assert.match(evidenceHtml, /id="offline-phone-slice-evidence"/);
-  assert.match(evidenceHtml, /href="\/labs\/#offline-phone-slice-01"/);
+   assert.match(evidenceHtml, /href="\.\.\/labs\/#offline-phone-slice-01"/);
   assert.notEqual(evidenceHtml, labsHtml);
 
   const precacheResponse = await fetch(`${base}/precache-manifest.json`);

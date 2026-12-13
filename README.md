@@ -1,9 +1,5 @@
 # Archon
 
-## December 12 research and website handoff
-
-Read [the master implementation handoff](docs/research/2026-12-12-replit-master-handoff.md) and [byte-patching/runtime roadmap](docs/research/2026-12-12-byte-patching-runtime-roadmap.md) before new work. These are proposed instructions, not completed implementation. Six historical seeds scored 5/10, 2/10, 3/10, 4/10, 7/10, 4/10; none passed. Seed 55 is investigative only. Eleven-seed execution status must be verified; no old held-out rescoring or architecture changes before baseline gate. Website fixes remain separate from research.
-
 Archon is local-first, human-governed agentic software in development. It is
 designed to process information, reason, propose actions, and operate within
 deterministic, mathematically defined constraints. Its probabilistic language
@@ -119,6 +115,9 @@ about current Archon capabilities.
 - [`docs/research/december-10-consolidation-and-site-repair.md`](docs/research/december-10-consolidation-and-site-repair.md) —
   browser-local inference repair, dated workspace verification, production API
   blocker, and physical-device acceptance still pending.
+- [`docs/research/2026-12-12-website-visual-audit.md`](docs/research/2026-12-12-website-visual-audit.md) —
+  dated navigation, accessibility, responsive-layout, Bigfoot social-preview,
+  and production-parity evidence. Changes are on an unpublished website branch.
 - [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md) —
   F32 versus experimental INT8 files, host output changes, and phone-test limits.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
@@ -138,12 +137,13 @@ about current Archon capabilities.
 | Anchor formula | G4LO formula supplied; `Pi`, numerator semantics, and numeric policy unresolved |
 | Large architecture | Candidate count 2,013,399,040 matches the config and implementation; not approved or trained |
 | Small training pipeline | Reproducible two-layer CPU pilot, independent byte-BPE tokenizer, random initialization |
-| Direct UTF-8 evidence experiment | Six historical CPU seeds trained; held-out complete-pair scores 5/10, 2/10, 3/10, 4/10, 7/10, 4/10; 0/6 met target |
+| Direct UTF-8 evidence experiment | Three CPU seeds trained; held-out complete-pair scores 5/10, 2/10, 3/10; target not met |
 | Industry applications | Ten prospective uses are hypotheses, not sales targets; no industry outcome is established |
 | Pilot data | Tiny project-authored fixture; public CC0 1.0 release confirmed |
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
 | Browser-local public demo | Workspace homepage runs the real BPE pilot after a user action; the published site still needs a new release |
+| Website visual audit (12 December) | Corrections and checks are on `site/december-12-audit`; no production deployment or main merge |
 | Production Python endpoint | `POST /api/archon/demo` returned `503 INFERENCE_UNAVAILABLE` on 10 December 2026; root cause remains unconfirmed |
 | Dynamic Patching V0.1 | Workspace Device Lab prototype: local data overlays, fixed math correction, and a lower-only BPE token cap; no weight changes |
 | Backpropagation Lab V0.1 | Stages 01–07 deterministic scalar/two-weight/patch/quantization/resource fixtures; no model training or model-weight promotion |
@@ -238,6 +238,15 @@ performance, energy, battery, memory, heat, thermal, offline, Safari, and
 VoiceOver validation remain pending. The [Evidence page](/evidence/#backpropagation-roadmap)
 shows actual results; the complete equations and reproducible tests are in
 [`docs/research/archon-backpropagation-stages-01-07-v0.1.md`](docs/research/archon-backpropagation-stages-01-07-v0.1.md).
+
+The 12 December website audit corrected shared page navigation, Device Lab
+section navigation, the full-width iPhone guide, journey deep links, and CTA
+contrast while preserving research content and Bigfoot/Morgan artwork. The
+workspace social preview uses a faithful derivative of the canonical MSC
+Bigfoot art. A read-only production check still found the previous Morgan-logo
+metadata and a 404 for the new social asset. The branch is not deployed; see
+[`docs/research/2026-12-12-website-visual-audit.md`](docs/research/2026-12-12-website-visual-audit.md)
+for measured contrast, route, offline, and viewport results.
 
 ## Direct UTF-8 experiment
 

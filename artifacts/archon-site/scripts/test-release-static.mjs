@@ -64,6 +64,12 @@ const normalizedUtf8PilotPostmortem = utf8PilotPostmortem.replace(/\s+/g, " ");
 const routeCopy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/release-route-copy.json"), "utf8"),
 );
+const homepageHtml = await readFile(path.join(siteDir, "index.html"), "utf8");
+assert.match(homepageHtml, /property="og:image" content="https:\/\/archon-llm\.replit\.app\/assets\/runway-msc-bigfoot-social\.webp"/);
+assert.match(homepageHtml, /property="og:image:width" content="1200"/);
+assert.match(homepageHtml, /property="og:image:height" content="680"/);
+assert.match(homepageHtml, /name="twitter:image" content="https:\/\/archon-llm\.replit\.app\/assets\/runway-msc-bigfoot-social\.webp"/);
+assert.match(homepageHtml, /<link rel="canonical" href="https:\/\/archon-llm\.replit\.app\/"/);
 const routeCopyRenderer = await readFile(path.join(siteDir, "scripts/render-static-route-copy.mjs"), "utf8");
 const appSource = await readFile(path.join(siteDir, "src/App.tsx"), "utf8");
 const accessibilitySettings = await readFile(path.join(siteDir, "src/components/accessibility-settings.tsx"), "utf8");
@@ -75,7 +81,7 @@ const escapeHtml = (value) => value
   .replaceAll("'", "&#39;");
 
 assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not need JavaScript");
-assert.match(landing, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
+assert.match(landing, /href="\/labs\/#archon-chat" aria-label="Open Archon chat"/);
 assert.match(landing, /href="\/" aria-label="archon\. home"/);
 assert.match(landing, /Historical evidence · 4 December 2026/);
 assert.match(landing, /href="\/evidence\/"/);
@@ -117,12 +123,12 @@ assert.match(research, /direct-byte baselines, BLT dynamic byte patches/);
 assert.match(research, /id="industry-applications"/);
 assert.match(research, /Distributed AI networks/);
 assert.match(research, /class="skip-link"/);
-assert.match(research, /href="\/labs\/"/);
+assert.match(research, /href="\.\.\/labs\/"/);
 assert.match(research, /brand-mascot/);
 assert.doesNotMatch(evidence, /<script\b/i, "Static evidence must read without JavaScript.");
 assert.equal((evidence.match(/id="round-0[1-7]"/g) ?? []).length, 7, "Static Evidence must retain all seven research rounds.");
 assert.match(evidence, /class="skip-link"/);
-assert.match(evidence, /href="\/labs\/"/);
+assert.match(evidence, /href="\.\.\/labs\/"/);
 assert.match(evidence, /brand-mascot/);
 assert.match(evidence, /id="backpropagation-roadmap"/);
 assert.match(evidence, /id="december-7-completeness"/);
@@ -247,6 +253,28 @@ assert.match(labs, /Runtime: Dequantized F32 compute · Not native INT8/);
 assert.match(labs, /54,096-parameter count pilot/);
 assert.match(labs, /id="iphone-install-guide"/);
 assert.doesNotMatch(labs, /<script\b/i, "Static Lab explanation must read without JavaScript.");
+const labsSectionNav = labs.match(/<nav aria-label="Device Lab sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+const labsSectionOrder = [...labsSectionNav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
+assert.deepEqual(labsSectionOrder.slice(0, 6), [
+  "offline-model-lab",
+  "benchmark-lab",
+  "dynamic-patching",
+  "backpropagation-lab",
+  "offline-phone-slice-01",
+  "iphone-install-guide",
+], "Static Lab navigation must match the requested section sequence.");
+const labsDomOrder = [
+  "offline-model-lab",
+  "benchmark-lab",
+  "dynamic-patching",
+  "backpropagation-lab",
+  "offline-phone-slice-01",
+  "iphone-install-guide",
+].map((id) => labs.indexOf(`id="${id}"`));
+assert.ok(
+  labsDomOrder.every((position, index) => position >= 0 && (index === 0 || position > labsDomOrder[index - 1])),
+  "Static Lab sections must follow their navigation order.",
+);
 assert.match(labs, /id="backpropagation-lab"/);
 assert.match(labs, /y<\/var> = 3<var>w<\/var>/);
 assert.match(labs, /w<\/var><sub>new<\/sub> = <var>w<\/var> − η/);
@@ -267,7 +295,7 @@ for (const stageId of [
 ]) {
   assert.ok(labs.includes(`id="${stageId}"`), `Static Device Lab must expose ${stageId}.`);
   if (stageId !== "backpropagation-lab") {
-    assert.ok(evidence.includes(`/labs/#${stageId}`), `Static Evidence must link to ${stageId}.`);
+     assert.ok(evidence.includes(`../labs/#${stageId}`), `Static Evidence must link to ${stageId}.`);
   }
 }
 assert.match(labs, /3<var>w<\/var><sub>1<\/sub>\+2<var>w<\/var><sub>2<\/sub>−7/);
@@ -287,16 +315,16 @@ assert.match(labs, /href="\.\/#archon-chat" aria-label="Open Archon chat using t
 assert.match(labs, /<section id="archon-chat"/);
 assert.match(labs, /the chat does not run/);
 assert.match(labs, /brand-mascot/);
-assert.match(evidence, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
-assert.match(research, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
+assert.match(evidence, /href="\.\.\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
+assert.match(research, /href="\.\.\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
 assert.match(math, /Battery is Truth — Resource Budget/);
 assert.match(math, /class="brand-square" aria-hidden="true">A/);
-assert.match(math, /href="\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
-assert.match(math, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
-assert.match(math, /href="\/#accessibility-settings"/);
-assert.match(math, /href="\/evidence\/"/);
-assert.match(math, /href="\/labs\/"/);
-assert.match(math, /src="\/assets\/runway-msc-bigfoot-decal-144\.webp"/);
+assert.match(math, /href="\.\.\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
+assert.match(math, /rel="icon" type="image\/svg\+xml" href="\.\.\/favicon\.svg"/);
+assert.match(math, /href="#accessibility-controls">Aa Access/);
+assert.match(math, /href="\.\.\/evidence\/"/);
+assert.match(math, /href="\.\.\/labs\/"/);
+assert.match(math, /src="\.\.\/assets\/runway-msc-bigfoot-decal-144\.webp"/);
 assert.match(manifestWriter, /assets\/runway-msc-bigfoot-decal-144\.webp/);
 assert.doesNotMatch(manifestWriter, /evidenceRouteHtml/, "The offline build must preserve separate static Research and Evidence pages.");
 assert.doesNotMatch(manifestWriter, /researchSource/, "The offline build must not overwrite static Evidence with the Research route.");
@@ -348,7 +376,7 @@ assert.match(traceability, /0\.9918422535/);
 assert.match(evidence, /id="offline-phone-slice-evidence"/);
 assert.match(evidence, /Archon × G4LO Offline Phone Slice 01 — One Triangle/);
 assert.match(evidence, /HYPOTHESIZED/);
-assert.match(evidence, /href="\/labs\/#offline-phone-slice-01"/);
+assert.match(evidence, /href="\.\.\/labs\/#offline-phone-slice-01"/);
 assert.match(labs, /id="offline-phone-slice-01"/);
 assert.match(labs, /data-testid="offline-phone-slice-static"/);
 assert.match(labs, /archon\.triangle\.v1/);

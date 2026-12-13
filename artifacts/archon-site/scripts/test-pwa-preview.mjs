@@ -319,6 +319,17 @@ async function clickElement(page, selector) {
   });
 }
 
+async function setSelectValue(page, selector, value) {
+  await page.evaluate(`(() => {
+    const select = document.querySelector(${JSON.stringify(selector)});
+    if (!select) throw new Error('Select not found: ' + ${JSON.stringify(selector)});
+    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set;
+    if (!setter) throw new Error('Native select value setter is unavailable.');
+    setter.call(select, ${JSON.stringify(value)});
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+}
+
 async function loadComparisonFromModels(page) {
   await page.evaluate(
     `document.querySelector('[data-testid="button-g4lo-compare"]').click()`,
@@ -625,6 +636,34 @@ try {
   assert.equal(initialLoadMetrics.homeGeometryPlaceholder, true, "A static 3–4–5 explanation should remain visible before the calculator loads.");
   assert.equal(initialLoadMetrics.benchmarkLoaded, false, "Heavy local benchmark code must stay out of the home page.");
 
+  const socialPreviewAudit = await onlinePage.evaluate(`(async () => {
+    const getMeta = (selector) => document.querySelector(selector)?.getAttribute('content') ?? '';
+    const image = new Image();
+    image.src = new URL('assets/runway-msc-bigfoot-social.webp', location.href).href;
+    await image.decode();
+    return {
+      ogImage: getMeta('meta[property="og:image"]'),
+      ogType: getMeta('meta[property="og:image:type"]'),
+      ogWidth: getMeta('meta[property="og:image:width"]'),
+      ogHeight: getMeta('meta[property="og:image:height"]'),
+      twitterImage: getMeta('meta[name="twitter:image"]'),
+      twitterCard: getMeta('meta[name="twitter:card"]'),
+      assetPath: new URL(image.src).pathname,
+      loadedWidth: image.naturalWidth,
+      loadedHeight: image.naturalHeight,
+      currentHeaderPage: document.querySelector('header nav a[aria-current="page"]')?.textContent?.trim()
+    };
+  })()`);
+  assert.match(socialPreviewAudit.ogImage, /^https:\/\/archon-llm\.replit\.app\/assets\/runway-msc-bigfoot-social\.webp$/);
+  assert.equal(socialPreviewAudit.ogType, "image/webp");
+  assert.equal(socialPreviewAudit.ogWidth, "1200");
+  assert.equal(socialPreviewAudit.ogHeight, "680");
+  assert.equal(socialPreviewAudit.twitterImage, socialPreviewAudit.ogImage);
+  assert.equal(socialPreviewAudit.twitterCard, "summary_large_image");
+  assert.equal(socialPreviewAudit.assetPath, "/assets/runway-msc-bigfoot-social.webp");
+  assert.deepEqual([socialPreviewAudit.loadedWidth, socialPreviewAudit.loadedHeight], [1200, 680]);
+  assert.equal(socialPreviewAudit.currentHeaderPage, "Home");
+
   await clickElement(onlinePage, '[data-testid="button-journey-glossary"]');
   const glossaryOpenAudit = await onlinePage.evaluate(`({
     expanded: document.querySelector('[data-testid="button-journey-glossary"]')?.getAttribute('aria-expanded'),
@@ -639,11 +678,7 @@ try {
     () => onlinePage.evaluate(`document.activeElement?.id === 'lj-term-model'`),
     "lesson glossary links open and focus the requested term",
   );
-  await onlinePage.evaluate(`(() => {
-    const level = document.querySelector('[data-testid="select-journey-reading-level"]');
-    level.value = 'technical';
-    level.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
+  await setSelectValue(onlinePage, '[data-testid="select-journey-reading-level"]', "technical");
   await clickElement(onlinePage, '[data-testid="journey-stage-understand"]');
   await waitFor(
     () => onlinePage.evaluate(`document.querySelector('[data-testid="journey-stage-understand"]')?.getAttribute('aria-current') === 'step'`),
@@ -651,12 +686,24 @@ try {
   );
   const understandStageAudit = await onlinePage.evaluate(`({
     current: document.querySelector('[data-testid="journey-stage-understand"]')?.getAttribute('aria-current'),
+    hash: location.hash,
     level: document.querySelector('[data-testid="select-journey-reading-level"]')?.value,
     explanation: document.querySelector('.lj-body')?.textContent,
   })`);
   assert.equal(understandStageAudit.current, "step");
+  assert.equal(understandStageAudit.hash, "#journey-understand");
   assert.equal(understandStageAudit.level, "technical");
   assert.match(understandStageAudit.explanation, /UTF-8 is a byte encoding/);
+  await onlinePage.evaluate("history.back()");
+  await waitFor(
+    () => onlinePage.evaluate(`location.hash === '' && document.querySelector('[data-testid="journey-stage-discover"]')?.getAttribute('aria-current') === 'step'`),
+    "journey back navigation restores the previous stage",
+  );
+  await onlinePage.evaluate("history.forward()");
+  await waitFor(
+    () => onlinePage.evaluate(`location.hash === '#journey-understand' && document.querySelector('[data-testid="journey-stage-understand"]')?.getAttribute('aria-current') === 'step'`),
+    "journey forward navigation restores the selected stage",
+  );
   await clickElement(onlinePage, '[data-testid="journey-stage-experiment"]');
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-stage-experiment"]')?.getAttribute('aria-current') === 'step' && document.querySelector('#lj-triangle-fixture-heading'))`),
@@ -666,21 +713,23 @@ try {
     heading: document.querySelector('#lj-triangle-fixture-heading')?.textContent,
     points: document.querySelector('.lj-triangle-fixture, .lj-experiment-stack code')?.textContent,
     labLink: document.querySelector('.lj-lesson-links a[href*="offline-phone-slice-01"]')?.getAttribute('href'),
+     evidenceLink: document.querySelector('.lj-lesson-links a[href*="offline-phone-slice-evidence"]')?.getAttribute('href'),
+     technicalSummary: document.querySelector('[data-testid="journey-technical-activity"] summary')?.textContent,
+     duplicateFormula: (document.querySelector('.lj-experiment-stack')?.innerText.match(/determinant|area formula/gi) ?? []).length > 1,
     probabilityExampleHidden: !document.querySelector('.lj-word-demo'),
   }))()`);
-  assert.match(triangleStageAudit.heading, /same points/i);
+  assert.match(triangleStageAudit.heading, /One Triangle fixture/i);
   assert.match(triangleStageAudit.points, /A=\(0,0\).*B=\(4,0\).*C=\(0,3\)/);
   assert.match(triangleStageAudit.labLink, /offline-phone-slice-01/);
+  assert.match(triangleStageAudit.evidenceLink, /offline-phone-slice-evidence/);
+  assert.match(triangleStageAudit.technicalSummary, /fixed input and parser limits/);
+  assert.equal(triangleStageAudit.duplicateFormula, false);
   assert.equal(triangleStageAudit.probabilityExampleHidden, true);
   assert.ok(
     await onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
     "Technical reading mode must expose the strict JSON contract.",
   );
-  await onlinePage.evaluate(`(() => {
-    const level = document.querySelector('[data-testid="select-journey-reading-level"]');
-    level.value = 'intermediate';
-    level.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
+  await setSelectValue(onlinePage, '[data-testid="select-journey-reading-level"]', "intermediate");
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-intermediate-activity"]'))`),
     "intermediate reading mode calculation trace",
@@ -689,11 +738,7 @@ try {
     await onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
     false,
   );
-  await onlinePage.evaluate(`(() => {
-    const level = document.querySelector('[data-testid="select-journey-reading-level"]');
-    level.value = 'beginner';
-    level.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
+  await setSelectValue(onlinePage, '[data-testid="select-journey-reading-level"]', "beginner");
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-beginner-activity"]'))`),
     "beginner reading mode guided glossary action",
@@ -704,11 +749,7 @@ try {
     true,
     "Beginner reading mode must open the linked glossary entry.",
   );
-  await onlinePage.evaluate(`(() => {
-    const level = document.querySelector('[data-testid="select-journey-reading-level"]');
-    level.value = 'technical';
-    level.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
+  await setSelectValue(onlinePage, '[data-testid="select-journey-reading-level"]', "technical");
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
     "technical reading mode restored",
@@ -764,7 +805,7 @@ try {
   assert.equal(restoredJourneyAudit.glossaryOpen, true);
   await onlinePage.evaluate(`localStorage.setItem('archon-learn-journey-v1', JSON.stringify({
     stage: 'discover', readingLevel: 'beginner', glossaryOpen: false
-  }))`);
+  })); history.replaceState({}, '', location.pathname + location.search)`);
   await reloadAndWaitForLoad(onlinePage, "reset learning journey for remaining checks");
   const resetJourneyAudit = await onlinePage.evaluate(`({
     current: document.querySelector('[data-testid="journey-stage-discover"]')?.getAttribute('aria-current'),
@@ -775,7 +816,14 @@ try {
   assert.equal(resetJourneyAudit.level, "beginner");
   assert.equal(resetJourneyAudit.glossaryOpen, false);
 
-  await onlinePage.evaluate(`document.querySelector('[data-testid="home-g4lo-placeholder"]').scrollIntoView({ block: 'center' })`);
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"], [data-testid="home-g4lo-calculator"]'))`),
+    "G4LO lazy-load gate after homepage reload",
+  );
+  await onlinePage.evaluate(`(() => {
+    const target = document.querySelector('[data-testid="home-g4lo-placeholder"], [data-testid="home-g4lo-calculator"]');
+    target.scrollIntoView({ block: 'center' });
+  })()`);
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]'))`),
     "user-scrolled G4LO calculator",
@@ -1006,7 +1054,7 @@ try {
     benchmarkLab: Boolean(document.querySelector('#benchmark-lab')),
   })`);
   assert.equal(lazyModulesAfterScroll.localDemo, false);
-  assert.equal(lazyModulesAfterScroll.offlineSetup, false, "The unavailable private UTF-8 runner must not be mounted in the public site.");
+  assert.equal(lazyModulesAfterScroll.offlineSetup, true, "The public offline model bench is part of the unified Device Lab route.");
   assert.equal(lazyModulesAfterScroll.deviceLab, true);
   assert.equal(lazyModulesAfterScroll.benchmarkLab, true);
   const publicSharedLoader = await onlinePage.evaluate(`({
@@ -1045,6 +1093,140 @@ try {
     () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="shared-local-experiment-loader"]') && document.querySelector('#benchmark-lab') && document.querySelector('[data-testid="offline-phone-slice-01"]'))`),
     "direct /labs/ app hydration after reload",
   );
+  await waitFor(
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="iphone-install-guide-section"]'))`),
+    "full-width iPhone setup portal rendered",
+  );
+  await waitFor(
+    () => directLabsPage.evaluate(`parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--archon-header-height')) > 0`),
+    "measured wrapped Device Lab header height",
+  );
+  const labNavigationAudit = await directLabsPage.evaluate(`(() => {
+    const ids = ['offline-model-lab', 'benchmark-lab', 'dynamic-patching', 'backpropagation-lab', 'offline-phone-slice-01', 'iphone-install-guide'];
+    const links = [...document.querySelectorAll('[data-testid="labs-section-navigation"] a')];
+    const ordered = links.slice(0, 6).map((link) => link.getAttribute('href'));
+    const positions = ids.map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? null);
+    const header = document.querySelector('.labs-site-header');
+    const nav = document.querySelector('[data-testid="labs-section-navigation"]');
+    return {
+      ordered,
+      expected: ids.map((id) => '#' + id),
+      headerPosition: getComputedStyle(header).position,
+      navPosition: getComputedStyle(nav).position,
+      measuredHeader: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--archon-header-height')) || 0,
+      actualHeader: header.getBoundingClientRect().height,
+      phoneGuideWidth: document.querySelector('[data-testid="iphone-install-guide-section"]')?.getBoundingClientRect().width ?? 0,
+      mainWidth: document.querySelector('main')?.getBoundingClientRect().width ?? 0,
+      phoneGuideInsideGrid: Boolean(document.querySelector('[data-testid="iphone-install-guide-section"]')?.closest('.grid')),
+      domOrder: ids.slice(0, -1).every((id, index) => {
+        const first = document.getElementById(id);
+        const second = document.getElementById(ids[index + 1]);
+        return Boolean(first && second && (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING));
+      }),
+      positions
+    };
+  })()`);
+  assert.deepEqual(labNavigationAudit.ordered, labNavigationAudit.expected);
+  assert.equal(labNavigationAudit.headerPosition, "sticky");
+  assert.equal(labNavigationAudit.navPosition, "sticky");
+  assert.ok(Math.abs(labNavigationAudit.measuredHeader - labNavigationAudit.actualHeader) <= 1);
+  assert.ok(labNavigationAudit.phoneGuideWidth >= labNavigationAudit.mainWidth - 2);
+  assert.equal(labNavigationAudit.phoneGuideInsideGrid, false);
+  assert.equal(labNavigationAudit.domOrder, true);
+
+  await directLabsPage.send("Page.navigate", {
+    url: new URL("/labs/#iphone-install-guide", baseUrl).href,
+  });
+  await waitFor(
+    () => directLabsPage.evaluate(`location.hash === '#iphone-install-guide' && document.querySelector('#iphone-install-guide')?.closest('details')?.open === true`),
+    "iPhone setup hash opens the install disclosure",
+  );
+  await directLabsPage.evaluate(`document.querySelector('#iphone-install-guide').closest('details').open = false`);
+  await clickElement(directLabsPage, '[data-testid="link-labs-section-iphone-install-guide"]');
+  await waitFor(
+    () => directLabsPage.evaluate(`location.hash === '#iphone-install-guide' && document.querySelector('#iphone-install-guide')?.closest('details')?.open === true && document.activeElement?.id === 'iphone-install-guide'`),
+    "same-hash iPhone setup click reopens and focuses the disclosure",
+  );
+  const sameHashGuideAudit = await directLabsPage.evaluate(`({
+    open: document.querySelector('#iphone-install-guide')?.closest('details')?.open,
+    hash: location.hash,
+    focused: document.activeElement?.id === 'iphone-install-guide'
+  })`);
+  assert.deepEqual(sameHashGuideAudit, { open: true, hash: "#iphone-install-guide", focused: true });
+
+  await directLabsPage.send("Page.navigate", {
+    url: new URL("/labs/#offline-phone-slice-01", baseUrl).href,
+  });
+  await waitFor(
+    () => directLabsPage.evaluate(`location.hash === '#offline-phone-slice-01' && Boolean(document.querySelector('[data-testid="button-triangle-run"]'))`),
+    "return to One Triangle controls after the iPhone guide audit",
+  );
+  const controlContrastAudit = await directLabsPage.evaluate(`(() => {
+    const rgb = (value) => {
+      const match = value.match(/[\\d.]+/g)?.map(Number) ?? [];
+      return match.slice(0, 3);
+    };
+    const luminance = (value) => {
+      const [r, g, b] = rgb(value).map((component) => component / 255).map((channel) =>
+        channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4
+      );
+      return .2126 * r + .7152 * g + .0722 * b;
+    };
+    const ratio = (foreground, background) => {
+      const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (values[0] + .05) / (values[1] + .05);
+    };
+    const style = (selector) => {
+      const element = document.querySelector(selector);
+      if (!element) return null;
+      const computed = getComputedStyle(element);
+      return {
+        color: computed.color,
+        background: computed.backgroundColor,
+        ratio: ratio(computed.color, computed.backgroundColor),
+        disabled: Boolean(element.disabled)
+      };
+    };
+    const selectedMode = document.querySelector('input[name="benchmark-mode"]:checked');
+    const selectedLabel = selectedMode?.closest('label');
+    const labelText = selectedLabel?.querySelector('span span');
+    const labelStyle = labelText ? getComputedStyle(labelText) : null;
+    const labelBackground = selectedLabel ? getComputedStyle(selectedLabel).backgroundColor : '';
+    const countFieldset = document.querySelector('fieldset[aria-describedby="benchmark-run-count-help"]');
+    const disabledCountLabels = [...(countFieldset?.querySelectorAll('label') ?? [])].map((label) => {
+      const computed = getComputedStyle(label);
+      return {
+        color: computed.color,
+        background: computed.backgroundColor,
+        ratio: ratio(computed.color, computed.backgroundColor),
+        inputDisabled: Boolean(label.querySelector('input')?.matches(':disabled')),
+      };
+    });
+    return {
+      modelStatus: document.querySelector('[data-testid="benchmark-model-status"]')?.textContent?.trim(),
+      modelLink: document.querySelector('[data-testid="link-benchmark-load-weights"]')?.getAttribute('href'),
+      quickCountDisabled: document.querySelector('[aria-describedby="benchmark-run-count-help"]')?.disabled,
+      deterministicMockDisabled: document.querySelector('[data-testid="select-triangle-scenario"]')?.disabled,
+      selectedMode: selectedMode?.value,
+      selectedLabelContrast: labelStyle && ratio(labelStyle.color, labelBackground),
+      disabledCountLabels,
+      triangleRun: style('[data-testid="button-triangle-run"]'),
+      scalarApply: style('[data-testid="button-backprop-apply-step"]'),
+      countFieldsetDisabled: document.querySelector('[aria-describedby="benchmark-run-count-help"]')?.disabled
+    };
+  })()`);
+  assert.equal(controlContrastAudit.modelStatus, "MODEL NOT READY");
+  assert.equal(controlContrastAudit.modelLink, "#offline-model-lab");
+  assert.equal(controlContrastAudit.quickCountDisabled, true);
+  assert.equal(controlContrastAudit.deterministicMockDisabled, true);
+  assert.equal(controlContrastAudit.selectedMode, "quick");
+  assert.ok(controlContrastAudit.selectedLabelContrast >= 4.5);
+  assert.equal(controlContrastAudit.countFieldsetDisabled, true);
+  assert.equal(controlContrastAudit.disabledCountLabels.length, 3);
+  assert.ok(controlContrastAudit.disabledCountLabels.every((item) => item.inputDisabled && item.ratio >= 4.5));
+  assert.ok(controlContrastAudit.triangleRun.ratio >= 4.5);
+  assert.ok(controlContrastAudit.scalarApply.ratio >= 4.5);
+
   const sliceRouteAudit = await directLabsPage.evaluate(`({
     title: document.querySelector('#offline-phone-slice-title')?.textContent?.trim(),
     execution: document.querySelector('[data-testid="text-model-execution"]')?.innerText,
@@ -1120,43 +1302,60 @@ try {
   const staticHomeAudit = await staticHomePage.evaluate(`(() => {
     const main = document.querySelector('main#static-reading');
     const text = main?.textContent || '';
-    const terms = ['Model', 'Training', 'Prompt', 'Inference', 'Checkpoint', 'Seed', 'Held-out test pair', 'Token', 'UTF-8 byte', 'EOS', 'Archon LLM'];
+    const terms = ['Model', 'Training', 'Prompt', 'Inference', 'Checkpoint', 'Seed', 'Held-out test pair', 'Token', 'UTF-8 byte', 'EOS', 'Archon', 'Anchor'];
+    const rgb = (value) => value.match(/[\\d.]+/g)?.map(Number).slice(0, 3) ?? [];
+    const luminance = (value) => {
+      const [r, g, b] = rgb(value).map((component) => component / 255).map((channel) =>
+        channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4
+      );
+      return .2126 * r + .7152 * g + .0722 * b;
+    };
+    const contrast = (foreground, background) => {
+      const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (values[0] + .05) / (values[1] + .05);
+    };
+    const currentPageLink = main?.querySelector('header nav a[aria-current="page"]');
+    const currentPageStyle = currentPageLink ? getComputedStyle(currentPageLink) : null;
     return {
       title: document.title,
       scriptExecutionDisabled: true,
       mainLandmark: Boolean(main),
-      skipLink: Boolean(document.querySelector('a.static-skip-link[href="#static-reading"]')),
+       skipLink: Boolean(document.querySelector('a.static-skip-link[href="#static-reading"]')),
       brandImageLoaded: (main?.querySelector('img.static-mascot')?.naturalWidth ?? 0) > 0,
       evidenceBeforeDestinations: (() => {
         const evidence = main?.querySelector('#static-evidence');
-        const journey = main?.querySelector('#learn-journey');
+         const journey = main?.querySelector('.static-journey-nav');
         return Boolean(evidence && journey && evidence.compareDocumentPosition(journey) & Node.DOCUMENT_POSITION_FOLLOWING);
       })(),
       headerNavigationCount: main?.querySelectorAll('header nav a').length ?? 0,
+       currentPageCount: main?.querySelectorAll('header nav a[aria-current="page"]').length ?? 0,
+       currentPageLabel: currentPageLink?.textContent?.trim(),
+       currentPageContrast: currentPageStyle && contrast(currentPageStyle.color, currentPageStyle.backgroundColor),
       headline: main?.querySelector('h1')?.textContent?.trim(),
-      journeySection: main?.querySelector('#learn-journey')?.innerText?.trim(),
+       journeySection: main?.querySelector('.static-journey-nav')?.innerText?.trim(),
       researchQuestionVisible: text.includes('Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?'),
-      researchHypothesisVisible: text.includes('Small models running on personal devices may share intelligence to finish a task using less electricity overall.') &&
+        researchHypothesisVisible: text.includes('Small models running on personal devices may share intelligence to finish a task using less electricity overall.') &&
         text.includes('coordinating models could use more energy'),
       glossaryTerms: terms.filter((term) => text.includes(term)),
       glossaryCount: main?.querySelectorAll('#static-glossary dt').length ?? 0,
       stageCount: main?.querySelectorAll('.static-journey-nav a').length ?? 0,
-      mathHref: main?.querySelector('a[href="/math/"]')?.getAttribute('href'),
+        mathHref: main?.querySelector('a[href="/math/"]')?.getAttribute('href'),
       readmeHref: main?.querySelector('a[href*="/README.md"]')?.getAttribute('href'),
       worksCitedHref: main?.querySelector('a[href*="works-cited.md"]')?.getAttribute('href'),
-      evidenceVisible: text.includes('71.8% smaller') && text.includes('no trained 2B weights'),
+       evidenceVisible: text.includes('71.8% smaller') && text.includes('counted, not trained'),
       hostAgreementVisible: text.includes('19/20*') && text.includes('PyTorch CPU') && text.includes('not correctness or phone performance'),
       pilotEvidenceVisible: text.includes('54,096-parameter direct UTF-8 count pilot') &&
         text.includes('5/10, 2/10, and 3/10'),
-      currentLimitsVisible: text.includes('No physical iPhone battery or energy measurement is available yet') && text.includes('floating-point computation'),
+        currentLimitsVisible: text.includes('Physical iPhone performance, battery and thermal behavior have not been verified') && text.includes('floating-point computation'),
       positioningVisible: text.includes('An inspectable AI research prototype with experimental quantized inference.') &&
         text.includes('Small enough to run. Transparent enough to inspect. Rigorous enough to test.'),
-      industryApplicationsVisible: Boolean(main?.querySelector('a[href="/evidence/"]')),
-      resourceBudgetVisible: Boolean(main?.querySelector('a[href="/math/"]')),
+        industryApplicationsVisible: Boolean(main?.querySelector('a[href="/evidence/#industry-applications"]')),
+        resourceBudgetVisible: Boolean(main?.querySelector('a[href="/math/#resource-budget"]')),
       optionalDirectionsVisible: text.includes('Research & testing, Device Lab and the browser-local demo remain in English'),
-      researchRoadmapVisible: Boolean(main?.querySelector('a[href="/evidence/"]')),
+        researchRoadmapVisible: Boolean(main?.querySelector('a[href="/evidence/#research-testing"]')),
       languageRoundVisible: text.includes('English (UK), English (US), Spanish, French, Japanese, Korean and Ukrainian'),
-      auditAndHashesVisible: !text.includes('776f966ce7dc') && !text.includes('4ba92bd'),
+       auditAndHashesVisible: text.includes('December 6 audit history') &&
+         text.includes('776f966ce7dc') && text.includes('4ba92bd'),
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
       bodyWidth: document.body.scrollWidth,
@@ -1167,9 +1366,16 @@ try {
   assert.equal(staticHomeAudit.brandImageLoaded, true);
   assert.equal(staticHomeAudit.evidenceBeforeDestinations, true);
   assert.ok(staticHomeAudit.headerNavigationCount >= 3);
+  assert.equal(staticHomeAudit.currentPageCount, 1);
+  assert.equal(staticHomeAudit.currentPageLabel, "Home");
+  assert.ok(staticHomeAudit.currentPageContrast >= 4.5);
   assert.equal(staticHomeAudit.headline, "A language model you can inspect.");
-  assert.ok(staticHomeAudit.journeySection.includes("A programme follows rules"));
-  assert.equal(staticHomeAudit.glossaryTerms.length, 11);
+  assert.ok(staticHomeAudit.journeySection.includes("Discover"));
+  assert.ok(staticHomeAudit.journeySection.includes("Understand"));
+  assert.ok(staticHomeAudit.journeySection.includes("Experiment"));
+  assert.ok(staticHomeAudit.journeySection.includes("Inspect"));
+  assert.ok(staticHomeAudit.journeySection.includes("Experiment"));
+  assert.equal(staticHomeAudit.glossaryTerms.length, 12);
   assert.equal(staticHomeAudit.researchQuestionVisible, true);
   assert.equal(staticHomeAudit.researchHypothesisVisible, true);
   assert.equal(staticHomeAudit.glossaryCount, 28);
@@ -1188,7 +1394,7 @@ try {
   assert.equal(staticHomeAudit.researchRoadmapVisible, true);
   assert.equal(staticHomeAudit.languageRoundVisible, true);
   assert.equal(staticHomeAudit.auditAndHashesVisible, true);
-  await staticHomePage.evaluate(`document.querySelector('a[href="/evidence/"]')?.focus()`);
+  await staticHomePage.evaluate(`document.querySelector('a[aria-label="Research and testing roadmap"]')?.focus()`);
   const researchLinkFocused = await staticHomePage.evaluate(
     `document.activeElement?.getAttribute('href') === '/evidence/'`,
   );
@@ -1433,6 +1639,7 @@ try {
       key: "home",
       heading: "A language model you can inspect.",
       required: ["Historical evidence", "71.8% smaller", "19/20*", "Discover, Understand, One Triangle, Inspect, Experiment"],
+      noJavaScriptRequired: ["Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
     },
     {
       path: "/evidence/",
@@ -1490,7 +1697,8 @@ try {
               pageWidth: document.documentElement.scrollWidth,
               bodyWidth: document.body.scrollWidth,
               viewportWidth: window.innerWidth,
-              hasSkipLink: Boolean(document.querySelector('a[href="#main"], a[href="#route-reading"], a[href="#static-reading"]')),
+               hasSkipLink: Boolean(document.querySelector('a[href="#main"], a[href="#route-reading"], a[href="#static-reading"], a[href="#static-title"]')),
+               currentPageCount: document.querySelectorAll('header nav a[aria-current="page"]').length,
               homeEvidenceOrder: homeEvidence && journey
                 ? Boolean(homeEvidence.compareDocumentPosition(journey) & Node.DOCUMENT_POSITION_FOLLOWING)
                 : true,
@@ -1513,6 +1721,7 @@ try {
         assert.equal(audit.headingLevel, "H1", `${spec.path} must begin with an H1.`);
         assert.equal(audit.h1Count, 1, `${spec.path} must have one page-level H1.`);
         assert.equal(audit.hasSkipLink, true, `${spec.path} must provide a skip link.`);
+        assert.equal(audit.currentPageCount, 1, `${spec.path} must visibly and semantically mark exactly one current top-level route.`);
         assert.equal(audit.logoHome, true, `${spec.path} branding must link home.`);
         assert.equal(audit.mascotLoaded, true, `${spec.path} must render the Bigfoot artwork with the A wordmark.`);
         assert.ok(audit.navigation.some((link) => link.href === "/evidence/"), `${spec.path} needs a research link.`);
@@ -1522,7 +1731,8 @@ try {
         assert.ok(audit.bodyWidth <= width + 1, `${spec.path} body overflow at ${width}px: ${JSON.stringify(audit)}`);
         if (spec.path === "/") assert.equal(audit.homeEvidenceOrder, true);
         const searchableText = audit.text.toLocaleLowerCase();
-        for (const requiredText of spec.required) {
+        const requiredContent = javascriptEnabled ? spec.required : (spec.noJavaScriptRequired ?? spec.required);
+        for (const requiredText of requiredContent) {
           assert.ok(searchableText.includes(requiredText.toLocaleLowerCase()), `${spec.path} is missing ${requiredText} (${javascriptEnabled ? "JS" : "no JS"}).`);
         }
         routeVisualAudits.push({
@@ -1534,6 +1744,7 @@ try {
           pageWidth: audit.pageWidth,
           bodyWidth: audit.bodyWidth,
           hasSkipLink: audit.hasSkipLink,
+          currentPageCount: audit.currentPageCount,
           homeEvidenceOrder: audit.homeEvidenceOrder,
         });
       }
@@ -1542,6 +1753,100 @@ try {
       console.log(`Passed four routes at ${width}px with ${javascriptEnabled ? "JavaScript" : "JavaScript disabled"}.`);
     }
   }
+  const { page: landscapePage, targetId: landscapeTarget } = await newPage({
+    url: "about:blank",
+    width: 844,
+    height: 390,
+  });
+  await landscapePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 844,
+    height: 390,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await navigateAndWaitForLoad(
+    landscapePage,
+    new URL("/labs/#iphone-install-guide", baseUrl).href,
+    "Device Lab phone-landscape viewport",
+  );
+  await waitFor(
+    () => landscapePage.evaluate(`Boolean(document.querySelector('[data-testid="iphone-install-guide-section"]'))`),
+    "iPhone guide in phone-landscape viewport",
+  );
+  const landscapeAudit = await landscapePage.evaluate(`({
+    viewportWidth: innerWidth,
+    viewportHeight: innerHeight,
+    pageWidth: document.documentElement.scrollWidth,
+    bodyWidth: document.body.scrollWidth,
+    guideWidth: document.querySelector('[data-testid="iphone-install-guide-section"]')?.getBoundingClientRect().width ?? 0,
+    guideInGrid: Boolean(document.querySelector('[data-testid="iphone-install-guide-section"]')?.closest('.grid')),
+    hash: location.hash,
+    disclosureOpen: document.querySelector('#iphone-install-guide')?.closest('details')?.open
+  })`);
+  assert.ok(landscapeAudit.pageWidth <= landscapeAudit.viewportWidth);
+  assert.ok(landscapeAudit.bodyWidth <= landscapeAudit.viewportWidth);
+  assert.equal(landscapeAudit.guideInGrid, false);
+  assert.equal(landscapeAudit.hash, "#iphone-install-guide");
+  assert.equal(landscapeAudit.disclosureOpen, true);
+  await browser.send("Target.closeTarget", { targetId: landscapeTarget });
+  landscapePage.close();
+  const { page: journeyDeepLinkPage, targetId: journeyDeepLinkTarget } = await newPage({
+    url: new URL("/#journey-launch", baseUrl).href,
+    width: 390,
+    height: 844,
+  });
+  await waitFor(
+    () => journeyDeepLinkPage.evaluate(`document.querySelector('[data-testid="journey-stage-launch"]')?.getAttribute('aria-current') === 'step'`),
+    "direct journey stage deep link",
+  );
+  const journeyDeepLinkAudit = await journeyDeepLinkPage.evaluate(`({
+    hash: location.hash,
+    current: document.querySelector('[data-testid="journey-stage-launch"]')?.getAttribute('aria-current'),
+    stageId: document.querySelector('#journey-launch')?.id,
+    pageWidth: document.documentElement.scrollWidth,
+    viewportWidth: innerWidth,
+    contrast: (() => {
+      const rgb = (value) => value.match(/[\\d.]+/g)?.map(Number).slice(0, 3) ?? [];
+      const lum = (value) => {
+        const [r, g, b] = rgb(value).map((component) => component / 255).map((channel) =>
+          channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4
+        );
+        return .2126 * r + .7152 * g + .0722 * b;
+      };
+      const ratio = (fg, bg) => {
+        const values = [lum(fg), lum(bg)].sort((a, b) => b - a);
+        return (values[0] + .05) / (values[1] + .05);
+      };
+      const read = (element) => {
+        if (!element) return null;
+        const style = getComputedStyle(element);
+        return { color: style.color, background: style.backgroundColor, ratio: ratio(style.color, style.backgroundColor), disabled: Boolean(element.disabled) };
+      };
+      return {
+        step05: read(document.querySelector('[data-testid="journey-stage-launch"] .lj-step-number')),
+        launchAction: read(document.querySelector('[data-testid="button-journey-launch-demo"]')),
+        disabledNext: read(document.querySelector('[data-testid="button-journey-next"]'))
+      };
+    })()
+  })`);
+  assert.equal(journeyDeepLinkAudit.hash, "#journey-launch");
+  assert.equal(journeyDeepLinkAudit.current, "step");
+  assert.equal(journeyDeepLinkAudit.stageId, "journey-launch");
+  assert.ok(journeyDeepLinkAudit.pageWidth <= journeyDeepLinkAudit.viewportWidth);
+  assert.ok(journeyDeepLinkAudit.contrast.step05.ratio >= 4.5);
+  assert.ok(
+    journeyDeepLinkAudit.contrast.launchAction?.ratio >= 4.5,
+    `Launch CTA contrast must meet WCAG AA: ${JSON.stringify(journeyDeepLinkAudit.contrast)}`,
+  );
+  assert.equal(journeyDeepLinkAudit.contrast.disabledNext.disabled, true);
+  assert.ok(journeyDeepLinkAudit.contrast.disabledNext.ratio >= 4.5);
+  await reloadAndWaitForLoad(journeyDeepLinkPage, "journey stage direct hash reload");
+  assert.equal(
+    await journeyDeepLinkPage.evaluate(`document.querySelector('[data-testid="journey-stage-launch"]')?.getAttribute('aria-current')`),
+    "step",
+  );
+  await browser.send("Target.closeTarget", { targetId: journeyDeepLinkTarget });
+  journeyDeepLinkPage.close();
   const accessibilityHashUrl = new URL("/#accessibility-settings", baseUrl).href;
   const { page: accessibilityHashPage, targetId: accessibilityHashTarget } = await newPage({
     url: accessibilityHashUrl,
@@ -1683,6 +1988,30 @@ try {
           has2Point5Wh: document.body.innerText.includes('2.5 Wh'),
           hasUnknownFormulaTerms: /Π/.test(document.body.innerText) &&
             /numerator(?:'s)? meaning/.test(document.body.innerText),
+          equationContrast: (() => {
+            const rgb = (value) => value.match(/[\\d.]+/g)?.map(Number).slice(0, 3) ?? [];
+            const luminance = (value) => {
+              const [r, g, b] = rgb(value).map((component) => component / 255).map((channel) =>
+                channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4
+              );
+              return .2126 * r + .7152 * g + .0722 * b;
+            };
+            const ratio = (foreground, background) => {
+              const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+              return (values[0] + .05) / (values[1] + .05);
+            };
+            const read = (selector) => {
+              const element = document.querySelector(selector);
+              const region = element?.closest('.equation-region');
+              if (!element || !region) return null;
+              return ratio(getComputedStyle(element).color, getComputedStyle(region).backgroundColor);
+            };
+            return {
+              energyVariable: read('#energy .equation-region math mi'),
+              resourceBudgetVariable: read('#resource-budget .equation-region math mi'),
+              resourceBudgetPlainText: read('#resource-budget .equation-region pre')
+            };
+          })(),
           background: getComputedStyle(document.documentElement).backgroundColor,
           viewportWidth: window.innerWidth,
           documentWidth: document.documentElement.scrollWidth
@@ -1712,6 +2041,10 @@ try {
   assert.equal(staticMathAudit.hasEvidenceLedger, true);
   assert.equal(staticMathAudit.has2Point5Wh, true);
   assert.equal(staticMathAudit.hasUnknownFormulaTerms, true);
+  assert.ok(
+    Object.values(staticMathAudit.equationContrast).every((ratio) => ratio >= 4.5),
+    `Math variable/text contrast must meet WCAG AA; measured ${JSON.stringify(staticMathAudit.equationContrast)}`,
+  );
 
   const glossaryKeyboard = await staticMathPage.evaluate(`(() => {
     const summary = document.querySelector('#glossary details summary');
@@ -2117,7 +2450,7 @@ try {
   assert.equal(readingPath.researchQuestion, "Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?");
   assert.match(readingPath.researchHypothesis, /personal devices may share intelligence/);
   assert.match(readingPath.researchHypothesis, /not proved|not proven/i);
-  assert.equal(readingPath.links.length, 3);
+  assert.equal(readingPath.links.length, 4);
   assert.equal(readingPath.journeyStages.length, 5);
   assert.equal(readingPath.researchRoute, true);
   assert.equal(readingPath.evidenceRoute, true);
@@ -2159,7 +2492,7 @@ try {
     }))()`);
     assert.ok(audit.documentWidth <= width, `Homepage overflows at ${width}px: ${JSON.stringify(audit)}`);
     assert.ok(audit.bodyWidth <= width, `Homepage body overflows at ${width}px: ${JSON.stringify(audit)}`);
-    assert.equal(audit.navigationLinks, 3);
+    assert.equal(audit.navigationLinks, 4);
     assert.equal(audit.learningSteps, 5);
     assert.match(audit.viewportMeta, /viewport-fit=cover/);
     assert.ok(
@@ -2240,7 +2573,22 @@ try {
       ),
     "hero link reached and focused the real text-generation form",
   );
-  await clickElement(onlinePage, '[data-testid="button-run-public-demo"]');
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="button-run-public-demo"]') && !document.querySelector('[data-testid="button-run-public-demo"]').disabled)`),
+    "public model manifest loaded before enabling Generate",
+  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="button-run-public-demo"]').focus()`);
+  await press(onlinePage, "Enter");
+  await sleep(2_000);
+  const publicDemoProgress = await onlinePage.evaluate(`({
+    busy: document.querySelector('[data-testid="button-run-public-demo"]')?.disabled,
+    buttonLabel: document.querySelector('[data-testid="button-run-public-demo"]')?.textContent?.trim(),
+    status: document.querySelector('[data-testid="status-public-demo-loading"]')?.textContent?.trim(),
+    error: document.querySelector('[data-testid="status-public-demo-error"]')?.textContent?.trim() ?? '',
+    result: Boolean(document.querySelector('[data-testid="result-public-demo"]')),
+    visibility: document.visibilityState
+  })`);
+  console.log(`Public demo progress after Generate: ${JSON.stringify(publicDemoProgress)}`);
   await waitFor(
     () =>
       onlinePage.evaluate(
@@ -3981,7 +4329,12 @@ try {
       ),
     "cached browser-local demo chunk after offline homepage reload",
   );
-  await clickElement(offlinePage, '[data-testid="button-run-public-demo"]');
+  await waitFor(
+    () => offlinePage.evaluate(`Boolean(document.querySelector('[data-testid="button-run-public-demo"]') && !document.querySelector('[data-testid="button-run-public-demo"]').disabled)`),
+    "cached public model manifest enabled Generate offline",
+  );
+  await offlinePage.evaluate(`document.querySelector('[data-testid="button-run-public-demo"]').focus()`);
+  await press(offlinePage, "Enter");
   await waitFor(
     () =>
       offlinePage.evaluate(
@@ -4503,12 +4856,20 @@ try {
          },
          noJavaScriptHomepage: staticHomeAudit,
         routeVisualAudits,
+        phoneLandscapeAudit: landscapeAudit,
+        journeyDeepLink: journeyDeepLinkAudit,
+        websiteAudit: {
+          labNavigation: labNavigationAudit,
+          sameHashIphoneGuide: sameHashGuideAudit,
+          controlContrastAndStates: controlContrastAudit,
+        },
         staticMathReference: staticMathAudit,
          directRouteReloads: {
            math: directMathReloadAudit,
            researchTesting: directRoadmapReloadAudit,
          },
         onlinePwaMetadata: pwaMetadata,
+        socialPreview: socialPreviewAudit,
         publicModelBundles: pwaMetadata.modelBundleChecks,
         buildInfo: pwaMetadata.buildInfo,
         readingPath,

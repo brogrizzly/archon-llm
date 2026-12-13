@@ -363,9 +363,20 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
                 </p>
                 <h3 className="mt-2 font-editorial text-3xl">Choose a run</h3>
               </div>
-              <span className="shrink-0 border border-morgan-line px-3 py-1 font-code text-xs text-morgan-muted">
-                {modelReady ? "MODEL READY" : "MODEL NOT READY"}
-              </span>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <span className="border border-morgan-line px-3 py-1 font-code text-xs text-morgan-muted" data-testid="benchmark-model-status">
+                  {modelReady ? "MODEL READY" : "MODEL NOT READY"}
+                </span>
+                {!modelReady && (
+                  <a
+                    className="min-h-11 inline-flex items-center font-semibold text-morgan-yellow underline underline-offset-4"
+                    href="#offline-model-lab"
+                    data-testid="link-benchmark-load-weights"
+                  >
+                    Load weights
+                  </a>
+                )}
+              </div>
             </div>
 
             <fieldset className="mt-6" disabled={busy || props.controlsLocked}>

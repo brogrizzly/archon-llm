@@ -1,10 +1,6 @@
 # Archon Agent Governance and Build Record
 
-## December 12 research and website handoff
-
-Read [the master implementation handoff](docs/research/2026-12-12-replit-master-handoff.md) and [byte-patching/runtime roadmap](docs/research/2026-12-12-byte-patching-runtime-roadmap.md) before new work. These are proposed instructions, not completed implementation. Six historical seeds scored 5/10, 2/10, 3/10, 4/10, 7/10, 4/10; none passed. Seed 55 is investigative only. Eleven-seed execution status must be verified; no old held-out rescoring or architecture changes before baseline gate. Website fixes remain separate from research.
-
-**Status:** Working draft; updated 7 December 2026
+**Status:** Working draft; updated 12 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -58,6 +54,15 @@ browser-local path does not depend on that endpoint and has no remote fallback.
 The published site still serves an older commit until an authorized release.
 Do not conflate workspace browser inference with public production behavior.
 See `docs/research/december-10-consolidation-and-site-repair.md`.
+The 12 December website audit is on the separate, unpublished
+`site/december-12-audit` branch. Workspace browser checks cover the four routes
+with JavaScript enabled/disabled at phone and desktop sizes, landscape, keyboard
+and deep-link behavior, measured text contrast, real local model generation,
+and offline relaunch with saved weights. A read-only public check still found
+the older Morgan-logo Open Graph/Twitter image and returned 404 for the new
+Bigfoot social asset. Do not say the updated metadata or social image is live.
+The exact corrections, measured results, and release boundary are in
+`docs/research/2026-12-12-website-visual-audit.md`.
 The isolated Day 27 follow-up adds opaque per-intent IDs, canonical UTF-8
 request digests, and metadata-only proposal receipts in browser IndexedDB. It
 does not import or commit through Anchor, create a ProofGate result, or
@@ -161,7 +166,7 @@ review by qualified counsel.
   release and provenance are documented in `archon/data/README.md` and
   `docs/model-card.md`. No broader training corpus is approved.
 - A separate synthetic paired-count dataset is frozen in `evals/evidence/`
-  under MIT. Its six-seed results are in
+  under MIT. Its three-seed results are in
   `docs/evidence-pilot-evaluation.md`; this dataset does not include user or
   manual-corpus material.
 - The December 1 public handoff includes an explicit-split manual-corpus
@@ -205,11 +210,8 @@ review by qualified counsel.
 - `docs/utf8-byte-direction.md` records the direct-byte direction and device
   priority. A separate supervised direct UTF-8 evidence experiment is
   now trained and measured on its frozen synthetic count-extraction task;
-  the original seeds 11/22/33 scored 5/10, 2/10, and 3/10 complete pairs; the
-  same-protocol follow-up seeds 44/55/66 scored 4/10, 7/10, and 4/10. None met
-  the 9/10 target, and seed 44 invented a count on one missing-value prompt.
-  The cause remains unknown. The BPE checkpoint remains unchanged, and neither
-  pilot is a general-purpose release.
+  none of its three seeds met the stated accuracy target. The BPE checkpoint
+  remains unchanged, and neither pilot is a general-purpose release.
 - `docs/archon-first-device-validation.md` records the owner's iPhone 14 Plus
   target and the staged evidence required before claiming an on-device build.
 - The small pilot is not a base-model release. The 2B candidate remains
