@@ -1238,6 +1238,23 @@ function AppContent() {
 
         </section>
 
+<section id="efficiency-of-intelligence" lang="en" aria-labelledby="efficiency-title" className="mx-auto max-w-[1120px] px-5 py-10 md:px-12 space-y-4 scroll-mt-8">
+<h2 id="efficiency-title" className="font-editorial text-3xl">Efficiency of Intelligence</h2>
+<p>How much reliable intelligence can we produce within a finite computational and energy budget?</p>
+<p>Two equally necessary tracks: improve learning (eleven seeds, Seed 55 reproduction, training quality) and improve computation (direct UTF-8, fixed and entropy-based byte patches, ragged tensors, CPU, WASM SIMD and WebGPU). Integrate through Anchor, MathCore, ProofGate, human authorization and Ledger.</p>
+<p>Proposed training: eleven seeds at 600, 900, 1,200, 1,800 and 2,400 steps — 55 evaluation checkpoints and 26,400 total steps with a consistent continuation schedule. Historical held-out results remain frozen; fresh final testing is reserved.</p>
+<dl className="grid gap-3 sm:grid-cols-2"><div className="border border-morgan-line rounded-lg p-3"><dt><strong>Accuracy (A)</strong></dt><dd>Correct answers / total answers</dd></div>
+<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Reliability (P)</strong></dt><dd>Correct complete pairs / total pairs</dd></div>
+<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Unknown invention rate (U)</strong></dt><dd>Invented unknown values / unknown cases</dd></div>
+<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Time efficiency (E)</strong></dt><dd>Correct complete answers / elapsed seconds</dd></div>
+<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Memory efficiency (M)</strong></dt><dd>Correct complete answers / peak memory in MiB</dd></div>
+<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Energy efficiency (B)</strong></dt><dd>Correct complete answers / measured joules</dd></div></dl>
+<h3 className="font-editorial text-xl">Reported evidence · CPU fixture</h3><p>Reported CPU reference: 15/15 acceptance checks and 7/7 hardening suites. For 64 patches, 1,000 rows and 64 float32 features, packed allocation was 256,296 bytes versus dense masked 526,336 bytes (51.3% less), with zero reported numerical difference against the scalar oracle. This is a reconstructed CPU fixture, not full-model inference. Seed 55 checkpoint hashes match the reproduction manifest; eleven-seed validation artifacts are recorded, not independently rerun here.</p>
+<p>Battery is Truth. Energy efficiency is N/A until joules are measured or calibrated. Battery percentage and elapsed time are proxies only. Record brightness, audio, concurrent workload, thermal state, repetitions and idle baseline. Report workload, accuracy, coverage, raw versus guarded outputs and units; zero denominators are N/A. Real SIMD, WebGPU, extended training, quantized integration and physical iPhone validation remain pending.</p>
+<p><a className="underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-efficiency-of-intelligence.md">Research methodology</a> · <a className="underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">CPU reference evidence</a> · <a className="underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-byte-patching-runtime-roadmap.md">Byte patching roadmap</a></p>
+<p><a className="underline underline-offset-4" href={labsPageUrl}>Open Device Lab</a></p>
+</section>
+
         <LearnJourney
           {...learnContent}
           language={language}
