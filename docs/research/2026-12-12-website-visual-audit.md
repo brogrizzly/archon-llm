@@ -124,7 +124,7 @@ These workspace commands passed:
 - `PORT=8081 BASE_PATH=/__mockup pnpm run build` — passed the root test,
   typecheck, and package-build pipeline.
 
-The site build still emits the Vite warning that its 503.45 kB main JavaScript
+The site build still emits the Vite warning that its 503.32 kB main JavaScript
 chunk exceeds the 500 kB advisory limit. The headless audit measured 503,569
 transferred JavaScript bytes on first load. Browser checks do not establish
 physical-device behavior.
