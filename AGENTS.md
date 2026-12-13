@@ -2,7 +2,7 @@
 
 ## December 12 research and website handoff
 
-Read [the master implementation handoff](docs/research/2026-12-12-replit-master-handoff.md) and [byte-patching/runtime roadmap](docs/research/2026-12-12-byte-patching-runtime-roadmap.md) before new work. These are proposed instructions, not completed implementation. Six historical seeds scored 5/10, 2/10, 3/10, 4/10, 7/10, 4/10; none passed. Seed 55 is investigative only. Eleven-seed execution status must be verified; no old held-out rescoring or architecture changes before baseline gate. Website fixes remain separate from research.
+Read [the master implementation handoff](docs/research/2026-12-12-replit-master-handoff.md) and [byte-patching/runtime roadmap](docs/research/2026-12-12-byte-patching-runtime-roadmap.md) before new work. Six historical seeds scored 5/10, 2/10, 3/10, 4/10, 7/10, 4/10; none passed. Seed 55 is investigative only. The eleven-seed validation-only manifest (46 ignored run artifacts) is verified on this research branch without held-out rescoring or architecture changes. A reconstructed and hardened CPU-only ragged tensor V0 reference is recorded in [2026-12-12-ragged-cpu-reference-evidence.md](docs/research/2026-12-12-ragged-cpu-reference-evidence.md); structural ragged validation is distinct from G4LO semantic truth, and WASM SIMD, WebGPU, and physical iPhone measurements remain unsupported/pending. Website fixes remain separate from research.
 
 **Status:** Working draft; updated 7 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
