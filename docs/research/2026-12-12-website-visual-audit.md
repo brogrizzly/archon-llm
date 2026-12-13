@@ -43,7 +43,11 @@ research content.
    evidence, equations, historical failures, glossary, and static math guide
    remain present. No-JavaScript routes retain readable navigation and
    substantive content.
-6. **Social preview artwork.** The source is the existing canonical MSC
+6. **Favicon and direct-route identity.** Kept the existing C64 `A` SVG favicon
+   rather than replacing the mark with unrelated artwork. The nested `/math/`
+   guide resolves its relative favicon directly; the release-routing test checks
+   an HTTP 200 response and `image/svg+xml` content type.
+7. **Social preview artwork.** The source is the existing canonical MSC
    Bigfoot artwork: `artifacts/archon-site/src/assets/brand/runway-msc-bigfoot-decal.png`
    (1920 × 1088; SHA-256
    `4ab35498d17b5a66d5ba877f8754f352a0f6b7655190c532a85ca08c5c0eb14e`).
@@ -55,7 +59,7 @@ research content.
    `https://archon-llm.replit.app/assets/runway-msc-bigfoot-social.webp`,
    `summary_large_image`, dimensions, and descriptive alternative text. The
    existing pink-moth takeoff animation and static fallback were preserved.
-7. **Holiday artwork remains pending.** No approved Christmas/Santa variant
+8. **Holiday artwork remains pending.** No approved Christmas/Santa variant
    exists in the inspected assets. No replacement or fabricated artwork was
    made. A future separate variant must preserve the pink moth, original
    animation behavior, static fallback, and reduced-motion behavior.
@@ -111,8 +115,9 @@ These workspace commands passed:
   assertions), benchmark import (14 checks), and static release contract.
 - `pnpm --filter @workspace/archon-site run typecheck`.
 - `pnpm --filter @workspace/archon-site run test:release-routing` — route,
-  reload, offline cache manifest, build-info, manifest MIME, exact model bytes
-  and hashes, missing-model failure, and social-image metadata/response.
+  reload, offline cache manifest, build-info, manifest MIME, direct math-guide
+  favicon response and MIME, exact model bytes and hashes, missing-model
+  failure, and social-image metadata/response.
 - `pnpm run test` — passed, including 21 Anchor-core tests, 122 inference
   library tests, candidate count validation, and 82 Python tests.
 - `pnpm run typecheck`.
