@@ -95,6 +95,32 @@ assert.ok(
   "Static and rendered homepage evidence must share the direct UTF-8 pilot result.",
 );
 assert.match(appSource, /routeCopy\.home\.pilotEvidenceNote/);
+for (const [label, html] of [
+  ["index static reader", homepageHtml],
+  ["static landing template", landing],
+]) {
+  assert.match(html, /id="efficiency-of-intelligence"[^>]*lang="en"/, `${label}: efficiency section`);
+  for (const evidence of [
+    "Track A · Learning",
+    "Track B · Computation",
+    "395/528 exact answers",
+    "132/264 complete pairs",
+    "heldout_test_used=false",
+    "55 proposed checkpoints",
+    "7/10 complete pairs",
+    "a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a",
+    "71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4",
+    "256,296 bytes",
+    "526,336 bytes",
+    "no compiled ragged SIMD kernel",
+    "Correct answers per measured joule",
+    "missing or zero denominator is N/A",
+    "trusted human must authorize",
+    "no silent cloud fallback",
+  ]) {
+    assert.ok(html.includes(evidence), `${label}: missing efficiency evidence ${evidence}`);
+  }
+}
 const homeSummaryGrid = landing.match(/<div class="static-grid">([\s\S]*?)<\/div>/)?.[1] ?? "";
 assert.doesNotMatch(homeSummaryGrid, /54,096/, "The detailed pilot belongs in the shared evidence note, not an extra homepage-only card.");
 assert.match(landing, /54,096-parameter direct UTF-8 count pilot/);
