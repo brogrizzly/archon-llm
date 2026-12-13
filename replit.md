@@ -46,8 +46,11 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/research/archon-g4lo-offline-phone-slice-01-2026-12-08.md` — One Triangle
   slice scope, interface audit, Stage A/B software tests, and pending iPhone gate
 - `docs/research/2026-12-12-website-visual-audit.md` — dated website audit,
-  measured browser/accessibility results, exact social artwork, and unpublished
-  production boundary
+  measured browser/accessibility results, exact social artwork, and its
+  production verification history
+- `docs/research/2026-12-13-archon-research-checkpoint.md` — current direct-byte
+  validation scope, Seed 55 matching hashes, CPU reference limits, proposed
+  matched runs, and D001 evidence protocol
 - `AGENTS.md` — contributor governance, current evidence, and open controls
 - `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work
@@ -96,16 +99,18 @@ configured local Python process could not start; the root cause is unconfirmed.
 The workspace homepage now runs the actual public BPE pilot in a browser worker
 after the visitor presses Generate, with no canned output or remote fallback.
 It uses pinned public F32/INT8-stored bundles and dequantizes INT8 weights for
-floating-point compute. Production still serves the older commit until an
-authorized release. The 4 December production verification is historical, not
-the current release identity. At the start of the 7 December stabilization work,
-production still served an older build and `/math/` returned the homepage; the
+floating-point compute. The 4 December production verification is historical,
+not the current release identity. At the start of the 7 December stabilization
+work, production served an older build and `/math/` returned the homepage; the
 manifest MIME was also incorrect. The workspace release server now serves the
 standalone math guide, JSON build-info, `application/manifest+json`, and exact
-pinned binary downloads. The workspace browser suite verifies actual generation,
-offline relaunch, saved-model corruption rejection, and a simulated hidden-page
-stop. These workspace results have not been published. iPhone Safari
-installation, VoiceOver, and all physical-device acceptance remain unverified.
+pinned binary downloads. On 13 December, public `build-info.json` reported
+`1331101d8477`; the canonical Bigfoot Open Graph/Twitter image pointed to the
+expected asset, which returned HTTP 200. GitHub `main` and
+`site/december-12-audit` were at `8cafb59` when checked. The current December 13
+research and Device Lab edits are not pushed and are not included in the
+reported production build. iPhone Safari installation, VoiceOver, and all
+physical-device acceptance remain unverified.
 Read
 [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
 for measured host/production results and limits. Do not claim physical-device
@@ -117,15 +122,16 @@ may explicitly load previously saved and re-verified public weights without
 reselecting them. Safari Home Screen installation and physical-iPhone behavior
 remain unverified.
 
-The 12 December website audit is on an unpublished branch. It corrects
+The 12 December website audit is present in the workspace and its previous
+homepage corrections are reflected in the public build. It corrects
 consistent page navigation, sticky Device Lab section navigation and scroll
 offsets, the full-width iPhone guide, journey deep links, CTA contrast, and
 Bigfoot social-preview metadata without removing the research content. The
 workspace audit measured the requested routes, no-JavaScript pages, mobile and
 landscape layouts, keyboard access, contrast, actual browser-local generation,
-and offline saved-weight relaunch. Production still serves old social metadata
-and returns 404 for the new social image; do not publish or claim it is live
-without authorization. See
+and offline saved-weight relaunch. The December 13 production check verified the
+canonical Bigfoot tags and social image response, but did not verify every
+interactive flow on the public origin. See
 `docs/research/2026-12-12-website-visual-audit.md`.
 
 The unpublished workspace preview now includes an **Open local chat** dock in

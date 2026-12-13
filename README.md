@@ -27,6 +27,31 @@ for current implementation boundaries.
 > proposed 2B configuration remains unapproved. Anchor's G4LO formula is
 > recorded, while its execution semantics remain incomplete.
 
+## Current research checkpoint — 13 December 2026
+
+Lead with two equal tracks: learning quality and efficient computation. The
+eleven-seed direct UTF-8 report is **validation-only**: 395/528 exact answers,
+132/264 complete pairs, and two numeric outputs for unknown values. The archived
+manifest marks Seed 55's 600-step investigative reproduction complete, with
+matching start, selected, and selection-record hashes. A separate baseline
+retraining is not verified; the reproduction did not use held-out data, so the
+historical 7/10 test score has no fresh retest.
+
+The ragged tensor result is a reconstructed JavaScript CPU reference: 15/15
+acceptance fixtures, 7/7 hardening suites, and 256,296 packed versus 526,336
+dense bytes for one specified workload. It is not WASM SIMD, real WebGPU, full
+model inference, or an energy/iPhone measurement. Fixed-length patches,
+causal byte novelty, and proposed Shannon entropy boundaries remain distinct.
+
+The next work is queued, not launched: five checkpoint positions through 2,400
+steps for each of eleven seed plans, plus matched hybrid/non-hybrid runs for
+seeds 77, 88, 99, 101, and 111. A new held-out evaluation and fixed corpus,
+parameter budget, learning rate, training budget, and quantization method are
+required within each pair. The D001 iPhone notebook records manual evidence but
+does not run inference or invent measurements. Read the [dated research
+checkpoint](docs/research/2026-12-13-archon-research-checkpoint.md) and the
+[current research plan on the website](/evidence/#current-research-plan).
+
 ## Central research question
 
 > “Can a bunch of little AIs working together do the job of one big AI without
@@ -117,7 +142,10 @@ about current Archon capabilities.
   blocker, and physical-device acceptance still pending.
 - [`docs/research/2026-12-12-website-visual-audit.md`](docs/research/2026-12-12-website-visual-audit.md) —
   dated navigation, accessibility, responsive-layout, Bigfoot social-preview,
-  and production-parity evidence. Changes are on an unpublished website branch.
+  and production-parity evidence.
+- [`docs/research/2026-12-13-archon-research-checkpoint.md`](docs/research/2026-12-13-archon-research-checkpoint.md) —
+  current validation scope, exact Seed 55 artifact reproduction, ragged CPU
+  limitations, proposed matched experiments, and D001 measurement protocol.
 - [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md) —
   F32 versus experimental INT8 files, host output changes, and phone-test limits.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
@@ -138,12 +166,17 @@ about current Archon capabilities.
 | Large architecture | Candidate count 2,013,399,040 matches the config and implementation; not approved or trained |
 | Small training pipeline | Reproducible two-layer CPU pilot, independent byte-BPE tokenizer, random initialization |
 | Direct UTF-8 evidence experiment | Three CPU seeds trained; held-out complete-pair scores 5/10, 2/10, 3/10; target not met |
+| Eleven-seed direct-byte follow-up | 395/528 exact answers and 132/264 complete pairs on frozen validation only; no new held-out test |
+| Seed 55 reproducibility | Start/selected checkpoint and selection-record hashes match; no held-out retest |
+| Ragged tensor reference | Reconstructed JavaScript CPU workload: 15/15 fixtures, 7/7 hardening suites, 256,296 packed vs 526,336 dense bytes |
+| Hybrid comparison | Proposed seeds 77/88/99/101/111 with matched non-hybrid controls; not run |
 | Industry applications | Ten prospective uses are hypotheses, not sales targets; no industry outcome is established |
 | Pilot data | Tiny project-authored fixture; public CC0 1.0 release confirmed |
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
 | Browser-local public demo | Workspace homepage runs the real BPE pilot after a user action; the published site still needs a new release |
-| Website visual audit (12 December) | Corrections and checks are on `site/december-12-audit`; no production deployment or main merge |
+| Website synchronization (13 December) | GitHub `main` and `site/december-12-audit` were at `8cafb59`; local site branch had three local commits and uncommitted checkpoint edits; no push for this checkpoint |
+| Production website identity (13 December) | Public `build-info.json` reported `1331101d8477`; Bigfoot social asset returned HTTP 200. Current December 13 workspace changes are not in that build. |
 | Production Python endpoint | `POST /api/archon/demo` returned `503 INFERENCE_UNAVAILABLE` on 10 December 2026; root cause remains unconfirmed |
 | Dynamic Patching V0.1 | Workspace Device Lab prototype: local data overlays, fixed math correction, and a lower-only BPE token cap; no weight changes |
 | Backpropagation Lab V0.1 | Stages 01–07 deterministic scalar/two-weight/patch/quantization/resource fixtures; no model training or model-weight promotion |
@@ -213,10 +246,13 @@ The workspace homepage now uses the same genuine browser-local BPE pilot rather
 than depending on the Python endpoint. A fresh Chrome/155 workspace run retrieved
 the pinned model files after the user pressed **Generate**, verified and loaded
 them, and returned actual model output. That output is experimental, not a
-quality result. Public production still serves commit `70f4336f5c16`; its Python
-endpoint returned `503 INFERENCE_UNAVAILABLE` during the December 10 check. The
-workspace changes have not been published. See the
-[December 10 consolidation checkpoint](docs/research/december-10-consolidation-and-site-repair.md).
+quality result. The public Python endpoint returned `503 INFERENCE_UNAVAILABLE`
+during the historical December 10 check; its root cause remains unconfirmed.
+On December 13, public `build-info.json` reported commit `1331101d8477`, and the
+canonical Bigfoot social image returned HTTP 200. The current December 13
+research and Device Lab changes are not in that build. See the
+[December 10 consolidation checkpoint](docs/research/december-10-consolidation-and-site-repair.md)
+and [December 13 research checkpoint](docs/research/2026-12-13-archon-research-checkpoint.md).
 
 The workspace Device Lab also contains a bounded Dynamic Patching V0.1
 experiment. It validates local JSON data, requires a separate explicit approval
@@ -243,10 +279,15 @@ The 12 December website audit corrected shared page navigation, Device Lab
 section navigation, the full-width iPhone guide, journey deep links, and CTA
 contrast while preserving research content and Bigfoot/Morgan artwork. The
 workspace social preview uses a faithful derivative of the canonical MSC
-Bigfoot art. A read-only production check still found the previous Morgan-logo
-metadata and a 404 for the new social asset. The branch is not deployed; see
+Bigfoot art. The December 13 public check confirmed the canonical Bigfoot
+Open Graph/Twitter image and HTTP 200 for its asset. GitHub `main` and
+`site/december-12-audit` were at `8cafb59` when checked; the local site branch
+was three commits ahead with checkpoint edits still uncommitted. No push or
+publish was performed for the December 13 changes. See
 [`docs/research/2026-12-12-website-visual-audit.md`](docs/research/2026-12-12-website-visual-audit.md)
-for measured contrast, route, offline, and viewport results.
+for measured contrast, route, offline, and viewport results, and the
+[December 13 checkpoint](docs/research/2026-12-13-archon-research-checkpoint.md)
+for the current GitHub and production boundary.
 
 ## Direct UTF-8 experiment
 
@@ -353,6 +394,10 @@ corrupted saved weights, and recovered after valid files were selected again.
 The browser denied persistent-storage preference, although the tested
 IndexedDB data survived the tab relaunch. Browser/OS eviction remains possible.
 These are Chromium results, not physical iPhone or Safari acceptance.
+The 7 December statement below records that checkpoint's release boundary; a
+December 13 public check reports build identity `1331101d8477`. The current
+December 13 workspace research changes have not been pushed or included in that
+production build.
 
 The interactive comparison labels its runtime beside the actions:
 “Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size

@@ -15,6 +15,18 @@ const [landing, research, evidence, labs, math, server, worker, manifestWriter] 
     readFile(path.join(siteDir, "public/service-worker.js"), "utf8"),
     readFile(path.join(siteDir, "scripts/write-offline-manifest.mjs"), "utf8"),
   ]);
+const seedValidationResults = JSON.parse(
+  await readFile(
+    path.join(siteDir, "public/evidence/data/2026-12-13-eleven-seed-validation-results.json"),
+    "utf8",
+  ),
+);
+const seed55Reproduction = JSON.parse(
+  await readFile(
+    path.join(siteDir, "public/evidence/data/2026-12-13-seed55-reproduction-comparison.json"),
+    "utf8",
+  ),
+);
 const stageProtocol = await readFile(
   path.resolve(siteDir, "../../docs/research/archon-backpropagation-stages-01-07-v0.1.md"),
   "utf8",
@@ -84,6 +96,11 @@ assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not 
 assert.match(landing, /href="\/labs\/#archon-chat" aria-label="Open Archon chat"/);
 assert.match(landing, /href="\/" aria-label="archon\. home"/);
 assert.match(landing, /Historical evidence · 4 December 2026/);
+assert.match(landing, /Current research · 13 December 2026/);
+assert.ok(
+  landing.indexOf('id="current-home-research"') < landing.indexOf('id="static-evidence"'),
+  "The current research summary must precede the historical baseline on the no-JS homepage.",
+);
 assert.match(landing, /href="\/evidence\/"/);
 assert.match(landing, /href="\/labs\/"/);
 assert.match(landing, /A language model you can inspect\./);
@@ -121,6 +138,25 @@ for (const [label, html] of [
     assert.ok(html.includes(evidence), `${label}: missing efficiency evidence ${evidence}`);
   }
 }
+for (const [label, html] of [
+  ["index static reader", homepageHtml],
+  ["static landing template", landing],
+]) {
+  assert.match(html, /Current research · 13 December 2026/);
+  assert.match(html, /395\/528 exact validation answers/);
+  assert.match(html, /256,296 packed bytes versus 526,336 dense bytes/);
+  assert.match(html, /WASM SIMD, real WebGPU, and iPhone evidence remain pending/);
+}
+assert.equal(seedValidationResults.status, "completed");
+assert.equal(seedValidationResults.split, "validation");
+assert.equal(seedValidationResults.heldout_test_used, false);
+assert.equal(Object.keys(seedValidationResults.per_seed).length, 11);
+assert.equal(seedValidationResults.descriptive_validation_aggregate.exact_answers_correct, 395);
+assert.equal(seedValidationResults.descriptive_validation_aggregate.complete_pairs_correct, 132);
+assert.equal(seedValidationResults.descriptive_validation_aggregate.missing_value_numeric_errors, 2);
+assert.equal(seed55Reproduction.status, "exact_model_artifact_match");
+assert.ok(Object.values(seed55Reproduction.artifacts).every((artifact) => artifact.match));
+assert.equal(seed55Reproduction.heldout_test_used, false);
 const homeSummaryGrid = landing.match(/<div class="static-grid">([\s\S]*?)<\/div>/)?.[1] ?? "";
 assert.doesNotMatch(homeSummaryGrid, /54,096/, "The detailed pilot belongs in the shared evidence note, not an extra homepage-only card.");
 assert.match(landing, /54,096-parameter direct UTF-8 count pilot/);
@@ -136,6 +172,11 @@ assert.ok(
 assert.match(landing, /static-skip-link/);
 assert.match(landing, /static-mascot/);
 assert.match(research, /id="round-01"/);
+assert.match(research, /id="current-research-plan"/);
+assert.ok(
+  research.indexOf('id="current-research-plan"') < research.indexOf('id="current-evidence"'),
+  "The no-JS research route must lead with the current checkpoint.",
+);
 assert.match(research, /<div id="root">/);
 assert.match(research, /rel="icon"[^>]+favicon\.svg/);
 assert.match(research, /id="round-07"/);
@@ -152,6 +193,13 @@ assert.match(research, /class="skip-link"/);
 assert.match(research, /href="\.\.\/labs\/"/);
 assert.match(research, /brand-mascot/);
 assert.doesNotMatch(evidence, /<script\b/i, "Static evidence must read without JavaScript.");
+assert.match(evidence, /id="current-research-plan"/);
+assert.ok(
+  evidence.indexOf('id="current-research-plan"') < evidence.indexOf('id="current-evidence-summary"'),
+  "The no-JS evidence route must lead with the current checkpoint.",
+);
+assert.match(evidence, /data\/2026-12-13-eleven-seed-validation-results\.json/);
+assert.match(evidence, /data\/2026-12-13-seed55-reproduction-comparison\.json/);
 assert.equal((evidence.match(/id="round-0[1-7]"/g) ?? []).length, 7, "Static Evidence must retain all seven research rounds.");
 assert.match(evidence, /class="skip-link"/);
 assert.match(evidence, /href="\.\.\/labs\/"/);
@@ -274,6 +322,11 @@ assert.match(labs, /does not train the model, alter weights, execute code, bypas
 assert.match(labs, /one shared file selector sits above the runners/);
 assert.match(labs, /BPE files are reused by its comparison and benchmark controls/);
 assert.match(labs, /id="benchmark-lab"/);
+assert.match(labs, /id="device-study"/);
+assert.match(labs, /id="training-history"/);
+assert.match(labs, /D001 iPhone evidence notebook/);
+assert.match(labs, /USB input energy is not internal battery consumption/);
+assert.match(labs, /[Ss]urface temperature is not processor temperature/);
 assert.match(labs, /F32 reference and experimental INT8 file/);
 assert.match(labs, /Runtime: Dequantized F32 compute · Not native INT8/);
 assert.match(labs, /54,096-parameter count pilot/);
@@ -281,7 +334,9 @@ assert.match(labs, /id="iphone-install-guide"/);
 assert.doesNotMatch(labs, /<script\b/i, "Static Lab explanation must read without JavaScript.");
 const labsSectionNav = labs.match(/<nav aria-label="Device Lab sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
 const labsSectionOrder = [...labsSectionNav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
-assert.deepEqual(labsSectionOrder.slice(0, 6), [
+assert.deepEqual(labsSectionOrder.slice(0, 8), [
+  "device-study",
+  "training-history",
   "offline-model-lab",
   "benchmark-lab",
   "dynamic-patching",
@@ -290,6 +345,8 @@ assert.deepEqual(labsSectionOrder.slice(0, 6), [
   "iphone-install-guide",
 ], "Static Lab navigation must match the requested section sequence.");
 const labsDomOrder = [
+  "device-study",
+  "training-history",
   "offline-model-lab",
   "benchmark-lab",
   "dynamic-patching",
@@ -300,6 +357,10 @@ const labsDomOrder = [
 assert.ok(
   labsDomOrder.every((position, index) => position >= 0 && (index === 0 || position > labsDomOrder[index - 1])),
   "Static Lab sections must follow their navigation order.",
+);
+assert.ok(
+  landing.indexOf('id="current-home-research"') < landing.indexOf('id="static-evidence"'),
+  "The static landing template must lead with current research before December 4 history.",
 );
 assert.match(labs, /id="backpropagation-lab"/);
 assert.match(labs, /y<\/var> = 3<var>w<\/var>/);

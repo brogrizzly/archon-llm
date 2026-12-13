@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 12 December 2026
+**Status:** Working draft; updated 13 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -51,18 +51,30 @@ The public Python-backed `/api/archon/demo` route returned
 `503 INFERENCE_UNAVAILABLE` on 10 December 2026 because its configured local
 Python process did not start; the root cause is not yet established. The
 browser-local path does not depend on that endpoint and has no remote fallback.
-The published site still serves an older commit until an authorized release.
 Do not conflate workspace browser inference with public production behavior.
-See `docs/research/december-10-consolidation-and-site-repair.md`.
-The 12 December website audit is on the separate, unpublished
-`site/december-12-audit` branch. Workspace browser checks cover the four routes
-with JavaScript enabled/disabled at phone and desktop sizes, landscape, keyboard
-and deep-link behavior, measured text contrast, real local model generation,
-and offline relaunch with saved weights. A read-only public check still found
-the older Morgan-logo Open Graph/Twitter image and returned 404 for the new
-Bigfoot social asset. Do not say the updated metadata or social image is live.
-The exact corrections, measured results, and release boundary are in
-`docs/research/2026-12-12-website-visual-audit.md`.
+See `docs/research/december-10-consolidation-and-site-repair.md`. The 12 December
+website audit corrected navigation, responsive layout, contrast, and Bigfoot
+social metadata. On 13 December, public `build-info.json` reported
+`1331101d8477`; the canonical Bigfoot Open Graph/Twitter image and its HTTP 200
+asset response were verified. GitHub `main` and `site/december-12-audit` were
+both at `8cafb59` when checked. The current December 13 research and Device Lab
+edits are local-only and are not in that public build. Do not claim this
+checkpoint has been pushed or published. See
+`docs/research/2026-12-12-website-visual-audit.md` and
+`docs/research/2026-12-13-archon-research-checkpoint.md`.
+The direct UTF-8 eleven-seed report is frozen-validation evidence only
+(395/528 exact answers, 132/264 complete pairs, and two numeric unknown-value
+outputs); it is not a held-out retest or generalization claim. Seed 55's
+start/selected checkpoint and selection-record hashes exactly match its
+historical artifacts, but no fresh held-out score was collected. The ragged
+tensor results are from a specification-driven JavaScript CPU reconstruction,
+not original source, WASM SIMD, real WebGPU, full model inference, or physical
+iPhone measurements. Hybrid runs for 77, 88, 99, 101, and 111 remain proposed
+and were not launched.
+The D001 page is a manual JSON evidence recorder only; no iPhone measurements
+or energy values are present. Treat missing or zero metric denominators as N/A.
+USB input energy is not internal battery consumption, and surface temperature
+is not processor temperature.
 The isolated Day 27 follow-up adds opaque per-intent IDs, canonical UTF-8
 request digests, and metadata-only proposal receipts in browser IndexedDB. It
 does not import or commit through Anchor, create a ProofGate result, or
@@ -112,11 +124,12 @@ automatically cached. The 4 December production audit at
 `76fbdddbef74` is historical. On 7 December, production was found behind the
 workspace: `/math/` returned the homepage and the manifest MIME was incorrect.
 The workspace release server now returns the static math guide, JSON build
-identity, correct manifest MIME, and the pinned binary downloads. Chromium
-workspace checks cover offline relaunch, storage, corrupted-file rejection, and
-a simulated hidden-page stop. No publish or current production audit has been
-performed in this stabilization checkpoint. Safari compatibility and all
-physical-phone checks remain open. The private seed-11 evidence bundle remains
+  identity, correct manifest MIME, and the pinned binary downloads. Chromium
+  workspace checks cover offline relaunch, storage, corrupted-file rejection, and
+  a simulated hidden-page stop. The 13 December production identity is
+  `1331101d8477`; the later research checkpoint and D001 recorder edits are not
+  in that build. Safari compatibility and all physical-phone checks remain open.
+  The private seed-11 evidence bundle remains
 outside served assets and is only accepted as a user-selected file; the page
 has no owner identity binding.
 
@@ -269,10 +282,11 @@ review by qualified counsel.
   worker now precaches only the reader shell and caches lab chunks as they are
   requested. On 10 December, the public Python-backed inference route returned
   `503 INFERENCE_UNAVAILABLE`; its startup root cause remains unconfirmed. The
-  workspace homepage now uses the browser-local model path, but this build has
-  not been published. Physical Safari install, VoiceOver, OS suspension,
-  thermal behavior, energy/token, battery, and storage eviction remain
-  unverified.
+  workspace homepage uses the browser-local model path. The 13 December public
+  build identity is `1331101d8477`; the later research checkpoint and D001
+  recorder edits are not in that build. Physical Safari install, VoiceOver, OS
+  suspension, thermal behavior, energy/token, battery, and storage eviction
+  remain unverified.
 - Watermarking or C2PA provenance is not implemented; evaluate applicability
   before making a product claim.
 

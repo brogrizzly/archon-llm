@@ -62,6 +62,8 @@
         </section>
 
         <nav aria-label="Device Lab sections">
+          <a href="#device-study">D001 iPhone record</a>
+          <a href="#training-history">Training history</a>
           <a href="#offline-model-lab">Offline model bench</a>
           <a href="#benchmark-lab">F32 and INT8 comparison</a>
           <a href="#dynamic-patching">Dynamic Patching</a>
@@ -71,6 +73,24 @@
           <a href="#count-pilot">54,096-parameter pilot</a>
         </nav>
         <p><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/december-7-master-traceability.md">Read the December 7 traceability checklist</a></p>
+
+        <section id="device-study" class="static-panel" aria-labelledby="device-study-title" data-testid="device-study-static">
+          <p class="eyebrow">Current device research · no physical measurements recorded</p>
+          <h2 id="device-study-title">D001 iPhone evidence notebook</h2>
+          <p>The interactive page provides a manual, user-triggered JSON evidence form. It does not run inference, collect sensor data, save entries automatically, or upload them. Leave unavailable readings blank; missing or zero denominators are N/A.</p>
+          <ul>
+            <li>Compare the verified F32 reference with the experimental INT8-stored file; record both hashes and the actually observed arithmetic.</li>
+            <li>Record elapsed seconds, processed bytes, peak memory when available, manual battery/ambient/surface observations, and separate raw model, MathCore, rejection, abstention, and correction counts.</li>
+            <li>Battery percentage is not joules. USB input energy is not internal battery consumption. Surface temperature is not processor temperature.</li>
+          </ul>
+          <p>The interactive homepage calculator derives correct complete answers per second, per MiB of peak memory, and per measured joule, plus processed bytes per second. It uses only entered observations; a missing or zero denominator is N/A. This no-JavaScript page preserves the method and limits, not the interactive calculation.</p>
+          <p>Training history: seeds 11, 22, and 33 historically scored 5/10, 2/10, and 3/10 held-out pairs; seeds 44, 55, and 66 scored 4/10, 7/10, and 4/10. The 11-seed follow-up is validation-only: 395/528 exact answers, 132/264 complete pairs, and two numeric answers for unknown values. The full failure record is available as <a href="../evidence/data/2026-12-13-eleven-seed-validation-results.json">downloadable JSON</a>.</p>
+          <section id="training-history" aria-labelledby="training-history-title">
+            <h3 id="training-history-title">Training history and outcome boundaries</h3>
+            <p>The archived manifest marks Seed 55’s 600-step investigative reproduction complete, with exact matches for its historical start, selected, and selection-record hashes. A separate baseline retraining is not verified, and the historical score was not retested. MathCore checks, ProofGate rejections, model abstentions, and corrected outputs were not part of the training report.</p>
+            <p><a href="../evidence/#current-research-plan">Read the current plan, per-seed validation scope, and proposed matched hybrid controls</a>.</p>
+          </section>
+        </section>
 
         <section id="offline-model-lab" aria-labelledby="offline-model-title">
           <h2 id="offline-model-title">Offline model bench</h2>
