@@ -9,6 +9,7 @@ import {
 import { LearnJourney } from '@/components/learn-journey';
 import { getLearnJourneyContent } from '@/components/learn-journey-content';
 import { LabsSectionNavigation } from '@/components/labs-section-navigation';
+import { DeviceStudyRecorder } from '@/components/device-study-recorder';
 import { EfficiencyCalculator } from '@/components/efficiency-calculator';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
@@ -570,10 +571,108 @@ function ResearchPage() {
             {routeCopy.research.languageScope}
           </p>
         </section>
+        <section
+          id="current-research-plan"
+          className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12"
+          aria-labelledby="current-research-plan-title"
+          data-testid="current-research-plan"
+        >
+          <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              Current research checkpoint · 13 December 2026
+            </p>
+            <h2 id="current-research-plan-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              Two equal tracks toward useful, verified offline inference
+            </h2>
+            <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">
+              Learning quality and computation efficiency are both required.
+              These are task-limited results and a research plan, not a claim
+              that Archon is generally capable, safe, energy-efficient, or
+              validated on a phone.
+            </p>
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              <article className="min-w-0 border border-morgan-line bg-morgan-page p-4 sm:p-5" data-testid="current-learning-track">
+                <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-cyan">Track A · Learning</p>
+                <h3 className="mt-2 text-xl font-bold">Keep model failures visible</h3>
+                <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                  Original direct UTF-8 held-out scores remain seed 11: 5/10,
+                  seed 22: 2/10, and seed 33: 3/10 complete pairs. Later
+                  historical test scores were 4/10, 7/10, and 4/10 for seeds
+                  44, 55, and 66; 0/6 met the preregistered target.
+                </p>
+                <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                  The verified 11-seed extension reports 395/528 exact raw
+                  answers, 132/264 complete pairs, and two numeric outputs for
+                  unknown values on the frozen 48-record validation split.
+                  It was used for checkpoint selection; it is not a fresh
+                  held-out test.
+                </p>
+                <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                  Seed 55’s development-only rerun exactly matched its saved
+                  start, selected, and selection-record hashes. Its historical
+                  7/10 test score stays historical; the rerun did not test it
+                  again.
+                </p>
+                <details className="mt-3 border-y border-morgan-line py-2">
+                  <summary className="flex min-h-11 cursor-pointer items-center font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+                    Proposed training queue · not run
+                  </summary>
+                  <div className="space-y-3 py-3 text-sm leading-6 text-morgan-muted">
+                    <p>For the 11-seed continuation, propose checkpoints at 600, 900, 1,200, 1,800, and 2,400 steps: 55 checkpoints and 26,400 total steps under one consistent schedule. Preserve optimizer and RNG state; do not train or tune against the historical held-out set.</p>
+                    <p>Separately plan G4LO/BLT-inspired hybrid runs for seeds 77, 88, 99, 101, and 111, each with a same-seed non-hybrid control. Keep corpus, a newly locked held-out evaluation, parameter budget, learning rate, training budget, and quantization method fixed within every pair. Document the architectural differences before training.</p>
+                    <p>Existing direct-byte validation runs for seeds 77, 88, 99, 110, and 121 are not hybrid runs. Reuse any as controls only after verifying that their exact configuration matches the preregistered paired protocol.</p>
+                  </div>
+                </details>
+                <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                  <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}evidence/data/2026-12-13-eleven-seed-validation-results.json`}>Download validation results and raw failures</a>
+                  <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}evidence/data/2026-12-13-seed55-reproduction-comparison.json`}>Download Seed 55 reproduction hashes</a>
+                </p>
+              </article>
+              <article className="min-w-0 border border-morgan-line bg-morgan-page p-4 sm:p-5" data-testid="current-computation-track">
+                <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-cyan">Track B · Computation</p>
+                <h3 className="mt-2 text-xl font-bold">Separate measured CPU evidence from proposals</h3>
+                <ul className="mt-3 space-y-2 text-sm leading-6 text-morgan-muted">
+                  <li><strong>Fixed patches:</strong> deterministic byte-length baseline.</li>
+                  <li><strong>Byte novelty:</strong> causal byte-novelty fraction; not Shannon entropy or learned predictive uncertainty.</li>
+                  <li><strong>Shannon entropy:</strong> proposed causal byte-probability rule; not implemented in the CPU reference.</li>
+                  <li><strong>Ragged CPU reference:</strong> reconstructed, not the missing original source. It passed 15/15 fixtures and 7/7 hardening suites. On the specified 8-sequence / 64-patch / 1,000-row F32 feature-width-64 workload, packed storage used 256,296 bytes versus 526,336 dense bytes; scalar-oracle maximum difference was zero.</li>
+                </ul>
+                <p className="mt-3 text-sm leading-6 text-morgan-muted">
+                  The comparison measured JavaScript CPU references only.
+                  There is no compiled WASM SIMD ragged kernel or real WebGPU
+                  adapter/kernel in this evidence; mocked fallback checks do
+                  not count. No iPhone timing, battery, temperature, or joules
+                  were measured.
+                </p>
+                <p className="mt-3 text-sm leading-6 text-morgan-muted">
+                  Goal: verified offline inference on D001 iPhone after
+                  explicit weight loading and integrity checks. The
+                  probabilistic model, independent MathCore, ProofGate, and
+                  persistent Ledger remain separate roles; the direct-byte
+                  evaluation did not integrate those guards or correct model
+                  outputs. Human authorization remains required.
+                </p>
+              </article>
+            </div>
+            <div className="mt-4 border border-morgan-line p-4 text-sm leading-6 text-morgan-muted">
+              <strong>Metrics stay separate:</strong> raw model accuracy is
+              scored before any guard. MathCore validation, ProofGate
+              rejection, abstention, and corrected outputs are distinct
+              outcomes and were not measured by this training report. Battery
+              percentage is not joules; USB input energy is not internal
+              battery consumption; surface temperature is not processor
+              temperature. Missing or zero denominators are N/A.
+            </div>
+            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#device-study`}>Open the D001 iPhone evidence notebook</a>
+              <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md" target="_blank" rel="noreferrer">Read reconstructed CPU reference evidence</a>
+            </p>
+          </div>
+        </section>
         <section className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12" aria-labelledby="research-evidence-title" data-testid="research-evidence-summary">
           <div className="rounded-sm border border-morgan-line bg-morgan-panel p-5 sm:p-7">
-            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">Results are dated; open rounds stay open</p>
-            <h2 id="research-evidence-title" className="mt-2 text-2xl font-bold sm:text-3xl">{routeCopy.research.evidenceHeading}</h2>
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">Historical baseline results · retain for comparison</p>
+            <h2 id="research-evidence-title" className="mt-2 text-2xl font-bold sm:text-3xl">Historical evidence and earlier release audits</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {routeCopy.research.evidenceCards.map((card) => (
                 <article className="border border-morgan-line p-4" key={card.title}>
@@ -916,31 +1015,63 @@ function LabsPage({
             {routeCopy.labs.runtimePublicBpe}
           </p>
           <LabsSectionNavigation />
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <article id="historical-baseline" className="min-w-0 border border-morgan-line bg-morgan-panel p-4">
-              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Historical host result · 4 December 2026</p>
-              <h2 className="mt-2 text-xl font-bold">Public BPE storage and output comparison</h2>
-              <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-[10rem_1fr]">
-                <dt>F32 reference</dt><dd>384,120 bytes</dd>
-                <dt>Experimental INT8</dt><dd>108,472 bytes</dd>
-                <dt>Storage reduction</dt><dd>71.8%; file size only</dd>
-                <dt>Original host match</dt><dd>19/20 identical raw completions; one changed</dd>
-                <dt>Expanded host match</dt><dd>77/100 raw outputs; 23 changed</dd>
-              </dl>
-              <p className="mt-3 text-sm leading-6 text-morgan-muted">Output agreement is not correctness, accuracy, or phone performance. The browser dequantizes stored weights and computes in floating point.</p>
-              <a className="mt-3 inline-flex min-h-12 items-center text-morgan-cyan underline underline-offset-4" href={`${repo}/blob/main/docs/public-bpe-quantization-pilot.md`} target="_blank" rel="noreferrer">Read the historical method and limits</a>
-            </article>
-            <article id="count-pilot" className="min-w-0 border border-morgan-line bg-morgan-panel p-4">
-              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Task-specific synthetic pilot · not general purpose</p>
-              <h2 className="mt-2 text-xl font-bold">54,096-parameter count pilot</h2>
-              <p className="mt-3 text-sm leading-6 text-morgan-muted">A small direct UTF-8 model practices extracting a count from a short record. Seed 11 was selected by validation and scored 5/10 held-out pairs. Seeds 22 and 33 scored 2/10 and 3/10; the target was 9/10 and none passed.</p>
-              <p className="mt-2 text-sm leading-6 text-morgan-muted">Its checkpoint is not served here. This page does not expose private weights; the results describe a narrow synthetic task only.</p>
-              <a className="mt-3 inline-flex min-h-12 items-center text-morgan-cyan underline underline-offset-4" href={`${repo}/blob/main/docs/evidence-pilot-evaluation.md`} target="_blank" rel="noreferrer">Read the frozen task and seed evidence</a>
-            </article>
+        </section>
+        <section
+          id="device-study"
+          tabIndex={-1}
+          className="mx-auto max-w-[1120px] scroll-mt-32 px-5 pb-8 md:px-12"
+          aria-labelledby="device-study-title"
+          data-testid="device-study"
+        >
+          <div className="rounded-sm border border-morgan-line bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              Current device research · no physical measurements recorded
+            </p>
+            <h2 id="device-study-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              D001 iPhone evidence notebook
+            </h2>
+            <p className="mt-3 mb-5 max-w-3xl leading-7 text-morgan-muted">
+              Use the existing F32 / INT8 comparison only after verified model
+              loading. Record manual observations here and export a JSON
+              evidence file. The form does not run inference, collect sensor
+              data, save records, or upload them.
+            </p>
+            <DeviceStudyRecorder />
           </div>
-          <div className="mt-4 border border-morgan-line bg-morgan-panel p-4">
-            <p><strong>2B architecture:</strong> counted design proposal, not trained. No full-scale or general-purpose checkpoint exists.</p>
-            <p className="mt-2">No verified physical iPhone timing, battery, energy-per-token, thermal or VoiceOver results are available. The browser cannot substitute for those measurements.</p>
+        </section>
+        <section
+          id="historical-baseline"
+          tabIndex={-1}
+          className="mx-auto max-w-[1120px] scroll-mt-32 px-5 pb-8 md:px-12"
+          aria-labelledby="historical-baseline-title"
+        >
+          <div className="rounded-sm border border-morgan-line bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Historical baselines · 4 December 2026 retained for comparison</p>
+            <h2 id="historical-baseline-title" className="mt-2 text-2xl font-bold">Earlier host and direct UTF-8 results</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <article className="min-w-0 border border-morgan-line p-4">
+                <h3 className="text-xl font-bold">Public BPE storage and output comparison</h3>
+                <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-[10rem_1fr]">
+                  <dt>F32 reference</dt><dd>384,120 bytes</dd>
+                  <dt>Experimental INT8</dt><dd>108,472 bytes</dd>
+                  <dt>Storage reduction</dt><dd>71.8%; file size only</dd>
+                  <dt>Original host match</dt><dd>19/20 identical raw completions; one changed</dd>
+                  <dt>Expanded host match</dt><dd>77/100 raw outputs; 23 changed</dd>
+                </dl>
+                <p className="mt-3 text-sm leading-6 text-morgan-muted">Output agreement is not correctness, accuracy, or phone performance. The browser dequantizes stored weights and computes in floating point.</p>
+                <a className="mt-3 inline-flex min-h-12 items-center text-morgan-cyan underline underline-offset-4" href={`${repo}/blob/main/docs/public-bpe-quantization-pilot.md`} target="_blank" rel="noreferrer">Read the historical method and limits</a>
+              </article>
+              <article id="count-pilot" className="min-w-0 border border-morgan-line p-4">
+                <h3 className="text-xl font-bold">Direct UTF-8 count pilot</h3>
+                <p className="mt-3 text-sm leading-6 text-morgan-muted">The original held-out pair scores were seed 11: 5/10, seed 22: 2/10, and seed 33: 3/10. Later historical seeds 44, 55, and 66 scored 4/10, 7/10, and 4/10. None met the 9/10 criterion.</p>
+                <p className="mt-2 text-sm leading-6 text-morgan-muted">The seed 55 reproduction exactly matched saved training artifacts but did not rescore held-out data. The private direct UTF-8 weights are not served here.</p>
+                <a className="mt-3 inline-flex min-h-12 items-center text-morgan-cyan underline underline-offset-4" href={`${repo}/blob/main/docs/evidence-pilot-evaluation.md`} target="_blank" rel="noreferrer">Read the frozen task and historical test evidence</a>
+              </article>
+            </div>
+            <div className="mt-4 border border-morgan-line p-4 text-sm leading-6">
+              <p><strong>2B architecture:</strong> counted design proposal, not trained. No full-scale or general-purpose checkpoint exists.</p>
+              <p className="mt-2">No verified physical iPhone timing, battery, energy-per-token, thermal or VoiceOver results are available. The browser cannot substitute for those measurements.</p>
+            </div>
           </div>
         </section>
         <section id="offline-model-lab" tabIndex={-1} className="mx-auto max-w-[1120px] scroll-mt-8 px-5 md:px-12" aria-labelledby="local-experiment-choice-title" data-testid="shared-local-experiment-loader">
@@ -1098,6 +1229,8 @@ function AppContent() {
       return;
     }
     if (
+      targetId === "device-study" ||
+      targetId === "training-history" ||
       targetId === "offline-model-lab" ||
       targetId === "iphone-install-guide" ||
       targetId === "g4lo-math" ||
@@ -1150,6 +1283,8 @@ function AppContent() {
     "future-demonstrations",
   ]);
   const labsHashes = new Set([
+    "device-study",
+    "training-history",
     "benchmark-lab",
     "dynamic-patching",
     "backpropagation-lab",

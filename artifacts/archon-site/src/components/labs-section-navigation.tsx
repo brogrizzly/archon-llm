@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const labSections = [
+  { id: "device-study", label: "D001 iPhone record" },
+  { id: "training-history", label: "Training history" },
   { id: "offline-model-lab", label: "Offline model bench" },
   { id: "benchmark-lab", label: "F32 / INT8" },
   { id: "dynamic-patching", label: "Dynamic Patching" },
