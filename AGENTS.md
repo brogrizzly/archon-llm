@@ -1,5 +1,9 @@
 # Archon Agent Governance and Build Record
 
+## December 12 research and website handoff
+
+Read [the master implementation handoff](docs/research/2026-12-12-replit-master-handoff.md) and [byte-patching/runtime roadmap](docs/research/2026-12-12-byte-patching-runtime-roadmap.md) before new work. These are proposed instructions, not completed implementation. Six historical seeds scored 5/10, 2/10, 3/10, 4/10, 7/10, 4/10; none passed. Seed 55 is investigative only. Eleven-seed execution status must be verified; no old held-out rescoring or architecture changes before baseline gate. Website fixes remain separate from research.
+
 **Status:** Working draft; updated 7 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
