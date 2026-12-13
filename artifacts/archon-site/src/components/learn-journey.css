@@ -138,12 +138,13 @@ html[data-high-contrast="high"] .learn-journey {
   line-height: 1.25;
   cursor: pointer;
 }
-.lj-primary-button { border-color: var(--lj-lime); background: var(--lj-lime); color: var(--lj-deep); text-decoration: none; }
+.lj-primary-button { border-color: var(--lj-lime); background: var(--lj-lime); color: #0b0e11; text-decoration: none; }
 .lj-stop-button { border-color: var(--lj-coral); color: var(--lj-coral); }
 .lj-reset-button { min-height: 40px; border-color: var(--lj-line); padding: .45rem .7rem; font-size: .8rem; }
 .lj-secondary-button:hover:not(:disabled) { background: var(--lj-panel); }
-.lj-primary-button:hover:not(:disabled) { background: #e4ed9c; }
+.lj-primary-button:hover:not(:disabled) { background: #e4ed9c; color: #0b0e11; }
 .lj-secondary-button:disabled, .lj-primary-button:disabled, .lj-stop-button:disabled { opacity: .45; cursor: not-allowed; }
+.lj-primary-button:disabled { border-color: #778247; background: #778247; color: #0b0e11; opacity: 1; }
 .lj-support-note { flex-basis: 100%; margin: 0; color: var(--lj-muted); font-size: .83rem; }
 .lj-speech-privacy { margin: -.7rem 0 0; color: var(--lj-muted); font-size: .75rem; line-height: 1.5; }
 
@@ -195,6 +196,8 @@ html[data-high-contrast="high"] .learn-journey {
 .lj-launch-actions > p { margin: 0; color: var(--lj-muted); }
 .lj-launch-actions nav { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
 .lj-launch-actions a { display: inline-flex; min-height: 44px; align-items: center; color: var(--lj-cyan); text-decoration: underline; text-underline-offset: .18em; }
+.lj-launch-actions a.lj-primary-button { border-color: #b8c76f; background: #b8c76f; color: #0b0e11; text-decoration: none; }
+.lj-launch-actions a.lj-primary-button:hover { border-color: #e4ed9c; background: #e4ed9c; color: #0b0e11; }
 .lj-lesson-links { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin-top: .9rem; }
 .lj-lesson-links a { display: inline-flex; min-height: 44px; align-items: center; color: var(--lj-cyan); text-decoration: underline; text-underline-offset: .18em; }
 

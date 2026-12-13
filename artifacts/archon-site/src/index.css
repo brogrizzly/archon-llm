@@ -1013,6 +1013,50 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   .home-destination { transition: none; }
 }
 
+.archon-site .labs-site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgb(11 14 17 / .97);
+  border-bottom: 1px solid var(--morgan-line);
+}
+
+.archon-site .site-header-research-nav a[aria-current="page"] {
+  border-color: var(--c64-yellow);
+  color: var(--c64-yellow);
+  box-shadow: inset 0 -2px var(--c64-yellow);
+}
+
+.archon-site .labs-section-nav a[aria-current="location"] {
+  border-color: var(--c64-yellow);
+  background: #29265b;
+  color: #f1f0e8;
+  font-weight: 700;
+}
+
+.archon-site .labs-section-nav a:focus-visible,
+.archon-site .site-header-research-nav a:focus-visible {
+  outline: 3px solid #d6e68c;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #0b0e11;
+}
+
+.archon-site .labs-site-header + main {
+  scroll-padding-top: calc(var(--archon-header-height, 0px) + var(--archon-labs-subnav-height, 0px) + 1rem);
+}
+
+.static-reader nav[aria-label="Main navigation"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .8rem;
+}
+
+.static-reader nav[aria-label="Main navigation"] a[aria-current="page"] {
+  color: #b8c76f;
+  font-weight: 700;
+}
+
 /* Pre-release legibility refinements: keep the C64 signal, soften the black,
    and make interactive states unmistakable without changing page structure. */
 .archon-site {
@@ -1086,6 +1130,19 @@ footer { border-top: 1px solid var(--c64-light-blue); }
 .archon-site .benchmark-lab :where(button, input, select):disabled,
 .archon-site .benchmark-lab fieldset:disabled label {
   cursor: not-allowed;
+}
+
+.archon-site .benchmark-lab fieldset:disabled label {
+  border-color: #55564f;
+  background-color: #17191d;
+  color: #d0cec4;
+}
+
+.archon-site .benchmark-lab fieldset:disabled label:has(input[type="radio"]:checked) {
+  border-color: #b8c76f;
+  background-color: #29265b;
+  box-shadow: inset 3px 0 #b8c76f;
+  color: #f1f0e8;
 }
 
 .archon-site .benchmark-lab :where(button, input, select):disabled {

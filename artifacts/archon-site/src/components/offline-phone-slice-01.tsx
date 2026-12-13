@@ -882,7 +882,7 @@ export function OfflinePhoneSlice01({
             <div className="mt-5 flex flex-wrap gap-3">
               <button
                 type="button"
-                className="min-h-12 border border-morgan-yellow bg-morgan-yellow px-4 py-2 font-semibold text-morgan-ink disabled:cursor-wait disabled:opacity-50"
+                className="button-primary min-h-12 border border-morgan-yellow bg-morgan-yellow px-4 py-2 font-semibold text-[#0b0e11] disabled:cursor-wait disabled:opacity-50"
                 onClick={() => void (executionChoice === "actual-local-model" ? runLocalModel() : run())}
                 disabled={busy || modelBusy || (executionChoice === "actual-local-model" && (!modelReady || !triangleModelRuntimeRef?.current || modelEvidenceEvents.length + 3 > MAX_TRIANGLE_MODEL_EVIDENCE_EVENTS))}
                 data-testid="button-triangle-run"

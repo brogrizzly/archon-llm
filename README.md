@@ -115,6 +115,9 @@ about current Archon capabilities.
 - [`docs/research/december-10-consolidation-and-site-repair.md`](docs/research/december-10-consolidation-and-site-repair.md) —
   browser-local inference repair, dated workspace verification, production API
   blocker, and physical-device acceptance still pending.
+- [`docs/research/2026-12-12-website-visual-audit.md`](docs/research/2026-12-12-website-visual-audit.md) —
+  dated navigation, accessibility, responsive-layout, Bigfoot social-preview,
+  and production-parity evidence. Changes are on an unpublished website branch.
 - [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md) —
   F32 versus experimental INT8 files, host output changes, and phone-test limits.
 - [`AGENTS.md`](AGENTS.md) — contributor governance and evidence status; not a
@@ -140,6 +143,7 @@ about current Archon capabilities.
 | Evaluation | Held-out token loss/perplexity measured; not a language-capability benchmark |
 | Pilot artifacts | Tiny 94,528-parameter smoke-test bundle included under CC0 1.0 |
 | Browser-local public demo | Workspace homepage runs the real BPE pilot after a user action; the published site still needs a new release |
+| Website visual audit (12 December) | Corrections and checks are on `site/december-12-audit`; no production deployment or main merge |
 | Production Python endpoint | `POST /api/archon/demo` returned `503 INFERENCE_UNAVAILABLE` on 10 December 2026; root cause remains unconfirmed |
 | Dynamic Patching V0.1 | Workspace Device Lab prototype: local data overlays, fixed math correction, and a lower-only BPE token cap; no weight changes |
 | Backpropagation Lab V0.1 | Stages 01–07 deterministic scalar/two-weight/patch/quantization/resource fixtures; no model training or model-weight promotion |
@@ -234,6 +238,15 @@ performance, energy, battery, memory, heat, thermal, offline, Safari, and
 VoiceOver validation remain pending. The [Evidence page](/evidence/#backpropagation-roadmap)
 shows actual results; the complete equations and reproducible tests are in
 [`docs/research/archon-backpropagation-stages-01-07-v0.1.md`](docs/research/archon-backpropagation-stages-01-07-v0.1.md).
+
+The 12 December website audit corrected shared page navigation, Device Lab
+section navigation, the full-width iPhone guide, journey deep links, and CTA
+contrast while preserving research content and Bigfoot/Morgan artwork. The
+workspace social preview uses a faithful derivative of the canonical MSC
+Bigfoot art. A read-only production check still found the previous Morgan-logo
+metadata and a 404 for the new social asset. The branch is not deployed; see
+[`docs/research/2026-12-12-website-visual-audit.md`](docs/research/2026-12-12-website-visual-audit.md)
+for measured contrast, route, offline, and viewport results.
 
 ## Direct UTF-8 experiment
 

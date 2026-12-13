@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 7 December 2026
+**Status:** Working draft; updated 12 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -54,6 +54,15 @@ browser-local path does not depend on that endpoint and has no remote fallback.
 The published site still serves an older commit until an authorized release.
 Do not conflate workspace browser inference with public production behavior.
 See `docs/research/december-10-consolidation-and-site-repair.md`.
+The 12 December website audit is on the separate, unpublished
+`site/december-12-audit` branch. Workspace browser checks cover the four routes
+with JavaScript enabled/disabled at phone and desktop sizes, landscape, keyboard
+and deep-link behavior, measured text contrast, real local model generation,
+and offline relaunch with saved weights. A read-only public check still found
+the older Morgan-logo Open Graph/Twitter image and returned 404 for the new
+Bigfoot social asset. Do not say the updated metadata or social image is live.
+The exact corrections, measured results, and release boundary are in
+`docs/research/2026-12-12-website-visual-audit.md`.
 The isolated Day 27 follow-up adds opaque per-intent IDs, canonical UTF-8
 request digests, and metadata-only proposal receipts in browser IndexedDB. It
 does not import or commit through Anchor, create a ProofGate result, or

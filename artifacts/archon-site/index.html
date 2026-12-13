@@ -15,13 +15,18 @@
     <meta property="og:title" content="Archon — A language model you can inspect" />
     <meta property="og:description" content="Archon is agentic software in development: local-first, human-governed, and designed around inspectable mathematics and resource limits." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://archon-llm.replit.app/assets/runway-msc-bigfoot-decal-144.webp" />
+    <meta property="og:image" content="https://archon-llm.replit.app/assets/runway-msc-bigfoot-social.webp" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="680" />
     <meta property="og:image:alt" content="Archon's MSC Bigfoot decal." />
+    <meta property="og:url" content="https://archon-llm.replit.app/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Archon — A language model you can inspect" />
     <meta name="twitter:description" content="Archon is agentic software in development: local-first, human-governed, and designed around inspectable mathematics and resource limits." />
-    <meta name="twitter:image" content="https://archon-llm.replit.app/assets/runway-msc-bigfoot-decal-144.webp" />
+    <meta name="twitter:image" content="https://archon-llm.replit.app/assets/runway-msc-bigfoot-social.webp" />
     <meta name="twitter:image:alt" content="Archon's MSC Bigfoot decal." />
+    <link rel="canonical" href="https://archon-llm.replit.app/" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -42,8 +47,16 @@
         .static-reader a { color: #9edcf0; text-decoration: underline; text-underline-offset: .18em; }
         .static-reader :focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
         .static-reader header { display: flex; align-items: center; gap: .65rem; margin-bottom: 2rem; font-weight: 800; }
-        .static-reader .static-mark { display: grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.3rem/1 monospace; }
+        .static-reader .static-mark { display: grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.3rem/1 monospace; text-decoration: none; }
+        .static-reader nav[aria-label="Main navigation"] { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; }
+        .static-reader nav[aria-label="Main navigation"] a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .4rem .65rem; border: 1px solid #546a76; text-decoration: none; }
+        .static-reader nav[aria-label="Main navigation"] a[aria-current="page"] { border-color: #b8c76f; background: #b8c76f; color: #0b0e11; font-weight: 700; }
         .static-reader .static-wordmark { color: #f4f4f4; font: 800 1.5rem/1 monospace; letter-spacing: -.08em; text-decoration: none; }
+        .static-reader .static-mascot { display: block; width: 4.5rem; height: auto; }
+        .static-reader .static-skip-link { position: absolute; z-index: 2; top: .5rem; left: .5rem; transform: translateY(-180%); padding: .7rem 1rem; background: #b8c76f; color: #0b0e11; font-weight: 700; }
+        .static-reader .static-skip-link:focus { transform: translateY(0); }
+        .static-reader .static-journey-nav { margin-top: 1rem; padding: .8rem; border: 1px solid #546a76; background: #10212b; }
+        .static-reader .static-journey-nav ol { display: flex; flex-wrap: wrap; gap: .7rem 1.1rem; margin: 0; padding-left: 1.25rem; }
         .static-reader .static-kicker { color: #ffd85a; font: .8rem/1.4 monospace; text-transform: uppercase; letter-spacing: .12em; }
         .static-reader h1 { max-width: 13ch; margin: .35rem 0 .7rem; font-size: clamp(2.25rem, 10vw, 4.75rem); line-height: 1; letter-spacing: -.055em; }
         .static-reader h2 { margin: 0 0 .6rem; font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.15; }
@@ -65,17 +78,26 @@
         }
       </style>
       <main id="static-reading" class="static-reader">
+        <a class="static-skip-link" href="#static-reading">Skip to main content</a>
         <header aria-label="Archon">
-          <span class="static-mark" aria-hidden="true">A</span>
+          <a class="static-mark" href="labs/#archon-chat" aria-label="Open Archon chat">A</a>
           <a class="static-wordmark" href="#static-reading" aria-label="archon. home">archon.</a>
-          <a href="#research-testing" aria-label="Research and testing roadmap">Research / testing</a>
+          <img class="static-mascot" src="assets/runway-msc-bigfoot-decal-144.webp" width="144" height="88" alt="Archon's MSC Bigfoot decal." />
+          <nav aria-label="Main navigation">
+            <a href="./" aria-current="page">Home</a>
+            <a href="evidence/" aria-label="Research and testing roadmap">Research &amp; testing</a>
+            <a href="labs/">Device Lab</a>
+            <a href="math/">Math guide</a>
+            <a href="math/#accessibility-controls">Aa Access</a>
+          </nav>
         </header>
         <p class="static-kicker">Morgan / an inspectable experiment</p>
-        <h1>A language model you can inspect.</h1>
+        <h1 id="static-title">A language model you can inspect.</h1>
         <p class="static-lead">An inspectable AI research prototype with experimental quantized inference.</p>
         <p class="static-lead">Small enough to run. Transparent enough to inspect. Rigorous enough to test.</p>
         <p class="static-lead">Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?</p>
-        <p><strong>Research hypothesis:</strong> Small models running on personal devices might share intelligence to finish a task using less electricity overall. This is not proved; coordinating models could use more energy.</p>
+        <p><strong>Research hypothesis:</strong> Small models running on personal devices may share intelligence to finish a task using less electricity overall. This is not proved; coordinating models could use more energy.</p>
+        <p><strong>Language scope:</strong> English (UK), English (US), Spanish, French, Japanese, Korean and Ukrainian are supported for the entry page, beginner guide, glossary and home-page G4LO exercise. Research &amp; testing, Device Lab and the browser-local demo remain in English.</p>
         <p>Archon is local-first, human-governed agentic software in development. Its language model is one component, not the whole system. The full agent is not implemented.</p>
 
         <section class="static-panel" aria-labelledby="static-how">
@@ -102,13 +124,24 @@
           <h2 id="static-evidence">What is measured—and what is not</h2>
           <div class="static-grid">
             <p><strong>71.8% smaller file:</strong> experimental INT8 weight storage compared with its F32 reference. The browser dequantizes the values and computes in floating point; this is not genuine integer arithmetic.</p>
-            <p><strong>December 4 historical baseline — 19/20* host output agreement:</strong> identical raw completions from F32 and experimental INT8 across 20 fixed prompts.</p>
+            <p><strong>December 4 historical baseline — 19/20* and 77/100 host output agreement:</strong> identical raw completions from F32 and experimental INT8 across two fixed prompt sets. Agreement is not accuracy.</p>
+            <p><strong>54,096-parameter direct UTF-8 count pilot:</strong> historical seeds 11, 22 and 33 scored 5/10, 2/10 and 3/10 against the 9/10 threshold; the cause is unknown.</p>
             <p><strong>2B candidate:</strong> a counted design proposal, not a trained model.</p>
             <p><strong>Phone validation:</strong> physical iPhone performance, battery and thermal behavior have not been verified.</p>
           </div>
           <p><strong>*</strong> Original host PyTorch CPU comparison. Output agreement is not correctness or phone performance; it is not a model accuracy score.</p>
           <p>“Battery is truth” is a measurement principle and energy-per-token design goal, not a claim of proven battery life or energy savings.</p>
         </section>
+
+        <nav class="static-journey-nav" aria-label="Learn Archon without JavaScript">
+          <ol>
+            <li><a href="#static-how">Discover</a></li>
+            <li><a href="#static-glossary">Understand</a></li>
+            <li><a href="#static-lab">Experiment</a></li>
+            <li><a href="#static-evidence">Inspect</a></li>
+            <li><a href="labs/#offline-model-lab">Launch</a></li>
+          </ol>
+        </nav>
 
         <section id="research-testing" class="static-panel" aria-labelledby="static-research" tabindex="-1">
           <p class="static-kicker">DECEMBER 6 REVIEW · HISTORICAL EVIDENCE LABELLED</p>
@@ -266,7 +299,15 @@
         <section class="static-panel" aria-labelledby="static-lab">
           <h2 id="static-lab">Interactive experiments</h2>
           <p>The hosted text demo and browser labs require JavaScript. The hosted demo also needs an internet connection. Local model files are a separate, user-triggered choice; they are not fetched by this reading page.</p>
-          <p>For the current interactive preview, <a href="/">open the Archon website</a> and choose a lab destination.</p>
+          <p>For the current interactive preview, <a href="./">open the Archon website</a> and choose a lab destination.</p>
+        </section>
+        <section class="static-panel" aria-labelledby="static-morgan-notes">
+          <p class="static-kicker">MORGAN / FIELD NOTES</p>
+          <h2 id="static-morgan-notes">The people behind Archon.</h2>
+          <figure>
+            <img src="images/brand/Morgan-Moth-Still.webp" width="600" height="400" loading="lazy" alt="Morgan field-notes artwork with a pink moth above the Bigfoot scene." />
+            <figcaption>Morgan / Field notes</figcaption>
+          </figure>
         </section>
       </main>
     </div>
