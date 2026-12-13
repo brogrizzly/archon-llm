@@ -97,6 +97,12 @@ assert.match(landing, /href="\/labs\/#archon-chat" aria-label="Open Archon chat"
 assert.match(landing, /href="\/" aria-label="archon\. home"/);
 assert.match(landing, /Historical evidence · 4 December 2026/);
 assert.match(landing, /Current research · 13 December 2026/);
+assert.match(landing, /<h2 id="current-home-research-title">Current research checkpoint<\/h2>/);
+assert.equal(
+  [...landing.matchAll(/<h2 id="efficiency-title">Efficiency of Intelligence<\/h2>/g)].length,
+  1,
+  "The original Efficiency of Intelligence section should remain singular and intact.",
+);
 assert.ok(
   landing.indexOf('id="current-home-research"') < landing.indexOf('id="static-evidence"'),
   "The current research summary must precede the historical baseline on the no-JS homepage.",
@@ -145,7 +151,7 @@ for (const [label, html] of [
   assert.match(html, /Current research · 13 December 2026/);
   assert.match(html, /395\/528 exact validation answers/);
   assert.match(html, /256,296 packed bytes versus 526,336 dense bytes/);
-  assert.match(html, /WASM SIMD, real WebGPU, and iPhone evidence remain pending/);
+  assert.match(html, /No compiled WASM SIMD kernel, real WebGPU result, or iPhone evidence exists\./);
 }
 assert.equal(seedValidationResults.status, "completed");
 assert.equal(seedValidationResults.split, "validation");

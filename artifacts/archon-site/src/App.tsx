@@ -1357,7 +1357,7 @@ function AppContent() {
               Current research · 13 December 2026
             </p>
             <h2 id="current-home-research-title" className="mt-2 text-2xl font-bold sm:text-3xl">
-              Efficiency of Intelligence
+              Current research checkpoint
             </h2>
             <p className="mt-2 max-w-3xl leading-7 text-morgan-muted">
               Learning quality and efficient computation are equally necessary.
@@ -1368,11 +1368,11 @@ function AppContent() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <article className="border border-morgan-line p-4">
                 <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-cyan">Track A · Learning</p>
-                <p className="mt-2 text-sm leading-6">395/528 exact validation answers across 11 seeds; 132/264 complete pairs; two numeric outputs for unknown values. Seed 55’s reproducibility artifacts match; no held-out retest.</p>
+                <p className="mt-2 text-sm leading-6">395/528 exact validation answers across 11 seeds; 132/264 complete pairs; two numeric outputs for unknown values. Seed 55’s historical held-out score remains 7/10; its completed 600-step investigative reproduction matches the archived hashes. No fresh test or separate baseline retraining is verified.</p>
               </article>
               <article className="border border-morgan-line p-4">
                 <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-cyan">Track B · Computation</p>
-                <p className="mt-2 text-sm leading-6">CPU ragged reference: 15/15 fixtures, 7/7 hardening suites, and 256,296 packed bytes versus 526,336 dense bytes for one defined workload. WASM SIMD, real WebGPU, and iPhone evidence remain pending.</p>
+                <p className="mt-2 text-sm leading-6">Reconstructed JavaScript CPU ragged reference: 15/15 fixtures, 7/7 hardening suites, and 256,296 packed bytes versus 526,336 dense bytes for one defined workload. No compiled WASM SIMD kernel, real WebGPU result, or iPhone evidence exists.</p>
               </article>
             </div>
             <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
