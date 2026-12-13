@@ -608,10 +608,11 @@ function ResearchPage() {
                   held-out test.
                 </p>
                 <p className="mt-2 text-sm leading-6 text-morgan-muted">
-                  Seed 55’s development-only rerun exactly matched its saved
-                  start, selected, and selection-record hashes. Its historical
-                  7/10 test score stays historical; the rerun did not test it
-                  again.
+                  The archived run manifest marks Seed 55’s 600-step
+                  investigative reproduction complete; its start, selected,
+                  and selection-record hashes match exactly. A separate
+                  baseline retraining is not verified. The historical 7/10
+                  score was not retested.
                 </p>
                 <details className="mt-3 border-y border-morgan-line py-2">
                   <summary className="flex min-h-11 cursor-pointer items-center font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
@@ -1344,6 +1345,43 @@ function AppContent() {
             </div>
           </div>
 
+        <section
+          id="current-home-research"
+          lang="en"
+          className="mx-auto my-5 max-w-[1120px] scroll-mt-8 px-5 md:px-12"
+          aria-labelledby="current-home-research-title"
+          data-testid="current-home-research"
+        >
+          <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              Current research · 13 December 2026
+            </p>
+            <h2 id="current-home-research-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              Current research checkpoint
+            </h2>
+            <p className="mt-2 max-w-3xl leading-7 text-morgan-muted">
+              Learning quality and efficient computation are equally necessary.
+              The 11-seed report is validation-only; the ragged result is a
+              reconstructed CPU reference. No physical-device energy or
+              performance result is available.
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <article className="border border-morgan-line p-4">
+                <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-cyan">Track A · Learning</p>
+                <p className="mt-2 text-sm leading-6">395/528 exact validation answers across 11 seeds; 132/264 complete pairs; two numeric outputs for unknown values. Seed 55’s historical held-out score remains 7/10; its completed 600-step investigative reproduction matches the archived hashes. No fresh test or separate baseline retraining is verified.</p>
+              </article>
+              <article className="border border-morgan-line p-4">
+                <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-cyan">Track B · Computation</p>
+                <p className="mt-2 text-sm leading-6">Reconstructed JavaScript CPU ragged reference: 15/15 fixtures, 7/7 hardening suites, and 256,296 packed bytes versus 526,336 dense bytes for one defined workload. No compiled WASM SIMD kernel, real WebGPU result, or iPhone evidence exists.</p>
+              </article>
+            </div>
+            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#current-research-plan`}>Read the current research plan and evidence</a>
+              <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#device-study`}>Open the D001 iPhone notebook</a>
+            </p>
+          </div>
+        </section>
+
         <section className="home-evidence mx-auto max-w-[1440px] px-5 py-5 md:px-12 lg:px-[7.4%]" aria-labelledby="home-evidence-title" data-testid="home-evidence-status">
           <div className="home-evidence-heading">
             <h2 id="home-evidence-title" className="font-code">{presentation.evidenceTitle}</h2>
@@ -1599,7 +1637,7 @@ function AppContent() {
         <LearnJourney
           {...learnContent}
           language={language}
-          links={{ lab: labsPageUrl, math: mathReferenceUrl, evidence: evidencePageUrl }}
+          links={{ lab: `${labsPageUrl}#device-study`, math: mathReferenceUrl, evidence: evidencePageUrl }}
           onLaunchDemo={focusTextDemo}
         />
 

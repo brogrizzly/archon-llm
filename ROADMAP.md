@@ -3,6 +3,30 @@
 This roadmap separates definition work from implementation so the code does
 not silently decide the math.
 
+## Current research plan — 13 December 2026
+
+See the dated [research checkpoint](docs/research/2026-12-13-archon-research-checkpoint.md)
+for full methods, hashes, failure records, and limits. Lead with two equal tracks:
+
+- **Learning:** the eleven-seed report is frozen-validation evidence only
+  (395/528 exact answers, 132/264 complete pairs, two numeric unknown-value
+  outputs). The archived artifacts verify Seed 55's completed 600-step
+  investigative reproduction; a separate baseline retraining is not verified.
+  Its historical held-out score remains 7/10 and was not retested.
+- **Computation:** the reconstructed JavaScript CPU ragged reference passed
+  15/15 fixtures and 7/7 hardening suites; one defined workload used 256,296
+  packed vs. 526,336 dense bytes. No WASM SIMD, real WebGPU, full-model energy,
+  or physical iPhone result is established.
+- **Queued, not launched:** proposed direct-byte checkpoint slots at 600, 900,
+  1,200, 1,800, and 2,400 steps across eleven seed plans; proposed matched
+  hybrid/non-hybrid runs for seeds 77, 88, 99, 101, and 111. Fix corpus, newly
+  locked held-out evaluation, parameter budget, learning rate, training budget,
+  and quantization method within each pair; document architectural differences.
+- **Device gate:** use the D001 manual iPhone notebook only for actual
+  observations. Prioritize verified offline inference, persistent weights,
+  download integrity, reproducible training, and accessibility. Missing or
+  zero measurement denominators are N/A; do not infer energy or device results.
+
 ## Foundation
 
 - [x] Establish the Archon and Anchor names and their relationship.
@@ -131,14 +155,14 @@ Complete reproducible record:
   device observations and accessibility checks. Battery observations are not
   direct energy; thermal change requires instrumentation.
 
-## Next research sprint: four controlled arms
+## Historical proposal: four controlled arms — 8 December 2026
 
 Protocol: [Four-arm BPE and direct-byte research](docs/four-arm-byte-research-protocol.md).
 Sources and goals: [Research Review 001](docs/research-review-001.md).
 
-**Status:** Documentation only. No experiments were run or implemented in this
-checkpoint. Physical iPhone acceptance is the priority and gates research
-implementation.
+**Status at that date:** Documentation only. This earlier proposal predates the
+current seed-validation and CPU-reference evidence above. No experiment in the
+current proposed hybrid queue has been launched.
 
 - [ ] Continue reducing measured energy per generated token on target devices.
   Report energy per completed task separately; do not infer energy from model

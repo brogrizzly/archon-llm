@@ -1233,9 +1233,9 @@ try {
     "measured wrapped Device Lab header height",
   );
   const labNavigationAudit = await directLabsPage.evaluate(`(() => {
-    const ids = ['offline-model-lab', 'benchmark-lab', 'dynamic-patching', 'backpropagation-lab', 'offline-phone-slice-01', 'iphone-install-guide'];
+    const ids = ['device-study', 'training-history', 'offline-model-lab', 'benchmark-lab', 'dynamic-patching', 'backpropagation-lab', 'offline-phone-slice-01', 'iphone-install-guide'];
     const links = [...document.querySelectorAll('[data-testid="labs-section-navigation"] a')];
-    const ordered = links.slice(0, 6).map((link) => link.getAttribute('href'));
+    const ordered = links.slice(0, 8).map((link) => link.getAttribute('href'));
     const positions = ids.map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? null);
     const header = document.querySelector('.labs-site-header');
     const nav = document.querySelector('[data-testid="labs-section-navigation"]');
@@ -1249,6 +1249,9 @@ try {
       phoneGuideWidth: document.querySelector('[data-testid="iphone-install-guide-section"]')?.getBoundingClientRect().width ?? 0,
       mainWidth: document.querySelector('main')?.getBoundingClientRect().width ?? 0,
       phoneGuideInsideGrid: Boolean(document.querySelector('[data-testid="iphone-install-guide-section"]')?.closest('.grid')),
+      deviceStudyRecorder: Boolean(document.querySelector('[data-testid="device-study-export"]')),
+      trainingHistory: Boolean(document.querySelector('[data-testid="device-training-history"]')),
+      deviceStudyMobileWidth: document.querySelector('#device-study')?.getBoundingClientRect().width ?? 0,
       domOrder: ids.slice(0, -1).every((id, index) => {
         const first = document.getElementById(id);
         const second = document.getElementById(ids[index + 1]);
@@ -1263,7 +1266,33 @@ try {
   assert.ok(Math.abs(labNavigationAudit.measuredHeader - labNavigationAudit.actualHeader) <= 1);
   assert.ok(labNavigationAudit.phoneGuideWidth >= labNavigationAudit.mainWidth - 2);
   assert.equal(labNavigationAudit.phoneGuideInsideGrid, false);
+  assert.equal(labNavigationAudit.deviceStudyRecorder, true);
+  assert.equal(labNavigationAudit.trainingHistory, true);
+  assert.ok(labNavigationAudit.deviceStudyMobileWidth > 0);
   assert.equal(labNavigationAudit.domOrder, true);
+
+  const emptyDeviceRecord = await directLabsPage.evaluate(`(async () => {
+    const createObjectUrl = URL.createObjectURL.bind(URL);
+    let exportedBlob = null;
+    URL.createObjectURL = (blob) => {
+      exportedBlob = blob;
+      return createObjectUrl(blob);
+    };
+    document.querySelector('[data-testid="device-study-export"]').click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    URL.createObjectURL = createObjectUrl;
+    return exportedBlob ? JSON.parse(await exportedBlob.text()) : null;
+  })()`);
+  assert.ok(emptyDeviceRecord, "D001 notebook should export an explicit JSON evidence file.");
+  assert.equal(emptyDeviceRecord.device.id, "D001");
+  assert.equal(emptyDeviceRecord.quality.completeAnswers.correctPerSecond, null);
+  assert.equal(emptyDeviceRecord.quality.completeAnswers.correctPerMiB, null);
+  assert.equal(emptyDeviceRecord.quality.completeAnswers.correctPerMeasuredJoule, null);
+  assert.equal(emptyDeviceRecord.run.bytesPerSecond, null);
+  await waitFor(
+    () => directLabsPage.evaluate(`document.querySelector('[data-testid="device-study-status"]')?.innerText.includes('JSON evidence exported')`),
+    "accessible status confirms manual JSON export",
+  );
 
   await directLabsPage.send("Page.navigate", {
     url: new URL("/labs/#iphone-install-guide", baseUrl).href,
@@ -1793,20 +1822,21 @@ try {
       path: "/",
       key: "home",
       heading: "A language model you can inspect.",
-      required: ["Historical evidence", "71.8% smaller", "19/20*", "Discover, Understand, One Triangle, Inspect, Experiment"],
-      noJavaScriptRequired: ["Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
+      required: ["Current research · 13 December 2026", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
+      noJavaScriptRequired: ["Current research · 13 December 2026", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
     },
     {
       path: "/evidence/",
       key: "evidence",
       heading: "Research & testing",
-      required: ["What the evidence says so far", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+      required: ["Current research checkpoint · 13 December 2026", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
     },
     {
       path: "/labs/",
       key: "labs",
       heading: "Offline model bench.",
-      required: ["Dequantized F32 compute", "54,096-parameter count pilot", "Backpropagation Lab", "One Triangle", "Independent reproduction is mandatory"],
+      required: ["D001 iPhone evidence notebook", "Training history", "Dequantized F32 compute"],
+      noJavaScriptRequired: ["D001 iPhone evidence notebook", "Training history", "Dequantized F32 compute", "54,096-parameter count pilot", "Backpropagation Lab", "One Triangle", "Independent reproduction is mandatory"],
     },
     {
       path: "/math/",
@@ -1831,13 +1861,27 @@ try {
           new URL(spec.path, baseUrl).href,
           `${spec.path} ${width}px ${javascriptEnabled ? "JavaScript" : "no-JavaScript"} visual audit`,
         );
-        await waitFor(
-          () => page.evaluate(`(() => {
+        const requiredContent = javascriptEnabled
+          ? spec.required
+          : (spec.noJavaScriptRequired ?? spec.required);
+        const requiredContentLower = requiredContent.map((item) => item.toLocaleLowerCase());
+        const missingRequiredContent = async () =>
+          page.evaluate(`(() => {
             const text = document.querySelector('main')?.innerText?.toLocaleLowerCase() ?? '';
-            return ${JSON.stringify(spec.required.map((item) => item.toLocaleLowerCase()))}.every((item) => text.includes(item));
-          })()`),
-          `${spec.path} key content (${javascriptEnabled ? "JS" : "no JS"})`,
-        );
+            return ${JSON.stringify(requiredContentLower)}.filter((item) => !text.includes(item));
+          })()`);
+        try {
+          await waitFor(
+            async () => (await missingRequiredContent()).length === 0,
+            `${spec.path} key content (${javascriptEnabled ? "JS" : "no JS"})`,
+            10_000,
+          );
+        } catch (error) {
+          const missing = await missingRequiredContent();
+          throw new Error(
+            `${error instanceof Error ? error.message : String(error)}; missing content: ${missing.join(" | ")}`,
+          );
+        }
         const audit = await waitFor(
           () => page.evaluate(`(() => {
             const main = document.querySelector('main');
@@ -1886,7 +1930,6 @@ try {
         assert.ok(audit.bodyWidth <= width + 1, `${spec.path} body overflow at ${width}px: ${JSON.stringify(audit)}`);
         if (spec.path === "/") assert.equal(audit.homeEvidenceOrder, true);
         const searchableText = audit.text.toLocaleLowerCase();
-        const requiredContent = javascriptEnabled ? spec.required : (spec.noJavaScriptRequired ?? spec.required);
         for (const requiredText of requiredContent) {
           assert.ok(searchableText.includes(requiredText.toLocaleLowerCase()), `${spec.path} is missing ${requiredText} (${javascriptEnabled ? "JS" : "no JS"}).`);
         }
@@ -2437,8 +2480,12 @@ try {
 
   await navigateAndWaitForLoad(
     onlinePage,
-    new URL("/evidence/#g4lo-math", baseUrl).href,
-    "load the evidence route for PWA and model metadata checks",
+    new URL("/labs/?pwa-check=1#g4lo-math", baseUrl).href,
+    "load the Device Lab model controls for PWA and model metadata checks",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="model-files-status"]'))`),
+    "mount the Device Lab model status for PWA and model metadata checks",
   );
   const pwaMetadata = await onlinePage.evaluate(`(async () => {
     const manifestUrl = document.querySelector('link[rel="manifest"]').href;
@@ -3097,18 +3144,19 @@ try {
   await navigateAndWaitForLoad(onlinePage, baseUrl, "return to homepage for Device Lab journey link");
   await clickElement(onlinePage, '[data-testid="journey-stage-launch"]');
   await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('.lj-launch-actions a[href="/labs/"]'))`),
+    () => onlinePage.evaluate(`Boolean(document.querySelector('.lj-launch-actions a[href="/labs/#device-study"]'))`),
     "Launch stage Device Lab route",
   );
   await onlinePage.evaluate(
-    `document.querySelector('.lj-launch-actions a[href="/labs/"]').click()`,
+    `document.querySelector('.lj-launch-actions a[href="/labs/#device-study"]').click()`,
   );
   await waitFor(
     () => onlinePage.evaluate(
       `location.pathname === '/labs/' &&
-       Boolean(document.querySelector('#benchmark-lab'))`,
+       location.hash === '#device-study' &&
+       Boolean(document.querySelector('#device-study'))`,
     ),
-    "Device Lab link opened /labs/ with its benchmark available",
+    "Device Lab link opened its D001 evidence notebook",
   );
   await waitFor(
     () => onlinePage.evaluate(`Boolean(

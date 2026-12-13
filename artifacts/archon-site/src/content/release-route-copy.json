@@ -9,7 +9,7 @@
     "subtitle": "Keep the result beside the limit.",
     "intro": "Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.",
     "languageScope": "Research & testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.",
-    "evidenceHeading": "What the evidence says so far",
+    "evidenceHeading": "Historical evidence and earlier release audits",
     "evidenceCards": [
       {
         "title": "December 4 · BPE host comparison",

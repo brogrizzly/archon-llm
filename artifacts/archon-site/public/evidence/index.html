@@ -57,9 +57,44 @@
       <p class="lead" data-route-copy="research.subtitle">Keep the result beside the limit.</p>
       <p data-route-copy="research.intro">Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.</p>
       <p class="language-scope"><strong>Translation scope:</strong> <span data-route-copy="research.languageScope">Research &amp; testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.</span></p>
+      <section id="current-research-plan" class="panel" aria-labelledby="current-research-plan-title" data-testid="current-research-plan-static">
+        <p class="kicker">Current research checkpoint · 13 December 2026</p>
+        <h2 id="current-research-plan-title">Two equal tracks toward useful, verified offline inference</h2>
+        <p>Learning quality and computation efficiency are both required. These task-limited results and proposed studies do not establish general model capability, safety, energy efficiency, or physical-phone validation.</p>
+        <div class="grid">
+          <article class="panel">
+            <p class="kicker">Track A · Learning</p>
+            <h3>Keep model failures visible</h3>
+            <p>Original direct UTF-8 held-out complete-pair scores remain seed 11: 5/10, seed 22: 2/10, and seed 33: 3/10. Later historical test scores were 4/10, 7/10, and 4/10 for seeds 44, 55, and 66. None of the six met the 9/10 target.</p>
+            <p>The 11-seed validation report records 395/528 exact raw answers, 132/264 complete pairs, and two numeric outputs for unknown values on the frozen 48-record validation split. It was used in checkpoint selection; it is not a fresh held-out test.</p>
+            <p>The archived run manifest marks Seed 55’s 600-step investigative reproduction complete; its start, selected, and selection-record hashes match exactly. A separate baseline retraining is not verified, and the historical score was not retested.</p>
+            <details>
+              <summary>Proposed training queue · not run</summary>
+              <p>For the 11-seed continuation, propose checkpoints at 600, 900, 1,200, 1,800, and 2,400 steps: 55 proposed checkpoints and 26,400 cumulative steps under one consistent schedule. Preserve optimizer and RNG state; do not train or tune against the historical held-out set.</p>
+              <p>Separately plan G4LO/BLT-inspired hybrid runs for seeds 77, 88, 99, 101, and 111, each paired with a same-seed non-hybrid control. Keep corpus, a newly locked held-out evaluation, parameter budget, learning rate, training budget, and quantization methodology fixed within each pair. Document architectural differences before training.</p>
+              <p>Existing direct-byte validation runs for seeds 77, 88, 99, 110, and 121 are not hybrid runs. Reuse any as controls only after verifying exact protocol compatibility.</p>
+            </details>
+            <p><a href="data/2026-12-13-eleven-seed-validation-results.json">Download the validation report, per-seed failures, and artifact hashes</a> · <a href="data/2026-12-13-seed55-reproduction-comparison.json">Download the Seed 55 matching-hash comparison</a></p>
+          </article>
+          <article class="panel">
+            <p class="kicker">Track B · Computation</p>
+            <h3>Separate measured CPU evidence from proposals</h3>
+            <ul>
+              <li><strong>Fixed patches:</strong> deterministic byte-length baseline.</li>
+              <li><strong>Byte novelty:</strong> causal novelty-fraction boundaries; not Shannon entropy or learned predictive uncertainty.</li>
+              <li><strong>Shannon entropy:</strong> proposed causal byte-probability rule; not implemented in the ragged CPU reference.</li>
+            </ul>
+            <p>The reconstructed CPU reference passed 15/15 acceptance fixtures and 7/7 hardening suites. On one 8-sequence, 64-patch, 1,000-row, float32, feature-width-64 workload, packed allocation used 256,296 bytes versus 526,336 dense bytes. The scalar-oracle maximum difference was zero. This is not full-model inference or an energy result.</p>
+            <p>Only JavaScript CPU references were measured. No compiled WASM SIMD ragged kernel or real WebGPU adapter/kernel was tested; mocked fallback checks are not hardware evidence.</p>
+            <p>The offline physical-iPhone goal is D001, after explicit weight loading and integrity verification. Probabilistic model, independent MathCore, ProofGate, persistent Ledger, and human authorization are distinct roles; this direct-byte evaluation did not integrate the guards or correct outputs.</p>
+          </article>
+        </div>
+        <p><strong>Outcome categories stay separate:</strong> raw model accuracy is scored before guards. MathCore validation, ProofGate rejection, abstention, and corrected outputs were not measured in the training report. No physical iPhone timing, battery, ambient/thermal, or joule result is claimed. Battery percentage is not joules; USB input energy is not internal battery consumption; surface temperature is not processor temperature. Missing or zero denominators are N/A.</p>
+        <p><a href="../labs/#device-study">Open the D001 iPhone evidence notebook and JSON recorder</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">Read the reconstructed ragged CPU evidence</a></p>
+      </section>
       <section id="current-evidence-summary" class="panel" aria-labelledby="current-evidence-summary-title">
-        <p class="kicker">RESULTS ARE DATED · FAILED RUNS STAY VISIBLE</p>
-        <h2 id="current-evidence-summary-title" data-route-copy="research.evidenceHeading">What the evidence says so far</h2>
+        <p class="kicker">HISTORICAL BASELINES · FAILED RUNS STAY VISIBLE</p>
+        <h2 id="current-evidence-summary-title" data-route-copy="research.evidenceHeading">Historical evidence and earlier release audits</h2>
         <div class="grid">
           <article class="panel">
             <h3 data-route-copy="research.evidenceCards.0.title">December 4 · BPE host comparison</h3>
