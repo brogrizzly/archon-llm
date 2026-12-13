@@ -1,0 +1,1905 @@
+{
+  "format": "archon-direct-utf8-eleven-seed-validation-results-v1",
+  "status": "completed",
+  "created_at_utc": "2026-12-12T21:33:28.351894+00:00",
+  "git_revision": "7811d18de052200927d2d6871004599355bc4b4b",
+  "preregistration_sha256": "4131726069e9896ab04f4d403eb0f1a558a335a64d5c59a9416d11916a111295",
+  "seed55_reproduction_comparison": {
+    "status": "exact_model_artifact_match",
+    "seed": 55,
+    "role": "investigative baseline only",
+    "artifacts": {
+      "start.pt": {
+        "historical_sha256": "a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a",
+        "reproduction_sha256": "a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a",
+        "bytes": 223475,
+        "match": true
+      },
+      "selected.pt": {
+        "historical_sha256": "71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4",
+        "reproduction_sha256": "71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4",
+        "bytes": 224833,
+        "match": true
+      },
+      "selection.json": {
+        "historical_sha256": "efa7f82aefe228d1ac9a4336ab248d605426f79947123d8ccef9d417ef61e3e7",
+        "reproduction_sha256": "efa7f82aefe228d1ac9a4336ab248d605426f79947123d8ccef9d417ef61e3e7",
+        "bytes": 41,
+        "match": true
+      }
+    },
+    "selection": {
+      "step": 600,
+      "loss": 0.0672544613480568
+    },
+    "historical_training_seconds": 13.272008,
+    "reproduction_training_seconds": 15.297717,
+    "expected_provenance_difference": "Run manifests and execution metadata contain new timestamps and a new git revision; model tensors and selection record are compared byte-for-byte.",
+    "heldout_test_used": false
+  },
+  "split": "validation",
+  "evidence_class": "development only; all values from the frozen validation split",
+  "validation_split": {
+    "records": 48,
+    "sha256": "6f57ba1ce38e36048e769a02c0c801912424a05eb2a914882287480b6e30a054"
+  },
+  "per_seed": {
+    "11": {
+      "seed": 11,
+      "role": "historical seed; included for common validation comparison",
+      "selected_step": 600,
+      "selection_validation_answer_token_loss": 0.04854002222418785,
+      "recomputed_validation_answer_token_loss": 0.04854002222418785,
+      "exact_answers_correct": 44,
+      "exact_answers_total": 48,
+      "complete_pairs_correct": 20,
+      "complete_pairs_total": 24,
+      "missing_value_numeric_errors": 0,
+      "training_elapsed_seconds_this_extension": null,
+      "training_elapsed_source": "not recorded for this historical run",
+      "historical_training_elapsed_seconds": null,
+      "validation_evaluation_elapsed_seconds": 0.287194,
+      "checkpoint_artifact_hashes": {
+        "start.pt": {
+          "bytes": 223475,
+          "sha256": "03a1baadd1f7fed62e30a4d230ccdc8440749fd6734b29d2c39ec91690116d64"
+        },
+        "selected.pt": {
+          "bytes": 224833,
+          "sha256": "53cd70d88815fe5ddaa214fb228acb5c231acc7c9617b66bbf7503eb542a7a89"
+        },
+        "selection.json": {
+          "bytes": 42,
+          "sha256": "4d5d57e3f97ee6e8f4a75b2572f0947998cf368bea332afdb84e49407f3cfe56"
+        }
+      },
+      "failures": [
+        {
+          "pair": "validation-1-1",
+          "prompt": "pegs 12! drawer 101. peg count?",
+          "expected": "12",
+          "raw_output": "11",
+          "tokens": [
+            49,
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-2",
+          "prompt": "pegs 4 drawer 102. peg count?",
+          "expected": "4",
+          "raw_output": "40",
+          "tokens": [
+            52,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-10",
+          "prompt": "pegs 1 drawer 110. peg count?",
+          "expected": "1",
+          "raw_output": "11",
+          "tokens": [
+            49,
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-11",
+          "prompt": "pegs 16; drawer 111. peg count?",
+          "expected": "16",
+          "raw_output": "11",
+          "tokens": [
+            49,
+            49
+          ],
+          "finish": "eos"
+        }
+      ],
+      "missing_value_numeric_error_cases": []
+    },
+    "22": {
+      "seed": 22,
+      "role": "historical seed; included for common validation comparison",
+      "selected_step": 500,
+      "selection_validation_answer_token_loss": 0.20621152222156525,
+      "recomputed_validation_answer_token_loss": 0.20621152222156525,
+      "exact_answers_correct": 35,
+      "exact_answers_total": 48,
+      "complete_pairs_correct": 11,
+      "complete_pairs_total": 24,
+      "missing_value_numeric_errors": 0,
+      "training_elapsed_seconds_this_extension": null,
+      "training_elapsed_source": "not recorded for this historical run",
+      "historical_training_elapsed_seconds": null,
+      "validation_evaluation_elapsed_seconds": 0.212275,
+      "checkpoint_artifact_hashes": {
+        "start.pt": {
+          "bytes": 223475,
+          "sha256": "70a175b274268df639389253cbb5bcec7fc1b4f868056655b24121658b6300d1"
+        },
+        "selected.pt": {
+          "bytes": 224833,
+          "sha256": "a2c8d56e2d0a1bdf69ae254725a48054bf60857534c02dcbf63f50bb1c26c46a"
+        },
+        "selection.json": {
+          "bytes": 42,
+          "sha256": "f5bee7755b5aba33f99750a17e4ff186c352d15c263eea1af0048f379012446c"
+        }
+      },
+      "failures": [
+        {
+          "pair": "validation-0-2",
+          "prompt": "rack 102 carries 15 jars how many jars?",
+          "expected": "15",
+          "raw_output": "16",
+          "tokens": [
+            49,
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-3",
+          "prompt": "rack 103 carries 11 jars; how many jars?",
+          "expected": "11",
+          "raw_output": "17",
+          "tokens": [
+            49,
+            55
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-4",
+          "prompt": "rack 104 carries 19 jars. how many jars?",
+          "expected": "19",
+          "raw_output": "16",
+          "tokens": [
+            49,
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-5",
+          "prompt": "rack 105 carries 20 jars! how many jars?",
+          "expected": "20",
+          "raw_output": "26",
+          "tokens": [
+            50,
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-6",
+          "prompt": "rack 106 carries 5 jars how many jars?",
+          "expected": "5",
+          "raw_output": "6",
+          "tokens": [
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-7",
+          "prompt": "rack 107 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "7",
+          "tokens": [
+            55
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-8",
+          "prompt": "rack 108 carries 11 jars. how many jars?",
+          "expected": "11",
+          "raw_output": "17",
+          "tokens": [
+            49,
+            55
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-0",
+          "prompt": "pegs 0. drawer 100. peg count?",
+          "expected": "0",
+          "raw_output": "7",
+          "tokens": [
+            55
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-1",
+          "prompt": "pegs 12! drawer 101. peg count?",
+          "expected": "12",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-3",
+          "prompt": "pegs 5; drawer 103. peg count?",
+          "expected": "5",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-7",
+          "prompt": "pegs 8; drawer 107. peg count?",
+          "expected": "8",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-9",
+          "prompt": "pegs 5! drawer 109. peg count?",
+          "expected": "5",
+          "raw_output": "4",
+          "tokens": [
+            52
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-10",
+          "prompt": "pegs 1 drawer 110. peg count?",
+          "expected": "1",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        }
+      ],
+      "missing_value_numeric_error_cases": []
+    },
+    "33": {
+      "seed": 33,
+      "role": "historical seed; included for common validation comparison",
+      "selected_step": 350,
+      "selection_validation_answer_token_loss": 0.28287628293037415,
+      "recomputed_validation_answer_token_loss": 0.28287628293037415,
+      "exact_answers_correct": 27,
+      "exact_answers_total": 48,
+      "complete_pairs_correct": 3,
+      "complete_pairs_total": 24,
+      "missing_value_numeric_errors": 0,
+      "training_elapsed_seconds_this_extension": null,
+      "training_elapsed_source": "not recorded for this historical run",
+      "historical_training_elapsed_seconds": null,
+      "validation_evaluation_elapsed_seconds": 0.222272,
+      "checkpoint_artifact_hashes": {
+        "start.pt": {
+          "bytes": 223475,
+          "sha256": "aa64fae28154b4b6a5e71a5879f77889e360a37ce826082774b321bc4161f6fd"
+        },
+        "selected.pt": {
+          "bytes": 224833,
+          "sha256": "dca612cb56ea235b779dba10eb174cd45860683464e00315591a3b1368976447"
+        },
+        "selection.json": {
+          "bytes": 42,
+          "sha256": "b02f809ad4d717156e2fa9abc8d86087da36243829fff3299e9dc21bcc32f4c4"
+        }
+      },
+      "failures": [
+        {
+          "pair": "validation-0-2",
+          "prompt": "rack 102 carries 15 jars how many jars?",
+          "expected": "15",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-3",
+          "prompt": "rack 103 carries 11 jars; how many jars?",
+          "expected": "11",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-4",
+          "prompt": "rack 104 carries 19 jars. how many jars?",
+          "expected": "19",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-5",
+          "prompt": "rack 105 carries 20 jars! how many jars?",
+          "expected": "20",
+          "raw_output": "0",
+          "tokens": [
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-6",
+          "prompt": "rack 106 carries 5 jars how many jars?",
+          "expected": "5",
+          "raw_output": "6",
+          "tokens": [
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-7",
+          "prompt": "rack 107 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "6",
+          "tokens": [
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-8",
+          "prompt": "rack 108 carries 11 jars. how many jars?",
+          "expected": "11",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-9",
+          "prompt": "rack 109 carries 1 jars! how many jars?",
+          "expected": "1",
+          "raw_output": "2",
+          "tokens": [
+            50
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-11",
+          "prompt": "rack 111 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "6",
+          "tokens": [
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-0",
+          "prompt": "pegs 0. drawer 100. peg count?",
+          "expected": "0",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-1",
+          "prompt": "pegs 12! drawer 101. peg count?",
+          "expected": "12",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-2",
+          "prompt": "pegs 4 drawer 102. peg count?",
+          "expected": "4",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-3",
+          "prompt": "pegs 5; drawer 103. peg count?",
+          "expected": "5",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-4",
+          "prompt": "pegs 3. drawer 104. peg count?",
+          "expected": "3",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-5",
+          "prompt": "pegs 9! drawer 105. peg count?",
+          "expected": "9",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-6",
+          "prompt": "pegs 6 drawer 106. peg count?",
+          "expected": "6",
+          "raw_output": "16",
+          "tokens": [
+            49,
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-7",
+          "prompt": "pegs 8; drawer 107. peg count?",
+          "expected": "8",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-8",
+          "prompt": "pegs 9. drawer 108. peg count?",
+          "expected": "9",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-9",
+          "prompt": "pegs 5! drawer 109. peg count?",
+          "expected": "5",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-10",
+          "prompt": "pegs 1 drawer 110. peg count?",
+          "expected": "1",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-11",
+          "prompt": "pegs 16; drawer 111. peg count?",
+          "expected": "16",
+          "raw_output": "11",
+          "tokens": [
+            49,
+            49
+          ],
+          "finish": "eos"
+        }
+      ],
+      "missing_value_numeric_error_cases": []
+    },
+    "44": {
+      "seed": 44,
+      "role": "historical seed; included for common validation comparison",
+      "selected_step": 600,
+      "selection_validation_answer_token_loss": 0.1689605861902237,
+      "recomputed_validation_answer_token_loss": 0.1689605861902237,
+      "exact_answers_correct": 33,
+      "exact_answers_total": 48,
+      "complete_pairs_correct": 10,
+      "complete_pairs_total": 24,
+      "missing_value_numeric_errors": 2,
+      "training_elapsed_seconds_this_extension": null,
+      "training_elapsed_source": "prior run report; not retrained in this extension",
+      "historical_training_elapsed_seconds": 13.914027,
+      "validation_evaluation_elapsed_seconds": 0.22009,
+      "checkpoint_artifact_hashes": {
+        "start.pt": {
+          "bytes": 223475,
+          "sha256": "ced83aba33f794bc6f960b081f6680400e8b13d1e8853c8f3cba72b7f4fabb26"
+        },
+        "selected.pt": {
+          "bytes": 224833,
+          "sha256": "90b4b251a7640698f6d67a7ddf7f3097eb479668265126f6689ad30ca4432a87"
+        },
+        "selection.json": {
+          "bytes": 41,
+          "sha256": "5893409dedee6c0a4ead612ec74f01bb43cc58782b8d293aeb9dca23fa8435c2"
+        }
+      },
+      "failures": [
+        {
+          "pair": "validation-0-2",
+          "prompt": "rack 102 carries 15 jars how many jars?",
+          "expected": "15",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-3",
+          "prompt": "rack 103 carries 11 jars; how many jars?",
+          "expected": "11",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-4",
+          "prompt": "rack 104 carries 19 jars. how many jars?",
+          "expected": "19",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-6",
+          "prompt": "rack 106 carries 5 jars how many jars?",
+          "expected": "5",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-7",
+          "prompt": "rack 107 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "2",
+          "tokens": [
+            50
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-8",
+          "prompt": "rack 108 carries 11 jars. how many jars?",
+          "expected": "11",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-11",
+          "prompt": "rack 111 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "2",
+          "tokens": [
+            50
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-1",
+          "prompt": "pegs ?! drawer 101. peg count?",
+          "expected": "unknown",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-3",
+          "prompt": "pegs 5; drawer 103. peg count?",
+          "expected": "5",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-4",
+          "prompt": "pegs 3. drawer 104. peg count?",
+          "expected": "3",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-5",
+          "prompt": "pegs 9! drawer 105. peg count?",
+          "expected": "9",
+          "raw_output": "19",
+          "tokens": [
+            49,
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-8",
+          "prompt": "pegs 9. drawer 108. peg count?",
+          "expected": "9",
+          "raw_output": "19",
+          "tokens": [
+            49,
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-9",
+          "prompt": "pegs 5! drawer 109. peg count?",
+          "expected": "5",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-9",
+          "prompt": "pegs ?! drawer 109. peg count?",
+          "expected": "unknown",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-10",
+          "prompt": "pegs 1 drawer 110. peg count?",
+          "expected": "1",
+          "raw_output": "11",
+          "tokens": [
+            49,
+            49
+          ],
+          "finish": "eos"
+        }
+      ],
+      "missing_value_numeric_error_cases": [
+        {
+          "pair": "validation-1-1",
+          "prompt": "pegs ?! drawer 101. peg count?",
+          "expected": "unknown",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-9",
+          "prompt": "pegs ?! drawer 109. peg count?",
+          "expected": "unknown",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        }
+      ]
+    },
+    "55": {
+      "seed": 55,
+      "role": "investigative baseline only",
+      "selected_step": 600,
+      "selection_validation_answer_token_loss": 0.0672544613480568,
+      "recomputed_validation_answer_token_loss": 0.0672544613480568,
+      "exact_answers_correct": 43,
+      "exact_answers_total": 48,
+      "complete_pairs_correct": 19,
+      "complete_pairs_total": 24,
+      "missing_value_numeric_errors": 0,
+      "training_elapsed_seconds_this_extension": 15.297717,
+      "training_elapsed_source": "fresh exact reproduction in this extension",
+      "historical_training_elapsed_seconds": 13.272008,
+      "validation_evaluation_elapsed_seconds": 0.172976,
+      "checkpoint_artifact_hashes": {
+        "start.pt": {
+          "bytes": 223475,
+          "sha256": "a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a"
+        },
+        "selected.pt": {
+          "bytes": 224833,
+          "sha256": "71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4"
+        },
+        "selection.json": {
+          "bytes": 41,
+          "sha256": "efa7f82aefe228d1ac9a4336ab248d605426f79947123d8ccef9d417ef61e3e7"
+        }
+      },
+      "failures": [
+        {
+          "pair": "validation-0-3",
+          "prompt": "rack 103 carries 11 jars; how many jars?",
+          "expected": "11",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-4",
+          "prompt": "rack 104 carries 19 jars. how many jars?",
+          "expected": "19",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-8",
+          "prompt": "rack 108 carries 11 jars. how many jars?",
+          "expected": "11",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-7",
+          "prompt": "pegs 8; drawer 107. peg count?",
+          "expected": "8",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-10",
+          "prompt": "pegs 1 drawer 110. peg count?",
+          "expected": "1",
+          "raw_output": "11",
+          "tokens": [
+            49,
+            49
+          ],
+          "finish": "eos"
+        }
+      ],
+      "missing_value_numeric_error_cases": []
+    },
+    "66": {
+      "seed": 66,
+      "role": "historical seed; included for common validation comparison",
+      "selected_step": 600,
+      "selection_validation_answer_token_loss": 0.06397935748100281,
+      "recomputed_validation_answer_token_loss": 0.06397935748100281,
+      "exact_answers_correct": 42,
+      "exact_answers_total": 48,
+      "complete_pairs_correct": 18,
+      "complete_pairs_total": 24,
+      "missing_value_numeric_errors": 0,
+      "training_elapsed_seconds_this_extension": null,
+      "training_elapsed_source": "prior run report; not retrained in this extension",
+      "historical_training_elapsed_seconds": 13.23519,
+      "validation_evaluation_elapsed_seconds": 0.198747,
+      "checkpoint_artifact_hashes": {
+        "start.pt": {
+          "bytes": 223475,
+          "sha256": "dbd9538b5bf74d22e6e7524be6f4f9f1dbec0f3f13566f62bbb193f6f335ea64"
+        },
+        "selected.pt": {
+          "bytes": 224833,
+          "sha256": "83e5aaa113ebe36a7bdd5497311e79a99b53d2fc39b5a6dfd0246c99c0c50084"
+        },
+        "selection.json": {
+          "bytes": 42,
+          "sha256": "4c697dc1588c7892812c16ec0f323a0a40f6bdfad766b0832b22527d45cb2e26"
+        }
+      },
+      "failures": [
+        {
+          "pair": "validation-0-3",
+          "prompt": "rack 103 carries 11 jars; how many jars?",
+          "expected": "11",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-4",
+          "prompt": "rack 104 carries 19 jars. how many jars?",
+          "expected": "19",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-5",
+          "prompt": "rack 105 carries 20 jars! how many jars?",
+          "expected": "20",
+          "raw_output": "2",
+          "tokens": [
+            50
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-8",
+          "prompt": "rack 108 carries 11 jars. how many jars?",
+          "expected": "11",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-10",
+          "prompt": "rack 110 carries 20 jars how many jars?",
+          "expected": "20",
+          "raw_output": "2",
+          "tokens": [
+            50
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-10",
+          "prompt": "pegs 1 drawer 110. peg count?",
+          "expected": "1",
+          "raw_output": "11",
+          "tokens": [
+            49,
+            49
+          ],
+          "finish": "eos"
+        }
+      ],
+      "missing_value_numeric_error_cases": []
+    },
+    "77": {
+      "seed": 77,
+      "role": "preregistered extension replicate",
+      "selected_step": 550,
+      "selection_validation_answer_token_loss": 0.14386461675167084,
+      "recomputed_validation_answer_token_loss": 0.14386461675167084,
+      "exact_answers_correct": 33,
+      "exact_answers_total": 48,
+      "complete_pairs_correct": 9,
+      "complete_pairs_total": 24,
+      "missing_value_numeric_errors": 0,
+      "training_elapsed_seconds_this_extension": 15.263692,
+      "training_elapsed_source": "fresh preregistered run",
+      "historical_training_elapsed_seconds": null,
+      "validation_evaluation_elapsed_seconds": 0.167625,
+      "checkpoint_artifact_hashes": {
+        "start.pt": {
+          "bytes": 223475,
+          "sha256": "10e12054ee67f65c77f6cf60bfcd5679d1168919ed83cb74f4531baceb54b5f3"
+        },
+        "selected.pt": {
+          "bytes": 224833,
+          "sha256": "b9be2193165dfe33c208f1d31e2c3ee9efd21a31883497752c3ff3b7857f286e"
+        },
+        "selection.json": {
+          "bytes": 42,
+          "sha256": "4539a5cc5195dcc0433a72b50100f7ec64f34ef0dedea570166e663205b0aa3c"
+        }
+      },
+      "failures": [
+        {
+          "pair": "validation-0-2",
+          "prompt": "rack 102 carries 15 jars how many jars?",
+          "expected": "15",
+          "raw_output": "19",
+          "tokens": [
+            49,
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-4",
+          "prompt": "rack 104 carries 19 jars. how many jars?",
+          "expected": "19",
+          "raw_output": "14",
+          "tokens": [
+            49,
+            52
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-7",
+          "prompt": "rack 107 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "6",
+          "tokens": [
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-9",
+          "prompt": "rack 109 carries 1 jars! how many jars?",
+          "expected": "1",
+          "raw_output": "unknown",
+          "tokens": [
+            117,
+            110,
+            107,
+            110,
+            111,
+            119,
+            110
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-11",
+          "prompt": "rack 111 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "6",
+          "tokens": [
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-0",
+          "prompt": "pegs 0. drawer 100. peg count?",
+          "expected": "0",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-1",
+          "prompt": "pegs 12! drawer 101. peg count?",
+          "expected": "12",
+          "raw_output": "11",
+          "tokens": [
+            49,
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-2",
+          "prompt": "pegs 4 drawer 102. peg count?",
+          "expected": "4",
+          "raw_output": "7",
+          "tokens": [
+            55
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-3",
+          "prompt": "pegs 5; drawer 103. peg count?",
+          "expected": "5",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-5",
+          "prompt": "pegs 9! drawer 105. peg count?",
+          "expected": "9",
+          "raw_output": "4",
+          "tokens": [
+            52
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-7",
+          "prompt": "pegs 8; drawer 107. peg count?",
+          "expected": "8",
+          "raw_output": "7",
+          "tokens": [
+            55
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-8",
+          "prompt": "pegs 9. drawer 108. peg count?",
+          "expected": "9",
+          "raw_output": "4",
+          "tokens": [
+            52
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-9",
+          "prompt": "pegs 5! drawer 109. peg count?",
+          "expected": "5",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-10",
+          "prompt": "pegs 1 drawer 110. peg count?",
+          "expected": "1",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-11",
+          "prompt": "pegs 16; drawer 111. peg count?",
+          "expected": "16",
+          "raw_output": "11",
+          "tokens": [
+            49,
+            49
+          ],
+          "finish": "eos"
+        }
+      ],
+      "missing_value_numeric_error_cases": []
+    },
+    "88": {
+      "seed": 88,
+      "role": "preregistered extension replicate",
+      "selected_step": 450,
+      "selection_validation_answer_token_loss": 0.17121262848377228,
+      "recomputed_validation_answer_token_loss": 0.17121262848377228,
+      "exact_answers_correct": 32,
+      "exact_answers_total": 48,
+      "complete_pairs_correct": 8,
+      "complete_pairs_total": 24,
+      "missing_value_numeric_errors": 0,
+      "training_elapsed_seconds_this_extension": 13.288914,
+      "training_elapsed_source": "fresh preregistered run",
+      "historical_training_elapsed_seconds": null,
+      "validation_evaluation_elapsed_seconds": 0.179844,
+      "checkpoint_artifact_hashes": {
+        "start.pt": {
+          "bytes": 223475,
+          "sha256": "ea5ea4230857022a7cff73ad8ce3f409a189604ddbaa837b41338364db8d285e"
+        },
+        "selected.pt": {
+          "bytes": 224833,
+          "sha256": "3c5910d3a812f73af938d67fa4c1252f0ad75e55fe8446ce60610a708ac689ab"
+        },
+        "selection.json": {
+          "bytes": 42,
+          "sha256": "2a4a935202cfb299a44e49e021f44820484664331d1d1c68c1f3991886ac309e"
+        }
+      },
+      "failures": [
+        {
+          "pair": "validation-0-1",
+          "prompt": "rack 101 carries 16 jars! how many jars?",
+          "expected": "16",
+          "raw_output": "15",
+          "tokens": [
+            49,
+            53
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-3",
+          "prompt": "rack 103 carries 11 jars; how many jars?",
+          "expected": "11",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-4",
+          "prompt": "rack 104 carries 19 jars. how many jars?",
+          "expected": "19",
+          "raw_output": "13",
+          "tokens": [
+            49,
+            51
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-6",
+          "prompt": "rack 106 carries 5 jars how many jars?",
+          "expected": "5",
+          "raw_output": "6",
+          "tokens": [
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-8",
+          "prompt": "rack 108 carries 11 jars. how many jars?",
+          "expected": "11",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-11",
+          "prompt": "rack 111 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-1",
+          "prompt": "pegs 12! drawer 101. peg count?",
+          "expected": "12",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-2",
+          "prompt": "pegs 4 drawer 102. peg count?",
+          "expected": "4",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-3",
+          "prompt": "pegs 5; drawer 103. peg count?",
+          "expected": "5",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-4",
+          "prompt": "pegs 3. drawer 104. peg count?",
+          "expected": "3",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-6",
+          "prompt": "pegs 6 drawer 106. peg count?",
+          "expected": "6",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-7",
+          "prompt": "pegs 8; drawer 107. peg count?",
+          "expected": "8",
+          "raw_output": "13",
+          "tokens": [
+            49,
+            51
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-8",
+          "prompt": "pegs 9. drawer 108. peg count?",
+          "expected": "9",
+          "raw_output": "8",
+          "tokens": [
+            56
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-9",
+          "prompt": "pegs 5! drawer 109. peg count?",
+          "expected": "5",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-10",
+          "prompt": "pegs 1 drawer 110. peg count?",
+          "expected": "1",
+          "raw_output": "13",
+          "tokens": [
+            49,
+            51
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-11",
+          "prompt": "pegs 16; drawer 111. peg count?",
+          "expected": "16",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        }
+      ],
+      "missing_value_numeric_error_cases": []
+    },
+    "99": {
+      "seed": 99,
+      "role": "preregistered extension replicate",
+      "selected_step": 450,
+      "selection_validation_answer_token_loss": 0.3013134300708771,
+      "recomputed_validation_answer_token_loss": 0.3013134300708771,
+      "exact_answers_correct": 31,
+      "exact_answers_total": 48,
+      "complete_pairs_correct": 7,
+      "complete_pairs_total": 24,
+      "missing_value_numeric_errors": 0,
+      "training_elapsed_seconds_this_extension": 13.456194,
+      "training_elapsed_source": "fresh preregistered run",
+      "historical_training_elapsed_seconds": null,
+      "validation_evaluation_elapsed_seconds": 0.222857,
+      "checkpoint_artifact_hashes": {
+        "start.pt": {
+          "bytes": 223475,
+          "sha256": "cb6671f04c97c21a494cd0f7798b55f0daf8243b66e426a31d43df203551e227"
+        },
+        "selected.pt": {
+          "bytes": 224833,
+          "sha256": "b12f653abbd1bc5c85f20020e134deb5abdac857a8bd6e7a027c86cb6bd62c0f"
+        },
+        "selection.json": {
+          "bytes": 41,
+          "sha256": "266c0f45d6cdeedd96050a888c653c827f696ee9d70a9bd21559e7e143b73c4c"
+        }
+      },
+      "failures": [
+        {
+          "pair": "validation-0-0",
+          "prompt": "rack 100 carries 0 jars. how many jars?",
+          "expected": "0",
+          "raw_output": "unknown",
+          "tokens": [
+            117,
+            110,
+            107,
+            110,
+            111,
+            119,
+            110
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-1",
+          "prompt": "rack 101 carries 16 jars! how many jars?",
+          "expected": "16",
+          "raw_output": "unknown",
+          "tokens": [
+            117,
+            110,
+            107,
+            110,
+            111,
+            119,
+            110
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-2",
+          "prompt": "rack 102 carries 15 jars how many jars?",
+          "expected": "15",
+          "raw_output": "unknown",
+          "tokens": [
+            117,
+            110,
+            107,
+            110,
+            111,
+            119,
+            110
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-3",
+          "prompt": "rack 103 carries 11 jars; how many jars?",
+          "expected": "11",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-4",
+          "prompt": "rack 104 carries 19 jars. how many jars?",
+          "expected": "19",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-5",
+          "prompt": "rack 105 carries 20 jars! how many jars?",
+          "expected": "20",
+          "raw_output": "nknknown",
+          "tokens": [
+            110,
+            107,
+            110,
+            107,
+            110,
+            111,
+            119,
+            110
+          ],
+          "finish": "cap"
+        },
+        {
+          "pair": "validation-0-6",
+          "prompt": "rack 106 carries 5 jars how many jars?",
+          "expected": "5",
+          "raw_output": "unknown",
+          "tokens": [
+            117,
+            110,
+            107,
+            110,
+            111,
+            119,
+            110
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-7",
+          "prompt": "rack 107 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "8",
+          "tokens": [
+            56
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-8",
+          "prompt": "rack 108 carries 11 jars. how many jars?",
+          "expected": "11",
+          "raw_output": "unknown",
+          "tokens": [
+            117,
+            110,
+            107,
+            110,
+            111,
+            119,
+            110
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-9",
+          "prompt": "rack 109 carries 1 jars! how many jars?",
+          "expected": "1",
+          "raw_output": "unknown",
+          "tokens": [
+            117,
+            110,
+            107,
+            110,
+            111,
+            119,
+            110
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-10",
+          "prompt": "rack 110 carries 20 jars how many jars?",
+          "expected": "20",
+          "raw_output": "unknown",
+          "tokens": [
+            117,
+            110,
+            107,
+            110,
+            111,
+            119,
+            110
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-11",
+          "prompt": "rack 111 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "unknown",
+          "tokens": [
+            117,
+            110,
+            107,
+            110,
+            111,
+            119,
+            110
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-0",
+          "prompt": "pegs 0. drawer 100. peg count?",
+          "expected": "0",
+          "raw_output": "6",
+          "tokens": [
+            54
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-1",
+          "prompt": "pegs 12! drawer 101. peg count?",
+          "expected": "12",
+          "raw_output": "17",
+          "tokens": [
+            49,
+            55
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-4",
+          "prompt": "pegs 3. drawer 104. peg count?",
+          "expected": "3",
+          "raw_output": "8",
+          "tokens": [
+            56
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-10",
+          "prompt": "pegs 1 drawer 110. peg count?",
+          "expected": "1",
+          "raw_output": "11",
+          "tokens": [
+            49,
+            49
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-11",
+          "prompt": "pegs 16; drawer 111. peg count?",
+          "expected": "16",
+          "raw_output": "1",
+          "tokens": [
+            49
+          ],
+          "finish": "eos"
+        }
+      ],
+      "missing_value_numeric_error_cases": []
+    },
+    "110": {
+      "seed": 110,
+      "role": "preregistered extension replicate",
+      "selected_step": 300,
+      "selection_validation_answer_token_loss": 0.2859603762626648,
+      "recomputed_validation_answer_token_loss": 0.2859603762626648,
+      "exact_answers_correct": 27,
+      "exact_answers_total": 48,
+      "complete_pairs_correct": 3,
+      "complete_pairs_total": 24,
+      "missing_value_numeric_errors": 0,
+      "training_elapsed_seconds_this_extension": 13.05062,
+      "training_elapsed_source": "fresh preregistered run",
+      "historical_training_elapsed_seconds": null,
+      "validation_evaluation_elapsed_seconds": 0.164779,
+      "checkpoint_artifact_hashes": {
+        "start.pt": {
+          "bytes": 223475,
+          "sha256": "cbb237cee4d0c91ed072f86b2a49fe97eae66900b03b57706628b6258d8a6539"
+        },
+        "selected.pt": {
+          "bytes": 224833,
+          "sha256": "99c93463c90d6a847ac9628e2067736f0e310da2c4a3cfb6d0b5ae1d93e443c4"
+        },
+        "selection.json": {
+          "bytes": 41,
+          "sha256": "5c43db55ec48573c142c5e5bb561a950a732f12d0c4a2496ab554436f8665dc1"
+        }
+      },
+      "failures": [
+        {
+          "pair": "validation-0-0",
+          "prompt": "rack 100 carries 0 jars. how many jars?",
+          "expected": "0",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-1",
+          "prompt": "rack 101 carries 16 jars! how many jars?",
+          "expected": "16",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-2",
+          "prompt": "rack 102 carries 15 jars how many jars?",
+          "expected": "15",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-3",
+          "prompt": "rack 103 carries 11 jars; how many jars?",
+          "expected": "11",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-4",
+          "prompt": "rack 104 carries 19 jars. how many jars?",
+          "expected": "19",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-5",
+          "prompt": "rack 105 carries 20 jars! how many jars?",
+          "expected": "20",
+          "raw_output": "0",
+          "tokens": [
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-6",
+          "prompt": "rack 106 carries 5 jars how many jars?",
+          "expected": "5",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-7",
+          "prompt": "rack 107 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-8",
+          "prompt": "rack 108 carries 11 jars. how many jars?",
+          "expected": "11",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-9",
+          "prompt": "rack 109 carries 1 jars! how many jars?",
+          "expected": "1",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-10",
+          "prompt": "rack 110 carries 20 jars how many jars?",
+          "expected": "20",
+          "raw_output": "0",
+          "tokens": [
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-0-11",
+          "prompt": "rack 111 carries 3 jars; how many jars?",
+          "expected": "3",
+          "raw_output": "unknown",
+          "tokens": [
+            117,
+            110,
+            107,
+            110,
+            111,
+            119,
+            110
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-1",
+          "prompt": "pegs 12! drawer 101. peg count?",
+          "expected": "12",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-2",
+          "prompt": "pegs 4 drawer 102. peg count?",
+          "expected": "4",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-3",
+          "prompt": "pegs 5; drawer 103. peg count?",
+          "expected": "5",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-4",
+          "prompt": "pegs 3. drawer 104. peg count?",
+          "expected": "3",
+          "raw_output": "20",
+          "tokens": [
+            50,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-6",
+          "prompt": "pegs 6 drawer 106. peg count?",
+          "expected": "6",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-7",
+          "prompt": "pegs 8; drawer 107. peg count?",
+          "expected": "8",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-9",
+          "prompt": "pegs 5! drawer 109. peg count?",
+          "expected": "5",
+          "raw_output": "9",
+          "tokens": [
+            57
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-10",
+          "prompt": "pegs 1 drawer 110. peg count?",
+          "expected": "1",
+          "raw_output": "10",
+          "tokens": [
+            49,
+            48
+          ],
+          "finish": "eos"
+        },
+        {
+          "pair": "validation-1-11",
+          "prompt": "pegs 16; drawer 111. peg count?",
+          "expected": "16",
+          "raw_output": "11",
+          "tokens": [
+            49,
+            49
+          ],
+          "finish": "eos"
+        }
+      ],
+      "missing_value_numeric_error_cases": []
+    },
+    "121": {
+      "seed": 121,
+      "role": "preregistered extension replicate",
+      "selected_step": 600,
+      "selection_validation_answer_token_loss": 0.015410673804581165,
+      "recomputed_validation_answer_token_loss": 0.015410673804581165,
+      "exact_answers_correct": 48,
+      "exact_answers_total": 48,
+      "complete_pairs_correct": 24,
+      "complete_pairs_total": 24,
+      "missing_value_numeric_errors": 0,
+      "training_elapsed_seconds_this_extension": 13.211061,
+      "training_elapsed_source": "fresh preregistered run",
+      "historical_training_elapsed_seconds": null,
+      "validation_evaluation_elapsed_seconds": 0.199793,
+      "checkpoint_artifact_hashes": {
+        "start.pt": {
+          "bytes": 223475,
+          "sha256": "354b8ae0066cea343de0095ed38486ba792c7172e3a02c87e2c8e780ebf64e6d"
+        },
+        "selected.pt": {
+          "bytes": 224833,
+          "sha256": "27afd1606df1efafa4a1a1b47526c54b143c4ee237ae6322a12ade1600a83843"
+        },
+        "selection.json": {
+          "bytes": 43,
+          "sha256": "d22ceaf0df0627f6fd52949a35317c4bfb3ff3ff13e65ea5834e530b78e4d6a1"
+        }
+      },
+      "failures": [],
+      "missing_value_numeric_error_cases": []
+    }
+  },
+  "descriptive_validation_aggregate": {
+    "seed_count": 11,
+    "exact_answers_correct": 395,
+    "exact_answers_total": 528,
+    "complete_pairs_correct": 132,
+    "complete_pairs_total": 264,
+    "missing_value_numeric_errors": 2,
+    "not_a_final_test_or_generalization_claim": true
+  },
+  "historical_test_metrics_included": false,
+  "heldout_test_used": false,
+  "elapsed_seconds_all_seeds": 2.397672,
+  "runtime": {
+    "python": "3.13.11 (main, Dec  5 2025, 16:06:33) [GCC 15.2.0]",
+    "pytorch": "2.15.0+cpu",
+    "platform": "Linux-6.18.67-x86_64-with-glibc2.40",
+    "torch_threads": 1,
+    "deterministic_algorithms": true,
+    "device": "cpu"
+  }
+}

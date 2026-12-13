@@ -1,0 +1,40 @@
+{
+  "status": "exact_model_artifact_match",
+  "seed": 55,
+  "role": "investigative baseline only",
+  "artifacts": {
+    "start.pt": {
+      "historical_sha256": "a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a",
+      "reproduction_sha256": "a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a",
+      "match": true,
+      "bytes": 223475
+    },
+    "selected.pt": {
+      "historical_sha256": "71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4",
+      "reproduction_sha256": "71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4",
+      "match": true,
+      "bytes": 224833
+    },
+    "selection.json": {
+      "historical_sha256": "efa7f82aefe228d1ac9a4336ab248d605426f79947123d8ccef9d417ef61e3e7",
+      "reproduction_sha256": "efa7f82aefe228d1ac9a4336ab248d605426f79947123d8ccef9d417ef61e3e7",
+      "match": true,
+      "bytes": 41
+    }
+  },
+  "historical_selection": {
+    "step": 600,
+    "loss": 0.0672544613480568
+  },
+  "reproduced_selection": {
+    "step": 600,
+    "loss": 0.0672544613480568
+  },
+  "selected_step_match": true,
+  "selection_loss_match": true,
+  "historical_train_seconds": null,
+  "reproduction_train_seconds": 15.297717,
+  "bpe_baseline_sha256": "34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593",
+  "heldout_test_used": false,
+  "expected_provenance_difference": "run manifests and execution metadata contain new timestamps and git revision; comparison concerns model tensors and selection record only."
+}
