@@ -13,7 +13,8 @@
     "./backprop-patch-research": "./src/backprop-patch-research.ts",
     "./backprop-quantization": "./src/backprop-quantization.ts",
     "./backprop-stage07-resources": "./src/backprop-stage07-resources.ts",
-    "./offline-phone-slice-01": "./src/offline-phone-slice-01.ts"
+    "./offline-phone-slice-01": "./src/offline-phone-slice-01.ts",
+    "./ragged-tensor": "./src/ragged-tensor.ts"
   },
   "dependencies": {
     "@workspace/anchor-core": "workspace:*"

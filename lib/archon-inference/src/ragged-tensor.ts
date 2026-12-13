@@ -435,7 +435,13 @@ export function packRagged(
       const nextRows = checkedAddU32(rowOffset, rows);
       offsets[patchIndex] = rowOffset;
       offsets[patchIndex + 1] = nextRows;
-      values.set(patch as never, valueOffset);
+      if (values instanceof Uint8Array && patch instanceof Uint8Array) {
+        values.set(patch, valueOffset);
+      } else if (values instanceof Float32Array && patch instanceof Float32Array) {
+        values.set(patch, valueOffset);
+      } else {
+        fail(RAGGED_ERRORS.INVALID_DTYPE, "Patch dtype changed during packing.");
+      }
       rowOffset = nextRows;
       valueOffset += patch.length;
       patchIndex += 1;
@@ -603,13 +609,13 @@ export function densePadFromRagged(
     const sourceStart = startRow * tensor.featureWidth;
     const sourceEnd = endRow * tensor.featureWidth;
     const destinationStart = patch * maxPatchLength * tensor.featureWidth;
-    values.set(tensor.values as never, destinationStart);
-    // The previous line copies from zero; overwrite it with the correctly
-    // sliced source below without allocating a second padded tensor.
-    values.set(
-      copyValues(tensor.values, sourceStart, sourceEnd) as never,
-      destinationStart,
-    );
+    if (values instanceof Uint8Array && tensor.values instanceof Uint8Array) {
+      values.set(tensor.values.subarray(sourceStart, sourceEnd), destinationStart);
+    } else if (values instanceof Float32Array && tensor.values instanceof Float32Array) {
+      values.set(tensor.values.subarray(sourceStart, sourceEnd), destinationStart);
+    } else {
+      fail(RAGGED_ERRORS.INVALID_DTYPE, "Dense expansion encountered a dtype mismatch.");
+    }
     for (let row = 0; row < patchRows; row += 1) {
       mask[denseRow + row] = 1;
     }
@@ -857,7 +863,6 @@ export function causalSegmentBytes(
 
   const boundaries: number[] = [0];
   let start = 0;
-  const prior = new Set<number>();
   for (let index = 0; index < bytes.length; index += 1) {
     const patchLength = index - start;
     const reachedMaximum = patchLength >= maxPatchLength;
@@ -865,7 +870,6 @@ export function causalSegmentBytes(
       causalByteNovelty(bytes.subarray(start, index), bytes.subarray(0, start)) < noveltyThreshold;
     if (index > start && (reachedMaximum || belowNovelty)) {
       boundaries.push(index);
-      for (let previous = start; previous < index; previous += 1) prior.add(bytes[previous]!);
       start = index;
     }
   }
@@ -887,7 +891,6 @@ export function causalSequencePrefixReduce(
   const outputBytes = BigInt(tensor.values.length) * 8n;
   checkBufferBudget(outputBytes, mergeContract(contractOverride), "Causal prefix output");
   const output = new Float64Array(tensor.values.length);
-  const patchCount = tensor.offsets.length - 1;
   for (let sequence = 0; sequence < tensor.sequenceOffsets.length - 1; sequence += 1) {
     const firstPatch = tensor.sequenceOffsets[sequence]!;
     const afterLastPatch = tensor.sequenceOffsets[sequence + 1]!;
@@ -899,7 +902,6 @@ export function causalSequencePrefixReduce(
       output[row] = sum;
     }
   }
-  void patchCount;
   return output;
 }
 
@@ -941,6 +943,13 @@ export async function dispatchRaggedReduce(
 ): Promise<RaggedDispatchResult> {
   const tensor = validateRagged(input, contractOverride);
   assertReduction(operation);
+  if (tensor.offsets.length - 1 === 0) {
+    return Object.freeze({
+      backend: "cpu",
+      values: new Float32Array(0),
+      reason: "Empty batch short-circuited on CPU before adapter dispatch.",
+    });
+  }
   if (!adapter || !adapter.available || !adapter.reduce) {
     return Object.freeze({
       backend: adapter ? "cpu-fallback" : "cpu",
