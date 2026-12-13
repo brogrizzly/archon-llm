@@ -9,6 +9,7 @@ import {
 import { LearnJourney } from '@/components/learn-journey';
 import { getLearnJourneyContent } from '@/components/learn-journey-content';
 import { LabsSectionNavigation } from '@/components/labs-section-navigation';
+import { EfficiencyCalculator } from '@/components/efficiency-calculator';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
@@ -1238,22 +1239,227 @@ function AppContent() {
 
         </section>
 
-<section id="efficiency-of-intelligence" lang="en" aria-labelledby="efficiency-title" className="mx-auto max-w-[1120px] px-5 py-10 md:px-12 space-y-4 scroll-mt-8">
-<h2 id="efficiency-title" className="font-editorial text-3xl">Efficiency of Intelligence</h2>
-<p>How much reliable intelligence can we produce within a finite computational and energy budget?</p>
-<p>Two equally necessary tracks: improve learning (eleven seeds, Seed 55 reproduction, training quality) and improve computation (direct UTF-8, fixed and entropy-based byte patches, ragged tensors, CPU, WASM SIMD and WebGPU). Integrate through Anchor, MathCore, ProofGate, human authorization and Ledger.</p>
-<p>Proposed training: eleven seeds at 600, 900, 1,200, 1,800 and 2,400 steps — 55 evaluation checkpoints and 26,400 total steps with a consistent continuation schedule. Historical held-out results remain frozen; fresh final testing is reserved.</p>
-<dl className="grid gap-3 sm:grid-cols-2"><div className="border border-morgan-line rounded-lg p-3"><dt><strong>Accuracy (A)</strong></dt><dd>Correct answers / total answers</dd></div>
-<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Reliability (P)</strong></dt><dd>Correct complete pairs / total pairs</dd></div>
-<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Unknown invention rate (U)</strong></dt><dd>Invented unknown values / unknown cases</dd></div>
-<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Time efficiency (E)</strong></dt><dd>Correct complete answers / elapsed seconds</dd></div>
-<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Memory efficiency (M)</strong></dt><dd>Correct complete answers / peak memory in MiB</dd></div>
-<div className="border border-morgan-line rounded-lg p-3"><dt><strong>Energy efficiency (B)</strong></dt><dd>Correct complete answers / measured joules</dd></div></dl>
-<h3 className="font-editorial text-xl">Reported evidence · CPU fixture</h3><p>Reported CPU reference: 15/15 acceptance checks and 7/7 hardening suites. For 64 patches, 1,000 rows and 64 float32 features, packed allocation was 256,296 bytes versus dense masked 526,336 bytes (51.3% less), with zero reported numerical difference against the scalar oracle. This is a reconstructed CPU fixture, not full-model inference. Seed 55 checkpoint hashes match the reproduction manifest; eleven-seed validation artifacts are recorded, not independently rerun here.</p>
-<p>Battery is Truth. Energy efficiency is N/A until joules are measured or calibrated. Battery percentage and elapsed time are proxies only. Record brightness, audio, concurrent workload, thermal state, repetitions and idle baseline. Report workload, accuracy, coverage, raw versus guarded outputs and units; zero denominators are N/A. Real SIMD, WebGPU, extended training, quantized integration and physical iPhone validation remain pending.</p>
-<p><a className="underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-efficiency-of-intelligence.md">Research methodology</a> · <a className="underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">CPU reference evidence</a> · <a className="underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-byte-patching-runtime-roadmap.md">Byte patching roadmap</a></p>
-<p><a className="underline underline-offset-4" href={labsPageUrl}>Open Device Lab</a></p>
-</section>
+        <section
+          id="efficiency-of-intelligence"
+          lang="en"
+          aria-labelledby="efficiency-title"
+          className="mx-auto max-w-[1120px] scroll-mt-8 space-y-6 px-5 py-10 md:px-12"
+          data-testid="efficiency-of-intelligence"
+        >
+          <header className="max-w-3xl space-y-3">
+            <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">
+              Research direction
+            </p>
+            <h2 id="efficiency-title" className="font-editorial text-3xl">
+              Efficiency of Intelligence
+            </h2>
+            <p className="text-lg leading-7">
+              How much reliable intelligence can we produce within a finite
+              computational and energy budget? Learning quality and efficient
+              computation are equally necessary; neither can stand in for the
+              other.
+            </p>
+          </header>
+
+          <div className="grid gap-4 md:grid-cols-2" data-testid="efficiency-tracks">
+            <article
+              className="space-y-4 rounded-lg border border-morgan-line bg-[#0b0e11] p-5 text-[#f4f4f4] sm:p-6"
+              data-testid="card-efficiency-learning"
+            >
+              <p className="font-code text-xs uppercase tracking-[.14em] text-[#fff28a]">
+                Track A · Learning
+              </p>
+              <h3 className="font-editorial text-2xl text-white">
+                Improve what the model learns
+              </h3>
+              <p>
+                Keep the direct UTF-8 counting pilot, frozen data splits, seed
+                roles, and historical held-out results separate from new
+                development experiments.
+              </p>
+              <div className="rounded border border-[#546a76] bg-[#10212b] p-4">
+                <h4 className="font-semibold text-[#fff28a]">
+                  Eleven-seed validation record
+                </h4>
+                <p className="mt-2 text-sm leading-6">
+                  The recorded development-only run covers 11 seeds on the
+                  frozen 48-record validation split: 395/528 exact answers,
+                  132/264 complete pairs, and 2 numeric answers for unknown
+                  values. The manifest states `split=validation` and
+                  `heldout_test_used=false`. This split informed checkpoint
+                  selection, so these results are exploratory—not a fresh test
+                  or a generalization claim.
+                </p>
+              </div>
+              <div className="rounded border border-[#546a76] bg-[#10212b] p-4">
+                <h4 className="font-semibold text-[#fff28a]">
+                  Proposed continuation · not run
+                </h4>
+                <p className="mt-2 text-sm leading-6">
+                  Evaluate all 11 seeds at 600, 900, 1,200, 1,800, and 2,400
+                  steps: 55 proposed checkpoints and 26,400 total training
+                  steps if each run follows one consistent schedule. Preserve
+                  optimizer and RNG state. Historical held-out data stays
+                  frozen; reserve a fresh final test until choices are locked.
+                </p>
+              </div>
+              <p>
+                Historical selected test score for Seed 55:{" "}
+                <strong>7/10 complete pairs</strong> on the synthetic
+                benchmark. Across the six historical seeds, 0/6 met the
+                preregistered 9/10-pair target with no invented missing value.
+                This is a bounded task result, not general-purpose model
+                performance.
+              </p>
+              <details className="rounded border border-[#546a76] p-4">
+                <summary className="cursor-pointer font-semibold text-[#fff28a] underline underline-offset-4 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#fff28a]">
+                  Seed 55 validation score and matching reproduction hashes
+                </summary>
+                <p className="mt-3 text-sm leading-6">
+                  On the same 48-record development split, Seed 55 scored
+                  43/48 exact answers and 19/24 complete pairs. The
+                  preregistered reproduction matched the historical start
+                  checkpoint, selected checkpoint, and selection record
+                  byte-for-byte. Its reproduction is evidence of artifact
+                  reproducibility, not an independent test.
+                </p>
+                <dl className="mt-3 grid gap-3 text-sm">
+                  <div>
+                    <dt className="font-semibold">Start checkpoint · SHA-256</dt>
+                    <dd className="break-all font-mono">
+                      a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold">Selected checkpoint · SHA-256</dt>
+                    <dd className="break-all font-mono">
+                      71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold">Selection record · SHA-256</dt>
+                    <dd className="break-all font-mono">
+                      efa7f82aefe228d1ac9a4336ab248d605426f79947123d8ccef9d417ef61e3e7
+                    </dd>
+                  </div>
+                </dl>
+              </details>
+            </article>
+
+            <article
+              className="space-y-4 rounded-lg border border-morgan-line bg-[#0b0e11] p-5 text-[#f4f4f4] sm:p-6"
+              data-testid="card-efficiency-computation"
+            >
+              <p className="font-code text-xs uppercase tracking-[.14em] text-[#fff28a]">
+                Track B · Computation
+              </p>
+              <h3 className="font-editorial text-2xl text-white">
+                Spend computation carefully
+              </h3>
+              <p>
+                Compare direct UTF-8 byte processing with matched workloads,
+                model budgets, output checks, and resource measurements. A
+                patch boundary is not evidence that its answer is correct.
+              </p>
+              <ul className="list-disc space-y-2 pl-5 leading-6">
+                <li>
+                  <strong>Fixed patches:</strong> a deterministic byte-length
+                  baseline.
+                </li>
+                <li>
+                  <strong>Byte novelty:</strong> a causal novelty-fraction
+                  boundary rule; it is not Shannon entropy or learned
+                  predictive uncertainty.
+                </li>
+                <li>
+                  <strong>Shannon entropy:</strong> a separate proposed rule
+                  using a causal byte-probability distribution
+                  (H = −Σ p log₂ p). It is not implemented in the ragged CPU
+                  reference.
+                </li>
+              </ul>
+              <div className="rounded border border-[#546a76] bg-[#10212b] p-4">
+                <h4 className="font-semibold text-[#fff28a]">
+                  Reconstructed ragged CPU fixture
+                </h4>
+                <p className="mt-2 text-sm leading-6">
+                  CPU reference acceptance: <strong>15/15</strong> fixtures;
+                  hardening: <strong>7/7</strong> suites. In one workload
+                  (8 sequences, 64 patches, 1,000 rows, float32, feature width
+                  64), packed allocation used <strong>256,296 bytes</strong>
+                  versus <strong>526,336 bytes</strong> for dense masked
+                  storage—51.3% fewer allocated bytes. The scalar oracle
+                  comparison had zero maximum absolute difference. These are
+                  fixture results, not full-model inference or energy results.
+                </p>
+              </div>
+              <ul className="list-disc space-y-2 pl-5 leading-6">
+                <li>
+                  <strong>CPU:</strong> measured scalar and JavaScript
+                  unrolled reference representations for this Node workload.
+                </li>
+                <li>
+                  <strong>WASM SIMD:</strong> no compiled ragged SIMD kernel;
+                  unsupported and not measured.
+                </li>
+                <li>
+                  <strong>WebGPU:</strong> no real device adapter or ragged
+                  kernel was exercised; mock adapters checked fallback only.
+                </li>
+              </ul>
+            </article>
+          </div>
+
+          <EfficiencyCalculator />
+
+          <article className="rounded-lg border border-morgan-line bg-[#10212b] p-5 text-[#f4f4f4] sm:p-6">
+            <h3 className="font-editorial text-xl text-[#fff28a]">
+              From local computation to governed action
+            </h3>
+            <p className="mt-2 leading-6">
+              The goal is offline inference on a physical iPhone after explicit
+              loading and hash verification of local weights, with clear
+              interruption and recovery behavior and no silent cloud fallback.
+              A model can propose; MathCore and ProofGate must validate; a
+              trusted human must authorize the exact change before any Ledger
+              commit. The browser prototype does not prove this production
+              path.
+            </p>
+            <p className="mt-2 leading-6">
+              Physical iPhone/Safari, VoiceOver, device performance, battery,
+              thermal behavior, and measured joules remain unverified. Never
+              convert battery percentage or elapsed time into an energy
+              measurement.
+            </p>
+          </article>
+
+          <p className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <a
+              className="underline underline-offset-4 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4"
+              href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-efficiency-of-intelligence.md"
+            >
+              Research methodology
+            </a>
+            <a
+              className="underline underline-offset-4 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4"
+              href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md"
+            >
+              CPU reference evidence
+            </a>
+            <a
+              className="underline underline-offset-4 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4"
+              href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-byte-patching-runtime-roadmap.md"
+            >
+              Byte patching roadmap
+            </a>
+            <a
+              className="underline underline-offset-4 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4"
+              href={labsPageUrl}
+            >
+              Open Device Lab
+            </a>
+          </p>
+        </section>
 
         <LearnJourney
           {...learnContent}

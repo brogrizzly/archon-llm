@@ -149,3 +149,35 @@ No production deployment, main merge, or physical-device test was performed.
 Physical iPhone Safari installation, VoiceOver, thermal behavior, battery
 observations, and physical timing remain pending. Production social metadata and
 image availability must be rechecked only after an authorized publication.
+
+## 13 December recovery and homepage implementation
+
+The website branch was fast-forwarded through recovery checkpoint
+`459808c094d9a9372ad67d863a198123d832b24d` without touching the separate
+uncommitted mockup-sandbox change. The recovered homepage now presents equal
+Learning and Computation tracks, preserves the Seed 55 historical score and
+matching checkpoint/selection hashes, and labels the eleven-seed aggregate as
+validation-only. The 55 checkpoints through 2,400 steps remain proposed, not
+run.
+
+The computation track distinguishes fixed byte patches, causal byte novelty,
+and proposed Shannon entropy. Its ragged results are the reconstructed CPU
+fixture only: 15/15 acceptance fixtures, 7/7 hardening suites, and the
+workload-specific 256,296 versus 526,336 allocated-byte comparison. No compiled
+WASM SIMD kernel, real WebGPU kernel, or physical-iPhone result is claimed.
+
+The interactive efficiency calculator accepts only visitor-entered counts and
+measurements; blank or zero denominators show `N/A`, and no sample measurement
+is prefilled or saved. Static homepage copies keep the full research summary and
+formulas readable without JavaScript. Existing Bigfoot, moth, and social-image
+assets remain unchanged; no holiday derivative was added without an approved
+exact asset.
+
+On 13 December, site typecheck, site tests, release-routing checks, and the
+headless PWA suite passed. The PWA suite covered all four routes with JavaScript
+enabled and disabled at 390 and 1,440 pixels, plus the 375-pixel no-JavaScript
+homepage, efficiency calculator N/A cases, and balanced desktop track layout.
+The rebuilt homepage JavaScript measured 516,119 transferred bytes on first
+load and still exceeds Vite's 500 kB advisory; this work did not attempt a broad
+bundle refactor. Production remains on older social metadata and the new social
+image still returns 404; no deployment or merge to `main` was performed.

@@ -134,19 +134,61 @@
         </section>
 
 <section id="efficiency-of-intelligence" class="static-panel" lang="en" aria-labelledby="efficiency-title">
+<p class="static-kicker">Research direction</p>
 <h2 id="efficiency-title">Efficiency of Intelligence</h2>
-<p>How much reliable intelligence can we produce within a finite computational and energy budget?</p>
-<p>Two equally necessary tracks: improve learning (eleven seeds, Seed 55 reproduction, training quality) and improve computation (direct UTF-8, fixed and entropy-based byte patches, ragged tensors, CPU, WASM SIMD and WebGPU). Integrate through Anchor, MathCore, ProofGate, human authorization and Ledger.</p>
-<p>Proposed training: eleven seeds at 600, 900, 1,200, 1,800 and 2,400 steps — 55 evaluation checkpoints and 26,400 total steps with a consistent continuation schedule. Historical held-out results remain frozen; fresh final testing is reserved.</p>
-<dl><dt><strong>Accuracy (A)</strong></dt><dd>Correct answers / total answers</dd>
-<dt><strong>Reliability (P)</strong></dt><dd>Correct complete pairs / total pairs</dd>
-<dt><strong>Unknown invention rate (U)</strong></dt><dd>Invented unknown values / unknown cases</dd>
-<dt><strong>Time efficiency (E)</strong></dt><dd>Correct complete answers / elapsed seconds</dd>
-<dt><strong>Memory efficiency (M)</strong></dt><dd>Correct complete answers / peak memory in MiB</dd>
-<dt><strong>Energy efficiency (B)</strong></dt><dd>Correct complete answers / measured joules</dd></dl>
-<h3>Reported evidence · CPU fixture</h3><p>Reported CPU reference: 15/15 acceptance checks and 7/7 hardening suites. For 64 patches, 1,000 rows and 64 float32 features, packed allocation was 256,296 bytes versus dense masked 526,336 bytes (51.3% less), with zero reported numerical difference against the scalar oracle. This is a reconstructed CPU fixture, not full-model inference. Seed 55 checkpoint hashes match the reproduction manifest; eleven-seed validation artifacts are recorded, not independently rerun here.</p>
-<p>Battery is Truth. Energy efficiency is N/A until joules are measured or calibrated. Battery percentage and elapsed time are proxies only. Record brightness, audio, concurrent workload, thermal state, repetitions and idle baseline. Report workload, accuracy, coverage, raw versus guarded outputs and units; zero denominators are N/A. Real SIMD, WebGPU, extended training, quantized integration and physical iPhone validation remain pending.</p>
-<p><a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-efficiency-of-intelligence.md">Research methodology</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">CPU reference evidence</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-byte-patching-runtime-roadmap.md">Byte patching roadmap</a></p>
+<p class="static-lead">How much reliable intelligence can we produce within a finite computational and energy budget?</p>
+<p>Learning quality and efficient computation are equally necessary; neither can stand in for the other.</p>
+<div class="static-grid">
+  <article class="static-panel" aria-labelledby="efficiency-learning-title">
+    <p class="static-kicker">Track A · Learning</p>
+    <h3 id="efficiency-learning-title">Improve what the model learns</h3>
+    <p>Keep direct UTF-8, frozen data splits, seed roles, and historical held-out results separate from new development experiments.</p>
+    <p><strong>Eleven-seed validation record:</strong> 395/528 exact answers, 132/264 complete pairs, and 2 numeric answers for unknown values across 11 seeds on the frozen 48-record validation split. The manifest states <code>split=validation</code> and <code>heldout_test_used=false</code>. This split informed checkpoint selection, so these are exploratory results, not a fresh test or a generalization claim.</p>
+    <p><strong>Proposed continuation — not run:</strong> 11 seeds at 600, 900, 1,200, 1,800, and 2,400 steps; 55 proposed checkpoints and 26,400 total steps with one consistent schedule. Historical held-out data stays frozen; reserve a fresh final test until choices are locked.</p>
+    <p><strong>Seed 55 historical selected test:</strong> 7/10 complete pairs on the synthetic benchmark. Across six historical seeds, 0/6 met the preregistered 9/10-pair target with no invented missing value. This is a bounded task result, not general-purpose performance.</p>
+    <details>
+      <summary>Seed 55 validation score and matching reproduction hashes</summary>
+      <p>On the same development split, Seed 55 scored 43/48 exact answers and 19/24 complete pairs. The reproduction matched the historical start checkpoint, selected checkpoint, and selection record byte-for-byte; this does not constitute an independent test.</p>
+      <dl>
+        <dt>Start checkpoint · SHA-256</dt><dd><code style="overflow-wrap:anywhere">a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a</code></dd>
+        <dt>Selected checkpoint · SHA-256</dt><dd><code style="overflow-wrap:anywhere">71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4</code></dd>
+        <dt>Selection record · SHA-256</dt><dd><code style="overflow-wrap:anywhere">efa7f82aefe228d1ac9a4336ab248d605426f79947123d8ccef9d417ef61e3e7</code></dd>
+      </dl>
+    </details>
+  </article>
+  <article class="static-panel" aria-labelledby="efficiency-computation-title">
+    <p class="static-kicker">Track B · Computation</p>
+    <h3 id="efficiency-computation-title">Spend computation carefully</h3>
+    <p>Compare direct UTF-8 byte processing with matched workloads, model budgets, output checks, and resource measurements. Patch boundaries do not prove answer correctness.</p>
+    <ul>
+      <li><strong>Fixed patches:</strong> deterministic byte-length baseline.</li>
+      <li><strong>Byte novelty:</strong> causal novelty-fraction boundary rule; not Shannon entropy or learned predictive uncertainty.</li>
+      <li><strong>Shannon entropy:</strong> separate proposed causal byte-probability rule, H = −Σ p log₂ p; not implemented in the ragged CPU reference.</li>
+    </ul>
+    <p><strong>Reconstructed ragged CPU fixture:</strong> 15/15 acceptance fixtures and 7/7 hardening suites. For 8 sequences, 64 patches, 1,000 rows, float32, feature width 64, packed allocation used 256,296 bytes versus 526,336 bytes for dense masked storage (51.3% fewer bytes); scalar-oracle maximum absolute difference was zero. This is not full-model inference or an energy result.</p>
+    <ul>
+      <li><strong>CPU:</strong> scalar and JavaScript-unrolled references were measured on one Node workload.</li>
+      <li><strong>WASM SIMD:</strong> no compiled ragged SIMD kernel; unsupported and not measured.</li>
+      <li><strong>WebGPU:</strong> no real device adapter or ragged kernel; mocked fallback checks only.</li>
+    </ul>
+  </article>
+</div>
+<section class="static-panel" aria-labelledby="efficiency-governance-title">
+  <h3 id="efficiency-governance-title">From local computation to governed action</h3>
+  <p>The goal is offline inference on a physical iPhone after explicit loading and hash verification of local weights, with clear interruption and recovery behavior and no silent cloud fallback. A model can propose; MathCore and ProofGate must validate; a trusted human must authorize the exact change before any Ledger commit. The browser prototype does not prove this production path.</p>
+  <p>Physical iPhone/Safari, VoiceOver, device performance, battery, thermal behavior, and measured joules remain unverified. Never convert battery percentage or elapsed time into energy.</p>
+</section>
+<section class="static-panel" aria-labelledby="efficiency-metrics-title">
+  <h3 id="efficiency-metrics-title">Illustrative efficiency calculator</h3>
+  <p>Interactive values are available when JavaScript is enabled. No values are prefilled or saved. Use one measured workload; unknown values stay unavailable.</p>
+  <dl>
+    <dt>Correct answers per second</dt><dd>Correct complete answers / measured elapsed seconds</dd>
+    <dt>Correct answers per MiB</dt><dd>Correct complete answers / measured peak memory in MiB</dd>
+    <dt>Correct answers per measured joule</dt><dd>Correct complete answers / measured joules</dd>
+  </dl>
+  <p>A missing or zero denominator is N/A. Battery percentage and elapsed time do not establish joules.</p>
+</section>
+<p><a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-efficiency-of-intelligence.md">Research methodology</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">CPU reference evidence</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-byte-patching-runtime-roadmap.md">Byte patching roadmap</a> · <a href="/labs/">Open Device Lab</a></p>
 </section>
 
         <nav class="static-journey-nav" aria-label="Learn Archon without JavaScript">

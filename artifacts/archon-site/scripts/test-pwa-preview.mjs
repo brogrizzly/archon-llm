@@ -664,6 +664,137 @@ try {
   assert.deepEqual([socialPreviewAudit.loadedWidth, socialPreviewAudit.loadedHeight], [1200, 680]);
   assert.equal(socialPreviewAudit.currentHeaderPage, "Home");
 
+  const { page: efficiencyAnchorPage, targetId: efficiencyAnchorTarget } = await newPage({
+    width: 1440,
+    height: 1000,
+  });
+  await navigateAndWaitForLoad(
+    efficiencyAnchorPage,
+    new URL("/#efficiency-of-intelligence", baseUrl).href,
+    "direct homepage efficiency section anchor",
+  );
+  await waitFor(
+    () => efficiencyAnchorPage.evaluate(`location.hash === '#efficiency-of-intelligence' && Boolean(document.querySelector('#efficiency-of-intelligence'))`),
+    "homepage efficiency section anchor target",
+  );
+  const desktopEfficiencyLayout = await efficiencyAnchorPage.evaluate(`(() => {
+    const grid = document.querySelector('[data-testid="efficiency-tracks"]');
+    const cards = [...(grid?.querySelectorAll('[data-testid^="card-efficiency-"]') ?? [])];
+    return {
+      columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+      cardWidths: cards.map((card) => card.getBoundingClientRect().width),
+      pageWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+    };
+  })()`);
+  assert.equal(desktopEfficiencyLayout.columns, 2);
+  assert.equal(desktopEfficiencyLayout.cardWidths.length, 2);
+  assert.ok(Math.abs(desktopEfficiencyLayout.cardWidths[0] - desktopEfficiencyLayout.cardWidths[1]) < 1);
+  assert.ok(desktopEfficiencyLayout.pageWidth <= desktopEfficiencyLayout.viewportWidth);
+  await browser.send("Target.closeTarget", { targetId: efficiencyAnchorTarget });
+  efficiencyAnchorPage.close();
+  const efficiencyCalculatorAudit = await onlinePage.evaluate(`(async () => {
+    const section = document.querySelector('#efficiency-of-intelligence');
+    const input = (id) => section?.querySelector('[data-testid="' + id + '"]');
+    const output = (id) => section?.querySelector('[data-testid="' + id + '"]')?.textContent?.trim();
+    const setValue = (element, value) => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      setter.call(element, value);
+      element.dispatchEvent(new Event('input', { bubbles: true }));
+      element.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const waitForRender = () => new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    );
+    const luminance = (value) => {
+      const [r, g, b] = value.match(/[\\d.]+/g).slice(0, 3).map((part) => Number(part) / 255);
+      const linear = (channel) => channel <= .04045
+        ? channel / 12.92
+        : ((channel + .055) / 1.055) ** 2.4;
+      return .2126 * linear(r) + .7152 * linear(g) + .0722 * linear(b);
+    };
+    const contrast = (foreground, background) => {
+      const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (values[0] + .05) / (values[1] + .05);
+    };
+    const timeInput = input('input-efficiency-elapsed-seconds');
+    const memoryInput = input('input-efficiency-peak-memory');
+    const energyInput = input('input-efficiency-measured-joules');
+    const answerInput = input('input-efficiency-correct-answers');
+    const initial = {
+      time: output('metric-time-efficiency'),
+      memory: output('metric-memory-efficiency'),
+      energy: output('metric-energy-efficiency'),
+    };
+    setValue(answerInput, '6');
+    setValue(timeInput, '2');
+    setValue(memoryInput, '3');
+    await waitForRender();
+    const measuredRates = {
+      time: output('metric-time-efficiency'),
+      memory: output('metric-memory-efficiency'),
+    };
+    setValue(memoryInput, '0');
+    await waitForRender();
+    const zeroMemory = output('metric-memory-efficiency');
+    const missingEnergy = output('metric-energy-efficiency');
+    setValue(energyInput, '0');
+    await waitForRender();
+    const zeroEnergy = output('metric-energy-efficiency');
+    setValue(energyInput, '12');
+    await waitForRender();
+    const measuredEnergy = output('metric-energy-efficiency');
+    setValue(timeInput, '0');
+    await waitForRender();
+    const zeroTime = output('metric-time-efficiency');
+    const learningCard = section?.querySelector('[data-testid="card-efficiency-learning"]');
+    const bodyText = learningCard?.querySelector('p');
+    const bodyStyle = bodyText ? getComputedStyle(bodyText) : null;
+    const cardStyle = learningCard ? getComputedStyle(learningCard) : null;
+    return {
+      section: Boolean(section),
+      language: section?.getAttribute('lang'),
+      trackCards: section?.querySelectorAll('[data-testid^="card-efficiency-"]').length ?? 0,
+      calculatorLabels: [answerInput, timeInput, memoryInput, energyInput].map((element) =>
+        element?.labels?.length ?? 0
+      ),
+      initial,
+      measuredRates,
+      zeroMemory,
+      missingEnergy,
+      zeroEnergy,
+      measuredEnergy,
+      zeroTime,
+      cardTextContrast: bodyStyle && cardStyle
+        ? contrast(bodyStyle.color, cardStyle.backgroundColor)
+        : null,
+      viewportWidth: window.innerWidth,
+      pageWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+    };
+  })()`);
+  assert.equal(efficiencyCalculatorAudit.section, true);
+  assert.equal(efficiencyCalculatorAudit.language, "en");
+  assert.equal(efficiencyCalculatorAudit.trackCards, 2);
+  assert.deepEqual(efficiencyCalculatorAudit.calculatorLabels, [1, 1, 1, 1]);
+  assert.deepEqual(efficiencyCalculatorAudit.initial, {
+    time: "N/A",
+    memory: "N/A",
+    energy: "N/A",
+  });
+  assert.deepEqual(efficiencyCalculatorAudit.measuredRates, {
+    time: "3.000 answers/s",
+    memory: "2.000 answers/MiB",
+  });
+  assert.equal(efficiencyCalculatorAudit.zeroMemory, "N/A");
+  assert.equal(efficiencyCalculatorAudit.missingEnergy, "N/A");
+  assert.equal(efficiencyCalculatorAudit.zeroEnergy, "N/A");
+  assert.equal(efficiencyCalculatorAudit.measuredEnergy, "0.500 answers/J");
+  assert.equal(efficiencyCalculatorAudit.zeroTime, "N/A");
+  assert.ok(efficiencyCalculatorAudit.cardTextContrast >= 4.5);
+  assert.ok(efficiencyCalculatorAudit.pageWidth <= efficiencyCalculatorAudit.viewportWidth);
+  assert.ok(efficiencyCalculatorAudit.bodyWidth <= efficiencyCalculatorAudit.viewportWidth);
+
   await clickElement(onlinePage, '[data-testid="button-journey-glossary"]');
   const glossaryOpenAudit = await onlinePage.evaluate(`({
     expanded: document.querySelector('[data-testid="button-journey-glossary"]')?.getAttribute('aria-expanded'),
@@ -1356,6 +1487,22 @@ try {
       languageRoundVisible: text.includes('English (UK), English (US), Spanish, French, Japanese, Korean and Ukrainian'),
        auditAndHashesVisible: text.includes('December 6 audit history') &&
          text.includes('776f966ce7dc') && text.includes('4ba92bd'),
+       efficiencySectionVisible: Boolean(main?.querySelector('#efficiency-of-intelligence[lang="en"]')),
+       efficiencyTracksVisible: main?.querySelectorAll('#efficiency-of-intelligence article').length === 2,
+       seed55EvidenceVisible: text.includes('7/10 complete pairs') &&
+         text.includes('a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a') &&
+         text.includes('71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4'),
+       validationScopeVisible: text.includes('395/528 exact answers') &&
+         text.includes('132/264 complete pairs') && text.includes('heldout_test_used=false'),
+       computationEvidenceVisible: text.includes('256,296 bytes') &&
+         text.includes('526,336 bytes') && text.includes('15/15') && text.includes('7/7'),
+       backendLimitsVisible: text.includes('no compiled ragged SIMD kernel') &&
+         text.includes('no real device adapter or ragged kernel'),
+       calculatorFormulasVisible: text.includes('Correct answers per measured joule') &&
+         text.includes('missing or zero denominator is N/A'),
+       governanceAndOfflineGoalsVisible: text.includes('trusted human must authorize') &&
+         text.includes('no silent cloud fallback') &&
+         text.includes('Physical iPhone/Safari, VoiceOver'),
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
       bodyWidth: document.body.scrollWidth,
@@ -1394,6 +1541,14 @@ try {
   assert.equal(staticHomeAudit.researchRoadmapVisible, true);
   assert.equal(staticHomeAudit.languageRoundVisible, true);
   assert.equal(staticHomeAudit.auditAndHashesVisible, true);
+  assert.equal(staticHomeAudit.efficiencySectionVisible, true);
+  assert.equal(staticHomeAudit.efficiencyTracksVisible, true);
+  assert.equal(staticHomeAudit.seed55EvidenceVisible, true);
+  assert.equal(staticHomeAudit.validationScopeVisible, true);
+  assert.equal(staticHomeAudit.computationEvidenceVisible, true);
+  assert.equal(staticHomeAudit.backendLimitsVisible, true);
+  assert.equal(staticHomeAudit.calculatorFormulasVisible, true);
+  assert.equal(staticHomeAudit.governanceAndOfflineGoalsVisible, true);
   await staticHomePage.evaluate(`document.querySelector('a[aria-label="Research and testing roadmap"]')?.focus()`);
   const researchLinkFocused = await staticHomePage.evaluate(
     `document.activeElement?.getAttribute('href') === '/evidence/'`,
