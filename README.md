@@ -39,13 +39,20 @@ explorer uses hypothetical inputs only; its default values are not Archon
 measurements. A WASM SIMD prototype is blocked by the absence of a WASM
 toolchain. See the [dated profile and stage details](docs/public-bpe-quantization-pilot.md#14-december-2026-profile-addendum).
 
-The inference suite passed 123/123 checks, and the targeted ragged-browser
+The inference suite passed 124/124 checks, and the targeted ragged-browser
 benchmark passed with no network requests or browser errors. The full PWA
 browser suite passed the four routes at mobile and desktop sizes with and
 without JavaScript, and completed one user-triggered local generation; it then
 failed at the offline-rollback assertion for restoring the immutable baseline
 runtime cap. Physical iPhone behavior remains untested. Full details are in the
 [14 December research addendum](docs/research/2026-12-13-archon-research-checkpoint.md#14-december-2026-inference-profile-addendum).
+
+The standard-library-only [Ablation Engine v0.1](docs/research/2026-12-14-ablation-engine-v0.1.md)
+records five unproven hypotheses and keeps ABL-0001 in draft. It does not invoke
+inference or training. Its dataset, model, seeds, runtime, budgets, and output
+measurements remain unselected; the 11-seed baseline hash is verified unchanged.
+GitHub `main` was last verified at `8e0a28a`; this ablation work is a local
+workspace checkpoint and has not been pushed or published.
 
 ## Research checkpoint — 13 December 2026
 

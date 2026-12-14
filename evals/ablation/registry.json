@@ -1,0 +1,368 @@
+{
+  "schema": "archon.g4lo.ablation-registry.v0.1",
+  "version": "0.1.0",
+  "notice": "Research hypotheses are unproven. Registry decisions never start execution.",
+  "hypotheses": [
+    {
+      "id": "H001",
+      "title": "Decoupled Triangle",
+      "status": "unproven",
+      "assessment": "untested",
+      "hypothesis": "For fixed triangle prompts and identical small-model outputs, an independent deterministic MathCore check can reduce incorrect accepted geometry without changing raw output bytes or rejecting correct answers.",
+      "null_hypothesis": "Independent MathCore validation does not reduce incorrect accepted geometry, changes candidate outputs, or rejects correct answers.",
+      "method": "Pair identical model requests and raw output digests; apply MathCore only to the candidate arm; score correctness later against independent ground truth that is never passed to the runtime validator.",
+      "falsification_criteria": [
+        "Any incorrect candidate is accepted by MathCore.",
+        "Any independently correct candidate is rejected.",
+        "Raw output digests differ between paired arms."
+      ],
+      "confounders": [
+        "Selection of easy or already validated triangle fixtures.",
+        "Ground-truth leakage into runtime validator inputs.",
+        "Timing noise and cache warm-up."
+      ]
+    },
+    {
+      "id": "H002",
+      "title": "Battery Is Truth",
+      "status": "unproven",
+      "assessment": "untested",
+      "hypothesis": "On a named physical device and matched workloads, measured internal battery change is a more useful resource boundary for correct complete answers than USB input energy or surface temperature.",
+      "null_hypothesis": "Internal battery observations do not reproducibly track the preregistered answer/resource outcomes better than the named comparison proxies.",
+      "method": "A later human-authorized physical-device protocol must separately record internal battery telemetry, USB input energy, surface temperature, correctness, elapsed time, and confounds; no software estimate substitutes for a device measurement.",
+      "falsification_criteria": [
+        "The preregistered association is absent or reverses across repeated matched workloads.",
+        "Battery observations are unavailable or too coarse to distinguish the preregistered outcomes; this blocks rather than supports the hypothesis."
+      ],
+      "confounders": [
+        "OS background activity and battery gauge quantization.",
+        "Charging state, screen brightness, radio state, and ambient conditions.",
+        "Surface temperature is not processor temperature."
+      ],
+      "physical_evidence_required": true
+    },
+    {
+      "id": "H003",
+      "title": "Rule of 11",
+      "status": "unproven",
+      "assessment": "untested",
+      "hypothesis": "For this frozen direct-UTF-8 validation task, a preregistered eleven-seed aggregate gives a less seed-sensitive screening direction than a single seed or post-hoc three-seed selection.",
+      "null_hypothesis": "The eleven-seed aggregate does not improve decision stability or uncertainty description over the preregistered smaller comparison.",
+      "method": "Use immutable seed-level validation records, explicit paired controls, and a preregistered leave-one-seed-out sensitivity description; do not inspect held-out records or treat the selected seeds as confirmatory.",
+      "falsification_criteria": [
+        "The direction reverses across leave-one-seed-out summaries under the preregistered rule.",
+        "The eleven-seed result does not improve the stated stability criterion over the smaller comparison."
+      ],
+      "confounders": [
+        "Validation informed historical checkpoint selection.",
+        "The low and median seeds are post-hoc selected, creating selection bias and regression-to-the-mean risk.",
+        "Seed count alone does not establish population representativeness."
+      ]
+    },
+    {
+      "id": "H004",
+      "title": "Intelligent Abstention",
+      "status": "unproven",
+      "assessment": "untested",
+      "hypothesis": "A preregistered abstention policy can reduce incorrect accepted answers while preserving correct answers and distinguishing appropriate from unnecessary abstentions.",
+      "null_hypothesis": "The policy does not reduce incorrect accepted answers without excessive unnecessary abstention or correct rejection.",
+      "method": "Report raw model abstention, validator rejection, and independent correctness as separate fields. Evaluate ground truth after runtime validation; never provide oracle labels to the validator.",
+      "falsification_criteria": [
+        "The preregistered incorrect-accepted threshold is exceeded.",
+        "The preregistered unnecessary-abstention or correct-rejection threshold is exceeded.",
+        "An always-abstain or reject-all policy satisfies the proposed unlock rules."
+      ],
+      "confounders": [
+        "Ground-truth ambiguity or leakage.",
+        "Answerability prevalence in the selected dataset.",
+        "A validator rejection is not learned model abstention."
+      ]
+    },
+    {
+      "id": "H005",
+      "title": "Direct UTF-8 versus BPE",
+      "status": "unproven",
+      "assessment": "untested",
+      "hypothesis": "Under a matched, preregistered data, parameter, training, and runtime budget, direct UTF-8 can improve the named task outcome relative to BPE.",
+      "null_hypothesis": "Direct UTF-8 does not improve the preregistered task outcome under matched budgets, or any apparent difference is explained by changed controls.",
+      "method": "Use matched seeds and controls; lock corpus, split, parameter budget, training horizon, optimizer, checkpoint selection, runtime, generation settings, and scoring before execution. Report all failures.",
+      "falsification_criteria": [
+        "The preregistered primary outcome fails its threshold under the matched design.",
+        "The observed direction is not stable across the preregistered seeds.",
+        "Any material control differs between arms."
+      ],
+      "confounders": [
+        "Tokenizer and context-length differences.",
+        "Data exposure, compute, or parameter-budget mismatch.",
+        "Checkpoint-selection and seed variability."
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "schema": "archon.g4lo.ablation-experiment.v0.1",
+      "id": "ABL-0001",
+      "revision": 1,
+      "parent_experiment_id": null,
+      "project": "Archon/G4LO",
+      "title": "Raw small-model output versus identical output with independent MathCore validation",
+      "lifecycle_status": "draft",
+      "hypotheses": [
+        "H001",
+        "H004"
+      ],
+      "hypothesis_assessments": {
+        "H001": {
+          "status": "untested",
+          "evidence": null
+        },
+        "H004": {
+          "status": "untested",
+          "evidence": null
+        }
+      },
+      "variables": {
+        "independent": [
+          "validator"
+        ],
+        "dependent": [
+          "correct_answers",
+          "incorrect_answers",
+          "appropriate_abstentions",
+          "unnecessary_abstentions",
+          "incorrect_accepted",
+          "correct_rejected",
+          "validation_overhead_ms",
+          "raw_output_digest_mismatches"
+        ],
+        "controlled": [
+          "model weight digest",
+          "prompt bytes and digest",
+          "dataset bytes, hash, split, and case order",
+          "seed IDs and repetitions",
+          "runtime, hardware, and backend",
+          "generation settings",
+          "independent correctness rubric"
+        ],
+        "confounders": [
+          "Warm-up and cache state",
+          "Dataset answerability prevalence",
+          "Scorer disagreement",
+          "Host scheduling and timer resolution"
+        ]
+      },
+      "arms": {
+        "control": {
+          "model": "existing small model; exact artifact not yet selected",
+          "weights_sha256": null,
+          "prompt_set_sha256": null,
+          "dataset_sha256": null,
+          "seed_ids": null,
+          "runtime": null,
+          "hardware": null,
+          "backend": null,
+          "generation_settings": null,
+          "validator": "none; preserve raw output"
+        },
+        "candidate": {
+          "model": "existing small model; exact artifact not yet selected",
+          "weights_sha256": null,
+          "prompt_set_sha256": null,
+          "dataset_sha256": null,
+          "seed_ids": null,
+          "runtime": null,
+          "hardware": null,
+          "backend": null,
+          "generation_settings": null,
+          "validator": "independent MathCore; preserve identical raw output"
+        }
+      },
+      "seeds": {
+        "values": null,
+        "repetitions": null,
+        "locked": false,
+        "note": "Not selected; lock the same values for both arms before registration."
+      },
+      "baseline": {
+        "id": "direct-utf8-eleven-seed-validation-2026-12-13",
+        "sha256": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4",
+        "scope": "Immutable project integrity reference only; not an outcome baseline for triangle validation."
+      },
+      "dataset": {
+        "id": null,
+        "sha256": null,
+        "split": null,
+        "record_count": null,
+        "heldout_flag": false,
+        "heldout_inspected_before_registration": false,
+        "selection_status": "not selected",
+        "note": "A triangle case set and independent scoring rubric must be selected and hashed before registration."
+      },
+      "provenance": {
+        "commit_sha": null,
+        "runtime": null,
+        "hardware": null,
+        "backend": null,
+        "physical_verified": false,
+        "physical_gate_required": false,
+        "evidence": []
+      },
+      "budgets": {
+        "max_training_steps": 0,
+        "max_wall_clock_ms": null,
+        "max_peak_memory_bytes": null,
+        "max_energy_joules": null,
+        "max_participant_minutes": null
+      },
+      "preregistration": {
+        "status": "draft thresholds; require human review before registration",
+        "metrics": [
+          {
+            "id": "correct_answers",
+            "unit": "count",
+            "population": "paired scored cases",
+            "direction": "higher_is_better"
+          },
+          {
+            "id": "incorrect_answers",
+            "unit": "count",
+            "population": "paired scored cases",
+            "direction": "lower_is_better"
+          },
+          {
+            "id": "appropriate_abstentions",
+            "unit": "count",
+            "population": "independently unanswerable cases",
+            "direction": "higher_is_better"
+          },
+          {
+            "id": "unnecessary_abstentions",
+            "unit": "count",
+            "population": "independently answerable cases",
+            "direction": "lower_is_better"
+          },
+          {
+            "id": "incorrect_accepted",
+            "unit": "count",
+            "population": "validator-accepted model answers",
+            "direction": "lower_is_better"
+          },
+          {
+            "id": "correct_rejected",
+            "unit": "count",
+            "population": "independently correct model answers",
+            "direction": "lower_is_better"
+          },
+          {
+            "id": "validation_overhead_ms",
+            "unit": "milliseconds",
+            "population": "paired cases",
+            "direction": "descriptive"
+          },
+          {
+            "id": "raw_output_digest_mismatches",
+            "unit": "count",
+            "population": "paired cases",
+            "direction": "lower_is_better"
+          },
+          {
+            "id": "sample_count",
+            "unit": "count",
+            "population": "paired cases",
+            "direction": "descriptive"
+          }
+        ],
+        "hard_stops": [
+          {
+            "metric": "incorrect_accepted",
+            "operator": ">",
+            "threshold": 0
+          },
+          {
+            "metric": "correct_rejected",
+            "operator": ">",
+            "threshold": 0
+          },
+          {
+            "metric": "unnecessary_abstentions",
+            "operator": ">",
+            "threshold": 0
+          },
+          {
+            "metric": "raw_output_digest_mismatches",
+            "operator": ">",
+            "threshold": 0
+          }
+        ],
+        "unlock_requirements": [
+          {
+            "metric": "correct_answers",
+            "operator": ">=",
+            "threshold": 1
+          },
+          {
+            "metric": "appropriate_abstentions",
+            "operator": ">=",
+            "threshold": 1
+          },
+          {
+            "metric": "incorrect_accepted",
+            "operator": "==",
+            "threshold": 0
+          },
+          {
+            "metric": "correct_rejected",
+            "operator": "==",
+            "threshold": 0
+          },
+          {
+            "metric": "raw_output_digest_mismatches",
+            "operator": "==",
+            "threshold": 0
+          },
+          {
+            "metric": "sample_count",
+            "operator": ">=",
+            "threshold": 2
+          }
+        ],
+        "uncertainty_method": "observed_range",
+        "notes": [
+          "These are proposed gates for human review, not observed results or execution authority.",
+          "Always-abstain, always-answer, and reject-all behavior must be tested as negative controls.",
+          "No composite score or significance test is registered.",
+          "Validation overhead is descriptive until a justified threshold is separately preregistered."
+        ]
+      },
+      "authorization": {
+        "decision": "pending",
+        "authorized_by": null,
+        "authorized_at": null,
+        "config_sha256": null
+      },
+      "results": {
+        "evidence_class": "unavailable",
+        "paired_results": [],
+        "case_records": [],
+        "metrics": {},
+        "raw_evidence_sha256": null,
+        "note": "No ABL-0001 outputs or measurements were collected."
+      },
+      "validation": {
+        "status": "not_run",
+        "schema": "pending",
+        "baseline": "pending",
+        "isolation": "pending",
+        "dataset": "pending",
+        "heldout": "pending",
+        "budgets": "pending",
+        "numerics": "pending",
+        "provenance": "pending",
+        "authorization": "pending"
+      },
+      "decision": null,
+      "events": [],
+      "event_head_sha256": null
+    }
+  ]
+}

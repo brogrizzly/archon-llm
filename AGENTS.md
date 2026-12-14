@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 13 December 2026
+**Status:** Working draft; updated 14 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -56,10 +56,11 @@ See `docs/research/december-10-consolidation-and-site-repair.md`. The 12 Decembe
 website audit corrected navigation, responsive layout, contrast, and Bigfoot
 social metadata. On 13 December, public `build-info.json` reported
 `1331101d8477`; the canonical Bigfoot Open Graph/Twitter image and its HTTP 200
-asset response were verified. GitHub `main` and `site/december-12-audit` were
-both at `8cafb59` when checked. The current December 13 research and Device Lab
-edits are local-only and are not in that public build. Do not claim this
-checkpoint has been pushed or published. See
+asset response were verified. On 14 December, GitHub `main` was verified at
+`8e0a28a`; the remote `site/december-12-audit` branch remains at `8cafb59`.
+The December 13 research and website changes are on `main`, but production still
+reports the older `1331101d8477` build. The current Ablation Engine v0.1
+workspace changes are local-only and have not been pushed or published. See
 `docs/research/2026-12-12-website-visual-audit.md` and
 `docs/research/2026-12-13-archon-research-checkpoint.md`.
 The direct UTF-8 eleven-seed report is frozen-validation evidence only
@@ -71,6 +72,14 @@ tensor results are from a specification-driven JavaScript CPU reconstruction,
 not original source, WASM SIMD, real WebGPU, full model inference, or physical
 iPhone measurements. Hybrid runs for 77, 88, 99, 101, and 111 remain proposed
 and were not launched.
+The standard-library-only Ablation Engine v0.1 records five unproven hypotheses
+and keeps ABL-0001 in draft. Its model, dataset, seeds, runtime, budgets, and
+outputs are unselected; it does not invoke inference or training. Synthetic
+tests do not alter the frozen eleven-seed report (SHA-256
+`0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4`), inspect
+held-out records, or unlock the 55-checkpoint queue. A local event hash chain
+is not tamper-proof, and the engine does not authenticate a human authorizer.
+See `docs/research/2026-12-14-ablation-engine-v0.1.md`.
 The D001 page is a manual JSON evidence recorder only; no iPhone measurements
 or energy values are present. Treat missing or zero metric denominators as N/A.
 USB input energy is not internal battery consumption, and surface temperature

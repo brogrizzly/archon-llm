@@ -60,6 +60,24 @@ test reached user-triggered local model generation but then failed at
 rollback check is not passing evidence. The actual output was a poor repetitive
 16-token completion. No physical iPhone was tested.
 
+## 14 December 2026 ablation engine addendum
+
+Added a standard-library-only JSON registry and deterministic validator for
+five unproven Archon/G4LO hypotheses. The synthetic decision engine separates
+the hypothesis assessment from `STOP` / `UNLOCK` / `ITERATE` engineering gates;
+`UNLOCK` means human review eligibility only. Canonical config hashes bind
+authorization metadata, and local append-only event chains are verifiable but
+not tamper-proof.
+
+ABL-0001 is a draft comparing existing small-model raw output with the same
+output plus independent MathCore validation, linked to H001 and H004. Its model,
+dataset, prompts, seeds, runtime, hardware, backend, budgets, and measured
+outputs remain unavailable and are represented as null. No execution was
+authorized or run. Proposed thresholds are written down but still require human
+review and registration. The 11-seed report remains unchanged; no held-out
+records were opened and the 55-checkpoint queue remains locked. See the
+[Ablation Engine v0.1 protocol](./2026-12-14-ablation-engine-v0.1.md).
+
 ## Current evidence at a glance
 
 | Area | Verified result | Scope and limit |

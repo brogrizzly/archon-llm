@@ -21,6 +21,10 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `python -m archon.train --run-dir archon/runs/pilot` — run the CPU pilot
 - In this Replit workspace, use `./.pythonlibs/bin/python` instead of `python`
   for those commands.
+- `./.pythonlibs/bin/python -m evals.ablation validate` — validate the
+  research-only ablation registry and frozen baseline hash
+- `./.pythonlibs/bin/python -m unittest archon.tests.test_ablation_engine -v`
+  — run its synthetic contract tests
 
 ## Stack
 
@@ -51,6 +55,8 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/research/2026-12-13-archon-research-checkpoint.md` — current direct-byte
   validation scope, Seed 55 matching hashes, CPU reference limits, proposed
   matched runs, and D001 evidence protocol
+- `docs/research/2026-12-14-ablation-engine-v0.1.md` — five unproven hypotheses,
+  the draft ABL-0001 protocol, gates, and evidence limits
 - `AGENTS.md` — contributor governance, current evidence, and open controls
 - `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work
@@ -106,11 +112,13 @@ manifest MIME was also incorrect. The workspace release server now serves the
 standalone math guide, JSON build-info, `application/manifest+json`, and exact
 pinned binary downloads. On 13 December, public `build-info.json` reported
 `1331101d8477`; the canonical Bigfoot Open Graph/Twitter image pointed to the
-expected asset, which returned HTTP 200. GitHub `main` and
-`site/december-12-audit` were at `8cafb59` when checked. The current December 13
-research and Device Lab edits are not pushed and are not included in the
-reported production build. iPhone Safari installation, VoiceOver, and all
-physical-device acceptance remain unverified.
+expected asset, which returned HTTP 200. On 14 December, GitHub `main` was
+verified at `8e0a28a`; the remote `site/december-12-audit` branch remains at
+`8cafb59`. The December 13 research and website changes are on `main`, but the
+public production build identity remains `1331101d8477`; no later publication
+was performed. The current Ablation Engine v0.1 workspace changes are not
+pushed. iPhone Safari installation, VoiceOver, and all physical-device
+acceptance remain unverified.
 Read
 [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
 for measured host/production results and limits. Do not claim physical-device
