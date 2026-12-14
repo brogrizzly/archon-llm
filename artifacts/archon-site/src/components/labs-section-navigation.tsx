@@ -4,6 +4,7 @@ const labSections = [
   { id: "device-study", label: "D001 iPhone record" },
   { id: "training-history", label: "Training history" },
   { id: "offline-model-lab", label: "Offline model bench" },
+  { id: "ragged-bench", label: "Ragged vs. dense CPU" },
   { id: "benchmark-lab", label: "F32 / INT8" },
   { id: "dynamic-patching", label: "Dynamic Patching" },
   { id: "backpropagation-lab", label: "Backpropagation" },
@@ -52,7 +53,7 @@ export function LabsSectionNavigation() {
       const threshold =
         (header?.getBoundingClientRect().height ?? 0) +
         nav.getBoundingClientRect().height +
-        12;
+        20;
       const atPageBottom =
         window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       let current = sections[0].id;

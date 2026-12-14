@@ -73,10 +73,11 @@ for (const heading of fivePartHeadings) {
   const count = [...html.matchAll(new RegExp(`<h3>${heading}</h3>`, "g"))].length;
   assert.equal(
     count,
-    cardIds.length + 1,
-    `${heading} must appear in each math card and the Backpropagation research card.`,
+    cardIds.length + 1 + (heading === "Define" ? 1 : 0),
+    `${heading} must preserve the existing cards and the new proposed ragged reference content.`,
   );
 }
+assert.match(html, /id="dynamic-ragged-tensors-title">Dynamic-length ragged tensors \(proposed reference\)<\/h2>/);
 
 const glossaryEntries = [...glossary.matchAll(/^- \*\*(.+?):\*\* (.+)$/gm)].map(
   ([, term, definition]) => ({ term, definition }),

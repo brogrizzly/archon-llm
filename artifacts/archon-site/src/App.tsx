@@ -12,6 +12,7 @@ import { LabsSectionNavigation } from '@/components/labs-section-navigation';
 import { DeviceStudyRecorder } from '@/components/device-study-recorder';
 import { EfficiencyCalculator } from '@/components/efficiency-calculator';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
+import { RaggedCpuBenchmark } from '@/components/ragged-cpu-benchmark';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -1145,6 +1146,7 @@ function LabsPage({
             </p>
           </div>
         </section>
+        <RaggedCpuBenchmark />
         <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the selected local experiment…</div>}>
             <G4loQuantizedExercise
               offlineShellReadiness={offlineShellReadiness}
@@ -1246,6 +1248,7 @@ function AppContent() {
       targetId === "device-study" ||
       targetId === "training-history" ||
       targetId === "offline-model-lab" ||
+      targetId === "ragged-bench" ||
       targetId === "iphone-install-guide" ||
       targetId === "g4lo-math" ||
       targetId === "benchmark-lab" ||
@@ -1304,6 +1307,7 @@ function AppContent() {
     "backpropagation-lab",
     "offline-phone-slice-01",
     "offline-model-lab",
+    "ragged-bench",
     "iphone-install-guide",
     "g4lo-math",
   ]);

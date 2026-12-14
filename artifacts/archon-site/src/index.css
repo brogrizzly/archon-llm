@@ -1179,7 +1179,7 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   scrollbar-width: thin;
 }
 
-.archon-site :where(#offline-model-lab, #benchmark-lab, #dynamic-patching, #backpropagation-lab, #offline-phone-slice-01, #iphone-install-guide, #device-study, #training-history) {
+.archon-site :where(#offline-model-lab, #ragged-bench, #benchmark-lab, #dynamic-patching, #backpropagation-lab, #offline-phone-slice-01, #iphone-install-guide, #device-study, #training-history) {
   scroll-margin-top: calc(var(--archon-header-height, 0px) + var(--archon-labs-subnav-height, 0px) + 1rem);
 }
 

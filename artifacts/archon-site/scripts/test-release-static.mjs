@@ -344,10 +344,11 @@ assert.match(labs, /id="iphone-install-guide"/);
 assert.doesNotMatch(labs, /<script\b/i, "Static Lab explanation must read without JavaScript.");
 const labsSectionNav = labs.match(/<nav aria-label="Device Lab sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
 const labsSectionOrder = [...labsSectionNav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
-assert.deepEqual(labsSectionOrder.slice(0, 8), [
+assert.deepEqual(labsSectionOrder.slice(0, 9), [
   "device-study",
   "training-history",
   "offline-model-lab",
+  "ragged-bench",
   "benchmark-lab",
   "dynamic-patching",
   "backpropagation-lab",
@@ -358,6 +359,7 @@ const labsDomOrder = [
   "device-study",
   "training-history",
   "offline-model-lab",
+  "ragged-bench",
   "benchmark-lab",
   "dynamic-patching",
   "backpropagation-lab",
@@ -419,6 +421,25 @@ assert.match(math, /class="brand-square" aria-hidden="true">A/);
 assert.match(math, /href="\.\.\/labs\/#archon-chat" aria-label="Open Archon chat using the local model"/);
 assert.match(math, /rel="icon" type="image\/svg\+xml" href="\.\.\/favicon\.svg"/);
 assert.match(math, /href="#accessibility-controls">Aa Access/);
+const mathHeaderNavigation = math.match(/<nav class="site-nav" aria-label="Archon sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+assert.equal([...mathHeaderNavigation.matchAll(/<a\b/g)].length, 4, "Math must keep four route links beside the brand.");
+assert.match(math, /class="site-nav"[\s\S]*?<a href="\.\/" aria-current="page">Math guide<\/a>/);
+assert.match(math, /<a class="access-link" href="#accessibility-controls">Aa Access<\/a>/);
+assert.match(math, /\.site-nav a\[aria-current="page"\]\s*\{[^}]*border-color:\s*var\(--lime\)/);
+assert.match(math, /id="dynamic-ragged-tensors"/);
+assert.match(math, /Dynamic-length ragged tensors \(proposed reference\)/);
+assert.match(math, /packed bytes = total_rows \* d \* b \+ \(num_patches \+ 1\) \* offset_bytes/);
+assert.match(math, /dense bytes = num_patches \* max_patch_len \* d \* b/);
+assert.match(math, /\[3, 5, 2, 7\]/);
+assert.match(math, /37<\/code>; dense bytes are <code>4×7×1×1 = 28/);
+assert.match(math, /256,296 bytes/);
+assert.match(math, /526,336 bytes/);
+assert.match(math, /51\.3% reduction/);
+assert.match(math, /Maximum absolute difference from the scalar oracle was <strong>0<\/strong>/);
+assert.match(math, /15\/15 CPU-reference fixtures and 7\/7 hardening suites/);
+assert.match(math, /Shannon-entropy idea remains proposed, not implemented or validated/);
+assert.match(math, /href="\.\.\/labs\/#ragged-bench"/);
+assert.match(math, /href="\.\.\/evidence\/#current-research-plan"/);
 assert.match(math, /href="\.\.\/evidence\/"/);
 assert.match(math, /href="\.\.\/labs\/"/);
 assert.match(math, /src="\.\.\/assets\/runway-msc-bigfoot-decal-144\.webp"/);
@@ -475,6 +496,13 @@ assert.match(evidence, /Archon × G4LO Offline Phone Slice 01 — One Triangle/)
 assert.match(evidence, /HYPOTHESIZED/);
 assert.match(evidence, /href="\.\.\/labs\/#offline-phone-slice-01"/);
 assert.match(labs, /id="offline-phone-slice-01"/);
+assert.match(labs, /id="ragged-bench"/);
+assert.match(labs, /Ragged vs\. Dense CPU Reference Bench/);
+assert.match(labs, /JS CPU reference only · not WASM SIMD, not WebGPU, not physical iPhone telemetry\./);
+assert.match(labs, /256,296 packed vs 526,336 dense allocated representation bytes/);
+assert.match(labs, /Original chat-supplied row values were not recovered/);
+assert.match(labs, /href="\.\.\/math\/#dynamic-ragged-tensors"/);
+assert.match(labs, /href="\.\.\/evidence\/#current-research-plan"/);
 assert.match(labs, /data-testid="offline-phone-slice-static"/);
 assert.match(labs, /archon\.triangle\.v1/);
 assert.match(labs, /A=\(0,0\); B=\(4,0\); C=\(0,3\)/);
