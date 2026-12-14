@@ -4,6 +4,106 @@
 **Checkpoint:** Public CC0 BPE smoke-test pilot, seed 7331, 94,528 parameters
 **Date:** 4 December 2026
 
+## 14 December 2026 profile addendum
+
+This dated addendum profiles the existing public BPE checkpoint without
+retraining it or changing its weights. The original 4 December export and
+comparison results below remain historical evidence.
+
+The bounded harness uses the public `g4lo-01` evaluation prompt (39 tokens in
+the JavaScript runtime, 16 generated tokens). It records the prompt hash, never
+prints the prompt or output, and verifies both downloaded bundle pins before
+running. The public F32 and INT8-stored files and source checkpoint hashes match
+the checked-in manifest. Both candidates produced the same output hash,
+`ed0ccc952310b909d2aec382b31811acb7153c5745e043174d62e1fd0fb5ebd7`; this is
+output agreement for one deliberately poor repeated-text completion, not
+correctness or quality evidence.
+
+### Shared JavaScript runtime, measured on Node
+
+The profiler invokes the same `verifyAndLoadPublicBpeBundle` and
+`generateLocalOutput` functions used by the browser worker. Timings below are
+from one Node 24.24.0 / Linux x64 host run. They are not browser-engine or
+iPhone measurements. Load timing starts after the harness reads the source
+file; it includes pin/size checks, hashing, metadata validation, and tensor
+materialization. The one cold generation is followed by five warm generations.
+
+| Candidate | Bundle bytes | Retained model tensor arrays | Load total | Bundle hash | Metadata/layout validation | Tensor materialization and finite checks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| F32 | 384,120 | 378,112 bytes | 25.09 ms | 13.16 ms | 8.21 ms | 3.68 ms |
+| INT8-stored | 108,472 | 100,864 bytes | 7.44 ms | 3.45 ms | 3.52 ms | 0.42 ms |
+
+The 420-byte tokenizer token-array total is shared. Retained model array bytes
+count exact typed-array payload sizes; they exclude parsed metadata objects,
+temporary allocations, browser worker transfers, and peak process memory. The
+loader's `preflightChecksMs` were 0.03 ms (F32) and 0.05 ms (INT8-stored).
+
+| Candidate | Warm median prefill | Warm median decode loop | Warm median prompt validation/tokenization | Warm median output validation/UTF-8 decode | Warm median total | Warm median first token |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| F32 | 14.40 ms | 7.08 ms | 0.03 ms | 0.03 ms | 21.18 ms | 14.63 ms |
+| INT8-stored | 13.39 ms | 6.98 ms | 0.03 ms | 0.02 ms | 20.44 ms | 13.42 ms |
+
+One cold generation measured 64.28 ms total for F32 and 62.52 ms for
+INT8-stored. The cold stage values varied sharply between candidates, so one
+cold sample is not a ranking or stable estimate. The INT8-stored arrays still
+dequantize for floating-point model operations; the comparison does not measure
+native INT8 arithmetic.
+
+### Independent Python CPU path
+
+`archon/runs/pilot/inference.pt` has SHA-256
+`34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593`, matching
+the public source checkpoint. Its tokenizer hash also matches the public
+manifest. On the same host and prompt, the Python output hash matched both
+JavaScript outputs. Python ran with 3.13.11, PyTorch 2.15.0+cpu, and four Torch
+threads.
+
+| Python stage | One cold load |
+| --- | ---: |
+| Read manifest/tokenizer, parse, and `torch.load` | 63.61 ms |
+| Provenance validation | 0.12 ms |
+| Model construction, state-dict copy, and finite checks (combined) | 373.43 ms |
+| Checkpoint SHA-256 pass | 4.07 ms |
+
+The checkpoint file is 387,241 bytes; the model parameter arrays total 378,112
+bytes. The cold generation measured 407.79 ms, including 406.30 ms in model
+forward calls. Five warm runs had a 19.45 ms median total, of which model
+forward calls used 18.43 ms. Prompt validation was 0.16 ms, tokenization
+0.14 ms, input tensor initialization 0.01 ms, argmax plus `.item()` 0.16 ms,
+output validation/UTF-8 decoding 0.10 ms, and sequence growth 0.32 ms. The
+repeated `torch.cat` calls allocated 6,080 bytes of new output-tensor payload
+across this 16-step run; this is not a peak-memory measurement. The cold
+forward path includes startup effects and should not be compared with the warm
+median.
+
+### Bottleneck finding and limits
+
+No ragged segment reduction appears on the public model's inference path. The
+browser runtime tokenizes a prompt, runs transformer prefill, and performs
+autoregressive cached steps; the Python path calls the full model again for
+each token and extends the token tensor with `torch.cat`. Neither path calls
+the ragged CPU reducer. The Device Lab's bounded JSON patching is data-only and
+is not passed into this model runtime. Therefore, the ragged reduction is not
+shown to be on the critical path, and these measurements do not justify a
+ragged-kernel optimization.
+
+The homepage Amdahl explorer is explicitly hypothetical: its default 50%
+runtime fraction and 4× kernel speedup are user-adjustable assumptions, not
+measured Archon values. The formula does not feed benchmark timings into its
+controls. GCC is available, but this workspace has no `clang`, `emcc`,
+`wasm-ld`, `wasm-opt`, `wasm-tools`, or Rust toolchain. A standalone WASM SIMD
+prototype was therefore blocked; no compiled SIMD result exists. No WebGPU
+ragged kernel, physical-device result, battery/energy result, or process
+peak-memory measurement was collected.
+
+The profile callbacks are opt-in and do not change generated output. The
+instrumented JavaScript runtime is also exercised in the browser regression
+flow for real user-triggered public inference; the stage timings above remain
+host-side Node measurements. See
+[`archon/profile_inference.py`](../archon/profile_inference.py) and
+[`profile-public-bpe-runtime.ts`](../lib/archon-inference/scripts/profile-public-bpe-runtime.ts)
+for repeatable local profiling.
+
 ## What was exported
 
 The public `inference.pt` checkpoint was read on the host with PyTorch's

@@ -39,6 +39,37 @@ class ByteInferenceTests(unittest.TestCase):
     def setUp(self) -> None:
         self.codec = Utf8ByteCodec()
 
+    def test_opt_in_profile_preserves_output_and_reports_separate_stages(self) -> None:
+        without_profile = ScriptedModel([ord("A"), self.codec.eos_id])
+        with_profile = ScriptedModel([ord("A"), self.codec.eos_id])
+        profiles: list[dict[str, float | int]] = []
+
+        ordinary = generate_text(without_profile, self.codec, "prompt", 2)
+        profiled = generate_text(
+            with_profile,
+            self.codec,
+            "prompt",
+            2,
+            on_profile=profiles.append,
+        )
+
+        self.assertEqual(profiled, ordinary)
+        self.assertEqual(len(profiles), 1)
+        profile = profiles[0]
+        self.assertGreater(profile["input_validation_ms"], 0)
+        self.assertGreaterEqual(profile["prompt_tokenization_ms"], 0)
+        self.assertGreaterEqual(profile["model_forward_ms"], 0)
+        self.assertGreaterEqual(profile["argmax_and_item_sync_ms"], 0)
+        self.assertGreaterEqual(
+            profile["output_validation_and_utf8_decode_ms"], 0
+        )
+        self.assertGreater(profile["sequence_growth_output_tensor_bytes"], 0)
+        self.assertEqual(profile["generated_model_steps_including_eos"], 2)
+        self.assertEqual(
+            profile["input_token_count"],
+            len(self.codec.encode("prompt")[:-1]),
+        )
+
     def test_valid_multibyte_character_can_span_generated_ids(self) -> None:
         model = ScriptedModel([0xE2, 0x82, 0xAC, self.codec.eos_id])
 

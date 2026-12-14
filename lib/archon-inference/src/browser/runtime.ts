@@ -149,6 +149,28 @@ export interface LocalGenerationResult {
   readonly tokenCount: number;
 }
 
+export interface PublicBpeBundleLoadProfile {
+  readonly preflightChecksMs: number;
+  readonly bundleHashMs: number;
+  readonly metadataAndTensorLayoutValidationMs: number;
+  readonly tensorLoadAndFiniteValidationMs: number;
+  readonly totalMs: number;
+  readonly inputBytes: number;
+  readonly modelTensorArrayBytes: number;
+  readonly tokenizerTokenArrayBytes: number;
+}
+
+export interface LocalGenerationProfile {
+  readonly runLimitValidationMs: number;
+  readonly promptValidationAndTokenizationMs: number;
+  readonly prefillMs: number;
+  readonly decodeLoopMs: number;
+  readonly outputValidationAndUtf8DecodeMs: number;
+  readonly totalMs: number;
+  readonly inputTokenCount: number;
+  readonly generatedTokenCount: number;
+}
+
 interface LayerCache {
   readonly keys: Float32Array;
   readonly values: Float32Array;
@@ -475,7 +497,11 @@ function parsePublicBpeTokenizer(value: unknown): BrowserTokenizer {
 export async function verifyAndLoadPublicBpeBundle(
   input: ArrayBuffer,
   expectation: PublicBpeBundleExpectation,
+  onProfile?: (profile: PublicBpeBundleLoadProfile) => void,
 ): Promise<ArchonBrowserModel> {
+  const profileStartedAt = onProfile ? performance.now() : null;
+  const elapsedSince = (start: number | null) =>
+    start === null ? 0 : performance.now() - start;
   const expectedPins = [
     PUBLIC_BPE_BUNDLE_PINS.reference,
     PUBLIC_BPE_BUNDLE_PINS.quantized,
@@ -498,11 +524,14 @@ export async function verifyAndLoadPublicBpeBundle(
   ) {
     return failBundle("public BPE bundle length is invalid or exceeds one MiB.");
   }
+  const bundleHashStartedAt = onProfile ? performance.now() : null;
   const bundleSha256 = await sha256(input);
+  const bundleHashMs = elapsedSince(bundleHashStartedAt);
   if (bundleSha256 !== expectation.sha256) {
     return failBundle("public BPE bundle SHA-256 does not match its pinned manifest.");
   }
 
+  const metadataStartedAt = onProfile ? performance.now() : null;
   const bytes = new Uint8Array(input);
   const view = new DataView(input);
   if (bytes.byteLength < 8) return failBundle("header prefix is truncated.");
@@ -691,6 +720,9 @@ export async function verifyAndLoadPublicBpeBundle(
     return failBundle("tensor payload length does not match the declared tensors.");
   }
 
+  const metadataAndTensorLayoutValidationMs =
+    elapsedSince(metadataStartedAt);
+  const tensorLoadStartedAt = onProfile ? performance.now() : null;
   const tensors = new Map<string, BrowserTensor>();
   const readF32 = (name: string, shape: readonly number[]): Float32Array => {
     const item = tensorEntries.get(name);
@@ -732,6 +764,40 @@ export async function verifyAndLoadPublicBpeBundle(
     } else {
       tensors.set(name, readF32(name, shape));
     }
+  }
+  let modelTensorArrayBytes = 0;
+  for (const tensor of tensors.values()) {
+    modelTensorArrayBytes +=
+      tensor instanceof Float32Array
+        ? tensor.byteLength
+        : tensor.values.byteLength + tensor.scales.byteLength;
+  }
+  const tokenizerTokenArrayBytes =
+    tokenizer.kind === "byte-bpe"
+      ? tokenizer.tokenBytes.reduce(
+          (total, tokenBytes) => total + tokenBytes.byteLength,
+          0,
+        )
+      : 0;
+  if (onProfile && profileStartedAt !== null) {
+    const tensorLoadAndFiniteValidationMs = elapsedSince(tensorLoadStartedAt);
+    const totalMs = elapsedSince(profileStartedAt);
+    onProfile(
+      Object.freeze({
+        preflightChecksMs:
+          totalMs -
+          bundleHashMs -
+          metadataAndTensorLayoutValidationMs -
+          tensorLoadAndFiniteValidationMs,
+        bundleHashMs,
+        metadataAndTensorLayoutValidationMs,
+        tensorLoadAndFiniteValidationMs,
+        totalMs,
+        inputBytes: input.byteLength,
+        modelTensorArrayBytes,
+        tokenizerTokenArrayBytes,
+      }),
+    );
   }
   return Object.freeze({
     tensors,
@@ -1414,8 +1480,13 @@ export function generateLocalOutput(
   options: {
     readonly onFirstToken?: (durationMs: number) => void;
     readonly maxGeneratedTokens?: number;
+    readonly onProfile?: (profile: LocalGenerationProfile) => void;
   } = {},
 ): LocalGenerationResult {
+  const profileStartedAt = options.onProfile ? performance.now() : null;
+  const elapsedSince = (start: number | null) =>
+    start === null ? 0 : performance.now() - start;
+  const runLimitValidationStartedAt = profileStartedAt;
   const maxGeneratedTokens =
     options.maxGeneratedTokens ?? model.maxGeneratedTokens;
   if (
@@ -1427,13 +1498,19 @@ export function generateLocalOutput(
       "Per-run generation cap must be between one and the verified model cap.",
     );
   }
+  const runLimitValidationMs = elapsedSince(runLimitValidationStartedAt);
   const startedAt = performance.now();
+  const promptStartedAt = options.onProfile ? performance.now() : null;
   const promptIds = encodePrompt(model, prompt);
+  const promptValidationAndTokenizationMs = elapsedSince(promptStartedAt);
+  const prefillStartedAt = options.onProfile ? performance.now() : null;
   const { caches, logits: initialLogits } = prefill(model, promptIds);
+  const prefillMs = elapsedSince(prefillStartedAt);
   let logits = initialLogits;
   const tokenIds: number[] = [];
   let finishReason: LocalGenerationResult["finishReason"] = "cap";
 
+  const decodeLoopStartedAt = options.onProfile ? performance.now() : null;
   for (let index = 0; index < maxGeneratedTokens; index += 1) {
     const tokenId = argmax(logits);
     if (index === 0) {
@@ -1448,14 +1525,31 @@ export function generateLocalOutput(
       logits = step(model, tokenId, caches);
     }
   }
+  const decodeLoopMs = elapsedSince(decodeLoopStartedAt);
 
   if (finishReason !== "eos") {
     finishReason =
       model.tokenizer.kind === "byte-bpe" ? "max_new_tokens" : "cap";
   }
+  const outputStartedAt = options.onProfile ? performance.now() : null;
   const text = decodeOutput(model, tokenIds);
+  const outputValidationAndUtf8DecodeMs = elapsedSince(outputStartedAt);
   if (text === null) {
     finishReason = "invalid_output";
+  }
+  if (options.onProfile && profileStartedAt !== null) {
+    options.onProfile(
+      Object.freeze({
+        runLimitValidationMs,
+        promptValidationAndTokenizationMs,
+        prefillMs,
+        decodeLoopMs,
+        outputValidationAndUtf8DecodeMs,
+        totalMs: elapsedSince(profileStartedAt),
+        inputTokenCount: promptIds.length,
+        generatedTokenCount: tokenIds.length,
+      }),
+    );
   }
   return Object.freeze({
     tokenIds: Object.freeze(tokenIds),

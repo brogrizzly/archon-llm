@@ -367,5 +367,16 @@ describe("Archon × G4LO Offline Phone Slice 01 — One Triangle", () => {
         : null,
     };
     assert.equal((await runTriangleReplay(changed)).deterministic, false);
+
+    const nonFinite = {
+      ...receipt,
+      candidate: receipt.candidate
+        ? { ...receipt.candidate, area: Number.NaN }
+        : null,
+    };
+    await assert.rejects(
+      runTriangleReplay(nonFinite),
+      /Canonical state cannot contain non-finite numbers/,
+    );
   });
 });
