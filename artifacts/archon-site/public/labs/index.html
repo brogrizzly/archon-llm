@@ -65,6 +65,7 @@
           <a href="#device-study">D001 iPhone record</a>
           <a href="#training-history">Training history</a>
           <a href="#offline-model-lab">Offline model bench</a>
+          <a href="#ragged-bench">Ragged vs. dense CPU</a>
           <a href="#benchmark-lab">F32 and INT8 comparison</a>
           <a href="#dynamic-patching">Dynamic Patching</a>
           <a href="#backpropagation-lab">Backpropagation Lab</a>
@@ -98,6 +99,17 @@
           <p><strong>Files are not bundled with the page.</strong> Choose files already on this device. The selected runner checks its format, dimensions, byte length and SHA-256 before inference. No model runs until you press its run or compare button.</p>
           <p>Changing a stored file changes the experiment. Preserve the original files and hashes when repeating a result.</p>
           <p><a href="#benchmark-lab">Continue to comparison details</a></p>
+        </section>
+
+        <section id="ragged-bench" class="static-panel" aria-labelledby="ragged-bench-static-title" data-testid="ragged-bench-static">
+          <p class="eyebrow">Local JavaScript CPU reference · no benchmark network calls</p>
+          <h2 id="ragged-bench-static-title">Ragged vs. Dense CPU Reference Bench</h2>
+          <p>With JavaScript enabled, the browser offers canonical, December 13 same-shape, and bounded custom workloads. It validates offsets and allocation caps before creating typed-array inputs, then compares sum, mean, or max on identical ragged and dense-masked values. This no-JavaScript document preserves the method and historical evidence; it does not fabricate a timing.</p>
+          <p><strong>JS CPU reference only · not WASM SIMD, not WebGPU, not physical iPhone telemetry.</strong></p>
+          <p><strong>Formula:</strong> packed bytes = total_rows * d * b + (num_patches + 1) * offset_bytes. Dense bytes = num_patches * max_patch_len * d * b.</p>
+          <p>Canonical lengths [3,5,2,7], d=1, INT8, and 4-byte offsets give 37 packed bytes vs 28 dense formula bytes. The formula-only count excludes sequence offsets and a dense validity mask; the interactive bench reports these separately.</p>
+          <p>The dated 13 December CPU reconstruction reports 8 sequences, 64 patches, 1,000 rows, d=64 FP32: 256,296 packed vs 526,336 dense allocated representation bytes, a 51.3% reduction, and zero maximum absolute difference vs its scalar oracle. Its 15/15 fixture and 7/7 hardening counts describe the reconstructed CPU reference. Original chat-supplied row values were not recovered, so the browser’s same-shape fixed-seed run is not an exact reproduction of that archived sample.</p>
+          <p>Fixed patches and causal byte-novelty segmentation are separate from proposed, unimplemented Shannon-entropy patching. The browser run measures JavaScript CPU wall time, not total process memory, battery, energy, or thermal state. <a href="../math/#dynamic-ragged-tensors">Read the formulas and historical scope</a>. <a href="../evidence/#current-research-plan">Review current evidence</a>.</p>
         </section>
 
         <section id="benchmark-lab" aria-labelledby="benchmark-title">

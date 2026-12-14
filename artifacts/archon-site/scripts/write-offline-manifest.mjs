@@ -255,6 +255,7 @@ const coreReaderFiles = [
   "build-info.json",
   "models/archon-bpe-manifest.json",
   "assets/runway-msc-bigfoot-decal-144.webp",
+  "assets/december-update-bigfoot.webp",
   "images/brand/Morgan-Moth-Still.webp",
   ...referencedAppAssets,
 ];

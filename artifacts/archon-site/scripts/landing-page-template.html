@@ -20,6 +20,10 @@
   .static-reader .static-lead { font-size: clamp(1.1rem, 4vw, 1.4rem); font-weight: 700; }
   .static-reader .static-hypothesis { max-width: 68ch; margin: .5rem 0 1rem; border-left: 2px solid #ff927e; padding-left: .75rem; color: #b8c3c2; }
   .static-reader .static-hypothesis strong { color: #ffb19f; }
+  .static-reader .december-update-figure { max-width: 13rem; margin: 0 auto; border: 1px solid #79d5cf; padding: .35rem; background: #0b0e11; }
+  .static-reader .december-update-figure img { display: block; width: 100%; height: auto; }
+  .static-reader .december-update-figure figcaption { padding: .35rem .2rem .1rem; color: #d1dc72; font: .72rem/1.4 ui-monospace, monospace; text-align: center; }
+  .static-reader .current-update-intro { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; align-items: start; gap: 1rem; }
   .static-reader .static-panel { margin-top: 1rem; padding: 1rem; border: 1px solid #36565a; background: #10363b; }
   .static-reader .static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
   .static-reader .static-destinations { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1rem 0; }
@@ -51,6 +55,7 @@
   .static-reader figure { max-width: 560px; margin: 1rem auto 0; }
   .static-reader figure img { display: block; width: 100%; height: auto; }
   @media (max-width: 767px) { .static-reader h1 { font-size: clamp(2.2rem, 8.8vw, 2.8rem); } }
+  @media (max-width: 600px) { .static-reader .current-update-intro { grid-template-columns: minmax(0, 1fr); } .static-reader .december-update-figure { max-width: min(100%, 18rem); } }
   @media (max-width: 420px) { .static-reader header { align-items: flex-start; } }
 </style>
 <a class="static-skip-link" href="#static-reading">Skip to main content</a>
@@ -79,7 +84,13 @@
   <section id="current-home-research" class="static-panel" lang="en" aria-labelledby="current-home-research-title">
     <p class="static-kicker">Current research · 13 December 2026</p>
     <h2 id="current-home-research-title">Current research checkpoint</h2>
-    <p class="static-lead">Learning quality and efficient computation are equally necessary. The 11-seed report is validation-only; the ragged result is a reconstructed CPU reference. No physical-device energy or performance result is available.</p>
+    <div class="current-update-intro">
+      <p class="static-lead">Learning quality and efficient computation are equally necessary. The 11-seed report is validation-only; the ragged result is a reconstructed CPU reference. No physical-device energy or performance result is available.</p>
+      <figure class="december-update-figure">
+        <img src="/assets/december-update-bigfoot.webp" alt="Bigfoot carries the Morgan Company sign in a Santa hat, with holiday lights and a pink moth." width="2048" height="1890" loading="lazy" decoding="async">
+        <figcaption>December update artwork</figcaption>
+      </figure>
+    </div>
     <div class="static-grid">
       <article class="static-panel">
         <p class="static-kicker">Track A · Learning</p>

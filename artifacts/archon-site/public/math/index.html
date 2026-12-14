@@ -57,15 +57,16 @@
         padding-block-start: env(safe-area-inset-top);
         padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
       }
-      .header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
-      .brand-group { display: flex; align-items: center; gap: 0.6rem; }
+      .header-row { width: 100%; max-width: 90rem; display: flex; align-items: center; justify-content: flex-start; gap: 1rem; padding: 0.75rem 0.75rem; }
+      .brand-group { display: flex; flex: 0 0 auto; align-items: center; gap: 0.65rem; }
       .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--cream); font-weight: 750; text-decoration: none; letter-spacing: -0.04em; }
       .brand-square { display: inline-grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.25rem/1 ui-monospace, monospace; }
       .brand-wordmark { font: 800 1.35rem/1 ui-monospace, monospace; letter-spacing: -0.08em; }
       .brand-mascot { width: 4.5rem; height: 2.75rem; object-fit: contain; }
-      .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-      .site-nav a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: 0.4rem 0.65rem; border: 1px solid var(--line); text-decoration: none; }
+      .site-nav { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+      .site-nav a, .access-link { display: inline-flex; min-height: 2.75rem; align-items: center; padding: 0.4rem 0.65rem; border: 1px solid var(--line); text-decoration: none; }
       .site-nav a[aria-current="page"] { border-color: var(--lime); color: var(--cream); }
+      .access-link { flex: 0 0 auto; margin-left: auto; }
       .accessibility-controls { margin: 0 0 1.5rem; padding: 0.75rem 1rem; border: 1px solid var(--line); background: var(--panel); }
       .accessibility-controls summary { min-height: 2.75rem; display: flex; align-items: center; }
       .accessibility-controls form { display: grid; gap: 0.75rem; padding-top: 0.75rem; }
@@ -147,11 +148,24 @@
        .footer { margin-top: 2rem; padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--muted); }
       .footer-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.2rem; }
 
+      @media (min-width: 40rem) {
+        .header-row { padding-inline: 1.25rem; }
+      }
+      @media (min-width: 48rem) {
+        .header-row { padding-inline: 3rem; padding-block: 1.25rem; }
+      }
+      @media (min-width: 64rem) {
+        .header-row { padding-inline: 7.4%; }
+      }
       @media (max-width: 36rem) {
         .wrap { width: min(100% - 1.25rem, 74rem); }
-        .header-row { align-items: flex-start; flex-direction: column; gap: 0.65rem; }
-        .site-nav { width: 100%; }
-        .site-nav a { flex: 1 1 auto; justify-content: center; }
+        .header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.65rem; }
+        .brand-group { min-width: 0; gap: 0.4rem; }
+        .brand-wordmark { font-size: 1.15rem; }
+        .brand-mascot { width: 3.75rem; height: 2.4rem; }
+        .site-nav { grid-column: 1 / -1; grid-row: 2; width: 100%; gap: 0.35rem; }
+        .site-nav a { flex: 1 1 calc(50% - 0.35rem); justify-content: center; padding-inline: 0.35rem; text-align: center; }
+        .access-link { grid-column: 2; grid-row: 1; justify-self: end; margin-left: 0; padding-inline: 0.5rem; }
         dl { grid-template-columns: 1fr; }
         dt { padding-bottom: 0; border-bottom: 0; }
         dd { padding-top: 0.25rem; }
@@ -169,16 +183,15 @@
       <div class="wrap header-row">
         <div class="brand-group">
           <a class="brand" href="../labs/#archon-chat" aria-label="Open Archon chat using the local model"><span class="brand-square" aria-hidden="true">A</span></a>
-          <a class="brand" href="../" aria-label="Archon home"><span class="brand-wordmark">archon.</span></a>
-          <img class="brand-mascot" src="../assets/runway-msc-bigfoot-decal-144.webp" alt="" aria-hidden="true" width="144" height="88">
+          <a class="brand" href="../" aria-label="Archon home"><span class="brand-wordmark">archon.</span><img class="brand-mascot" src="../assets/runway-msc-bigfoot-decal-144.webp" alt="" aria-hidden="true" width="144" height="88"></a>
         </div>
         <nav class="site-nav" aria-label="Archon sections">
           <a href="../">Home</a>
           <a href="../evidence/">Research &amp; testing</a>
           <a href="../labs/">Device Lab</a>
           <a href="./" aria-current="page">Math guide</a>
-          <a href="#accessibility-controls">Aa Access</a>
         </nav>
+        <a class="access-link" href="#accessibility-controls">Aa Access</a>
       </div>
     </header>
 
@@ -223,6 +236,7 @@
             <li><a href="#authority">Correlated authority</a></li>
             <li><a href="#correlation-model">Proposed correlation model</a></li>
             <li><a href="#backprop-research">Backpropagation research</a></li>
+            <li><a href="#dynamic-ragged-tensors">Dynamic-length ragged tensors</a></li>
             <li><a href="#model-evidence">Model evidence</a></li>
             <li><a href="#glossary">Glossary</a></li>
             <li><a href="#ledger">Evidence ledger</a></li>
@@ -616,6 +630,50 @@ At η=.05, raw candidate=(1.7,.8), Lx=.09, Ly=2.1609</pre>
             <p><code>B=(E,M,T,S,H)</code> keeps energy, peak memory, elapsed time, storage and heat separate. Gain is <code>Lx(old)-Lx(new)</code>; gain/second and gain/joule require explicitly measured positive denominators. Missing phone readings remain unknown. The finite Pareto set is tangent projection, F32 patches A/B, Q6.3 and Q6.4—not a universal ranking.</p>
             <p><strong>Requested / implemented / tested:</strong> the named fixtures and browser paths are tested in the workspace. <strong>Deployed:</strong> this checkpoint is in GitHub and the workspace preview only; no production deployment or fresh public audit was performed. Physical iPhone, Safari, VoiceOver, battery, thermal and native INT8 tests remain pending or unsupported.</p>
             <p><a href="../labs/#backpropagation-lab">Read the static Device Lab equations and results</a>. <a href="../evidence/#december-7-completeness">Open the website traceability status</a>. <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/december-7-master-traceability.md">Open the complete checklist and named test evidence</a>.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="dynamic-ragged-tensors" class="math-card" aria-labelledby="dynamic-ragged-tensors-title">
+        <header>
+          <p class="eyebrow">Proposed reference · CPU representation evidence</p>
+          <h2 id="dynamic-ragged-tensors-title">Dynamic-length ragged tensors (proposed reference)</h2>
+          <span class="status-tag">JS CPU REFERENCE · NOT AN ACCELERATOR CLAIM</span>
+        </header>
+        <div class="five-parts">
+          <section class="part">
+            <h3>Define</h3>
+            <p>For a values-only ragged representation plus one 32-bit offset per patch boundary, compare its input bytes with a dense padded value array. Let <code>b</code> be bytes per value, <code>d</code> feature width, and <code>offset_bytes</code> the offset width.</p>
+            <div class="equation-region" tabindex="0" role="region" aria-label="Ragged and dense byte formulas">
+              <pre>packed bytes = total_rows * d * b + (num_patches + 1) * offset_bytes
+dense bytes = num_patches * max_patch_len * d * b</pre>
+              <p class="scroll-hint">The formula-only count excludes sequence-offset metadata and a dense validity mask.</p>
+            </div>
+          </section>
+          <section class="part">
+            <h3>Calculate · canonical lengths</h3>
+            <p>For lengths <code>[3, 5, 2, 7]</code>, total rows are 17 and there are four patches. At <code>d=1</code>, INT8 (<code>b=1</code>), and four-byte offsets, packed bytes are <code>17×1×1 + (4+1)×4 = 37</code>; dense bytes are <code>4×7×1×1 = 28</code>.</p>
+            <p>The formula's 37/28 figures are not full allocator or total-process memory. The browser bench separately counts sequence offsets and its dense validity mask; its canonical full-input arrays therefore have different byte totals.</p>
+          </section>
+          <section class="part">
+            <h3>Calculate · 13 December workload</h3>
+            <p>The dated report records eight sequences, 64 patches, 1,000 rows, <code>d=64</code>, FP32 (<code>b=4</code>), seed <code>20261212</code>, and 25 warm runs. Its reported packed representation used <strong>256,296 bytes</strong>; dense masked storage used <strong>526,336 bytes</strong>, a <strong>51.3% reduction</strong> relative to dense. Maximum absolute difference from the scalar oracle was <strong>0</strong>.</p>
+            <p>The archived total includes packed patch and sequence offsets and the dense validity mask. The original chat-supplied row values and source were not recovered; these are historical results from the explicitly spec-driven CPU reconstruction, not a claim that this browser preset reproduces the archived values or timing.</p>
+            <p>The reconstruction report records 15/15 CPU-reference fixtures and 7/7 hardening suites passing. These acceptance counts do not establish SIMD, WebGPU, model-inference, or phone performance.</p>
+          </section>
+          <section class="part">
+            <h3>Separate patching methods</h3>
+            <ul>
+              <li><strong>Fixed patches:</strong> deterministic boundaries from a fixed length or byte limit.</li>
+              <li><strong>Byte novelty:</strong> deterministic causal segmentation from a byte-novelty fraction; it is not entropy.</li>
+              <li><strong>Shannon entropy:</strong> a proposed alternative based on symbol probabilities; it is not implemented in the current patching lab.</li>
+            </ul>
+            <p>The existing fixed and byte-novelty paths do not change trained model weights. The Shannon-entropy idea remains proposed, not implemented or validated.</p>
+          </section>
+          <section class="part">
+            <h3>Disclose and continue</h3>
+            <p>This is a JavaScript CPU reference. It is not compiled WASM SIMD, a real WebGPU ragged kernel, full-model inference, or physical iPhone telemetry. The browser lab measures its own local JavaScript wall time and does not measure total process memory, battery, energy, or thermal behavior.</p>
+            <p><a href="../labs/#ragged-bench">Open the Ragged vs. Dense CPU Reference Bench</a>. <a href="../evidence/#current-research-plan">Review the current research checkpoint and evidence scope</a>.</p>
           </section>
         </div>
       </section>

@@ -12,6 +12,7 @@ import { LabsSectionNavigation } from '@/components/labs-section-navigation';
 import { DeviceStudyRecorder } from '@/components/device-study-recorder';
 import { EfficiencyCalculator } from '@/components/efficiency-calculator';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
+import { RaggedCpuBenchmark } from '@/components/ragged-cpu-benchmark';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -584,12 +585,25 @@ function ResearchPage() {
             <h2 id="current-research-plan-title" className="mt-2 text-2xl font-bold sm:text-3xl">
               Two equal tracks toward useful, verified offline inference
             </h2>
-            <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">
-              Learning quality and computation efficiency are both required.
-              These are task-limited results and a research plan, not a claim
-              that Archon is generally capable, safe, energy-efficient, or
-              validated on a phone.
-            </p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:items-start">
+              <p className="max-w-3xl leading-7 text-morgan-muted">
+                Learning quality and computation efficiency are both required.
+                These are task-limited results and a research plan, not a claim
+                that Archon is generally capable, safe, energy-efficient, or
+                validated on a phone.
+              </p>
+              <figure className="december-update-figure mx-auto w-full max-w-[13rem]">
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/december-update-bigfoot.webp`}
+                  alt="Bigfoot carries the Morgan Company sign in a Santa hat, with holiday lights and a pink moth."
+                  width="2048"
+                  height="1890"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>December update artwork</figcaption>
+              </figure>
+            </div>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               <article className="min-w-0 border border-morgan-line bg-morgan-page p-4 sm:p-5" data-testid="current-learning-track">
                 <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-cyan">Track A · Learning</p>
@@ -1132,6 +1146,7 @@ function LabsPage({
             </p>
           </div>
         </section>
+        <RaggedCpuBenchmark />
         <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the selected local experiment…</div>}>
             <G4loQuantizedExercise
               offlineShellReadiness={offlineShellReadiness}
@@ -1233,6 +1248,7 @@ function AppContent() {
       targetId === "device-study" ||
       targetId === "training-history" ||
       targetId === "offline-model-lab" ||
+      targetId === "ragged-bench" ||
       targetId === "iphone-install-guide" ||
       targetId === "g4lo-math" ||
       targetId === "benchmark-lab" ||
@@ -1291,6 +1307,7 @@ function AppContent() {
     "backpropagation-lab",
     "offline-phone-slice-01",
     "offline-model-lab",
+    "ragged-bench",
     "iphone-install-guide",
     "g4lo-math",
   ]);
@@ -1359,12 +1376,25 @@ function AppContent() {
             <h2 id="current-home-research-title" className="mt-2 text-2xl font-bold sm:text-3xl">
               Current research checkpoint
             </h2>
-            <p className="mt-2 max-w-3xl leading-7 text-morgan-muted">
-              Learning quality and efficient computation are equally necessary.
-              The 11-seed report is validation-only; the ragged result is a
-              reconstructed CPU reference. No physical-device energy or
-              performance result is available.
-            </p>
+            <div className="mt-2 grid gap-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:items-start">
+              <p className="max-w-3xl leading-7 text-morgan-muted">
+                Learning quality and efficient computation are equally necessary.
+                The 11-seed report is validation-only; the ragged result is a
+                reconstructed CPU reference. No physical-device energy or
+                performance result is available.
+              </p>
+              <figure className="december-update-figure mx-auto w-full max-w-[13rem]">
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/december-update-bigfoot.webp`}
+                  alt="Bigfoot carries the Morgan Company sign in a Santa hat, with holiday lights and a pink moth."
+                  width="2048"
+                  height="1890"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>December update artwork</figcaption>
+              </figure>
+            </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <article className="border border-morgan-line p-4">
                 <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-cyan">Track A · Learning</p>

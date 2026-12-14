@@ -79,6 +79,21 @@ async function reloadAndWaitForLoad(page, description) {
   );
 }
 
+function collectConsoleErrors(page) {
+  return page.events
+    .filter((event) =>
+      event.method === "Runtime.exceptionThrown" ||
+      (event.method === "Runtime.consoleAPICalled" && event.params?.type === "error") ||
+      (event.method === "Log.entryAdded" && event.params?.entry?.level === "error"),
+    )
+    .map((event) =>
+      event.params?.exceptionDetails?.text ??
+      event.params?.entry?.text ??
+      event.params?.args?.[0]?.value ??
+      "browser error",
+    );
+}
+
 async function getJson(url, init) {
   const response = await fetch(url, init);
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
@@ -1233,9 +1248,9 @@ try {
     "measured wrapped Device Lab header height",
   );
   const labNavigationAudit = await directLabsPage.evaluate(`(() => {
-    const ids = ['device-study', 'training-history', 'offline-model-lab', 'benchmark-lab', 'dynamic-patching', 'backpropagation-lab', 'offline-phone-slice-01', 'iphone-install-guide'];
+    const ids = ['device-study', 'training-history', 'offline-model-lab', 'ragged-bench', 'benchmark-lab', 'dynamic-patching', 'backpropagation-lab', 'offline-phone-slice-01', 'iphone-install-guide'];
     const links = [...document.querySelectorAll('[data-testid="labs-section-navigation"] a')];
-    const ordered = links.slice(0, 8).map((link) => link.getAttribute('href'));
+    const ordered = links.slice(0, 9).map((link) => link.getAttribute('href'));
     const positions = ids.map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? null);
     const header = document.querySelector('.labs-site-header');
     const nav = document.querySelector('[data-testid="labs-section-navigation"]');
@@ -1313,6 +1328,32 @@ try {
     focused: document.activeElement?.id === 'iphone-install-guide'
   })`);
   assert.deepEqual(sameHashGuideAudit, { open: true, hash: "#iphone-install-guide", focused: true });
+
+  const { page: directIphoneGuidePage, targetId: directIphoneGuideTarget } = await newPage({
+    url: new URL("/labs/#iphone-install-guide", baseUrl).href,
+    width: 390,
+    height: 844,
+  });
+  const directIphoneGuideAudit = await waitFor(
+    () => directIphoneGuidePage.evaluate(`(() => {
+      const summary = document.querySelector('#iphone-install-guide');
+      const details = summary?.closest('details');
+      if (location.hash !== '#iphone-install-guide' || !details?.open) return null;
+      return {
+        open: details.open,
+        focused: document.activeElement === summary,
+        pageWidth: document.documentElement.scrollWidth,
+        viewportWidth: innerWidth,
+      };
+    })()`),
+    "fresh direct iPhone setup hash opens before scrolling",
+  );
+  assert.equal(directIphoneGuideAudit.open, true);
+  assert.equal(directIphoneGuideAudit.focused, true);
+  assert.ok(directIphoneGuideAudit.pageWidth <= directIphoneGuideAudit.viewportWidth);
+  assert.deepEqual(collectConsoleErrors(directIphoneGuidePage), []);
+  await browser.send("Target.closeTarget", { targetId: directIphoneGuideTarget });
+  directIphoneGuidePage.close();
 
   await directLabsPage.send("Page.navigate", {
     url: new URL("/labs/#offline-phone-slice-01", baseUrl).href,
@@ -1446,6 +1487,102 @@ try {
     await directLabsPage.evaluate(`document.querySelector('[data-testid="result-triangle-session-activation"]')?.textContent`),
     /rolled back in this session/,
   );
+
+  await directLabsPage.send("Page.navigate", {
+    url: new URL("/labs/#ragged-bench", baseUrl).href,
+  });
+  await waitFor(
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('#ragged-bench [data-testid="ragged-bench-run"]') && location.hash === '#ragged-bench')`),
+    "direct ragged CPU benchmark section",
+  );
+  const raggedActionContrast = await directLabsPage.evaluate(`(() => {
+    const button = document.querySelector('[data-testid="ragged-bench-run"]');
+    if (!button) return null;
+    const style = getComputedStyle(button);
+    const rgb = (value) => value.match(/[\\d.]+/g)?.map(Number).slice(0, 3) ?? [];
+    const luminance = (value) => {
+      const [r, g, b] = rgb(value).map((component) => component / 255).map((channel) =>
+        channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4
+      );
+      return .2126 * r + .7152 * g + .0722 * b;
+    };
+    const pair = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a);
+    return {
+      color: style.color,
+      background: style.backgroundColor,
+      contrast: (pair[0] + .05) / (pair[1] + .05),
+      disclaimer: document.querySelector('[data-testid="ragged-bench-disclaimer"]')?.innerText,
+      scrollMarginTop: getComputedStyle(document.querySelector('#ragged-bench')).scrollMarginTop,
+    };
+  })()`);
+  assert.deepEqual(raggedActionContrast && {
+    color: raggedActionContrast.color,
+    background: raggedActionContrast.background,
+  }, { color: "rgb(11, 14, 17)", background: "rgb(184, 199, 111)" });
+  assert.ok(raggedActionContrast.contrast >= 4.5);
+  assert.equal(raggedActionContrast.disclaimer, "JS CPU reference only · not WASM SIMD, not WebGPU, not physical iPhone telemetry.");
+  assert.ok(Number.parseFloat(raggedActionContrast.scrollMarginTop) > 0);
+
+  await sleep(300);
+  const requestCountBeforeRaggedRun = directLabsPage.events.filter((event) => event.method === "Network.requestWillBeSent").length;
+  await clickElement(directLabsPage, '[data-testid="ragged-bench-run"]');
+  await waitFor(
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="ragged-bench-results"]'))`),
+    "canonical ragged CPU benchmark result",
+  );
+  const canonicalRaggedResult = await directLabsPage.evaluate(`document.querySelector('[data-testid="ragged-bench-results"]')?.innerText`);
+  assert.match(canonicalRaggedResult, /37 bytes packed vs 28 bytes dense/);
+  assert.match(canonicalRaggedResult, /49 bytes packed incl\. patch\/sequence offsets vs 56 bytes dense incl\. validity mask/);
+  assert.match(canonicalRaggedResult, /Exact scalar parity\s+Yes/);
+
+  await directLabsPage.evaluate(`(() => {
+    const preset = document.querySelector('#ragged-bench-preset');
+    preset.value = 'december-13';
+    preset.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => directLabsPage.evaluate(`document.querySelector('[data-testid="ragged-bench-preview"]')?.innerText.includes('64 patches · 1,000 rows · d=64 · FP32')`),
+    "December 13 dimensions and seed shown for the fresh deterministic run",
+  );
+  const decemberFixtureDisclosure = await directLabsPage.evaluate(`document.querySelector('#ragged-bench')?.innerText.includes('not an exact reproduction of the December 13 sample')`);
+  assert.equal(decemberFixtureDisclosure, true);
+  await clickElement(directLabsPage, '[data-testid="ragged-bench-run"]');
+  await waitFor(
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="ragged-bench-results"]'))`),
+    "December 13 same-shape ragged CPU benchmark result",
+  );
+  const decemberRaggedResult = await directLabsPage.evaluate(`document.querySelector('[data-testid="ragged-bench-results"]')?.innerText`);
+  assert.match(decemberRaggedResult, /256,296 bytes/);
+  assert.match(decemberRaggedResult, /526,336 bytes/);
+  assert.match(decemberRaggedResult, /51\.3%/);
+  assert.match(decemberRaggedResult, /Exact scalar parity\s+Yes/);
+  const requestCountAfterRaggedRuns = directLabsPage.events.filter((event) => event.method === "Network.requestWillBeSent").length;
+  assert.equal(requestCountAfterRaggedRuns, requestCountBeforeRaggedRun, "The browser-local CPU benchmark must not make network calls.");
+
+  await directLabsPage.evaluate(`(() => {
+    const preset = document.querySelector('#ragged-bench-preset');
+    preset.value = 'custom';
+    preset.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => directLabsPage.evaluate(`Boolean(document.querySelector('#ragged-custom-sequences'))`),
+    "bounded custom ragged controls",
+  );
+  await directLabsPage.evaluate(`(() => {
+    const input = document.querySelector('#ragged-custom-sequences');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '9');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(
+    () => directLabsPage.evaluate(`document.querySelector('[data-testid="ragged-bench-preview"]')?.innerText.includes('Input rejected before buffers are allocated')`),
+    "invalid custom cap rejected before benchmark buffers",
+  );
+  assert.equal(
+    await directLabsPage.evaluate(`document.querySelector('[data-testid="ragged-bench-run"]')?.disabled`),
+    true,
+  );
+  assert.deepEqual(collectConsoleErrors(directLabsPage), []);
   await browser.send("Target.closeTarget", { targetId: directLabsTarget });
   directLabsPage.close();
   await navigateAndWaitForLoad(onlinePage, baseUrl, "return from evidence to homepage");
@@ -1835,14 +1972,14 @@ try {
       path: "/labs/",
       key: "labs",
       heading: "Offline model bench.",
-      required: ["D001 iPhone evidence notebook", "Training history", "Dequantized F32 compute"],
-      noJavaScriptRequired: ["D001 iPhone evidence notebook", "Training history", "Dequantized F32 compute", "54,096-parameter count pilot", "Backpropagation Lab", "One Triangle", "Independent reproduction is mandatory"],
+      required: ["D001 iPhone evidence notebook", "Training history", "Dequantized F32 compute", "Ragged vs. Dense CPU Reference Bench", "JS CPU reference only"],
+      noJavaScriptRequired: ["D001 iPhone evidence notebook", "Training history", "Dequantized F32 compute", "Ragged vs. Dense CPU Reference Bench", "not WASM SIMD", "54,096-parameter count pilot", "Backpropagation Lab", "One Triangle", "Independent reproduction is mandatory"],
     },
     {
       path: "/math/",
       key: "math",
       heading: "Archon math and evidence",
-      required: ["Battery is Truth", "B=(E,M,T,S,H)", "Anchor"],
+      required: ["Battery is Truth", "B=(E,M,T,S,H)", "Anchor", "Dynamic-length ragged tensors (proposed reference)", "256,296 bytes", "526,336 bytes"],
     },
   ];
   const routeVisualAudits = [];
@@ -1885,6 +2022,16 @@ try {
         const audit = await waitFor(
           () => page.evaluate(`(() => {
             const main = document.querySelector('main');
+            const header = document.querySelector('header');
+            const headerNav = header?.querySelector('nav[aria-label="Archon sections"], nav.site-header-research-nav');
+            const headerLinks = [...(headerNav?.querySelectorAll('a') ?? [])];
+            const access = [...(header?.querySelectorAll('summary, a, button') ?? [])]
+              .find((element) => element.innerText?.replace(/\\s+/g, ' ').trim() === 'Aa Access');
+            const activeLink = headerNav?.querySelector('a[aria-current="page"]');
+            const brandGroup = header?.querySelector('.brand-mark, .brand-group');
+            const wordmark = header?.querySelector('.brand-wordmark');
+            const mascot = [...(header?.querySelectorAll('img') ?? [])]
+              .find((image) => image.src.includes('bigfoot'));
             const headings = main ? [...main.querySelectorAll('h1,h2,h3')] : [];
             const firstHeading = headings[0];
             const journey = document.querySelector('[data-testid="journey-stage-navigation"], .static-journey-nav');
@@ -1898,6 +2045,27 @@ try {
               viewportWidth: window.innerWidth,
                hasSkipLink: Boolean(document.querySelector('a[href="#main"], a[href="#route-reading"], a[href="#static-reading"], a[href="#static-title"]')),
                currentPageCount: document.querySelectorAll('header nav a[aria-current="page"]').length,
+              headerNavigationCount: headerLinks.length,
+              headerNavigationLabels: headerLinks.map((link) => link.textContent.trim()),
+              accessLabel: access?.innerText?.replace(/\\s+/g, ' ').trim() ?? '',
+              accessOutsideNavigation: Boolean(access && !headerNav?.contains(access)),
+              headerBrand: Boolean(brandGroup && wordmark?.textContent?.trim() === 'archon.'),
+              headerMascotLoaded: Boolean(mascot && mascot.naturalWidth > 0),
+              activeBorderColor: activeLink ? getComputedStyle(activeLink).borderTopColor : '',
+              headerGeometry: (() => {
+                const headerRect = header?.getBoundingClientRect();
+                const brandRect = brandGroup?.getBoundingClientRect();
+                const navRect = headerNav?.getBoundingClientRect();
+                const accessRect = access?.getBoundingClientRect();
+                return {
+                  headerRight: headerRect?.right ?? null,
+                  brandBottom: brandRect?.bottom ?? null,
+                  navTop: navRect?.top ?? null,
+                  navRight: navRect?.right ?? null,
+                  accessLeft: accessRect?.left ?? null,
+                  accessRight: accessRect?.right ?? null,
+                };
+              })(),
               homeEvidenceOrder: homeEvidence && journey
                 ? Boolean(homeEvidence.compareDocumentPosition(journey) & Node.DOCUMENT_POSITION_FOLLOWING)
                 : true,
@@ -1916,11 +2084,29 @@ try {
           })()`),
           `${spec.path} ${width}px visible content`,
         );
+        audit.consoleErrors = collectConsoleErrors(page);
         assert.equal(audit.title, spec.heading, `${spec.path} must preserve its canonical first heading.`);
         assert.equal(audit.headingLevel, "H1", `${spec.path} must begin with an H1.`);
         assert.equal(audit.h1Count, 1, `${spec.path} must have one page-level H1.`);
         assert.equal(audit.hasSkipLink, true, `${spec.path} must provide a skip link.`);
         assert.equal(audit.currentPageCount, 1, `${spec.path} must visibly and semantically mark exactly one current top-level route.`);
+        if (javascriptEnabled) {
+          assert.equal(audit.headerNavigationCount, 4, `${spec.path} must show the same four route links.`);
+          assert.deepEqual(audit.headerNavigationLabels, ["Home", "Research & testing", "Device Lab", "Math guide"]);
+          assert.equal(audit.accessLabel, "Aa Access", `${spec.path} must keep Aa Access visible.`);
+          assert.equal(audit.accessOutsideNavigation, true, `${spec.path} must keep Aa Access separate from the four route links.`);
+          assert.equal(audit.headerBrand, true, `${spec.path} must show the A mark and archon. wordmark.`);
+          assert.equal(audit.headerMascotLoaded, true, `${spec.path} must load the Morgan Bigfoot/MSC artwork.`);
+          assert.equal(audit.activeBorderColor, "rgb(184, 199, 111)", `${spec.path} active route must use the shared lime border.`);
+          assert.deepEqual(audit.consoleErrors, [], `${spec.path} must not emit browser console errors.`);
+          if (width > 767) {
+            assert.ok(audit.headerGeometry.accessLeft >= audit.headerGeometry.navRight - 1, `${spec.path} Aa Access should sit to the right of the route links.`);
+          }
+          if (spec.path === "/math/" && width <= 767) {
+            assert.ok(audit.headerGeometry.accessRight >= audit.headerGeometry.headerRight - 16, "Math Aa Access should stay at the far right on mobile.");
+            assert.ok(audit.headerGeometry.navTop >= audit.headerGeometry.brandBottom - 1, "Math route links should move below the brand on mobile.");
+          }
+        }
         assert.equal(audit.logoHome, true, `${spec.path} branding must link home.`);
         assert.equal(audit.mascotLoaded, true, `${spec.path} must render the Bigfoot artwork with the A wordmark.`);
         assert.ok(audit.navigation.some((link) => link.href === "/evidence/"), `${spec.path} needs a research link.`);
@@ -1945,6 +2131,9 @@ try {
           currentPageCount: audit.currentPageCount,
           homeEvidenceOrder: audit.homeEvidenceOrder,
         });
+      }
+      if (spec.path === "/labs/" && javascriptEnabled) {
+        assert.ok(audit.text.includes("Ragged vs. Dense CPU Reference Bench"));
       }
       await browser.send("Target.closeTarget", { targetId });
       page.close();
@@ -2114,7 +2303,7 @@ try {
   assert.equal(directMathLoad.firstPartyScriptCount, 0);
   assert.equal(directMathLoad.stylesheetCount, 0);
   assert.equal(directMathLoad.mainLandmark, true);
-  assert.equal(directMathLoad.cardCount, 10);
+  assert.equal(directMathLoad.cardCount, 11);
   assert.equal(directMathLoad.mathCount, 13);
   assert.equal(await staticMathPage.evaluate("Boolean(document.querySelector('#backprop-research'))"), true);
   await reloadAndWaitForLoad(staticMathPage, "direct /math/ reload with JavaScript disabled");
@@ -2126,7 +2315,7 @@ try {
   assert.equal(directMathReload.heading, "Archon math and evidence");
   assert.equal(directMathReload.firstPartyScriptCount, 0);
   assert.equal(directMathReload.stylesheetCount, 0);
-  assert.equal(directMathReload.cardCount, 10);
+  assert.equal(directMathReload.cardCount, 11);
   assert.equal(directMathReload.mathCount, 13);
   assert.equal(await staticMathPage.evaluate("Boolean(document.querySelector('#backprop-research'))"), true);
   directMathReloadAudit = {
@@ -2220,9 +2409,9 @@ try {
   assert.equal(staticMathAudit.firstPartyScriptCount, 0);
   assert.equal(staticMathAudit.stylesheetCount, 0);
   assert.equal(staticMathAudit.mainLandmark, true);
-  assert.equal(staticMathAudit.cardCount, 10);
+  assert.equal(staticMathAudit.cardCount, 11);
   assert.equal(staticMathAudit.mathCount, 13);
-  assert.equal(staticMathAudit.equationRegions, 13);
+  assert.equal(staticMathAudit.equationRegions, 14);
   assert.equal(staticMathAudit.hasBackpropResearch, true);
   assert.equal(staticMathAudit.hasStateExample, true);
   assert.equal(staticMathAudit.hasCorrelationProposal, true);

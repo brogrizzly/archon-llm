@@ -639,6 +639,23 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   --morgan-muted: #c2c2c2;
   overflow-wrap: anywhere;
 }
+.december-update-figure {
+  margin: 0;
+  border: 1px solid var(--c64-cyan);
+  background: var(--c64-black);
+  padding: .35rem;
+}
+.december-update-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.december-update-figure figcaption {
+  padding: .35rem .2rem .1rem;
+  color: var(--c64-yellow);
+  font: .72rem/1.4 var(--app-font-mono);
+  text-align: center;
+}
 .archon-site .font-editorial {
   font-family: var(--app-font-sans);
   font-weight: 680;
@@ -1162,7 +1179,7 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   scrollbar-width: thin;
 }
 
-.archon-site :where(#offline-model-lab, #benchmark-lab, #dynamic-patching, #backpropagation-lab, #offline-phone-slice-01, #iphone-install-guide, #device-study, #training-history) {
+.archon-site :where(#offline-model-lab, #ragged-bench, #benchmark-lab, #dynamic-patching, #backpropagation-lab, #offline-phone-slice-01, #iphone-install-guide, #device-study, #training-history) {
   scroll-margin-top: calc(var(--archon-header-height, 0px) + var(--archon-labs-subnav-height, 0px) + 1rem);
 }
 
