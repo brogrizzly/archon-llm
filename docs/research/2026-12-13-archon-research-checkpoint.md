@@ -129,6 +129,61 @@ The public comparison record is
 
 ## Proposed learning studies — not run
 
+### Three-seed validation gate — proposed, not approved
+
+**Hypothesis:** A single preregistered intervention can improve each selected
+seed on the frozen validation suite while meeting the aggregate exact-answer
+and complete-pair thresholds with zero numeric answers for unknown values.
+**Null:** The intervention does not satisfy every required condition. The
+decision rules below are a proposed screening protocol, not evidence that any
+intervention works.
+
+Select three seed roles from the immutable 11-seed validation record only:
+Seed 55 is fixed; rank all 11 seeds by complete pairs ascending, exact answers
+ascending, numeric unknown errors descending, then seed ID ascending. The middle
+rank is **Seed 44**; the low rank is **Seed 33**. The selected set is therefore
+55, 44, and 33. Their recorded validation baselines are:
+
+| Seed role | Seed | Exact answers / 48 | Complete pairs / 24 | Numeric unknown outputs |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed historical anchor | 55 | 43 | 19 | 0 |
+| Deterministic median | 44 | 33 | 10 | 2 |
+| Deterministic low | 33 | 27 | 3 | 0 |
+
+This is a post hoc, validation-selected sample. The same validation split
+informed earlier checkpoint selection; choosing a low observed seed creates
+selection bias and makes regression toward the mean likely. A three-seed result
+is a pilot gate, not a confirmatory test or a population estimate.
+
+For non-horizon interventions, compare matched same-seed controls at the same
+training horizon and change only one independent variable. Freeze preprocessing,
+corpus, evaluation records, run budget, checkpoint-selection rule, and scoring
+before the run. Select checkpoints using validation only. Do not open, score,
+or tune against held-out records. Horizon changes require their own matched
+comparison and may not be combined with another intervention in one result.
+
+The synthetic decision engine uses aggregate counts across the three seeds
+(144 exact-answer opportunities and 72 complete-pair opportunities). It first
+checks hard stops, before evaluating any possible pass:
+
+1. **STOP:** fewer than 112 exact answers, fewer than 42 complete pairs, or
+   any numeric output for an unknown value.
+2. **STOP:** Seed 55 loses any exact answer or complete pair from its immutable
+   baseline, or any selected seed loses more than two exact answers or more
+   than two complete pairs.
+3. **PASS:** at least 122/144 exact answers, at least 54/72 complete pairs,
+   zero numeric unknown outputs, and both exact answers and complete pairs
+   strictly improve for every selected seed.
+4. **INCONCLUSIVE:** every other outcome, including missing or malformed
+   metrics, a one- or two-unit regression in seed 33 or 44, or results between
+   the hard-stop and pass thresholds. Inconclusive does not unlock training.
+
+The engine tests use synthetic counts only. Raw model accuracy, independent
+MathCore validation, ProofGate rejection/abstention, and corrected outputs are
+separate measures; the 11-seed record contains only raw model outputs and does
+not report the other outcomes. The 55-checkpoint continuation remains locked
+until this protocol is explicitly approved and a compute budget is approved.
+
 ### Checkpoint queue
 
 For the eleven direct-byte seed plans (11, 22, 33, 44, 55, 66, 77, 88, 99, 110,
@@ -209,6 +264,12 @@ Compare three patch policies without collapsing their meanings:
 Do not merge raw model accuracy, MathCore validation, ProofGate rejection,
 model abstention, or corrected outputs into one score. None of the latter four
 was measured in the eleven-seed training report.
+
+The frozen prompt-sensitivity fixture uses three synthetic count prompts:
+known count, zero count, and a missing-count premise with an unrelated number
+still present. Its tests use scripted model tokens or patched inference
+responses; these are parser/fixture checks, not an evaluation of a trained
+model's ability to reject fake premises.
 
 ## D001 iPhone device evidence plan
 
