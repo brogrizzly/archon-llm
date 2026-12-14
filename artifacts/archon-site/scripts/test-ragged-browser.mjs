@@ -247,6 +247,35 @@ try {
     deviceScaleFactor: 1,
     mobile: true,
   });
+  await navigate(browserPage, new URL("/evidence/#three-seed-gate", baseUrl).href);
+  await waitFor(
+    () => browserPage.evaluate(`Boolean(document.querySelector('#three-seed-gate > summary'))`),
+    "proposed three-seed gate disclosure",
+  );
+  await browserPage.evaluate(`document.querySelector('#three-seed-gate > summary').click()`);
+  const seedGateAudit = await waitFor(
+    () => browserPage.evaluate(`(() => {
+      const disclosure = document.querySelector('#three-seed-gate');
+      if (!disclosure?.open) return null;
+      const text = disclosure.innerText;
+      return {
+        open: disclosure.open,
+        hasPassThreshold: text.includes('at least 122/144 exact answers') && text.includes('at least 54/72 complete pairs'),
+        hasHardStops: text.includes('fewer than 112/144 exact answers') && text.includes('fewer than 42/72 complete pairs'),
+        selection: text.includes('Seed 44') && text.includes('Seed 33'),
+        syntheticScope: text.includes('not a trained model’s ability to reject fake premises'),
+        pageWidth: document.documentElement.scrollWidth,
+        viewportWidth: innerWidth,
+      };
+    })()`),
+    "three-seed gate content opened",
+  );
+  assert.equal(seedGateAudit.open, true);
+  assert.equal(seedGateAudit.hasPassThreshold, true);
+  assert.equal(seedGateAudit.hasHardStops, true);
+  assert.equal(seedGateAudit.selection, true);
+  assert.equal(seedGateAudit.syntheticScope, true);
+  assert.ok(seedGateAudit.pageWidth <= seedGateAudit.viewportWidth + 1);
   await navigate(browserPage, new URL("/labs/#iphone-install-guide", baseUrl).href);
   const directPhoneGuide = await waitFor(
     () => browserPage.evaluate(`(() => {
@@ -429,6 +458,7 @@ try {
   console.log(JSON.stringify({
     status: "passed",
     routeHeaders: routeAudits,
+    seedGateAudit,
     directPhoneGuide: directPhoneGuide,
     sectionPosition,
     canonicalResult,

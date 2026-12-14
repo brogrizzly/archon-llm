@@ -655,6 +655,38 @@ function ResearchPage() {
                     <p>Existing direct-byte validation runs for seeds 77, 88, 99, 110, and 121 are not hybrid runs. Reuse any as controls only after verifying that their exact configuration matches the preregistered paired protocol.</p>
                   </div>
                 </details>
+                <details
+                  id="three-seed-gate"
+                  className="mt-3 rounded border border-morgan-line p-4"
+                  data-testid="three-seed-gate"
+                >
+                  <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-morgan-yellow underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+                    Proposed three-seed gate · not approved
+                  </summary>
+                  <div className="space-y-3 py-3 text-sm leading-6 text-morgan-muted">
+                    <p><strong>Status: proposed; synthetic decision-engine tests only.</strong> No training is authorized. The hypothesis is that one preregistered intervention improves every selected seed while meeting the aggregate thresholds; the null is that it does not clear all criteria. The 11-seed validation split already informed checkpoint selection, so selecting its median and low seed is post hoc and vulnerable to selection bias and regression to the mean.</p>
+                    <p>Roles come only from immutable validation records: Seed 55 is fixed; rank by complete pairs ascending, exact answers ascending, numeric unknown errors descending, then seed ID ascending. The middle rank is Seed 44; the low rank is Seed 33.</p>
+                    <div className="overflow-x-auto">
+                      <table className="min-w-[34rem] border-collapse text-left text-sm">
+                        <caption className="sr-only">Immutable three-seed validation baselines</caption>
+                        <thead><tr><th scope="col" className="border-b border-morgan-line p-2">Role</th><th scope="col" className="border-b border-morgan-line p-2">Seed</th><th scope="col" className="border-b border-morgan-line p-2">Exact / 48</th><th scope="col" className="border-b border-morgan-line p-2">Pairs / 24</th><th scope="col" className="border-b border-morgan-line p-2">Unknown numeric</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row" className="border-b border-morgan-line p-2">Fixed anchor</th><td className="border-b border-morgan-line p-2">55</td><td className="border-b border-morgan-line p-2">43</td><td className="border-b border-morgan-line p-2">19</td><td className="border-b border-morgan-line p-2">0</td></tr>
+                          <tr><th scope="row" className="border-b border-morgan-line p-2">Median</th><td className="border-b border-morgan-line p-2">44</td><td className="border-b border-morgan-line p-2">33</td><td className="border-b border-morgan-line p-2">10</td><td className="border-b border-morgan-line p-2">2</td></tr>
+                          <tr><th scope="row" className="border-b border-morgan-line p-2">Low</th><td className="border-b border-morgan-line p-2">33</td><td className="border-b border-morgan-line p-2">27</td><td className="border-b border-morgan-line p-2">3</td><td className="border-b border-morgan-line p-2">0</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p>For non-horizon interventions, use same-seed controls at the same training horizon, change one variable, and freeze checkpoint selection before the run. Inspect validation only; do not open, score, or tune against held-out records.</p>
+                    <ul className="list-disc space-y-1 pl-5">
+                      <li><strong>STOP first:</strong> fewer than 112/144 exact answers; fewer than 42/72 complete pairs; any numeric answer for an unknown value; any Seed 55 regression; or any seed losing more than two exact answers or complete pairs.</li>
+                      <li><strong>PASS:</strong> at least 122/144 exact answers, at least 54/72 complete pairs, zero numeric unknowns, and both primary metrics strictly improve for every seed.</li>
+                      <li><strong>INCONCLUSIVE:</strong> every other result, including missing metrics or a one- or two-unit regression outside Seed 55. It does not unlock training.</li>
+                    </ul>
+                    <p>Raw model accuracy, independent MathCore validation, rejection or abstention, and corrected outputs remain separate. The synthetic gate does not evaluate a model or authorize the 55-checkpoint queue; preregistration approval and a compute budget are still required.</p>
+                    <p>The existing prompt-sensitivity suite uses three synthetic count prompts and scripted or patched responses. It tests fixtures and output handling, not a trained model’s ability to reject fake premises.</p>
+                  </div>
+                </details>
                 <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
                   <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}evidence/data/2026-12-13-eleven-seed-validation-results.json`}>Download validation results and raw failures</a>
                   <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}evidence/data/2026-12-13-seed55-reproduction-comparison.json`}>Download Seed 55 reproduction hashes</a>
@@ -1547,6 +1579,7 @@ function AppContent() {
                 This is a bounded task result, not general-purpose model
                 performance.
               </p>
+              <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#three-seed-gate`}>Read the proposed three-seed decision gate</a>
               <details className="rounded border border-[#546a76] p-4">
                 <summary className="cursor-pointer font-semibold text-[#fff28a] underline underline-offset-4 focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#fff28a]">
                   Seed 55 validation score and matching reproduction hashes

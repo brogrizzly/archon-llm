@@ -92,6 +92,30 @@
               <p>Separately plan G4LO/BLT-inspired hybrid runs for seeds 77, 88, 99, 101, and 111, each paired with a same-seed non-hybrid control. Keep corpus, a newly locked held-out evaluation, parameter budget, learning rate, training budget, and quantization methodology fixed within each pair. Document architectural differences before training.</p>
               <p>Existing direct-byte validation runs for seeds 77, 88, 99, 110, and 121 are not hybrid runs. Reuse any as controls only after verifying exact protocol compatibility.</p>
             </details>
+            <details id="three-seed-gate" data-testid="three-seed-gate-static" class="panel">
+              <summary>Proposed three-seed gate · not approved</summary>
+              <p><strong>Status: proposed; synthetic decision-engine tests only.</strong> The hypothesis is that one preregistered intervention improves every selected seed while meeting the aggregate thresholds; the null is that it does not clear all criteria. This validation split informed checkpoint selection, so median/low selection is post hoc and exposed to selection bias and regression to the mean.</p>
+              <p>From immutable validation records: Seed 55 is fixed; rank all 11 by complete pairs ascending, exact answers ascending, numeric unknown errors descending, then seed ID ascending. The middle rank is Seed 44; the low rank is Seed 33.</p>
+              <div style="overflow-x:auto">
+                <table>
+                  <caption>Immutable three-seed validation baselines</caption>
+                  <thead><tr><th scope="col">Role</th><th scope="col">Seed</th><th scope="col">Exact / 48</th><th scope="col">Pairs / 24</th><th scope="col">Unknown numeric</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Fixed anchor</th><td>55</td><td>43</td><td>19</td><td>0</td></tr>
+                    <tr><th scope="row">Median</th><td>44</td><td>33</td><td>10</td><td>2</td></tr>
+                    <tr><th scope="row">Low</th><td>33</td><td>27</td><td>3</td><td>0</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>For non-horizon interventions, use same-seed controls at the same training horizon, change one variable, and freeze checkpoint selection before the run. Inspect validation only; do not open, score, or tune against held-out records.</p>
+              <ol>
+                <li><strong>STOP first:</strong> fewer than 112/144 exact answers; fewer than 42/72 complete pairs; any numeric answer for an unknown value; any Seed 55 regression; or any seed losing more than two exact answers or complete pairs.</li>
+                <li><strong>PASS:</strong> at least 122/144 exact answers, at least 54/72 complete pairs, zero numeric unknowns, and both primary metrics strictly improve for every seed.</li>
+                <li><strong>INCONCLUSIVE:</strong> every other result, including missing metrics or a one- or two-unit regression outside Seed 55. It does not unlock training.</li>
+              </ol>
+              <p>Raw model accuracy, independent MathCore validation, rejection/abstention, and corrected outputs are distinct. The synthetic gate evaluates no model and does not unlock the 55-checkpoint queue; protocol approval and a compute budget are still required.</p>
+              <p>The existing prompt-sensitivity suite uses three synthetic count prompts and scripted or patched responses. It tests fixtures and output handling, not a trained model’s ability to reject fake premises.</p>
+            </details>
             <p><a href="data/2026-12-13-eleven-seed-validation-results.json">Download the validation report, per-seed failures, and artifact hashes</a> · <a href="data/2026-12-13-seed55-reproduction-comparison.json">Download the Seed 55 matching-hash comparison</a></p>
           </article>
           <article class="panel">

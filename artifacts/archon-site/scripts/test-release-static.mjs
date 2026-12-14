@@ -108,6 +108,27 @@ for (const [label, html] of [
   assert.match(html, /does not call a ragged segment reducer/);
   assert.match(html, /21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
 }
+assert.match(evidence, /id="three-seed-gate"/);
+for (const required of [
+  "Proposed three-seed gate · not approved",
+  "Seed 55 is fixed",
+  "middle rank is Seed 44",
+  "low rank is Seed 33",
+  "selection bias and regression to the mean",
+  "same-seed controls at the same training horizon",
+  "do not open, score, or tune against held-out records",
+  "fewer than 112/144 exact answers",
+  "fewer than 42/72 complete pairs",
+  "at least 122/144 exact answers",
+  "at least 54/72 complete pairs",
+  "does not unlock training",
+  "rejection/abstention, and corrected outputs are distinct",
+  "not a trained model’s ability to reject fake premises",
+]) {
+  assert.ok(evidence.includes(required), `static Evidence route: missing three-seed gate content ${required}`);
+}
+assert.match(research, /evidence\/#three-seed-gate/);
+assert.match(appSource, /id="three-seed-gate"/);
 assert.match(landing, /src="\/assets\/december-update-bigfoot\.webp"/);
 assert.match(landing, /alt="Bigfoot carries the Morgan Company sign in a Santa hat, with holiday lights and a pink moth\."/);
 assert.equal(
@@ -155,6 +176,7 @@ for (const [label, html] of [
     "not a measured Archon result",
     "trusted human must authorize",
     "no silent cloud fallback",
+    "Read the proposed three-seed decision gate",
   ]) {
     assert.ok(html.includes(evidence), `${label}: missing efficiency evidence ${evidence}`);
   }

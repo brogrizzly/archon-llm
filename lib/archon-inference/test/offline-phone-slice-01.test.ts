@@ -6,6 +6,7 @@ import {
   TRIANGLE_JSON_FIXTURE,
   TRIANGLE_MODEL_CONTEXT_TOKENS,
   TRIANGLE_TEXT_FIXTURE,
+  TRIANGLE_RESULT_PROTOCOL,
   activateTriangleReceipt,
   appendTriangleLedgerEvent,
   appendTriangleLedgerEventsAtomically,
@@ -147,6 +148,29 @@ describe("Archon × G4LO Offline Phone Slice 01 — One Triangle", () => {
       TRIANGLE_JSON_FIXTURE.replace('"x":4', '"x":1e999'),
       "json",
     ), /finite/);
+  });
+
+  it("cannot pass a NaN comparison or non-finite candidate output", () => {
+    const math = calculateTriangleMathCore(parseTriangleInput(TRIANGLE_JSON_FIXTURE, "json").state);
+    const validOutput = JSON.stringify({
+      schema: TRIANGLE_RESULT_PROTOCOL,
+      area: 6,
+      perimeter: 12,
+    });
+    const nanExpected = evaluateTriangleModelCandidate(validOutput, {
+      ...math,
+      area: Number.NaN,
+    });
+    assert.equal(nanExpected.status, "FAIL");
+    assert.ok(nanExpected.reasons.some((reason) => reason.includes("area")));
+
+    const overflowOutput = evaluateTriangleModelCandidate(
+      `{"schema":"${TRIANGLE_RESULT_PROTOCOL}","area":1e999,"perimeter":12}`,
+      math,
+    );
+    assert.equal(overflowOutput.status, "FAIL");
+    assert.equal(overflowOutput.candidate, null);
+    assert.ok(overflowOutput.reasons.some((reason) => reason.includes("finite")));
   });
 
   it("rejects invalid text notation and oversized payloads", () => {

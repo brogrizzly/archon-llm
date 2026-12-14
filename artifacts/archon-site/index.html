@@ -170,6 +170,7 @@
     <p><strong>Eleven-seed validation record:</strong> 395/528 exact answers, 132/264 complete pairs, and 2 numeric answers for unknown values across 11 seeds on the frozen 48-record validation split. The manifest states <code>split=validation</code> and <code>heldout_test_used=false</code>. This split informed checkpoint selection, so these are exploratory results, not a fresh test or a generalization claim.</p>
     <p><strong>Proposed continuation — not run:</strong> 11 seeds at 600, 900, 1,200, 1,800, and 2,400 steps; 55 proposed checkpoints and 26,400 total steps with one consistent schedule. Historical held-out data stays frozen; reserve a fresh final test until choices are locked.</p>
     <p><strong>Seed 55 historical selected test:</strong> 7/10 complete pairs on the synthetic benchmark. Across six historical seeds, 0/6 met the preregistered 9/10-pair target with no invented missing value. This is a bounded task result, not general-purpose performance.</p>
+    <p><a href="/evidence/#three-seed-gate">Read the proposed three-seed decision gate</a></p>
     <details>
       <summary>Seed 55 validation score and matching reproduction hashes</summary>
       <p>On the same development split, Seed 55 scored 43/48 exact answers and 19/24 complete pairs. The reproduction matched the historical start checkpoint, selected checkpoint, and selection record byte-for-byte; this does not constitute an independent test.</p>
