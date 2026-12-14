@@ -82,8 +82,8 @@
   <p>Archon is agentic software in development. Its language model is one component, not the whole system.</p>
   <p><strong>Battery is truth.</strong> Reducing energy per generated token is a design goal. Physical iPhone performance, battery and thermal behavior have not been verified; no energy measurement is available yet.</p>
   <section id="current-home-research" class="static-panel" lang="en" aria-labelledby="current-home-research-title">
-    <p class="static-kicker">Current research · 13 December 2026</p>
-    <h2 id="current-home-research-title">Current research checkpoint</h2>
+    <p class="static-kicker">Current research update · 14 December 2026</p>
+    <h2 id="current-home-research-title">Current profile and research checkpoint</h2>
     <div class="current-update-intro">
       <p class="static-lead">Learning quality and efficient computation are equally necessary. The 11-seed report is validation-only; the ragged result is a reconstructed CPU reference. No physical-device energy or performance result is available.</p>
       <figure class="december-update-figure">
@@ -91,6 +91,13 @@
         <figcaption>December update artwork</figcaption>
       </figure>
     </div>
+    <section class="static-panel" aria-labelledby="current-inference-profile-title">
+      <p class="static-kicker">Current path finding</p>
+      <h3 id="current-inference-profile-title">Profile before optimizing</h3>
+      <p>The public BPE inference path does not call a ragged segment reducer. One-host shared-runtime warm medians were 21.18 ms (F32) and 20.44 ms (INT8-stored); the independent Python path measured 19.45 ms warm, with 18.43 ms in model forward calls.</p>
+      <p>These are host profiles, not browser-stage, iPhone, energy, or peak-memory results. Current evidence does not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
+      <p><a href="/#efficiency-of-intelligence">Open the hypothetical Amdahl explorer</a></p>
+    </section>
     <div class="static-grid">
       <article class="static-panel">
         <p class="static-kicker">Track A · Learning</p>
@@ -172,6 +179,11 @@
     <dt>Correct answers per measured joule</dt><dd>Correct complete answers / measured joules</dd>
   </dl>
   <p>A missing or zero denominator is N/A. Battery percentage and elapsed time do not establish joules.</p>
+</section>
+<section class="static-panel" aria-labelledby="amdahl-static-title">
+  <h3 id="amdahl-static-title">Amdahl’s law explorer</h3>
+  <p>With JavaScript enabled, two controls let readers set a hypothetical runtime fraction p and speedup s for that fraction. The illustrative total is 1 / ((1 − p) + p / s); the infinitely-fast limit is 1 / (1 − p).</p>
+  <p>No Archon runtime fraction or kernel speedup has been measured for this calculation. It does not run or change a model, and it is not a measured Archon result or a prediction of achievable performance.</p>
 </section>
 <p><a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-efficiency-of-intelligence.md">Research methodology</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">CPU reference evidence</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-byte-patching-runtime-roadmap.md">Byte patching roadmap</a> · <a href="/labs/">Open Device Lab</a></p>
 </section>

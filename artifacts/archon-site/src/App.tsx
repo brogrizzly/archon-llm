@@ -11,6 +11,7 @@ import { getLearnJourneyContent } from '@/components/learn-journey-content';
 import { LabsSectionNavigation } from '@/components/labs-section-navigation';
 import { DeviceStudyRecorder } from '@/components/device-study-recorder';
 import { EfficiencyCalculator } from '@/components/efficiency-calculator';
+import { AmdahlExplorer } from '@/components/amdahl-explorer';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import { RaggedCpuBenchmark } from '@/components/ragged-cpu-benchmark';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
@@ -580,7 +581,7 @@ function ResearchPage() {
         >
           <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
-              Current research checkpoint · 13 December 2026
+              Current inference profile · 14 December 2026 · research plan follows
             </p>
             <h2 id="current-research-plan-title" className="mt-2 text-2xl font-bold sm:text-3xl">
               Two equal tracks toward useful, verified offline inference
@@ -603,6 +604,22 @@ function ResearchPage() {
                 />
                 <figcaption>December update artwork</figcaption>
               </figure>
+            </div>
+            <div className="mt-4 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted" data-testid="current-inference-profile">
+              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Current path finding</p>
+              <p className="mt-2">
+                The public BPE inference path does not call a ragged segment
+                reducer. One-host shared-runtime warm medians were 21.18 ms
+                (F32) and 20.44 ms (INT8-stored); the independent Python path
+                measured 19.45 ms warm, with 18.43 ms in model forward calls.
+              </p>
+              <p className="mt-2">
+                These are host profiles, not browser-stage, iPhone, energy, or
+                peak-memory results. Current evidence does not justify a ragged
+                kernel optimization. The Amdahl explorer below uses hypothetical
+                assumptions only.
+              </p>
+              <a className="mt-2 inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}#efficiency-of-intelligence`}>Open the hypothetical Amdahl explorer</a>
             </div>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               <article className="min-w-0 border border-morgan-line bg-morgan-page p-4 sm:p-5" data-testid="current-learning-track">
@@ -1371,10 +1388,10 @@ function AppContent() {
         >
           <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
-              Current research · 13 December 2026
+              Current research update · 14 December 2026
             </p>
             <h2 id="current-home-research-title" className="mt-2 text-2xl font-bold sm:text-3xl">
-              Current research checkpoint
+              Current profile and research checkpoint
             </h2>
             <div className="mt-2 grid gap-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:items-start">
               <p className="max-w-3xl leading-7 text-morgan-muted">
@@ -1394,6 +1411,22 @@ function AppContent() {
                 />
                 <figcaption>December update artwork</figcaption>
               </figure>
+            </div>
+            <div className="mt-4 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted" data-testid="current-inference-profile">
+              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Current path finding</p>
+              <p className="mt-2">
+                The public BPE inference path does not call a ragged segment
+                reducer. One-host shared-runtime warm medians were 21.18 ms
+                (F32) and 20.44 ms (INT8-stored); the independent Python path
+                measured 19.45 ms warm, with 18.43 ms in model forward calls.
+              </p>
+              <p className="mt-2">
+                These are host profiles, not browser-stage, iPhone, energy,
+                or peak-memory results. Current evidence does not justify a
+                ragged kernel optimization. The Amdahl explorer uses
+                hypothetical assumptions only.
+              </p>
+              <a className="mt-2 inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}#efficiency-of-intelligence`}>Open the hypothetical Amdahl explorer</a>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <article className="border border-morgan-line p-4">
@@ -1589,7 +1622,7 @@ function AppContent() {
                   CPU reference acceptance: <strong>15/15</strong> fixtures;
                   hardening: <strong>7/7</strong> suites. In one workload
                   (8 sequences, 64 patches, 1,000 rows, float32, feature width
-                  64), packed allocation used <strong>256,296 bytes</strong>
+                  64), packed allocation used <strong>256,296 bytes</strong>{" "}
                   versus <strong>526,336 bytes</strong> for dense masked
                   storage—51.3% fewer allocated bytes. The scalar oracle
                   comparison had zero maximum absolute difference. These are
@@ -1614,6 +1647,7 @@ function AppContent() {
           </div>
 
           <EfficiencyCalculator />
+          <AmdahlExplorer />
 
           <article className="rounded-lg border border-morgan-line bg-[#10212b] p-5 text-[#f4f4f4] sm:p-6">
             <h3 className="font-editorial text-xl text-[#fff28a]">

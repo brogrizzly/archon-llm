@@ -63,7 +63,7 @@
       <p data-route-copy="research.intro">Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.</p>
       <p class="language-scope"><strong>Translation scope:</strong> <span data-route-copy="research.languageScope">Research &amp; testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.</span></p>
       <section id="current-research-plan" class="panel" aria-labelledby="current-research-plan-title" data-testid="current-research-plan-static">
-        <p class="kicker">Current research checkpoint · 13 December 2026</p>
+        <p class="kicker">Current inference profile · 14 December 2026 · research plan follows</p>
         <h2 id="current-research-plan-title">Two equal tracks toward useful, verified offline inference</h2>
         <div class="current-update-intro">
           <p>Learning quality and computation efficiency are both required. These task-limited results and proposed studies do not establish general model capability, safety, energy efficiency, or physical-phone validation.</p>
@@ -72,6 +72,13 @@
             <figcaption>December update artwork</figcaption>
           </figure>
         </div>
+        <section class="panel" aria-labelledby="current-inference-profile-title">
+          <p class="kicker">Current path finding</p>
+          <h3 id="current-inference-profile-title">Profile before optimizing</h3>
+          <p>The public BPE inference path does not call a ragged segment reducer. One-host shared-runtime warm medians were 21.18 ms (F32) and 20.44 ms (INT8-stored); the independent Python path measured 19.45 ms warm, with 18.43 ms in model forward calls.</p>
+          <p>These are host profiles, not browser-stage, iPhone, energy, or peak-memory results. Current evidence does not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
+          <p><a href="../#efficiency-of-intelligence">Open the hypothetical Amdahl explorer</a></p>
+        </section>
         <div class="grid">
           <article class="panel">
             <p class="kicker">Track A · Learning</p>

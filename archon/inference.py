@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+from time import perf_counter
 from typing import Any, Callable
 
 import torch
@@ -40,7 +41,12 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def load_inference_model(run_directory: Path) -> tuple[ArchonDecoder, TextCodec, str]:
+def load_inference_model(
+    run_directory: Path,
+    on_profile: Callable[[dict[str, float | int]], None] | None = None,
+) -> tuple[ArchonDecoder, TextCodec, str]:
+    profile_clock = perf_counter if on_profile is not None else None
+    profile_started = profile_clock() if profile_clock else 0.0
     checkpoint_path = run_directory / "inference.pt"
     tokenizer_path = run_directory / "tokenizer.json"
     manifest_path = run_directory / "manifest.json"
@@ -64,6 +70,10 @@ def load_inference_model(run_directory: Path) -> tuple[ArchonDecoder, TextCodec,
             "INVALID_CHECKPOINT",
             "The local checkpoint, tokenizer, or manifest could not be loaded safely.",
         ) from error
+    artifact_read_parse_ms = (
+        (profile_clock() - profile_started) * 1000 if profile_clock else 0.0
+    )
+    validation_started = profile_clock() if profile_clock else 0.0
 
     if (
         not isinstance(manifest, dict)
@@ -113,7 +123,11 @@ def load_inference_model(run_directory: Path) -> tuple[ArchonDecoder, TextCodec,
             "CHECKPOINT_MISMATCH",
             "Checkpoint, tokenizer, and manifest provenance do not match.",
         )
+    provenance_validation_ms = (
+        (profile_clock() - validation_started) * 1000 if profile_clock else 0.0
+    )
 
+    materialization_started = profile_clock() if profile_clock else 0.0
     try:
         model_config = ModelConfig(**checkpoint["model_config"])
         model_config.validate()
@@ -134,7 +148,37 @@ def load_inference_model(run_directory: Path) -> tuple[ArchonDecoder, TextCodec,
         ) from error
 
     model.eval()
-    return model, tokenizer, sha256_file(checkpoint_path)
+    model_materialization_and_finite_check_ms = (
+        (profile_clock() - materialization_started) * 1000
+        if profile_clock
+        else 0.0
+    )
+    checkpoint_hash_started = profile_clock() if profile_clock else 0.0
+    model_digest = sha256_file(checkpoint_path)
+    checkpoint_hash_ms = (
+        (profile_clock() - checkpoint_hash_started) * 1000
+        if profile_clock
+        else 0.0
+    )
+    if on_profile is not None:
+        parameter_bytes = sum(
+            parameter.numel() * parameter.element_size()
+            for parameter in model.parameters()
+        )
+        on_profile(
+            {
+                "artifact_read_parse_torch_load_ms": artifact_read_parse_ms,
+                "provenance_validation_ms": provenance_validation_ms,
+                "model_materialization_and_finite_check_ms": (
+                    model_materialization_and_finite_check_ms
+                ),
+                "checkpoint_hash_ms": checkpoint_hash_ms,
+                "checkpoint_file_bytes": checkpoint_path.stat().st_size,
+                "tokenizer_file_bytes": tokenizer_path.stat().st_size,
+                "model_parameter_array_bytes": parameter_bytes,
+            }
+        )
+    return model, tokenizer, model_digest
 
 
 def generate_text(
@@ -143,7 +187,11 @@ def generate_text(
     prompt: str,
     max_new_tokens: int,
     on_step: Callable[[torch.Tensor, int, torch.Tensor], None] | None = None,
+    on_profile: Callable[[dict[str, float | int]], None] | None = None,
 ) -> tuple[str, str]:
+    profile_clock = perf_counter if on_profile is not None else lambda: 0.0
+    generation_started = profile_clock()
+    validation_started = generation_started
     if not isinstance(prompt, str) or not prompt.strip():
         raise InferenceFailure("INVALID_REQUEST", "Prompt must be non-empty text.")
     if len(prompt.encode("utf-8")) > MAX_PROMPT_BYTES:
@@ -166,25 +214,57 @@ def generate_text(
             "Prompt fills the checkpoint context; no tokens are available to generate.",
         )
 
+    input_validation_ms = (profile_clock() - validation_started) * 1000
+    tokenization_started = profile_clock()
+    input_tokens = tokenizer.encode(prompt)[:-1]
+    prompt_tokenization_ms = (profile_clock() - tokenization_started) * 1000
+    tensor_initialization_started = profile_clock()
     token_ids = torch.tensor([input_tokens], dtype=torch.long)
     byte_decoder = tokenizer.stream_decoder()
     eos_id = tokenizer.eos_id
     decoded_parts: list[str] = []
+    tensor_initialization_ms = (
+        profile_clock() - tensor_initialization_started
+    ) * 1000
+    output_validation_utf8_ms = 0.0
+    model_forward_ms = 0.0
+    argmax_ms = 0.0
+    step_callback_ms = 0.0
+    sequence_growth_ms = 0.0
+    sequence_growth_output_bytes = 0
+    generated_steps = 0
+    initial_output_decode_started = profile_clock()
     byte_decoder.feed([tokenizer.bos_id])
+    output_validation_utf8_ms += (
+        profile_clock() - initial_output_decode_started
+    ) * 1000
     finish_reason = "max_new_tokens"
     with torch.inference_mode():
         for _ in range(max_new_tokens):
             if token_ids.shape[1] >= model.config.context_length:
                 finish_reason = "context_limit"
                 break
+            model_started = profile_clock()
             logits = model(token_ids)[:, -1, :]
+            model_forward_ms += (profile_clock() - model_started) * 1000
+            argmax_started = profile_clock()
             next_token = int(logits.argmax(dim=-1).item())
+            argmax_ms += (profile_clock() - argmax_started) * 1000
+            generated_steps += 1
             if on_step is not None:
+                callback_started = profile_clock()
                 on_step(logits[0].detach(), next_token, token_ids[0].detach())
+                step_callback_ms += (
+                    profile_clock() - callback_started
+                ) * 1000
             if next_token == eos_id:
                 finish_reason = "eos"
                 try:
+                    decode_started = profile_clock()
                     decoded_parts.append(byte_decoder.feed([next_token]))
+                    output_validation_utf8_ms += (
+                        profile_clock() - decode_started
+                    ) * 1000
                 except (UnicodeDecodeError, ValueError) as error:
                     raise InferenceFailure(
                         "INVALID_GENERATED_TEXT",
@@ -192,24 +272,73 @@ def generate_text(
                     ) from error
                 break
             try:
+                decode_started = profile_clock()
                 decoded_parts.append(byte_decoder.feed([next_token]))
+                output_validation_utf8_ms += (
+                    profile_clock() - decode_started
+                ) * 1000
             except (UnicodeDecodeError, ValueError) as error:
                 raise InferenceFailure(
                     "INVALID_GENERATED_TEXT",
                     "Generated output is not valid complete UTF-8.",
                 ) from error
+            sequence_growth_started = profile_clock()
+            sequence_growth_output_bytes += (
+                token_ids.shape[1] + 1
+            ) * token_ids.element_size()
             token_ids = torch.cat(
                 (token_ids, torch.tensor([[next_token]], dtype=torch.long)),
                 dim=1,
             )
+            sequence_growth_ms += (
+                profile_clock() - sequence_growth_started
+            ) * 1000
     try:
+        finish_decode_started = profile_clock()
         byte_decoder.finish(require_eos=False)
+        output_validation_utf8_ms += (
+            profile_clock() - finish_decode_started
+        ) * 1000
     except (UnicodeDecodeError, ValueError) as error:
         raise InferenceFailure(
             "INVALID_GENERATED_TEXT",
             "Generated output is not valid complete UTF-8.",
         ) from error
-    return "".join(decoded_parts), finish_reason
+    text = "".join(decoded_parts)
+    if on_profile is not None:
+        generation_total_ms = (
+            profile_clock() - generation_started
+        ) * 1000
+        measured_stages_ms = (
+            input_validation_ms
+            + prompt_tokenization_ms
+            + tensor_initialization_ms
+            + output_validation_utf8_ms
+            + model_forward_ms
+            + argmax_ms
+            + step_callback_ms
+            + sequence_growth_ms
+        )
+        on_profile(
+            {
+                "input_validation_ms": input_validation_ms,
+                "prompt_tokenization_ms": prompt_tokenization_ms,
+                "input_tensor_initialization_ms": tensor_initialization_ms,
+                "model_forward_ms": model_forward_ms,
+                "argmax_and_item_sync_ms": argmax_ms,
+                "optional_step_callback_ms": step_callback_ms,
+                "sequence_growth_ms": sequence_growth_ms,
+                "sequence_growth_output_tensor_bytes": sequence_growth_output_bytes,
+                "output_validation_and_utf8_decode_ms": output_validation_utf8_ms,
+                "remaining_orchestration_and_string_join_ms": max(
+                    0.0, generation_total_ms - measured_stages_ms
+                ),
+                "generation_total_ms": generation_total_ms,
+                "input_token_count": len(input_tokens),
+                "generated_model_steps_including_eos": generated_steps,
+            }
+        )
+    return text, finish_reason
 
 
 def run_request(run_directory: Path, request: Any) -> dict[str, Any]:

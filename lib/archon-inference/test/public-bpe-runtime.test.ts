@@ -6,6 +6,8 @@ import {
   generateLocalOutput,
   PUBLIC_BPE_BUNDLE_PINS,
   verifyAndLoadPublicBpeBundle,
+  type LocalGenerationProfile,
+  type PublicBpeBundleLoadProfile,
 } from "../src/browser/runtime.js";
 
 const workspaceRoot = fileURLToPath(new URL("../../../", import.meta.url));
@@ -57,6 +59,50 @@ describe("downloaded public BPE bundles in the browser runtime", () => {
       assert.equal(floatResult.finishReason, expected.float32_finish, expected.id);
       assert.equal(int8Result.text, expected.int8_raw, expected.id);
       assert.equal(int8Result.finishReason, expected.int8_finish, expected.id);
+    }
+  });
+
+  it("reports opt-in stage profiles without changing either bundle's output", async () => {
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const report = JSON.parse(readFileSync(reportPath, "utf8"));
+    const prompt = report.comparison_cases[0].prompt as string;
+    for (const record of [
+      manifest.files.reference,
+      manifest.files.quantized,
+    ]) {
+      const input = toArrayBuffer(
+        readFileSync(`${modelDirectory}/${record.file}`),
+      );
+      let loadProfile: PublicBpeBundleLoadProfile | undefined;
+      const model = await verifyAndLoadPublicBpeBundle(
+        input,
+        record,
+        (profile) => {
+          loadProfile = profile;
+        },
+      );
+      const unprofiled = generateLocalOutput(model, prompt);
+      let generationProfile: LocalGenerationProfile | undefined;
+      const profiled = generateLocalOutput(model, prompt, {
+        onProfile: (profile) => {
+          generationProfile = profile;
+        },
+      });
+
+      assert.deepEqual(profiled, unprofiled);
+      assert.ok(loadProfile);
+      assert.ok(generationProfile);
+      for (const value of Object.values(loadProfile)) {
+        assert.ok(typeof value === "number" && Number.isFinite(value) && value >= 0);
+      }
+      for (const value of Object.values(generationProfile)) {
+        assert.ok(typeof value === "number" && Number.isFinite(value) && value >= 0);
+      }
+      assert.equal(loadProfile.inputBytes, record.bytes);
+      assert.equal(
+        generationProfile.generatedTokenCount,
+        unprofiled.tokenCount,
+      );
     }
   });
 

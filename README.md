@@ -27,7 +27,27 @@ for current implementation boundaries.
 > proposed 2B configuration remains unapproved. Anchor's G4LO formula is
 > recorded, while its execution semantics remain incomplete.
 
-## Current research checkpoint — 13 December 2026
+## Current inference profile — 14 December 2026
+
+The public BPE inference path does not call a ragged segment reducer. On one
+host, the shared JavaScript runtime recorded five-run warm total medians of
+21.18 ms (F32) and 20.44 ms (INT8-stored); the independent Python path recorded
+19.45 ms warm, with 18.43 ms spent in model forward calls. These host profiles
+are not browser-stage, iPhone, energy, or peak-memory measurements. No
+ragged-kernel optimization is supported by this evidence. The homepage Amdahl
+explorer uses hypothetical inputs only; its default values are not Archon
+measurements. A WASM SIMD prototype is blocked by the absence of a WASM
+toolchain. See the [dated profile and stage details](docs/public-bpe-quantization-pilot.md#14-december-2026-profile-addendum).
+
+The inference suite passed 123/123 checks, and the targeted ragged-browser
+benchmark passed with no network requests or browser errors. The full PWA
+browser suite passed the four routes at mobile and desktop sizes with and
+without JavaScript, and completed one user-triggered local generation; it then
+failed at the offline-rollback assertion for restoring the immutable baseline
+runtime cap. Physical iPhone behavior remains untested. Full details are in the
+[14 December research addendum](docs/research/2026-12-13-archon-research-checkpoint.md#14-december-2026-inference-profile-addendum).
+
+## Research checkpoint — 13 December 2026
 
 Lead with two equal tracks: learning quality and efficient computation. The
 eleven-seed direct UTF-8 report is **validation-only**: 395/528 exact answers,

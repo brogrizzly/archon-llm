@@ -7,6 +7,59 @@ This checkpoint leads with current evidence and the next controlled studies.
 Results from 4 December remain historical baselines and are retained where they
 support comparisons. This note does not replace or rewrite those records.
 
+## 14 December 2026 inference-profile addendum
+
+**Status:** Existing public BPE paths were profiled; no training or optimization
+was performed.
+
+**Falsifiable question:** Would accelerating a ragged segment reducer improve
+the current public model's inference latency? **Null hypothesis:** it cannot
+improve this path unless inference calls that reducer. Code tracing and the
+bounded profile found no ragged segment reduction in either public BPE runtime.
+The browser path uses prompt tokenization, transformer prefill, and cached
+autoregressive steps. The independent Python path recomputes the model over the
+full context per token and grows the token tensor with `torch.cat`. Device Lab
+JSON patches are not supplied to either runtime. There is no evidence that a
+ragged reduction is on the current inference critical path, so a ragged-kernel
+optimization is not justified by this profile.
+
+The fixed `g4lo-01` input used the same pinned 94,528-parameter source checkpoint
+and tokenizer in the host-side JavaScript runtime and independent Python CPU
+path. Both public F32 and INT8-stored JavaScript bundles and Python produced the
+same 16-token output hash, `ed0ccc952310b909d2aec382b31811acb7153c5745e043174d62e1fd0fb5ebd7`.
+That is one poor-output agreement check, not a correctness or quality result.
+Five warm runs on one host showed JavaScript total medians of 21.18 ms (F32) and
+20.44 ms (INT8-stored); Python's warm total median was 19.45 ms, with 18.43 ms
+in model forward calls. The first cold Python model materialization/finite check
+took 373.43 ms, but model construction, state-dict copy, and finite checks are
+combined. Host Node timings are not browser or device measurements. One cold
+sample per JavaScript candidate varied enough that it is not used to rank them.
+Detailed stage boundaries, byte counts, hashes, and reproduction commands are
+in the [14 December addendum to the public BPE pilot](../public-bpe-quantization-pilot.md#14-december-2026-profile-addendum).
+
+The homepage Amdahl explorer now computes the formula from explicit adjustable
+assumptions only; it uses no measured Archon runtime fraction or speedup. This
+does not constitute a bottleneck result. A standalone WASM SIMD experiment is
+blocked because no WASM-targeting compiler/toolchain is available in this
+workspace. No compiled SIMD result, WebGPU ragged kernel, physical-device
+measurement, training result, or energy result is claimed. The existing
+eleven-seed validation file and Seed 55 historical artifacts are untouched.
+
+The inference test suite passed 123/123 checks, including malformed, duplicate,
+extra-field, wrong, non-finite, overflow, and unauthorized MathCore cases. A
+forged receipt with a `NaN` candidate value is now explicitly rejected during
+deterministic replay. These are bounded software-fixture checks, not a proof of
+general mathematical correctness or model reliability.
+
+Current workspace browser checks passed all four primary routes at 390 px and
+1,440 px with JavaScript enabled and disabled. The targeted ragged-browser test
+also passed both presets, exact scalar parity, zero benchmark network requests,
+direct iPhone-guide navigation, and reported no browser errors. The full PWA
+test reached user-triggered local model generation but then failed at
+`offline rollback restores the immutable baseline runtime cap`; that offline
+rollback check is not passing evidence. The actual output was a poor repetitive
+16-token completion. No physical iPhone was tested.
+
 ## Current evidence at a glance
 
 | Area | Verified result | Scope and limit |

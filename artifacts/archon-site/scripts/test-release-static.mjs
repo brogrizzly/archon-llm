@@ -96,8 +96,18 @@ assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not 
 assert.match(landing, /href="\/labs\/#archon-chat" aria-label="Open Archon chat"/);
 assert.match(landing, /href="\/" aria-label="archon\. home"/);
 assert.match(landing, /Historical evidence · 4 December 2026/);
-assert.match(landing, /Current research · 13 December 2026/);
-assert.match(landing, /<h2 id="current-home-research-title">Current research checkpoint<\/h2>/);
+assert.match(landing, /Current research update · 14 December 2026/);
+assert.match(landing, /<h2 id="current-home-research-title">Current profile and research checkpoint<\/h2>/);
+assert.match(landing, /21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
+assert.match(landing, /does not call a ragged segment reducer/);
+for (const [label, html] of [
+  ["static Evidence route", evidence],
+  ["static Research route", research],
+]) {
+  assert.match(html, /Current inference profile · 14 December 2026 · research plan follows/);
+  assert.match(html, /does not call a ragged segment reducer/);
+  assert.match(html, /21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
+}
 assert.match(landing, /src="\/assets\/december-update-bigfoot\.webp"/);
 assert.match(landing, /alt="Bigfoot carries the Morgan Company sign in a Santa hat, with holiday lights and a pink moth\."/);
 assert.equal(
@@ -140,6 +150,9 @@ for (const [label, html] of [
     "no compiled ragged SIMD kernel",
     "Correct answers per measured joule",
     "missing or zero denominator is N/A",
+    "Amdahl’s law explorer",
+    "No Archon runtime fraction or kernel speedup has been measured",
+    "not a measured Archon result",
     "trusted human must authorize",
     "no silent cloud fallback",
   ]) {
@@ -150,7 +163,7 @@ for (const [label, html] of [
   ["index static reader", homepageHtml],
   ["static landing template", landing],
 ]) {
-  assert.match(html, /Current research · 13 December 2026/);
+  assert.match(html, /Current research update · 14 December 2026/);
   assert.match(html, /395\/528 exact validation answers/);
   assert.match(html, /256,296 packed bytes versus 526,336 dense bytes/);
   assert.match(html, /No compiled WASM SIMD kernel, real WebGPU result, or iPhone evidence exists\./);

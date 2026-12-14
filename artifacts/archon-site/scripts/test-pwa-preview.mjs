@@ -810,6 +810,76 @@ try {
   assert.ok(efficiencyCalculatorAudit.pageWidth <= efficiencyCalculatorAudit.viewportWidth);
   assert.ok(efficiencyCalculatorAudit.bodyWidth <= efficiencyCalculatorAudit.viewportWidth);
 
+  const amdahlExplorerAudit = await onlinePage.evaluate(`(async () => {
+    const section = document.querySelector('[data-testid="amdahl-explorer"]');
+    const input = (id) => section?.querySelector('[data-testid="' + id + '"]');
+    const output = (id) => section?.querySelector('[data-testid="' + id + '"]')?.textContent?.trim();
+    const setValue = (element, value) => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      setter.call(element, value);
+      element.dispatchEvent(new Event('input', { bubbles: true }));
+      element.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const waitForRender = () => new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    );
+    const fraction = input('input-amdahl-runtime-fraction');
+    const kernel = input('input-amdahl-kernel-speedup');
+    const initial = {
+      total: output('amdahl-total-speedup'),
+      limit: output('amdahl-maximum-speedup'),
+    };
+    setValue(fraction, '70');
+    setValue(kernel, '5');
+    await waitForRender();
+    const selected = {
+      total: output('amdahl-total-speedup'),
+      limit: output('amdahl-maximum-speedup'),
+      fraction: output('amdahl-runtime-fraction-value'),
+      kernel: output('amdahl-kernel-speedup-value'),
+    };
+    setValue(fraction, '0');
+    await waitForRender();
+    const noOptimizedWork = output('amdahl-total-speedup');
+    setValue(fraction, '100');
+    await waitForRender();
+    const allWorkOptimized = {
+      total: output('amdahl-total-speedup'),
+      limit: output('amdahl-maximum-speedup'),
+    };
+    return {
+      section: Boolean(section),
+      labels: [fraction, kernel].map((element) => Boolean(element?.closest('label'))),
+      types: [fraction?.type, kernel?.type],
+      minMax: [[fraction?.min, fraction?.max], [kernel?.min, kernel?.max]],
+      initial,
+      selected,
+      noOptimizedWork,
+      allWorkOptimized,
+      disclaimer: section?.textContent?.includes('do not use measured Archon runtime shares or kernel speedups'),
+      viewportWidth: window.innerWidth,
+      pageWidth: document.documentElement.scrollWidth,
+    };
+  })()`);
+  assert.equal(amdahlExplorerAudit.section, true);
+  assert.deepEqual(amdahlExplorerAudit.labels, [true, true]);
+  assert.deepEqual(amdahlExplorerAudit.types, ["range", "range"]);
+  assert.deepEqual(amdahlExplorerAudit.minMax, [["0", "100"], ["1", "20"]]);
+  assert.deepEqual(amdahlExplorerAudit.initial, { total: "1.60×", limit: "2.00×" });
+  assert.deepEqual(amdahlExplorerAudit.selected, {
+    total: "2.27×",
+    limit: "3.33×",
+    fraction: "70%",
+    kernel: "5.0×",
+  });
+  assert.equal(amdahlExplorerAudit.noOptimizedWork, "1.00×");
+  assert.deepEqual(amdahlExplorerAudit.allWorkOptimized, {
+    total: "5.00×",
+    limit: "No finite cap",
+  });
+  assert.equal(amdahlExplorerAudit.disclaimer, true);
+  assert.ok(amdahlExplorerAudit.pageWidth <= amdahlExplorerAudit.viewportWidth);
+
   await clickElement(onlinePage, '[data-testid="button-journey-glossary"]');
   const glossaryOpenAudit = await onlinePage.evaluate(`({
     expanded: document.querySelector('[data-testid="button-journey-glossary"]')?.getAttribute('aria-expanded'),
@@ -1967,14 +2037,14 @@ try {
       path: "/",
       key: "home",
       heading: "A language model you can inspect.",
-      required: ["Current research · 13 December 2026", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
-      noJavaScriptRequired: ["Current research · 13 December 2026", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
+      required: ["Current research update · 14 December 2026", "Current profile and research checkpoint", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
+      noJavaScriptRequired: ["Current research update · 14 December 2026", "Current profile and research checkpoint", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
     },
     {
       path: "/evidence/",
       key: "evidence",
       heading: "Research & testing",
-      required: ["Current research checkpoint · 13 December 2026", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+      required: ["Current inference profile · 14 December 2026 · research plan follows", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
     },
     {
       path: "/labs/",
