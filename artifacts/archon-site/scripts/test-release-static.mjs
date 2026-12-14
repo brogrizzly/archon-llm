@@ -98,6 +98,8 @@ assert.match(landing, /href="\/" aria-label="archon\. home"/);
 assert.match(landing, /Historical evidence · 4 December 2026/);
 assert.match(landing, /Current research · 13 December 2026/);
 assert.match(landing, /<h2 id="current-home-research-title">Current research checkpoint<\/h2>/);
+assert.match(landing, /src="\/assets\/december-update-bigfoot\.webp"/);
+assert.match(landing, /alt="Bigfoot carries the Morgan Company sign in a Santa hat, with holiday lights and a pink moth\."/);
 assert.equal(
   [...landing.matchAll(/<h2 id="efficiency-title">Efficiency of Intelligence<\/h2>/g)].length,
   1,
@@ -179,6 +181,7 @@ assert.match(landing, /static-skip-link/);
 assert.match(landing, /static-mascot/);
 assert.match(research, /id="round-01"/);
 assert.match(research, /id="current-research-plan"/);
+assert.match(research, /src="\.\.\/assets\/december-update-bigfoot\.webp"/);
 assert.ok(
   research.indexOf('id="current-research-plan"') < research.indexOf('id="current-evidence"'),
   "The no-JS research route must lead with the current checkpoint.",
@@ -200,6 +203,7 @@ assert.match(research, /href="\.\.\/labs\/"/);
 assert.match(research, /brand-mascot/);
 assert.doesNotMatch(evidence, /<script\b/i, "Static evidence must read without JavaScript.");
 assert.match(evidence, /id="current-research-plan"/);
+assert.match(evidence, /src="\.\.\/assets\/december-update-bigfoot\.webp"/);
 assert.ok(
   evidence.indexOf('id="current-research-plan"') < evidence.indexOf('id="current-evidence-summary"'),
   "The no-JS evidence route must lead with the current checkpoint.",

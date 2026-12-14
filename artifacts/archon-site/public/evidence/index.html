@@ -29,6 +29,10 @@
       .panel { margin: 1rem 0; padding: 1rem; border: 1px solid #546a76; background: #10212b; }
       .kicker, dt { color: #ffd85a; font-family: ui-monospace, monospace; }
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .8rem; }
+      .current-update-intro { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; align-items: start; gap: 1rem; }
+      .december-update-figure { max-width: 13rem; margin: 0 auto; border: 1px solid #a8f5ff; padding: .35rem; background: #080808; }
+      .december-update-figure img { display: block; width: 100%; height: auto; }
+      .december-update-figure figcaption { padding: .35rem .2rem .1rem; color: #ffd85a; font: .72rem/1.4 ui-monospace, monospace; text-align: center; }
       details { border-top: 1px solid #546a76; padding: .5rem 0; }
       summary { min-height: 2.75rem; cursor: pointer; font-weight: 700; }
       .traceability-table-region { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
@@ -38,6 +42,7 @@
       dd { margin: 0; overflow-wrap: anywhere; }
       .runtime-note { border-left: 4px solid #ff8a80; padding: .75rem; background: #211419; font-weight: 700; }
       @media (max-width: 420px) { dl { grid-template-columns: 1fr; gap: .1rem; } dd { margin-bottom: .5rem; } }
+      @media (max-width: 600px) { .current-update-intro { grid-template-columns: minmax(0, 1fr); } .december-update-figure { max-width: min(100%, 18rem); } }
     </style>
   </head>
   <body>
@@ -60,7 +65,13 @@
       <section id="current-research-plan" class="panel" aria-labelledby="current-research-plan-title" data-testid="current-research-plan-static">
         <p class="kicker">Current research checkpoint · 13 December 2026</p>
         <h2 id="current-research-plan-title">Two equal tracks toward useful, verified offline inference</h2>
-        <p>Learning quality and computation efficiency are both required. These task-limited results and proposed studies do not establish general model capability, safety, energy efficiency, or physical-phone validation.</p>
+        <div class="current-update-intro">
+          <p>Learning quality and computation efficiency are both required. These task-limited results and proposed studies do not establish general model capability, safety, energy efficiency, or physical-phone validation.</p>
+          <figure class="december-update-figure">
+            <img src="../assets/december-update-bigfoot.webp" alt="Bigfoot carries the Morgan Company sign in a Santa hat, with holiday lights and a pink moth." width="2048" height="1890" loading="lazy" decoding="async">
+            <figcaption>December update artwork</figcaption>
+          </figure>
+        </div>
         <div class="grid">
           <article class="panel">
             <p class="kicker">Track A · Learning</p>
