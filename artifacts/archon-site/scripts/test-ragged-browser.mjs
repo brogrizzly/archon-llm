@@ -276,6 +276,50 @@ try {
   assert.equal(seedGateAudit.selection, true);
   assert.equal(seedGateAudit.syntheticScope, true);
   assert.ok(seedGateAudit.pageWidth <= seedGateAudit.viewportWidth + 1);
+  await navigate(browserPage, new URL("/evidence/#ablation-engine-2026-12-14", baseUrl).href);
+  const ablationCheckpoint = await waitFor(
+    () => browserPage.evaluate(`Boolean(document.querySelector('[data-testid="ablation-engine-section"]') &&
+      document.querySelector('#ablation-engine-title')?.textContent.includes('Ablation Engine v0.1'))`),
+    "December 14 ablation checkpoint section",
+  );
+  assert.equal(ablationCheckpoint, true);
+  await browserPage.evaluate(`document.querySelector('#ablation-hypotheses > summary').click()`);
+  const ablationAudit = await waitFor(
+    () => browserPage.evaluate(`(() => {
+      const section = document.querySelector('[data-testid="ablation-engine-section"]');
+      const hypotheses = document.querySelector('#ablation-hypotheses');
+      if (!section || !hypotheses?.open) return null;
+      const text = section.innerText;
+      return {
+        open: hypotheses.open,
+        allHypotheses: ['H001', 'H002', 'H003', 'H004', 'H005'].every((id) => text.includes(id)),
+        hasNullAndFalsification: text.includes('Null hypothesis') && text.includes('Falsification criterion'),
+        draftOnly: text.includes('ABL-0001') && text.includes('unregistered') && text.includes('unauthorized') && text.includes('not run'),
+        noExecutionAuthority: text.includes('UNLOCK grants eligibility for human review only, never execution authority'),
+        nullIsMissing: text.includes('Missing values remain null, never zero'),
+        pageWidth: document.documentElement.scrollWidth,
+        viewportWidth: innerWidth,
+      };
+    })()`),
+    "five-hypothesis checkpoint details",
+  );
+  assert.equal(ablationAudit.open, true);
+  assert.equal(ablationAudit.allHypotheses, true);
+  assert.equal(ablationAudit.hasNullAndFalsification, true);
+  assert.equal(ablationAudit.draftOnly, true);
+  assert.equal(ablationAudit.noExecutionAuthority, true);
+  assert.equal(ablationAudit.nullIsMissing, true);
+  assert.ok(ablationAudit.pageWidth <= ablationAudit.viewportWidth + 1);
+  assert.deepEqual(browserErrors(browserPage), []);
+  await navigate(browserPage, new URL("/", baseUrl).href);
+  await browserPage.evaluate(`document.querySelector('a[href$="#ablation-engine-2026-12-14"]')?.click()`);
+  const homepageAblationLink = await waitFor(
+    () => browserPage.evaluate(`location.pathname === '/evidence/' &&
+      location.hash === '#ablation-engine-2026-12-14' &&
+      Boolean(document.querySelector('[data-testid="ablation-engine-section"]'))`),
+    "homepage link to the December 14 ablation checkpoint",
+  );
+  assert.equal(homepageAblationLink, true);
   await navigate(browserPage, new URL("/labs/#iphone-install-guide", baseUrl).href);
   const directPhoneGuide = await waitFor(
     () => browserPage.evaluate(`(() => {
@@ -459,6 +503,8 @@ try {
     status: "passed",
     routeHeaders: routeAudits,
     seedGateAudit,
+    ablationAudit,
+    homepageAblationLink,
     directPhoneGuide: directPhoneGuide,
     sectionPosition,
     canonicalResult,

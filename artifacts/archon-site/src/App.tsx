@@ -548,6 +548,44 @@ function HomeG4loCalculatorGate() {
   );
 }
 
+const ablationHypotheses = [
+  {
+    id: "H001",
+    title: "Decoupled Triangle",
+    hypothesis: "Separating model proposals from independent MathCore checks can reduce incorrect accepted answers while keeping correct rejection within a preregistered limit.",
+    nullHypothesis: "Independent validation does not improve the preregistered correctness and rejection trade-off.",
+    falsification: "A preregistered hard stop fires, or the candidate misses any required correctness or rejection threshold.",
+  },
+  {
+    id: "H002",
+    title: "Battery is Truth",
+    hypothesis: "A controlled physical-device study can use a direct internal-battery energy measure to assess device energy cost more reliably than USB input energy or surface temperature.",
+    nullHypothesis: "The proposed internal-battery measure is unavailable, too noisy, or does not add useful information under the device protocol.",
+    falsification: "The measure cannot be collected reproducibly or fails its preregistered agreement and repeatability criteria.",
+  },
+  {
+    id: "H003",
+    title: "Rule of 11",
+    hypothesis: "A fixed Seed 55 plus deterministically selected median and low seeds from immutable 11-seed records can screen interventions more safely than a single-seed decision.",
+    nullHypothesis: "The three-seed gate does not reliably detect regressions or distinguish candidate improvements in its preregistered tests.",
+    falsification: "A synthetic counterexample bypasses STOP precedence, or a later locked evaluation fails its preregistered gate.",
+  },
+  {
+    id: "H004",
+    title: "Intelligent Abstention",
+    hypothesis: "A preregistered abstention policy can reduce incorrect accepted answers without an unacceptable increase in unnecessary abstention or correct-answer rejection.",
+    nullHypothesis: "The policy does not reduce incorrect acceptance without exceeding preregistered abstention and rejection limits.",
+    falsification: "Any preregistered primary metric or hard-stop criterion fails on the locked evaluation.",
+  },
+  {
+    id: "H005",
+    title: "Direct UTF-8 versus BPE",
+    hypothesis: "Under matched data, evaluation, parameter, training, runtime, and quantization budgets, direct UTF-8 may offer a better task-quality/resource trade-off than BPE.",
+    nullHypothesis: "Direct UTF-8 does not improve the preregistered task-quality/resource trade-off over the matched BPE control.",
+    falsification: "A matched comparison fails its preregistered quality or resource threshold, or violates a controlled condition.",
+  },
+] as const;
+
 function ResearchPage() {
   useEffect(() => {
     document.title = routeCopy.research.documentTitle;
@@ -718,6 +756,90 @@ function ResearchPage() {
                 </p>
               </article>
             </div>
+            <section
+              id="ablation-engine-2026-12-14"
+              className="mt-6 scroll-mt-24 border border-morgan-yellow/60 bg-morgan-page p-4 sm:p-5"
+              aria-labelledby="ablation-engine-title"
+              data-testid="ablation-engine-section"
+            >
+              <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+                14 December 2026 · research checkpoint · draft
+              </p>
+              <h3 id="ablation-engine-title" className="mt-2 text-xl font-bold sm:text-2xl">
+                Archon / G4LO Ablation Engine v0.1
+              </h3>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-morgan-muted">
+                This is a deterministic experimental record and decision schema,
+                not a production architecture commitment. Five hypotheses are
+                unproven. No inference, training, held-out inspection, or physical
+                device measurement was run for this checkpoint.
+              </p>
+              <p className="mt-3 text-sm leading-6 text-morgan-muted">
+                The lifecycle records draft, registered, authorized, running,
+                measured, validated, reviewed, and archived states, plus rejected,
+                blocked, aborted, and invalid outcomes. Registration freezes a
+                configuration; revisions require new IDs. Human authorization is
+                bound to the configuration hash. Gate precedence is STOP, then
+                UNLOCK, then ITERATE; UNLOCK grants eligibility for human review
+                only, never execution authority.
+              </p>
+              <details id="ablation-hypotheses" className="mt-3 border-y border-morgan-line py-2">
+                <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+                  Read five hypotheses, nulls, and falsification criteria
+                </summary>
+                <div className="grid gap-3 py-3 md:grid-cols-2">
+                  {ablationHypotheses.map((item) => (
+                    <article key={item.id} className="min-w-0 border border-morgan-line p-4">
+                      <p className="font-code text-xs uppercase tracking-wide text-morgan-yellow">
+                        {item.id} · untested
+                      </p>
+                      <h4 className="mt-1 font-semibold">{item.title}</h4>
+                      <dl className="mt-2 space-y-2 text-sm leading-6 text-morgan-muted">
+                        <div>
+                          <dt className="font-semibold text-morgan-ink">Hypothesis</dt>
+                          <dd>{item.hypothesis}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-semibold text-morgan-ink">Null hypothesis</dt>
+                          <dd>{item.nullHypothesis}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-semibold text-morgan-ink">Falsification criterion</dt>
+                          <dd>{item.falsification}</dd>
+                        </div>
+                      </dl>
+                    </article>
+                  ))}
+                </div>
+              </details>
+              <div className="mt-4 border-l-2 border-morgan-coral pl-3 text-sm leading-6 text-morgan-muted">
+                <h4 className="font-semibold text-morgan-ink">ABL-0001 · draft, unregistered, unauthorized, not run</h4>
+                <p className="mt-1">
+                  Proposed comparison: preserve the existing small model’s raw
+                  output, then record a separate independent MathCore disposition.
+                  Keep model, prompt, dataset, seeds, runtime, and generation
+                  settings fixed. Score with independent ground truth; do not give
+                  oracle labels to the runtime validator.
+                </p>
+                <p className="mt-2">
+                  The draft would count correct and incorrect answers, appropriate
+                  and unnecessary model abstentions, incorrect accepted answers,
+                  correct rejected answers, and validation overhead. Raw output
+                  stays separate from validator rejection: a validator rejecting
+                  an answer is not learned abstention. Model, dataset, seeds,
+                  budgets, thresholds, and execution authority remain unset.
+                </p>
+              </div>
+              <p className="mt-3 text-xs leading-5 text-morgan-muted">
+                Missing values remain null, never zero. Evidence must be labeled
+                measured, derived, simulated, historical, estimated, or
+                unavailable; physical gates require physical evidence. The local
+                SHA-256 event chain can reveal broken links but is not tamper-proof
+                and does not authenticate a human. The 55-checkpoint queue remains
+                locked pending approved preregistration and a compute budget.
+                December 4 scores remain historical evidence, not the lead result.
+              </p>
+            </section>
             <div className="mt-4 border border-morgan-line p-4 text-sm leading-6 text-morgan-muted">
               <strong>Metrics stay separate:</strong> raw model accuracy is
               scored before any guard. MathCore validation, ProofGate
@@ -1470,8 +1592,14 @@ function AppContent() {
                 <p className="mt-2 text-sm leading-6">Reconstructed JavaScript CPU ragged reference: 15/15 fixtures, 7/7 hardening suites, and 256,296 packed bytes versus 526,336 dense bytes for one defined workload. No compiled WASM SIMD kernel, real WebGPU result, or iPhone evidence exists.</p>
               </article>
             </div>
+            <p className="mt-4 max-w-3xl text-sm leading-6 text-morgan-muted">
+              Ablation Engine v0.1 is a research schema only: H001–H005 remain
+              untested, and ABL-0001 is still unregistered, unauthorized, and
+              not run.
+            </p>
             <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
               <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#current-research-plan`}>Read the current research plan and evidence</a>
+              <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#ablation-engine-2026-12-14`}>Read the 14 December Ablation Engine draft</a>
               <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#device-study`}>Open the D001 iPhone notebook</a>
             </p>
           </div>

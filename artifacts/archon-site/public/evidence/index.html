@@ -134,6 +134,56 @@
         <p><strong>Outcome categories stay separate:</strong> raw model accuracy is scored before guards. MathCore validation, ProofGate rejection, abstention, and corrected outputs were not measured in the training report. No physical iPhone timing, battery, ambient/thermal, or joule result is claimed. Battery percentage is not joules; USB input energy is not internal battery consumption; surface temperature is not processor temperature. Missing or zero denominators are N/A.</p>
         <p><a href="../labs/#device-study">Open the D001 iPhone evidence notebook and JSON recorder</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">Read the reconstructed ragged CPU evidence</a></p>
       </section>
+      <section id="ablation-engine-2026-12-14" class="panel" aria-labelledby="ablation-engine-title-static" data-testid="ablation-engine-static">
+        <p class="kicker">14 December 2026 · research checkpoint · draft</p>
+        <h2 id="ablation-engine-title-static">Archon / G4LO Ablation Engine v0.1</h2>
+        <p>This deterministic experimental record and decision schema is a research tool, not a production architecture commitment. All five hypotheses are unproven. No inference, training, held-out inspection, or physical-device measurement was run for this checkpoint.</p>
+        <p>The lifecycle distinguishes draft, registered, authorized, running, measured, validated, reviewed, and archived, with rejected, blocked, aborted, and invalid outcomes. Registration freezes the configuration; revisions require new IDs. Human authorization is bound to the configuration hash. Gate precedence is STOP, then UNLOCK, then ITERATE. UNLOCK means eligible for human review only; it never authorizes execution.</p>
+        <details id="ablation-hypotheses-static">
+          <summary>Five hypotheses, null hypotheses, and falsification criteria · all untested</summary>
+          <div class="grid">
+            <article class="panel">
+              <h3>H001 · Decoupled Triangle</h3>
+              <p><strong>Hypothesis:</strong> Separating model proposals from independent MathCore checks can reduce incorrect accepted answers while keeping correct rejection within a preregistered limit.</p>
+              <p><strong>Null:</strong> Independent validation does not improve the preregistered correctness and rejection trade-off.</p>
+              <p><strong>Falsification:</strong> A preregistered hard stop fires, or the candidate misses any required correctness or rejection threshold.</p>
+            </article>
+            <article class="panel">
+              <h3>H002 · Battery is Truth</h3>
+              <p><strong>Hypothesis:</strong> A controlled physical-device study can use a direct internal-battery energy measure to assess device energy cost more reliably than USB input energy or surface temperature.</p>
+              <p><strong>Null:</strong> The proposed measure is unavailable, too noisy, or adds no useful information under the device protocol.</p>
+              <p><strong>Falsification:</strong> The measure cannot be collected reproducibly or fails preregistered agreement and repeatability criteria.</p>
+            </article>
+            <article class="panel">
+              <h3>H003 · Rule of 11</h3>
+              <p><strong>Hypothesis:</strong> A fixed Seed 55 plus deterministically selected median and low seeds from immutable 11-seed records can screen interventions more safely than a single-seed decision.</p>
+              <p><strong>Null:</strong> The three-seed gate does not reliably detect regressions or distinguish candidate improvements in its preregistered tests.</p>
+              <p><strong>Falsification:</strong> A synthetic counterexample bypasses STOP precedence, or a later locked evaluation fails its preregistered gate.</p>
+            </article>
+            <article class="panel">
+              <h3>H004 · Intelligent Abstention</h3>
+              <p><strong>Hypothesis:</strong> A preregistered abstention policy can reduce incorrect accepted answers without an unacceptable increase in unnecessary abstention or correct-answer rejection.</p>
+              <p><strong>Null:</strong> The policy does not reduce incorrect acceptance without exceeding preregistered abstention and rejection limits.</p>
+              <p><strong>Falsification:</strong> Any preregistered primary metric or hard-stop criterion fails on the locked evaluation.</p>
+            </article>
+            <article class="panel">
+              <h3>H005 · Direct UTF-8 versus BPE</h3>
+              <p><strong>Hypothesis:</strong> Under matched data, evaluation, parameter, training, runtime, and quantization budgets, direct UTF-8 may offer a better task-quality/resource trade-off than BPE.</p>
+              <p><strong>Null:</strong> Direct UTF-8 does not improve the preregistered task-quality/resource trade-off over the matched BPE control.</p>
+              <p><strong>Falsification:</strong> A matched comparison fails its preregistered quality or resource threshold, or violates a controlled condition.</p>
+            </article>
+          </div>
+        </details>
+        <article class="panel" aria-labelledby="abl-0001-title">
+          <p class="kicker">Linked to H001 and H004 · draft only</p>
+          <h3 id="abl-0001-title">ABL-0001 · raw model output versus independent MathCore validation</h3>
+          <p><strong>Status: draft, unregistered, unauthorized, and not run.</strong> Preserve the small model’s raw output, then record a separate MathCore disposition. Keep model, prompt, dataset, seeds, runtime, and generation settings fixed. Score with independent ground truth; do not give oracle labels to the runtime validator.</p>
+          <p>Preregister counts for correct and incorrect answers, appropriate and unnecessary model abstentions, incorrect accepted answers, correct rejected answers, and validation overhead. Keep raw output separate from validator disposition: rejection by MathCore is not learned model abstention. No model, dataset, seeds, budgets, thresholds, or execution authority have been selected.</p>
+        </article>
+        <p><strong>Fail-closed record rules:</strong> Missing values remain null, never zero; mismatched units or populations and nonfinite results are invalid; paired differences are computed only when defined, with no invented significance or unregistered composite score. Evidence is labeled measured, derived, simulated, historical, estimated, or unavailable. Physical gates require physical evidence.</p>
+        <p>Configuration hashes bind authorization; revisions require new experiment IDs. The local canonical-JSON SHA-256 event chain can reveal broken links but is not tamper-proof and does not authenticate a human. The 55-checkpoint queue remains locked pending approved preregistration and a compute budget. No training or physical-device claim is made.</p>
+        <p><strong>Outcome categories remain separate:</strong> raw model accuracy, MathCore validation, ProofGate rejection, learned abstention, and corrected output are not interchangeable. The synthetic engine tests do not evaluate model capability. December 4 scores remain dated historical evidence, not the lead narrative.</p>
+      </section>
       <section id="current-evidence-summary" class="panel" aria-labelledby="current-evidence-summary-title">
         <p class="kicker">HISTORICAL BASELINES · FAILED RUNS STAY VISIBLE</p>
         <h2 id="current-evidence-summary-title" data-route-copy="research.evidenceHeading">Historical evidence and earlier release audits</h2>

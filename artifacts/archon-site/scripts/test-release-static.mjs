@@ -109,6 +109,58 @@ for (const [label, html] of [
   assert.match(html, /21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
 }
 assert.match(evidence, /id="three-seed-gate"/);
+assert.match(evidence, /id="ablation-engine-2026-12-14"/);
+assert.match(research, /id="ablation-engine-2026-12-14"/);
+assert.match(appSource, /id="ablation-engine-2026-12-14"/);
+assert.match(landing, /href="\/evidence\/#ablation-engine-2026-12-14"/);
+assert.match(homepageHtml, /href="\/evidence\/#ablation-engine-2026-12-14"/);
+assert.match(landing, /H001–H005 remain untested/);
+assert.match(homepageHtml, /H001–H005 remain untested/);
+assert.ok(
+  appSource.includes("evidencePageUrl}#ablation-engine-2026-12-14"),
+  "Homepage must link to the dated ablation checkpoint.",
+);
+assert.match(appSource, /H001–H005 remain\s+untested/);
+for (const [label, html] of [
+  ["static Evidence route", evidence],
+  ["static Research route", research],
+  ["React research route", appSource],
+]) {
+  for (const required of [
+    "Archon / G4LO Ablation Engine v0.1",
+    "H001",
+    "Decoupled Triangle",
+    "H002",
+    "Battery is Truth",
+    "H003",
+    "Rule of 11",
+    "H004",
+    "Intelligent Abstention",
+    "H005",
+    "Direct UTF-8",
+    "ABL-0001",
+    "unregistered",
+    "unauthorized",
+    "not run",
+  ]) {
+    assert.ok(html.includes(required), `${label}: missing current ablation checkpoint content ${required}`);
+  }
+}
+for (const required of [
+  "configuration hash",
+  "STOP",
+  "UNLOCK",
+  "ITERATE",
+  "eligible for human review",
+  "Missing values remain null, never zero",
+  "not tamper-proof",
+  "55-checkpoint queue remains locked",
+  "learned model abstention",
+]) {
+  assert.ok(evidence.includes(required), `static Evidence route: missing ablation governance boundary ${required}`);
+}
+assert.doesNotMatch(evidence, /<script\b/i, "The static ablation checkpoint must read without JavaScript.");
+assert.match(research, /Read the full checkpoint, hypothesis details, decision gates, and evidence limits/);
 for (const required of [
   "Proposed three-seed gate · not approved",
   "Seed 55 is fixed",
