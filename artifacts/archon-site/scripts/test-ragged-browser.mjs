@@ -399,6 +399,32 @@ try {
   await sleep(300);
   requestCount = browserPage.events.filter((event) => event.method === "Network.requestWillBeSent").length - requestCount;
   assert.equal(requestCount, 0, "The benchmark must not issue network requests.");
+  await navigate(browserPage, new URL("/math/", baseUrl).href);
+  await navigate(browserPage, new URL("/labs/#offline-phone-slice-01", baseUrl).href);
+  await waitFor(
+    () => browserPage.evaluate(`Boolean(document.querySelector('[data-testid="button-triangle-run"]'))`),
+    "existing One Triangle software control",
+  );
+  const triangleBefore = await browserPage.evaluate(`({
+    label: document.querySelector('[data-testid="button-triangle-run"]')?.textContent?.trim(),
+    disabled: document.querySelector('[data-testid="button-triangle-run"]')?.disabled,
+    selectedMode: document.querySelector('input[name="triangle-mode"]:checked')?.value,
+    focused: document.activeElement?.id === 'offline-phone-slice-01'
+  })`);
+  await browserPage.evaluate(`document.querySelector('[data-testid="button-triangle-run"]').click()`);
+  const triangleResult = await waitFor(
+    () => browserPage.evaluate(`(() => {
+      const receipt = document.querySelector('[data-testid="result-triangle-receipt"]');
+      const status = document.querySelector('[data-testid="status-triangle-run"]')?.textContent?.trim();
+      const error = document.querySelector('[data-testid="error-triangle-run"]')?.textContent?.trim();
+      if (receipt) return { receipt: receipt.innerText, status, error };
+      if (status?.startsWith('Run failed') || error) return { receipt: null, status, error };
+      return null;
+    })()`),
+    "existing One Triangle software run",
+    20_000,
+  );
+  assert.ok(triangleResult.receipt, `One Triangle software control failed: ${JSON.stringify({ triangleBefore, triangleResult })}`);
   assert.deepEqual(browserErrors(browserPage), []);
   console.log(JSON.stringify({
     status: "passed",
@@ -407,6 +433,8 @@ try {
     sectionPosition,
     canonicalResult,
     decemberResult,
+    triangleBefore,
+    triangleResult,
     networkRequestsDuringBenchmark: requestCount,
     browserErrors: [],
     physicalIphone: "not tested",

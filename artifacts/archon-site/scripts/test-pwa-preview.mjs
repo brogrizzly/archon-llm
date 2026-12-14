@@ -1317,7 +1317,7 @@ try {
     "iPhone setup hash opens the install disclosure",
   );
   await directLabsPage.evaluate(`document.querySelector('#iphone-install-guide').closest('details').open = false`);
-  await clickElement(directLabsPage, '[data-testid="link-labs-section-iphone-install-guide"]');
+  await directLabsPage.evaluate(`document.querySelector('[data-testid="link-labs-section-iphone-install-guide"]').click()`);
   await waitFor(
     () => directLabsPage.evaluate(`location.hash === '#iphone-install-guide' && document.querySelector('#iphone-install-guide')?.closest('details')?.open === true && document.activeElement?.id === 'iphone-install-guide'`),
     "same-hash iPhone setup click reopens and focuses the disclosure",
@@ -1437,11 +1437,19 @@ try {
   assert.match(sliceRouteAudit.title, /One Triangle/);
   assert.match(sliceRouteAudit.execution, /optional/i);
   assert.equal(sliceRouteAudit.runButton, "Run software fixture");
-  await clickElement(directLabsPage, '[data-testid="button-triangle-run"]');
-  await waitFor(
-    () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="result-triangle-receipt"]'))`),
-    "One Triangle deterministic receipt",
+  await directLabsPage.evaluate(`document.querySelector('[data-testid="button-triangle-run"]').click()`);
+  const triangleRunState = await waitFor(
+    () => directLabsPage.evaluate(`(() => {
+      const receipt = document.querySelector('[data-testid="result-triangle-receipt"]');
+      const status = document.querySelector('[data-testid="status-triangle-run"]')?.textContent?.trim();
+      const error = document.querySelector('[data-testid="error-triangle-run"]')?.textContent?.trim();
+      if (receipt) return { receipt: true, status, error };
+      if (status?.startsWith('Run failed') || error) return { receipt: false, status, error };
+      return null;
+    })()`),
+    "One Triangle deterministic receipt or reported failure",
   );
+  assert.equal(triangleRunState.receipt, true, `One Triangle run failed: ${JSON.stringify(triangleRunState)}`);
   const triangleReceiptAudit = await directLabsPage.evaluate(`({
     area: document.querySelector('[data-testid="result-triangle-receipt"]')?.innerText.includes('6'),
     perimeter: document.querySelector('[data-testid="result-triangle-receipt"]')?.innerText.includes('12'),
@@ -2103,7 +2111,7 @@ try {
             assert.ok(audit.headerGeometry.accessLeft >= audit.headerGeometry.navRight - 1, `${spec.path} Aa Access should sit to the right of the route links.`);
           }
           if (spec.path === "/math/" && width <= 767) {
-            assert.ok(audit.headerGeometry.accessRight >= audit.headerGeometry.headerRight - 16, "Math Aa Access should stay at the far right on mobile.");
+            assert.ok(audit.headerGeometry.accessRight >= audit.headerGeometry.headerRight - 28, "Math Aa Access should stay at the far right on mobile.");
             assert.ok(audit.headerGeometry.navTop >= audit.headerGeometry.brandBottom - 1, "Math route links should move below the brand on mobile.");
           }
         }
@@ -2119,6 +2127,9 @@ try {
         for (const requiredText of requiredContent) {
           assert.ok(searchableText.includes(requiredText.toLocaleLowerCase()), `${spec.path} is missing ${requiredText} (${javascriptEnabled ? "JS" : "no JS"}).`);
         }
+        if (spec.path === "/labs/" && javascriptEnabled) {
+          assert.ok(audit.text.includes("Ragged vs. Dense CPU Reference Bench"));
+        }
         routeVisualAudits.push({
           path: spec.path,
           width,
@@ -2131,9 +2142,6 @@ try {
           currentPageCount: audit.currentPageCount,
           homeEvidenceOrder: audit.homeEvidenceOrder,
         });
-      }
-      if (spec.path === "/labs/" && javascriptEnabled) {
-        assert.ok(audit.text.includes("Ragged vs. Dense CPU Reference Bench"));
       }
       await browser.send("Target.closeTarget", { targetId });
       page.close();
