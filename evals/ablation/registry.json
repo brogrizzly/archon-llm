@@ -194,6 +194,7 @@
         "split": null,
         "record_count": null,
         "heldout_flag": false,
+        "heldout_protocol_locked": false,
         "heldout_inspected_before_registration": false,
         "selection_status": "not selected",
         "note": "A triangle case set and independent scoring rubric must be selected and hashed before registration."

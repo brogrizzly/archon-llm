@@ -11,6 +11,7 @@ import unittest
 from evals.ablation.engine import (
     FROZEN_BASELINES,
     append_event,
+    compare_paired_digests,
     check_resource_budgets,
     config_sha256,
     decide_gate,
@@ -142,6 +143,41 @@ class AblationEngineTests(unittest.TestCase):
         errors = validate_experiment(changed)
         self.assertTrue(any("uncontrolled fields: runtime" in item for item in errors))
 
+    def test_registry_rejects_unmodeled_raw_output_fields(self) -> None:
+        changed = deepcopy(DRAFT)
+        changed["results"]["case_records"] = [{"raw_output": "do not store this"}]
+        self.assertTrue(
+            any("Case records may contain" in item for item in validate_experiment(changed))
+        )
+        with self.assertRaisesRegex(ValueError, "not raw text"):
+            score_dispositions(
+                [
+                    {
+                        "answerable": True,
+                        "raw_abstention": False,
+                        "raw_correct": True,
+                        "validator_disposition": "accept",
+                        "raw_output_sha256": HASH,
+                        "validation_overhead_ms": 0,
+                        "output_text": "not permitted",
+                    }
+                ]
+            )
+
+    def test_invalid_json_shapes_fail_closed(self) -> None:
+        changed = deepcopy(DRAFT)
+        changed["lifecycle_status"] = []
+        changed["hypotheses"] = [{"unexpected": "shape"}]
+        errors = validate_experiment(changed)
+        self.assertTrue(any("Lifecycle state" in item for item in errors))
+        self.assertTrue(any("Hypothesis references" in item for item in errors))
+
+        changed = deepcopy(DRAFT)
+        changed["preregistration"]["metrics"][0]["direction"] = []
+        self.assertTrue(
+            any("invalid direction" in item for item in validate_experiment(changed))
+        )
+
     def test_baseline_mutation_is_rejected(self) -> None:
         changed = deepcopy(DRAFT)
         changed["baseline"]["sha256"] = "0" * 64
@@ -238,6 +274,19 @@ class AblationEngineTests(unittest.TestCase):
         self.assertIsNone(result["uncertainty"])
         self.assertIsNone(result["significance_test"])
 
+    def test_paired_raw_output_digests_detect_changes_without_raw_text(self) -> None:
+        result = compare_paired_digests(
+            [
+                {"pair_id": "a", "raw_output_sha256": HASH},
+                {"pair_id": "b", "raw_output_sha256": "b" * 64},
+            ],
+            [
+                {"pair_id": "a", "raw_output_sha256": HASH},
+                {"pair_id": "b", "raw_output_sha256": "c" * 64},
+            ],
+        )
+        self.assertEqual(result, {"sample_count": 2, "raw_output_digest_mismatches": 1})
+
     def test_mismatched_paired_units_and_populations_are_rejected(self) -> None:
         for field, bad_value in (("unit", "seconds"), ("population", "other set")):
             left = [{"pair_id": "a", "value": 1, "unit": "ms", "population": "same"}]
@@ -278,7 +327,13 @@ class AblationEngineTests(unittest.TestCase):
         changed["dataset"]["heldout_inspected_before_registration"] = True
         errors = validate_experiment(changed)
         self.assertTrue(any("must remain uninspected" in item for item in errors))
-        self.assertTrue(any("Held-out data" in item for item in preflight_errors(changed)))
+        self.assertTrue(any("locked preregistered protocol" in item for item in preflight_errors(changed)))
+
+    def test_locked_heldout_dataset_can_be_preregistered_without_prior_inspection(self) -> None:
+        changed = registerable_draft()
+        changed["dataset"]["heldout_flag"] = True
+        changed["dataset"]["heldout_protocol_locked"] = True
+        self.assertEqual(preflight_errors(changed), [])
 
     def test_false_evidence_classification_fails_closed(self) -> None:
         claimed_measured = {
@@ -337,6 +392,29 @@ class AblationEngineTests(unittest.TestCase):
         self.assertIn("Missing preregistered measurements", result["reasons"][0])
         self.assertFalse(result["execution_authorized"])
 
+    def test_missing_hard_stop_measurement_cannot_unlock(self) -> None:
+        experiment = deepcopy(DRAFT)
+        experiment["preregistration"]["hard_stops"].append(
+            {"metric": "incorrect_answers", "operator": ">", "threshold": 0}
+        )
+        experiment["budgets"].update(
+            {
+                "max_wall_clock_ms": 100,
+                "max_peak_memory_bytes": 1024,
+                "max_energy_joules": 10,
+                "max_participant_minutes": 5,
+            }
+        )
+        metrics = complete_metrics()
+        metrics.pop("incorrect_answers")
+        result = decide_gate(
+            experiment,
+            metrics,
+            observed_budgets=complete_budget_observations(),
+        )
+        self.assertEqual(result["decision"], "ITERATE")
+        self.assertIn("incorrect_answers", result["reasons"][0])
+
     def test_hash_chain_detects_tampering(self) -> None:
         events = append_event([], "draft_created", {"id": "ABL-0001"})
         events = append_event(events, "review_note", {"text": "synthetic test"})
@@ -346,6 +424,16 @@ class AblationEngineTests(unittest.TestCase):
         self.assertFalse(verify_event_chain(changed))
         with self.assertRaisesRegex(ValueError, "broken event chain"):
             append_event(changed, "another_event", {})
+        with self.assertRaisesRegex(ValueError, "cannot contain"):
+            append_event([], "bad", {"raw_output": "not stored"})
+
+    def test_event_head_must_match_appended_chain(self) -> None:
+        experiment = deepcopy(DRAFT)
+        experiment["events"] = append_event([], "draft_created", {"id": "ABL-0001"})
+        experiment["event_head_sha256"] = "0" * 64
+        self.assertTrue(
+            any("Event head hash" in item for item in validate_experiment(experiment))
+        )
 
     def test_always_abstain_is_not_mistaken_for_correct_answers(self) -> None:
         result = score_dispositions(
