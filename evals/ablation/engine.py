@@ -51,7 +51,6 @@ LIFECYCLE_STATES = frozenset(
         "invalid",
     }
 )
-TERMINAL_STATES = frozenset({"archived", "rejected", "blocked", "aborted", "invalid"})
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 _MUTABLE_CONFIG_FIELDS = frozenset(
@@ -143,11 +142,12 @@ def sha256_canonical(value: Any) -> str:
 
 
 def _finite_number(value: Any) -> bool:
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(value)
-    )
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def _is_sha256(value: Any) -> bool:
@@ -180,15 +180,6 @@ def config_sha256(experiment: Mapping[str, Any]) -> str:
     return sha256_canonical(payload)
 
 
-def _path_value(root: Mapping[str, Any], dotted_path: str) -> Any:
-    current: Any = root
-    for part in dotted_path.split("."):
-        if not isinstance(current, Mapping) or part not in current:
-            return None
-        current = current[part]
-    return current
-
-
 def _changed_paths(left: Any, right: Any, prefix: str = "") -> set[str]:
     if isinstance(left, Mapping) and isinstance(right, Mapping):
         changed: set[str] = set()
@@ -210,7 +201,7 @@ def validate_evidence(
     """Fail closed when evidence labels do not match their provenance."""
     errors: list[str] = []
     classification = evidence.get("classification")
-    if classification not in EVIDENCE_CLASSES:
+    if not isinstance(classification, str) or classification not in EVIDENCE_CLASSES:
         errors.append("Evidence classification is missing or unknown.")
         return errors
     if evidence.get("physical_verified") is True and classification != "measured":
@@ -222,6 +213,8 @@ def validate_evidence(
             errors.append("Measured or derived evidence needs a source reference.")
         if not evidence.get("method"):
             errors.append("Measured or derived evidence needs a method.")
+        if not evidence.get("observed_at"):
+            errors.append("Measured or derived evidence needs an observation time.")
     if classification == "historical" and not evidence.get("source"):
         errors.append("Historical evidence needs a dated source reference.")
     if require_physical:
@@ -260,19 +253,19 @@ def validate_experiment(
         errors.append("Revision must be a positive integer.")
     if revision == 1 and experiment.get("parent_experiment_id") is not None:
         errors.append("Revision 1 cannot name a parent experiment.")
-    if revision and revision > 1 and not experiment.get("parent_experiment_id"):
+    if _is_positive_int(revision) and revision > 1 and not experiment.get("parent_experiment_id"):
         errors.append("A revised experiment needs a new ID and parent experiment ID.")
     if not experiment.get("project"):
         errors.append("Project identity is required.")
 
     state = experiment.get("lifecycle_status")
-    if state not in LIFECYCLE_STATES:
+    if not isinstance(state, str) or state not in LIFECYCLE_STATES:
         errors.append("Lifecycle state is missing or unsupported.")
     hypotheses = experiment.get("hypotheses")
     if (
         not isinstance(hypotheses, list)
         or not hypotheses
-        or any(item not in hypothesis_ids for item in hypotheses)
+        or any(not isinstance(item, str) or item not in hypothesis_ids for item in hypotheses)
         or len(hypotheses) != len(set(hypotheses))
     ):
         errors.append("Hypothesis references must be known, unique IDs.")
@@ -333,6 +326,8 @@ def validate_experiment(
             errors.append("Dataset heldout_flag must be explicit.")
         if dataset.get("heldout_inspected_before_registration") is not False:
             errors.append("Held-out data must remain uninspected before registration.")
+        if not isinstance(dataset.get("heldout_protocol_locked"), bool):
+            errors.append("Held-out protocol lock must be explicit.")
         count = dataset.get("record_count")
         if count is not None and not _is_positive_int(count):
             errors.append("Dataset count must be a positive integer or null.")
@@ -345,6 +340,11 @@ def validate_experiment(
             or not _is_positive_int(count)
         ):
             errors.append("Registered experiments need a hashed, counted dataset split.")
+        split_label = str(dataset.get("split") or "").lower()
+        if ("test" in split_label or "heldout" in split_label or "held-out" in split_label) and dataset.get("heldout_flag") is not True:
+            errors.append("A test/held-out split must be explicitly flagged.")
+        if state != "draft" and dataset.get("heldout_flag") is True and dataset.get("heldout_protocol_locked") is not True:
+            errors.append("Held-out data requires a locked preregistered protocol.")
     seeds = experiment.get("seeds")
     if not isinstance(seeds, Mapping):
         errors.append("Seed and repetition plan is required.")
@@ -371,14 +371,16 @@ def validate_experiment(
     else:
         if not isinstance(provenance.get("physical_verified"), bool):
             errors.append("Physical verification must be explicitly true or false.")
-        if state in {"measured", "validated", "reviewed", "archived"}:
+        if isinstance(state, str) and state in {"measured", "validated", "reviewed", "archived"}:
             for field in ("commit_sha", "runtime", "hardware", "backend"):
                 if not provenance.get(field):
                     errors.append(f"Measured results need provenance field {field}.")
         evidence = provenance.get("evidence", [])
         if not isinstance(evidence, list):
             errors.append("Provenance evidence must be a list.")
+            evidence_rows = []
         else:
+            evidence_rows = evidence
             for entry in evidence:
                 if not isinstance(entry, Mapping):
                     errors.append("Each evidence entry must be a JSON object.")
@@ -395,14 +397,14 @@ def validate_experiment(
             or not any(
                 isinstance(entry, Mapping)
                 and not validate_evidence(entry, require_physical=True)
-                for entry in evidence
+                for entry in evidence_rows
             )
         ):
             errors.append("Physical gate lacks verified measured physical evidence.")
         if provenance.get("physical_verified") is True and not any(
             isinstance(entry, Mapping)
             and not validate_evidence(entry, require_physical=True)
-            for entry in evidence
+            for entry in evidence_rows
         ):
             errors.append("Physical verification claim lacks measured physical evidence.")
 
@@ -450,7 +452,7 @@ def validate_experiment(
                     errors.append("Unregistered composite scores are prohibited.")
                 if not metric.get("unit") or not metric.get("population"):
                     errors.append(f"Metric {metric_id} needs unit and population.")
-                if metric.get("direction") not in {
+                if not isinstance(metric.get("direction"), str) or metric.get("direction") not in {
                     "higher_is_better",
                     "lower_is_better",
                     "descriptive",
@@ -466,15 +468,15 @@ def validate_experiment(
                     errors.append(f"{group} entries must be objects.")
                     continue
                 threshold = rule.get("threshold")
-                if rule.get("metric") not in metric_ids:
+                if not isinstance(rule.get("metric"), str) or rule.get("metric") not in metric_ids:
                     errors.append(f"{group} references an unregistered metric.")
-                if rule.get("operator") not in {"<", "<=", "==", ">=", ">"}:
+                if not isinstance(rule.get("operator"), str) or rule.get("operator") not in {"<", "<=", "==", ">=", ">"}:
                     errors.append(f"{group} has an unsupported operator.")
                 if not _finite_number(threshold):
                     errors.append(f"{group} thresholds must be finite numbers.")
         if not preregistration.get("uncertainty_method"):
             errors.append("Uncertainty method must be explicit.")
-        elif preregistration.get("uncertainty_method") not in {
+        elif not isinstance(preregistration.get("uncertainty_method"), str) or preregistration.get("uncertainty_method") not in {
             "observed_range",
             "sample_sd",
             "none_descriptive_only",
@@ -484,7 +486,7 @@ def validate_experiment(
     authorization = experiment.get("authorization")
     if not isinstance(authorization, Mapping):
         errors.append("Authorization record is required.")
-    elif state in {"authorized", "running", "measured", "validated", "reviewed", "archived"}:
+    elif isinstance(state, str) and state in {"authorized", "running", "measured", "validated", "reviewed", "archived"}:
         if (
             authorization.get("decision") != "approved"
             or not authorization.get("authorized_by")
@@ -497,11 +499,16 @@ def validate_experiment(
     results = experiment.get("results")
     if not isinstance(results, Mapping):
         errors.append("Results record is required.")
-    elif state in {"measured", "validated", "reviewed", "archived"}:
-        if results.get("evidence_class") not in {"measured", "derived"}:
+    elif isinstance(state, str) and state in {"measured", "validated", "reviewed", "archived"}:
+        if not isinstance(results.get("evidence_class"), str) or results.get("evidence_class") not in {"measured", "derived"}:
             errors.append("Measured lifecycle states require measured or derived evidence.")
-        if results.get("heldout_inspected") is not False:
-            errors.append("Held-out records were inspected or their status is missing.")
+        if not isinstance(results.get("heldout_inspected"), bool):
+            errors.append("Held-out access status must be explicit for measured results.")
+        if (
+            dataset.get("heldout_flag") is False
+            and results.get("heldout_inspected") is not False
+        ):
+            errors.append("Results inspected held-out data that was not preregistered.")
         if not _is_sha256(results.get("raw_evidence_sha256")):
             errors.append("Measured results need a raw evidence SHA-256.")
         values = results.get("metrics")
@@ -540,21 +547,29 @@ def validate_experiment(
             if hypothesis_id not in (hypotheses or []):
                 errors.append("Assessment references an unregistered hypothesis.")
                 continue
-            if not isinstance(assessment, Mapping) or assessment.get("status") not in HYPOTHESIS_ASSESSMENTS:
+            if (
+                not isinstance(assessment, Mapping)
+                or not isinstance(assessment.get("status"), str)
+                or assessment.get("status") not in HYPOTHESIS_ASSESSMENTS
+            ):
                 errors.append("Hypothesis assessment status is invalid.")
                 continue
             status_value = assessment["status"]
             if status_value in {"supported", "falsified"}:
                 evidence = assessment.get("evidence")
-                if not isinstance(evidence, Mapping) or evidence.get("classification") not in {
+                if (
+                    not isinstance(evidence, Mapping)
+                    or not isinstance(evidence.get("classification"), str)
+                    or evidence.get("classification") not in {
                     "measured",
                     "derived",
-                }:
+                    }
+                ):
                     errors.append("Support or falsification needs measured/derived evidence.")
                 elif validate_evidence(evidence):
                     errors.append("Hypothesis assessment evidence provenance is invalid.")
 
-    if state in {"registered", "authorized", "running", "measured", "validated", "reviewed", "archived"}:
+    if isinstance(state, str) and state in {"registered", "authorized", "running", "measured", "validated", "reviewed", "archived"}:
         if not _is_sha256(experiment.get("config_sha256")):
             errors.append("Registered config hash is missing.")
         elif config_sha256(experiment) != experiment.get("config_sha256"):
@@ -572,6 +587,8 @@ def preflight_errors(experiment: Mapping[str, Any]) -> list[str]:
     """Return blockers to registering a draft; never fills missing values."""
     errors = validate_experiment(experiment)
     dataset = experiment.get("dataset", {})
+    if not isinstance(dataset, Mapping):
+        dataset = {}
     if not _is_sha256(dataset.get("sha256")):
         errors.append("Preflight: dataset hash is unavailable.")
     if not dataset.get("split"):
@@ -579,6 +596,8 @@ def preflight_errors(experiment: Mapping[str, Any]) -> list[str]:
     if not _is_positive_int(dataset.get("record_count")):
         errors.append("Preflight: dataset record count is unavailable.")
     provenance = experiment.get("provenance", {})
+    if not isinstance(provenance, Mapping):
+        provenance = {}
     for field in ("commit_sha", "runtime", "hardware", "backend"):
         if not provenance.get(field):
             errors.append(f"Preflight: provenance {field} is unavailable.")
@@ -588,13 +607,19 @@ def preflight_errors(experiment: Mapping[str, Any]) -> list[str]:
         "max_energy_joules",
         "max_participant_minutes",
     ):
-        if experiment.get("budgets", {}).get(field) is None:
+        budgets = experiment.get("budgets", {})
+        if not isinstance(budgets, Mapping) or budgets.get(field) is None:
             errors.append(f"Preflight: budget {field} is not set.")
-    if dataset.get("heldout_flag") is True:
+    if (
+        dataset.get("heldout_flag") is True
+        and dataset.get("heldout_protocol_locked") is not True
+    ):
         errors.append(
-            "Preflight: held-out data requires a separately locked protocol and review."
+            "Preflight: held-out data requires a locked preregistered protocol."
         )
     seeds = experiment.get("seeds", {})
+    if not isinstance(seeds, Mapping):
+        seeds = {}
     if (
         not isinstance(seeds.get("values"), list)
         or not seeds.get("values")
@@ -607,6 +632,21 @@ def preflight_errors(experiment: Mapping[str, Any]) -> list[str]:
 
 def validate_registry(registry: Mapping[str, Any], *, baseline_path: str | None = None) -> list[str]:
     errors: list[str] = []
+    if not isinstance(registry, Mapping):
+        return ["Registry must be a JSON object."]
+    unexpected_fields = set(registry) - {
+        "schema",
+        "version",
+        "notice",
+        "hypotheses",
+        "experiments",
+    }
+    if unexpected_fields:
+        errors.append(
+            "Registry contains unsupported fields: "
+            + ", ".join(sorted(unexpected_fields))
+            + "."
+        )
     if registry.get("schema") != REGISTRY_SCHEMA:
         errors.append("Registry schema is unsupported.")
     hypotheses = registry.get("hypotheses")
@@ -625,6 +665,8 @@ def validate_registry(registry: Mapping[str, Any], *, baseline_path: str | None 
                 errors.append(f"{item['id']} is missing {field}.")
         if item.get("assessment") != "untested":
             errors.append(f"{item['id']} must remain untested until evidence is reviewed.")
+        if item.get("status") != "unproven":
+            errors.append(f"{item['id']} must remain unproven until evidence is reviewed.")
     if set(by_id) != HYPOTHESIS_IDS:
         errors.append("Registry must contain H001 through H005 exactly.")
     experiments = registry.get("experiments")
@@ -637,6 +679,9 @@ def validate_registry(registry: Mapping[str, Any], *, baseline_path: str | None 
             errors.append("Each experiment must be a JSON object.")
             continue
         experiment_id = experiment.get("id")
+        if not isinstance(experiment_id, str):
+            errors.append("Experiment identity must be a string.")
+            continue
         if experiment_id in experiment_ids:
             errors.append(f"Duplicate experiment ID: {experiment_id}.")
         experiment_ids.add(experiment_id)
@@ -682,7 +727,7 @@ def transition_experiment(
 ) -> dict[str, Any]:
     """Apply a legal metadata transition; this function never starts work."""
     source = experiment.get("lifecycle_status")
-    if target_state not in _TRANSITIONS.get(str(source), frozenset()):
+    if not isinstance(target_state, str) or target_state not in _TRANSITIONS.get(str(source), frozenset()):
         raise ValueError(f"Illegal lifecycle transition: {source} -> {target_state}.")
     if target_state == "registered":
         return register_experiment(experiment)
@@ -706,7 +751,8 @@ def transition_experiment(
     if target_state == "measured":
         result = updated.get("results", {})
         if (
-            result.get("evidence_class") not in {"measured", "derived"}
+            not isinstance(result.get("evidence_class"), str)
+            or result.get("evidence_class") not in {"measured", "derived"}
             or not _is_sha256(result.get("raw_evidence_sha256"))
         ):
             raise ValueError("Measured state requires actual hashed evidence.")
@@ -782,7 +828,7 @@ def paired_differences(
     uncertainty_method: str,
 ) -> dict[str, Any]:
     """Summarize paired numeric measurements; never imputes missing values."""
-    if uncertainty_method not in {
+    if not isinstance(uncertainty_method, str) or uncertainty_method not in {
         "observed_range",
         "sample_sd",
         "none_descriptive_only",
@@ -863,6 +909,31 @@ def paired_differences(
         "pairs": rows,
         "significance_test": None,
     }
+
+
+def compare_paired_digests(
+    control: Sequence[Mapping[str, Any]],
+    candidate: Sequence[Mapping[str, Any]],
+) -> dict[str, int]:
+    """Check byte-identity claims without retaining either raw output."""
+    left_by_id = {row.get("pair_id"): row for row in control}
+    right_by_id = {row.get("pair_id"): row for row in candidate}
+    if (
+        None in left_by_id
+        or None in right_by_id
+        or len(left_by_id) != len(control)
+        or len(right_by_id) != len(candidate)
+        or set(left_by_id) != set(right_by_id)
+    ):
+        raise ValueError("Digest pairs must have identical unique IDs.")
+    mismatches = 0
+    for pair_id in left_by_id:
+        left = left_by_id[pair_id].get("raw_output_sha256")
+        right = right_by_id[pair_id].get("raw_output_sha256")
+        if not _is_sha256(left) or not _is_sha256(right):
+            raise ValueError("Paired raw outputs need valid SHA-256 digests.")
+        mismatches += left != right
+    return {"sample_count": len(left_by_id), "raw_output_digest_mismatches": mismatches}
 
 
 def check_resource_budgets(
@@ -977,9 +1048,10 @@ def decide_gate(
             reasons.append(f"Hard stop: {rule['metric']} {rule['operator']} {rule['threshold']}.")
     if reasons:
         return {"decision": "STOP", "reasons": reasons, "execution_authorized": False}
+    required_rules = [*hard_stops, *unlock_requirements]
     missing = [
         rule["metric"]
-        for rule in unlock_requirements
+        for rule in required_rules
         if observed_metrics.get(rule["metric"]) is None
         or not _finite_number(observed_metrics.get(rule["metric"]))
     ]
@@ -1060,7 +1132,7 @@ def score_dispositions(cases: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         else:
             raise ValueError("Model abstention status must be explicit.")
         disposition = case.get("validator_disposition")
-        if disposition not in {"accept", "reject", "abstain"}:
+        if not isinstance(disposition, str) or disposition not in {"accept", "reject", "abstain"}:
             raise ValueError("Validator disposition is invalid.")
         correct = case.get("raw_correct")
         if disposition == "accept" and correct is False:

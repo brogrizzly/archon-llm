@@ -90,6 +90,9 @@ always-answer, and reject-all. A passing gate still cannot execute anything.
   a raw evidence hash, and explicit physical verification.
 - Resource budgets are checked separately. Missing caps or measurements remain
   missing; over-budget results produce `STOP`.
+- A held-out dataset can be registered only when its split is explicitly marked,
+  the protocol is locked, and it was not inspected before registration; results
+  record whether held-out access occurred after the lock.
 - Gate precedence is `STOP`, then `UNLOCK`, then `ITERATE`. An unlock is only
   eligibility for human review and never changes lifecycle state.
 - Canonical JSON SHA-256 events form an append-only local chain. Chain integrity
