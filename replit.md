@@ -113,12 +113,13 @@ standalone math guide, JSON build-info, `application/manifest+json`, and exact
 pinned binary downloads. On 13 December, public `build-info.json` reported
 `1331101d8477`; the canonical Bigfoot Open Graph/Twitter image pointed to the
 expected asset, which returned HTTP 200. On 14 December, GitHub `main` was
-verified at `8e0a28a`; the remote `site/december-12-audit` branch remains at
-`8cafb59`. The December 13 research and website changes are on `main`, but the
-public production build identity remains `1331101d8477`; no later publication
-was performed. The current Ablation Engine v0.1 workspace changes are not
-pushed. iPhone Safari installation, VoiceOver, and all physical-device
-acceptance remain unverified.
+verified at `8e0a28a`; the remote `site/december-12-audit` branch was at
+`8cafb59`. On 15 December, GitHub `main` and `site/december-12-audit` were
+synchronized with the workspace, and all local workspace branches were pushed.
+The latest Ablation Engine v0.1 and infographic changes are on GitHub but have
+not been published. The public production build identity remains
+`1331101d8477`; no later publication was performed. iPhone Safari installation,
+VoiceOver, and all physical-device acceptance remain unverified.
 Read
 [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
 for measured host/production results and limits. Do not claim physical-device

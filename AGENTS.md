@@ -57,10 +57,12 @@ website audit corrected navigation, responsive layout, contrast, and Bigfoot
 social metadata. On 13 December, public `build-info.json` reported
 `1331101d8477`; the canonical Bigfoot Open Graph/Twitter image and its HTTP 200
 asset response were verified. On 14 December, GitHub `main` was verified at
-`8e0a28a`; the remote `site/december-12-audit` branch remains at `8cafb59`.
-The December 13 research and website changes are on `main`, but production still
-reports the older `1331101d8477` build. The current Ablation Engine v0.1
-workspace changes are local-only and have not been pushed or published. See
+`8e0a28a`; the remote `site/december-12-audit` branch was at `8cafb59`. On
+15 December, GitHub `main` and `site/december-12-audit` were synchronized with
+the workspace, and all local workspace branches were pushed. The latest
+Ablation Engine v0.1 and website changes are on GitHub but have not been
+published. Production still reports `1331101d8477`; no later publication was
+performed. See
 `docs/research/2026-12-12-website-visual-audit.md` and
 `docs/research/2026-12-13-archon-research-checkpoint.md`.
 The direct UTF-8 eleven-seed report is frozen-validation evidence only
