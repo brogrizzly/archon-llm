@@ -662,29 +662,33 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   background: #f3efe5;
   color: #27313a;
 }
-.research-infographic-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  align-items: stretch;
-  gap: 1rem;
+.research-infographic-figure {
+  max-width: 100%;
+  margin: 0 auto 1.25rem;
+  border: 1px solid #c9c4d5;
+  background: #ebe7f1;
+  padding: .5rem;
 }
-.research-infographic-slot {
-  display: grid;
-  min-height: 12rem;
-  align-content: center;
-  justify-items: center;
-  border: 2px dashed #827c98;
-  background: linear-gradient(125deg, #f4eddf 0%, #e9e4f0 49%, #dce6e8 74%, #e0e8d8 100%);
-  padding: 1.25rem;
-  text-align: center;
+.research-infographic-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
 }
-.research-infographic-slot p {
-  max-width: 42rem;
+.research-infographic-figure figcaption {
+  padding: .65rem .35rem .2rem;
+  color: #354050;
+  line-height: 1.5;
 }
-.research-infographic-slot code {
-  overflow-wrap: anywhere;
-  color: #49445f;
-  font-family: var(--app-font-mono);
+.research-infographic-figure a {
+  color: #27313a;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.research-infographic-text {
+  border-top: 1px solid #c9c4d5;
+  padding-top: 1rem;
 }
 .research-infographic-kicker {
   margin: 0;
@@ -723,6 +727,12 @@ footer { border-top: 1px solid var(--c64-light-blue); }
 .research-infographic-disclaimers p {
   margin: 0;
   line-height: 1.5;
+}
+@media (max-width: 639px) {
+  .archon-site .research-infographic-card {
+    margin-inline: -1.25rem;
+    padding: .75rem;
+  }
 }
 .archon-site .font-editorial {
   font-family: var(--app-font-sans);

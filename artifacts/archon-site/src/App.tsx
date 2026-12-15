@@ -1598,50 +1598,90 @@ function AppContent() {
               aria-labelledby="research-infographic-title"
               data-testid="research-infographic-placement"
             >
-              <div className="research-infographic-grid">
-                <div
-                  className="research-infographic-slot"
-                  data-testid="research-infographic-slot"
+              <figure className="research-infographic-figure" aria-labelledby="research-infographic-caption">
+                <img
+                  className="research-infographic-image"
+                  src="/assets/archon-llm-research-infographic.png"
+                  alt="Archon LLM research infographic showing research priorities, a controlled training method, proposed research directions, historical prototype evidence, and a human-governed validation doctrine. A full text equivalent follows."
+                  width={1536}
+                  height={1024}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption id="research-infographic-caption">
+                  Historical prototype infographic.{" "}
+                  <a href="/assets/archon-llm-research-infographic.png">
+                    Open the original-size image
+                  </a>
+                  .
+                </figcaption>
+              </figure>
+              <div className="research-infographic-text">
+                <p className="research-infographic-kicker">Accessible text equivalent</p>
+                <h3
+                  id="research-infographic-title"
+                  className="mt-2 text-xl font-bold"
                 >
-                  <p className="research-infographic-kicker">Approved artwork placement · awaiting exact file</p>
-                  <p className="mt-2 font-semibold">The approved infographic is not displayed yet.</p>
-                  <p className="mt-2">
-                    Its PNG bytes were not included with the text-only attachment.
-                    No substitute artwork was generated or added.
-                  </p>
-                  <code className="mt-2">archon-llm-research-infographic.png</code>
-                </div>
-                <div>
-                  <p className="research-infographic-kicker">Accessible text equivalent</p>
-                  <h3
-                    id="research-infographic-title"
-                    className="mt-2 text-xl font-bold"
-                  >
-                    Historical prototype evidence
-                  </h3>
-                  <dl className="research-infographic-data mt-3">
-                    <div>
-                      <dt>13 December · frozen validation only</dt>
-                      <dd>
-                        395/528 exact raw answers, 132/264 complete pairs, and
-                        two numeric outputs for unknown values across 11 seeds.
-                        This split informed checkpoint selection; it is not a
-                        fresh held-out test.
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>4 December · host prototype comparison</dt>
-                      <dd>
-                        F32 reference file: 384,120 bytes. Experimental
-                        INT8-stored file: 108,472 bytes. The original host
-                        PyTorch CPU comparison matched 19/20 raw completions.
-                        Storage size and output agreement are not accuracy;
-                        the browser dequantizes stored weights for floating-point
-                        computation.
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
+                  Research priorities and historical prototype evidence
+                </h3>
+                <dl className="research-infographic-data mt-3">
+                  <div>
+                    <dt>Research priorities</dt>
+                    <dd>
+                      Local-first inference; respect physical resource limits;
+                      independent deterministic mathematical validation; and
+                      human authority over whether research advances, iterates,
+                      or stops.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Training methodology · proposed reference</dt>
+                    <dd>
+                      A controlled incremental sequence: small controlled
+                      datasets, tiny experimental models, multi-seed validation
+                      (for example, 11 seeds), one changed variable, then
+                      quantization and comparison.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Research directions · proposed</dt>
+                    <dd>
+                      Direct UTF-8 versus a BPE control, ragged tensor shapes,
+                      SIMD acceleration on mobile ARM devices, and appropriate
+                      abstention for unknown answers. These are research
+                      directions, not claims of a compiled SIMD kernel or
+                      physical-device results.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>13 December · frozen validation only</dt>
+                    <dd>
+                      395/528 exact raw answers (74.8%), 132/264 complete pairs
+                      (50%), and two numeric outputs for unknown values across
+                      11 seeds. This split informed checkpoint selection; it is
+                      not a fresh held-out test.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>4 December · historical host prototype comparison</dt>
+                    <dd>
+                      F32 reference file: 384,120 bytes. Experimental
+                      INT8-stored file: 108,472 bytes (71.8% smaller). The
+                      original host PyTorch CPU comparison matched 19/20 raw
+                      completions; output agreement and storage size are not
+                      accuracy. The browser dequantizes stored weights for
+                      floating-point computation.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Core doctrine · principle, not a complete implementation</dt>
+                    <dd>
+                      Probability proposes; MathCore validates; Ledger remembers;
+                      a human authorizes. This doctrine diagram does not claim
+                      that the complete architecture is implemented.
+                    </dd>
+                  </div>
+                </dl>
               </div>
               <div className="research-infographic-disclaimers mt-4">
                 <p><strong>Latest website audit:</strong> pending.</p>

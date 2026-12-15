@@ -65,9 +65,11 @@
         .static-reader .static-panel { margin-top: 1rem; padding: 1rem; border: 1px solid #546a76; background: #10212b; }
         .static-reader .static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .8rem; }
         .static-reader .research-infographic-card { border: 1px solid #c9c4d5; border-radius: .3rem; background: #f3efe5; color: #27313a; }
-        .static-reader .research-infographic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: stretch; gap: 1rem; }
-        .static-reader .research-infographic-slot { display: grid; min-height: 12rem; align-content: center; justify-items: center; border: 2px dashed #827c98; background: linear-gradient(125deg, #f4eddf 0%, #e9e4f0 49%, #dce6e8 74%, #e0e8d8 100%); padding: 1.25rem; text-align: center; }
-        .static-reader .research-infographic-slot code { overflow-wrap: anywhere; color: #49445f; }
+        .static-reader .research-infographic-figure { max-width: 100%; margin: 0 auto 1.25rem; border: 1px solid #c9c4d5; background: #ebe7f1; padding: .5rem; }
+        .static-reader .research-infographic-image { display: block; width: 100%; height: auto; object-fit: contain; }
+        .static-reader .research-infographic-figure figcaption { padding: .65rem .35rem .2rem; color: #354050; line-height: 1.5; }
+        .static-reader .research-infographic-figure a { color: #27313a; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }
+        .static-reader .research-infographic-text { border-top: 1px solid #c9c4d5; padding-top: 1rem; }
         .static-reader .research-infographic-kicker { margin: 0; color: #4d566d; font: 700 .75rem/1.45 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
         .static-reader .research-infographic-data { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .8rem; }
         .static-reader .research-infographic-data > div { min-width: 0; border-left: 3px solid #8c91ae; background: #e9e6ee; padding: .8rem; }
@@ -86,6 +88,9 @@
         @media (max-width: 420px) {
           .static-reader dl { grid-template-columns: 1fr; gap: .1rem; }
           .static-reader dd { margin-bottom: .6rem; }
+        }
+        @media (max-width: 600px) {
+          .static-reader .research-infographic-card { margin-inline: -1rem; padding: .75rem; }
         }
       </style>
       <main id="static-reading" class="static-reader">
@@ -153,27 +158,39 @@
             </article>
           </div>
           <section id="research-infographic-placement" class="research-infographic-card static-panel" aria-labelledby="research-infographic-title">
-            <div class="research-infographic-grid">
-              <div class="research-infographic-slot">
-                <p class="research-infographic-kicker">Approved artwork placement · awaiting exact file</p>
-                <p><strong>The approved infographic is not displayed yet.</strong></p>
-                <p>Its PNG bytes were not included with the text-only attachment. No substitute artwork was generated or added.</p>
-                <code>archon-llm-research-infographic.png</code>
-              </div>
-              <div>
-                <p class="research-infographic-kicker">Accessible text equivalent</p>
-                <h3 id="research-infographic-title">Historical prototype evidence</h3>
-                <dl class="research-infographic-data">
-                  <div>
-                    <dt>13 December · frozen validation only</dt>
-                    <dd>395/528 exact raw answers, 132/264 complete pairs, and two numeric outputs for unknown values across 11 seeds. This split informed checkpoint selection; it is not a fresh held-out test.</dd>
-                  </div>
-                  <div>
-                    <dt>4 December · host prototype comparison</dt>
-                    <dd>F32 reference file: 384,120 bytes. Experimental INT8-stored file: 108,472 bytes. The original host PyTorch CPU comparison matched 19/20 raw completions. Storage size and output agreement are not accuracy; the browser dequantizes stored weights for floating-point computation.</dd>
-                  </div>
-                </dl>
-              </div>
+            <figure class="research-infographic-figure" aria-labelledby="research-infographic-caption">
+              <img class="research-infographic-image" src="/assets/archon-llm-research-infographic.png" alt="Archon LLM research infographic showing research priorities, a controlled training method, proposed research directions, historical prototype evidence, and a human-governed validation doctrine. A full text equivalent follows." width="1536" height="1024" loading="lazy" decoding="async">
+              <figcaption id="research-infographic-caption">Historical prototype infographic. <a href="/assets/archon-llm-research-infographic.png">Open the original-size image</a>.</figcaption>
+            </figure>
+            <div class="research-infographic-text">
+              <p class="research-infographic-kicker">Accessible text equivalent</p>
+              <h3 id="research-infographic-title">Research priorities and historical prototype evidence</h3>
+              <dl class="research-infographic-data">
+                <div>
+                  <dt>Research priorities</dt>
+                  <dd>Local-first inference; respect physical resource limits; independent deterministic mathematical validation; and human authority over whether research advances, iterates, or stops.</dd>
+                </div>
+                <div>
+                  <dt>Training methodology · proposed reference</dt>
+                  <dd>A controlled incremental sequence: small controlled datasets, tiny experimental models, multi-seed validation (for example, 11 seeds), one changed variable, then quantization and comparison.</dd>
+                </div>
+                <div>
+                  <dt>Research directions · proposed</dt>
+                  <dd>Direct UTF-8 versus a BPE control, ragged tensor shapes, SIMD acceleration on mobile ARM devices, and appropriate abstention for unknown answers. These are research directions, not claims of a compiled SIMD kernel or physical-device results.</dd>
+                </div>
+                <div>
+                  <dt>13 December · frozen validation only</dt>
+                  <dd>395/528 exact raw answers (74.8%), 132/264 complete pairs (50%), and two numeric outputs for unknown values across 11 seeds. This split informed checkpoint selection; it is not a fresh held-out test.</dd>
+                </div>
+                <div>
+                  <dt>4 December · historical host prototype comparison</dt>
+                  <dd>F32 reference file: 384,120 bytes. Experimental INT8-stored file: 108,472 bytes (71.8% smaller). The original host PyTorch CPU comparison matched 19/20 raw completions; output agreement and storage size are not accuracy. The browser dequantizes stored weights for floating-point computation.</dd>
+                </div>
+                <div>
+                  <dt>Core doctrine · principle, not a complete implementation</dt>
+                  <dd>Probability proposes; MathCore validates; Ledger remembers; a human authorizes. This doctrine diagram does not claim that the complete architecture is implemented.</dd>
+                </div>
+              </dl>
             </div>
             <div class="research-infographic-disclaimers">
               <p><strong>Latest website audit:</strong> pending.</p>

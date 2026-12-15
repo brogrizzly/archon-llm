@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -77,6 +78,19 @@ const routeCopy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/release-route-copy.json"), "utf8"),
 );
 const homepageHtml = await readFile(path.join(siteDir, "index.html"), "utf8");
+const infographicBytes = await readFile(
+  path.join(siteDir, "public/assets/archon-llm-research-infographic.png"),
+);
+assert.equal(
+  createHash("sha256").update(infographicBytes).digest("hex"),
+  "0894661f75d06ee302a9a915394fea1e813c1cef52d78e7df6222aee72a502d4",
+  "the homepage must use the exact infographic supplied by the user",
+);
+assert.equal(
+  infographicBytes.subarray(0, 8).toString("hex"),
+  "89504e470d0a1a0a",
+  "the supplied infographic must remain a valid PNG",
+);
 assert.match(homepageHtml, /property="og:image" content="https:\/\/archon-llm\.replit\.app\/assets\/runway-msc-bigfoot-social\.webp"/);
 assert.match(homepageHtml, /property="og:image:width" content="1200"/);
 assert.match(homepageHtml, /property="og:image:height" content="680"/);
@@ -105,20 +119,27 @@ for (const [label, html] of [
   ["no-JavaScript homepage", homepageHtml],
   ["React homepage", appSource],
 ]) {
-  assert.match(html, /Approved artwork placement · awaiting exact file/, `${label} must identify the missing approved asset.`);
-  assert.match(html, /archon-llm-research-infographic\.png/, `${label} must name the expected file.`);
+  assert.match(html, /src=["']\/assets\/archon-llm-research-infographic\.png["']/i, `${label} must render the supplied infographic.`);
+  assert.match(html, /width=(?:["']1536["']|\{1536\})[\s\S]{0,100}height=(?:["']1024["']|\{1024\})/i, `${label} must preserve the source aspect ratio.`);
+  assert.match(html, /alt=["']Archon LLM research infographic showing research priorities/);
+  assert.match(html, /Open the original-size image/);
+  assert.match(html, /Accessible text equivalent/);
+  assert.match(html, /Training methodology/);
+  assert.match(html, /Direct UTF-8 versus a BPE control/);
+  assert.match(html, /Research directions · proposed/);
+  assert.match(html, /Core doctrine · principle, not a complete implementation/);
   assert.match(html, /395\/528 exact raw answers/);
   assert.match(html, /132\/264 complete pairs/);
   assert.match(html, /384,120 bytes/);
   assert.match(html, /108,472 bytes/);
-  assert.match(html, /19\/20 raw completions/);
+  assert.match(html, /19\/20\s+raw\s+completions/);
   assert.match(html, /Latest website audit:<\/strong> pending/);
   assert.match(html, /Physical iPhone validation:<\/strong> pending/);
   assert.match(html, /Future 2B target:<\/strong> proposed and untrained/);
   assert.doesNotMatch(
     html,
-    /<img\b[^>]*\bsrc=["'][^"']*archon-llm-research-infographic\.png/i,
-    `${label} must not point an image element at the unavailable PNG.`,
+    /Approved artwork placement · awaiting exact file|The approved infographic is not displayed yet|No substitute artwork was generated/i,
+    `${label} must not leave the old missing-image placeholder in place.`,
   );
 }
 for (const [label, html] of [
