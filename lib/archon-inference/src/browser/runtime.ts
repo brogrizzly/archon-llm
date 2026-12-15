@@ -1,3 +1,10 @@
+import {
+  WebGpuLinearBackend,
+  WEBGPU_LINEAR_TOLERANCE,
+  validateFiniteLinearValues,
+  type WebGpuLinearTimings,
+} from "./webgpu-linear.js";
+
 const EXPECTED_BUNDLE_BYTES = 218_840;
 const MAX_BUNDLE_BYTES = 1_048_576;
 const EXPECTED_BUNDLE_SHA256 =
@@ -835,6 +842,16 @@ function linear(
   outputWidth: number,
   weight: BrowserTensor,
 ): Float32Array {
+  return computeLinearCpu(input, rowCount, inputWidth, outputWidth, weight);
+}
+
+export function computeLinearCpu(
+  input: Float32Array,
+  rowCount: number,
+  inputWidth: number,
+  outputWidth: number,
+  weight: BrowserTensor,
+): Float32Array {
   const output = new Float32Array(rowCount * outputWidth);
   for (let row = 0; row < rowCount; row += 1) {
     const inputOffset = row * inputWidth;
@@ -1358,6 +1375,565 @@ function step(
     values = addResidual(values, feedForward(model, values, 1, names));
   }
   return logitsForHidden(model, values);
+}
+
+export type WebGpuGenerationReport = {
+  readonly backendStatus:
+    | "actual-dispatch-parity-passed"
+    | "cpu-fallback"
+    | "unavailable";
+  readonly actualBackend: string;
+  readonly fallbackReason: string | null;
+  readonly initializationMs: number | null;
+  readonly compiledPipelineCount: number;
+  readonly pipelineCompileMs: number;
+  readonly inputUploadMs: number;
+  readonly weightUploadMs: number;
+  readonly dispatchWaitMs: number;
+  readonly readbackMs: number;
+  readonly dispatchCount: number;
+  readonly weightTileCount: number;
+  readonly verifiedProjectionCount: number;
+  readonly maxAbsoluteDifference: number;
+  readonly maxRelativeDifference: number;
+  readonly finalLogitsMaxAbsoluteDifference: number;
+  readonly finalLogitsMaxRelativeDifference: number;
+  readonly maxTransientBufferBytes: number;
+  readonly tolerance: typeof WEBGPU_LINEAR_TOLERANCE;
+  readonly cachedWeightBufferBytes: number;
+  readonly generationWallMs: number;
+};
+
+export type WebGpuGenerationOptions = {
+  readonly maxGeneratedTokens?: number;
+  readonly backend?: WebGpuLinearBackend;
+};
+
+type VerifiedLinearState = {
+  backend: WebGpuLinearBackend | null;
+  backendStatus: "active" | "cpu-fallback" | "unavailable";
+  fallbackReason: string | null;
+  initializationMs: number | null;
+  dispatchCount: number;
+  weightTileCount: number;
+  verifiedProjectionCount: number;
+  maxAbsoluteDifference: number;
+  maxRelativeDifference: number;
+  finalLogitsMaxAbsoluteDifference: number;
+  finalLogitsMaxRelativeDifference: number;
+  lastProjectionMaxAbsoluteDifference: number;
+  lastProjectionMaxRelativeDifference: number;
+  maxCachedWeightBufferBytes: number;
+  maxTransientBufferBytes: number;
+  timings: WebGpuLinearTimings;
+};
+
+function createVerifiedLinearState(
+  backend: WebGpuLinearBackend | null,
+  fallbackReason: string | null,
+): VerifiedLinearState {
+  return {
+    backend,
+    backendStatus: backend ? "active" : "unavailable",
+    fallbackReason,
+    initializationMs: backend?.initializationMs ?? null,
+    dispatchCount: 0,
+    weightTileCount: 0,
+    verifiedProjectionCount: 0,
+    maxAbsoluteDifference: 0,
+    maxRelativeDifference: 0,
+    finalLogitsMaxAbsoluteDifference: 0,
+    finalLogitsMaxRelativeDifference: 0,
+    lastProjectionMaxAbsoluteDifference: 0,
+    lastProjectionMaxRelativeDifference: 0,
+    maxCachedWeightBufferBytes: 0,
+    maxTransientBufferBytes: 0,
+    timings: {
+      pipelineCompileMs: 0,
+      inputUploadMs: 0,
+      weightUploadMs: 0,
+      dispatchWaitMs: 0,
+      readbackMs: 0,
+    },
+  };
+}
+
+function disableGpuPath(state: VerifiedLinearState, reason: string): void {
+  if (state.backendStatus === "active") {
+    state.backendStatus = "cpu-fallback";
+    state.fallbackReason = reason;
+    state.backend?.destroy();
+    state.backend = null;
+  }
+}
+
+async function verifiedLinear(
+  input: Float32Array,
+  rowCount: number,
+  inputWidth: number,
+  outputWidth: number,
+  weight: BrowserTensor,
+  state: VerifiedLinearState,
+): Promise<Float32Array> {
+  const cpuOutput = linear(
+    input,
+    rowCount,
+    inputWidth,
+    outputWidth,
+    weight,
+  );
+  validateFiniteLinearValues(cpuOutput, "CPU reference projection");
+  if (state.backendStatus !== "active" || !state.backend) return cpuOutput;
+  try {
+    const gpuResult = await state.backend.linear(
+      input,
+      rowCount,
+      inputWidth,
+      outputWidth,
+      weight,
+    );
+    state.dispatchCount += 1;
+    state.weightTileCount += gpuResult.weightTileCount;
+    state.maxCachedWeightBufferBytes = Math.max(
+      state.maxCachedWeightBufferBytes,
+      state.backend.cachedWeightBufferBytes,
+    );
+    state.timings.pipelineCompileMs += gpuResult.timings.pipelineCompileMs;
+    state.timings.inputUploadMs += gpuResult.timings.inputUploadMs;
+    state.timings.weightUploadMs += gpuResult.timings.weightUploadMs;
+    state.timings.dispatchWaitMs += gpuResult.timings.dispatchWaitMs;
+    state.timings.readbackMs += gpuResult.timings.readbackMs;
+    let parityPassed = gpuResult.output.length === cpuOutput.length;
+    let projectionMaxAbsoluteDifference = 0;
+    let projectionMaxRelativeDifference = 0;
+    for (let index = 0; parityPassed && index < cpuOutput.length; index += 1) {
+      const absoluteDifference = Math.abs(gpuResult.output[index] - cpuOutput[index]);
+      const relativeDifference =
+        absoluteDifference / Math.max(Math.abs(cpuOutput[index]), 1e-12);
+      projectionMaxAbsoluteDifference = Math.max(
+        projectionMaxAbsoluteDifference,
+        absoluteDifference,
+      );
+      projectionMaxRelativeDifference = Math.max(
+        projectionMaxRelativeDifference,
+        relativeDifference,
+      );
+      state.maxAbsoluteDifference = Math.max(
+        state.maxAbsoluteDifference,
+        absoluteDifference,
+      );
+      state.maxRelativeDifference = Math.max(
+        state.maxRelativeDifference,
+        relativeDifference,
+      );
+      if (
+        absoluteDifference >
+        WEBGPU_LINEAR_TOLERANCE.absolute +
+          WEBGPU_LINEAR_TOLERANCE.relative * Math.abs(cpuOutput[index])
+      ) {
+        parityPassed = false;
+      }
+    }
+    state.lastProjectionMaxAbsoluteDifference =
+      projectionMaxAbsoluteDifference;
+    state.lastProjectionMaxRelativeDifference =
+      projectionMaxRelativeDifference;
+    state.maxTransientBufferBytes = Math.max(
+      state.maxTransientBufferBytes,
+      gpuResult.transientBufferBytes,
+    );
+    if (!parityPassed) {
+      disableGpuPath(
+        state,
+        "A WGSL projection exceeded the preregistered absolute/relative CPU parity tolerance.",
+      );
+      return cpuOutput;
+    }
+    state.verifiedProjectionCount += 1;
+    return gpuResult.output;
+  } catch (error) {
+    disableGpuPath(
+      state,
+      error instanceof Error ? error.message : "WebGPU projection failed.",
+    );
+    return cpuOutput;
+  }
+}
+
+async function feedForwardWithWebGpu(
+  model: ArchonBrowserModel,
+  values: Float32Array,
+  rowCount: number,
+  names: ReturnType<typeof blockNames>,
+  state: VerifiedLinearState,
+): Promise<Float32Array> {
+  const normalized = rmsNorm(
+    values,
+    rowCount,
+    model.config.hiddenSize,
+    requiredFloatTensor(model, names.feedForwardNorm),
+    model.config.rmsNormEpsilon,
+  );
+  const gate = await verifiedLinear(
+    normalized,
+    rowCount,
+    model.config.hiddenSize,
+    model.config.intermediateSize,
+    requiredTensor(model, names.gate),
+    state,
+  );
+  const up = await verifiedLinear(
+    normalized,
+    rowCount,
+    model.config.hiddenSize,
+    model.config.intermediateSize,
+    requiredTensor(model, names.up),
+    state,
+  );
+  for (let index = 0; index < gate.length; index += 1) {
+    const value = gate[index];
+    const silu = Math.fround(value / (1 + Math.exp(-value)));
+    gate[index] = Math.fround(silu * up[index]);
+  }
+  return verifiedLinear(
+    gate,
+    rowCount,
+    model.config.intermediateSize,
+    model.config.hiddenSize,
+    requiredTensor(model, names.down),
+    state,
+  );
+}
+
+async function prefillWithWebGpu(
+  model: ArchonBrowserModel,
+  tokenIds: readonly number[],
+  state: VerifiedLinearState,
+) {
+  let values = buildEmbeddingRows(
+    tokenIds,
+    requiredTensor(model, "token_embedding.weight"),
+    model.config,
+  );
+  const sequenceLength = tokenIds.length;
+  if (sequenceLength > model.config.contextLength) {
+    throw new Error("Prompt exceeds the configured model context.");
+  }
+  const caches = newLayerCaches(sequenceLength, model.config);
+  for (let layer = 0; layer < model.config.layers; layer += 1) {
+    const names = blockNames(layer);
+    const normalized = rmsNorm(
+      values,
+      sequenceLength,
+      model.config.hiddenSize,
+      requiredFloatTensor(model, names.attentionNorm),
+      model.config.rmsNormEpsilon,
+    );
+    const queries = await verifiedLinear(
+      normalized,
+      sequenceLength,
+      model.config.hiddenSize,
+      model.config.attentionHeads * model.config.headDimension,
+      requiredTensor(model, names.query),
+      state,
+    );
+    const keys = await verifiedLinear(
+      normalized,
+      sequenceLength,
+      model.config.hiddenSize,
+      model.config.keyValueHeads * model.config.headDimension,
+      requiredTensor(model, names.key),
+      state,
+    );
+    const layerValues = await verifiedLinear(
+      normalized,
+      sequenceLength,
+      model.config.hiddenSize,
+      model.config.keyValueHeads * model.config.headDimension,
+      requiredTensor(model, names.value),
+      state,
+    );
+    applyRotary(
+      queries,
+      sequenceLength,
+      model.config.attentionHeads,
+      0,
+      model.config.headDimension,
+      model.config.ropeBase,
+    );
+    applyRotary(
+      keys,
+      sequenceLength,
+      model.config.keyValueHeads,
+      0,
+      model.config.headDimension,
+      model.config.ropeBase,
+    );
+    cachePrefill(caches[layer], keys, layerValues, sequenceLength, model.config);
+    const attended = causalAttentionPrefill(
+      queries,
+      caches[layer],
+      sequenceLength,
+      model.config,
+    );
+    const projected = await verifiedLinear(
+      attended,
+      sequenceLength,
+      model.config.hiddenSize,
+      model.config.hiddenSize,
+      requiredTensor(model, names.attentionOutput),
+      state,
+    );
+    values = addResidual(values, projected);
+    values = addResidual(
+      values,
+      await feedForwardWithWebGpu(
+        model,
+        values,
+        sequenceLength,
+        names,
+        state,
+      ),
+    );
+  }
+  return {
+    caches,
+    logits: await logitsForHiddenWithWebGpu(
+      model,
+      values.subarray((sequenceLength - 1) * model.config.hiddenSize),
+      state,
+    ),
+  };
+}
+
+async function logitsForHiddenWithWebGpu(
+  model: ArchonBrowserModel,
+  hidden: Float32Array,
+  state: VerifiedLinearState,
+): Promise<Float32Array> {
+  const normalized = rmsNorm(
+    hidden,
+    1,
+    model.config.hiddenSize,
+    requiredFloatTensor(model, "final_norm.weight"),
+    model.config.rmsNormEpsilon,
+  );
+  const logits = await verifiedLinear(
+    normalized,
+    1,
+    model.config.hiddenSize,
+    model.config.vocabularySize,
+    requiredTensor(model, "token_embedding.weight"),
+    state,
+  );
+  state.finalLogitsMaxAbsoluteDifference =
+    state.lastProjectionMaxAbsoluteDifference;
+  state.finalLogitsMaxRelativeDifference =
+    state.lastProjectionMaxRelativeDifference;
+  return logits;
+}
+
+async function stepWithWebGpu(
+  model: ArchonBrowserModel,
+  tokenId: number,
+  caches: LayerCache[],
+  state: VerifiedLinearState,
+): Promise<Float32Array> {
+  let values = buildEmbeddingRows(
+    [tokenId],
+    requiredTensor(model, "token_embedding.weight"),
+    model.config,
+  );
+  for (let layer = 0; layer < model.config.layers; layer += 1) {
+    const names = blockNames(layer);
+    const cache = caches[layer];
+    if (cache.length >= model.config.contextLength) {
+      throw new Error("Generation would exceed the configured context length.");
+    }
+    const position = cache.length;
+    const normalized = rmsNorm(
+      values,
+      1,
+      model.config.hiddenSize,
+      requiredFloatTensor(model, names.attentionNorm),
+      model.config.rmsNormEpsilon,
+    );
+    const query = await verifiedLinear(
+      normalized,
+      1,
+      model.config.hiddenSize,
+      model.config.attentionHeads * model.config.headDimension,
+      requiredTensor(model, names.query),
+      state,
+    );
+    const key = await verifiedLinear(
+      normalized,
+      1,
+      model.config.hiddenSize,
+      model.config.keyValueHeads * model.config.headDimension,
+      requiredTensor(model, names.key),
+      state,
+    );
+    const layerValue = await verifiedLinear(
+      normalized,
+      1,
+      model.config.hiddenSize,
+      model.config.keyValueHeads * model.config.headDimension,
+      requiredTensor(model, names.value),
+      state,
+    );
+    applyRotary(
+      query,
+      1,
+      model.config.attentionHeads,
+      position,
+      model.config.headDimension,
+      model.config.ropeBase,
+    );
+    applyRotary(
+      key,
+      1,
+      model.config.keyValueHeads,
+      position,
+      model.config.headDimension,
+      model.config.ropeBase,
+    );
+    const offset = position * model.config.keyValueHeads * model.config.headDimension;
+    cache.keys.set(key, offset);
+    cache.values.set(layerValue, offset);
+    cache.length += 1;
+    const attended = causalAttentionStep(query, cache, model.config);
+    const projected = await verifiedLinear(
+      attended,
+      1,
+      model.config.hiddenSize,
+      model.config.hiddenSize,
+      requiredTensor(model, names.attentionOutput),
+      state,
+    );
+    values = addResidual(values, projected);
+    values = addResidual(
+      values,
+      await feedForwardWithWebGpu(model, values, 1, names, state),
+    );
+  }
+  return logitsForHiddenWithWebGpu(model, values, state);
+}
+
+export async function generateLocalOutputWithWebGpu(
+  model: ArchonBrowserModel,
+  prompt: string,
+  options: WebGpuGenerationOptions = {},
+): Promise<{ result: LocalGenerationResult; report: WebGpuGenerationReport }> {
+  const startedAt = performance.now();
+  const maxGeneratedTokens =
+    options.maxGeneratedTokens ?? model.maxGeneratedTokens;
+  if (
+    !Number.isInteger(maxGeneratedTokens) ||
+    maxGeneratedTokens < 1 ||
+    maxGeneratedTokens > model.maxGeneratedTokens
+  ) {
+    throw new RangeError(
+      "Per-run generation cap must be between one and the verified model cap.",
+    );
+  }
+
+  let backend = options.backend ?? null;
+  let ownedBackend = false;
+  let createError: string | null = null;
+  if (backend && !backend.isAvailable) {
+    createError = backend.unavailableReason ?? "The WebGPU backend is no longer available.";
+    backend = null;
+  }
+  if (!backend) {
+    if (!options.backend) {
+      try {
+        backend = await WebGpuLinearBackend.create();
+        ownedBackend = true;
+      } catch (error) {
+        createError =
+          error instanceof Error ? error.message : "WebGPU initialization failed.";
+      }
+    }
+  }
+  const state = createVerifiedLinearState(backend, createError);
+  try {
+    const promptIds = encodePrompt(model, prompt);
+    const { caches, logits: initialLogits } = await prefillWithWebGpu(
+      model,
+      promptIds,
+      state,
+    );
+    let logits = initialLogits;
+    const tokenIds: number[] = [];
+    let finishReason: LocalGenerationResult["finishReason"] = "cap";
+    for (let index = 0; index < maxGeneratedTokens; index += 1) {
+      const tokenId = argmax(logits);
+      if (tokenId === model.tokenizer.eosId) {
+        finishReason = "eos";
+        break;
+      }
+      tokenIds.push(tokenId);
+      if (index + 1 < maxGeneratedTokens) {
+        logits = await stepWithWebGpu(model, tokenId, caches, state);
+      }
+    }
+    if (finishReason !== "eos") {
+      finishReason =
+        model.tokenizer.kind === "byte-bpe" ? "max_new_tokens" : "cap";
+    }
+    const text = decodeOutput(model, tokenIds);
+    if (text === null) finishReason = "invalid_output";
+    const result = Object.freeze({
+      tokenIds: Object.freeze(tokenIds),
+      text,
+      finishReason,
+      tokenCount: tokenIds.length,
+    });
+    const generationWallMs = performance.now() - startedAt;
+    const backendStatus =
+      state.backendStatus === "active" && state.dispatchCount > 0
+        ? "actual-dispatch-parity-passed"
+        : state.backendStatus === "unavailable"
+          ? "unavailable"
+          : "cpu-fallback";
+    const report: WebGpuGenerationReport = Object.freeze({
+      backendStatus,
+      actualBackend:
+        state.dispatchCount > 0 && state.backendStatus === "active"
+          ? model.quantization === "float32"
+            ? "WGSL FP32 matrix projections · remaining transformer operations on JavaScript CPU"
+            : "Packed INT8 rowwise weights decoded to FP32 in WGSL · remaining transformer operations on JavaScript CPU"
+          : "JavaScript CPU reference",
+      fallbackReason: state.fallbackReason,
+      initializationMs: state.initializationMs,
+      compiledPipelineCount: backend?.compiledPipelineCount ?? 0,
+      pipelineCompileMs: state.timings.pipelineCompileMs,
+      inputUploadMs: state.timings.inputUploadMs,
+      weightUploadMs: state.timings.weightUploadMs,
+      dispatchWaitMs: state.timings.dispatchWaitMs,
+      readbackMs: state.timings.readbackMs,
+      dispatchCount: state.dispatchCount,
+      weightTileCount: state.weightTileCount,
+      verifiedProjectionCount: state.verifiedProjectionCount,
+      maxAbsoluteDifference: state.maxAbsoluteDifference,
+      maxRelativeDifference: state.maxRelativeDifference,
+      finalLogitsMaxAbsoluteDifference:
+        state.finalLogitsMaxAbsoluteDifference,
+      finalLogitsMaxRelativeDifference:
+        state.finalLogitsMaxRelativeDifference,
+      maxTransientBufferBytes: state.maxTransientBufferBytes,
+      tolerance: WEBGPU_LINEAR_TOLERANCE,
+      cachedWeightBufferBytes: Math.max(
+        state.maxCachedWeightBufferBytes,
+        backend?.cachedWeightBufferBytes ?? 0,
+      ),
+      generationWallMs,
+    });
+    return { result, report };
+  } finally {
+    if (ownedBackend) backend?.destroy();
+  }
 }
 
 function argmax(values: Float32Array): number {

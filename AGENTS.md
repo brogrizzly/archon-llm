@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 14 December 2026
+**Status:** Working draft; updated 15 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -69,6 +69,13 @@ The 15 December consolidation and D001 measurement-protocol changes are
 workspace-only and have not been pushed or published. No training or physical
 device measurement was run for them. See
 `docs/research/2026-12-15-consolidation-and-measurement-checkpoint.md`.
+The optional mixed WebGPU forward-path experiment is a separate opt-in workspace
+prototype: WGSL handles verified model matrix projections and compares each
+against the existing CPU implementation; other transformer operations remain
+CPU-only, and the default runtime is unchanged. It does not implement ragged
+WebGPU, native INT8 arithmetic, energy measurement, or physical iPhone telemetry.
+See `docs/research/2026-12-15-webgpu-forward-path-prototype.md` for device-run
+results and limitations.
 The direct UTF-8 eleven-seed report is frozen-validation evidence only
 (395/528 exact answers, 132/264 complete pairs, and two numeric unknown-value
 outputs); it is not a held-out retest or generalization claim. Seed 55's

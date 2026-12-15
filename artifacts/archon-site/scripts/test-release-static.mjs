@@ -522,6 +522,11 @@ assert.match(labs, /BPE files are reused by its comparison and benchmark control
 assert.match(labs, /id="benchmark-lab"/);
 assert.match(labs, /id="device-study"/);
 assert.match(labs, /id="training-history"/);
+assert.match(labs, /id="webgpu-forward-lab"/);
+assert.match(labs, /packed signed INT8 bytes and applies row scales on demand before FP32 accumulation/);
+assert.match(labs, /CPU mirrors every projection for this correctness test, so mixed-run timings are not a speedup measure/);
+assert.match(labs, /strict 128-byte application buffer cap to exercise output-row chunking/);
+assert.match(labs, /No physical iPhone, battery, energy, thermal, or 2B-model result is claimed/);
 assert.match(labs, /D001 iPhone evidence notebook/);
 assert.match(labs, /USB input energy is not internal battery consumption/);
 assert.match(labs, /[Ss]urface temperature is not processor temperature/);
@@ -532,11 +537,12 @@ assert.match(labs, /id="iphone-install-guide"/);
 assert.doesNotMatch(labs, /<script\b/i, "Static Lab explanation must read without JavaScript.");
 const labsSectionNav = labs.match(/<nav aria-label="Device Lab sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
 const labsSectionOrder = [...labsSectionNav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
-assert.deepEqual(labsSectionOrder.slice(0, 9), [
+assert.deepEqual(labsSectionOrder.slice(0, 10), [
   "device-study",
   "training-history",
   "offline-model-lab",
   "ragged-bench",
+  "webgpu-forward-lab",
   "benchmark-lab",
   "dynamic-patching",
   "backpropagation-lab",
@@ -548,6 +554,7 @@ const labsDomOrder = [
   "training-history",
   "offline-model-lab",
   "ragged-bench",
+  "webgpu-forward-lab",
   "benchmark-lab",
   "dynamic-patching",
   "backpropagation-lab",

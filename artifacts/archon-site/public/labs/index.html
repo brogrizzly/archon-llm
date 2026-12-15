@@ -66,6 +66,7 @@
           <a href="#training-history">Training history</a>
           <a href="#offline-model-lab">Offline model bench</a>
           <a href="#ragged-bench">Ragged vs. dense CPU</a>
+          <a href="#webgpu-forward-lab">WebGPU forward test</a>
           <a href="#benchmark-lab">F32 and INT8 comparison</a>
           <a href="#dynamic-patching">Dynamic Patching</a>
           <a href="#backpropagation-lab">Backpropagation Lab</a>
@@ -120,6 +121,15 @@
           <p>Canonical lengths [3,5,2,7], d=1, INT8, and 4-byte offsets give 37 packed bytes vs 28 dense formula bytes. The formula-only count excludes sequence offsets and a dense validity mask; the interactive bench reports these separately.</p>
           <p>The dated 13 December CPU reconstruction reports 8 sequences, 64 patches, 1,000 rows, d=64 FP32: 256,296 packed vs 526,336 dense allocated representation bytes, a 51.3% reduction, and zero maximum absolute difference vs its scalar oracle. Its 15/15 fixture and 7/7 hardening counts describe the reconstructed CPU reference. Original chat-supplied row values were not recovered, so the browser’s same-shape fixed-seed run is not an exact reproduction of that archived sample.</p>
           <p>Fixed patches and causal byte-novelty segmentation are separate from proposed, unimplemented Shannon-entropy patching. The browser run measures JavaScript CPU wall time, not total process memory, battery, energy, or thermal state. <a href="../math/#dynamic-ragged-tensors">Read the formulas and historical scope</a>. <a href="../evidence/#current-research-plan">Review current evidence</a>.</p>
+        </section>
+
+        <section id="webgpu-forward-lab" class="static-panel" aria-labelledby="webgpu-forward-static-title" data-testid="webgpu-forward-static">
+          <p class="eyebrow">Optional local compute · JavaScript CPU reference retained</p>
+          <h2 id="webgpu-forward-static-title">WebGPU forward-path verification</h2>
+          <p>The interactive Device Lab can retrieve the pinned 94,528-parameter F32 and row-wise INT8-stored public model files only after the user presses Run. It verifies the file pins first, attempts a real browser WebGPU adapter, reports actual device limits, then compares WGSL matrix projections against the CPU reference during model prefill and cached decode.</p>
+          <p>The WGSL path reads F32 matrices directly or decodes packed signed INT8 bytes and applies row scales on demand before FP32 accumulation. Normalization, attention, activation, token selection, and the CPU reference remain unchanged. Device loss, shader/dispatch errors, or a parity miss cause an explicit CPU fallback. The CPU mirrors every projection for this correctness test, so mixed-run timings are not a speedup measure.</p>
+          <p><strong>No JavaScript:</strong> this page keeps the method and limits readable but cannot execute the browser test. Adapter availability, shader compilation, GPU dispatch, and parity are device-dependent; this static page claims no result. Raw output agreement is not accuracy. No physical iPhone, battery, energy, thermal, or 2B-model result is claimed.</p>
+          <p>Memory fields count retained tensor arrays, the app-requested weight buffers, and a derived CPU KV-cache payload separately. They do not measure total GPU/process memory, driver allocation, all activations, or allocator overhead. The synthetic 1, 3, 4, 5, then 16–1024 square-matrix ladder is deterministic, bounded, and untrained; it is not a larger trained Archon model and does not allocate the 2B candidate. When WebGPU is available, an additional 5 × 5 F32/INT8 parity check uses a strict 128-byte application buffer cap to exercise output-row chunking.</p>
         </section>
 
         <section id="benchmark-lab" aria-labelledby="benchmark-title">

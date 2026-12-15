@@ -33,8 +33,9 @@ The latest work consolidates existing components and prepares measurements; it
 does not add another engine. AnchorCore is present; FileAnchorLedger uses Node
 file and crypto APIs and is not connected to browser inference. No canonical
 G4LO MathCore, ProofGate, or Watch integration is present in this checkout. The
-public BPE path does not invoke the ragged reducer, so ragged/SIMD/WebGPU
-optimization remains deferred.
+public BPE path does not invoke the ragged reducer, so ragged/SIMD optimization
+remains deferred. A separate optional WebGPU matrix-projection experiment is
+documented below.
 
 The existing D001 notebook now records a proposed physical-iPhone baseline:
 matched F32 and INT8-stored files/workloads, offline status, repeated cold and
@@ -47,6 +48,14 @@ Pairwise contrasts isolate BPE versus fixed bytes, fixed bytes versus byte
 novelty, and byte novelty versus proposed Shannon-entropy patches. Held-out data
 stays isolated. The 55-checkpoint / 26,400-step queue remains locked. Read the
 [15 December consolidation and measurement checkpoint](docs/research/2026-12-15-consolidation-and-measurement-checkpoint.md).
+
+The optional WebGPU experiment now runs WGSL matrix projections against the
+existing JavaScript CPU implementation for the verified 94,528-parameter BPE
+pilot. It decodes row-wise INT8 bytes on demand and accumulates in FP32; attention,
+normalization, activations, and token selection remain on CPU. The default public
+inference path is still CPU-only. No full-GPU model, native INT8 arithmetic,
+physical iPhone result, energy result, or 2B allocation is claimed. See the
+[15 December WebGPU forward-path record](docs/research/2026-12-15-webgpu-forward-path-prototype.md).
 
 The 2,013,399,040-parameter candidate is counted but untrained. Theoretical
 weight-only arithmetic is 8,053,596,160 bytes at four bytes per parameter or

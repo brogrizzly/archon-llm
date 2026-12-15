@@ -5,6 +5,7 @@ const labSections = [
   { id: "training-history", label: "Training history" },
   { id: "offline-model-lab", label: "Offline model bench" },
   { id: "ragged-bench", label: "Ragged vs. dense CPU" },
+  { id: "webgpu-forward-lab", label: "WebGPU forward test" },
   { id: "benchmark-lab", label: "F32 / INT8" },
   { id: "dynamic-patching", label: "Dynamic Patching" },
   { id: "backpropagation-lab", label: "Backpropagation" },

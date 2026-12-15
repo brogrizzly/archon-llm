@@ -12,6 +12,7 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — tests + typecheck + all workspace package builds
 - `pnpm --filter @workspace/archon-site run test:pwa` — run the active website preview's headless browser checks
+- `pnpm --filter @workspace/archon-site run test:webgpu-browser` — run the optional WebGPU forward-path test in headless Chromium (requires the site preview)
 - `pnpm --filter @workspace/archon-site run package:offline` — package the offline exercise after a website build
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
@@ -59,6 +60,9 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
   the draft ABL-0001 protocol, gates, and evidence limits
 - `docs/research/2026-12-15-consolidation-and-measurement-checkpoint.md` — reuse
   audit, user-run D001 protocol, matched training plan, and current evidence limits
+- `docs/research/2026-12-15-webgpu-forward-path-prototype.md` — actual BPE
+  projection equations, opt-in mixed WGSL implementation, parity and device-run
+  evidence, and explicit memory/performance limits
 - `AGENTS.md` — contributor governance, current evidence, and open controls
 - `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work
@@ -128,6 +132,17 @@ Read
 [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
 for measured host/production results and limits. Do not claim physical-device
 timing, battery life, thermal behavior, or energy savings.
+
+The 15 December optional WebGPU forward-path experiment is separate from the
+default CPU runtime. It uses WGSL for matrix projections only, with per-projection
+CPU parity checks and bounded output-row weight uploads; normalization, attention,
+activation, and token selection stay on CPU. The INT8-stored path decodes signed
+bytes and row scales on demand into FP32 arithmetic, not native INT8. The worker
+fetches pinned public weights only after a user clicks Run. Device runs, raw
+agreement, fallback, and synthetic parity must be reported from actual browser
+results; no iPhone, energy, 2B allocation, or training claim follows from this
+prototype. Keep the main browser inference path and all historical evidence
+unchanged.
 
 The workspace preview is installable as a standalone web app. Its offline
 service worker caches the app shell, not model weights. After setup, visitors

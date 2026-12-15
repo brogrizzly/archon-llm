@@ -68,11 +68,11 @@
       ]
     },
     "computeDirection": {
-      "eyebrow": "8 December 2026 · research checkpoint, not implementation",
+      "eyebrow": "15 December 2026 · optional forward-path experiment",
       "heading": "Compare compute paths, not backend labels",
       "questionLabel": "Central research question",
       "question": "Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?",
-      "intro": "This is a staged research plan. Keep the JavaScript reference backend; compare alternatives on the same pinned model, inputs, decoding settings, and task rubric. WebAssembly is optional and is not required for WebGPU.",
+      "intro": "Keep the JavaScript reference as the independent baseline. An opt-in WebGPU experiment now dispatches actual matrix projections in the existing forward path and checks each against CPU; it is not the default runtime, a full-GPU model, or evidence of a speedup.",
       "backendHeading": "Backend matrix",
       "backends": [
         {
@@ -91,9 +91,9 @@
           "details": "A possible optimized CPU fallback. Each build must name its actual arithmetic, such as scalar F32, SIMD F32, or a tested integer kernel; WASM alone does not identify the arithmetic."
         },
         {
-          "title": "WebGPU · INT8 storage with floating-point WGSL",
-          "status": "Proposed · not implemented",
-          "details": "Shaders may unpack stored INT8 weights and apply scales, then perform floating-point operations. Smaller stored weights do not make this native INT8 compute."
+          "title": "Optional WebGPU · FP32 and packed row-wise INT8 storage",
+          "status": "Implemented opt-in mixed forward experiment · device check required",
+          "details": "WGSL runs actual matrix projections during prefill and cached decode, with output-row weight chunks bounded by real device limits and a 32 MiB app-buffer budget. The INT8 path unpacks signed bytes and applies per-row scales on demand, then accumulates in FP32. Every projection is checked against the CPU implementation; normalization, attention, activation and token selection remain on JavaScript CPU. This is not native INT8 arithmetic."
         },
         {
           "title": "WebGPU · packed INT8 DP4a",
@@ -110,7 +110,7 @@
       "sequence": [
         "Preserve and measure both JavaScript CPU baselines on one fixed, hashed model and identical test workloads.",
         "If useful, compare an optional WASM CPU backend and disclose the exact arithmetic used by its kernels.",
-        "Prototype WebGPU with floating-point WGSL first; then test optional packed INT8 DP4a and packed INT4 expansion with feature detection and graceful fallback.",
+        "Run the opt-in mixed WebGPU path on the pinned pilot, record actual adapter limits, cold and warm stages, projection parity, raw completion agreement, and CPU fallback reason.",
         "Begin with one model on one device. Only then study two models on one device, two physical devices, specialization, and a bounded mesh; count network and coordination costs."
       ],
       "measurementHeading": "What a fair comparison measures",
@@ -120,7 +120,7 @@
         "Report total measured energy per correctly completed task only when joules were actually measured and task quality is comparable. Include network, coordination, synchronization, retries, idle work, and infrastructure costs where measurable; otherwise mark them unknown."
       ],
       "routingNote": "Future G4LO energy-aware routing should consider measured efficiency and quality, available resource budgets, and human authorization—not speed alone. This routing policy is proposed, not implemented.",
-      "limitNote": "No WebGPU or WASM inference backend is currently implemented. No claim of lower energy or iPhone GPU support is established; Safari/WebGPU compatibility and all physical iPhone, battery, thermal, and energy measurements remain pending."
+      "limitNote": "The opt-in mixed WebGPU matrix path is implemented but has not been verified on a physical iPhone or across browsers. It mirrors every projection on CPU, so its end-to-end wall time is not a speedup measure. No lower-energy, full-GPU, native INT8, physical iPhone, battery, thermal, or energy result is established. WASM, DP4a, and INT4 kernels remain unimplemented."
     },
     "utf8Pilot": {
       "eyebrow": "8 December 2026 · hypothesis checkpoint",

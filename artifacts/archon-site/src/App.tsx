@@ -14,6 +14,7 @@ import { EfficiencyCalculator } from '@/components/efficiency-calculator';
 import { AmdahlExplorer } from '@/components/amdahl-explorer';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import { RaggedCpuBenchmark } from '@/components/ragged-cpu-benchmark';
+import { WebGpuForwardLab } from '@/components/webgpu-forward-lab';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -1064,6 +1065,9 @@ function ResearchPage() {
               {routeCopy.research.computeDirection.limitNote}
             </p>
             <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="WebGPU research references">
+              <a className="min-h-11 underline underline-offset-4" href={`${labsPageUrl}#webgpu-forward-lab`}>
+                Open the optional Device Lab verification
+              </a>
               <a className="underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-webgpu-wasm-research-direction-2026-12-08.md" target="_blank" rel="noreferrer">
                 Read the dated project checkpoint
               </a>
@@ -1372,6 +1376,7 @@ function LabsPage({
           </div>
         </section>
         <RaggedCpuBenchmark />
+        <WebGpuForwardLab />
         <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the selected local experiment…</div>}>
             <G4loQuantizedExercise
               offlineShellReadiness={offlineShellReadiness}
@@ -1474,6 +1479,7 @@ function AppContent() {
       targetId === "training-history" ||
       targetId === "offline-model-lab" ||
       targetId === "ragged-bench" ||
+      targetId === "webgpu-forward-lab" ||
       targetId === "iphone-install-guide" ||
       targetId === "g4lo-math" ||
       targetId === "benchmark-lab" ||
@@ -1533,6 +1539,7 @@ function AppContent() {
     "offline-phone-slice-01",
     "offline-model-lab",
     "ragged-bench",
+    "webgpu-forward-lab",
     "iphone-install-guide",
     "g4lo-math",
   ]);
