@@ -101,6 +101,27 @@ assert.match(landing, /<h2 id="current-home-research-title">Current profile and 
 assert.match(landing, /21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
 assert.match(landing, /does not call a ragged segment reducer/);
 for (const [label, html] of [
+  ["offline homepage", landing],
+  ["no-JavaScript homepage", homepageHtml],
+  ["React homepage", appSource],
+]) {
+  assert.match(html, /Approved artwork placement · awaiting exact file/, `${label} must identify the missing approved asset.`);
+  assert.match(html, /archon-llm-research-infographic\.png/, `${label} must name the expected file.`);
+  assert.match(html, /395\/528 exact raw answers/);
+  assert.match(html, /132\/264 complete pairs/);
+  assert.match(html, /384,120 bytes/);
+  assert.match(html, /108,472 bytes/);
+  assert.match(html, /19\/20 raw completions/);
+  assert.match(html, /Latest website audit:<\/strong> pending/);
+  assert.match(html, /Physical iPhone validation:<\/strong> pending/);
+  assert.match(html, /Future 2B target:<\/strong> proposed and untrained/);
+  assert.doesNotMatch(
+    html,
+    /<img\b[^>]*\bsrc=["'][^"']*archon-llm-research-infographic\.png/i,
+    `${label} must not point an image element at the unavailable PNG.`,
+  );
+}
+for (const [label, html] of [
   ["static Evidence route", evidence],
   ["static Research route", research],
 ]) {

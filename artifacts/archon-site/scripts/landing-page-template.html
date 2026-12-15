@@ -26,6 +26,17 @@
   .static-reader .current-update-intro { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; align-items: start; gap: 1rem; }
   .static-reader .static-panel { margin-top: 1rem; padding: 1rem; border: 1px solid #36565a; background: #10363b; }
   .static-reader .static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+  .static-reader .research-infographic-card { border: 1px solid #c9c4d5; border-radius: .3rem; background: #f3efe5; color: #27313a; }
+  .static-reader .research-infographic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: stretch; gap: 1rem; }
+  .static-reader .research-infographic-slot { display: grid; min-height: 12rem; align-content: center; justify-items: center; border: 2px dashed #827c98; background: linear-gradient(125deg, #f4eddf 0%, #e9e4f0 49%, #dce6e8 74%, #e0e8d8 100%); padding: 1.25rem; text-align: center; }
+  .static-reader .research-infographic-slot code { overflow-wrap: anywhere; color: #49445f; }
+  .static-reader .research-infographic-kicker { margin: 0; color: #4d566d; font: 700 .75rem/1.45 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .static-reader .research-infographic-data { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .8rem; }
+  .static-reader .research-infographic-data > div { min-width: 0; border-left: 3px solid #8c91ae; background: #e9e6ee; padding: .8rem; }
+  .static-reader .research-infographic-data dt { color: #354050; font-weight: 750; }
+  .static-reader .research-infographic-data dd { margin: .4rem 0 0; line-height: 1.6; }
+  .static-reader .research-infographic-disclaimers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .45rem .9rem; margin-top: 1rem; border-top: 1px solid #c9c4d5; padding-top: .8rem; }
+  .static-reader .research-infographic-disclaimers p { margin: 0; line-height: 1.5; }
   .static-reader .static-destinations { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1rem 0; }
   .static-reader .static-destinations a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .45rem .7rem; border: 1px solid #36565a; }
   .static-reader details { border-block: 1px solid #36565a; margin-top: .75rem; padding: .65rem 0; }
@@ -108,6 +119,35 @@
         <p>Reconstructed JavaScript CPU ragged reference: 15/15 fixtures, 7/7 hardening suites, 256,296 packed bytes versus 526,336 dense bytes for one specified workload. No compiled WASM SIMD kernel, real WebGPU result, or iPhone evidence exists.</p>
       </article>
     </div>
+    <section id="research-infographic-placement" class="research-infographic-card static-panel" aria-labelledby="research-infographic-title">
+      <div class="research-infographic-grid">
+        <div class="research-infographic-slot">
+          <p class="research-infographic-kicker">Approved artwork placement · awaiting exact file</p>
+          <p><strong>The approved infographic is not displayed yet.</strong></p>
+          <p>Its PNG bytes were not included with the text-only attachment. No substitute artwork was generated or added.</p>
+          <code>archon-llm-research-infographic.png</code>
+        </div>
+        <div>
+          <p class="research-infographic-kicker">Accessible text equivalent</p>
+          <h3 id="research-infographic-title">Historical prototype evidence</h3>
+          <dl class="research-infographic-data">
+            <div>
+              <dt>13 December · frozen validation only</dt>
+              <dd>395/528 exact raw answers, 132/264 complete pairs, and two numeric outputs for unknown values across 11 seeds. This split informed checkpoint selection; it is not a fresh held-out test.</dd>
+            </div>
+            <div>
+              <dt>4 December · host prototype comparison</dt>
+              <dd>F32 reference file: 384,120 bytes. Experimental INT8-stored file: 108,472 bytes. The original host PyTorch CPU comparison matched 19/20 raw completions. Storage size and output agreement are not accuracy; the browser dequantizes stored weights for floating-point computation.</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+      <div class="research-infographic-disclaimers">
+        <p><strong>Latest website audit:</strong> pending.</p>
+        <p><strong>Physical iPhone validation:</strong> pending.</p>
+        <p><strong>Future 2B target:</strong> proposed and untrained; no 2B checkpoint exists.</p>
+      </div>
+    </section>
     <p>Ablation Engine v0.1 is a research schema only: H001–H005 remain untested, and ABL-0001 is unregistered, unauthorized, and not run.</p>
     <p><a href="/evidence/#current-research-plan">Read the current research plan and evidence</a> · <a href="/evidence/#ablation-engine-2026-12-14">Read the 14 December Ablation Engine draft</a> · <a href="/labs/#device-study">Open the D001 iPhone notebook</a></p>
   </section>
