@@ -198,6 +198,47 @@
               <p><strong>Future 2B target:</strong> proposed and untrained; no 2B checkpoint exists.</p>
             </div>
           </section>
+        <section id="hybrid-seed-infographic" class="research-infographic-card static-panel" aria-labelledby="hybrid-seed-infographic-title">
+          <figure class="research-infographic-figure" aria-labelledby="hybrid-seed-infographic-caption">
+            <img class="research-infographic-image" src="/assets/archon-hybrid-blt-g4lo-seed-research.png" alt="Proposed Archon hybrid BLT and G4LO seed research infographic. It shows a planned byte-level training pipeline, matched seed and patching-method comparisons, and historical non-hybrid baseline evidence. Results are pending; a full text equivalent follows." width="1536" height="1024" loading="lazy" decoding="async">
+            <figcaption id="hybrid-seed-infographic-caption">Proposed hybrid experiment · results pending. <a href="/assets/archon-hybrid-blt-g4lo-seed-research.png">Open the original-size image</a>.</figcaption>
+          </figure>
+          <div class="research-infographic-text">
+            <p class="research-infographic-kicker">Accessible text equivalent · proposed study</p>
+            <h3 id="hybrid-seed-infographic-title">Hybrid BLT / G4LO seed research · not run</h3>
+            <dl class="research-infographic-data">
+              <div>
+                <dt>Purpose and planned seed arm</dt>
+                <dd>Test whether BLT-inspired byte-level methods can work alongside G4LO validation. Seeds 77, 88, 99, 101, and 111 are proposed for the hybrid arm, each with a matched non-hybrid control. No hybrid training has run.</dd>
+              </div>
+              <div>
+                <dt>Proposed pipeline · not integrated</dt>
+                <dd>Raw UTF-8 bytes → BLT-inspired entropy patches → Archon proposal → independent MathCore validation → ProofGate decision (STOP / ITERATE / UNLOCK) → Ledger evidence → human review. This is a research diagram, not an implemented end-to-end system or an authorization.</dd>
+              </div>
+              <div>
+                <dt>Proposed matched comparison</dt>
+                <dd>Compare a BPE control, fixed byte patches, BLT-inspired dynamic patches, and G4LO-constrained patches. Hold the corpus, split, architecture, training budget, context limits, and shared settings constant; change one intervention at a time. The exact entropy signal and patch rule remain unregistered. Shannon-entropy patching is not implemented.</dd>
+              </div>
+              <div>
+                <dt>Historical baseline · not hybrid evidence</dt>
+                <dd>The frozen 11-seed validation baseline is 395/528 exact answers, 132/264 complete pairs, and two numeric outputs for unknown values. It predates this proposed experiment, informed checkpoint selection, and is neither a fresh held-out test nor a hybrid result.</dd>
+              </div>
+              <div>
+                <dt>Measures proposed for preregistration</dt>
+                <dd>Correct complete answers, complete pairs, false numeric answers on unknown or unanswerable cases, generation latency, and memory. Energy requires actual device measurements; no energy or physical iPhone results are available.</dd>
+              </div>
+              <div>
+                <dt>Governance and current status</dt>
+                <dd>No hybrid performance claims yet. The local event hash-chain is not tamper-proof; the proposed Ledger is not an authenticated record. Human authorization and integrated MathCore / ProofGate / Ledger execution are absent. The 55-checkpoint continuation queue remains locked pending approved preregistration and compute budget.</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="research-infographic-disclaimers">
+            <p><strong>Hybrid status:</strong> proposed; results pending; not authorized or run.</p>
+            <p><strong>Physical iPhone validation:</strong> pending.</p>
+            <p><strong>55-checkpoint queue:</strong> locked.</p>
+          </div>
+        </section>
           <p>Ablation Engine v0.1 is a research schema only: H001–H005 remain untested, and ABL-0001 is unregistered, unauthorized, and not run.</p>
           <p><a href="/evidence/#current-research-plan">Read the current research plan and evidence</a> · <a href="/evidence/#ablation-engine-2026-12-14">Read the 14 December Ablation Engine draft</a> · <a href="/labs/#device-study">Open the D001 iPhone notebook</a></p>
         </section>

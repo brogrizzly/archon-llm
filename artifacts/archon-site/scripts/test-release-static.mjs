@@ -81,6 +81,9 @@ const homepageHtml = await readFile(path.join(siteDir, "index.html"), "utf8");
 const infographicBytes = await readFile(
   path.join(siteDir, "public/assets/archon-llm-research-infographic.png"),
 );
+const hybridInfographicBytes = await readFile(
+  path.join(siteDir, "public/assets/archon-hybrid-blt-g4lo-seed-research.png"),
+);
 assert.equal(
   createHash("sha256").update(infographicBytes).digest("hex"),
   "0894661f75d06ee302a9a915394fea1e813c1cef52d78e7df6222aee72a502d4",
@@ -90,6 +93,16 @@ assert.equal(
   infographicBytes.subarray(0, 8).toString("hex"),
   "89504e470d0a1a0a",
   "the supplied infographic must remain a valid PNG",
+);
+assert.equal(
+  createHash("sha256").update(hybridInfographicBytes).digest("hex"),
+  "d509ecd804b62927e9bfc28f6a0cda41171aa2ee97da8703110ba6caa1196fea",
+  "the hybrid research page must use the exact infographic supplied by the user",
+);
+assert.equal(
+  hybridInfographicBytes.subarray(0, 8).toString("hex"),
+  "89504e470d0a1a0a",
+  "the supplied hybrid infographic must remain a valid PNG",
 );
 assert.match(homepageHtml, /property="og:image" content="https:\/\/archon-llm\.replit\.app\/assets\/runway-msc-bigfoot-social\.webp"/);
 assert.match(homepageHtml, /property="og:image:width" content="1200"/);
@@ -119,6 +132,7 @@ for (const [label, html] of [
   ["no-JavaScript homepage", homepageHtml],
   ["React homepage", appSource],
 ]) {
+  const normalizedHtml = html.replace(/\s+/g, " ");
   assert.match(html, /src=["']\/assets\/archon-llm-research-infographic\.png["']/i, `${label} must render the supplied infographic.`);
   assert.match(html, /width=(?:["']1536["']|\{1536\})[\s\S]{0,100}height=(?:["']1024["']|\{1024\})/i, `${label} must preserve the source aspect ratio.`);
   assert.match(html, /alt=["']Archon LLM research infographic showing research priorities/);
@@ -141,6 +155,19 @@ for (const [label, html] of [
     /Approved artwork placement · awaiting exact file|The approved infographic is not displayed yet|No substitute artwork was generated/i,
     `${label} must not leave the old missing-image placeholder in place.`,
   );
+  assert.match(
+    normalizedHtml,
+    /src=["']\/assets\/archon-hybrid-blt-g4lo-seed-research\.png["']/i,
+    `${label} must render the supplied hybrid research infographic.`,
+  );
+  assert.match(normalizedHtml, /hybrid BLT and G4LO seed research infographic/i);
+  assert.match(normalizedHtml, /Proposed hybrid experiment · results pending/);
+  assert.match(normalizedHtml, /Seeds 77, 88, 99, 101, and 111 are proposed/);
+  assert.match(normalizedHtml, /No hybrid training has run/);
+  assert.match(normalizedHtml, /Shannon-entropy patching is not implemented/);
+  assert.match(normalizedHtml, /neither a fresh held-out test nor a hybrid result/);
+  assert.match(normalizedHtml, /No hybrid performance claims yet/);
+  assert.match(normalizedHtml, /The 55-checkpoint continuation queue remains locked/);
 }
 for (const [label, html] of [
   ["static Evidence route", evidence],
