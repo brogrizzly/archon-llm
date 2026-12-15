@@ -111,6 +111,14 @@ assert.match(homepageHtml, /name="twitter:image" content="https:\/\/archon-llm\.
 assert.match(homepageHtml, /<link rel="canonical" href="https:\/\/archon-llm\.replit\.app\/"/);
 const routeCopyRenderer = await readFile(path.join(siteDir, "scripts/render-static-route-copy.mjs"), "utf8");
 const appSource = await readFile(path.join(siteDir, "src/App.tsx"), "utf8");
+const deviceStudyRecorder = await readFile(
+  path.join(siteDir, "src/components/device-study-recorder.tsx"),
+  "utf8",
+);
+const consolidationCheckpoint = await readFile(
+  path.resolve(siteDir, "../../docs/research/2026-12-15-consolidation-and-measurement-checkpoint.md"),
+  "utf8",
+);
 const accessibilitySettings = await readFile(path.join(siteDir, "src/components/accessibility-settings.tsx"), "utf8");
 const escapeHtml = (value) => value
   .replaceAll("&", "&amp;")
@@ -123,10 +131,23 @@ assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not 
 assert.match(landing, /href="\/labs\/#archon-chat" aria-label="Open Archon chat"/);
 assert.match(landing, /href="\/" aria-label="archon\. home"/);
 assert.match(landing, /Historical evidence · 4 December 2026/);
-assert.match(landing, /Current research update · 14 December 2026/);
+assert.match(landing, /Current research update · 15 December 2026/);
 assert.match(landing, /<h2 id="current-home-research-title">Current profile and research checkpoint<\/h2>/);
-assert.match(landing, /21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
+assert.match(landing, /Five-run host warm medians of 21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
+assert.match(landing, /five repeats provide no uncertainty estimate/);
+assert.match(landing, /not evidence of a meaningful speedup/);
+assert.match(landing, /not evidence of a meaningful speedup/);
 assert.match(landing, /does not call a ragged segment reducer/);
+for (const [label, html] of [
+  ["static homepage", landing],
+  ["static Evidence route", evidence],
+  ["static Research route", research],
+  ["React site source", appSource],
+]) {
+  assert.match(html, /id=["']consolidation-checkpoint-2026-12-15["']/);
+  assert.match(html, /15 December consolidation/);
+  assert.match(html, /The 55-checkpoint.{0,50}queue stays locked|55-checkpoint.{0,50}queue stays locked|55-checkpoint continuation queue remains locked/);
+}
 for (const [label, html] of [
   ["offline homepage", landing],
   ["no-JavaScript homepage", homepageHtml],
@@ -173,10 +194,22 @@ for (const [label, html] of [
   ["static Evidence route", evidence],
   ["static Research route", research],
 ]) {
-  assert.match(html, /Current inference profile · 14 December 2026 · research plan follows/);
+  assert.match(html, /15 December 2026 · consolidation checkpoint · research plan follows/);
   assert.match(html, /does not call a ragged segment reducer/);
-  assert.match(html, /21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
+  assert.match(html, /Five warm runs on one host gave medians of 21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
+  assert.match(html, /five repeats provide no uncertainty estimate/);
+  assert.match(html, /not evidence of a meaningful speedup/);
+  assert.match(html, /not evidence of a meaningful speedup/);
 }
+assert.match(labs, /id="device-baseline-protocol"/);
+assert.match(labs, /at least three cold relaunches and three warm runs per format/);
+assert.match(labs, /raw output agreement separately from expected-answer accuracy/);
+assert.match(deviceStudyRecorder, /name="trialPhase"/);
+assert.match(deviceStudyRecorder, /name="outputAgreementMatches"/);
+assert.match(deviceStudyRecorder, /name="offlineVerification"/);
+assert.match(consolidationCheckpoint, /21\.18 ms.*20\.44 ms/s);
+assert.match(consolidationCheckpoint, /2,013,399,040-parameter candidate.*untrained/s);
+assert.match(consolidationCheckpoint, /no training was launched/i);
 assert.match(evidence, /id="three-seed-gate"/);
 assert.match(evidence, /id="ablation-engine-2026-12-14"/);
 assert.match(research, /id="ablation-engine-2026-12-14"/);

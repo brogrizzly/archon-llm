@@ -84,6 +84,16 @@
             <li>Record elapsed seconds, processed bytes, peak memory when available, manual battery/ambient/surface observations, and separate raw model, MathCore, rejection, abstention, and correction counts.</li>
             <li>Battery percentage is not joules. USB input energy is not internal battery consumption. Surface temperature is not processor temperature.</li>
           </ul>
+          <section id="device-baseline-protocol" aria-labelledby="device-baseline-protocol-static-title">
+            <h3 id="device-baseline-protocol-static-title">Physical iPhone baseline · proposed, user-run only</h3>
+            <ol>
+              <li>While online, verify and save the exact model files and hashes. Disconnect from the network, reopen the site, and count offline verification only if the fixed local workload completes.</li>
+              <li>Use identical prompts, decoding settings, workload, and hashes for F32 and INT8-stored. Record at least three cold relaunches and three warm runs per format; export one JSON record per trial and retain failures.</li>
+              <li>Report the observed median and range for each condition. Compare exact raw output agreement separately from expected-answer accuracy. Do not treat agreement as correctness or set a pass threshold from these repetitions.</li>
+              <li>Record device, OS, browser, and actual backend. Leave memory blank unless observable. Elapsed time and battery percentage are coarse proxies, never joules; do not infer energy from either.</li>
+            </ol>
+            <p>These are instructions for a future physical run, not results. The site does not collect sensors or perform the iPhone test.</p>
+          </section>
           <p>The interactive homepage calculator derives correct complete answers per second, per MiB of peak memory, and per measured joule, plus processed bytes per second. It uses only entered observations; a missing or zero denominator is N/A. This no-JavaScript page preserves the method and limits, not the interactive calculation.</p>
           <p>Training history: seeds 11, 22, and 33 historically scored 5/10, 2/10, and 3/10 held-out pairs; seeds 44, 55, and 66 scored 4/10, 7/10, and 4/10. The 11-seed follow-up is validation-only: 395/528 exact answers, 132/264 complete pairs, and two numeric answers for unknown values. The full failure record is available as <a href="../evidence/data/2026-12-13-eleven-seed-validation-results.json">downloadable JSON</a>.</p>
           <section id="training-history" aria-labelledby="training-history-title">

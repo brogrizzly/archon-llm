@@ -13,6 +13,7 @@ function NumberField({
   label,
   name,
   max,
+  min = "0",
   step = "any",
   hint,
 }: {
@@ -20,6 +21,7 @@ function NumberField({
   label: string;
   name: string;
   max?: string;
+  min?: string;
   step?: string;
   hint?: string;
 }): ReactElement {
@@ -31,7 +33,7 @@ function NumberField({
         id={id}
         name={name}
         type="number"
-        min="0"
+        min={min}
         max={max}
         step={step}
         aria-describedby={hint ? `${id}-hint` : undefined}
@@ -108,6 +110,40 @@ export function DeviceStudyRecorder(): ReactElement {
         stored automatically, or uploaded; JSON is created only when you export.
       </p>
 
+      <section
+        className="border border-morgan-line bg-morgan-page p-4"
+        aria-labelledby="device-baseline-protocol-title"
+        data-testid="device-baseline-protocol"
+      >
+        <h3 id="device-baseline-protocol-title" className="font-semibold">
+          Proposed physical iPhone baseline · user-run only
+        </h3>
+        <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-6 text-morgan-muted">
+          <li>
+            While online, verify and save the exact model files and hashes.
+            Disconnect from the network, reopen the site, and mark offline
+            verification only if the fixed local workload actually completes.
+          </li>
+          <li>
+            Compare F32 and INT8-stored with the same prompts, decoding settings,
+            workload, and verified hashes. Record at least three cold relaunches
+            and three warm runs per format. Export each trial separately, retain
+            failures, and summarize medians with ranges; this is descriptive, not
+            a performance pass threshold.
+          </li>
+          <li>
+            Record exact raw output agreement separately from expected-answer
+            accuracy. Enter peak memory only when the browser exposes it. Record
+            actual device/runtime/backend details and the observed offline state.
+          </li>
+          <li>
+            Elapsed time and battery percentage are coarse observations, not
+            joules. Never convert them to energy. A USB meter is not a direct
+            measure of internal battery use.
+          </li>
+        </ol>
+      </section>
+
       <div className="grid gap-3 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 md:grid-cols-2">
         <p><strong>Battery:</strong> record percentages as observations only; do not convert them to joules.</p>
         <p><strong>USB meter:</strong> external input energy is not the phone’s internal battery consumption.</p>
@@ -137,6 +173,18 @@ export function DeviceStudyRecorder(): ReactElement {
             name="backend"
             placeholder="Leave blank if not confirmed"
           />
+          <label className={labelClass} htmlFor="device-offline-verification">
+            Offline workload result
+            <select className={fieldClass} id="device-offline-verification" name="offlineVerification" defaultValue="">
+              <option value="">Not recorded</option>
+              <option value="not-tested">Not tested</option>
+              <option value="verified">Completed offline</option>
+              <option value="failed">Failed offline</option>
+            </select>
+            <span className="text-xs font-normal leading-5 text-morgan-muted">
+              Manual observation only; this form does not test network access.
+            </span>
+          </label>
           <TextField
             id="device-f32-hash"
             label="F32 model SHA-256"
@@ -155,8 +203,29 @@ export function DeviceStudyRecorder(): ReactElement {
         </fieldset>
 
         <fieldset className="grid gap-3 border border-morgan-line p-4 sm:grid-cols-2">
-          <legend className="px-2 font-semibold">Performance observations</legend>
-          <NumberField id="device-elapsed" label="Measured elapsed seconds" name="elapsedSeconds" />
+          <legend className="px-2 font-semibold">Performance observations · one exported record per trial</legend>
+          <label className={labelClass} htmlFor="device-trial-phase">
+            Trial phase
+            <select className={fieldClass} id="device-trial-phase" name="trialPhase" defaultValue="">
+              <option value="">Not recorded</option>
+              <option value="cold">Cold relaunch</option>
+              <option value="warm">Warm run</option>
+            </select>
+          </label>
+          <NumberField
+            id="device-trial-index"
+            label="Trial number"
+            name="trialIndex"
+            min="1"
+            step="1"
+            hint="Enter this with a cold or warm trial phase."
+          />
+          <NumberField
+            id="device-elapsed"
+            label="Measured elapsed seconds for this trial"
+            name="elapsedSeconds"
+            hint="Keep each sample; summarize median and range across exported records."
+          />
           <NumberField id="device-bytes" label="Measured bytes processed" name="bytesProcessed" step="1" />
           <NumberField id="device-memory" label="Peak memory in MiB" name="peakMemoryMiB" />
           <NumberField id="device-correct-complete" label="Raw-correct complete answers" name="completeAnswersCorrect" step="1" />
@@ -176,12 +245,18 @@ export function DeviceStudyRecorder(): ReactElement {
           <div className="grid gap-3 sm:grid-cols-2">
             <NumberField id="device-raw-correct" label="Raw model answers correct" name="rawAnswersCorrect" step="1" />
             <NumberField id="device-raw-total" label="Raw model answers scored" name="rawAnswersTotal" step="1" />
+            <NumberField id="device-output-matches" label="Exact raw outputs matched across formats" name="outputAgreementMatches" step="1" />
+            <NumberField id="device-output-compared" label="Paired raw outputs compared" name="outputAgreementCompared" step="1" />
             <NumberField id="device-mathcore-passed" label="MathCore checks passed" name="mathCorePassed" step="1" />
             <NumberField id="device-mathcore-total" label="MathCore checks performed" name="mathCoreChecks" step="1" />
             <NumberField id="device-proofgate-rejected" label="ProofGate rejections" name="proofGateRejections" step="1" />
             <NumberField id="device-abstentions" label="Model abstentions" name="modelAbstentions" step="1" />
             <NumberField id="device-corrections" label="Corrected outputs" name="correctedOutputs" step="1" />
           </div>
+          <p className="mt-3 text-sm leading-6 text-morgan-muted">
+            Output agreement is a text-match measure, not accuracy. Enter these
+            two counts only for a matched F32 / INT8-stored comparison.
+          </p>
         </details>
 
         <fieldset className="grid gap-3 border border-morgan-line p-4 sm:grid-cols-2">

@@ -7,6 +7,9 @@ export interface DeviceStudyRecordInput {
   workload?: string;
   modelVariant?: string;
   backend?: string;
+  trialPhase?: string;
+  trialIndex?: string | number;
+  offlineVerification?: string;
   f32ModelSha256?: string;
   int8StoredModelSha256?: string;
   bytesProcessed?: string | number;
@@ -14,6 +17,8 @@ export interface DeviceStudyRecordInput {
   peakMemoryMiB?: string | number;
   rawAnswersCorrect?: string | number;
   rawAnswersTotal?: string | number;
+  outputAgreementMatches?: string | number;
+  outputAgreementCompared?: string | number;
   completeAnswersCorrect?: string | number;
   completeAnswersTotal?: string | number;
   mathCorePassed?: string | number;

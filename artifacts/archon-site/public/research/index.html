@@ -65,7 +65,7 @@
       <p data-route-copy="research.intro">Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.</p>
       <p><strong>Translation scope:</strong> <span data-route-copy="research.languageScope">Research &amp; testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.</span></p>
       <section id="current-research-plan" class="panel" aria-labelledby="current-research-plan-title">
-        <p class="kicker">Current inference profile · 14 December 2026 · research plan follows</p>
+        <p class="kicker">15 December 2026 · consolidation checkpoint · research plan follows</p>
         <h2 id="current-research-plan-title">Current work: learning and computation, in parallel</h2>
         <div class="current-update-intro">
           <p>The 11-seed report is frozen-validation evidence only (395/528 exact answers; 132/264 complete pairs; two numeric unknown-value outputs). The archived manifest marks Seed 55’s 600-step investigative reproduction complete, with matching artifact hashes; a separate baseline retraining is not verified, and the historical score was not retested.</p>
@@ -74,10 +74,19 @@
             <figcaption>December update artwork</figcaption>
           </figure>
         </div>
+        <section id="consolidation-checkpoint-2026-12-15" class="panel" aria-labelledby="consolidation-checkpoint-title">
+          <p class="kicker">15 December consolidation · no new engine</p>
+          <h3 id="consolidation-checkpoint-title">Reuse existing code; measure before optimizing</h3>
+          <p>AnchorCore and FileAnchorLedger exist locally, but the ledger uses Node file and crypto APIs and is not connected to browser inference. This checkout has no integrated G4LO MathCore, ProofGate, or physical-sensor Watch; local triangle math, gates, and session records are bounded substitutes.</p>
+          <p>Five-run host warm medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) differ by 0.74 ms, not evidence of a meaningful speedup; five repeats provide no uncertainty estimate. Public BPE inference does not call the ragged reducer, so ragged, SIMD, and WebGPU optimization stays deferred until profiling establishes relevance.</p>
+          <p>D001 is a user-run iPhone protocol, not a result: compare matched offline F32 / INT8-stored workloads; record repeated cold and warm trials; keep output agreement separate from accuracy; leave memory blank unless observable. Elapsed time and battery are proxies, never joules.</p>
+          <p>The five-seed hybrid plan remains proposed, held-out data stays isolated, and the 55-checkpoint / 26,400-step queue stays locked. The counted 2,013,399,040-parameter model is untrained; theoretical weight-only sizes are 8,053,596,160 bytes at F32 and 2,013,399,040 bytes at one byte per parameter—not artifact size or actual memory.</p>
+          <p><a href="../labs/#device-study">Open the D001 protocol and manual recorder</a> · <a href="../evidence/#current-research-plan">Read the full current research plan</a></p>
+        </section>
         <section class="panel" aria-labelledby="current-inference-profile-title">
           <p class="kicker">Current path finding</p>
           <h3 id="current-inference-profile-title">Profile before optimizing</h3>
-          <p>The public BPE inference path does not call a ragged segment reducer. One-host shared-runtime warm medians were 21.18 ms (F32) and 20.44 ms (INT8-stored); the independent Python path measured 19.45 ms warm, with 18.43 ms in model forward calls.</p>
+          <p>The public BPE inference path does not call a ragged segment reducer. Five warm runs on one host gave medians of 21.18 ms (F32) and 20.44 ms (INT8-stored); the 0.74 ms difference is not evidence of a meaningful speedup, and the five repeats provide no uncertainty estimate. The independent Python path measured 19.45 ms warm, with 18.43 ms in model forward calls.</p>
           <p>These are host profiles, not browser-stage, iPhone, energy, or peak-memory results. Current evidence does not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
           <p><a href="../#efficiency-of-intelligence">Open the hypothetical Amdahl explorer</a></p>
         </section>

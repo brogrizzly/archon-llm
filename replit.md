@@ -57,6 +57,8 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
   matched runs, and D001 evidence protocol
 - `docs/research/2026-12-14-ablation-engine-v0.1.md` — five unproven hypotheses,
   the draft ABL-0001 protocol, gates, and evidence limits
+- `docs/research/2026-12-15-consolidation-and-measurement-checkpoint.md` — reuse
+  audit, user-run D001 protocol, matched training plan, and current evidence limits
 - `AGENTS.md` — contributor governance, current evidence, and open controls
 - `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work
@@ -120,6 +122,8 @@ The latest Ablation Engine v0.1 and infographic changes are on GitHub but have
 not been published. The public production build identity remains
 `1331101d8477`; no later publication was performed. iPhone Safari installation,
 VoiceOver, and all physical-device acceptance remain unverified.
+The 15 December consolidation and D001 recorder changes are workspace-only;
+they add no training, physical results, deployment, or GitHub push.
 Read
 [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
 for measured host/production results and limits. Do not claim physical-device

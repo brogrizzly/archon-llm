@@ -27,7 +27,33 @@ for current implementation boundaries.
 > proposed 2B configuration remains unapproved. Anchor's G4LO formula is
 > recorded, while its execution semantics remain incomplete.
 
-## Current inference profile — 14 December 2026
+## Current research checkpoint — 15 December 2026
+
+The latest work consolidates existing components and prepares measurements; it
+does not add another engine. AnchorCore is present; FileAnchorLedger uses Node
+file and crypto APIs and is not connected to browser inference. No canonical
+G4LO MathCore, ProofGate, or Watch integration is present in this checkout. The
+public BPE path does not invoke the ragged reducer, so ragged/SIMD/WebGPU
+optimization remains deferred.
+
+The existing D001 notebook now records a proposed physical-iPhone baseline:
+matched F32 and INT8-stored files/workloads, offline status, repeated cold and
+warm trial identifiers, and output agreement separate from accuracy. It remains
+a manual recorder; actual phone runs are still required. Battery and elapsed
+time remain proxies, not joules.
+
+The five-seed hybrid plan for 77, 88, 99, 101, and 111 remains proposed.
+Pairwise contrasts isolate BPE versus fixed bytes, fixed bytes versus byte
+novelty, and byte novelty versus proposed Shannon-entropy patches. Held-out data
+stays isolated. The 55-checkpoint / 26,400-step queue remains locked. Read the
+[15 December consolidation and measurement checkpoint](docs/research/2026-12-15-consolidation-and-measurement-checkpoint.md).
+
+The 2,013,399,040-parameter candidate is counted but untrained. Theoretical
+weight-only arithmetic is 8,053,596,160 bytes at four bytes per parameter or
+2,013,399,040 bytes at one byte per parameter; these are not artifact sizes or
+measured memory.
+
+## Historical host profile — 14 December 2026
 
 The public BPE inference path does not call a ragged segment reducer. On one
 host, the shared JavaScript runtime recorded five-run warm total medians of
@@ -51,10 +77,12 @@ The standard-library-only [Ablation Engine v0.1](docs/research/2026-12-14-ablati
 records five unproven hypotheses and keeps ABL-0001 in draft. It does not invoke
 inference or training. Its dataset, model, seeds, runtime, budgets, and output
 measurements remain unselected; the 11-seed baseline hash is verified unchanged.
-GitHub `main` was last verified at `8e0a28a`; this ablation work is a local
-workspace checkpoint and has not been pushed or published.
+On 15 December, GitHub `main` and `site/december-12-audit` were synchronized at
+`32a6939`, with all local branches pushed. The new 15 December consolidation
+checkpoint and recorder changes are workspace-only and have not been pushed or
+published.
 
-## Research checkpoint — 13 December 2026
+## Historical research checkpoint — 13 December 2026
 
 Lead with two equal tracks: learning quality and efficient computation. The
 eleven-seed direct UTF-8 report is **validation-only**: 395/528 exact answers,

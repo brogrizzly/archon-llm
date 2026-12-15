@@ -65,6 +65,10 @@ published. Production still reports `1331101d8477`; no later publication was
 performed. See
 `docs/research/2026-12-12-website-visual-audit.md` and
 `docs/research/2026-12-13-archon-research-checkpoint.md`.
+The 15 December consolidation and D001 measurement-protocol changes are
+workspace-only and have not been pushed or published. No training or physical
+device measurement was run for them. See
+`docs/research/2026-12-15-consolidation-and-measurement-checkpoint.md`.
 The direct UTF-8 eleven-seed report is frozen-validation evidence only
 (395/528 exact answers, 132/264 complete pairs, and two numeric unknown-value
 outputs); it is not a held-out retest or generalization claim. Seed 55's

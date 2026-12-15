@@ -619,7 +619,7 @@ function ResearchPage() {
         >
           <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
-              Current inference profile · 14 December 2026 · research plan follows
+              15 December 2026 · consolidation checkpoint · 14 December profile follows
             </p>
             <h2 id="current-research-plan-title" className="mt-2 text-2xl font-bold sm:text-3xl">
               Two equal tracks toward useful, verified offline inference
@@ -643,13 +643,67 @@ function ResearchPage() {
                 <figcaption>December update artwork</figcaption>
               </figure>
             </div>
+            <section
+              id="consolidation-checkpoint-2026-12-15"
+              className="mt-4 border border-morgan-cyan/50 bg-morgan-page p-4"
+              aria-labelledby="consolidation-checkpoint-title"
+              data-testid="consolidation-checkpoint-2026-12-15"
+            >
+              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">
+                15 December · consolidate before adding components
+              </p>
+              <h3 id="consolidation-checkpoint-title" className="mt-2 text-lg font-bold">
+                Reuse what fits; measure before optimizing
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                Audit finding: AnchorCore and FileAnchorLedger exist in this
+                workspace, but the ledger uses Node file and crypto APIs and is
+                not connected to browser inference. Local triangle math, gates,
+                and session records are bounded substitutes—not canonical G4LO
+                MathCore, ProofGate, or Ledger integration. G4LO source and a
+                physical-sensor Watch interface are not in this checkout.
+              </p>
+              <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                Five-run host medians of 21.18 ms (F32) and 20.44 ms
+                (INT8-stored) differ by 0.74 ms; five repeats provide no
+                uncertainty estimate, and the difference is not evidence of a
+                meaningful speedup. Public BPE inference does not call the
+                ragged reducer, so ragged, SIMD, and WebGPU optimization stays
+                deferred until profiling shows relevance.
+              </p>
+              <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                D001 is a user-run physical iPhone protocol, not a measurement
+                result: matched F32 / INT8-stored workloads, offline verification,
+                repeated cold and warm trials, and separate raw agreement and
+                accuracy. Memory stays blank unless observable; elapsed time and
+                battery are proxies, never joules.
+              </p>
+              <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                The five-seed hybrid plan remains proposed: compare BPE with
+                fixed bytes, fixed bytes with byte novelty, and novelty with
+                proposed Shannon-entropy patches; compare external validation
+                against the identical raw outputs. Held-out data stays isolated,
+                and the 55-checkpoint / 26,400-step queue stays locked.
+              </p>
+              <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                The 2,013,399,040-parameter candidate is counted but untrained.
+                Raw weight-only arithmetic gives 8,053,596,160 bytes at F32 or
+                2,013,399,040 bytes at one byte per parameter; neither is an
+                artifact size or actual memory measurement.
+              </p>
+              <a className="mt-2 inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#device-study`}>
+                Open the D001 protocol and manual recorder
+              </a>
+            </section>
             <div className="mt-4 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted" data-testid="current-inference-profile">
               <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Current path finding</p>
               <p className="mt-2">
                 The public BPE inference path does not call a ragged segment
-                reducer. One-host shared-runtime warm medians were 21.18 ms
-                (F32) and 20.44 ms (INT8-stored); the independent Python path
-                measured 19.45 ms warm, with 18.43 ms in model forward calls.
+                reducer. Five warm runs on one host gave medians of 21.18 ms
+                (F32) and 20.44 ms (INT8-stored). The 0.74 ms difference is not
+                evidence of a meaningful speedup, and five repeats provide no
+                uncertainty estimate. The independent Python path measured
+                19.45 ms warm, with 18.43 ms in model forward calls.
               </p>
               <p className="mt-2">
                 These are host profiles, not browser-stage, iPhone, energy, or
@@ -1542,7 +1596,7 @@ function AppContent() {
         >
           <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
-              Current research update · 14 December 2026
+              Current research update · 15 December 2026
             </p>
             <h2 id="current-home-research-title" className="mt-2 text-2xl font-bold sm:text-3xl">
               Current profile and research checkpoint
@@ -1570,9 +1624,11 @@ function AppContent() {
               <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Current path finding</p>
               <p className="mt-2">
                 The public BPE inference path does not call a ragged segment
-                reducer. One-host shared-runtime warm medians were 21.18 ms
-                (F32) and 20.44 ms (INT8-stored); the independent Python path
-                measured 19.45 ms warm, with 18.43 ms in model forward calls.
+                reducer. Five-run host warm medians were 21.18 ms (F32) and
+                20.44 ms (INT8-stored). The 0.74 ms difference is not evidence
+                of a meaningful speedup, and five repeats provide no uncertainty
+                estimate. The independent Python path measured
+                19.45 ms warm, with 18.43 ms in model forward calls.
               </p>
               <p className="mt-2">
                 These are host profiles, not browser-stage, iPhone, energy,
@@ -1809,6 +1865,42 @@ function AppContent() {
               <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#device-study`}>Open the D001 iPhone notebook</a>
             </p>
           </div>
+            <section
+              id="consolidation-checkpoint-2026-12-15"
+              className="mt-4 border border-morgan-cyan/50 bg-morgan-page p-4"
+              aria-labelledby="home-consolidation-checkpoint-title"
+              data-testid="home-consolidation-checkpoint-2026-12-15"
+            >
+              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">
+                15 December consolidation · no new engine
+              </p>
+              <h3 id="home-consolidation-checkpoint-title" className="mt-2 text-lg font-bold">
+                Keep validation, measurement, and authorization distinct
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                AnchorCore and FileAnchorLedger exist locally but are not the
+                browser inference path; MathCore, ProofGate, and Watch are not
+                integrated from G4LO here. Existing triangle checks are bounded
+                software substitutes. The public BPE path has no ragged reducer,
+                so lower-level optimization remains deferred.
+              </p>
+              <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                The D001 protocol is for a user to run on a physical iPhone.
+                Compare F32 and INT8-stored under identical offline workloads;
+                preserve repeated cold/warm samples and report median/range.
+                Output agreement is not accuracy, and battery/time are not joules.
+              </p>
+              <p className="mt-2 text-sm leading-6 text-morgan-muted">
+                Hybrid comparisons for seeds 77, 88, 99, 101, and 111 remain
+                proposed; held-out data stays isolated and the 55-checkpoint
+                queue stays locked. The counted 2,013,399,040-parameter target
+                remains untrained; theoretical weight-only byte counts are not
+                file size or memory measurements.
+              </p>
+              <a className="mt-2 inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#device-study`}>
+                Open the D001 protocol and manual recorder
+              </a>
+            </section>
         </section>
 
         <section className="home-evidence mx-auto max-w-[1440px] px-5 py-5 md:px-12 lg:px-[7.4%]" aria-labelledby="home-evidence-title" data-testid="home-evidence-status">

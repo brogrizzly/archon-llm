@@ -1,4 +1,4 @@
-export const DEVICE_STUDY_SCHEMA_VERSION = "archon-device-study-v1";
+export const DEVICE_STUDY_SCHEMA_VERSION = "archon-device-study-v2";
 
 function optionalNumber(value, label) {
   if (value === undefined || value === null || String(value).trim() === "") {
@@ -52,6 +52,15 @@ function optionalSha256(value, label) {
   return normalized.toLowerCase();
 }
 
+function optionalChoice(value, label, choices) {
+  const normalized = String(value ?? "").trim();
+  if (normalized === "") return null;
+  if (!choices.includes(normalized)) {
+    throw new Error(`${label} must be one of: ${choices.join(", ")}.`);
+  }
+  return normalized;
+}
+
 export function deriveDeviceStudyMetrics(input) {
   const completeAnswers = optionalCount(
     input.completeAnswersCorrect,
@@ -74,11 +83,35 @@ export function deriveDeviceStudyMetrics(input) {
 }
 
 export function createDeviceStudyRecord(input, observedAt = new Date().toISOString()) {
+  const trialPhase = optionalChoice(
+    input.trialPhase,
+    "Trial phase",
+    ["cold", "warm"],
+  );
+  const trialIndex = optionalCount(input.trialIndex, "Trial number");
+  if ((trialPhase === null) !== (trialIndex === null)) {
+    throw new Error("Enter both a cold/warm trial phase and its trial number.");
+  }
+  if (trialIndex !== null && trialIndex < 1) {
+    throw new Error("Trial number must be at least 1.");
+  }
+
   const rawAnswers = pairedCounts(
     input.rawAnswersCorrect,
     input.rawAnswersTotal,
     "raw model answer",
   );
+  const outputAgreement = pairedCounts(
+    input.outputAgreementMatches,
+    input.outputAgreementCompared,
+    "output agreement",
+  );
+  if (
+    outputAgreement.total !== null &&
+    String(input.modelVariant ?? "").trim() !== "comparison"
+  ) {
+    throw new Error("Output-agreement counts require the comparison model variant.");
+  }
   const completeAnswers = pairedCounts(
     input.completeAnswersCorrect,
     input.completeAnswersTotal,
@@ -92,6 +125,11 @@ export function createDeviceStudyRecord(input, observedAt = new Date().toISOStri
   const measuredJoules = optionalNumber(input.measuredJoules, "Measured joules");
   const energyMethod = String(input.energyMethod ?? "").trim();
   const energyScope = String(input.energyScope ?? "").trim();
+  const offlineVerification = optionalChoice(
+    input.offlineVerification,
+    "Offline verification",
+    ["not-tested", "verified", "failed"],
+  );
   if (measuredJoules !== null && measuredJoules > 0 && (!energyMethod || !energyScope)) {
     throw new Error("Measured joules require an instrument/method and measurement scope.");
   }
@@ -111,6 +149,9 @@ export function createDeviceStudyRecord(input, observedAt = new Date().toISOStri
       workload: String(input.workload ?? "").trim() || null,
       modelVariant: String(input.modelVariant ?? "").trim() || null,
       backend: String(input.backend ?? "").trim() || null,
+      trialPhase,
+      trialIndex,
+      offlineVerification,
       f32ModelSha256: optionalSha256(input.f32ModelSha256, "F32 model hash"),
       int8StoredModelSha256: optionalSha256(
         input.int8StoredModelSha256,
@@ -125,6 +166,11 @@ export function createDeviceStudyRecord(input, observedAt = new Date().toISOStri
       rawModelAnswers: {
         ...rawAnswers,
         accuracy: ratio(rawAnswers.correct, rawAnswers.total),
+      },
+      outputAgreement: {
+        matched: outputAgreement.correct,
+        compared: outputAgreement.total,
+        rate: ratio(outputAgreement.correct, outputAgreement.total),
       },
       completeAnswers: {
         ...completeAnswers,
