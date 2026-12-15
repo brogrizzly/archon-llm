@@ -1592,6 +1592,63 @@ function AppContent() {
                 <p className="mt-2 text-sm leading-6">Reconstructed JavaScript CPU ragged reference: 15/15 fixtures, 7/7 hardening suites, and 256,296 packed bytes versus 526,336 dense bytes for one defined workload. No compiled WASM SIMD kernel, real WebGPU result, or iPhone evidence exists.</p>
               </article>
             </div>
+            <section
+              id="research-infographic-placement"
+              className="research-infographic-card mt-5 p-4 sm:p-5"
+              aria-labelledby="research-infographic-title"
+              data-testid="research-infographic-placement"
+            >
+              <div className="research-infographic-grid">
+                <div
+                  className="research-infographic-slot"
+                  data-testid="research-infographic-slot"
+                >
+                  <p className="research-infographic-kicker">Approved artwork placement · awaiting exact file</p>
+                  <p className="mt-2 font-semibold">The approved infographic is not displayed yet.</p>
+                  <p className="mt-2">
+                    Its PNG bytes were not included with the text-only attachment.
+                    No substitute artwork was generated or added.
+                  </p>
+                  <code className="mt-2">archon-llm-research-infographic.png</code>
+                </div>
+                <div>
+                  <p className="research-infographic-kicker">Accessible text equivalent</p>
+                  <h3
+                    id="research-infographic-title"
+                    className="mt-2 text-xl font-bold"
+                  >
+                    Historical prototype evidence
+                  </h3>
+                  <dl className="research-infographic-data mt-3">
+                    <div>
+                      <dt>13 December · frozen validation only</dt>
+                      <dd>
+                        395/528 exact raw answers, 132/264 complete pairs, and
+                        two numeric outputs for unknown values across 11 seeds.
+                        This split informed checkpoint selection; it is not a
+                        fresh held-out test.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>4 December · host prototype comparison</dt>
+                      <dd>
+                        F32 reference file: 384,120 bytes. Experimental
+                        INT8-stored file: 108,472 bytes. The original host
+                        PyTorch CPU comparison matched 19/20 raw completions.
+                        Storage size and output agreement are not accuracy;
+                        the browser dequantizes stored weights for floating-point
+                        computation.
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+              <div className="research-infographic-disclaimers mt-4">
+                <p><strong>Latest website audit:</strong> pending.</p>
+                <p><strong>Physical iPhone validation:</strong> pending.</p>
+                <p><strong>Future 2B target:</strong> proposed and untrained; no 2B checkpoint exists.</p>
+              </div>
+            </section>
             <p className="mt-4 max-w-3xl text-sm leading-6 text-morgan-muted">
               Ablation Engine v0.1 is a research schema only: H001–H005 remain
               untested, and ABL-0001 is still unregistered, unauthorized, and
