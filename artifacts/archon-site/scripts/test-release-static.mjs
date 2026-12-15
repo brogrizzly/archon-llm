@@ -199,7 +199,6 @@ for (const [label, html] of [
   assert.match(html, /Five warm runs on one host gave medians of 21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
   assert.match(html, /five repeats provide no uncertainty estimate/);
   assert.match(html, /not evidence of a meaningful speedup/);
-  assert.match(html, /not evidence of a meaningful speedup/);
 }
 assert.match(labs, /id="device-baseline-protocol"/);
 assert.match(labs, /at least three cold relaunches and three warm runs per format/);
@@ -209,7 +208,7 @@ assert.match(deviceStudyRecorder, /name="outputAgreementMatches"/);
 assert.match(deviceStudyRecorder, /name="offlineVerification"/);
 assert.match(consolidationCheckpoint, /21\.18 ms.*20\.44 ms/s);
 assert.match(consolidationCheckpoint, /2,013,399,040-parameter candidate.*untrained/s);
-assert.match(consolidationCheckpoint, /no training was launched/i);
+assert.match(consolidationCheckpoint, /No model training,[\s\S]*?was\s+performed/);
 assert.match(evidence, /id="three-seed-gate"/);
 assert.match(evidence, /id="ablation-engine-2026-12-14"/);
 assert.match(research, /id="ablation-engine-2026-12-14"/);
@@ -339,7 +338,7 @@ for (const [label, html] of [
   ["index static reader", homepageHtml],
   ["static landing template", landing],
 ]) {
-  assert.match(html, /Current research update · 14 December 2026/);
+  assert.match(html, /Current research update · 15 December 2026/);
   assert.match(html, /395\/528 exact validation answers/);
   assert.match(html, /256,296 packed bytes versus 526,336 dense bytes/);
   assert.match(html, /No compiled WASM SIMD kernel, real WebGPU result, or iPhone evidence exists\./);
