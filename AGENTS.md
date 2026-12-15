@@ -188,7 +188,7 @@ review by qualified counsel.
   release and provenance are documented in `archon/data/README.md` and
   `docs/model-card.md`. No broader training corpus is approved.
 - A separate synthetic paired-count dataset is frozen in `evals/evidence/`
-  under MIT. Its three-seed results are in
+  under MIT. Its six-seed results are in
   `docs/evidence-pilot-evaluation.md`; this dataset does not include user or
   manual-corpus material.
 - The December 1 public handoff includes an explicit-split manual-corpus
@@ -232,8 +232,11 @@ review by qualified counsel.
 - `docs/utf8-byte-direction.md` records the direct-byte direction and device
   priority. A separate supervised direct UTF-8 evidence experiment is
   now trained and measured on its frozen synthetic count-extraction task;
-  none of its three seeds met the stated accuracy target. The BPE checkpoint
-  remains unchanged, and neither pilot is a general-purpose release.
+  the original seeds 11/22/33 scored 5/10, 2/10, and 3/10 complete pairs; the
+  same-protocol follow-up seeds 44/55/66 scored 4/10, 7/10, and 4/10. None met
+  the 9/10 target, and seed 44 invented a count on one missing-value prompt.
+  The cause remains unknown. The BPE checkpoint remains unchanged, and neither
+  pilot is a general-purpose release.
 - `docs/archon-first-device-validation.md` records the owner's iPhone 14 Plus
   target and the staged evidence required before claiming an on-device build.
 - The small pilot is not a base-model release. The 2B candidate remains

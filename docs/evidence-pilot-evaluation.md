@@ -1,7 +1,8 @@
 # Direct UTF-8 evidence pilot
 
-**Status:** three CPU runs completed; experimental preview is workspace-only.
-This is a narrow supervised extraction trial, not a general-purpose model.
+**Status:** six CPU runs completed across the original and follow-up seed
+cohorts; experimental preview is workspace-only. This is a narrow supervised
+extraction trial, not a general-purpose model.
 
 ## Frozen experiment
 
@@ -46,9 +47,22 @@ expected answer. A complete pair requires both answers to be correct.
 
 Selected complete-pair scores have a mean of **3.33/10**, range **2–5/10**.
 The predeclared first-pass target was at least 9/10 complete pairs and no
-invented count on a missing-value case. All three seeds avoided invented
-counts, but **0/3 met the accuracy target**. The target was not met; these
-results do not support a reliability or generalization claim.
+invented count on a missing-value case. All three original seeds avoided
+invented counts, but **0/3 met the accuracy target**.
+
+The follow-up seeds 44, 55 and 66 were run with the same frozen splits,
+architecture, training loop, budget, selection rule and held-out evaluator.
+They scored 4/10, 7/10 and 4/10 complete pairs; seed 44 also produced a numeric
+answer for one missing-value prompt. **0/3 follow-up seeds met the target.**
+Across all six seeds, the selected checkpoints answered 84/120 individual
+items correctly and completed 25/60 pairs (mean 4.17/10, range 2–7); **0/6
+met the 9/10-pair target with no invented missing count**. The pair score is
+the primary predeclared criterion; this aggregate is not a claim about
+independent examples or generalization.
+
+The follow-up's exact per-seed losses, measured runtimes, checkpoint hashes,
+failed outputs and reproduction command are recorded in
+[`research/direct-utf8-followup-seeds-44-55-66-2026-12-12.md`](research/direct-utf8-followup-seeds-44-55-66-2026-12-12.md).
 
 The cause of the missed target is unknown. The recorded dimensions and scores
 do not establish a mechanism. A dated checkpoint lists testable hypotheses and
