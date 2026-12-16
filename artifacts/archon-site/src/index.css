@@ -973,6 +973,99 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   font-size: .8rem;
   line-height: 1.5;
 }
+
+.why-archon-section {
+  border: 1px solid var(--morgan-line);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--c64-purple) 12%, transparent), transparent 54%),
+    var(--morgan-panel);
+}
+.why-archon-heading > p:last-child,
+.why-archon-card p:not(.why-archon-number),
+.why-archon-closing > p,
+.why-archon-disclaimer p {
+  max-width: 68ch;
+}
+.why-archon-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.why-archon-card {
+  min-width: 0;
+  border: 1px solid var(--morgan-line);
+  border-top: 3px solid var(--c64-cyan);
+  padding: 1rem;
+  background: var(--morgan-page);
+}
+.why-archon-card:nth-child(2) { border-top-color: var(--c64-yellow); }
+.why-archon-card:nth-child(3) { border-top-color: var(--c64-light-green); }
+.why-archon-card h3 {
+  margin-top: .15rem;
+  color: var(--c64-white);
+  font-size: 1.2rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.why-archon-card p:not(.why-archon-number) {
+  margin-top: .7rem;
+  color: var(--morgan-muted);
+  line-height: 1.7;
+}
+.why-archon-number {
+  color: var(--c64-yellow);
+  font: 700 .8rem/1.2 ui-monospace, monospace;
+  letter-spacing: .12em;
+}
+.why-archon-closing {
+  margin-top: 1.5rem;
+  border-left: 3px solid var(--c64-yellow);
+  padding: .2rem 0 .2rem 1rem;
+}
+.why-archon-disclaimer {
+  margin-top: 1.25rem;
+  border: 2px solid var(--c64-yellow);
+  background: #172018;
+  padding: 1rem;
+  color: var(--c64-white);
+  line-height: 1.65;
+}
+.why-archon-disclaimer strong { color: var(--c64-light-green); }
+.why-archon-caveats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .4rem 1.5rem;
+  padding-left: 1.25rem;
+  color: var(--morgan-muted);
+  line-height: 1.55;
+  list-style: disc;
+}
+.why-archon-links a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 1px solid var(--c64-cyan);
+  padding: .55rem .8rem;
+  color: var(--c64-cyan);
+  font-weight: 650;
+  text-underline-offset: .2em;
+}
+.why-archon-links a:hover {
+  background: #10212b;
+  color: var(--c64-white);
+}
+.why-archon-links a:focus-visible {
+  outline: 3px solid var(--c64-yellow);
+  outline-offset: 3px;
+}
+@media (min-width: 640px) {
+  .why-archon-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .why-archon-card { padding: 1.25rem; }
+  .why-archon-caveats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .why-archon-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .layer-transition {
   display: grid;
   grid-template-columns: minmax(9rem, .3fr) 1fr;

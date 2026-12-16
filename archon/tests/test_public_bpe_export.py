@@ -55,7 +55,7 @@ class PublicBpeBundleExportTests(unittest.TestCase):
         self.assertTrue((self.bundle_dir / reference["file"]).is_file())
         self.assertTrue((self.bundle_dir / quantized["file"]).is_file())
 
-    def test_actual_exported_bundles_round_trip_and_match_the_saved_host_comparison(self) -> None:
+    def test_actual_exported_bundles_round_trip_without_reading_heldout_data(self) -> None:
         self.assertEqual(self.report["status"], "verified")
         self.assertEqual(self.report["prompt_suite"], "archon-public-bpe-standardized-prompt-suite-v1")
         self.assertEqual(self.report["case_count"], 100)
@@ -92,12 +92,17 @@ class PublicBpeBundleExportTests(unittest.TestCase):
         self.assertGreaterEqual(
             logit_metrics["mean_top5_union_jensen_shannon_nats"], 0
         )
-        held_out = self.report["held_out_test_perplexity"]
-        self.assertEqual(held_out["test_document_count"], 7)
-        self.assertGreater(held_out["reference"]["target_tokens"], 0)
-        self.assertGreater(held_out["quantized"]["target_tokens"], 0)
-        self.assertGreater(held_out["reference"]["perplexity"], 0)
-        self.assertGreater(held_out["quantized"]["perplexity"], 0)
+        self.assertFalse(self.report["heldout_test_used"])
+        self.assertIsNone(self.report["held_out_test_perplexity"])
+        block_only = self.report["block_only_int8_intervention"]
+        self.assertTrue(block_only["tied_embedding_and_lm_head"])
+        self.assertFalse(block_only["independent_embedding_vs_lm_head_intervention_possible"])
+        self.assertGreater(block_only["serialized_bytes"], 0)
+        self.assertEqual(len(block_only["serialized_sha256"]), 64)
+        self.assertEqual(
+            self.report["granularity_comparison"]["current_export"],
+            "row-wise symmetric INT8, one scale per output row/channel",
+        )
         changed = [
             case
             for case in self.report["comparison_cases"]
@@ -114,6 +119,13 @@ class PublicBpeBundleExportTests(unittest.TestCase):
         )
         self.assertTrue(
             all(case["input_token_count"] < 64 for case in self.report["comparison_cases"])
+        )
+        self.assertTrue(
+            all(
+                case["first_divergence"]["generated_token_index_zero_based"] is None
+                or case["first_divergence"]["generated_token_index_zero_based"] >= 0
+                for case in self.report["comparison_cases"]
+            )
         )
 
     def test_corrupted_bundle_is_rejected_by_its_saved_digest(self) -> None:

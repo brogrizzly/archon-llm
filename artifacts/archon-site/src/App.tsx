@@ -1595,6 +1595,100 @@ function AppContent() {
           </div>
 
         <section
+          id="why-be-excited-about-archon"
+          lang="en"
+          className="why-archon-section mx-auto my-5 max-w-[1120px] px-5 py-8 md:px-12"
+          aria-labelledby="why-archon-title"
+          data-testid="why-be-excited-about-archon"
+        >
+          <header className="why-archon-heading">
+            <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">
+              Research aims · not production claims
+            </p>
+            <h2 id="why-archon-title" className="mt-2 font-editorial text-3xl sm:text-4xl">
+              Why Be Excited About Archon?
+            </h2>
+            <p className="mt-4 max-w-3xl text-lg leading-7">
+              What if AI belonged to you, worked offline, respected your battery,
+              and could explain why its decisions were accepted or refused?
+            </p>
+          </header>
+          <div className="why-archon-cards mt-6">
+            <article className="why-archon-card" data-testid="why-archon-card-flight-recorder">
+              <p className="why-archon-number">01</p>
+              <h3>AI With a Flight Recorder</h3>
+              <p>
+                Imagine an offline AI assistant whose decisions can be inspected,
+                replayed and challenged. From field inspections to remote
+                research, Archon aims to make AI accountable rather than
+                mysterious.
+              </p>
+            </article>
+            <article className="why-archon-card" data-testid="why-archon-card-ownership">
+              <p className="why-archon-number">02</p>
+              <h3>Intelligence You Can Own</h3>
+              <p>
+                Imagine downloading specialized AI cartridges like classic
+                video games. A magical companion, mathematics tutor or
+                accessibility assistant that runs locally, respects defined
+                rules and requires no per-token cloud fees.
+              </p>
+            </article>
+            <article className="why-archon-card" data-testid="why-archon-card-bytes">
+              <p className="why-archon-number">03</p>
+              <h3>Intelligence Without a Tokenizer Tax</h3>
+              <p>
+                Imagine AI that reads languages, mathematics, code and
+                structured data directly as bytes, dynamically allocating
+                computational resources according to information complexity
+                rather than a fixed vocabulary.
+              </p>
+            </article>
+          </div>
+          <div className="why-archon-closing mt-6">
+            <h3 className="font-editorial text-2xl sm:text-3xl">
+              Small by Design. Ambitious by Purpose.
+            </h3>
+            <p className="mt-3 max-w-3xl leading-7">
+              Archon is exploring a different relationship between intelligence,
+              mathematics, hardware and human authority.
+            </p>
+            <p className="mt-4 font-semibold text-morgan-cyan">
+              Probability proposes. MathCore validates. Ledger remembers. Human
+              authorizes. Battery is truth.
+            </p>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-morgan-muted">
+              These are research objectives under active investigation, not
+              established production capabilities. “Battery is truth” is a
+              hypothesis about measuring device resource limits; battery
+              percentage is not joules.
+            </p>
+          </div>
+          <div className="why-archon-disclaimer mt-5" role="note" aria-label="Research capability disclaimer">
+            <strong>
+              These are research objectives under active investigation, not
+              established production capabilities.
+            </strong>
+            <p className="mt-2">
+              Follow our experiments, inspect the mathematics and examine the
+              evidence as Archon evolves.
+            </p>
+          </div>
+          <ul className="why-archon-caveats mt-4" aria-label="Important research caveats">
+            <li>Bit-exact replay across hardware is unproven.</li>
+            <li>Local computation still consumes energy.</li>
+            <li>UTF-8 byte lengths differ by script.</li>
+            <li>Critical applications require independent validation.</li>
+            <li>We do not claim cloud systems structurally cannot implement similar features.</li>
+          </ul>
+          <nav className="why-archon-links mt-5 flex flex-wrap gap-3" aria-label="Explore Archon research">
+            <a href={`${evidencePageUrl}#current-research-plan`}>Read the evidence and research plan</a>
+            <a href={`${labsPageUrl}#benchmark-lab`}>Open the model and benchmark labs</a>
+            <a href={mathReferenceUrl}>Inspect the math guide</a>
+          </nav>
+        </section>
+
+        <section
           id="current-home-research"
           lang="en"
           className="mx-auto my-5 max-w-[1120px] scroll-mt-8 px-5 md:px-12"

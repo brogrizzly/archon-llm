@@ -25,6 +25,21 @@
   .static-reader .december-update-figure figcaption { padding: .35rem .2rem .1rem; color: #d1dc72; font: .72rem/1.4 ui-monospace, monospace; text-align: center; }
   .static-reader .current-update-intro { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; align-items: start; gap: 1rem; }
   .static-reader .static-panel { margin-top: 1rem; padding: 1rem; border: 1px solid #36565a; background: #10363b; }
+  .static-reader .why-archon-section { margin: 1rem 0; border: 1px solid #36565a; padding: 1rem; background: linear-gradient(135deg, #28213f, #10363b 64%); }
+  .static-reader .why-archon-heading > p:last-child { font-size: 1.15rem; font-weight: 650; }
+  .static-reader .why-archon-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; margin-top: 1rem; }
+  .static-reader .why-archon-card { min-width: 0; border: 1px solid #36565a; border-top: 3px solid #79d5cf; padding: 1rem; background: #09272b; }
+  .static-reader .why-archon-card:nth-child(2) { border-top-color: #d1dc72; }
+  .static-reader .why-archon-card:nth-child(3) { border-top-color: #a9c58b; }
+  .static-reader .why-archon-card h3 { color: #f3ecd7; }
+  .static-reader .why-archon-number { color: #d1dc72; font: 700 .8rem/1.2 ui-monospace, monospace; letter-spacing: .12em; }
+  .static-reader .why-archon-closing { margin-top: 1rem; border-left: 3px solid #d1dc72; padding-left: .8rem; }
+  .static-reader .why-archon-disclaimer { margin-top: 1rem; border: 2px solid #d1dc72; padding: .9rem; color: #f3ecd7; background: #172018; }
+  .static-reader .why-archon-disclaimer strong { color: #d1dc72; }
+  .static-reader .why-archon-caveats { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem 1rem; color: #c0c8c6; }
+  .static-reader .why-archon-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  .static-reader .why-archon-links a { display: inline-flex; min-height: 2.75rem; align-items: center; border: 1px solid #79d5cf; padding: .45rem .65rem; }
+  .static-reader .why-archon-links a:focus-visible { outline: 3px solid #d1dc72; outline-offset: 3px; }
   .static-reader .static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
   .static-reader .research-infographic-card { border: 1px solid #c9c4d5; border-radius: .3rem; background: #f3efe5; color: #27313a; }
   .static-reader .research-infographic-figure { max-width: 100%; margin: 0 auto 1.25rem; border: 1px solid #c9c4d5; background: #ebe7f1; padding: .5rem; }
@@ -71,6 +86,8 @@
   @media (max-width: 600px) { .static-reader .current-update-intro { grid-template-columns: minmax(0, 1fr); } .static-reader .december-update-figure { max-width: min(100%, 18rem); } }
   @media (max-width: 420px) { .static-reader header { align-items: flex-start; } }
   @media (max-width: 600px) { .static-reader .research-infographic-card { margin-inline: -1rem; padding: .75rem; } }
+  @media (min-width: 640px) { .static-reader .why-archon-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .static-reader .why-archon-caveats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 960px) { .static-reader .why-archon-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
 <a class="static-skip-link" href="#static-reading">Skip to main content</a>
 <main id="static-reading" class="static-reader">
@@ -95,6 +112,52 @@
   <p class="static-hypothesis"><strong><!-- ARCHON_RESEARCH_HYPOTHESIS_LABEL -->:</strong> <!-- ARCHON_RESEARCH_HYPOTHESIS --></p>
   <p>Archon is agentic software in development. Its language model is one component, not the whole system.</p>
   <p><strong>Battery is truth.</strong> Reducing energy per generated token is a design goal. Physical iPhone performance, battery and thermal behavior have not been verified; no energy measurement is available yet.</p>
+  <section id="why-be-excited-about-archon" lang="en" class="why-archon-section" aria-labelledby="why-archon-title">
+    <header class="why-archon-heading">
+      <p class="font-code">Research aims · not production claims</p>
+      <h2 id="why-archon-title">Why Be Excited About Archon?</h2>
+      <p>What if AI belonged to you, worked offline, respected your battery, and could explain why its decisions were accepted or refused?</p>
+    </header>
+    <div class="why-archon-cards">
+      <article class="why-archon-card">
+        <p class="why-archon-number">01</p>
+        <h3>AI With a Flight Recorder</h3>
+        <p>Imagine an offline AI assistant whose decisions can be inspected, replayed and challenged. From field inspections to remote research, Archon aims to make AI accountable rather than mysterious.</p>
+      </article>
+      <article class="why-archon-card">
+        <p class="why-archon-number">02</p>
+        <h3>Intelligence You Can Own</h3>
+        <p>Imagine downloading specialized AI cartridges like classic video games. A magical companion, mathematics tutor or accessibility assistant that runs locally, respects defined rules and requires no per-token cloud fees.</p>
+      </article>
+      <article class="why-archon-card">
+        <p class="why-archon-number">03</p>
+        <h3>Intelligence Without a Tokenizer Tax</h3>
+        <p>Imagine AI that reads languages, mathematics, code and structured data directly as bytes, dynamically allocating computational resources according to information complexity rather than a fixed vocabulary.</p>
+      </article>
+    </div>
+    <div class="why-archon-closing">
+      <h3>Small by Design. Ambitious by Purpose.</h3>
+      <p>Archon is exploring a different relationship between intelligence, mathematics, hardware and human authority.</p>
+      <p><strong>Probability proposes. MathCore validates. Ledger remembers. Human authorizes. Battery is truth.</strong></p>
+      <p>“Battery is truth” is a research hypothesis about measuring device resource limits; battery percentage is not joules.</p>
+    </div>
+    <aside class="why-archon-disclaimer" role="note" aria-label="Research capability disclaimer">
+      <strong>These are research objectives under active investigation, not established production capabilities.</strong>
+      <p>Follow our experiments, inspect the mathematics and examine the evidence as Archon evolves.</p>
+    </aside>
+    <ul class="why-archon-caveats" aria-label="Important research caveats">
+      <li>Bit-exact replay across hardware is unproven.</li>
+      <li>Local computation still consumes energy.</li>
+      <li>UTF-8 byte lengths differ by script.</li>
+      <li>Critical applications require independent validation.</li>
+      <li>We do not claim cloud systems structurally cannot implement similar features.</li>
+    </ul>
+    <nav class="why-archon-links" aria-label="Explore Archon research">
+      <a href="/evidence/#current-research-plan">Read the evidence and research plan</a>
+      <a href="/labs/#benchmark-lab">Open the model and benchmark labs</a>
+      <a href="/math/">Inspect the math guide</a>
+    </nav>
+  </section>
   <section id="current-home-research" class="static-panel" lang="en" aria-labelledby="current-home-research-title">
     <p class="static-kicker">Current research update · 15 December 2026</p>
     <h2 id="current-home-research-title">Current profile and research checkpoint</h2>

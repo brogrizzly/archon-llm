@@ -297,6 +297,35 @@ assert.match(landing, /href="\/evidence\/"/);
 assert.match(landing, /href="\/labs\/"/);
 assert.match(landing, /A language model you can inspect\./);
 assert.match(landing, /browser-local 94,528-parameter text pilot/);
+assert.ok(
+  landing.indexOf('id="why-be-excited-about-archon"') < landing.indexOf('id="current-home-research"'),
+  "The research aims section must follow the introductory explanation and precede detailed research evidence.",
+);
+for (const [label, html] of [
+  ["index static reader", homepageHtml],
+  ["static landing template", landing],
+]) {
+  for (const copy of [
+    "Why Be Excited About Archon?",
+    "What if AI belonged to you, worked offline, respected your battery, and could explain why its decisions were accepted or refused?",
+    "AI With a Flight Recorder",
+    "Intelligence You Can Own",
+    "Intelligence Without a Tokenizer Tax",
+    "Small by Design. Ambitious by Purpose.",
+    "Probability proposes. MathCore validates. Ledger remembers. Human authorizes. Battery is truth.",
+    "These are research objectives under active investigation, not established production capabilities.",
+    "Bit-exact replay across hardware is unproven.",
+    "Local computation still consumes energy.",
+    "UTF-8 byte lengths differ by script.",
+    "Critical applications require independent validation.",
+    "We do not claim cloud systems structurally cannot implement similar features.",
+  ]) {
+    assert.ok(html.includes(copy), `${label}: missing research section copy: ${copy}`);
+  }
+  assert.match(html, /href="\/?evidence\/#current-research-plan"/);
+  assert.match(html, /href="\/?labs\/#benchmark-lab"/);
+  assert.match(html, /href="\/?math\/"/);
+}
 assert.match(landing, /HOST OUTPUT AGREEMENT · 19\/20\*/);
 assert.match(landing, /PHYSICAL IPHONE/);
 assert.ok(

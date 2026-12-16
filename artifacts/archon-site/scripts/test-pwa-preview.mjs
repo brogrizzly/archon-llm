@@ -614,6 +614,22 @@ try {
           const journey = document.querySelector('[data-testid="journey-stage-navigation"]');
           return Boolean(evidence && journey && evidence.compareDocumentPosition(journey) & Node.DOCUMENT_POSITION_FOLLOWING);
         })(),
+         researchAims: (() => {
+           const section = document.querySelector('#why-be-excited-about-archon');
+           const detailed = document.querySelector('#current-home-research');
+           const cards = [...(section?.querySelectorAll('.why-archon-card') ?? [])];
+           const grid = section?.querySelector('.why-archon-cards');
+           return {
+             present: Boolean(section),
+             beforeDetailedEvidence: Boolean(section && detailed && section.compareDocumentPosition(detailed) & Node.DOCUMENT_POSITION_FOLLOWING),
+             cardCount: cards.length,
+             linkHrefs: [...(section?.querySelectorAll('.why-archon-links a') ?? [])].map((link) => new URL(link.href).pathname + new URL(link.href).hash),
+             disclaimer: section?.querySelector('.why-archon-disclaimer strong')?.textContent?.trim() ?? null,
+             columns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : null,
+             pageWidth: document.documentElement.scrollWidth,
+             viewportWidth: window.innerWidth,
+           };
+         })(),
         lazyHostedLoaded: Boolean(document.querySelector('#public-demo')),
         homeGeometryLoaded: Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]')),
         homeGeometryPlaceholder: Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"]')),
@@ -647,9 +663,47 @@ try {
   assert.equal(initialLoadMetrics.lazyHostedLoaded, false, "Hosted demo must not load on first view.");
   assert.equal(initialLoadMetrics.navReady, true, "The guided journey should be available on first view.");
   assert.equal(initialLoadMetrics.evidenceBeforeDestinations, true, "Historical evidence should precede the guided journey.");
+  assert.equal(initialLoadMetrics.researchAims.present, true, "The homepage research aims section should render.");
+  assert.equal(initialLoadMetrics.researchAims.beforeDetailedEvidence, true, "The research aims section should precede detailed evidence.");
+  assert.equal(initialLoadMetrics.researchAims.cardCount, 3);
+  assert.deepEqual(initialLoadMetrics.researchAims.linkHrefs, [
+    "/evidence/#current-research-plan",
+    "/labs/#benchmark-lab",
+    "/math/",
+  ]);
+  assert.equal(initialLoadMetrics.researchAims.disclaimer, "These are research objectives under active investigation, not established production capabilities.");
+  assert.equal(initialLoadMetrics.researchAims.columns, 1, "The phone layout should stack all three research cards.");
+  assert.ok(initialLoadMetrics.researchAims.pageWidth <= initialLoadMetrics.researchAims.viewportWidth);
   assert.equal(initialLoadMetrics.homeGeometryLoaded, false, "The interactive calculator should wait until the reader reaches it.");
   assert.equal(initialLoadMetrics.homeGeometryPlaceholder, true, "A static 3–4–5 explanation should remain visible before the calculator loads.");
   assert.equal(initialLoadMetrics.benchmarkLoaded, false, "Heavy local benchmark code must stay out of the home page.");
+
+  const { page: researchAimsDesktopPage, targetId: researchAimsDesktopTarget } = await newPage({
+    width: 1440,
+    height: 1000,
+  });
+  await navigateAndWaitForLoad(
+    researchAimsDesktopPage,
+    new URL("/#why-be-excited-about-archon", baseUrl).href,
+    "direct homepage research aims anchor",
+  );
+  const researchAimsDesktop = await researchAimsDesktopPage.evaluate(`(() => {
+    const section = document.querySelector('#why-be-excited-about-archon');
+    const grid = section?.querySelector('.why-archon-cards');
+    return {
+      hash: location.hash,
+      columns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : null,
+      cards: section?.querySelectorAll('.why-archon-card').length ?? 0,
+      pageWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+    };
+  })()`);
+  assert.equal(researchAimsDesktop.hash, "#why-be-excited-about-archon");
+  assert.equal(researchAimsDesktop.columns, 3, "The desktop layout should show three equally prominent cards.");
+  assert.equal(researchAimsDesktop.cards, 3);
+  assert.ok(researchAimsDesktop.pageWidth <= researchAimsDesktop.viewportWidth);
+  await browser.send("Target.closeTarget", { targetId: researchAimsDesktopTarget });
+  researchAimsDesktopPage.close();
 
   const socialPreviewAudit = await onlinePage.evaluate(`(async () => {
     const getMeta = (selector) => document.querySelector(selector)?.getAttribute('content') ?? '';

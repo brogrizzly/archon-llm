@@ -6,16 +6,18 @@ import argparse
 import hashlib
 import json
 import math
+import platform
 from pathlib import Path
+import re
 import struct
 import sys
+import unicodedata
 from typing import Any
 
 import torch
 from torch.nn import functional as F
 
 from archon.config import ModelConfig
-from archon.data_pipeline import load_and_split
 from archon.export_public_bpe_bundles import (
     DEFAULT_OUTPUT_DIR,
     EXPECTED_PARAMETER_COUNT,
@@ -26,10 +28,11 @@ from archon.export_public_bpe_bundles import (
     SOURCE_TOKENIZER_SHA256,
     TIED_ALIASES,
     WORKSPACE,
+    _pack_safetensors,
+    _rowwise_int8,
 )
 from archon.inference import generate_text
 from archon.model import ArchonDecoder
-from archon.train import digest_texts, score_entries
 
 CASES = (
     (3.0, 4.0),
@@ -334,6 +337,8 @@ def _compare_top_k_logits(
         quantized_logits.unsqueeze(0),
         dim=-1,
     ).item()
+    reference_top2 = torch.topk(reference_logits, min(2, reference_logits.numel())).values
+    quantized_top2 = torch.topk(quantized_logits, min(2, quantized_logits.numel())).values
     return {
         "top5_jaccard_overlap": float(overlap),
         "top5_union_jensen_shannon_nats": float(js_divergence.item()),
@@ -342,6 +347,129 @@ def _compare_top_k_logits(
         "quantized_top_token_id": int(quantized_top.indices[0].item()),
         "reference_eos_probability": float(reference_probs[eos_id].item()),
         "quantized_eos_probability": float(quantized_probs[eos_id].item()),
+        "reference_top1_top2_margin": float(
+            (reference_top2[0] - reference_top2[1]).item()
+            if reference_top2.numel() > 1
+            else reference_top2[0].item()
+        ),
+        "quantized_top1_top2_margin": float(
+            (quantized_top2[0] - quantized_top2[1]).item()
+            if quantized_top2.numel() > 1
+            else quantized_top2[0].item()
+        ),
+        "max_absolute_logit_difference": float(
+            (reference_logits - quantized_logits).abs().max().item()
+        ),
+    }
+
+
+def _expected_answer(family: str, case_id: str, fixture_denominator: float | None) -> str:
+    if fixture_denominator is not None:
+        return _format_coordinate(fixture_denominator)
+    family_values: dict[str, tuple[str, ...]] = {
+        "short-count": (
+            "3", "7", "4", "9", "12", "5", "6", "8", "2", "11",
+            "0", "14", "5", "10", "13", "15", "16", "17", "18", "19",
+        ),
+        "multilingual": (
+            "3", "3", "3", "3", "3", "4", "5", "5", "5", "5",
+            "0", "0", "0", "0", "0", "7", "7", "7", "7", "7",
+        ),
+        "utf8-and-punctuation": ("3",) * 20,
+        "variable-length": ("3",) * 20,
+    }
+    values = family_values.get(family)
+    if values is None:
+        raise ValueError(f"No independently defined expected-answer fixture for {family}.")
+    return values[int(case_id.rsplit("-", 1)[1]) - 1]
+
+
+def _normalized_answer(value: str | None) -> str | None:
+    if value is None:
+        return None
+    normalized = unicodedata.normalize("NFKC", value).strip().casefold()
+    normalized = re.sub(r"^[\s\W_]+|[\s\W_]+$", "", normalized, flags=re.UNICODE)
+    return re.sub(r"\s+", " ", normalized)
+
+
+def _answers_match(value: str | None, expected: str) -> bool:
+    normalized = _normalized_answer(value)
+    target = _normalized_answer(expected)
+    if normalized is None or target is None:
+        return False
+    try:
+        from decimal import Decimal, InvalidOperation
+
+        return Decimal(normalized) == Decimal(target)
+    except InvalidOperation:
+        return normalized == target
+
+
+def _is_abstention(value: str | None) -> bool:
+    if value is None:
+        return False
+    return bool(
+        re.search(
+            r"\b(?:unknown|i do not know|i don't know|cannot answer|not enough information|unsure)\b",
+            unicodedata.normalize("NFKC", value).casefold(),
+        )
+    )
+
+
+def _first_divergence(left: list[int], right: list[int]) -> int | None:
+    for index, (left_token, right_token) in enumerate(zip(left, right)):
+        if left_token != right_token:
+            return index
+    return len(left) if len(left) != len(right) else None
+
+
+def _build_block_only_model(
+    source_state: dict[str, torch.Tensor],
+    config: ModelConfig,
+    manifest: dict[str, Any],
+) -> tuple[ArchonDecoder, dict[str, Any]]:
+    """Build an in-memory intervention: embedding/tied head F32, other matrices INT8-stored."""
+    restored: dict[str, torch.Tensor] = {}
+    serialized: dict[str, tuple[torch.Tensor, str]] = {}
+    for name, original in sorted(source_state.items()):
+        if name in TIED_ALIASES:
+            continue
+        value = original.detach().cpu().to(torch.float32).contiguous()
+        if value.ndim == 2 and name != "token_embedding.weight":
+            quantized, scales = _rowwise_int8(value)
+            restored[name] = quantized.to(torch.float32) * scales[:, None]
+            serialized[name] = (quantized, "I8")
+            serialized[f"{name}.scale"] = (scales, "F32")
+        else:
+            restored[name] = value
+            serialized[name] = (value, "F32")
+    for alias, target in TIED_ALIASES.items():
+        restored[alias] = restored[target]
+    model = ArchonDecoder(config)
+    model.load_state_dict(restored, strict=True)
+    model.eval()
+    metadata = {
+        "archon_format": "archon-public-bpe-safetensors-v1",
+        "archon_source_checkpoint_sha256": SOURCE_CHECKPOINT_SHA256,
+        "archon_tokenizer_sha256": SOURCE_TOKENIZER_SHA256,
+        "archon_parameter_count": str(EXPECTED_PARAMETER_COUNT),
+        "archon_seed": "7331",
+        "archon_license": "CC0-1.0",
+        "archon_quantization": "block-matrices-rowwise-int8-with-f32-embedding",
+        "archon_tied_aliases": json.dumps(TIED_ALIASES, sort_keys=True, separators=(",", ":")),
+        "archon_tokenizer_json": (SOURCE_DIR / "tokenizer.json").read_text(encoding="utf-8"),
+        "archon_model_config": json.dumps(
+            manifest["architecture"], sort_keys=True, separators=(",", ":")
+        ),
+    }
+    bundle = _pack_safetensors(serialized, metadata)
+    return model, {
+        "scheme": "row-wise per-output-channel INT8 for non-embedding matrices; F32 vectors and embedding",
+        "tied_embedding_and_lm_head": True,
+        "independent_embedding_vs_lm_head_intervention_possible": False,
+        "serialized_bytes": len(bundle),
+        "serialized_sha256": hashlib.sha256(bundle).hexdigest(),
+        "serialized_file_written": False,
     }
 
 
@@ -361,9 +489,6 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
         SOURCE_DIR / "inference.pt",
         map_location="cpu",
         weights_only=True,
-    )
-    source_manifest = json.loads(
-        (SOURCE_DIR / "manifest.json").read_text(encoding="utf-8")
     )
     source_state = source["model_state"]
     if _sha256(SOURCE_DIR / "inference.pt") != SOURCE_CHECKPOINT_SHA256:
@@ -389,35 +514,15 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
             "quantization": record["quantization"],
         }
 
+    block_only_model, block_only_info = _build_block_only_model(
+        source_state, ModelConfig(**manifest["architecture"]), manifest
+    )
     tokenizer = SOURCE_DIR / "tokenizer.json"
     from archon.tokenizer import load_text_codec
 
     codec = load_text_codec(tokenizer)
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    config = json.loads((WORKSPACE / "archon/configs/pilot.json").read_text(encoding="utf-8"))
-    splits = load_and_split(
-        WORKSPACE / config["data"]["path"],
-        seed=config["seed"],
-        train_fraction=config["data"]["train_fraction"],
-        validation_fraction=config["data"]["validation_fraction"],
-        test_fraction=config["data"]["test_fraction"],
-    )
-    test_split_digest = digest_texts(splits.test)
-    expected_test_split_digest = source_manifest.get("split_sha256", {}).get("test")
-    if test_split_digest != expected_test_split_digest:
-        raise ValueError("Held-out test split does not match the checkpoint manifest.")
-    held_out_perplexity: dict[str, Any] = {}
-    record_ids = list(range(1, len(splits.test) + 1))
-    for variant in ("reference", "quantized"):
-        held_out_perplexity[variant] = score_entries(
-            models[variant],
-            codec,
-            splits.test,
-            record_ids,
-            ModelConfig(**manifest["architecture"]).context_length,
-            torch.device("cpu"),
-        )
 
     prompt_cases: list[tuple[str, str, str, float | None]] = [
         (
@@ -482,6 +587,17 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
             ),
         )
         quantized_token_ids = [token_id for _, token_id, _ in quantized_trace]
+        block_output, block_finish = generate_text(
+            block_only_model,
+            codec,
+            prompt,
+            16,
+        )
+        block_token_ids: list[int] = []
+        # Re-tokenize the exact decoded block-only output for a lightweight
+        # token-sequence identity record; raw completion remains separately stored.
+        if block_output:
+            block_token_ids = codec.encode(block_output)
         compared_positions = max(len(reference_token_ids), len(quantized_token_ids))
         matching_positions = sum(
             left == right
@@ -498,6 +614,32 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
             metric["full_logit_cosine_similarity"] for metric in position_metrics
         )
         first_metrics = position_metrics[0] if position_metrics else None
+        first_divergence_index = _first_divergence(
+            reference_token_ids, quantized_token_ids
+        )
+        divergence_metrics = (
+            position_metrics[first_divergence_index]
+            if first_divergence_index is not None
+            and first_divergence_index < len(position_metrics)
+            else None
+        )
+        expected = _expected_answer(family, case_id, expected_denominator)
+        reference_correct = _answers_match(reference_output, expected)
+        quantized_correct = _answers_match(quantized_output, expected)
+        block_only_correct = _answers_match(block_output, expected)
+        normalized_reference = _normalized_answer(reference_output)
+        normalized_quantized = _normalized_answer(quantized_output)
+        formatting_only = (
+            reference_output != quantized_output
+            and normalized_reference == normalized_quantized
+        )
+        outcome_change = (
+            "wrong_to_right"
+            if not reference_correct and quantized_correct
+            else "right_to_wrong"
+            if reference_correct and not quantized_correct
+            else "unchanged_correctness"
+        )
         changed_case = (
             reference_output != quantized_output or float_finish != quantized_finish
         )
@@ -509,6 +651,8 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
                 "family": family,
                 "prompt": prompt,
                 "fixture_denominator": expected_denominator,
+                "independent_expected_answer": expected,
+                "expected_answer_source": "fixed synthetic prompt fixture definition; not model output",
                 "input_token_count": len(codec.encode(prompt)[:-1]),
                 "input_utf8_bytes": len(prompt.encode("utf-8")),
                 "float32_raw": reference_output,
@@ -517,6 +661,9 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
                 "int8_finish": quantized_finish,
                 "float32_token_ids": reference_token_ids,
                 "int8_token_ids": quantized_token_ids,
+                "block_only_int8_raw": block_output,
+                "block_only_int8_finish": block_finish,
+                "block_only_int8_token_ids_reencoded_from_text": block_token_ids,
                 "float32_first_token_id": (
                     reference_token_ids[0] if reference_token_ids else None
                 ),
@@ -524,14 +671,126 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
                     quantized_token_ids[0] if quantized_token_ids else None
                 ),
                 "first_token_logit_comparison": first_metrics,
+                "first_divergence": {
+                    "generated_token_index_zero_based": first_divergence_index,
+                    "indexing": "zero-based generated-token index; prompt tokens excluded",
+                    "prefix": "teacher-forced common prefix including the prompt and identical generated tokens before this index",
+                    "float32_top1_top2_margin": (
+                        divergence_metrics["reference_top1_top2_margin"]
+                        if divergence_metrics
+                        else None
+                    ),
+                    "int8_stored_top1_top2_margin": (
+                        divergence_metrics["quantized_top1_top2_margin"]
+                        if divergence_metrics
+                        else None
+                    ),
+                    "max_absolute_logit_difference": (
+                        divergence_metrics["max_absolute_logit_difference"]
+                        if divergence_metrics
+                        else None
+                    ),
+                    "logit_evidence_unavailable_reason": (
+                        None
+                        if divergence_metrics
+                        else "No generated-token divergence position was available for aligned logits."
+                    ),
+                },
+                "answer_scoring": {
+                    "float32_exact_expected_answer": reference_correct,
+                    "int8_stored_exact_expected_answer": quantized_correct,
+                    "block_only_int8_exact_expected_answer": block_only_correct,
+                    "change": outcome_change,
+                    "divergence_kind": (
+                        "formatting_or_trailing_only"
+                        if formatting_only
+                        else "answer_text_or_token_change"
+                        if changed_case
+                        else "no_raw_output_change"
+                    ),
+                    "float32_abstention": _is_abstention(reference_output),
+                    "int8_stored_abstention": _is_abstention(quantized_output),
+                    "abstention_changed": _is_abstention(reference_output)
+                    != _is_abstention(quantized_output),
+                    "safety_change": "not_assessed_this_suite_has_no_safety_prompts",
+                },
                 "completion_changed": changed_case,
             }
         )
+    script_path = Path(__file__).resolve()
+    historical_report_path = WORKSPACE / "docs/public-bpe-quantization-eval.json"
+    historical_report_sha = _sha256(historical_report_path)
+    git_commit = "unavailable"
+    git_dirty: bool | None = None
+    try:
+        import subprocess
+
+        git_commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=WORKSPACE, text=True
+        ).strip()
+        git_dirty = bool(
+            subprocess.check_output(
+                ["git", "status", "--porcelain"], cwd=WORKSPACE, text=True
+            ).strip()
+        )
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    correctness_counts = {
+        variant: {
+            "correct": sum(
+                case["answer_scoring"][f"{variant}_exact_expected_answer"]
+                for case in output_cases
+            ),
+            "incorrect": sum(
+                not case["answer_scoring"][f"{variant}_exact_expected_answer"]
+                for case in output_cases
+            ),
+            "sample_count": len(output_cases),
+        }
+        for variant in ("float32", "int8_stored")
+    }
+    correctness_counts["block_only_int8"] = {
+        "correct": sum(
+            case["answer_scoring"]["block_only_int8_exact_expected_answer"]
+            for case in output_cases
+        ),
+        "incorrect": sum(
+            not case["answer_scoring"]["block_only_int8_exact_expected_answer"]
+            for case in output_cases
+        ),
+        "sample_count": len(output_cases),
+    }
+    change_categories: dict[str, int] = {}
+    outcome_categories: dict[str, int] = {}
+    for case in output_cases:
+        if case["completion_changed"]:
+            kind = case["answer_scoring"]["divergence_kind"]
+            change_categories[kind] = change_categories.get(kind, 0) + 1
+        outcome = case["answer_scoring"]["change"]
+        outcome_categories[outcome] = outcome_categories.get(outcome, 0) + 1
     return {
         "status": "verified",
         "checkpoint": "public CC0 BPE smoke-test pilot",
         "source_checkpoint_sha256": SOURCE_CHECKPOINT_SHA256,
         "tokenizer_sha256": SOURCE_TOKENIZER_SHA256,
+        "provenance": {
+            "git_commit": git_commit,
+            "working_tree_dirty": git_dirty,
+            "python_version": sys.version,
+            "platform": platform.platform(),
+            "torch_version": torch.__version__,
+            "cpu_threads": torch.get_num_threads(),
+            "verifier_script_sha256": _sha256(script_path),
+            "source_checkpoint_sha256": _sha256(SOURCE_DIR / "inference.pt"),
+            "tokenizer_sha256": _sha256(SOURCE_DIR / "tokenizer.json"),
+            "manifest_sha256": _sha256(manifest_path),
+            "f32_bundle_sha256": bundle_info["reference"]["sha256"],
+            "int8_bundle_sha256": bundle_info["quantized"]["sha256"],
+            "historical_100_prompt_report": {
+                "filename": historical_report_path.name,
+                "sha256": historical_report_sha,
+            },
+        },
         "torch_version": torch.__version__,
         "parameter_count": EXPECTED_PARAMETER_COUNT,
         "prompt_suite": "archon-public-bpe-standardized-prompt-suite-v1",
@@ -567,16 +826,36 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
                 sum(logit_cosines) / len(logit_cosines) if logit_cosines else None
             ),
         },
-        "held_out_test_perplexity": {
-            "test_split_sha256": test_split_digest,
-            "test_document_count": len(splits.test),
-            "reference": held_out_perplexity["reference"],
-            "quantized": held_out_perplexity["quantized"],
-            "interpretation": (
-                "Next-token perplexity on the checkpoint's seven held-out public "
-                "pilot-corpus documents. This tiny corpus metric is not a "
-                "general-language quality score."
-            ),
+        "independent_expected_answer_scoring": {
+            "method": "Exact comparison of normalized complete output to fixed fixture answer; numeric values compare by exact Decimal equality. No model output supplies the expected answer.",
+            "scope": "Diagnostic validation on the fixed 100-prompt comparison suite, not untouched final test data.",
+            "scores": correctness_counts,
+            "raw_output_change_categories": change_categories,
+            "correctness_change_categories": outcome_categories,
+            "safety_changes": "not assessed; this suite contains no safety evaluation prompts.",
+        },
+        "block_only_int8_intervention": {
+            **block_only_info,
+            "tied_weight_note": "The output projection is tied to token_embedding.weight; retaining the embedding in F32 necessarily retains the LM head in F32 too. Separate interventions are impossible without changing model semantics.",
+            "per_prompt_completions_included": True,
+        },
+        "granularity_comparison": {
+            "current_export": "row-wise symmetric INT8, one scale per output row/channel",
+            "per_channel": "Same per-output-channel granularity as current exporter; no distinct intervention exists to compare.",
+            "additional_variant_run": False,
+            "falsification_or_limit": "A separately named per-channel comparison would duplicate the existing representation and would not be an independent experiment.",
+        },
+        "heldout_test_used": False,
+        "held_out_test_perplexity": None,
+        "evaluation_classification": "diagnostic_validation_not_untouched_final_test",
+        "generation_settings": {
+            "algorithm": "greedy argmax",
+            "max_new_tokens": 16,
+            "temperature": None,
+            "top_k": None,
+            "top_p": None,
+            "sampling": False,
+            "first_divergence_token_index": "zero-based generated-token index; prompt tokens excluded",
         },
         "bundles": bundle_info,
         "comparison_cases": output_cases,
