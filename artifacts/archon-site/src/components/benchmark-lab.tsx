@@ -6,6 +6,10 @@ import {
   Square,
 } from "lucide-react";
 import type { ReactElement } from "react";
+import type {
+  LocalGenerationProfile,
+  PublicBpeBundleLoadProfile,
+} from "@workspace/archon-inference/browser";
 import routeCopy from "@/content/release-route-copy.json";
 
 export type BenchmarkMode =
@@ -40,6 +44,42 @@ export type ManualDeviceObservations = {
   windowFinishedAfterPairs: number | null;
 };
 
+export type BenchmarkTimingProfile = {
+  loadSource: "file-selected" | "local-indexeddb" | "unknown";
+  loadProfiles: {
+    reference: PublicBpeBundleLoadProfile;
+    quantized: PublicBpeBundleLoadProfile;
+  } | null;
+  firstPostLoadInferenceMs: { reference: number; quantized: number } | null;
+  warmupInferenceMs: { reference: number; quantized: number } | null;
+  warmSampleCount: number;
+  percentileConvention: "nearest-rank";
+  generationProfiles: {
+    reference: readonly LocalGenerationProfile[];
+    quantized: readonly LocalGenerationProfile[];
+  };
+  compute: {
+    backend: "javascript-cpu";
+    referenceDtype: "fp32";
+    quantizedStorage: "int8-rowwise";
+    quantizedComputeDtype: "fp32-dequantized";
+    raggedReducerCalled: false;
+    inferenceNetworkRequests: 0;
+    separateInt8DecodeTiming: null;
+  };
+  environment: {
+    userAgent: string;
+    platform: string;
+    hardwareConcurrency: number | null;
+    deviceMemoryGb: number | null;
+    scope: "browser_session_unverified";
+    desktopBrowserVerified: false;
+    jsHeapDeltaBytes: number | null;
+    jsHeapDeltaAvailable: boolean;
+    jsHeapIsTotalProcessMemory: false;
+  };
+};
+
 type ManualObservationTextField =
   | "airplaneModeObservation"
   | "startBatteryPercent"
@@ -58,6 +98,9 @@ type ManualObservationTextField =
 export type BenchmarkLabProps = {
   buildVersion: string;
   buildCommit: string;
+  buildIdentity: string;
+  buildDate: string;
+  artifactManifestPath: string;
   modelIdentity: string;
   networkOnline: boolean;
   modelReady: boolean;
@@ -102,6 +145,7 @@ export type BenchmarkLabProps = {
       runtimeHeapBeforeBytes: number | null;
       runtimeHeapAfterBytes: number | null;
       pageResourceEntriesAdded: number | null;
+    timingProfile?: BenchmarkTimingProfile | null;
       cases: ReadonlyArray<{
         id: string;
         prompt: string;
@@ -169,6 +213,23 @@ function formatRate(rate: number | null): string {
     : `${rate.toFixed(2)} tokens/s`;
 }
 
+function formatProfilePercentiles(
+  profiles: readonly LocalGenerationProfile[],
+  field: keyof LocalGenerationProfile,
+): string {
+  const values = profiles
+    .map((profile) => profile[field])
+    .filter((value): value is number => typeof value === "number" && Number.isFinite(value))
+    .sort((left, right) => left - right);
+  if (values.length === 0) return "Not recorded";
+  const middle = Math.floor(values.length / 2);
+  const median = values.length % 2
+    ? values[middle]
+    : (values[middle - 1] + values[middle]) / 2;
+  const p95 = values[Math.ceil(values.length * 0.95) - 1];
+  return `${formatDuration(median)} / ${formatDuration(p95)}`;
+}
+
 function formatTimestamp(timestamp: string): string {
   const date = new Date(timestamp);
   return Number.isNaN(date.getTime()) ? timestamp : date.toLocaleString();
@@ -183,6 +244,9 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
   const {
     buildVersion,
     buildCommit,
+    buildIdentity,
+    buildDate,
+    artifactManifestPath,
     modelIdentity,
     networkOnline,
     modelReady,
@@ -320,11 +384,19 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
             </div>
             <div className="grid min-w-48 grid-cols-2 gap-x-5 gap-y-2 border-l-2 border-morgan-cyan pl-4 text-sm">
               <span className="text-morgan-muted">Build</span>
-              <span className="font-code">{buildVersion}</span>
+              <span className="font-code" title={buildVersion}>{buildIdentity}</span>
               <span className="text-morgan-muted">Commit</span>
               <span className="truncate font-code" title={buildCommit}>
                 {buildCommit}
               </span>
+              <span className="text-morgan-muted">Built</span>
+              <time className="font-code" dateTime={buildDate === "unavailable" ? undefined : buildDate}>
+                {buildDate === "unavailable" ? "unavailable" : new Date(buildDate).toLocaleString()}
+              </time>
+              <span className="text-morgan-muted">Artifact hashes</span>
+              <a className="font-code text-morgan-cyan underline underline-offset-4" href={artifactManifestPath}>
+                External manifest
+              </a>
             </div>
           </div>
           <dl className="mt-7 grid gap-3 border-t border-morgan-line pt-5 sm:grid-cols-2">
@@ -1045,6 +1117,96 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
                       </dd>
                     </div>
                   </dl>
+                  {record.timingProfile ? (
+                    <details
+                      className="mt-4 border-t border-morgan-line pt-3"
+                      data-testid={`benchmark-stage-timings-${record.id}`}
+                    >
+                      <summary className="min-h-12 cursor-pointer py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+                        Show load, warmup, and stage timings
+                      </summary>
+                      <div className="mt-2 space-y-3 text-sm leading-6">
+                        <p>
+                          Source: <code>{record.timingProfile.loadSource}</code> ·
+                          JavaScript CPU · F32 compute · INT8-stored weights with
+                          FP32 dequantized compute. Ragged reducer called: no.
+                          Inference network requests: 0.
+                        </p>
+                        <p className="text-morgan-muted">
+                          First inference after model load (not device-cold):
+                          F32 {formatDuration(record.timingProfile.firstPostLoadInferenceMs?.reference ?? Number.NaN)} ·
+                          INT8-stored {formatDuration(record.timingProfile.firstPostLoadInferenceMs?.quantized ?? Number.NaN)}.
+                          One excluded warmup per variant:
+                          F32 {formatDuration(record.timingProfile.warmupInferenceMs?.reference ?? Number.NaN)} ·
+                          INT8-stored {formatDuration(record.timingProfile.warmupInferenceMs?.quantized ?? Number.NaN)}.
+                          Warm samples: {record.timingProfile.warmSampleCount}; p95 uses nearest rank.
+                        </p>
+                        <div className="overflow-x-auto">
+                          <table className="w-full min-w-[40rem] border-collapse text-left text-xs">
+                            <caption className="sr-only">
+                              Stage median and nearest-rank p95 timings from warm samples.
+                            </caption>
+                            <thead>
+                              <tr className="border-b border-morgan-line">
+                                <th scope="col" className="p-2">Stage</th>
+                                <th scope="col" className="p-2">F32 median / p95</th>
+                                <th scope="col" className="p-2">INT8-stored, FP32 median / p95</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {([
+                                ["Run-limit validation", "runLimitValidationMs"],
+                                ["Prompt validation and tokenization", "promptValidationAndTokenizationMs"],
+                                ["Prefill (includes projection/decode work)", "prefillMs"],
+                                ["Decode loop (includes projection/decode work)", "decodeLoopMs"],
+                                ["Output validation and UTF-8 decode", "outputValidationAndUtf8DecodeMs"],
+                                ["End-to-end generation", "totalMs"],
+                              ] as const).map(([label, field]) => (
+                                <tr key={field} className="border-b border-morgan-line/60">
+                                  <th scope="row" className="p-2 font-medium">{label}</th>
+                                  <td className="p-2 font-code">
+                                    {formatProfilePercentiles(record.timingProfile!.generationProfiles.reference, field)}
+                                  </td>
+                                  <td className="p-2 font-code">
+                                    {formatProfilePercentiles(record.timingProfile!.generationProfiles.quantized, field)}
+                                  </td>
+                                </tr>
+                              ))}
+                              {([
+                                ["Bundle preflight", "preflightChecksMs"],
+                                ["Bundle SHA-256", "bundleHashMs"],
+                                ["Metadata and tensor layout validation", "metadataAndTensorLayoutValidationMs"],
+                                ["Tensor load and finite validation", "tensorLoadAndFiniteValidationMs"],
+                              ] as const).map(([label, field]) => (
+                                <tr key={field} className="border-b border-morgan-line/60">
+                                  <th scope="row" className="p-2 font-medium">{label}</th>
+                                  <td className="p-2 font-code">
+                                    {record.timingProfile!.loadProfiles
+                                      ? formatDuration(record.timingProfile!.loadProfiles.reference[field])
+                                      : "Not recorded"}
+                                  </td>
+                                  <td className="p-2 font-code">
+                                    {record.timingProfile!.loadProfiles
+                                      ? formatDuration(record.timingProfile!.loadProfiles.quantized[field])
+                                      : "Not recorded"}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        <p className="text-morgan-muted">
+                          INT8 decode is not timed separately; its CPU projection
+                          work is inside prefill/decode. JS heap delta:{" "}
+                          {record.timingProfile.environment.jsHeapDeltaAvailable
+                            ? `${record.timingProfile.environment.jsHeapDeltaBytes} B`
+                            : "N/A"}.
+                          This is a whole-page JS heap diagnostic, not total process
+                          or GPU memory. Device scope is unverified.
+                        </p>
+                      </div>
+                    </details>
+                  ) : null}
                   {record.error ? (
                     <p className="mt-4 border-l-2 border-morgan-yellow pl-3 text-sm leading-6 text-morgan-yellow">
                       {record.error}

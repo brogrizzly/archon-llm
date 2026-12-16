@@ -613,6 +613,68 @@ function ResearchPage() {
           </p>
         </section>
         <section
+          id="december-16-benchmark-canary"
+          className="mx-auto max-w-[1120px] px-5 pb-6 md:px-12"
+          aria-labelledby="december-16-benchmark-canary-title"
+          data-testid="december-16-benchmark-canary"
+        >
+          <div className="rounded-sm border border-morgan-yellow/70 bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              16 December 2026 · host comparison and synthetic canaries
+            </p>
+            <h2 id="december-16-benchmark-canary-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              Reproduced output drift; correctness remains a failure
+            </h2>
+            <p className="mt-3 max-w-4xl leading-7 text-morgan-muted">
+              The fixed 100-prompt host CPU comparison again matched 77/100
+              complete F32 and INT8-stored token sequences; 23 changed. Exact
+              independent fixture-answer scoring was 0/100 for F32, 0/100 for
+              INT8-stored, and 0/100 for the bounded block-only INT8 intervention.
+              These are diagnostic synthetic prompts, not untouched final-test
+              evidence. The model outputs fail the answer fixture; output
+              agreement is not accuracy.
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <article className="border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
+                <h3 className="font-semibold text-morgan-ink">Storage and tied weights</h3>
+                <p className="mt-2">
+                  F32: 384,120 bytes. INT8-stored: 108,472 bytes. The
+                  block-only intervention serialized to 168,552 bytes in memory;
+                  its file was not written. The embedding and LM head are tied,
+                  so they cannot be independently quantized. Existing row-wise
+                  scales are already per-output-channel; a second “per-channel”
+                  run would duplicate the same method.
+                </p>
+              </article>
+              <article className="border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
+                <h3 className="font-semibold text-morgan-ink">Canary decisions</h3>
+                <p className="mt-2">
+                  Synthetic gate fixtures returned UNLOCK, ITERATE, and STOP;
+                  a conflicting STOP/UNLOCK case returned STOP with the
+                  registered canary rule ID. UNLOCK never grants execution
+                  authority. ABL-0001 remains a draft; H001–H005 remain untested.
+                </p>
+              </article>
+            </div>
+            <p className="mt-4 text-sm leading-6 text-morgan-muted">
+              Held-out data was not used. The frozen 11-seed baseline and Seed 55
+              historical artifacts remain unchanged. Browser-stage timing,
+              physical iPhone evidence, and all training remain pending.
+            </p>
+            <nav className="mt-4 flex flex-wrap gap-3" aria-label="Download 16 December evidence">
+              <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-int8-drift-audit.json`}>
+                Download per-prompt INT8 drift audit
+              </a>
+              <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-abl-0001-canary.json`}>
+                Download synthetic canary report
+              </a>
+              <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-artifact-hashes.json`}>
+                Check dated artifact hashes
+              </a>
+            </nav>
+          </div>
+        </section>
+        <section
           id="current-research-plan"
           className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12"
           aria-labelledby="current-research-plan-title"
@@ -1697,10 +1759,10 @@ function AppContent() {
         >
           <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
-              Current research update · 15 December 2026
+              Current research update · 16 December 2026
             </p>
             <h2 id="current-home-research-title" className="mt-2 text-2xl font-bold sm:text-3xl">
-              Current profile and research checkpoint
+              Current model drift and research checkpoint
             </h2>
             <div className="mt-2 grid gap-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:items-start">
               <p className="max-w-3xl leading-7 text-morgan-muted">
@@ -1723,6 +1785,13 @@ function AppContent() {
             </div>
             <div className="mt-4 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted" data-testid="current-inference-profile">
               <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Current path finding</p>
+              <p className="mt-2" data-testid="december-16-host-drift-summary">
+                16 December host reproduction: 77/100 complete F32 and
+                INT8-stored token sequences matched, while 23 changed. Exact
+                fixture-answer scoring was 0/100 for both variants and for a
+                bounded block-only INT8 intervention. This is diagnostic
+                synthetic validation, not an untouched final test.
+              </p>
               <p className="mt-2">
                 The public BPE inference path does not call a ragged segment
                 reducer. Five-run host warm medians were 21.18 ms (F32) and

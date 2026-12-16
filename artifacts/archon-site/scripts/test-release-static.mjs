@@ -131,8 +131,9 @@ assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not 
 assert.match(landing, /href="\/labs\/#archon-chat" aria-label="Open Archon chat"/);
 assert.match(landing, /href="\/" aria-label="archon\. home"/);
 assert.match(landing, /Historical evidence · 4 December 2026/);
-assert.match(landing, /Current research update · 15 December 2026/);
-assert.match(landing, /<h2 id="current-home-research-title">Current profile and research checkpoint<\/h2>/);
+assert.match(landing, /Current research update · 16 December 2026/);
+assert.match(landing, /<h2 id="current-home-research-title">Current model drift and research checkpoint<\/h2>/);
+assert.match(landing, /15 December consolidation · no new engine/);
 assert.match(landing, /Five-run host warm medians of 21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
 assert.match(landing, /five repeats provide no uncertainty estimate/);
 assert.match(landing, /not evidence of a meaningful speedup/);
@@ -326,6 +327,13 @@ for (const [label, html] of [
   assert.match(html, /href="\/?labs\/#benchmark-lab"/);
   assert.match(html, /href="\/?math\/"/);
 }
+assert.match(evidence, /id="december-16-benchmark-canary"/);
+assert.match(evidence, /0\/100 for F32/);
+assert.match(evidence, /0\/100 for INT8-stored/);
+assert.match(evidence, /H001–H005 remain untested/);
+assert.match(evidence, /2026-12-16-int8-drift-audit\.json/);
+assert.match(evidence, /2026-12-16-abl-0001-canary\.json/);
+assert.match(evidence, /2026-12-16-artifact-hashes\.json/);
 assert.match(landing, /HOST OUTPUT AGREEMENT · 19\/20\*/);
 assert.match(landing, /PHYSICAL IPHONE/);
 assert.ok(
@@ -367,7 +375,9 @@ for (const [label, html] of [
   ["index static reader", homepageHtml],
   ["static landing template", landing],
 ]) {
-  assert.match(html, /Current research update · 15 December 2026/);
+  assert.match(html, /Current research update · 16 December 2026/);
+  assert.match(html, /77\/100 complete F32 and INT8-stored token sequences matched/);
+  assert.match(html, /0\/100 for both variants/);
   assert.match(html, /395\/528 exact validation answers/);
   assert.match(html, /256,296 packed bytes versus 526,336 dense bytes/);
   assert.match(html, /No compiled WASM SIMD kernel, real WebGPU result, or iPhone evidence exists\./);

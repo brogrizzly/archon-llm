@@ -132,6 +132,8 @@ try {
   assert.ok(["index.html", "research/index.html", "evidence/index.html", "labs/index.html", "math/index.html"]
     .every((route) => precache.files.includes(route)));
   assert.ok(precache.files.includes("models/archon-bpe-manifest.json"));
+  assert.ok(precache.files.includes("index.html"));
+  assert.ok(precache.files.includes("evidence/index.html"));
   assert.ok(precache.files.some((file) => /^assets\/index-[^/]+\.js$/.test(file)));
   assert.ok(precache.files.some((file) => /^assets\/index-[^/]+\.css$/.test(file)));
   assert.ok(!precache.files.some((file) => /\.(safetensors|pt|pth|pkl)$/i.test(file)));
@@ -148,6 +150,19 @@ try {
   const buildInfo = await buildResponse.json();
   assert.equal(typeof buildInfo.commit, "string");
   assert.ok(buildInfo.commit.length >= 12);
+  assert.match(buildInfo.identity, /^[0-9a-f]{12}-(clean|dirty|status-unavailable)$/);
+  assert.equal(typeof buildInfo.builtAt, "string");
+  assert.equal(typeof buildInfo.workingTreeDirty, "boolean");
+  assert.equal(buildInfo.artifactManifest, "artifact-manifest.json");
+  assert.equal(typeof buildInfo.inputHashes.referenceBundleSha256, "string");
+  const artifactManifestResponse = await fetch(`${base}/artifact-manifest.json`);
+  assert.equal(artifactManifestResponse.status, 200);
+  const artifactManifest = await artifactManifestResponse.json();
+  assert.equal(artifactManifest.schema, "archon-site-artifact-manifest.v1");
+  assert.equal(artifactManifest.selfHashOmitted, true);
+  assert.equal(artifactManifest.build.identity, buildInfo.identity);
+  assert.ok(artifactManifest.files["index.html"]);
+  assert.equal(Object.hasOwn(artifactManifest.files, "artifact-manifest.json"), false);
 
   for (const kind of ["reference", "quantized"]) {
     const expected = manifest.files[kind];

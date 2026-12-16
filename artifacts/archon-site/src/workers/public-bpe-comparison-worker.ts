@@ -3,7 +3,9 @@ import {
   generateLocalOutput,
   verifyAndLoadPublicBpeBundle,
   type ArchonBrowserModel,
+  type LocalGenerationProfile,
   type PublicBpeBundleExpectation,
+  type PublicBpeBundleLoadProfile,
 } from "@workspace/archon-inference/browser";
 
 type WorkerRequest =
@@ -58,6 +60,8 @@ type WorkerResponse =
       type: "loaded";
       referenceDigest: string;
       quantizedDigest: string;
+      referenceLoadProfile: PublicBpeBundleLoadProfile;
+      quantizedLoadProfile: PublicBpeBundleLoadProfile;
     }
   | {
       type: "comparison";
@@ -123,6 +127,10 @@ type WorkerResponse =
       quantizedDurationMs: number[];
       referenceFirstTokenMs: Array<number | null>;
       quantizedFirstTokenMs: Array<number | null>;
+      referenceGenerationProfiles: LocalGenerationProfile[];
+      quantizedGenerationProfiles: LocalGenerationProfile[];
+      firstPostLoadInferenceMs: { reference: number; quantized: number };
+      warmupInferenceMs: { reference: number; quantized: number };
       referenceTokenCount: number;
       quantizedTokenCount: number;
       changedOutputs: number;
@@ -164,17 +172,22 @@ function runTimedGeneration(
   maxGeneratedTokens?: number,
 ) {
   let firstTokenMs: number | null = null;
+  let profile: LocalGenerationProfile | null = null;
   const startedAt = performance.now();
   const output = generateLocalOutput(model, prompt, {
     ...(maxGeneratedTokens === undefined ? {} : { maxGeneratedTokens }),
     onFirstToken: (durationMs) => {
       firstTokenMs = durationMs;
     },
+    onProfile: (value) => {
+      profile = value;
+    },
   });
   return {
     output,
     durationMs: performance.now() - startedAt,
     firstTokenMs,
+    profile,
   };
 }
 
@@ -199,19 +212,32 @@ workerScope.onmessage = async (event) => {
   try {
     if (event.data.type === "load") {
       models = null;
+      let referenceLoadProfile: PublicBpeBundleLoadProfile | null = null;
+      let quantizedLoadProfile: PublicBpeBundleLoadProfile | null = null;
       const reference = await verifyAndLoadPublicBpeBundle(
         event.data.referenceBytes,
         event.data.referenceExpectation,
+        (profile) => {
+          referenceLoadProfile = profile;
+        },
       );
       const quantized = await verifyAndLoadPublicBpeBundle(
         event.data.quantizedBytes,
         event.data.quantizedExpectation,
+        (profile) => {
+          quantizedLoadProfile = profile;
+        },
       );
+      if (!referenceLoadProfile || !quantizedLoadProfile) {
+        throw new Error("Model load profiling did not return both verified bundle profiles.");
+      }
       models = { reference, quantized };
       workerScope.postMessage({
         type: "loaded",
         referenceDigest: reference.bundleSha256,
         quantizedDigest: quantized.bundleSha256,
+        referenceLoadProfile,
+        quantizedLoadProfile,
       });
       return;
     }
@@ -380,6 +406,8 @@ workerScope.onmessage = async (event) => {
       const quantizedDurationMs: number[] = [];
       const referenceFirstTokenMs: Array<number | null> = [];
       const quantizedFirstTokenMs: Array<number | null> = [];
+      const referenceGenerationProfiles: LocalGenerationProfile[] = [];
+      const quantizedGenerationProfiles: LocalGenerationProfile[] = [];
       const cases: Array<{
         id: string;
         prompt: string;
@@ -395,6 +423,35 @@ workerScope.onmessage = async (event) => {
       let quantizedTokenCount = 0;
       let changedOutputs = 0;
       let completedRuns = 0;
+      const initialPrompt = request.prompts[0].prompt;
+      const firstPostLoadReference = runTimedGeneration(
+        models.reference,
+        initialPrompt,
+        request.maxGeneratedTokens,
+      );
+      const firstPostLoadQuantized = runTimedGeneration(
+        models.quantized,
+        initialPrompt,
+        request.maxGeneratedTokens,
+      );
+      const warmupReference = runTimedGeneration(
+        models.reference,
+        initialPrompt,
+        request.maxGeneratedTokens,
+      );
+      const warmupQuantized = runTimedGeneration(
+        models.quantized,
+        initialPrompt,
+        request.maxGeneratedTokens,
+      );
+      if (
+        !firstPostLoadReference.profile ||
+        !firstPostLoadQuantized.profile ||
+        !warmupReference.profile ||
+        !warmupQuantized.profile
+      ) {
+        throw new Error("Generation profiling did not return a complete warmup profile.");
+      }
 
       for (let index = 0; index < request.runs; index += 1) {
         while (benchmarkPaused && !benchmarkStopped) {
@@ -411,6 +468,9 @@ workerScope.onmessage = async (event) => {
         const reference = referenceRun.output;
         referenceDurationMs.push(referenceRun.durationMs);
         referenceFirstTokenMs.push(referenceRun.firstTokenMs);
+        if (referenceRun.profile) {
+          referenceGenerationProfiles.push(referenceRun.profile);
+        }
         const quantizedRun = runTimedGeneration(
           models.quantized,
           promptCase.prompt,
@@ -419,6 +479,9 @@ workerScope.onmessage = async (event) => {
         const quantized = quantizedRun.output;
         quantizedDurationMs.push(quantizedRun.durationMs);
         quantizedFirstTokenMs.push(quantizedRun.firstTokenMs);
+        if (quantizedRun.profile) {
+          quantizedGenerationProfiles.push(quantizedRun.profile);
+        }
         referenceTokenCount += reference.tokenCount;
         quantizedTokenCount += quantized.tokenCount;
         const changed =
@@ -466,6 +529,16 @@ workerScope.onmessage = async (event) => {
         quantizedDurationMs,
         referenceFirstTokenMs,
         quantizedFirstTokenMs,
+        referenceGenerationProfiles,
+        quantizedGenerationProfiles,
+        firstPostLoadInferenceMs: {
+          reference: firstPostLoadReference.durationMs,
+          quantized: firstPostLoadQuantized.durationMs,
+        },
+        warmupInferenceMs: {
+          reference: warmupReference.durationMs,
+          quantized: warmupQuantized.durationMs,
+        },
         referenceTokenCount,
         quantizedTokenCount,
         changedOutputs,

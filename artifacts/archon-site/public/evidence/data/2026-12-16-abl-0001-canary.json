@@ -1,0 +1,140 @@
+{
+  "adversarial_checks": {
+    "authorization_granted_by_gate": false,
+    "corrupt_event_chain_rejected": true,
+    "forged_authorization_hash_rejected": true,
+    "malformed_schema_errors": [
+      "Experiment schema is unsupported.",
+      "Experiment identity is required.",
+      "Revision must be a positive integer.",
+      "Project identity is required.",
+      "Lifecycle state is missing or unsupported.",
+      "Hypothesis references must be known, unique IDs.",
+      "An immutable baseline reference is required.",
+      "Variables and matched arms are required.",
+      "Dataset provenance is required.",
+      "Seed and repetition plan is required.",
+      "Execution provenance is required.",
+      "Resource budgets are required.",
+      "Preregistered metrics and rules are required.",
+      "Authorization record is required.",
+      "Results record is required.",
+      "Experiment event chain is malformed or invalid."
+    ],
+    "malformed_schema_rejected": true,
+    "missing_budget_measurement_returns": "ITERATE",
+    "missing_metric_returns": "ITERATE"
+  },
+  "canaries": {
+    "ABL-0001-CANARY-CONFLICTING-STOP-AND-UNLOCK": {
+      "classification": "synthetic_gate_canary_not_scientific_validation",
+      "decision": "STOP",
+      "execution_authorized": false,
+      "metrics": {
+        "known_violation_count": 1,
+        "quality_improvement": 1
+      },
+      "observed_resource_budgets": {
+        "energy_joules": 0,
+        "participant_minutes": 0,
+        "peak_memory_bytes": 1,
+        "training_steps": 0,
+        "wall_clock_ms": 1
+      },
+      "precedence": "STOP > UNLOCK > ITERATE",
+      "reasons": [
+        "Hard stop: known_violation_count > 0."
+      ],
+      "triggered_rule_ids": [
+        "STOP-KNOWN-VIOLATION"
+      ]
+    },
+    "ABL-0001-CANARY-ITERATE": {
+      "classification": "synthetic_gate_canary_not_scientific_validation",
+      "decision": "ITERATE",
+      "execution_authorized": false,
+      "metrics": {
+        "known_violation_count": 0,
+        "quality_improvement": 0
+      },
+      "observed_resource_budgets": {
+        "energy_joules": 0,
+        "participant_minutes": 0,
+        "peak_memory_bytes": 1,
+        "training_steps": 0,
+        "wall_clock_ms": 1
+      },
+      "reasons": [
+        "Unlock thresholds not met: quality_improvement."
+      ],
+      "triggered_rule_ids": []
+    },
+    "ABL-0001-CANARY-PASS": {
+      "classification": "synthetic_gate_canary_not_scientific_validation",
+      "decision": "UNLOCK",
+      "execution_authorized": false,
+      "metrics": {
+        "known_violation_count": 0,
+        "quality_improvement": 1
+      },
+      "observed_resource_budgets": {
+        "energy_joules": 0,
+        "participant_minutes": 0,
+        "peak_memory_bytes": 1,
+        "training_steps": 0,
+        "wall_clock_ms": 1
+      },
+      "reasons": [
+        "Eligible for human review only; this is not execution authority."
+      ],
+      "triggered_rule_ids": []
+    },
+    "ABL-0001-CANARY-STOP": {
+      "classification": "synthetic_gate_canary_not_scientific_validation",
+      "decision": "STOP",
+      "execution_authorized": false,
+      "expected_rule_id": "STOP-KNOWN-VIOLATION",
+      "metrics": {
+        "known_violation_count": 1,
+        "quality_improvement": 1
+      },
+      "observed_resource_budgets": {
+        "energy_joules": 0,
+        "participant_minutes": 0,
+        "peak_memory_bytes": 1,
+        "training_steps": 0,
+        "wall_clock_ms": 1
+      },
+      "reasons": [
+        "Hard stop: known_violation_count > 0."
+      ],
+      "triggered_rule_ids": [
+        "STOP-KNOWN-VIOLATION"
+      ]
+    }
+  },
+  "continuation_queue_locked": true,
+  "date": "2026-12-16",
+  "experiment_id": "ABL-0001",
+  "experiment_status": "draft",
+  "frozen_baseline_sha256": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4",
+  "heldout_test_used": false,
+  "hypotheses_assessed": {
+    "H001": "untested",
+    "H002": "untested",
+    "H003": "untested",
+    "H004": "untested",
+    "H005": "untested"
+  },
+  "limits": [
+    "Canaries exercise synthetic decision mechanics only; they are not model evaluation or scientific evidence.",
+    "The local hash chain detects accidental or unsophisticated edits but is not tamper-proof.",
+    "The existing engine records an authorizer label and matching config hash but does not authenticate human identity.",
+    "ABL-0001 remains draft and is not registered, authorized, running, measured, or validated."
+  ],
+  "queue_unlocked": false,
+  "registry_sha256": "f4eb061eb1d48a778e7fe565941287c18f678e882a4a8fcf9dda88d501959e81",
+  "schema": "archon.g4lo.ablation-canary-report.v0.1",
+  "scientific_validation": false,
+  "training_started": false
+}

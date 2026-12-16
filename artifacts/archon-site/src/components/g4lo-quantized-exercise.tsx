@@ -2,7 +2,9 @@ import {
   calculateG4loDisplacementFixture,
   G4LO_DISPLACEMENT_FIXTURE,
   PUBLIC_BPE_BUNDLE_PINS,
+  type LocalGenerationProfile,
   type PublicBpeBundleExpectation,
+  type PublicBpeBundleLoadProfile,
 } from "@workspace/archon-inference/browser";
 import { ArrowDown, Download, LoaderCircle, Square } from "lucide-react";
 import { createPortal } from "react-dom";
@@ -20,6 +22,7 @@ import {
   BenchmarkLab,
   type BenchmarkMode,
   type BenchmarkProfile,
+  type BenchmarkTimingProfile,
   type ManualDeviceObservations,
 } from "./benchmark-lab";
 import type { OfflineShellReadiness } from "@/hooks/use-offline-shell-readiness";
@@ -139,6 +142,7 @@ type BenchmarkRecord = {
   readonly runtimeHeapBeforeBytes: number | null;
   readonly runtimeHeapAfterBytes: number | null;
   readonly pageResourceEntriesAdded: number | null;
+  readonly timingProfile?: BenchmarkTimingProfile | null;
   readonly cases: readonly BenchmarkCase[];
   readonly error?: string;
 };
@@ -210,6 +214,8 @@ type WorkerMessage =
       readonly type: "loaded";
       readonly referenceDigest: string;
       readonly quantizedDigest: string;
+      readonly referenceLoadProfile: PublicBpeBundleLoadProfile;
+      readonly quantizedLoadProfile: PublicBpeBundleLoadProfile;
     }
   | {
       readonly type: "comparison";
@@ -265,6 +271,10 @@ type WorkerMessage =
       readonly quantizedDurationMs: number[];
       readonly referenceFirstTokenMs: Array<number | null>;
       readonly quantizedFirstTokenMs: Array<number | null>;
+      readonly referenceGenerationProfiles: LocalGenerationProfile[];
+      readonly quantizedGenerationProfiles: LocalGenerationProfile[];
+      readonly firstPostLoadInferenceMs: { readonly reference: number; readonly quantized: number };
+      readonly warmupInferenceMs: { readonly reference: number; readonly quantized: number };
       readonly referenceTokenCount: number;
       readonly quantizedTokenCount: number;
       readonly changedOutputs: number;
@@ -652,6 +662,12 @@ export function G4loQuantizedExercise({
   const [buildInfo, setBuildInfo] = useState({
     version: "unavailable",
     commit: "unavailable",
+    commitSha: "unavailable",
+    workingTreeDirty: null as boolean | null,
+    builtAt: "unavailable",
+    identity: "unavailable",
+    artifactManifest: "artifact-manifest.json",
+    inputHashes: {} as Record<string, string | null>,
   });
   const [networkOnline, setNetworkOnline] = useState(
     typeof navigator === "undefined" ? false : navigator.onLine,
@@ -685,6 +701,8 @@ export function G4loQuantizedExercise({
     profile: BenchmarkProfile;
     durationTargetMinutes: 1 | 5 | 10 | 15 | 30;
     manualObservations: ManualDeviceObservations;
+    loadSource: BenchmarkTimingProfile["loadSource"];
+    loadProfiles: BenchmarkTimingProfile["loadProfiles"];
     workerInitializationMs: number | null;
     modelLoadDurationMs: number | null;
     referenceFileBytes: number | null;
@@ -697,6 +715,8 @@ export function G4loQuantizedExercise({
   const workerInitializationMsRef = useRef<number | null>(null);
   const modelLoadStartedAtRef = useRef<number | null>(null);
   const modelLoadDurationMsRef = useRef<number | null>(null);
+  const modelLoadSourceRef = useRef<BenchmarkTimingProfile["loadSource"]>("unknown");
+  const bundleLoadProfilesRef = useRef<BenchmarkTimingProfile["loadProfiles"]>(null);
   const workerRef = useRef<ComparisonWorker | null>(null);
   const pendingTriangleRequestRef = useRef<{
     requestId: string;
@@ -1034,19 +1054,46 @@ export function G4loQuantizedExercise({
     fetch(`${import.meta.env.BASE_URL}build-info.json`, { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Build information is not available.");
-        return (await response.json()) as { version?: unknown; commit?: unknown };
+        return (await response.json()) as {
+          version?: unknown;
+          commit?: unknown;
+          commitSha?: unknown;
+          workingTreeDirty?: unknown;
+          builtAt?: unknown;
+          identity?: unknown;
+          artifactManifest?: unknown;
+          inputHashes?: unknown;
+        };
       })
       .then((info) => {
         if (active) {
           setBuildInfo({
             version: typeof info.version === "string" ? info.version : "unavailable",
             commit: typeof info.commit === "string" ? info.commit : "unavailable",
+            commitSha: typeof info.commitSha === "string" ? info.commitSha : "unavailable",
+            workingTreeDirty: typeof info.workingTreeDirty === "boolean" ? info.workingTreeDirty : null,
+            builtAt: typeof info.builtAt === "string" ? info.builtAt : "unavailable",
+            identity: typeof info.identity === "string" ? info.identity : "unavailable",
+            artifactManifest: typeof info.artifactManifest === "string" ? info.artifactManifest : "artifact-manifest.json",
+            inputHashes:
+              info.inputHashes && typeof info.inputHashes === "object"
+                ? (info.inputHashes as Record<string, string | null>)
+                : {},
           });
         }
       })
       .catch(() => {
         if (active) {
-          setBuildInfo({ version: "unavailable", commit: "unavailable" });
+          setBuildInfo({
+            version: "unavailable",
+            commit: "unavailable",
+            commitSha: "unavailable",
+            workingTreeDirty: null,
+            builtAt: "unavailable",
+            identity: "unavailable",
+            artifactManifest: "artifact-manifest.json",
+            inputHashes: {},
+          });
         }
       });
     return () => {
@@ -1352,6 +1399,10 @@ export function G4loQuantizedExercise({
             performance.now() - modelLoadStartedAtRef.current;
           modelLoadStartedAtRef.current = null;
         }
+        bundleLoadProfilesRef.current = {
+          reference: message.referenceLoadProfile,
+          quantized: message.quantizedLoadProfile,
+        };
         verifiedRuntimeIdentityRef.current = {
           runtimeId: "archon-public-bpe-browser-worker",
           modelId: "archon-public-bpe-pilot",
@@ -1555,6 +1606,12 @@ export function G4loQuantizedExercise({
         const activeRun = activeBenchmarkRef.current;
         const matchedRun =
           activeRun && activeRun.id === message.id ? activeRun : null;
+        const heapAfterBytes = readRuntimeHeapBytes();
+        const heapBeforeBytes = matchedRun?.runtimeHeapBeforeBytes ?? null;
+        const heapDeltaBytes =
+          heapBeforeBytes !== null && heapAfterBytes !== null
+            ? heapAfterBytes - heapBeforeBytes
+            : null;
         const record: BenchmarkRecord = {
           id: message.id,
           mode: message.mode,
@@ -1602,7 +1659,7 @@ export function G4loQuantizedExercise({
           runtimeHeapBeforeBytes: matchedRun
             ? matchedRun.runtimeHeapBeforeBytes
             : null,
-          runtimeHeapAfterBytes: readRuntimeHeapBytes(),
+          runtimeHeapAfterBytes: heapAfterBytes,
           pageResourceEntriesAdded:
             matchedRun &&
             matchedRun.pageResourceEntriesBefore !== null
@@ -1612,6 +1669,39 @@ export function G4loQuantizedExercise({
                     matchedRun.pageResourceEntriesBefore,
                 )
               : null,
+          timingProfile: {
+            loadSource: matchedRun?.loadSource ?? "unknown",
+            loadProfiles: matchedRun?.loadProfiles ?? null,
+            firstPostLoadInferenceMs: message.firstPostLoadInferenceMs,
+            warmupInferenceMs: message.warmupInferenceMs,
+            warmSampleCount: message.referenceGenerationProfiles.length,
+            percentileConvention: "nearest-rank",
+            generationProfiles: {
+              reference: message.referenceGenerationProfiles,
+              quantized: message.quantizedGenerationProfiles,
+            },
+            compute: {
+              backend: "javascript-cpu",
+              referenceDtype: "fp32",
+              quantizedStorage: "int8-rowwise",
+              quantizedComputeDtype: "fp32-dequantized",
+              raggedReducerCalled: false,
+              inferenceNetworkRequests: 0,
+              separateInt8DecodeTiming: null,
+            },
+            environment: {
+              userAgent: navigator.userAgent || "unknown",
+              platform: navigator.platform || "unknown",
+              hardwareConcurrency: navigator.hardwareConcurrency ?? null,
+              deviceMemoryGb:
+                (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? null,
+              scope: "browser_session_unverified",
+              desktopBrowserVerified: false,
+              jsHeapDeltaBytes: heapDeltaBytes,
+              jsHeapDeltaAvailable: heapDeltaBytes !== null,
+              jsHeapIsTotalProcessMemory: false,
+            },
+          },
           cases: message.cases,
         };
         activeBenchmarkRef.current = null;
@@ -1668,6 +1758,8 @@ export function G4loQuantizedExercise({
 
   const loadSelectedModels = async () => {
     if (!canLoad || !manifest || !referenceFile || !quantizedFile) return;
+    modelLoadSourceRef.current = "file-selected";
+    bundleLoadProfilesRef.current = null;
     setBusy(true);
     setWorkerReady(false);
     verifiedRuntimeIdentityRef.current = null;
@@ -1724,6 +1816,8 @@ export function G4loQuantizedExercise({
 
   const loadSavedModels = async () => {
     if (!manifest || busy || benchmarkRunning || savedBundles.length !== 2) return;
+    modelLoadSourceRef.current = "local-indexeddb";
+    bundleLoadProfilesRef.current = null;
     setStorageBusy(true);
     setStorageMessage("Checking saved files on this device…");
     setError(null);
@@ -2082,7 +2176,7 @@ export function G4loQuantizedExercise({
     if (chatLedger.length === 0 || busy) return;
     const json = exportChatLedgerJson({
       exportedAt: new Date().toISOString(),
-      buildVersion: buildInfo.version,
+      buildVersion: buildInfo.identity,
       buildCommit: buildInfo.commit,
       modelDigest: manifest?.files.quantized.sha256 ?? "unavailable",
       records: chatLedger,
@@ -2205,6 +2299,8 @@ export function G4loQuantizedExercise({
       profile: benchmarkProfile,
       durationTargetMinutes: benchmarkDurationMinutes,
       manualObservations: { ...manualDeviceObservations },
+      loadSource: modelLoadSourceRef.current,
+      loadProfiles: bundleLoadProfilesRef.current,
       workerInitializationMs: workerInitializationMsRef.current,
       modelLoadDurationMs: modelLoadDurationMsRef.current,
       referenceFileBytes: manifest?.files.reference.bytes ?? null,
@@ -3093,8 +3189,11 @@ export function G4loQuantizedExercise({
       }}
     />
     <BenchmarkLab
-      buildVersion={buildInfo.version}
+      buildVersion={buildInfo.identity}
       buildCommit={buildInfo.commit}
+      buildIdentity={buildInfo.identity}
+      buildDate={buildInfo.builtAt}
+      artifactManifestPath={`${import.meta.env.BASE_URL}${buildInfo.artifactManifest}`}
       modelIdentity={
         manifest
           ? `Archon BPE · seed ${manifest.seed} · ${manifest.parameter_count.toLocaleString()} parameters`

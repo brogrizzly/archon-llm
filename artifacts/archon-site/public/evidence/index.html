@@ -62,6 +62,23 @@
       <p class="lead" data-route-copy="research.subtitle">Keep the result beside the limit.</p>
       <p data-route-copy="research.intro">Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.</p>
       <p class="language-scope"><strong>Translation scope:</strong> <span data-route-copy="research.languageScope">Research &amp; testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.</span></p>
+      <section id="december-16-benchmark-canary" class="panel" aria-labelledby="december-16-benchmark-canary-title" data-testid="december-16-benchmark-canary-static">
+        <p class="kicker">16 December 2026 · host comparison and synthetic canaries</p>
+        <h2 id="december-16-benchmark-canary-title">Reproduced output drift; correctness remains a failure</h2>
+        <p>The fixed 100-prompt host CPU comparison again matched 77/100 complete F32 and INT8-stored token sequences; 23 changed. Exact independent fixture-answer scoring was 0/100 for F32, 0/100 for INT8-stored, and 0/100 for the bounded block-only INT8 intervention. These are diagnostic synthetic prompts, not untouched final-test evidence. The model outputs fail the answer fixture; output agreement is not accuracy.</p>
+        <div class="grid">
+          <article class="panel">
+            <h3>Storage and tied weights</h3>
+            <p>F32: 384,120 bytes. INT8-stored: 108,472 bytes. The block-only intervention serialized to 168,552 bytes in memory; its file was not written. The embedding and LM head are tied, so they cannot be independently quantized. Existing row-wise scales are already per-output-channel; a second “per-channel” run would duplicate the same method.</p>
+          </article>
+          <article class="panel">
+            <h3>Canary decisions</h3>
+            <p>Synthetic gate fixtures returned UNLOCK, ITERATE, and STOP; a conflicting STOP/UNLOCK case returned STOP with the canary rule ID. UNLOCK never grants execution authority. ABL-0001 remains a draft; H001–H005 remain untested.</p>
+          </article>
+        </div>
+        <p>Held-out data was not used. The frozen 11-seed baseline and Seed 55 historical artifacts remain unchanged. Browser-stage timing, physical iPhone evidence, and all training remain pending.</p>
+        <p><a href="./data/2026-12-16-int8-drift-audit.json">Download per-prompt INT8 drift audit</a> · <a href="./data/2026-12-16-abl-0001-canary.json">Download synthetic canary report</a> · <a href="./data/2026-12-16-artifact-hashes.json">Verify dated artifact hashes</a></p>
+      </section>
       <section id="current-research-plan" class="panel" aria-labelledby="current-research-plan-title" data-testid="current-research-plan-static">
         <p class="kicker">15 December 2026 · consolidation checkpoint · research plan follows</p>
         <h2 id="current-research-plan-title">Two equal tracks toward useful, verified offline inference</h2>

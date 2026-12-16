@@ -54,6 +54,35 @@ const record = {
   runtimeHeapBeforeBytes: null,
   runtimeHeapAfterBytes: null,
   pageResourceEntriesAdded: null,
+  timingProfile: {
+    loadSource: "file-selected",
+    loadProfiles: null,
+    firstPostLoadInferenceMs: { reference: 4, quantized: 5 },
+    warmupInferenceMs: { reference: 3, quantized: 4 },
+    warmSampleCount: 20,
+    percentileConvention: "nearest-rank",
+    generationProfiles: { reference: [], quantized: [] },
+    compute: {
+      backend: "javascript-cpu",
+      referenceDtype: "fp32",
+      quantizedStorage: "int8-rowwise",
+      quantizedComputeDtype: "fp32-dequantized",
+      raggedReducerCalled: false,
+      inferenceNetworkRequests: 0,
+      separateInt8DecodeTiming: null,
+    },
+    environment: {
+      userAgent: "test",
+      platform: "test",
+      hardwareConcurrency: null,
+      deviceMemoryGb: null,
+      scope: "browser_session_unverified",
+      desktopBrowserVerified: false,
+      jsHeapDeltaBytes: null,
+      jsHeapDeltaAvailable: false,
+      jsHeapIsTotalProcessMemory: false,
+    },
+  },
   cases: [],
 };
 const validExport = {
@@ -73,6 +102,9 @@ const parsed = parseBenchmarkExportText(JSON.stringify(validExport));
 assert.equal(parsed.records.length, 1);
 assert.equal(parsed.records[0].manualObservations.airplaneModeObservation, "yes");
 assert.equal(parsed.records[0].manualObservations.browserDescription, "Safari version entered by owner");
+assert.equal(parsed.records[0].timingProfile.loadSource, "file-selected");
+assert.equal(parsed.records[0].timingProfile.compute.raggedReducerCalled, false);
+assert.equal(parsed.records[0].timingProfile.environment.jsHeapDeltaBytes, null);
 
 const legacy = structuredClone(validExport);
 legacy.format = "archon-local-benchmark-export-v1";
@@ -105,4 +137,4 @@ for (const invalid of [
   assert.throws(() => parseBenchmarkExportText(invalid));
 }
 
-console.log("Benchmark JSON import: 14 checks passed (dated envelope, model pins, schema, legacy import/history normalization, consent reset, size/count caps, malformed rejection).");
+console.log("Benchmark JSON import: 17 checks passed (dated envelope, model pins, stage profile preservation, legacy import/history normalization, consent reset, size/count caps, malformed rejection).");

@@ -720,6 +720,9 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
     script_path = Path(__file__).resolve()
     historical_report_path = WORKSPACE / "docs/public-bpe-quantization-eval.json"
     historical_report_sha = _sha256(historical_report_path)
+    historical_report = json.loads(historical_report_path.read_text(encoding="utf-8"))
+    historical_20_prompt_path = WORKSPACE / "docs/public-bpe-quantization-pilot.md"
+    historical_20_prompt_sha = _sha256(historical_20_prompt_path)
     git_commit = "unavailable"
     git_dirty: bool | None = None
     try:
@@ -790,6 +793,10 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
                 "filename": historical_report_path.name,
                 "sha256": historical_report_sha,
             },
+            "historical_20_prompt_report": {
+                "filename": historical_20_prompt_path.name,
+                "sha256": historical_20_prompt_sha,
+            },
         },
         "torch_version": torch.__version__,
         "parameter_count": EXPECTED_PARAMETER_COUNT,
@@ -797,6 +804,19 @@ def verify_and_compare(bundle_dir: Path = DEFAULT_OUTPUT_DIR) -> dict[str, Any]:
         "case_count": len(output_cases),
         "changed_completion_count": changed,
         "unchanged_completion_count": len(output_cases) - changed,
+        "historical_reproduction_comparison": {
+            "actual_100_prompt_matches": len(output_cases) - changed,
+            "actual_100_prompt_total": len(output_cases),
+            "historical_100_prompt_matches": historical_report["unchanged_completion_count"],
+            "historical_100_prompt_total": historical_report["case_count"],
+            "actual_minus_historical_100_prompt_match_count": (
+                (len(output_cases) - changed)
+                - historical_report["unchanged_completion_count"]
+            ),
+            "historical_20_prompt_match_count": 19,
+            "historical_20_prompt_total": 20,
+            "historical_20_prompt_note": "December 4 original host comparison; historical only, not rerun as a separate experiment.",
+        },
         "prompt_family_counts": prompt_family_counts,
         "token_level_comparison": {
             "exact_token_sequence_agreement": exact_token_sequences,

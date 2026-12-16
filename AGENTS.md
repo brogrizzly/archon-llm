@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 15 December 2026
+**Status:** Working draft; updated 16 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -93,6 +93,14 @@ tests do not alter the frozen eleven-seed report (SHA-256
 held-out records, or unlock the 55-checkpoint queue. A local event hash chain
 is not tamper-proof, and the engine does not authenticate a human authorizer.
 See `docs/research/2026-12-14-ablation-engine-v0.1.md`.
+The 16 December fixed 100-prompt host comparison reproduced 77/100 complete
+F32/INT8-stored output agreement but scored 0/100 against the independent fixture
+answers for both variants and the block-only intervention. These are diagnostic
+synthetic prompts, not untouched final-test data. Synthetic gate canaries exercised
+UNLOCK, ITERATE, STOP, and STOP precedence; they do not authorize execution.
+ABL-0001 remains a draft, H001–H005 remain untested, held-out access and training
+did not occur, and the 55-checkpoint queue remains locked. See
+`docs/research/2026-12-16-benchmark-and-ablation-canary-checkpoint.md`.
 The D001 page is a manual JSON evidence recorder only; no iPhone measurements
 or energy values are present. Treat missing or zero metric denominators as N/A.
 USB input energy is not internal battery consumption, and surface temperature

@@ -159,8 +159,8 @@
     </nav>
   </section>
   <section id="current-home-research" class="static-panel" lang="en" aria-labelledby="current-home-research-title">
-    <p class="static-kicker">Current research update · 15 December 2026</p>
-    <h2 id="current-home-research-title">Current profile and research checkpoint</h2>
+    <p class="static-kicker">Current research update · 16 December 2026</p>
+    <h2 id="current-home-research-title">Current model drift and research checkpoint</h2>
     <div class="current-update-intro">
       <p class="static-lead">Learning quality and efficient computation are equally necessary. The 11-seed report is validation-only; the ragged result is a reconstructed CPU reference. No physical-device energy or performance result is available.</p>
       <figure class="december-update-figure">
@@ -180,6 +180,7 @@
     <section class="static-panel" aria-labelledby="current-inference-profile-title">
       <p class="static-kicker">Current path finding</p>
       <h3 id="current-inference-profile-title">Profile before optimizing</h3>
+        <p>16 December host reproduction: 77/100 complete F32 and INT8-stored token sequences matched, while 23 changed. Exact fixture-answer scoring was 0/100 for both variants and for a bounded block-only INT8 intervention. This is diagnostic synthetic validation, not an untouched final test.</p>
       <p>The public BPE inference path does not call a ragged segment reducer. Five warm runs on one host gave medians of 21.18 ms (F32) and 20.44 ms (INT8-stored); the 0.74 ms difference is not evidence of a meaningful speedup, and the five repeats provide no uncertainty estimate. The independent Python path measured 19.45 ms warm, with 18.43 ms in model forward calls.</p>
       <p>These are host profiles, not browser-stage, iPhone, energy, or peak-memory results. Current evidence does not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
       <p><a href="/#efficiency-of-intelligence">Open the hypothetical Amdahl explorer</a></p>

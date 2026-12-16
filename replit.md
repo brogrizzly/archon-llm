@@ -63,6 +63,9 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/research/2026-12-15-webgpu-forward-path-prototype.md` — actual BPE
   projection equations, opt-in mixed WGSL implementation, parity and device-run
   evidence, and explicit memory/performance limits
+- `docs/research/2026-12-16-benchmark-and-ablation-canary-checkpoint.md` — fixed
+  prompt F32/INT8 diagnostic drift, synthetic gate-canary outcomes, preserved
+  artifact hashes, and remaining measurement limits
 - `AGENTS.md` — contributor governance, current evidence, and open controls
 - `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work

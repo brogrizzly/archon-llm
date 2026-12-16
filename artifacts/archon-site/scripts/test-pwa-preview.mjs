@@ -1372,7 +1372,7 @@ try {
     "measured wrapped Device Lab header height",
   );
   const labNavigationAudit = await directLabsPage.evaluate(`(() => {
-    const ids = ['device-study', 'training-history', 'offline-model-lab', 'ragged-bench', 'benchmark-lab', 'dynamic-patching', 'backpropagation-lab', 'offline-phone-slice-01', 'iphone-install-guide'];
+    const ids = ['device-study', 'training-history', 'offline-model-lab', 'ragged-bench', 'webgpu-forward-lab', 'benchmark-lab', 'dynamic-patching', 'backpropagation-lab', 'offline-phone-slice-01'];
     const links = [...document.querySelectorAll('[data-testid="labs-section-navigation"] a')];
     const ordered = links.slice(0, 9).map((link) => link.getAttribute('href'));
     const positions = ids.map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? null);
@@ -1926,14 +1926,14 @@ try {
         text.includes('JavaScript Number with accumulation rounded by Math.fround') &&
         text.includes('JavaScript CPU · INT8 stored weights') &&
         text.includes('Optional WebAssembly CPU') &&
-        text.includes('WebGPU · INT8 storage with floating-point WGSL') &&
+        text.includes('Optional WebGPU · FP32 and packed row-wise INT8 storage') &&
         text.includes('WebGPU · packed INT8 DP4a') &&
         text.includes('WebGPU · packed INT4 storage') &&
-        text.includes('WebAssembly is optional and is not required for WebGPU'),
+        text.includes('Every projection is checked against the CPU implementation'),
       computeMeasurementLimits: text.includes('Battery percentage, elapsed time, and operation counts are proxies, not joules') &&
         text.includes('total measured energy per correctly completed task') &&
         text.includes('Optional · not native INT4') &&
-        text.includes('native INT4 arithmetic'),
+        text.includes('Do not describe either route as native INT4 arithmetic'),
       utf8PilotPostmortem: (() => {
         const section = document.querySelector('#direct-utf8-postmortem');
         const body = section?.textContent?.replace(/\\s+/g, ' ') || '';
@@ -2007,7 +2007,8 @@ try {
         text.includes('WebGPU · packed INT8 DP4a') &&
         text.includes('WebGPU · packed INT4 storage'),
       computeMeasurementLimits: text.includes('Battery percentage, elapsed time, and operation counts are proxies, not joules') &&
-        text.includes('No claim of lower energy or iPhone GPU support is established'),
+        text.includes('No lower-energy, full-GPU, native INT8, physical iPhone, battery, thermal, or energy result is established') &&
+        text.includes('WASM, DP4a, and INT4 kernels remain unimplemented'),
       utf8PilotPostmortem: (() => {
         const section = document.querySelector('#direct-utf8-postmortem');
         const body = section?.textContent?.replace(/\\s+/g, ' ') || '';
@@ -2091,14 +2092,14 @@ try {
       path: "/",
       key: "home",
       heading: "A language model you can inspect.",
-      required: ["Current research update · 14 December 2026", "Current profile and research checkpoint", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
-      noJavaScriptRequired: ["Current research update · 14 December 2026", "Current profile and research checkpoint", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
+      required: ["Current research update · 16 December 2026", "Current model drift and research checkpoint", "77/100 complete F32 and INT8-stored token sequences matched", "0/100 for both variants", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Why Be Excited About Archon?", "AI With a Flight Recorder", "Intelligence You Can Own", "Intelligence Without a Tokenizer Tax", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
+      noJavaScriptRequired: ["Current research update · 16 December 2026", "Current model drift and research checkpoint", "77/100 complete F32 and INT8-stored token sequences matched", "0/100 for both variants", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Why Be Excited About Archon?", "AI With a Flight Recorder", "Intelligence You Can Own", "Intelligence Without a Tokenizer Tax", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
     },
     {
       path: "/evidence/",
       key: "evidence",
       heading: "Research & testing",
-      required: ["Current inference profile · 14 December 2026 · research plan follows", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+      required: ["16 December 2026 · host comparison and synthetic canaries", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
     },
     {
       path: "/labs/",
@@ -4316,7 +4317,8 @@ try {
         if (!record?.querySelector('[data-testid^="benchmark-details-"]')) return null;
         return {
           text: record.innerText,
-          caseCount: record.querySelectorAll('[data-testid^="benchmark-case-"]').length
+          caseCount: record.querySelectorAll('[data-testid^="benchmark-case-"]').length,
+          timingDetails: Boolean(record.querySelector('[data-testid^="benchmark-stage-timings-"]'))
         };
       })()`),
     "three real local validation pairs",
@@ -4325,6 +4327,25 @@ try {
   assert.match(validationRecord.text, /complete/i);
   assert.match(validationRecord.text, /3 \/ 3/);
   assert.equal(validationRecord.caseCount, 3);
+  assert.equal(validationRecord.timingDetails, true);
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid^="benchmark-stage-timings-"] summary')?.click()`,
+  );
+  const stageTimingAudit = await onlinePage.evaluate(`(() => {
+    const details = document.querySelector('[data-testid^="benchmark-stage-timings-"]');
+    return {
+      open: details?.open,
+      text: details?.innerText || '',
+      rows: details?.querySelectorAll('tbody tr').length ?? 0
+    };
+  })()`);
+  assert.equal(stageTimingAudit.open, true);
+  assert.match(stageTimingAudit.text, /Source: (file-selected|local-indexeddb)/);
+  assert.match(stageTimingAudit.text, /Warm samples: 3; p95 uses nearest rank/);
+  assert.match(stageTimingAudit.text, /Ragged reducer called: no/);
+  assert.match(stageTimingAudit.text, /Inference network requests: 0/);
+  assert.match(stageTimingAudit.text, /JS heap delta: N\/A|JS heap delta: -?\d+ B/);
+  assert.ok(stageTimingAudit.rows >= 10);
   await onlinePage.evaluate(
     `document.querySelector('[data-testid^="benchmark-details-"]')?.click()`,
   );
@@ -4455,9 +4476,18 @@ try {
     await readFile(path.join(profile, exportedFile), "utf8"),
   );
   assert.equal(exportedReport.format, "archon-local-benchmark-export-v2");
+  assert.match(exportedReport.build.identity, /^[0-9a-f]{12}-dirty$/);
+  assert.match(exportedReport.build.inputHashes.referenceBundleSha256, /^[a-f0-9]{64}$/);
+  assert.match(exportedReport.build.inputHashes.int8StoredBundleSha256, /^[a-f0-9]{64}$/);
   assert.equal(exportedReport.releaseConsent.forPublicRelease, false);
   assert.equal(exportedReport.records.length, 3);
-  assert.ok(exportedReport.records.some((record) => record.cases.length === 3));
+  assert.ok(exportedReport.records.some((record) =>
+    record.cases.length === 3 &&
+    record.timingProfile?.warmSampleCount === 3 &&
+    record.timingProfile?.generationProfiles.reference.length === 3 &&
+    record.timingProfile?.compute.quantizedComputeDtype === "fp32-dequantized" &&
+    record.timingProfile?.environment.scope === "browser_session_unverified",
+  ));
   assert.ok(
     exportedReport.records.some(
       (record) =>

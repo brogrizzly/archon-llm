@@ -26,26 +26,24 @@ const packageInfo = JSON.parse(
   await readFile(path.join(siteDir, "package.json"), "utf8"),
 );
 let commit = "unavailable";
+let commitSha = "unavailable";
+let workingTreeDirty = null;
 try {
-  commit = execFileSync("git", ["rev-parse", "--short=12", "HEAD"], {
+  commitSha = execFileSync("git", ["rev-parse", "HEAD"], {
     cwd: workspaceRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "ignore"],
   }).trim();
+  commit = commitSha.slice(0, 12);
   const dirty = execFileSync("git", ["status", "--porcelain"], {
     cwd: workspaceRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "ignore"],
   }).trim();
-  if (dirty) commit = `${commit}-working-tree`;
+  workingTreeDirty = Boolean(dirty);
 } catch {
   // A source archive without Git metadata still gets an explicit unavailable marker.
 }
-await writeFile(
-  buildInfoPath,
-  `${JSON.stringify({ version: packageInfo.version, commit }, null, 2)}\n`,
-  "utf8",
-);
 
 const publicModelManifest = JSON.parse(
   await readFile(
@@ -74,6 +72,29 @@ for (const record of [
     );
   }
 }
+const buildInfo = {
+  version: packageInfo.version,
+  commit,
+  commitSha,
+  workingTreeDirty,
+  builtAt: new Date().toISOString(),
+  identity: `${commit}-${workingTreeDirty === null ? "status-unavailable" : workingTreeDirty ? "dirty" : "clean"}`,
+  artifactManifest: "artifact-manifest.json",
+  inputHashes: {
+    sourceCheckpointSha256: publicModelManifest.source_checkpoint_sha256 ?? null,
+    tokenizerSha256: publicModelManifest.tokenizer_sha256 ?? null,
+    referenceBundleSha256: publicModelManifest.files.reference.sha256,
+    int8StoredBundleSha256: publicModelManifest.files.quantized.sha256,
+    modelManifestSha256: createHash("sha256")
+      .update(await readFile(path.join(outputDir, "models/archon-bpe-manifest.json")))
+      .digest("hex"),
+  },
+};
+await writeFile(
+  buildInfoPath,
+  `${JSON.stringify(buildInfo, null, 2)}\n`,
+  "utf8",
+);
 
 async function listFiles(directory, prefix = "") {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -265,6 +286,38 @@ for (const file of files) {
     throw new Error(`The static reader shell references a missing file: ${file}`);
   }
 }
+const artifactManifestPath = path.join(outputDir, "artifact-manifest.json");
+const artifactManifestFiles = [
+  ...new Set([
+    ...(await listFiles(outputDir)),
+    "models/archon-bpe-reference-f32.safetensors",
+    "models/archon-bpe-experimental-int8-rowwise.safetensors",
+  ]),
+]
+  .filter((file) => file !== "artifact-manifest.json")
+  .sort();
+const artifactManifestEntries = {};
+for (const file of artifactManifestFiles) {
+  const content = await readFile(path.join(outputDir, file));
+  artifactManifestEntries[file] = {
+    bytes: content.byteLength,
+    sha256: createHash("sha256").update(content).digest("hex"),
+  };
+}
+await writeFile(
+  artifactManifestPath,
+  `${JSON.stringify(
+    {
+      schema: "archon-site-artifact-manifest.v1",
+      build: buildInfo,
+      selfHashOmitted: true,
+      files: artifactManifestEntries,
+    },
+    null,
+    2,
+  )}\n`,
+  "utf8",
+);
 const entries = await Promise.all(
   allFiles.map(async (file) => {
     const content = await readFile(path.join(outputDir, file));

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-16",
+  "files": {
+    "artifacts/archon-site/public/evidence/data/2026-12-13-eleven-seed-validation-results.json": {
+      "bytes": 52043,
+      "sha256": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-13-seed55-reproduction-comparison.json": {
+      "bytes": 1511,
+      "sha256": "42ad6a4ac002156826f336336bbd1b44d17f7d9bf356c8806f3232b493cc51e4"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-16-abl-0001-canary.json": {
+      "bytes": 4731,
+      "sha256": "fea5d96920c0bba243e6e937f17c2de8bbdafa288dfd2db833ebf10fad5febda"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-16-int8-drift-audit.json": {
+      "bytes": 308137,
+      "sha256": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05"
+    },
+    "docs/public-bpe-quantization-eval.json": {
+      "bytes": 138799,
+      "sha256": "c593769d0ff984507b043908d1b0c4f58eac3c18ce89e99e9ce271a8e15d21d4"
+    },
+    "docs/public-bpe-quantization-pilot.md": {
+      "bytes": 27052,
+      "sha256": "a3a9e5a41c25af2a995b9f35e3043938b608246e78aa5bcdf7fdcc44b0954b80"
+    },
+    "docs/research/artifacts/2026-12-16-abl-0001-canary.json": {
+      "bytes": 4731,
+      "sha256": "fea5d96920c0bba243e6e937f17c2de8bbdafa288dfd2db833ebf10fad5febda"
+    },
+    "docs/research/artifacts/2026-12-16-int8-drift-audit.json": {
+      "bytes": 308137,
+      "sha256": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05"
+    },
+    "evals/ablation/registry.json": {
+      "bytes": 14566,
+      "sha256": "f4eb061eb1d48a778e7fe565941287c18f678e882a4a8fcf9dda88d501959e81"
+    }
+  },
+  "heldout_test_used": false,
+  "historical_artifacts_mutated": false,
+  "schema": "archon-research-artifact-hashes.v1",
+  "self_hash_omitted": true
+}

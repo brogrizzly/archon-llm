@@ -27,7 +27,37 @@ for current implementation boundaries.
 > proposed 2B configuration remains unapproved. Anchor's G4LO formula is
 > recorded, while its execution semantics remain incomplete.
 
-## Current research checkpoint — 15 December 2026
+## Current research checkpoint — 16 December 2026
+
+The 16 December host diagnostic re-ran the fixed 100-prompt F32 / INT8-stored
+comparison: 77/100 complete token sequences matched and 23 changed. Exact
+independent fixture-answer scoring was 0/100 for each variant and for the
+bounded block-only INT8 intervention. These synthetic prompts are diagnostic
+validation, not untouched final-test evidence; agreement is not accuracy. The
+embedding and LM head are tied, and the existing row-wise scales already equal
+per-output-channel quantization, so neither was misrepresented as an independent
+comparison. The full per-prompt report and raw outputs are in
+[`2026-12-16-int8-drift-audit.json`](docs/research/artifacts/2026-12-16-int8-drift-audit.json).
+
+Three zero-dependency synthetic gate canaries exercised UNLOCK, ITERATE, and
+STOP; a conflicting STOP/UNLOCK case resolved to STOP. They do not authorize
+execution or provide scientific validation. ABL-0001 remains a draft, H001–H005
+remain untested, held-out data was not used, and the 55-checkpoint / 26,400-step
+queue remains locked. Hashes and preservation references are in the
+[16 December checkpoint](docs/research/2026-12-16-benchmark-and-ablation-canary-checkpoint.md)
+and its [external artifact hash manifest](docs/research/artifacts/2026-12-16-artifact-hashes.json).
+
+The homepage now introduces the research aims before the detailed evidence.
+The Labs now records browser-stage timing into a user-triggered local JSON
+export. A three-pair validation in automated headless Chromium exercised the
+profile and export, but its numeric browser samples were not retained as dated
+research evidence; this was not a verified desktop run. Browser session scope
+remains unverified; physical iPhone measurements remain unavailable, and
+historical host timings are not browser or device results. The PWA suite passed
+mobile/desktop route checks with and without JavaScript and the benchmark smoke
+assertions, then failed at the offline rollback runtime-cap assertion. No
+training, held-out access, publication, or GitHub push was performed for this
+checkpoint.
 
 The latest work consolidates existing components and prepares measurements; it
 does not add another engine. AnchorCore is present; FileAnchorLedger uses Node
