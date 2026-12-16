@@ -191,6 +191,7 @@ async function newPage({
     return targets.find((target) => target.id === targetId);
   }, "new browser page");
   const page = new Cdp(targetInfo.webSocketDebuggerUrl);
+  page.targetId = targetId;
   await page.send("Page.enable");
   await page.send("Runtime.enable");
   await page.send("DOM.enable");
@@ -305,10 +306,13 @@ async function selectFile(page, selector, filePath) {
 }
 
 async function clickElement(page, selector) {
+  if (page.targetId) {
+    await browser.send("Target.activateTarget", { targetId: page.targetId });
+  }
   const box = await page.evaluate(`(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
     if (!element) return null;
-    element.scrollIntoView({ block: 'center', inline: 'nearest' });
+    element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
     const rect = element.getBoundingClientRect();
     return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
   })()`);
@@ -2099,7 +2103,8 @@ try {
       path: "/evidence/",
       key: "evidence",
       heading: "Research & testing",
-      required: ["16 December 2026 · host comparison and synthetic canaries", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+      required: ["16 December 2026 · host comparison and synthetic canaries", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+      noJavaScriptRequired: ["The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "395/528 exact"],
     },
     {
       path: "/labs/",
@@ -4476,7 +4481,11 @@ try {
     await readFile(path.join(profile, exportedFile), "utf8"),
   );
   assert.equal(exportedReport.format, "archon-local-benchmark-export-v2");
-  assert.match(exportedReport.build.identity, /^[0-9a-f]{12}-dirty$/);
+  assert.match(exportedReport.build.identity, /^[0-9a-f]{12}-(clean|dirty)$/);
+  assert.equal(
+    exportedReport.build.identity.endsWith("-dirty"),
+    exportedReport.build.workingTreeDirty,
+  );
   assert.match(exportedReport.build.inputHashes.referenceBundleSha256, /^[a-f0-9]{64}$/);
   assert.match(exportedReport.build.inputHashes.int8StoredBundleSha256, /^[a-f0-9]{64}$/);
   assert.equal(exportedReport.releaseConsent.forPublicRelease, false);
@@ -4920,14 +4929,77 @@ try {
   const offlinePatchedComparison = await loadSavedAndCompare(offlinePage);
   assert.match(offlinePatchedComparison.reference, /Generated 8 tokens/);
   assert.match(offlinePatchedComparison.experimental8bit, /Generated 8 tokens/);
-  await clickElement(offlinePage, '[data-testid="rollback-dynamic-patch"]');
   await waitFor(
-    () => offlinePage.evaluate(
-      `document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText.includes('none — immutable baseline') &&
-       document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText.includes('16 / 16 tokens')`,
-    ),
-    "offline rollback restores the immutable baseline runtime cap",
+    () => offlinePage.evaluate(`(() => {
+      const button = document.querySelector('[data-testid="rollback-dynamic-patch"]');
+      return button && !button.disabled;
+    })()`),
+    "offline comparison worker returned to an idle rollback boundary",
   );
+  const offlineRollbackHitTest = await offlinePage.evaluate(`(() => {
+    const button = document.querySelector('[data-testid="rollback-dynamic-patch"]');
+    button?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    if (!button) return { present: false, hit: false, topElement: null };
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const top = document.elementFromPoint(x, y);
+    return {
+      present: true,
+      hit: Boolean(top && (top === button || button.contains(top))),
+      topElement: top?.tagName ?? null,
+      topTestId: top?.getAttribute('data-testid') ?? null,
+      buttonRect: { x, y, width: rect.width, height: rect.height }
+    };
+  })()`);
+  assert.equal(
+    offlineRollbackHitTest.hit,
+    true,
+    `Offline rollback button must be pointer-reachable: ${JSON.stringify(offlineRollbackHitTest)}`,
+  );
+  await offlinePage.evaluate(`(() => {
+    const button = document.querySelector('[data-testid="rollback-dynamic-patch"]');
+    window.__rollbackButtonClicks = 0;
+    button.addEventListener('click', () => { window.__rollbackButtonClicks += 1; });
+  })()`);
+  await clickElement(offlinePage, '[data-testid="rollback-dynamic-patch"]');
+  const offlineRollbackClickCount = await offlinePage.evaluate(
+    `window.__rollbackButtonClicks ?? null`,
+  );
+  let offlineRollbackState = null;
+  try {
+    await waitFor(
+      () => offlinePage.evaluate(`(() => {
+      const active = document.querySelector('[data-testid="dynamic-patch-active"]')?.innerText || '';
+      const cap = document.querySelector('[data-testid="dynamic-patch-runtime-cap"]')?.innerText || '';
+      const error = document.querySelector('[data-testid="dynamic-patch-error"]')?.innerText || '';
+      const status = document.querySelector('[data-testid="dynamic-patch-status"]')?.innerText || '';
+      const button = document.querySelector('[data-testid="rollback-dynamic-patch"]');
+      const runtime = document.querySelector('[data-testid="benchmark-runtime-generation-cap"]')?.innerText || '';
+      return {
+        active,
+        cap,
+        error,
+        status,
+        rollbackButtonPresent: Boolean(button),
+        rollbackButtonDisabled: button?.disabled ?? null,
+        rollbackButtonClickCount: ${JSON.stringify(offlineRollbackClickCount)},
+        runtime
+      };
+    })()`).then((state) => {
+        offlineRollbackState = state;
+        return state.active.includes('none — immutable baseline') &&
+          state.cap.includes('16 / 16 tokens') && !state.error
+          ? state
+          : null;
+      }),
+      "offline rollback restores the immutable baseline runtime cap",
+    );
+  } catch (error) {
+    throw new Error(
+      `${error instanceof Error ? error.message : String(error)}; observed state=${JSON.stringify(offlineRollbackState)}`,
+    );
+  }
   const offlineComparison = await loadComparisonFromModels(offlinePage);
   assert.match(offlineComparison.reference, /Generated 16 tokens/);
   assert.match(offlineComparison.experimental8bit, /Generated 16 tokens/);

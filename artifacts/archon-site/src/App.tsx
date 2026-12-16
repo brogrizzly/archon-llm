@@ -613,6 +613,79 @@ function ResearchPage() {
           </p>
         </section>
         <section
+          id="december-16-correctness-audit"
+          className="mx-auto max-w-[1120px] px-5 pb-6 md:px-12"
+          aria-labelledby="december-16-correctness-audit-title"
+          data-testid="december-16-correctness-audit"
+        >
+          <div className="rounded-sm border border-morgan-coral/70 bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-coral">
+              16 December 2026 · correctness and consolidation · frozen base ee492e23b1dc
+            </p>
+            <h2 id="december-16-correctness-audit-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              The 0/100 result is a model failure, not a scoring-parser artifact
+            </h2>
+            <p className="mt-3 max-w-4xl leading-7 text-morgan-muted">
+              A fresh host rerun reproduced 0/100 exact fixture answers for both
+              F32 and INT8-stored outputs, alongside 77/100 raw completion
+              agreement. All 100 F32 and all 100 INT8-stored completions contain
+              no numeric answer span; the scorer compares the complete normalized
+              completion, so answer-span extraction cannot explain this result.
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <article className="border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
+                <h3 className="font-semibold text-morgan-ink">Prompt, training, and decoding check</h3>
+                <p className="mt-2">
+                  The pinned Seed 7331 checkpoint and verifier use the same
+                  320-token BPE codec and model configuration. Inference retains
+                  BOS, removes the encoded prompt EOS, uses greedy argmax for at
+                  most 16 tokens, then streams decoded BPE output. The pilot
+                  trained next-token prediction for 80 steps on a small
+                  project-authored prose corpus; it was not instruction-tuned.
+                  No demonstrated framing or decode mismatch explains the
+                  repetitive answers.
+                </p>
+              </article>
+              <article className="border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted">
+                <h3 className="font-semibold text-morgan-ink">Ten traced failures</h3>
+                <p className="mt-2">
+                  The diagnostic trace records each prompt’s UTF-8 bytes and
+                  BPE IDs, per-step top logits and margins, F32/INT8-stored raw
+                  text, and numeric-candidate scan. These host comparisons do
+                  not call MathCore or ProofGate; their validator disposition is
+                  therefore unavailable, not rejected.
+                </p>
+              </article>
+            </div>
+            <p className="mt-4 text-sm leading-6 text-morgan-muted">
+              This does not contradict the historical direct UTF-8 395/528
+              frozen-validation score: that was a different model, task, and
+              validation split. The 4 December BPE 19/20 result measures raw
+              output agreement, not correctness. Neither is fresh held-out
+              evidence. No held-out data or training was used for this audit.
+            </p>
+            <nav className="mt-4 flex flex-wrap gap-3" aria-label="Download 16 December correctness evidence">
+              <a
+                className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"
+                href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-ten-case-correctness-trace.json`}
+              >
+                Download ten-case input-to-logit trace
+              </a>
+              <a
+                className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"
+                href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-correctness-checkpoint-manifest.json`}
+              >
+                Verify checkpoint and artifact hashes
+              </a>
+            </nav>
+            <p className="mt-4 border-l-4 border-morgan-yellow bg-morgan-page p-3 text-sm font-semibold leading-6 text-morgan-ink">
+              WebGPU code contains WGSL projection shaders, but this browser had
+              no WebGPU adapter: no shader pipeline compiled, no GPU dispatch
+              occurred, and no GPU inference or parity result is claimed.
+            </p>
+          </div>
+        </section>
+        <section
           id="december-16-benchmark-canary"
           className="mx-auto max-w-[1120px] px-5 pb-6 md:px-12"
           aria-labelledby="december-16-benchmark-canary-title"

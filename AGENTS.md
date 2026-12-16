@@ -101,6 +101,20 @@ UNLOCK, ITERATE, STOP, and STOP precedence; they do not authorize execution.
 ABL-0001 remains a draft, H001–H005 remain untested, held-out access and training
 did not occur, and the 55-checkpoint queue remains locked. See
 `docs/research/2026-12-16-benchmark-and-ablation-canary-checkpoint.md`.
+The correctness pass reproduced those 0/100 scores and added byte/BPE-ID,
+per-step top-logit, raw-completion, and scoring traces for ten failures in
+`docs/research/artifacts/2026-12-16-ten-case-correctness-trace.json`. The host
+scorer compares full normalized completions; it does not extract answers, and
+this host path invokes neither MathCore nor ProofGate. The Seed 7331 BPE pilot
+uses the same tokenizer framing for training and inference but was trained for
+only 80 next-token steps on a small prose corpus, not instruction-tuned. Its
+failure cause is not isolated.
+The PWA rollback timeout was caused by the test driver sending pointer input to
+a non-activated browser target; after target activation and immediate scrolling,
+the full suite passed and the runtime patch returned to the unchanged
+16-token baseline. Headless Chrome 159 had no WebGPU adapter, so no WGSL pipeline
+compiled and no GPU dispatch or GPU inference was verified. See
+`docs/research/2026-12-16-correctness-and-consolidation-checkpoint.md`.
 The D001 page is a manual JSON evidence recorder only; no iPhone measurements
 or energy values are present. Treat missing or zero metric denominators as N/A.
 USB input energy is not internal battery consumption, and surface temperature

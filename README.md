@@ -38,6 +38,12 @@ embedding and LM head are tied, and the existing row-wise scales already equal
 per-output-channel quantization, so neither was misrepresented as an independent
 comparison. The full per-prompt report and raw outputs are in
 [`2026-12-16-int8-drift-audit.json`](docs/research/artifacts/2026-12-16-int8-drift-audit.json).
+Ten representative failures now have byte, BPE-token, per-step top-logit,
+completion, and scorer traces in
+[`2026-12-16-ten-case-correctness-trace.json`](docs/research/artifacts/2026-12-16-ten-case-correctness-trace.json).
+The verifier compares complete normalized completions, not extracted answer
+spans; none of the F32 or INT8-stored outputs contains a numeric answer. The
+host path invokes neither MathCore nor ProofGate.
 
 Three zero-dependency synthetic gate canaries exercised UNLOCK, ITERATE, and
 STOP; a conflicting STOP/UNLOCK case resolved to STOP. They do not authorize
@@ -46,6 +52,11 @@ remain untested, held-out data was not used, and the 55-checkpoint / 26,400-step
 queue remains locked. Hashes and preservation references are in the
 [16 December checkpoint](docs/research/2026-12-16-benchmark-and-ablation-canary-checkpoint.md)
 and its [external artifact hash manifest](docs/research/artifacts/2026-12-16-artifact-hashes.json).
+The separate
+[correctness and consolidation checkpoint](docs/research/2026-12-16-correctness-and-consolidation-checkpoint.md)
+preserves prior artifacts, explains why the 395/528 direct UTF-8 validation
+result is not comparable, and records that this BPE pilot was not
+instruction-tuned.
 
 The homepage now introduces the research aims before the detailed evidence.
 The Labs now records browser-stage timing into a user-triggered local JSON
@@ -54,10 +65,11 @@ profile and export, but its numeric browser samples were not retained as dated
 research evidence; this was not a verified desktop run. Browser session scope
 remains unverified; physical iPhone measurements remain unavailable, and
 historical host timings are not browser or device results. The PWA suite passed
-mobile/desktop route checks with and without JavaScript and the benchmark smoke
-assertions, then failed at the offline rollback runtime-cap assertion. No
-training, held-out access, publication, or GitHub push was performed for this
-checkpoint.
+mobile/desktop route checks with and without JavaScript, browser-local
+generation, and offline rollback. The rollback test now activates the target
+tab before pointer input; the patch returns to the unchanged 16-token baseline.
+No training, held-out access, publication, or GitHub push was performed for
+this checkpoint.
 
 The latest work consolidates existing components and prepares measurements; it
 does not add another engine. AnchorCore is present; FileAnchorLedger uses Node
@@ -86,6 +98,9 @@ normalization, activations, and token selection remain on CPU. The default publi
 inference path is still CPU-only. No full-GPU model, native INT8 arithmetic,
 physical iPhone result, energy result, or 2B allocation is claimed. See the
 [15 December WebGPU forward-path record](docs/research/2026-12-15-webgpu-forward-path-prototype.md).
+The 16 December headless Chrome check had no WebGPU adapter: shader pipelines
+were not compiled, no GPU dispatch occurred, and CPU fallback is not GPU
+inference verification.
 
 The 2,013,399,040-parameter candidate is counted but untrained. Theoretical
 weight-only arithmetic is 8,053,596,160 bytes at four bytes per parameter or

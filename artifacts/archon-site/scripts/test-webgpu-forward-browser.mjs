@@ -284,7 +284,6 @@ try {
         } catch {
           // Process may already have exited.
         }
-        resolve();
       }, 5_000);
       chrome.once("exit", () => {
         clearTimeout(timer);
@@ -298,5 +297,10 @@ try {
       }
     });
   }
-  await rm(profile, { recursive: true, force: true });
+  await rm(profile, {
+    recursive: true,
+    force: true,
+    maxRetries: 10,
+    retryDelay: 200,
+  });
 }

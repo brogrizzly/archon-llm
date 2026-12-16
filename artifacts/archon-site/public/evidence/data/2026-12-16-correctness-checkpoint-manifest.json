@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-16",
+  "files": {
+    "AGENTS.md": {
+      "bytes": 27701,
+      "sha256": "01f48b5ab1cc132b847dcf48bf042a12f3d6aec3a2d46af602cffe5938fe6d61"
+    },
+    "README.md": {
+      "bytes": 35133,
+      "sha256": "ba3ef66b817798ceb2ed21e49a73619c757d40e40a44d480ddb2cdcf81c8401c"
+    },
+    "archon/checkpoints/pilot-smoke-test/manifest.json": {
+      "bytes": 5197,
+      "sha256": "551dd47d4923290bf5ecdfeb429accbc457039c73bd8d7abb129e26bfe275832"
+    },
+    "archon/trace_dec16_correctness_failures.py": {
+      "bytes": 12939,
+      "sha256": "973f8d8992da7435a6800fbec695fe7caf1939b99daed5c14be748856f932e70"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-13-eleven-seed-validation-results.json": {
+      "bytes": 52043,
+      "sha256": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-13-seed55-reproduction-comparison.json": {
+      "bytes": 1511,
+      "sha256": "42ad6a4ac002156826f336336bbd1b44d17f7d9bf356c8806f3232b493cc51e4"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-16-int8-drift-audit.json": {
+      "bytes": 308137,
+      "sha256": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-16-ten-case-correctness-trace.json": {
+      "bytes": 285708,
+      "sha256": "de37d523cee437c7c19b9e352329ded167d757a443cf181675e64f191a8724d0"
+    },
+    "artifacts/archon-site/public/evidence/index.html": {
+      "bytes": 84672,
+      "sha256": "d7cc67d33e199c1fcac087e2b82c48f542f8463142d204765f8c11b0d357ba39"
+    },
+    "artifacts/archon-site/scripts/test-pwa-preview.mjs": {
+      "bytes": 275501,
+      "sha256": "b4f9b173347d25de5a4f65264edbc35746d82bb38fb31ce5d91c5041b03ba41e"
+    },
+    "artifacts/archon-site/scripts/test-webgpu-forward-browser.mjs": {
+      "bytes": 12445,
+      "sha256": "ca86c20d08059abda89a08c6957470c14bb5d3ded1682d2b87fd40b697389ae1"
+    },
+    "artifacts/archon-site/src/App.tsx": {
+      "bytes": 152380,
+      "sha256": "8ba40ce62dd1142966a2edb39cbd1a1a3476d95b742617ee30a87c0868e8cb53"
+    },
+    "docs/public-bpe-quantization-eval.json": {
+      "bytes": 138799,
+      "sha256": "c593769d0ff984507b043908d1b0c4f58eac3c18ce89e99e9ce271a8e15d21d4"
+    },
+    "docs/research/2026-12-16-correctness-and-consolidation-checkpoint.md": {
+      "bytes": 9517,
+      "sha256": "344306072b337b5a0829ced14487729a95c32fa479b65918c7da569f395d55d4"
+    },
+    "docs/research/artifacts/2026-12-16-int8-drift-audit.json": {
+      "bytes": 308137,
+      "sha256": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05"
+    },
+    "docs/research/artifacts/2026-12-16-ten-case-correctness-trace.json": {
+      "bytes": 285708,
+      "sha256": "de37d523cee437c7c19b9e352329ded167d757a443cf181675e64f191a8724d0"
+    },
+    "evals/ablation/registry.json": {
+      "bytes": 14566,
+      "sha256": "f4eb061eb1d48a778e7fe565941287c18f678e882a4a8fcf9dda88d501959e81"
+    },
+    "replit.md": {
+      "bytes": 15524,
+      "sha256": "9adb47f79b37ecc0f1f6f3f0e043320df157a91451d1dc6e1e495733114d7d55"
+    }
+  },
+  "frozen_checkpoint_commit": "ee492e23b1dc088225bcd1a85651fc1ea86bd415",
+  "heldout_test_used": false,
+  "historical_artifacts_mutated": false,
+  "schema": "archon-correctness-checkpoint-manifest.v1",
+  "self_hash_omitted": true,
+  "training_performed": false,
+  "verified_metrics": {
+    "diagnostic_prompt_count": 100,
+    "f32_independent_fixture_accuracy": "0/100",
+    "immutable_baseline_cap_tokens": 16,
+    "int8_stored_independent_fixture_accuracy": "0/100",
+    "raw_f32_int8_completion_agreement": "77/100",
+    "rollback_after_patch_cap_tokens": 16,
+    "traced_failure_count": 10
+  }
+}

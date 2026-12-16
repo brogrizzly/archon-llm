@@ -66,6 +66,9 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/research/2026-12-16-benchmark-and-ablation-canary-checkpoint.md` — fixed
   prompt F32/INT8 diagnostic drift, synthetic gate-canary outcomes, preserved
   artifact hashes, and remaining measurement limits
+- `docs/research/2026-12-16-correctness-and-consolidation-checkpoint.md` — the
+  reproduced 0/100 answer result, ten traced failures, offline rollback test
+  diagnosis, and actual WebGPU adapter status
 - `AGENTS.md` — contributor governance, current evidence, and open controls
 - `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work
@@ -131,6 +134,14 @@ not been published. The public production build identity remains
 VoiceOver, and all physical-device acceptance remain unverified.
 The 15 December consolidation and D001 recorder changes are workspace-only;
 they add no training, physical results, deployment, or GitHub push.
+The 16 December correctness pass starts from frozen commit
+`ee492e23b1dc088225bcd1a85651fc1ea86bd415`. It reproduced 0/100 exact answers
+for both public BPE variants and traced ten fixed failures; it did not use
+held-out data or train. The evidence page includes the new downloadable traces
+and manifest. Its PWA suite now passes offline rollback at the unchanged
+16-token baseline. Headless Chrome 159 reported no WebGPU adapter, no compiled
+WGSL pipelines, and no GPU dispatch; CPU fallback completion is not GPU
+inference verification. This work remains workspace-only and unpublished.
 Read
 [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
 for measured host/production results and limits. Do not claim physical-device

@@ -79,6 +79,24 @@
         <p>Held-out data was not used. The frozen 11-seed baseline and Seed 55 historical artifacts remain unchanged. Browser-stage timing, physical iPhone evidence, and all training remain pending.</p>
         <p><a href="./data/2026-12-16-int8-drift-audit.json">Download per-prompt INT8 drift audit</a> · <a href="./data/2026-12-16-abl-0001-canary.json">Download synthetic canary report</a> · <a href="./data/2026-12-16-artifact-hashes.json">Verify dated artifact hashes</a></p>
       </section>
+      <section id="december-16-correctness-audit" class="panel" aria-labelledby="december-16-correctness-audit-title" data-testid="december-16-correctness-audit-static">
+        <p class="kicker">16 December 2026 · correctness and consolidation · frozen base ee492e23b1dc</p>
+        <h2 id="december-16-correctness-audit-title">The 0/100 result is a model failure, not a scoring-parser artifact</h2>
+        <p>A fresh host rerun reproduced 0/100 exact fixture answers for both F32 and INT8-stored outputs, alongside 77/100 raw completion agreement. All 100 F32 and all 100 INT8-stored completions contain no numeric answer span; the scorer compares the complete normalized completion, so answer-span extraction cannot explain this result.</p>
+        <div class="grid">
+          <article class="panel">
+            <h3>Prompt, training, and decoding check</h3>
+            <p>The pinned Seed 7331 checkpoint and verifier use the same 320-token BPE codec and model configuration. Inference retains BOS, removes the encoded prompt EOS, uses greedy argmax for at most 16 tokens, then streams decoded BPE output. The pilot trained next-token prediction for 80 steps on a small project-authored prose corpus; it was not instruction-tuned. No demonstrated framing or decode mismatch explains the repetitive answers.</p>
+          </article>
+          <article class="panel">
+            <h3>Ten traced failures</h3>
+            <p>The diagnostic trace records each prompt’s UTF-8 bytes and BPE IDs, per-step top logits and margins, F32/INT8-stored raw text, and numeric-candidate scan. These host comparisons do not call MathCore or ProofGate; their validator disposition is therefore unavailable, not rejected.</p>
+          </article>
+        </div>
+        <p>This does not contradict the historical direct UTF-8 395/528 frozen-validation score: that was a different model, task, and validation split. The 4 December BPE 19/20 result measures raw output agreement, not correctness. Neither is fresh held-out evidence. No held-out data or training was used for this audit.</p>
+        <p><a href="./data/2026-12-16-ten-case-correctness-trace.json">Download ten-case input-to-logit trace</a> · <a href="./data/2026-12-16-correctness-checkpoint-manifest.json">Verify checkpoint and artifact hashes</a></p>
+        <p class="notice">WebGPU code contains WGSL projection shaders, but this browser had no WebGPU adapter: no shader pipeline compiled, no GPU dispatch occurred, and no GPU inference or parity result is claimed.</p>
+      </section>
       <section id="current-research-plan" class="panel" aria-labelledby="current-research-plan-title" data-testid="current-research-plan-static">
         <p class="kicker">15 December 2026 · consolidation checkpoint · research plan follows</p>
         <h2 id="current-research-plan-title">Two equal tracks toward useful, verified offline inference</h2>
