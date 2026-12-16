@@ -613,6 +613,267 @@ function ResearchPage() {
           </p>
         </section>
         <section
+          id="show-your-work-standard"
+          className="mx-auto max-w-[1120px] px-5 pb-6 md:px-12"
+          aria-labelledby="show-your-work-standard-title"
+          data-testid="show-your-work-standard"
+        >
+          <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-cyan">
+              Evidence contract · applied retrospectively
+            </p>
+            <h2 id="show-your-work-standard-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              Show your work
+            </h2>
+            <p className="mt-3 max-w-4xl leading-7 text-morgan-muted">
+              Every Archon change must state the original problem, hypothesis,
+              exact method, worked example, shapes and units, reference and
+              changed code, test commands and counts, expected versus measured
+              results, failures, limits, build identity, and artifact hashes.
+              Missing measurements stay N/A. Raw model outputs stay separate
+              from MathCore and ProofGate dispositions; “not invoked” is not
+              “rejected”.
+            </p>
+            <ul className="mt-4 grid gap-3 text-sm leading-6 text-morgan-muted sm:grid-cols-2">
+              <li className="border border-morgan-line bg-morgan-page p-3">
+                Use existing Evidence, Labs, Math, and dated artifacts. Do not
+                add another evidence engine.
+              </li>
+              <li className="border border-morgan-line bg-morgan-page p-3">
+                Before future claims, require matched controls, explicit
+                acceptance tests, and provenance for UTF-8 learning, patches,
+                ragged INT8, WebGPU, and model cartridges.
+              </li>
+            </ul>
+            <details
+              id="show-work-correctness"
+              className="mt-4 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted"
+              data-testid="show-work-correctness"
+            >
+              <summary className="cursor-pointer font-semibold text-morgan-ink">
+                77/100 raw agreement is not 0/100 answer accuracy
+              </summary>
+              <p className="mt-3">
+                <strong>Problem and audit question:</strong> determine whether
+                the 0/100 diagnostic result came from answer extraction or
+                model behavior. This was a retrospective question, not a
+                preregistered hypothesis. NFKC-normalizes and case-folds, trims
+                edges, removes leading/trailing non-word characters and
+                underscores, then collapses whitespace. The scorer uses
+                <code> exact(s,e) = 1 iff Decimal(N(raw)) == Decimal(N(expected))</code>;
+                if Decimal parsing fails, it compares normalized full strings.
+                It never extracts a numeric span.
+              </p>
+              <p className="mt-2">
+                <strong>Worked examples:</strong> expected <code>5</code> with
+                raw <code>5</code> passes; raw <code>answer: 5</code> fails.
+                In trace <code>g4lo-01</code>, the prompt is 42 UTF-8 bytes and
+                39 BPE IDs. At the first generation step, the 320-logit vector
+                ranks token 275 (<code>ed </code>, 9.6087) over token 97
+                (<code>a</code>, 9.4607); the margin is
+                <code>9.6087 - 9.4607 = 0.1480</code>. The first piece then
+                repeats to the 16-token cap.
+              </p>
+              <p className="mt-2">
+                <strong>Observed versus expected:</strong> 77/100 raw F32 /
+                INT8-stored completions agreed, but each scored 0/100 against
+                the independent expected-answer fixtures; block-only INT8 also
+                scored 0/100. No numeric span appeared in 100/100 F32 and
+                100/100 INT8-stored outputs. The block-only span count was not
+                separately measured. The cause of the model failure remains
+                unknown.
+              </p>
+              <p className="mt-2">
+                <strong>Shapes and units:</strong> prompt <code>[42]</code>
+                bytes, input <code>[1,39]</code> token IDs, each step
+                <code>[1,1,320]</code> dimensionless logits, output
+                <code>[0..16]</code> token IDs and raw UTF-8 text. The ten-case
+                trace preserves bytes, token IDs, top-three logits, raw outputs,
+                and scores. This verifier calls neither MathCore nor ProofGate;
+                both dispositions are “not invoked”.
+              </p>
+              <p className="mt-2">
+                <strong>Reference paths:</strong>{" "}
+                <code>archon/verify_public_bpe_bundles.py</code>,{" "}
+                <code>archon/trace_dec16_correctness_failures.py</code>, and{" "}
+                <code>lib/archon-inference/src/browser/runtime.ts</code>.
+                Commands:{" "}
+                <code>./.pythonlibs/bin/python -m archon.verify_public_bpe_bundles --json-out /tmp/archon-dec16-correctness-rerun.json</code>
+                (100 prompts) and{" "}
+                <code>./.pythonlibs/bin/python -m archon.trace_dec16_correctness_failures</code>
+                (10 traces), both passed. The scorer emits no unit-test count.
+                The 4 December 19/20 is raw agreement; the frozen direct UTF-8
+                395/528 is another model and split.
+              </p>
+              <p className="mt-2">
+                <strong>Provenance:</strong> source checkpoint{" "}
+                <code>ffedccf091ec</code>, preview{" "}
+                <code>ffedccf091ec-clean</code>. Trace SHA-256{" "}
+                <code>de37d523cee437c7c19b9e352329ded167d757a443cf181675e64f191a8724d0</code>;
+                the 100-prompt audit SHA-256 is{" "}
+                <code>1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05</code>.
+              </p>
+              <p className="mt-2">
+                <a className="text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-ten-case-correctness-trace.json`}>
+                  Open raw trace and intermediate logits
+                </a>
+              </p>
+            </details>
+            <details
+              id="show-work-rollback"
+              className="mt-3 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted"
+              data-testid="show-work-rollback"
+            >
+              <summary className="cursor-pointer font-semibold text-morgan-ink">
+                Offline rollback: the test driver missed an inactive tab
+              </summary>
+              <p className="mt-3">
+                <strong>Problem and hypothesis:</strong> the offline suite
+                timed out while rolling back an 8/16-token patch. The driver
+                hypothesis was that it sent pointer input to a newly created,
+                inactive browser target; instrumentation recorded zero clicks
+                before the fix.
+              </p>
+              <p className="mt-2">
+                <strong>Expected transition:</strong> cap
+                <code>8/16 tokens → 16/16 tokens</code>, active patch
+                <code>none</code>. The test now activates the CDP target,
+                scrolls immediately, checks the button hit target, and waits
+                for the worker's idle boundary. The PWA suite passed; both model
+                outputs returned to 16 tokens and, after removing only
+                browser-timing text, matched their online baseline completions.
+                The event journal says “Returned to baseline”.
+              </p>
+              <p className="mt-2">
+                <strong>Changed and reference paths:</strong>{" "}
+                <code>artifacts/archon-site/scripts/test-pwa-preview.mjs</code>
+                changed; runtime behavior remains in{" "}
+                <code>artifacts/archon-site/src/components/dynamic-patching-lab.tsx</code>.
+                Test: <code>pnpm --filter @workspace/archon-site run test:pwa</code>
+                passed across 16 route/viewport/script configurations plus
+                online/offline model and rollback flows. The runner does not
+                report an aggregate assertion count. No application cap or
+                rollback rule changed; no MathCore or ProofGate disposition
+                applies.
+              </p>
+            </details>
+            <details
+              id="show-work-canaries"
+              className="mt-3 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted"
+              data-testid="show-work-canaries"
+            >
+              <summary className="cursor-pointer font-semibold text-morgan-ink">
+                Synthetic gate canaries test decisions, not science
+              </summary>
+              <p className="mt-3">
+                <strong>Rules:</strong>{" "}
+                <code>STOP</code> if <code>known_violation_count &gt; 0</code>;
+                synthetic <code>UNLOCK</code> requires{" "}
+                <code>quality_improvement &gt;= 1</code> and zero violations,
+                with integrity and budgets satisfied; otherwise iterate or
+                stop under the remaining checks. Precedence is{" "}
+                <code>STOP &gt; UNLOCK &gt; ITERATE</code>.
+              </p>
+              <p className="mt-2">
+                <strong>Worked example:</strong>{" "}
+                <code>{`{quality_improvement: 1, known_violation_count: 1}`}</code>
+                returns <code>STOP-KNOWN-VIOLATION</code>, with execution
+                authorization false. These are synthetic gate values, not
+                scientific units. The source JSON's zero energy / zero training
+                entries are synthetic fixture inputs, not measurements; actual
+                joules, training, memory, and wall time remain N/A.
+              </p>
+              <p className="mt-2">
+                <strong>Observed:</strong> PASS→UNLOCK, insufficient
+                improvement→ITERATE, violation→STOP, conflict→STOP, missing
+                metric→ITERATE, and missing budget measurement→ITERATE. The
+                30 ablation engine/canary tests passed; no canary authorizes
+                execution. Neither MathCore nor ProofGate was invoked; this
+                is synthetic gate behavior, not model output. ABL-0001 remains
+                draft and H001–H005 remain untested.
+              </p>
+              <p className="mt-2">
+                <strong>Reference paths:</strong>{" "}
+                <code>evals/ablation/canaries.py</code>,{" "}
+                <code>evals/ablation/engine.py</code>, and{" "}
+                <code>archon/tests/test_ablation_canaries.py</code>. Canary
+                report SHA-256{" "}
+                <code>fea5d96920c0bba243e6e937f17c2de8bbdafa288dfd2db833ebf10fad5febda</code>.
+              </p>
+              <p className="mt-2">
+                <a className="text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-abl-0001-canary.json`}>
+                  Inspect synthetic canary inputs and outcomes
+                </a>
+              </p>
+            </details>
+            <details
+              id="show-work-webgpu"
+              className="mt-3 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted"
+              data-testid="show-work-webgpu"
+            >
+              <summary className="cursor-pointer font-semibold text-morgan-ink">
+                WebGPU source exists; this browser did not dispatch
+              </summary>
+              <p className="mt-3">
+                <strong>Reference equation:</strong>{" "}
+                <code>y[i,j] = Σ(k) x[i,k] × W[j,k]</code>, with input
+                <code>[M,K]</code>, row-major weights <code>[N,K]</code>, and
+                output <code>[M,N]</code>. If dispatch occurs, each finite
+                element must satisfy{" "}
+                <code>|GPU - CPU| &lt;= 1e-4 + 1e-4 × |CPU|</code>.
+              </p>
+              <p className="mt-2">
+                At CPU value 2.0, the illustrative bound is 0.0003, so 2.0002
+                would pass. This example is not a GPU result. In Chrome 159 at
+                390 CSS px, no adapter was available: the shader was not
+                compiled, no GPU output shape was observed, dispatch and parity
+                are unmeasured, and GPU inference did not occur. F32 and
+                INT8-stored CPU fallback completed; timing, GPU memory, energy,
+                and iPhone telemetry remain null.
+              </p>
+              <p className="mt-2">
+                <strong>Reference paths:</strong>{" "}
+                <code>lib/archon-inference/src/browser/webgpu-linear.ts</code>,
+                <code>lib/archon-inference/src/browser/runtime.ts</code>, and{" "}
+                <code>artifacts/archon-site/src/workers/webgpu-forward-verification-worker.ts</code>.
+                The test command was{" "}
+                <code>pnpm --filter @workspace/archon-site run test:webgpu-browser</code>;
+                it passed as an availability-aware test with no browser errors.
+                No GPU assertion count is reported.
+              </p>
+              <p className="mt-2">
+                <a className="text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}labs/#webgpu-forward-lab`}>
+                  Open the existing WebGPU Labs control
+                </a>
+                {" · "}
+                <a className="text-morgan-cyan underline underline-offset-4" href="../build-info.json">
+                  Inspect current commit, build date, and artifact hashes
+                </a>
+              </p>
+            </details>
+            <nav className="mt-4 flex flex-wrap gap-3" aria-label="Show-your-work records">
+              <a
+                className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"
+                href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-show-your-work-record.json`}
+              >
+                Download structured work record
+              </a>
+              <a
+                className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"
+                href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-show-your-work-manifest.json`}
+              >
+                Verify source and artifact hashes
+              </a>
+            </nav>
+            <p className="mt-3 text-sm leading-6 text-morgan-muted">
+              No training or held-out data was used. The 55-checkpoint queue
+              and hybrid seeds remain locked. The full development record
+              describes the minimum matched controls for future UTF-8 learning,
+              patches, ragged INT8, WebGPU, and cartridges.
+            </p>
+          </div>
+        </section>
+        <section
           id="december-16-correctness-audit"
           className="mx-auto max-w-[1120px] px-5 pb-6 md:px-12"
           aria-labelledby="december-16-correctness-audit-title"

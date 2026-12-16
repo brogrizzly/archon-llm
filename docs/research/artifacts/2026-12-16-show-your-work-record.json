@@ -1,0 +1,387 @@
+{
+  "schema": "archon.show-your-work-record.v1",
+  "date": "2026-12-16",
+  "source_checkpoint": {
+    "commit": "ffedccf091ec92e7a18ca2a38eed36d740ee4201",
+    "build_identity": "ffedccf091ec-clean"
+  },
+  "heldout_test_used": false,
+  "training_performed": false,
+  "queue_status": {
+    "checkpoints_55_through_2400_steps": "locked",
+    "hybrid_seeds_77_88_99_101_111": "locked",
+    "deployment": "not performed",
+    "github_push": "not performed"
+  },
+  "records": [
+    {
+      "id": "dec16-bpe-answer-correctness",
+      "classification": "measured retrospective diagnostic",
+      "problem": "The expanded host comparison reported 77/100 raw F32/INT8-stored completion agreement, while a separate exact fixture scorer returned 0/100 answers.",
+      "hypothesis": {
+        "statement": "The zero score might be caused by answer extraction or prompt/training/decode framing rather than by the model outputs.",
+        "preregistered": false,
+        "test": "Inspect the exact scorer, prompt bytes and token IDs, per-step top logits, raw completions, and numeric-answer spans for the fixed diagnostic prompts.",
+        "result": "The scorer compares the complete normalized completion. All 100 F32 and all 100 INT8-stored completions lacked a numeric answer span. No framing or decode mismatch was demonstrated; the failure cause remains unisolated."
+      },
+      "method": {
+        "normalization": "N(s) = collapse whitespace after NFKC normalization, case-folding, trimming, and removal of leading/trailing whitespace, non-word characters, and underscores.",
+        "score_equation": "exact(s,e) = 1 iff Decimal(N(s)) == Decimal(N(e)); if Decimal parsing fails, exact(s,e) = 1 iff N(s) == N(e).",
+        "accuracy_equation": "accuracy = sum(exact(s_i,e_i) for i=1..n) / n.",
+        "assumptions": [
+          "Expected values come from fixed independent synthetic fixture definitions, not from model outputs.",
+          "This is diagnostic validation, not untouched final-test evidence.",
+          "A raw-output agreement count is not an answer-accuracy measure.",
+          "No model chain-of-thought or private reasoning is collected; token IDs, selected logit values, and raw completions are the inspectable trace."
+        ],
+        "worked_example": {
+          "expected": "5",
+          "raw_completion_that_scores_true": "5",
+          "raw_completion_that_scores_false": "answer: 5",
+          "reason": "The whole normalized string 'answer: 5' is not a Decimal and is not equal to '5'; this scorer does not extract a numeric span."
+        },
+        "intermediate_example": {
+          "case_id": "g4lo-01",
+          "prompt_utf8_bytes": 42,
+          "input_bpe_ids": 39,
+          "expected_answer": "5",
+          "first_generated_step_logits_shape": [320],
+          "top_1": {
+            "token_id": 275,
+            "piece": "ed ",
+            "logit": 9.6087
+          },
+          "top_2": {
+            "token_id": 97,
+            "piece": "a",
+            "logit": 9.4607
+          },
+          "top_1_minus_top_2_logit_margin": 0.148,
+          "observed_completion_pattern": "The selected 'ed ' piece repeats to the 16-token generation cap."
+        },
+        "shapes_and_units": {
+          "prompt": {
+            "shape": "[42] for the worked case",
+            "unit": "UTF-8 byte"
+          },
+          "model_input": {
+            "shape": "[1, 39] for the worked case",
+            "unit": "BPE token ID"
+          },
+          "per_step_logits": {
+            "shape": "[1, 1, 320]",
+            "unit": "dimensionless model logit"
+          },
+          "generated_output": {
+            "shape": "[0..16] token IDs",
+            "unit": "BPE token"
+          },
+          "raw_completion": {
+            "shape": "UTF-8 string",
+            "unit": "text"
+          }
+        }
+      },
+      "expected_vs_measured": {
+        "preregistered_accuracy_threshold": null,
+        "independent_expected_answer_source": "fixed synthetic fixture definitions",
+        "diagnostic_prompt_count": 100,
+        "raw_f32_int8_stored_completion_agreement": "77/100",
+        "f32_exact_answers": "0/100",
+        "int8_stored_exact_answers": "0/100",
+        "block_only_int8_exact_answers": "0/100",
+        "numeric_answer_spans": {
+          "f32": "0/100",
+          "int8_stored": "0/100",
+          "block_only_int8": null
+        },
+        "raw_outputs_artifact": "artifacts/archon-site/public/evidence/data/2026-12-16-ten-case-correctness-trace.json",
+        "mathcore_disposition": "not_invoked",
+        "proofgate_disposition": "not_invoked"
+      },
+      "reference_and_source_paths": [
+        "archon/verify_public_bpe_bundles.py",
+        "archon/trace_dec16_correctness_failures.py",
+        "lib/archon-inference/src/browser/runtime.ts",
+        "artifacts/archon-site/src/App.tsx",
+        "artifacts/archon-site/public/evidence/index.html"
+      ],
+      "verification": {
+        "commands": [
+          "./.pythonlibs/bin/python -m archon.verify_public_bpe_bundles --json-out /tmp/archon-dec16-correctness-rerun.json",
+          "./.pythonlibs/bin/python -m archon.trace_dec16_correctness_failures"
+        ],
+        "status": "passed",
+        "prompt_count": 100,
+        "trace_case_count": 10,
+        "assertion_count": null
+      },
+      "failures_and_limits": [
+        "The exact-answer result is a model failure on this diagnostic set; it is not explained by answer-span extraction.",
+        "The reason for the repetitive continuation was not isolated by a controlled training or decoding intervention.",
+        "The December 4 BPE 19/20 result is historical raw-output agreement, not accuracy.",
+        "The frozen direct UTF-8 395/528 result is a different model, task, and validation split.",
+        "No held-out data was read, no training was run, and the 55-checkpoint queue and hybrid seeds remain locked."
+      ],
+      "artifact_sha256": {
+        "ten_case_trace": "de37d523cee437c7c19b9e352329ded167d757a443cf181675e64f191a8724d0",
+        "100_prompt_int8_drift_audit": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05",
+        "frozen_11_seed_validation": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4",
+        "seed55_historical_comparison": "42ad6a4ac002156826f336336bbd1b44d17f7d9bf356c8806f3232b493cc51e4"
+      }
+    },
+    {
+      "id": "dec16-offline-rollback-driver",
+      "classification": "browser regression test repair",
+      "problem": "The offline PWA test timed out waiting for a lowered dynamic-patch token cap to roll back.",
+      "hypothesis": {
+        "statement": "The failure is caused by the browser driver clicking a newly created but inactive CDP target, not by the app's rollback logic.",
+        "preregistered": false,
+        "test": "Record the target ID, activate the target, scroll the enabled rollback control into view, hit-test it, count the click, and wait for the worker idle boundary.",
+        "result": "The pre-fix click count was zero. After target activation and immediate scrolling, the full PWA suite passed without changing application cap or rollback code."
+      },
+      "method": {
+        "state_invariant": "rollback(active_patch=cap_8_of_16) -> active_patch=none and runtime_cap=16_of_16 tokens.",
+        "assumptions": [
+          "The cap unit is generated BPE token, not bytes or characters.",
+          "Browser timing fields are volatile and excluded from completion equality comparisons.",
+          "This is a browser-driver regression fix, not a model or safety gate change."
+        ],
+        "worked_example": {
+          "before": "Active runtime cap 8/16 tokens.",
+          "action": "Activate the offline tab and click the enabled rollback control.",
+          "after": "Active patch none; runtime cap 16/16 tokens; both variants generated 16 tokens."
+        },
+        "inputs_and_outputs": {
+          "driver_input": "CDP target ID plus CSS selector [data-testid=\"rollback-dynamic-patch\"]",
+          "application_state_input": "active patch and generation cap",
+          "observed_output": "click count, active patch state, cap text, raw generated completion, and journal event",
+          "units": "cap and output length are BPE token counts"
+        },
+        "raw_output_handling": "The PWA regression compares full F32 and INT8-stored continuation text before and after rollback after removing only volatile browser timing. It does not create a MathCore or ProofGate disposition."
+      },
+      "expected_vs_measured": {
+        "expected": "The rollback click fires; active patch returns to none; cap returns to 16/16; raw outputs match the baseline apart from timing.",
+        "measured": "The post-fix PWA test passed; both variants returned to 16 generated tokens, the event journal recorded Returned to baseline, and timing-normalized raw continuations matched.",
+        "runtime_cap_tokens": {
+          "patched": 8,
+          "immutable_baseline": 16
+        },
+        "pre_fix_click_count": 0,
+        "post_fix_click_count": null,
+        "post_fix_rollback_state_observed": true,
+        "mathcore_disposition": "not_invoked",
+        "proofgate_disposition": "not_invoked"
+      },
+      "reference_and_changed_paths": [
+        "artifacts/archon-site/scripts/test-pwa-preview.mjs",
+        "artifacts/archon-site/src/components/dynamic-patching-lab.tsx"
+      ],
+      "verification": {
+        "command": "pnpm --filter @workspace/archon-site run test:pwa",
+        "status": "passed",
+        "route_matrix": "4 routes × 2 viewport widths × JavaScript enabled/disabled = 16 route configurations",
+        "additional_flow_assertions": "online/offline generation, saved-weight integrity, patch activation, rollback, and corrupt-patch recovery",
+        "assertion_count": null
+      },
+      "failures_and_limits": [
+        "The original failure was in the test harness's target activation and pointer delivery.",
+        "No production app cap or rollback rule was weakened or changed.",
+        "The PWA suite does not report a single aggregate assertion count.",
+        "No physical iPhone or Safari run is implied."
+      ],
+      "source_test_build_identity": "ffedccf091ec-clean"
+    },
+    {
+      "id": "dec16-ablation-gate-canaries",
+      "classification": "synthetic decision-mechanics test",
+      "problem": "Verify the existing deterministic gate's output ordering and fail-closed behavior without registering or executing an experiment.",
+      "hypothesis": {
+        "statement": "Synthetic inputs exercise STOP > UNLOCK > ITERATE, while UNLOCK remains eligibility for human review and never authorizes execution.",
+        "preregistered": false,
+        "test": "Evaluate known-violation, minimum-improvement, missing-measurement, conflicting-rule, forged-authorization, malformed-schema, and corrupted-ledger cases.",
+        "result": "The synthetic PASS, ITERATE, STOP, and conflicting STOP/UNLOCK fixtures returned the configured results; every canary reported execution_authorized=false."
+      },
+      "method": {
+        "synthetic_stop_rule": "STOP if known_violation_count > 0.",
+        "synthetic_unlock_rules": "UNLOCK only if quality_improvement >= 1 and known_violation_count == 0, integrity and budgets pass, and required observations are present.",
+        "precedence": "STOP > UNLOCK > ITERATE.",
+        "assumptions": [
+          "quality_improvement=1 is a synthetic gate value with no scientific unit or observed model meaning.",
+          "known_violation_count is a synthetic count.",
+          "Resource values in the original canary JSON, including 0 energy joules and 0 training steps, are fixture inputs only and are not measurements."
+        ],
+        "worked_example": {
+          "synthetic_metrics": {
+            "quality_improvement": 1,
+            "known_violation_count": 1
+          },
+          "decision": "STOP",
+          "rule_id": "STOP-KNOWN-VIOLATION",
+          "execution_authorized": false
+        },
+        "inputs_and_outputs": {
+          "metrics_shape": "mapping from registered metric ID to finite number or null",
+          "budget_shape": "mapping from budget name to synthetic or observed value with declared units",
+          "decision_output": "one of STOP, UNLOCK, ITERATE plus reasons and execution_authorized",
+          "actual_energy_joules": null,
+          "actual_training_steps": null,
+          "actual_peak_memory_bytes": null,
+          "actual_wall_clock_ms": null
+        }
+      },
+      "expected_vs_measured": {
+        "pass_case": "quality_improvement=1, known_violation_count=0 -> UNLOCK",
+        "iterate_case": "quality_improvement=0, known_violation_count=0 -> ITERATE",
+        "stop_case": "quality_improvement=1, known_violation_count=1 -> STOP",
+        "conflict_case": "simultaneous STOP and unlock eligibility -> STOP",
+        "missing_metric": "ITERATE",
+        "missing_budget_observation": "ITERATE",
+        "execution_authorized": false,
+        "mathcore_disposition": "not_invoked",
+        "proofgate_disposition": "not_invoked",
+        "scientific_validation": false,
+        "heldout_test_used": false
+      },
+      "reference_and_source_paths": [
+        "evals/ablation/canaries.py",
+        "evals/ablation/engine.py",
+        "evals/ablation/registry.json",
+        "archon/tests/test_ablation_canaries.py",
+        "archon/tests/test_ablation_engine.py"
+      ],
+      "verification": {
+        "commands": [
+          "./.pythonlibs/bin/python -m evals.ablation.canaries",
+          "./.pythonlibs/bin/python -m unittest archon.tests.test_ablation_canaries archon.tests.test_ablation_engine -v"
+        ],
+        "unit_test_count": 30,
+        "status": "passed"
+      },
+      "failures_and_limits": [
+        "Canaries are not model evaluation or scientific validation.",
+        "ABL-0001 remains draft; H001-H005 remain untested.",
+        "The local event hash chain is not tamper-proof and the engine does not authenticate human identity.",
+        "The 55-checkpoint queue remains locked; no held-out data or training was used."
+      ],
+      "artifact_sha256": {
+        "canary_report": "fea5d96920c0bba243e6e937f17c2de8bbdafa288dfd2db833ebf10fad5febda",
+        "frozen_baseline": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4",
+        "ablation_registry": "f4eb061eb1d48a778e7fe565941287c18f678e882a4a8fcf9dda88d501959e81"
+      },
+      "source_test_build_identity": "ffedccf091ec-clean"
+    },
+    {
+      "id": "dec16-webgpu-adapter-availability",
+      "classification": "browser device-availability check",
+      "problem": "Distinguish WGSL code in the repository from shader compilation, GPU dispatch, CPU parity, and end-to-end GPU inference in the tested browser.",
+      "hypothesis": {
+        "statement": "Default headless Chrome may return a usable WebGPU adapter and run the optional forward check.",
+        "preregistered": false,
+        "test": "Request a real adapter in Chrome 159 at a 390 CSS-pixel viewport; report availability, pipeline status, dispatch and parity separately.",
+        "result": "No adapter was available. No WGSL pipeline was compiled and no GPU dispatch, parity, or GPU inference occurred."
+      },
+      "method": {
+        "projection_reference_equation": "y[i,j] = sum(k=0..K-1, x[i,k] * W[j,k])",
+        "parity_acceptance_if_dispatched": "|GPU - CPU| <= 1e-4 + 1e-4 * |CPU| for each finite output element.",
+        "assumptions": [
+          "Projection weights are row-major with shape [N,K]; inputs have shape [M,K]; outputs have shape [M,N].",
+          "The INT8-stored path decodes signed bytes and row scales into FP32 arithmetic; it is not native INT8 arithmetic.",
+          "The parity equation is the registered code-path threshold, not a result from the unavailable-adapter run."
+        ],
+        "worked_example_illustrative_only": {
+          "cpu_reference_value": 2.0,
+          "absolute_tolerance": 0.0001,
+          "relative_tolerance": 0.0001,
+          "allowed_difference": 0.0003,
+          "candidate_value_that_would_pass": 2.0002,
+          "status": "illustrative arithmetic only; no GPU value was observed"
+        },
+        "shapes_and_units": {
+          "contract_input": "[M,K] FP32 activation values",
+          "contract_weights": "[N,K] row-major F32 or signed INT8 bytes plus row scales",
+          "contract_output": "[M,N] FP32 values",
+          "gpu_input_shape_observed": null,
+          "gpu_output_shape_observed": null,
+          "wall_clock_ms": null,
+          "gpu_memory_bytes": null,
+          "energy_joules": null,
+          "physical_iphone_telemetry": null
+        }
+      },
+      "expected_vs_measured": {
+        "adapter_available": false,
+        "wgsl_source_present": true,
+        "shader_pipeline_compiled": false,
+        "gpu_dispatch_occurred": false,
+        "gpu_parity_result": null,
+        "end_to_end_gpu_inference": false,
+        "mathcore_disposition": "not_invoked",
+        "proofgate_disposition": "not_invoked",
+        "cpu_fallback_inference": "completed for F32 and INT8-stored paths",
+        "browser_errors": [],
+        "assertion_count": null
+      },
+      "reference_and_source_paths": [
+        "lib/archon-inference/src/browser/webgpu-linear.ts",
+        "lib/archon-inference/src/browser/runtime.ts",
+        "lib/archon-inference/test/webgpu-linear.test.ts",
+        "artifacts/archon-site/src/workers/webgpu-forward-verification-worker.ts",
+        "artifacts/archon-site/src/components/webgpu-forward-lab.tsx",
+        "artifacts/archon-site/scripts/test-webgpu-forward-browser.mjs",
+        "docs/research/2026-12-15-webgpu-forward-path-prototype.md"
+      ],
+      "verification": {
+        "command": "pnpm --filter @workspace/archon-site run test:webgpu-browser",
+        "browser": "Chrome/159.0.8154.58",
+        "viewport_css_px": 390,
+        "status": "passed as an availability-aware test",
+        "gpu_dispatch_count": null
+      },
+      "failures_and_limits": [
+        "WGSL source presence is not evidence of compilation or execution.",
+        "This run cannot confirm shader correctness because the adapter path was not reached.",
+        "A separate December 15 SwiftShader software-adapter report is not a physical GPU or iPhone result.",
+        "No performance, memory, energy, accuracy, or device claim is inferred."
+      ],
+      "artifact_references": [
+        "docs/research/2026-12-15-webgpu-forward-path-prototype.md",
+        "artifacts/archon-site/public/evidence/data/2026-12-16-correctness-checkpoint-manifest.json"
+      ],
+      "source_test_build_identity": "ffedccf091ec-clean"
+    }
+  ],
+  "future_claim_gates": [
+    {
+      "area": "direct UTF-8 learning",
+      "minimum_control": "matched BPE baseline on identical data, split, seed set, training budget, model-size accounting, and evaluation",
+      "acceptance_evidence": "preregistered answer and abstention criteria, tokenizer provenance, per-seed outputs, and held-out isolation"
+    },
+    {
+      "area": "dynamic patching",
+      "minimum_control": "same pinned model and prompt set with no patch versus one patch at a time",
+      "acceptance_evidence": "before/after raw outputs, independent correctness checks, explicit activation/rollback assertions, patch/base hashes, and no claim of authenticated authority"
+    },
+    {
+      "area": "ragged INT8",
+      "minimum_control": "identical tensors against dense-padded and scalar references with shape, mask, offsets, seed, dtype, and operation held constant",
+      "acceptance_evidence": "finite-value and parity checks, representation bytes separated from scratch/peak memory, deterministic fixtures, and explicit backend status"
+    },
+    {
+      "area": "WebGPU",
+      "minimum_control": "same weights, inputs, decoding settings, and prompt against the independent CPU reference",
+      "acceptance_evidence": "real adapter, compiled pipeline, actual dispatch and completion, per-layer parity, end-to-end output, observed timing/allocation or null, and CPU fallback status"
+    },
+    {
+      "area": "model cartridges",
+      "minimum_control": "same prompts and runtime with a pinned baseline cartridge versus one candidate cartridge",
+      "acceptance_evidence": "source and artifact hashes, license, offline integrity, bounded load/unload/rollback tests, raw output agreement separated from accuracy, and measured resource fields or null"
+    }
+  ],
+  "manifest_policy": {
+    "external_manifest": "2026-12-16-show-your-work-manifest.json",
+    "manifest_self_hash": "omitted to avoid self-reference",
+    "missing_measurements": "null",
+    "synthetic_values": "labelled synthetic; never reported as measurements"
+  }
+}

@@ -79,6 +79,47 @@
         <p>Held-out data was not used. The frozen 11-seed baseline and Seed 55 historical artifacts remain unchanged. Browser-stage timing, physical iPhone evidence, and all training remain pending.</p>
         <p><a href="./data/2026-12-16-int8-drift-audit.json">Download per-prompt INT8 drift audit</a> · <a href="./data/2026-12-16-abl-0001-canary.json">Download synthetic canary report</a> · <a href="./data/2026-12-16-artifact-hashes.json">Verify dated artifact hashes</a></p>
       </section>
+      <section id="show-your-work-standard" class="panel" aria-labelledby="show-your-work-standard-title" data-testid="show-your-work-standard-static">
+        <p class="kicker">Evidence contract · applied retrospectively</p>
+        <h2 id="show-your-work-standard-title">Show your work</h2>
+        <p>Every Archon change must state the original problem, hypothesis, exact method, worked example, shapes and units, reference and changed code, test commands and counts, expected versus measured results, failures, limits, build identity, and artifact hashes. Missing measurements stay N/A. Raw model outputs stay separate from MathCore and ProofGate dispositions; “not invoked” is not “rejected”.</p>
+        <ul class="grid">
+          <li class="panel">Use existing Evidence, Labs, Math, and dated artifacts. Do not add another evidence engine.</li>
+          <li class="panel">Before future claims, require matched controls, explicit acceptance tests, and provenance for UTF-8 learning, patches, ragged INT8, WebGPU, and model cartridges.</li>
+        </ul>
+        <details id="show-work-correctness" data-testid="show-work-correctness-static">
+          <summary>77/100 raw agreement is not 0/100 answer accuracy</summary>
+          <p><strong>Problem and audit question:</strong> determine whether the 0/100 result came from answer extraction or model behavior. This was retrospective, not preregistered. NFKC-normalize and case-fold, trim edges, remove leading/trailing non-word characters and underscores, then collapse whitespace. The scorer uses <code>exact(s,e) = 1 iff Decimal(N(raw)) == Decimal(N(expected))</code>; when Decimal parsing fails, it compares normalized full strings. It does not extract a numeric span.</p>
+          <p><strong>Worked example:</strong> expected <code>5</code> with raw <code>5</code> passes; raw <code>answer: 5</code> fails. In <code>g4lo-01</code>, the prompt is 42 UTF-8 bytes and 39 BPE IDs. At the first step the 320-logit vector ranks token 275 (<code>ed </code>, 9.6087) over token 97 (<code>a</code>, 9.4607); the margin is <code>9.6087 - 9.4607 = 0.1480</code>. The first piece repeats to the 16-token cap.</p>
+          <p><strong>Shapes and units:</strong> prompt <code>[42]</code> bytes, input <code>[1,39]</code> token IDs, per-step <code>[1,1,320]</code> dimensionless logits, output <code>[0..16]</code> token IDs and raw UTF-8 text. Measured: 77/100 raw F32/INT8-stored completions agreed; exact fixture accuracy was 0/100 for F32, INT8-stored, and block-only INT8. Numeric spans were absent in 100/100 F32 and 100/100 INT8-stored outputs; the block-only span count is null. The cause remains unresolved.</p>
+          <p><strong>Reference paths:</strong> <code>archon/verify_public_bpe_bundles.py</code>, <code>archon/trace_dec16_correctness_failures.py</code>, and <code>lib/archon-inference/src/browser/runtime.ts</code>. <code>./.pythonlibs/bin/python -m archon.verify_public_bpe_bundles --json-out /tmp/archon-dec16-correctness-rerun.json</code> passed (100 prompts); <code>./.pythonlibs/bin/python -m archon.trace_dec16_correctness_failures</code> passed (10 traces). MathCore and ProofGate were not invoked. December 4 19/20 is raw agreement; frozen direct UTF-8 395/528 is another model and split.</p>
+          <p><strong>Provenance:</strong> source <code>ffedccf091ec</code>, preview <code>ffedccf091ec-clean</code>. Trace SHA-256 <code>de37d523cee437c7c19b9e352329ded167d757a443cf181675e64f191a8724d0</code>; 100-prompt audit SHA-256 <code>1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05</code>.</p>
+          <p><a href="./data/2026-12-16-ten-case-correctness-trace.json">Open raw completions and intermediate logits</a></p>
+        </details>
+        <details id="show-work-rollback" data-testid="show-work-rollback-static">
+          <summary>Offline rollback: the test driver missed an inactive tab</summary>
+          <p><strong>Hypothesis:</strong> the offline timeout came from pointer input sent to an inactive CDP target. Instrumentation recorded zero clicks while the button remained enabled.</p>
+          <p><strong>Expected state:</strong> <code>8/16 tokens → 16/16 tokens</code>, with active patch <code>none</code>. The test now activates the target, scrolls immediately, checks the hit target, then waits for the inference worker's idle boundary. PWA passed: both variants returned to 16 generated tokens, timing-normalized completion text matched the online baseline, and the journal recorded “Returned to baseline.”</p>
+          <p><strong>Changed/reference paths:</strong> <code>artifacts/archon-site/scripts/test-pwa-preview.mjs</code> changed; runtime remains in <code>artifacts/archon-site/src/components/dynamic-patching-lab.tsx</code>. <code>pnpm --filter @workspace/archon-site run test:pwa</code> passed across 16 route/viewport/script configurations and online/offline flows; the runner does not report an aggregate assertion count. No app cap or rollback rule changed. MathCore and ProofGate were not invoked.</p>
+        </details>
+        <details id="show-work-canaries" data-testid="show-work-canaries-static">
+          <summary>Synthetic gate canaries test decisions, not science</summary>
+          <p><strong>Rules:</strong> <code>STOP</code> if <code>known_violation_count &gt; 0</code>; synthetic <code>UNLOCK</code> requires <code>quality_improvement &gt;= 1</code> and zero violations, with integrity and budgets satisfied; otherwise iterate or stop under the remaining checks. Precedence is <code>STOP &gt; UNLOCK &gt; ITERATE</code>.</p>
+          <p><strong>Worked example:</strong> <code>{quality_improvement: 1, known_violation_count: 1}</code> returns <code>STOP-KNOWN-VIOLATION</code>; execution authorization is false. Values such as zero joules or zero training steps in the canary JSON are synthetic fixture inputs, not measurements. Actual energy, training, memory, and wall time are null.</p>
+          <p><strong>Observed:</strong> PASS→UNLOCK, insufficient improvement→ITERATE, violation→STOP, conflict→STOP, missing metric→ITERATE, and missing budget→ITERATE. Thirty ablation engine/canary tests passed; no canary authorizes execution. MathCore and ProofGate were not invoked; this is synthetic gate behavior, not model output. ABL-0001 remains draft and H001–H005 remain untested.</p>
+          <p><strong>Reference paths:</strong> <code>evals/ablation/canaries.py</code>, <code>evals/ablation/engine.py</code>, and <code>archon/tests/test_ablation_canaries.py</code>. Canary report SHA-256 <code>fea5d96920c0bba243e6e937f17c2de8bbdafa288dfd2db833ebf10fad5febda</code>.</p>
+          <p><a href="./data/2026-12-16-abl-0001-canary.json">Inspect synthetic canary inputs and outcomes</a></p>
+        </details>
+        <details id="show-work-webgpu" data-testid="show-work-webgpu-static">
+          <summary>WebGPU source exists; this browser did not dispatch</summary>
+          <p><strong>Reference:</strong> <code>y[i,j] = Σ(k) x[i,k] × W[j,k]</code>, input <code>[M,K]</code>, row-major weights <code>[N,K]</code>, output <code>[M,N]</code>. If dispatched, each finite element must meet <code>|GPU - CPU| &lt;= 1e-4 + 1e-4 × |CPU|</code>.</p>
+          <p>For illustration only, CPU value 2.0 gives an allowed difference of 0.0003, so 2.0002 would pass. This is not a GPU measurement. Chrome 159 at 390 CSS px had no adapter: no shader compilation, dispatch, GPU output shape, parity, or GPU inference. CPU F32 and INT8-stored fallback completed; GPU timing, memory, energy, and iPhone telemetry remain null.</p>
+          <p><strong>Reference paths:</strong> <code>lib/archon-inference/src/browser/webgpu-linear.ts</code>, <code>lib/archon-inference/src/browser/runtime.ts</code>, and <code>artifacts/archon-site/src/workers/webgpu-forward-verification-worker.ts</code>. <code>pnpm --filter @workspace/archon-site run test:webgpu-browser</code> passed as an availability-aware test with no browser errors; no GPU assertion count is reported.</p>
+          <p><a href="../labs/#webgpu-forward-lab">Open the existing WebGPU Labs control</a> · <a href="../build-info.json">Inspect current commit, build date, and artifact hashes</a></p>
+        </details>
+        <p><a href="./data/2026-12-16-show-your-work-record.json">Download structured work record</a> · <a href="./data/2026-12-16-show-your-work-manifest.json">Verify source and artifact hashes</a></p>
+        <p class="notice">No training or held-out data was used. The 55-checkpoint queue and hybrid seeds remain locked. Build identity is available from <a href="../build-info.json">build-info.json</a>.</p>
+      </section>
       <section id="december-16-correctness-audit" class="panel" aria-labelledby="december-16-correctness-audit-title" data-testid="december-16-correctness-audit-static">
         <p class="kicker">16 December 2026 · correctness and consolidation · frozen base ee492e23b1dc</p>
         <h2 id="december-16-correctness-audit-title">The 0/100 result is a model failure, not a scoring-parser artifact</h2>
