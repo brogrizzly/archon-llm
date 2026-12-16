@@ -732,17 +732,21 @@ function ResearchPage() {
                 timed out while rolling back an 8/16-token patch. The driver
                 hypothesis was that it sent pointer input to a newly created,
                 inactive browser target; instrumentation recorded zero clicks
-                before the fix.
+                before the fix. A retry after target activation alone still
+                failed with zero clicks, so that explanation was incomplete.
               </p>
               <p className="mt-2">
                 <strong>Expected transition:</strong> cap
                 <code>8/16 tokens → 16/16 tokens</code>, active patch
-                <code>none</code>. The test now activates the CDP target,
-                scrolls immediately, checks the button hit target, and waits
-                for the worker's idle boundary. The PWA suite passed; both model
-                outputs returned to 16 tokens and, after removing only
-                browser-timing text, matched their online baseline completions.
-                The event journal says “Returned to baseline”.
+                <code>none</code>. The final driver activates and brings the
+                CDP target to front, waits for document focus, scrolls
+                immediately, checks the button hit target, and waits for the
+                click event and worker idle boundary. The PWA suite passed with
+                one delivered click. Both raw outputs were{" "}
+                <code>ed ed ed ed ed ed ed ed ed ed ed ed ed ed ed ed </code>
+                (16 tokens); after removing only browser-timing text, they
+                matched their online baseline completions. The event journal
+                says “Returned to baseline”.
               </p>
               <p className="mt-2">
                 <strong>Changed and reference paths:</strong>{" "}
@@ -827,9 +831,14 @@ function ResearchPage() {
                 would pass. This example is not a GPU result. In Chrome 159 at
                 390 CSS px, no adapter was available: the shader was not
                 compiled, no GPU output shape was observed, dispatch and parity
-                are unmeasured, and GPU inference did not occur. F32 and
-                INT8-stored CPU fallback completed; timing, GPU memory, energy,
-                and iPhone telemetry remain null.
+                are unmeasured, and GPU inference did not occur. This single
+                headless-browser run measured CPU fallback full-run times of
+                61.3 ms (F32) and 50.5 ms (INT8-stored), with 378,112 and
+                100,864 retained CPU tensor bytes. It was not repeated and is
+                not total memory or an iPhone result. GPU timing, GPU memory,
+                energy, and physical telemetry remain N/A. This browser check
+                did not archive a CPU raw transcript or call MathCore or
+                ProofGate; GPU raw output is unavailable.
               </p>
               <p className="mt-2">
                 <strong>Reference paths:</strong>{" "}
@@ -851,12 +860,46 @@ function ResearchPage() {
                 </a>
               </p>
             </details>
+            <details
+              id="show-work-implementation"
+              className="mt-3 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted"
+              data-testid="show-work-implementation"
+            >
+              <summary className="cursor-pointer font-semibold text-morgan-ink">
+                How this Evidence section was implemented and checked
+              </summary>
+              <p className="mt-3">
+                <strong>Problem and method:</strong> the four findings were
+                split across dated reports. This update reuses the current
+                Evidence route, native <code>details/summary</code>, and the
+                static no-JavaScript page; it adds no runtime engine, package,
+                or user-data storage.
+              </p>
+              <p className="mt-2">
+                <strong>Files and checks:</strong>{" "}
+                <code>artifacts/archon-site/src/App.tsx</code>,{" "}
+                <code>artifacts/archon-site/public/evidence/index.html</code>,
+                and the existing release/PWA test scripts. The build identity
+                and external file hashes are linked below. The exact commands,
+                counts, outcomes, and source hashes are in the dated
+                show-your-work checkpoint.
+              </p>
+              <p className="mt-2">
+                <a className="text-morgan-cyan underline underline-offset-4" href="../build-info.json">
+                  Open the current build identity
+                </a>
+                {" · "}
+                <a className="text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-show-your-work-manifest.json`}>
+                  Verify this update's hashes
+                </a>
+              </p>
+            </details>
             <nav className="mt-4 flex flex-wrap gap-3" aria-label="Show-your-work records">
               <a
                 className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"
-                href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-show-your-work-record.json`}
+                href={`${import.meta.env.BASE_URL}evidence/data/2026-12-16-ten-case-correctness-trace.json`}
               >
-                Download structured work record
+                Open the raw ten-case trace
               </a>
               <a
                 className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"

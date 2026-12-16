@@ -27,6 +27,7 @@
       h2 { font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.2; }
       p, li, dd { max-width: 72ch; }
       .panel { margin: 1rem 0; padding: 1rem; border: 1px solid #546a76; background: #10212b; }
+      .panel code { overflow-wrap: anywhere; }
       .kicker, dt { color: #ffd85a; font-family: ui-monospace, monospace; }
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .8rem; }
       .current-update-intro { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; align-items: start; gap: 1rem; }
@@ -98,8 +99,8 @@
         </details>
         <details id="show-work-rollback" data-testid="show-work-rollback-static">
           <summary>Offline rollback: the test driver missed an inactive tab</summary>
-          <p><strong>Hypothesis:</strong> the offline timeout came from pointer input sent to an inactive CDP target. Instrumentation recorded zero clicks while the button remained enabled.</p>
-          <p><strong>Expected state:</strong> <code>8/16 tokens → 16/16 tokens</code>, with active patch <code>none</code>. The test now activates the target, scrolls immediately, checks the hit target, then waits for the inference worker's idle boundary. PWA passed: both variants returned to 16 generated tokens, timing-normalized completion text matched the online baseline, and the journal recorded “Returned to baseline.”</p>
+          <p><strong>Hypothesis:</strong> the offline timeout came from pointer input sent to an inactive CDP target. Instrumentation recorded zero clicks while the button remained enabled. A retry after target activation alone still failed with zero clicks, so that explanation was incomplete.</p>
+          <p><strong>Expected state:</strong> <code>8/16 tokens → 16/16 tokens</code>, with active patch <code>none</code>. The final driver activates and brings the target to front, waits for document focus, scrolls immediately, rechecks the hit target, and waits for the click event and worker idle boundary. PWA passed with one click: both variants returned to 16 generated tokens, raw output <code>ed ed ed ed ed ed ed ed ed ed ed ed ed ed ed ed </code> matched the online baseline after removing only timing, and the journal recorded “Returned to baseline.”</p>
           <p><strong>Changed/reference paths:</strong> <code>artifacts/archon-site/scripts/test-pwa-preview.mjs</code> changed; runtime remains in <code>artifacts/archon-site/src/components/dynamic-patching-lab.tsx</code>. <code>pnpm --filter @workspace/archon-site run test:pwa</code> passed across 16 route/viewport/script configurations and online/offline flows; the runner does not report an aggregate assertion count. No app cap or rollback rule changed. MathCore and ProofGate were not invoked.</p>
         </details>
         <details id="show-work-canaries" data-testid="show-work-canaries-static">
@@ -113,11 +114,17 @@
         <details id="show-work-webgpu" data-testid="show-work-webgpu-static">
           <summary>WebGPU source exists; this browser did not dispatch</summary>
           <p><strong>Reference:</strong> <code>y[i,j] = Σ(k) x[i,k] × W[j,k]</code>, input <code>[M,K]</code>, row-major weights <code>[N,K]</code>, output <code>[M,N]</code>. If dispatched, each finite element must meet <code>|GPU - CPU| &lt;= 1e-4 + 1e-4 × |CPU|</code>.</p>
-          <p>For illustration only, CPU value 2.0 gives an allowed difference of 0.0003, so 2.0002 would pass. This is not a GPU measurement. Chrome 159 at 390 CSS px had no adapter: no shader compilation, dispatch, GPU output shape, parity, or GPU inference. CPU F32 and INT8-stored fallback completed; GPU timing, memory, energy, and iPhone telemetry remain null.</p>
+          <p>For illustration only, CPU value 2.0 gives an allowed difference of 0.0003, so 2.0002 would pass. This is not a GPU measurement. Chrome 159 at 390 CSS px had no adapter: no shader compilation, dispatch, GPU output shape, parity, or GPU inference. This single headless-browser run measured CPU fallback full-run times of 61.3 ms (F32) and 50.5 ms (INT8-stored), with 378,112 and 100,864 retained CPU tensor bytes. It was not repeated and is not total memory or an iPhone result. GPU timing, GPU memory, energy, and physical telemetry remain N/A. The browser check did not archive a CPU raw transcript or invoke MathCore/ProofGate; GPU raw output is unavailable.</p>
           <p><strong>Reference paths:</strong> <code>lib/archon-inference/src/browser/webgpu-linear.ts</code>, <code>lib/archon-inference/src/browser/runtime.ts</code>, and <code>artifacts/archon-site/src/workers/webgpu-forward-verification-worker.ts</code>. <code>pnpm --filter @workspace/archon-site run test:webgpu-browser</code> passed as an availability-aware test with no browser errors; no GPU assertion count is reported.</p>
           <p><a href="../labs/#webgpu-forward-lab">Open the existing WebGPU Labs control</a> · <a href="../build-info.json">Inspect current commit, build date, and artifact hashes</a></p>
         </details>
-        <p><a href="./data/2026-12-16-show-your-work-record.json">Download structured work record</a> · <a href="./data/2026-12-16-show-your-work-manifest.json">Verify source and artifact hashes</a></p>
+        <details id="show-work-implementation" data-testid="show-work-implementation-static">
+          <summary>How this Evidence section was implemented and checked</summary>
+          <p><strong>Problem and method:</strong> the four findings were split across dated reports. This update reuses the current Evidence route, native <code>details/summary</code>, and static no-JavaScript page. It adds no runtime engine, package, or user-data storage.</p>
+          <p><strong>Files and checks:</strong> <code>artifacts/archon-site/src/App.tsx</code>, <code>artifacts/archon-site/public/evidence/index.html</code>, and the existing release/PWA test scripts. The build identity and external file hashes are linked below. Exact commands, counts, outcomes, and source hashes are in the dated show-your-work checkpoint.</p>
+          <p><a href="../build-info.json">Open the current build identity</a> · <a href="./data/2026-12-16-show-your-work-manifest.json">Verify this update's hashes</a></p>
+        </details>
+        <p><a href="./data/2026-12-16-ten-case-correctness-trace.json">Open the raw ten-case trace</a> · <a href="./data/2026-12-16-show-your-work-manifest.json">Verify source and artifact hashes</a></p>
         <p class="notice">No training or held-out data was used. The 55-checkpoint queue and hybrid seeds remain locked. Build identity is available from <a href="../build-info.json">build-info.json</a>.</p>
       </section>
       <section id="december-16-correctness-audit" class="panel" aria-labelledby="december-16-correctness-audit-title" data-testid="december-16-correctness-audit-static">

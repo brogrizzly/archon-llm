@@ -57,6 +57,11 @@ The separate
 preserves prior artifacts, explains why the 395/528 direct UTF-8 validation
 result is not comparable, and records that this BPE pilot was not
 instruction-tuned.
+The [show-your-work standard](docs/research/2026-12-16-show-your-work-standard.md)
+now applies to every Archon change. It uses the existing Evidence, Labs, Math,
+and dated-artifact conventions and records the December 16 correctness,
+rollback, synthetic-canary, and WebGPU availability results without adding an
+engine or turning missing measurements into zero.
 
 The homepage now introduces the research aims before the detailed evidence.
 The Labs now records browser-stage timing into a user-triggered local JSON

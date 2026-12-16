@@ -111,6 +111,16 @@ assert.match(homepageHtml, /name="twitter:image" content="https:\/\/archon-llm\.
 assert.match(homepageHtml, /<link rel="canonical" href="https:\/\/archon-llm\.replit\.app\/"/);
 const routeCopyRenderer = await readFile(path.join(siteDir, "scripts/render-static-route-copy.mjs"), "utf8");
 const appSource = await readFile(path.join(siteDir, "src/App.tsx"), "utf8");
+const showWorkStandard = await readFile(
+  path.resolve(siteDir, "../../docs/research/2026-12-16-show-your-work-standard.md"),
+  "utf8",
+);
+const showWorkRecord = JSON.parse(
+  await readFile(
+    path.resolve(siteDir, "../../docs/research/artifacts/2026-12-16-show-your-work-record.json"),
+    "utf8",
+  ),
+);
 const deviceStudyRecorder = await readFile(
   path.join(siteDir, "src/components/device-study-recorder.tsx"),
   "utf8",
@@ -334,6 +344,64 @@ assert.match(evidence, /H001–H005 remain untested/);
 assert.match(evidence, /2026-12-16-int8-drift-audit\.json/);
 assert.match(evidence, /2026-12-16-abl-0001-canary\.json/);
 assert.match(evidence, /2026-12-16-artifact-hashes\.json/);
+for (const [label, html] of [
+  ["React Evidence route", appSource],
+  ["static Evidence route", evidence],
+]) {
+  for (const summary of [
+    "Show your work",
+    "77/100 raw agreement is not 0/100 answer accuracy",
+    "Offline rollback: the test driver missed an inactive tab",
+    "Synthetic gate canaries test decisions, not science",
+    "WebGPU source exists; this browser did not dispatch",
+    "How this Evidence section was implemented and checked",
+    "Verify source and artifact hashes",
+  ]) {
+    assert.ok(html.includes(summary), `${label}: missing show-your-work content ${summary}`);
+  }
+}
+assert.match(evidence, /href="\.\/data\/2026-12-16-ten-case-correctness-trace\.json"/);
+assert.match(evidence, /href="\.\/data\/2026-12-16-abl-0001-canary\.json"/);
+assert.match(evidence, /href="\.\/data\/2026-12-16-show-your-work-manifest\.json"/);
+assert.match(evidence, /href="\.\.\/labs\/#webgpu-forward-lab"/);
+const showWorkStaticSection = evidence.match(
+  /<section id="show-your-work-standard"[\s\S]*?<\/section>/,
+)?.[0] ?? "";
+assert.ok(showWorkStaticSection, "Static Evidence must expose the show-your-work section.");
+assert.equal((showWorkStaticSection.match(/<details\b/g) ?? []).length, 5);
+const showWorkReactStart = appSource.indexOf('id="show-your-work-standard"');
+const showWorkReactEnd = appSource.indexOf('id="december-16-correctness-audit"', showWorkReactStart);
+const showWorkReactSection = appSource.slice(showWorkReactStart, showWorkReactEnd);
+assert.ok(showWorkReactStart >= 0 && showWorkReactEnd > showWorkReactStart);
+assert.equal((showWorkReactSection.match(/<details\b/g) ?? []).length, 5);
+assert.match(showWorkStandard, /Requirement for every Archon change/);
+assert.equal(showWorkRecord.schema, "archon.show-your-work-record.v1");
+assert.equal(
+  showWorkRecord.source_checkpoint.requested_checkpoint_commit,
+  "ffedccf091ec92e7a18ca2a38eed36d740ee4201",
+);
+assert.equal(
+  showWorkRecord.source_checkpoint.workspace_start_commit,
+  "1f0a176a2656a52f7e325f358b316d22f93715f6",
+);
+assert.equal(showWorkRecord.heldout_test_used, false);
+assert.equal(showWorkRecord.training_performed, false);
+assert.equal(showWorkRecord.queue_status.checkpoints_55_through_2400_steps, "locked");
+assert.deepEqual(
+  showWorkRecord.records.map((record) => record.id),
+  [
+    "dec16-bpe-answer-correctness",
+    "dec16-offline-rollback-driver",
+    "dec16-ablation-gate-canaries",
+    "dec16-webgpu-adapter-availability",
+    "dec16-show-your-work-standard",
+  ],
+);
+assert.equal(
+  showWorkRecord.records.find((record) => record.id === "dec16-webgpu-adapter-availability")
+    .expected_vs_measured.gpu_parity_result,
+  null,
+);
 assert.match(landing, /HOST OUTPUT AGREEMENT · 19\/20\*/);
 assert.match(landing, /PHYSICAL IPHONE/);
 assert.ok(

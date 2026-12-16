@@ -69,6 +69,9 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/research/2026-12-16-correctness-and-consolidation-checkpoint.md` — the
   reproduced 0/100 answer result, ten traced failures, offline rollback test
   diagnosis, and actual WebGPU adapter status
+- `docs/research/2026-12-16-show-your-work-standard.md` — the project-wide
+  evidence requirement and retrospective records for model accuracy, rollback,
+  synthetic gates, and WebGPU availability
 - `AGENTS.md` — contributor governance, current evidence, and open controls
 - `threat_model.md` — prototype assets, trust boundaries, and threat categories
 - `ROADMAP.md` — staged specification and implementation work
@@ -142,6 +145,13 @@ and manifest. Its PWA suite now passes offline rollback at the unchanged
 16-token baseline. Headless Chrome 159 reported no WebGPU adapter, no compiled
 WGSL pipelines, and no GPU dispatch; CPU fallback completion is not GPU
 inference verification. This work remains workspace-only and unpublished.
+All subsequent Archon changes must also carry a dated show-your-work record.
+The new standard uses existing Evidence/Labs/Math and artifact conventions;
+it does not add an engine, a dependency, or execution authority. The
+December 16 public Evidence route now exposes expandable details and a
+structured record for the correctness result, PWA rollback fix, synthetic
+canaries, and WebGPU no-adapter run. Its external hash manifest omits its own
+hash; current commit/build identity remains in `build-info.json`.
 Read
 [`docs/public-bpe-quantization-pilot.md`](docs/public-bpe-quantization-pilot.md)
 for measured host/production results and limits. Do not claim physical-device

@@ -1,10 +1,13 @@
 # 16 December 2026 — Show-your-work standard
 
-This is a project evidence convention, not an engine or new authority. It starts
-from source checkpoint `ffedccf091ec92e7a18ca2a38eed36d740ee4201`. It reuses the
-existing Evidence, Labs, Math, dated-checkpoint, JSON-artifact, and release
-manifest patterns. The Evidence route has a concise summary with native,
-keyboard-operable `<details>` for the technical record.
+This is a project evidence convention, not an engine or new authority. The
+requested base was `ffedccf091ec92e7a18ca2a38eed36d740ee4201`; the workspace
+was already at descendant `1f0a176a2656a52f7e325f358b316d22f93715f6`, which
+contained an initial part of this implementation. That work was preserved and
+extended without resetting. The update reuses the existing Evidence, Labs,
+Math, dated-checkpoint, JSON-artifact, and release manifest patterns. The
+Evidence route has a concise summary with native, keyboard-operable
+`<details>` for the technical record.
 
 No training, held-out access, queue unlock, GitHub push, or publication occurred.
 The 55-checkpoint queue remains locked, hybrid seeds 77/88/99/101/111 remain
@@ -27,8 +30,9 @@ or convert missing evidence to zero.
 5. Expected result versus observed result, including negative results and
    failures.
 6. Raw model output and intermediate calculations separately from
-   MathCore/ProofGate dispositions. “Not invoked” is not “rejected”; never
-   claim private model reasoning.
+   MathCore/ProofGate dispositions. Use existing approved artifacts rather
+   than adding prompt/output logging or persistence. “Not invoked” is not
+   “rejected”; never claim private model reasoning.
 7. Runtime, memory, energy, battery, device, or other result only when actually
    observed. Otherwise record `null` / “not measured”.
 8. Source commit, preview build identity, artifact filenames, byte counts, and
@@ -45,11 +49,12 @@ does not establish model correctness or a production capability.
 
 ## Retrospective application to December 16 evidence
 
-The public record is
+The internal structured record is
 [`artifacts/2026-12-16-show-your-work-record.json`](artifacts/2026-12-16-show-your-work-record.json).
-The public Evidence route links to the same JSON bytes and the external
-[`show-your-work hash manifest`](artifacts/2026-12-16-show-your-work-manifest.json).
-The manifest intentionally does not hash itself.
+The public Evidence route provides expandable summaries and links to the
+existing raw trace and canary artifacts. Its external
+[`show-your-work hash manifest`](../../artifacts/archon-site/public/evidence/data/2026-12-16-show-your-work-manifest.json)
+lists the source and artifact bytes; it intentionally does not hash itself.
 
 ### BPE agreement versus answer accuracy
 
@@ -106,12 +111,17 @@ The manifest intentionally does not hash itself.
   `16/16 tokens` baseline to `8/16`; explicit rollback must restore active patch
   `none` and cap `16/16`. Token count is the unit. This is a state transition,
   not a performance result.
-- **Observed:** the test now activates the target, scrolls with immediate
-  behavior, verifies the pointer hit target, then waits for the inference
-  worker's idle boundary. The PWA suite passed; both F32 and INT8-stored
-  outputs returned to 16 generated tokens. After stripping only volatile
-  browser timing, the full completion text matched its online baseline. The
-  journal recorded `Returned to baseline`. No app cap or rollback rule changed.
+- **Observed failure and correction:** target activation plus scrolling still
+  produced a second timeout with click count zero and cap 8/16. The driver now
+  calls `Page.bringToFront`, waits for document focus, rechecks the actual hit
+  target after scrolling, and waits for the click event before reading the
+  state. The next PWA run passed and observed one click, active patch `none`,
+  and cap 16/16.
+- **Raw output versus disposition:** both raw completions after rollback were
+  `ed ed ed ed ed ed ed ed ed ed ed ed ed ed ed ed ` (16 token pieces) for F32
+  and INT8-stored. After removing only volatile browser timing, each matched
+  its online baseline. The event journal recorded `Returned to baseline`.
+  MathCore and ProofGate were not invoked. No app cap or rollback rule changed.
 - **Changed/reference paths:** only
   `artifacts/archon-site/scripts/test-pwa-preview.mjs` changed for this fix;
   `artifacts/archon-site/src/components/dynamic-patching-lab.tsx` is the
@@ -176,9 +186,13 @@ The manifest intentionally does not hash itself.
   These example values are not GPU measurements.
 - **Observed:** Chrome 159 at 390 CSS pixels returned no WebGPU adapter.
   WGSL source exists, but shader compilation was not attempted, no GPU dispatch
-  occurred, no output shape or GPU timing/memory/energy was observed, and parity
-  and GPU inference remain unverified. The CPU F32 and INT8-stored fallback
-  paths completed. The test returned no browser errors.
+  occurred, no GPU output shape, GPU timing, GPU allocation, or parity was
+  observed, and GPU inference remains unverified. In this single headless
+  browser run, CPU fallback full-run wall time was 61.3 ms for F32 and 50.5 ms
+  for INT8-stored. Retained CPU tensor arrays were 378,112 and 100,864 bytes
+  respectively; these are observed retained arrays, not total memory. The run
+  was not repeated, accuracy was not scored, the host hardware identity is not
+  known, and no iPhone result follows. The test returned no browser errors.
 - **Reference paths:** `lib/archon-inference/src/browser/webgpu-linear.ts`,
   `lib/archon-inference/src/browser/runtime.ts`,
   `artifacts/archon-site/src/workers/webgpu-forward-verification-worker.ts`,

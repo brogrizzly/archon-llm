@@ -2,8 +2,11 @@
   "schema": "archon.show-your-work-record.v1",
   "date": "2026-12-16",
   "source_checkpoint": {
-    "commit": "ffedccf091ec92e7a18ca2a38eed36d740ee4201",
-    "build_identity": "ffedccf091ec-clean"
+    "requested_checkpoint_commit": "ffedccf091ec92e7a18ca2a38eed36d740ee4201",
+    "workspace_start_commit": "1f0a176a2656a52f7e325f358b316d22f93715f6",
+    "workspace_start_is_descendant_of_requested_checkpoint": true,
+    "historical_evidence_build_identity": "ffedccf091ec-clean",
+    "final_build_identity_source": "/build-info.json"
   },
   "heldout_test_used": false,
   "training_performed": false,
@@ -138,7 +141,7 @@
         "statement": "The failure is caused by the browser driver clicking a newly created but inactive CDP target, not by the app's rollback logic.",
         "preregistered": false,
         "test": "Record the target ID, activate the target, scroll the enabled rollback control into view, hit-test it, count the click, and wait for the worker idle boundary.",
-        "result": "The pre-fix click count was zero. After target activation and immediate scrolling, the full PWA suite passed without changing application cap or rollback code."
+        "result": "A rerun still recorded zero clicks after target activation alone and timed out. Adding Page.bringToFront, waiting for document focus, rechecking the hit target, and waiting for the click event resolved the driver issue. The subsequent full PWA suite passed without changing application cap or rollback code."
       },
       "method": {
         "state_invariant": "rollback(active_patch=cap_8_of_16) -> active_patch=none and runtime_cap=16_of_16 tokens.",
@@ -168,8 +171,10 @@
           "immutable_baseline": 16
         },
         "pre_fix_click_count": 0,
-        "post_fix_click_count": null,
+        "post_fix_click_count": 1,
         "post_fix_rollback_state_observed": true,
+        "post_rollback_raw_f32_completion": "ed ed ed ed ed ed ed ed ed ed ed ed ed ed ed ed ",
+        "post_rollback_raw_int8_stored_completion": "ed ed ed ed ed ed ed ed ed ed ed ed ed ed ed ed ",
         "mathcore_disposition": "not_invoked",
         "proofgate_disposition": "not_invoked"
       },
@@ -179,7 +184,15 @@
       ],
       "verification": {
         "command": "pnpm --filter @workspace/archon-site run test:pwa",
-        "status": "passed",
+        "initial_attempt": {
+          "status": "failed",
+          "observed": "rollbackButtonClickCount=0; cap stayed at 8/16 tokens"
+        },
+        "final_attempt": {
+          "status": "passed",
+          "click_delivery_count": 1,
+          "observed_cap_after_rollback": "16/16 tokens"
+        },
         "route_matrix": "4 routes × 2 viewport widths × JavaScript enabled/disabled = 16 route configurations",
         "additional_flow_assertions": "online/offline generation, saved-weight integrity, patch activation, rollback, and corrupt-patch recovery",
         "assertion_count": null
@@ -279,7 +292,7 @@
         "statement": "Default headless Chrome may return a usable WebGPU adapter and run the optional forward check.",
         "preregistered": false,
         "test": "Request a real adapter in Chrome 159 at a 390 CSS-pixel viewport; report availability, pipeline status, dispatch and parity separately.",
-        "result": "No adapter was available. No WGSL pipeline was compiled and no GPU dispatch, parity, or GPU inference occurred."
+        "result": "No adapter was available. No WGSL pipeline was compiled and no GPU dispatch, parity, or GPU inference occurred. The CPU fallbacks did run and produced single-run browser timing observations."
       },
       "method": {
         "projection_reference_equation": "y[i,j] = sum(k=0..K-1, x[i,k] * W[j,k])",
@@ -304,6 +317,18 @@
           "gpu_input_shape_observed": null,
           "gpu_output_shape_observed": null,
           "wall_clock_ms": null,
+        "cpu_fallback_observation": {
+          "browser": "Chrome/159.0.8154.58",
+          "viewport_css_px": 390,
+          "scope": "single run in the headless preview browser; host hardware identity was not recorded",
+          "f32_cpu_full_run_ms": 61.3,
+          "int8_stored_cpu_full_run_ms": 50.5,
+          "f32_retained_cpu_tensor_bytes": 378112,
+          "int8_stored_retained_cpu_tensor_bytes": 100864,
+          "repeat_count": 1,
+          "accuracy_scored": false,
+          "physical_device": false
+        },
           "gpu_memory_bytes": null,
           "energy_joules": null,
           "physical_iphone_telemetry": null
@@ -319,6 +344,8 @@
         "mathcore_disposition": "not_invoked",
         "proofgate_disposition": "not_invoked",
         "cpu_fallback_inference": "completed for F32 and INT8-stored paths",
+        "gpu_raw_output": null,
+        "cpu_raw_output_artifact": null,
         "browser_errors": [],
         "assertion_count": null
       },
@@ -349,6 +376,67 @@
         "artifacts/archon-site/public/evidence/data/2026-12-16-correctness-checkpoint-manifest.json"
       ],
       "source_test_build_identity": "ffedccf091ec-clean"
+    },
+    {
+      "id": "dec16-show-your-work-standard",
+      "classification": "documentation and accessible Evidence presentation",
+      "problem": "Evidence on correctness, synthetic gates, browser rollback, and WebGPU availability was split across existing pages and checkpoints without one auditable presentation contract.",
+      "hypothesis": {
+        "statement": "A dated standard and native expandable details in the existing Evidence route can make methods, evidence limits, and provenance inspectable without adding an engine or changing model behavior.",
+        "preregistered": false,
+        "test": "Verify the existing React and static routes expose equivalent summaries, static reading works without JavaScript, and release checks validate the external artifact manifest."
+      },
+      "method": {
+        "policy": "For every Archon change, record problem, hypothesis, equations and assumptions, worked example, shapes and units, reference and changed source paths, exact tests and counts, expected versus observed results, limits, commit/build identity, and artifact hashes.",
+        "assumptions": [
+          "Existing Evidence, Labs, Math, native details, JSON artifacts, and release build-info patterns are sufficient.",
+          "No additional runtime engine, dependency, user-data collection, or persistent prompt/output logging is needed."
+        ],
+        "worked_example": {
+          "visible_summary": "Show your work",
+          "disclosure": "77/100 raw agreement is not 0/100 answer accuracy",
+          "reference": "existing ten-case trace JSON",
+          "disposition": "MathCore and ProofGate not invoked"
+        },
+        "input_and_output": {
+          "input": "Existing dated checkpoint records and approved public evidence artifacts",
+          "input_unit": "UTF-8 text, JSON bytes, and repository source files",
+          "public_output": "native <details>/<summary> sections in the existing Evidence route",
+          "artifact_manifest": "relative file paths, exact byte counts, and SHA-256 hex digests"
+        },
+        "changed_paths": [
+          "AGENTS.md",
+          "README.md",
+          "replit.md",
+          "docs/research/2026-12-16-show-your-work-standard.md",
+          "docs/research/artifacts/2026-12-16-show-your-work-record.json",
+          "artifacts/archon-site/src/App.tsx",
+          "artifacts/archon-site/public/evidence/index.html",
+          "artifacts/archon-site/scripts/test-release-static.mjs",
+          "artifacts/archon-site/scripts/test-release-routing.mjs",
+          "artifacts/archon-site/scripts/test-pwa-preview.mjs",
+          "artifacts/archon-site/public/evidence/data/2026-12-16-show-your-work-manifest.json"
+        ]
+      },
+      "expected_vs_measured": {
+        "expected": "Both Evidence implementations show the same audit summaries; native disclosures and links work without scripting; all listed artifact hashes match their bytes.",
+        "measured": null,
+        "mathcore_disposition": "not_applicable",
+        "proofgate_disposition": "not_applicable"
+      },
+      "verification": {
+        "commands": [
+          "pnpm --filter @workspace/archon-site run test:release-static",
+          "pnpm --filter @workspace/archon-site run test:release-routing",
+          "pnpm --filter @workspace/archon-site run test:pwa",
+          "pnpm run test",
+          "pnpm run typecheck",
+          "PORT=8081 BASE_PATH=/__mockup pnpm run build"
+        ],
+        "status": "pending",
+        "assertion_count": null
+      },
+      "source_test_build_identity": "requested base ffedccf091ec; implementation continued from existing descendant 1f0a176a; final identity is served by /build-info.json"
     }
   ],
   "future_claim_gates": [
@@ -379,7 +467,7 @@
     }
   ],
   "manifest_policy": {
-    "external_manifest": "2026-12-16-show-your-work-manifest.json",
+    "external_manifest": "artifacts/archon-site/public/evidence/data/2026-12-16-show-your-work-manifest.json",
     "manifest_self_hash": "omitted to avoid self-reference",
     "missing_measurements": "null",
     "synthetic_values": "labelled synthetic; never reported as measurements"

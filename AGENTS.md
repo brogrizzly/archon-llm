@@ -32,6 +32,20 @@ the intended model-use context and deployment geography are not approved.
   human-approval design first.
 - Run `pnpm run test` and `pnpm run build` after material changes. The root
   build runs tests and typechecks before package builds.
+- Apply the dated show-your-work convention to every Archon change. State the
+  original problem, falsifiable hypothesis (or why it is not applicable),
+  equations and assumptions, a worked example, input/output shapes and units,
+  reference and changed source paths, exact test commands/counts, expected
+  versus measured results, failures and limits, commit/build identity, and
+  artifact SHA-256. Use existing Evidence, Labs, Math, and dated-artifact
+  conventions; do not add an evidence engine. Keep raw model outputs separate
+  from MathCore/ProofGate dispositions using existing approved artifacts; do
+  not add prompt/output logging or persistence. Mark unmeasured values null,
+  synthetic inputs as synthetic, and do not claim private model reasoning. Before claims
+  about direct UTF-8 learning, dynamic patches, ragged INT8, WebGPU, or model
+  cartridges, require matched controls, explicit acceptance tests, and
+  provenance. See
+  `docs/research/2026-12-16-show-your-work-standard.md`.
 
 ## Scope and classification
 
@@ -109,6 +123,13 @@ this host path invokes neither MathCore nor ProofGate. The Seed 7331 BPE pilot
 uses the same tokenizer framing for training and inference but was trained for
 only 80 next-token steps on a small prose corpus, not instruction-tuned. Its
 failure cause is not isolated.
+All Archon changes now require a dated show-your-work record using existing
+Evidence/Labs/Math patterns, including equations, units, references, expected
+versus measured results, limits, build identity, and external hashes. The
+December 16 record applies this retrospectively to answer accuracy, rollback,
+synthetic canaries, and WebGPU availability; future method claims require
+matched controls, acceptance tests, and provenance. See
+`docs/research/2026-12-16-show-your-work-standard.md`.
 The PWA rollback timeout was caused by the test driver sending pointer input to
 a non-activated browser target; after target activation and immediate scrolling,
 the full suite passed and the runtime patch returned to the unchanged

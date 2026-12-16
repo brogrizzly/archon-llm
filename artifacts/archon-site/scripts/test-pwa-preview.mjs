@@ -308,15 +308,34 @@ async function selectFile(page, selector, filePath) {
 async function clickElement(page, selector) {
   if (page.targetId) {
     await browser.send("Target.activateTarget", { targetId: page.targetId });
+    await page.send("Page.bringToFront");
+    await waitFor(
+      () => page.evaluate(`document.visibilityState === 'visible' && document.hasFocus()`),
+      `browser target focus before clicking ${selector}`,
+    );
   }
   const box = await page.evaluate(`(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
     if (!element) return null;
     element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
     const rect = element.getBoundingClientRect();
-    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    const x = rect.x + rect.width / 2;
+    const y = rect.y + rect.height / 2;
+    const top = document.elementFromPoint(x, y);
+    return {
+      x,
+      y,
+      hit: Boolean(top && (top === element || element.contains(top))),
+      topElement: top?.tagName ?? null,
+      topTestId: top?.getAttribute('data-testid') ?? null,
+    };
   })()`);
   assert.ok(box, `Clickable element not found: ${selector}`);
+  assert.equal(
+    box.hit,
+    true,
+    `Clickable element must be hit-testable after target activation: ${selector} ${JSON.stringify(box)}`,
+  );
   await page.send("Input.dispatchMouseEvent", {
     type: "mouseMoved",
     x: box.x,
@@ -2103,8 +2122,8 @@ try {
       path: "/evidence/",
       key: "evidence",
       heading: "Research & testing",
-      required: ["16 December 2026 · host comparison and synthetic canaries", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
-      noJavaScriptRequired: ["The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "395/528 exact"],
+      required: ["Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "16 December 2026 · host comparison and synthetic canaries", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+      noJavaScriptRequired: ["Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "395/528 exact"],
     },
     {
       path: "/labs/",
@@ -2155,6 +2174,33 @@ try {
           const missing = await missingRequiredContent();
           throw new Error(
             `${error instanceof Error ? error.message : String(error)}; missing content: ${missing.join(" | ")}`,
+          );
+        }
+        if (spec.path === "/evidence/") {
+          const focused = await page.evaluate(`(() => {
+            const summary = document.querySelector('#show-work-correctness summary');
+            summary?.focus();
+            return {
+              tag: summary?.parentElement?.tagName ?? null,
+              focused: document.activeElement === summary,
+            };
+          })()`);
+          assert.deepEqual(
+            focused,
+            { tag: "DETAILS", focused: true },
+            "Show-your-work details must use a native, keyboard-focusable disclosure.",
+          );
+          await press(page, "Enter");
+          assert.equal(
+            await page.evaluate(`document.querySelector('#show-work-correctness')?.open ?? false`),
+            true,
+            "Keyboard Enter must open the Evidence detail with or without site JavaScript.",
+          );
+          await press(page, "Enter");
+          assert.equal(
+            await page.evaluate(`document.querySelector('#show-work-correctness')?.open ?? false`),
+            false,
+            "Keyboard Enter must close the Evidence detail.",
           );
         }
         const audit = await waitFor(
@@ -4963,9 +5009,11 @@ try {
     button.addEventListener('click', () => { window.__rollbackButtonClicks += 1; });
   })()`);
   await clickElement(offlinePage, '[data-testid="rollback-dynamic-patch"]');
-  const offlineRollbackClickCount = await offlinePage.evaluate(
-    `window.__rollbackButtonClicks ?? null`,
+  await waitFor(
+    () => offlinePage.evaluate(`window.__rollbackButtonClicks === 1`),
+    "browser delivers one click to the offline rollback control",
   );
+  const offlineRollbackClickCount = await offlinePage.evaluate(`window.__rollbackButtonClicks ?? null`);
   let offlineRollbackState = null;
   try {
     await waitFor(

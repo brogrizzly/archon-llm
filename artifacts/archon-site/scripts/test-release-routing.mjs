@@ -164,6 +164,25 @@ try {
   assert.ok(artifactManifest.files["index.html"]);
   assert.equal(Object.hasOwn(artifactManifest.files, "artifact-manifest.json"), false);
 
+  const showWorkManifestResponse = await fetch(
+    `${base}/evidence/data/2026-12-16-show-your-work-manifest.json`,
+  );
+  assert.equal(showWorkManifestResponse.status, 200);
+  assert.match(showWorkManifestResponse.headers.get("content-type") ?? "", /application\/json/);
+  const showWorkManifest = await showWorkManifestResponse.json();
+  assert.equal(showWorkManifest.schema, "archon-show-your-work-manifest.v1");
+  assert.equal(showWorkManifest.sourceCheckpointCommit, "ffedccf091ec92e7a18ca2a38eed36d740ee4201");
+  assert.equal(showWorkManifest.selfHashOmitted, true);
+  assert.equal(
+    Object.hasOwn(showWorkManifest.files, "artifacts/archon-site/public/evidence/data/2026-12-16-show-your-work-manifest.json"),
+    false,
+  );
+  for (const [relativePath, expected] of Object.entries(showWorkManifest.files)) {
+    const bytes = await readFile(path.resolve(workspaceRoot, relativePath));
+    assert.equal(bytes.byteLength, expected.bytes, `${relativePath} byte count`);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), expected.sha256, `${relativePath} SHA-256`);
+  }
+
   for (const kind of ["reference", "quantized"]) {
     const expected = manifest.files[kind];
     const response = await fetch(`${base}/models/${expected.file}`);
