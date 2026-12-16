@@ -54,8 +54,8 @@
       "sha256": "c593769d0ff984507b043908d1b0c4f58eac3c18ce89e99e9ce271a8e15d21d4"
     },
     "docs/research/2026-12-16-correctness-and-consolidation-checkpoint.md": {
-      "bytes": 9517,
-      "sha256": "344306072b337b5a0829ced14487729a95c32fa479b65918c7da569f395d55d4"
+      "bytes": 9510,
+      "sha256": "29edcdece8d41fec8af06a4ba8d332cdb9ea4b95426edb2f3cb2eb94b1a55993"
     },
     "docs/research/artifacts/2026-12-16-int8-drift-audit.json": {
       "bytes": 308137,

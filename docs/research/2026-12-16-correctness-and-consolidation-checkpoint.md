@@ -142,9 +142,9 @@ iPhone result follows from this browser test.
 - `pnpm --filter @workspace/archon-site run test:webgpu-browser` — passed as an
   availability-aware test. Browser errors were empty; WebGPU was unavailable,
   so GPU shader compilation, dispatch, parity, and inference remained unrun.
-- Served evidence checks returned HTTP 200 for the Evidence page, ten-case
-  trace JSON, correctness manifest, and build-info JSON. The current preview
-  identifies its pre-commit source as `ee492e23b1dc-dirty`.
+- Pre-commit served evidence checks returned HTTP 200 for the Evidence page,
+  ten-case trace JSON, correctness manifest, and build-info JSON; that preview
+  identified its source as `ee492e23b1dc-dirty`.
 
 ## Scope and next evidence
 
