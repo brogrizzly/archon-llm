@@ -1,0 +1,63 @@
+{
+  "schema": "archon-support-project-checkpoint.v1",
+  "date": "2026-12-17",
+  "purpose": "Source and build integrity for the Support the Project homepage section",
+  "repository": {
+    "branch": "main",
+    "head": "e6a55ef1559cc11f154dec30aaa811f5046958d3",
+    "workingTreeDirty": true
+  },
+  "build": {
+    "identity": "e6a55ef1559c-dirty",
+    "builtAt": "2026-12-17T15:48:56.900Z",
+    "buildInfoSha256": "30ce87fc74e482a5d1158401bb7c41fb113b8685330d53101211b4e562ae2e92",
+    "artifactManifestSha256": "0e2ef8f22eb1809c975f5274fb75e55a126bd6b4c384de65181ec1332dbfea7b"
+  },
+  "selfHashOmitted": true,
+  "files": {
+    "docs/research/2026-12-17-support-the-project-homepage-checkpoint.md": {
+      "bytes": 6308,
+      "sha256": "af5a064d54afad38f859bdf7658c6612737030d7bc3606f63c2f6c765967cc32"
+    },
+    "artifacts/archon-site/src/App.tsx": {
+      "bytes": 179081,
+      "sha256": "c881f91477d4ff20a631122dfca60e24d414222a89e93c3be9051a3869600eb6"
+    },
+    "artifacts/archon-site/src/index.css": {
+      "bytes": 44320,
+      "sha256": "afca531d50ce0a74c29e7038467c7c15da0f8dc26429ddbbf4d416795dd0fa94"
+    },
+    "artifacts/archon-site/index.html": {
+      "bytes": 70792,
+      "sha256": "f8c77d7e8c2e65e7509072b90544d5da61306e59d523d86bb067701503dbc4bf"
+    },
+    "artifacts/archon-site/scripts/landing-page-template.html": {
+      "bytes": 48376,
+      "sha256": "07dfefdedc1a0096a2a48cd391ad4a2eda7a4dedf5b2fe9d34713405a4050e0a"
+    },
+    "artifacts/archon-site/scripts/test-release-static.mjs": {
+      "bytes": 51639,
+      "sha256": "5e4291a5b6b09a4252f3ce293b398c5f88d0941fa2031df612efa4aedb958240"
+    },
+    "artifacts/archon-site/dist/public/build-info.json": {
+      "bytes": 767,
+      "sha256": "30ce87fc74e482a5d1158401bb7c41fb113b8685330d53101211b4e562ae2e92"
+    },
+    "artifacts/archon-site/dist/public/artifact-manifest.json": {
+      "bytes": 8817,
+      "sha256": "0e2ef8f22eb1809c975f5274fb75e55a126bd6b4c384de65181ec1332dbfea7b"
+    },
+    "artifacts/archon-site/dist/public/index.html": {
+      "bytes": 73563,
+      "sha256": "7b01713762ac310f264896b48046fc31a48a04c821f3a0a091bd6dbc23f0ce8e"
+    },
+    "artifacts/archon-site/dist/public/assets/index-D0qOXSE4.js": {
+      "bytes": 654460,
+      "sha256": "a5fc532254fa1b16afb1e00127e8439dc242a2a46501a5ceb68198720ca49d1d"
+    },
+    "artifacts/archon-site/dist/public/assets/index-EBEFdP_W.css": {
+      "bytes": 167759,
+      "sha256": "15dccede3e0531cc2a4c55b88755691c9ca46454a6c50e422b20e19fe67bffee"
+    }
+  }
+}

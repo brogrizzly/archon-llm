@@ -1,0 +1,306 @@
+{
+  "schema": "archon.portfolio-test-count-audit.v1",
+  "audit_date_utc": "2026-12-17",
+  "archon_isolated_run_utc": {
+    "started": "2026-12-17T15:34:08Z",
+    "finished": "2026-12-17T15:34:53Z"
+  },
+  "scope": {
+    "repositories": [
+      "brogrizzly/4lo",
+      "brogrizzly/morgan-wizard-life",
+      "brogrizzly/archon-llm"
+    ],
+    "read_only_source_repositories": true,
+    "training_run": false,
+    "heldout_test_used": false,
+    "locked_queue_run": false,
+    "deployment_or_publication": false,
+    "push_performed": false
+  },
+  "count_definitions": {
+    "discovered": "All cases reported by the runner, including skipped and todo cases.",
+    "executed": "Cases whose test body ran; skipped and todo cases are excluded.",
+    "passed": "Cases reported passed by the selected runner run.",
+    "unique_coverage_claimed": false
+  },
+  "repositories": [
+    {
+      "name": "G4LO",
+      "repository": "brogrizzly/4lo",
+      "visibility": "private",
+      "branch": "main",
+      "commit": "5cea67734f940779f40ed17fc298962d3c7210b7",
+      "isolated": true,
+      "runtime": {
+        "node": "v24.24.0",
+        "npm": "11.21.3",
+        "ci_node": "20.x"
+      },
+      "scripts": {
+        "test": "vitest run -c vitest.web.config.ts",
+        "pretest": "node scripts/patch-dependencies.cjs && npm run test:dependency-security",
+        "ci": [
+          "npm run lint",
+          "npm run lint:types",
+          "npm test -- --passWithNoTests",
+          "npx vite build --emptyOutDir"
+        ]
+      },
+      "runs": [
+        {
+          "command": "npm test -- --passWithNoTests",
+          "exit_code": 1,
+          "framework": "Node.js node:test pretest",
+          "discovered": 7,
+          "executed": 7,
+          "passed": 5,
+          "failed": 2,
+          "skipped": 0,
+          "todo": 0,
+          "notes": [
+            "Vitest did not start because the pretest returned failure.",
+            "Failures: missing expo/package.json and missing xcode."
+          ]
+        },
+        {
+          "command": "npx vitest run -c vitest.web.config.ts --passWithNoTests",
+          "exit_code": 0,
+          "framework": "Vitest 4.1.12",
+          "files": 145,
+          "discovered": 873,
+          "executed": 873,
+          "passed": 873,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        {
+          "command": "npm run lint",
+          "exit_code": 0,
+          "passed": null,
+          "note": "Lint step passed; no case count."
+        },
+        {
+          "command": "npm run lint:types",
+          "exit_code": 0,
+          "passed": null,
+          "note": "Typecheck passed; no case count."
+        },
+        {
+          "command": "npx vite build --emptyOutDir",
+          "exit_code": 0,
+          "passed": null,
+          "note": "Build passed; no case count."
+        }
+      ],
+      "github_ci": {
+        "run_id": "48855676668",
+        "url": "https://github.com/brogrizzly/4lo/actions/runs/48855676668",
+        "commit": "5cea67734f940779f40ed17fc298962d3c7210b7",
+        "result": "failed",
+        "failed_step": "Scan for Code Rot (Linting)",
+        "skipped_steps": [
+          "lint:types",
+          "Vitest",
+          "web-isolation-check"
+        ]
+      },
+      "portfolio_counts": {
+        "discovered": 880,
+        "executed": 880,
+        "passed": 878,
+        "failed": 2,
+        "skipped": 0,
+        "todo": 0
+      },
+      "scratch_install_note": "npm 11 rewrote the temporary clone package-lock.json; the upstream repository was not changed."
+    },
+    {
+      "name": "Morgan Wizard Life",
+      "repository": "brogrizzly/morgan-wizard-life",
+      "visibility": "private",
+      "branch": "main",
+      "commit": "6fc97e52e682e434fbab475da0b8b89156a38e2e",
+      "isolated": true,
+      "runtime": {
+        "node": "v24.24.0",
+        "pnpm": "10.26.1",
+        "declared_pnpm": "10.26.0"
+      },
+      "scripts": {
+        "verify": "eslint . --max-warnings 0 && tsc -p tsconfig.json --noEmit && vitest run && vite build",
+        "test": "vitest run"
+      },
+      "runs": [
+        {
+          "command": "pnpm run verify",
+          "exit_code": 0,
+          "framework": "Vitest 4.1.12",
+          "files": 99,
+          "discovered": 775,
+          "executed": 774,
+          "passed": 774,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 1,
+          "notes": [
+            "ESLint, TypeScript, Vitest, and Vite build passed.",
+            "The todo case was not executed.",
+            "Root test discovery includes artifact package tests; package-specific test scripts were not separately rerun."
+          ]
+        },
+        {
+          "command": "pnpm exec vitest list",
+          "exit_code": 0,
+          "framework": "Vitest list mode",
+          "executed": 0,
+          "notes": "Discovery only; not counted as a test run."
+        }
+      ],
+      "github_ci": {
+        "workflow_found": false,
+        "recent_run_found": false
+      },
+      "portfolio_counts": {
+        "discovered": 775,
+        "executed": 774,
+        "passed": 774,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 1
+      }
+    },
+    {
+      "name": "Archon",
+      "repository": "brogrizzly/archon-llm",
+      "visibility": "public",
+      "github_branch": "main",
+      "github_commit": "32a6939f550fa3fd534b783ce7c9dc12a63f3601",
+      "tested_source": "active local workspace snapshot",
+      "workspace_branch": "main",
+      "workspace_commit": "e6a55ef1559cc11f154dec30aaa811f5046958d3",
+      "workspace_relation": {
+        "commits_ahead_of_github_main": 12,
+        "commits_behind_github_main": 0,
+        "dirty_paths_at_audit_start": 6
+      },
+      "dirty_paths_at_audit_start": [
+        "artifacts/archon-site/public/evidence/index.html",
+        "artifacts/archon-site/scripts/test-release-static.mjs",
+        "artifacts/archon-site/src/App.tsx",
+        "docs/research/2026-12-16-show-your-work-standard.md",
+        "docs/research/artifacts/2026-12-16-show-your-work-record.json",
+        "artifacts/archon-site/public/evidence/data/2026-12-16-show-your-work-manifest.json"
+      ],
+      "isolated": true,
+      "runtime": {
+        "node": "v24.24.0",
+        "pnpm": "10.26.1",
+        "python": "3.13.11"
+      },
+      "scripts": {
+        "test": "pnpm -r --if-present run test && python3 -m archon.validate_candidate && python3 -m unittest discover -s archon/tests -v",
+        "typecheck": "pnpm run typecheck",
+        "build": "tests + typecheck + workspace builds"
+      },
+      "runs": [
+        {
+          "command": "pnpm install --offline --frozen-lockfile",
+          "exit_code": 0,
+          "framework": "pnpm",
+          "executed": 0,
+          "notes": "Installed from the local package store before running tests."
+        },
+        {
+          "command": "pnpm run test",
+          "exit_code": 0,
+          "framework": "Node.js node:test and Python unittest",
+          "sub_suites": [
+            {
+              "name": "lib/anchor-core",
+              "discovered": 21,
+              "executed": 21,
+              "passed": 21,
+              "failed": 0,
+              "skipped": 0,
+              "todo": 0
+            },
+            {
+              "name": "lib/archon-inference",
+              "discovered": 128,
+              "executed": 127,
+              "passed": 127,
+              "failed": 0,
+              "skipped": 1,
+              "todo": 0,
+              "skip_reason": "manually exported public BPE files are absent from the isolated checkout"
+            },
+            {
+              "name": "archon/tests Python unittest",
+              "discovered": 125,
+              "executed": 123,
+              "passed": 123,
+              "failed": 0,
+              "skipped": 2,
+              "todo": 0,
+              "skip_reason": "private workspace model artifacts are absent from the isolated checkout"
+            }
+          ],
+          "discovered": 274,
+          "executed": 271,
+          "passed": 271,
+          "failed": 0,
+          "skipped": 3,
+          "todo": 0,
+          "site_script_checks_passed": 10,
+          "script_assertion_counts_excluded": [
+            68,
+            17
+          ],
+          "parameter_count_validation": "passed but excluded from test-case counts"
+        }
+      ],
+      "github_ci": {
+        "workflow_found": false,
+        "recent_run_found": false
+      },
+      "workspace_only_comparison_not_counted": {
+        "command": "pnpm run test",
+        "passed": 276,
+        "failed": 0,
+        "skipped": 0,
+        "reason_excluded": "same suites ran in the isolated snapshot; local unversioned model artifacts enable additional conditional tests"
+      },
+      "portfolio_counts": {
+        "discovered": 274,
+        "executed": 271,
+        "passed": 271,
+        "failed": 0,
+        "skipped": 3,
+        "todo": 0
+      }
+    }
+  ],
+  "portfolio_total_selected_runs": {
+    "discovered": 1929,
+    "executed": 1925,
+    "passed": 1923,
+    "failed": 2,
+    "skipped": 3,
+    "todo": 1,
+    "unique_coverage_claimed": false,
+    "excludes": [
+      "repeated suite runs",
+      "script-level assertions without comparable aggregate case counts",
+      "parameter-count validation",
+      "lint, typecheck, build, and test-file counts"
+    ]
+  },
+  "source_references": [
+    "https://github.com/brogrizzly/4lo/tree/5cea67734f940779f40ed17fc298962d3c7210b7",
+    "https://github.com/brogrizzly/morgan-wizard-life/tree/6fc97e52e682e434fbab475da0b8b89156a38e2e",
+    "https://github.com/brogrizzly/archon-llm/tree/32a6939f550fa3fd534b783ce7c9dc12a63f3601"
+  ],
+  "sha256_manifest": "docs/research/artifacts/2026-12-17-portfolio-test-count-audit-manifest.json"
+}

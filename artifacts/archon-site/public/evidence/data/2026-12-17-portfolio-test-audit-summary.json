@@ -1,0 +1,177 @@
+{
+  "schema": "archon.portfolio-test-audit-public.v1",
+  "audit_date_utc": "2026-12-17",
+  "audit_run_times_utc": {
+    "g4lo": null,
+    "morgan_wizard_life": null,
+    "archon": {
+      "started": "2026-12-17T15:34:08Z",
+      "finished": "2026-12-17T15:34:53Z"
+    },
+    "missing_time_note": "The saved audit records only the audit date for G4LO and Morgan Wizard Life; their individual run timestamps were not recorded."
+  },
+  "source_integrity": {
+    "saved_audit_markdown_sha256": "1df4a8db6d9335064df00123d24af947893782e714ab2a563f13c2cf7b993a2b",
+    "saved_audit_json_sha256": "452728330e85d421fc04bb6507dfda7ca3775d2e075c68fac4fc619d0623533e",
+    "saved_manifest_sha256": "a41803c6e6d2c383c962bad0fe61930275dafe8a5514d6c73ddf4693419ac40d",
+    "source_hashes_verified_against_manifest": true,
+    "private_repository_links_published": false,
+    "private_source_files_published": false
+  },
+  "count_definitions": {
+    "discovered": "All test cases reported by the selected runner, including skipped and todo cases.",
+    "executed": "Test bodies that ran; skipped and todo cases are excluded.",
+    "unique_coverage_claimed": false,
+    "script_assertions_parameter_validation_lint_typecheck_build_and_test_file_counts_included": false
+  },
+  "portfolio": {
+    "status": "mixed_results",
+    "discovered": 1929,
+    "executed": 1925,
+    "passed": 1923,
+    "failed": 2,
+    "skipped": 3,
+    "todo": 1,
+    "executed_pass_rate": {
+      "label": "Executed pass rate",
+      "numerator": 1923,
+      "denominator": 1925,
+      "percent": 99.9,
+      "formula": "1923 / 1925 * 100 = 99.8961...%, rounded to 99.90%."
+    }
+  },
+  "selected_runs": [
+    {
+      "project": "G4LO",
+      "snapshot": {
+        "branch": "main",
+        "commit": "5cea67734f940779f40ed17fc298962d3c7210b7"
+      },
+      "status": "passed_with_failures",
+      "counts": {
+        "discovered": 880,
+        "executed": 880,
+        "passed": 878,
+        "failed": 2,
+        "skipped": 0,
+        "todo": 0
+      },
+      "runner_components": [
+        {
+          "command": "npm test -- --passWithNoTests",
+          "status": "failed_before_vitest",
+          "framework": "Node.js node:test pretest",
+          "counts": {
+            "discovered": 7,
+            "executed": 7,
+            "passed": 5,
+            "failed": 2,
+            "skipped": 0,
+            "todo": 0
+          },
+          "limitations": [
+            "The dependency-security pretest could not find expo/package.json.",
+            "The dependency-security pretest could not find xcode."
+          ]
+        },
+        {
+          "command": "npx vitest run -c vitest.web.config.ts --passWithNoTests",
+          "status": "passed",
+          "framework": "Vitest 4.1.12",
+          "files": 145,
+          "counts": {
+            "discovered": 873,
+            "executed": 873,
+            "passed": 873,
+            "failed": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ],
+      "environment": {
+        "local_node": "v24.24.0",
+        "local_npm": "11.21.3",
+        "ci_node": "20.x"
+      },
+      "ci_status": "failed_at_lint",
+      "ci_limit": "The audit found the Code Rot lint step failed; type lint, Vitest, and web-isolation steps were skipped. Detailed lint diagnostics were unavailable."
+    },
+    {
+      "project": "Morgan Wizard Life",
+      "snapshot": {
+        "branch": "main",
+        "commit": "6fc97e52e682e434fbab475da0b8b89156a38e2e"
+      },
+      "status": "passed_with_todo",
+      "selected_command": "pnpm run verify",
+      "framework": "Vitest 4.1.12",
+      "counts": {
+        "discovered": 775,
+        "executed": 774,
+        "passed": 774,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 1
+      },
+      "verify_steps": [
+        "ESLint passed.",
+        "TypeScript typecheck passed.",
+        "Vitest passed with one todo case not executed.",
+        "Vite build passed."
+      ],
+      "ci_status": "no_workflow_found_at_audit_time",
+      "environment": {
+        "local_node": "v24.24.0",
+        "local_pnpm": "10.26.1",
+        "declared_pnpm": "10.26.0"
+      }
+    },
+    {
+      "project": "Archon",
+      "status": "passed_with_skips",
+      "tested_source": "dirty local workspace snapshot reproduced in an isolated checkout; not the published website",
+      "workspace_snapshot": {
+        "branch": "main",
+        "commit": "e6a55ef1559cc11f154dec30aaa811f5046958d3",
+        "dirty_at_audit_start": true
+      },
+      "github_main_at_audit_time": {
+        "commit": "32a6939f550fa3fd534b783ce7c9dc12a63f3601",
+        "workspace_ahead_by_commits": 12,
+        "workspace_behind_by_commits": 0
+      },
+      "selected_command": "pnpm run test",
+      "counts": {
+        "discovered": 274,
+        "executed": 271,
+        "passed": 271,
+        "failed": 0,
+        "skipped": 3,
+        "todo": 0
+      },
+      "skip_reasons": [
+        "One inference test required manually exported public BPE files absent from the isolated checkout.",
+        "Two Python tests required private workspace model artifacts absent from the isolated checkout."
+      ],
+      "ci_status": "no_workflow_found_for_github_main_at_audit_time",
+      "site_script_checks_passed": 10,
+      "script_assertions_in_portfolio_total": false
+    }
+  ],
+  "interpretation_limits": [
+    "The aggregate is a sum of selected test-case runs, not unique coverage or unique test logic.",
+    "Related or copied tests may overlap across repositories; this audit does not deduplicate behavior.",
+    "Test counts do not measure Archon model accuracy, answer quality, safety, or generalization.",
+    "The results do not establish commercial readiness, investment merit, production reliability, or deployment status.",
+    "The Archon run describes a dated dirty workspace snapshot and does not certify the GitHub main or published production website.",
+    "Only the saved audit date is available for the G4LO and Morgan individual run times; no timestamps are inferred."
+  ],
+  "publication_limits": {
+    "private_source_code_included": false,
+    "private_repository_urls_included": false,
+    "private_ci_run_urls_included": false,
+    "private_source_file_paths_included": false,
+    "training_heldout_tests_locked_queue_or_deployment_performed": false
+  }
+}

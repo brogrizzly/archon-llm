@@ -79,6 +79,39 @@
         .static-reader .why-archon-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
         .static-reader .why-archon-links a { display: inline-flex; min-height: 2.75rem; align-items: center; border: 1px solid #8ddbe1; padding: .45rem .65rem; }
         .static-reader .why-archon-links a:focus-visible { outline: 3px solid #b8c76f; outline-offset: 3px; }
+        .static-reader .support-project-section { margin: 1rem 0; border: 1px solid #546a76; padding: 1rem; background: linear-gradient(135deg, #28213f, #10212b 64%); }
+        .static-reader .support-project-subsection > p, .static-reader .support-project-sponsorship-note { max-width: 72ch; color: #c0c8c6; line-height: 1.7; }
+        .static-reader .support-project-principles { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; padding: 0; list-style: none; }
+        .static-reader .support-project-principles li { border-left: 3px solid #8ddbe1; padding: .7rem .85rem; background: #0b0e11; color: #c0c8c6; line-height: 1.55; }
+        .static-reader .support-project-principles li:nth-child(2), .static-reader .support-project-principles li:nth-child(5) { border-left-color: #b8c76f; }
+        .static-reader .support-project-principles li:nth-child(3), .static-reader .support-project-principles li:nth-child(6) { border-left-color: #9abf83; }
+        .static-reader .support-project-principles strong { color: #f3ecd7; }
+        .static-reader .support-portfolio-audit { margin-block: 1.25rem; border: 1px solid #546a76; border-left: 4px solid #b8c76f; padding: 1rem; background: #0b0e11; }
+        .static-reader .support-portfolio-audit h3 { color: #f3ecd7; }
+        .static-reader .support-portfolio-audit p { max-width: 72ch; color: #c0c8c6; line-height: 1.65; }
+        .static-reader .support-portfolio-audit a { display: inline-flex; min-height: 2.75rem; align-items: center; color: #8ddbe1; text-underline-offset: .2em; }
+        .static-reader .support-portfolio-audit a:focus-visible { outline: 3px solid #b8c76f; outline-offset: 3px; }
+        .static-reader .support-architecture-status, .static-reader .support-evidence-status { border: 1px solid #546a76; padding: .8rem 1rem; background: #0b0e11; color: #c0c8c6; line-height: 1.6; }
+        .static-reader .support-architecture-status strong, .static-reader .support-evidence-status h3 { color: #b8c76f; }
+        .static-reader .support-evidence-status { border-left: 3px solid #b8c76f; }
+        .static-reader .support-evidence-status ul { display: grid; gap: .35rem; padding-left: 1.25rem; }
+        .static-reader .support-project-table-hint { color: #c0c8c6; font-size: .86rem; }
+        .static-reader .support-architecture-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; -webkit-overflow-scrolling: touch; }
+        .static-reader .support-architecture-scroll:focus-visible { outline: 3px solid #b8c76f; outline-offset: 3px; }
+        .static-reader .support-architecture-table { width: 100%; min-width: 42rem; table-layout: fixed; border-collapse: collapse; color: #c0c8c6; font-size: .94rem; line-height: 1.5; }
+        .static-reader .support-layer-column { width: 23%; }
+        .static-reader .support-role-column { width: 27%; }
+        .static-reader .support-targets-column { width: 50%; }
+        .static-reader .support-architecture-table th, .static-reader .support-architecture-table td { border: 1px solid #546a76; padding: .75rem; text-align: left; vertical-align: top; word-break: normal; }
+        .static-reader .support-architecture-table thead th { background: #1b2a2f; color: #b8c76f; font-weight: 750; }
+        .static-reader .support-architecture-table tbody tr:nth-child(odd) { background: #10212b; }
+        .static-reader .support-architecture-table tbody th { color: #f3ecd7; font-weight: 700; }
+        .static-reader .support-project-closing { border-left: 3px solid #b8c76f; padding-left: .85rem; color: #f3ecd7; font-weight: 750; }
+        .static-reader .support-project-sponsorship-note { border-top: 1px solid #546a76; padding-top: .7rem; font-size: .9rem; }
+        .static-reader .support-project-links { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+        .static-reader .support-project-links a { display: inline-flex; min-height: 2.75rem; align-items: center; border: 1px solid #8ddbe1; padding: .55rem .8rem; color: #8ddbe1; font-weight: 650; }
+        .static-reader .support-project-links a:hover { background: #10212b; color: #f3ecd7; }
+        .static-reader .support-project-links a:focus-visible { outline: 3px solid #b8c76f; outline-offset: 3px; }
         .static-reader .research-infographic-card { border: 1px solid #c9c4d5; border-radius: .3rem; background: #f3efe5; color: #27313a; }
         .static-reader .research-infographic-figure { max-width: 100%; margin: 0 auto 1.25rem; border: 1px solid #c9c4d5; background: #ebe7f1; padding: .5rem; }
         .static-reader .research-infographic-image { display: block; width: 100%; height: auto; object-fit: contain; }
@@ -107,6 +140,7 @@
         @media (max-width: 600px) {
           .static-reader .research-infographic-card { margin-inline: -1rem; padding: .75rem; }
         }
+        @media (max-width: 480px) { .static-reader .support-architecture-table { font-size: .82rem; } .static-reader .support-architecture-table th, .static-reader .support-architecture-table td { padding: .5rem .4rem; } }
         @media (min-width: 640px) { .static-reader .why-archon-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .static-reader .why-archon-caveats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (min-width: 960px) { .static-reader .why-archon-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
       </style>
@@ -179,6 +213,75 @@
           </ul>
           <nav class="why-archon-links" aria-label="Explore Archon research">
             <a href="evidence/#current-research-plan">Read the evidence and research plan</a><a href="labs/#benchmark-lab">Open the model and benchmark labs</a><a href="math/">Inspect the math guide</a>
+          </nav>
+        </section>
+
+        <section id="support-the-project" lang="en" class="support-project-section" aria-labelledby="support-project-title">
+          <header>
+            <p class="static-kicker">Research sponsorship · strategic partnerships</p>
+            <h2 id="support-project-title">Support the Project</h2>
+          </header>
+          <section class="support-project-subsection" aria-labelledby="complementing-intelligence-title">
+            <h3 id="complementing-intelligence-title">Complementing Intelligence, Not Competing With It</h3>
+            <p>Archon's thesis does not depend on outperforming established open-weight models like Qwen or Llama. Instead, it treats those models as interchangeable proposal layers—shifting the proposition from competing with foundation-model labs to building complementary infrastructure that makes their outputs usable and accountable.</p>
+            <p>A quantized language model paired with a JSON schema validator can enforce syntax, but structural validity alone does not establish mathematical correctness, execution authority, resource efficiency, or reproducibility. Archon investigates the deterministic infrastructure around probabilistic models:</p>
+            <ul class="support-project-principles">
+              <li><strong>Deterministic validation (MathCore):</strong> Mathematical verification of proposed outputs before execution.</li>
+              <li><strong>Explicit human authority (ProofGate):</strong> Clear boundaries separating model proposals from authorized actions.</li>
+              <li><strong>Replayable evidence (Ledger):</strong> Append-only, independently auditable execution records.</li>
+              <li><strong>Resource-aware execution:</strong> Bounded compute and energy budgets for consumer hardware.</li>
+              <li><strong>Modular skill cartridges:</strong> Specialized capabilities that swap in without retraining the base model.</li>
+              <li><strong>Offline-first deployment:</strong> Local inference without cloud dependence.</li>
+            </ul>
+            <p>Within this architecture, existing open-weight models are potential participants rather than competitors. Archon's experimental model provides a controlled testbed for studying these principles at the architecture and learning levels, while G4LO and Anchor explore their application at the runtime and governance levels.</p>
+            <p>The opportunity is not necessarily owning the largest model—it is building the verification and execution infrastructure that makes intelligence from multiple providers more reliable, auditable, and deployable. We welcome research sponsorship and strategic partnerships to investigate, validate, and develop these possibilities.</p>
+            <p>We also welcome technical partnerships for focused research and validation.</p>
+          </section>
+          <aside id="support-portfolio-audit-card" class="support-portfolio-audit" aria-labelledby="support-portfolio-audit-title">
+            <p class="static-kicker">Supporting engineering evidence · 17 December 2026 UTC</p>
+            <h3 id="support-portfolio-audit-title">Cross-repository test-count audit</h3>
+            <p>1,923 of 1,925 executed cases passed (99.90%); 2 failed, 3 were skipped, and 1 was marked todo across 1,929 discovered cases. These selected runs are not unique coverage or model accuracy, and do not establish commercial readiness.</p>
+            <a href="/evidence/#portfolio-test-count-audit">Review the dated audit and its limitations</a>
+          </aside>
+          <section class="support-project-subsection" aria-labelledby="model-agnostic-architecture-title">
+            <h3 id="model-agnostic-architecture-title">Proposed Model-Agnostic Architecture</h3>
+            <p class="support-architecture-status"><strong>Status:</strong> Proposed research architecture, not a claim of completed third-party integrations.</p>
+            <p class="support-project-table-hint">Scroll horizontally to view all three architecture columns.</p>
+            <div class="support-architecture-scroll" role="region" aria-label="Scrollable model architecture table" tabindex="0">
+              <table class="support-architecture-table">
+                <caption>Proposed Model-Agnostic Architecture: layer, role, and components or targets</caption>
+                <colgroup><col class="support-layer-column"><col class="support-role-column"><col class="support-targets-column"></colgroup>
+                <thead><tr><th scope="col">Layer</th><th scope="col">Role</th><th scope="col">Components / Targets</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Model Layer</th><td>Probabilistic proposal generation</td><td>Open-weight models (Qwen, Llama), Archon experimental models</td></tr>
+                  <tr><th scope="row">Governance &amp; Runtime Layer</th><td>Validation, authority, and accounting</td><td>G4LO, Anchor, MathCore, ProofGate, Ledger, resource budgets</td></tr>
+                  <tr><th scope="row">Application Layer</th><td>Local execution environments</td><td>Edge apps, agentic systems, interactive simulations, offline workflows</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <aside class="support-evidence-status" aria-labelledby="support-evidence-status-title">
+            <h3 id="support-evidence-status-title">Evidence status and limits</h3>
+            <ul>
+              <li>Schema validation checks structure; it does not establish that a claim is true.</li>
+              <li>MathCore checks specified mathematical contracts, not arbitrary truth.</li>
+              <li>Ledger audit and replay depend on implemented, persistent, and tested records.</li>
+              <li>Resource and energy budgets require defined hardware inputs and actual measurements.</li>
+              <li>Cartridges and external model integrations remain research targets unless verified in a tested integration.</li>
+            </ul>
+          </aside>
+          <section class="support-project-subsection" aria-labelledby="support-project-wedge-title">
+            <h3 id="support-project-wedge-title">Where the Wedge Exists</h3>
+            <p>If external models can integrate cleanly into this governance layer, every improvement in upstream open-weight intelligence strengthens the ecosystem rather than obsoleting it.</p>
+            <p>Any durable moat would come from validated mathematical contracts, reusable runtime integrations, accumulated experimental evidence, and developer adoption—not from owning a standalone schema validator or a single open-source model. Those advantages remain research hypotheses until benchmarked against existing agentic harnesses and validation frameworks.</p>
+            <p class="support-project-closing">Don't compete with the intelligence layer. Build the infrastructure that makes intelligence accountable, deployable, and more valuable.</p>
+            <p class="support-project-sponsorship-note">Research sponsorship supports research and validation, not an equity solicitation. This site does not process or accept payments.</p>
+          </section>
+          <nav class="support-project-links" aria-label="Explore research and project source">
+            <a href="evidence/#current-research-plan">Read the evidence and research plan</a>
+            <a href="labs/#benchmark-lab">Explore the Device Lab</a>
+            <a href="math/">Inspect the math guide</a>
+            <a href="https://github.com/brogrizzly/archon-llm">Open the public project repository</a>
           </nav>
         </section>
 

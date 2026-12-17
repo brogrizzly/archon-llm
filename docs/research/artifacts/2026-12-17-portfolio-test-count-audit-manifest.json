@@ -1,0 +1,150 @@
+{
+  "schema": "archon.sha256-manifest.v1",
+  "audit_date_utc": "2026-12-17",
+  "description": "Checksums for the saved audit report, structured result, and source files used to identify the audited test runners.",
+  "artifacts": [
+    {
+      "path": "docs/research/2026-12-17-portfolio-test-count-audit.md",
+      "bytes": 11109,
+      "sha256": "1df4a8db6d9335064df00123d24af947893782e714ab2a563f13c2cf7b993a2b"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-17-portfolio-test-count-audit.json",
+      "bytes": 9746,
+      "sha256": "452728330e85d421fc04bb6507dfda7ca3775d2e075c68fac4fc619d0623533e"
+    }
+  ],
+  "source_snapshots": [
+    {
+      "repository": "brogrizzly/4lo",
+      "commit": "5cea67734f940779f40ed17fc298962d3c7210b7",
+      "source_kind": "committed files from isolated main checkout",
+      "files": [
+        {
+          "path": "package.json",
+          "sha256": "ca31fa757d6e42de256358e74b9b516bdbd7bae1183fa2dbab1bc5a0259f468a"
+        },
+        {
+          "path": "package-lock.json",
+          "sha256": "e642554b4c7c8d46d67f51d02c0ad01ca2fac902a8cae4aca02a47bba9d6b845"
+        },
+        {
+          "path": ".github/workflows/guardian-protocol.yml",
+          "sha256": "58beb3570687c0813962e9f9261bf77483937995d436719e1e7cae6a944d3f33"
+        },
+        {
+          "path": "vitest.web.config.ts",
+          "sha256": "804f6d00bfabbdfa37748744ebed3647c0203ca2c5fb256cfee16ab0bd08fc50"
+        },
+        {
+          "path": "tests/dependency-security.test.cjs",
+          "sha256": "8dafc70f70baba8fdeb084f52824ed8b3ba0cb75cb2be6b094852c47c92e7bd6"
+        },
+        {
+          "path": "scripts/patch-dependencies.cjs",
+          "sha256": "56835fbad6726bd3d1321fef30121036873d41f04b3e9d0bb8bdef62675f2ce1"
+        }
+      ],
+      "scratch_lockfile_after_npm_install_sha256": "3157f2b4a086ba194e7e2e56548b8b410e5845ef9f5cd4c27f04c73fedc974e9"
+    },
+    {
+      "repository": "brogrizzly/morgan-wizard-life",
+      "commit": "6fc97e52e682e434fbab475da0b8b89156a38e2e",
+      "source_kind": "isolated main checkout",
+      "files": [
+        {
+          "path": "package.json",
+          "sha256": "0d0d1dcc1bd32090aed28cd84f58915c4915bd0a7ffecac9db8ede0db4a4034b"
+        },
+        {
+          "path": "pnpm-workspace.yaml",
+          "sha256": "5ae7325552ead3f874cad31ae5283882fba79be6be46e18f3c6353692fd0b53b"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "cb4c2d4a96829beed1be7633a93648b047394d01cf9468759be2244ac436c67f"
+        },
+        {
+          "path": "vite.config.ts",
+          "sha256": "f1a4c2770431143049e7cc7e5a99b666bc3f923f30aa61f0601ec00f3fb50ec0"
+        },
+        {
+          "path": "artifacts/morgan-embercup-dawn/package.json",
+          "sha256": "3688c4c271d53a886a088b3594867d9ef13fbb7bc66984cd7bb32b7f9518c2f4"
+        },
+        {
+          "path": "artifacts/morgan-moonmint-growth/package.json",
+          "sha256": "a736a75e8bd47b1d235fdbd845fff83a5f2872b15d9fc749470342977af46c41"
+        },
+        {
+          "path": "artifacts/morgan-embercup-dawn/src/components/video/embercupAccessibility.test.ts",
+          "sha256": "1500bd56cf8a8caeece76c5806384add2cbe3cd34ff858a188e134cd75d4288f"
+        },
+        {
+          "path": "artifacts/morgan-moonmint-growth/src/components/video/moonmintAccessibility.test.ts",
+          "sha256": "37d778c58a6bda7603fc7e50f32845aff4ca161f0ae66ae601ee77a49a1cb7d7"
+        }
+      ]
+    },
+    {
+      "repository": "brogrizzly/archon-llm",
+      "github_main_commit": "32a6939f550fa3fd534b783ce7c9dc12a63f3601",
+      "tested_workspace_commit": "e6a55ef1559cc11f154dec30aaa811f5046958d3",
+      "source_kind": "active dirty workspace snapshot reproduced in isolated checkout",
+      "runner_files": [
+        {
+          "path": "package.json",
+          "sha256": "45f187e15d15c4c5d2a9eb75cca03db6d8c5e19e0c7983425081b3187e35d4a6"
+        },
+        {
+          "path": "pnpm-workspace.yaml",
+          "sha256": "424d656b5417f40b995330d4291e04ed9e1172cbbcda63c2845bc2457ac58a4f"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "000eadeb9cb06fb9bc652b522a3307e018b3dd742c921a02ebefbacefe95e556"
+        },
+        {
+          "path": "lib/anchor-core/package.json",
+          "sha256": "fbb8c67f7c8658ac47cfc72309966cc2174cb44d0067bcf2a25544e5669ab47b"
+        },
+        {
+          "path": "lib/archon-inference/package.json",
+          "sha256": "12fc454b36c76539a51f30cf7c320102ee6bc0e00ea4402d0fe0977065286e18"
+        },
+        {
+          "path": "artifacts/archon-site/package.json",
+          "sha256": "79ea4db44bb351f20f93d211daa64df85d89416b079dd5f69a37280b04b5cf66"
+        }
+      ],
+      "tested_working_tree_files": [
+        {
+          "path": "artifacts/archon-site/public/evidence/index.html",
+          "sha256": "15d62c66c4d6715b010625f9be1d500b002c1d47061ebcd2928bdf672db575c7"
+        },
+        {
+          "path": "artifacts/archon-site/scripts/test-release-static.mjs",
+          "sha256": "d213cd850a1dd15ce787455abb55871fee36628cd7bd490609169ef0923b4fe0"
+        },
+        {
+          "path": "artifacts/archon-site/src/App.tsx",
+          "sha256": "15d495828fb3e0f626384a7bf50ed257daedbe1f77071e3a5582f3a19a79fff3"
+        },
+        {
+          "path": "docs/research/2026-12-16-show-your-work-standard.md",
+          "sha256": "a9150bac68e92ec6f2626f735a95097a417ae8889bbbb204d2ae766cf983f30c"
+        },
+        {
+          "path": "docs/research/artifacts/2026-12-16-show-your-work-record.json",
+          "sha256": "7e9fb913bacda39f98459cbcb7847f46c29547b7eab933280eb82ddbd8e044ae"
+        },
+        {
+          "path": "artifacts/archon-site/public/evidence/data/2026-12-16-show-your-work-manifest.json",
+          "sha256": "a7a05c01d96c4e80553092432e56aeff0f5c50024caa35f079b0d5657d3195f7"
+        }
+      ]
+    }
+  ],
+  "manifest_self_hash": null,
+  "self_hash_omitted_reason": "A manifest cannot include its own stable SHA-256 without changing that hash."
+}

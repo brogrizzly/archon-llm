@@ -613,6 +613,126 @@ function ResearchPage() {
           </p>
         </section>
         <section
+          id="portfolio-test-count-audit"
+          className="mx-auto max-w-[1120px] px-5 pb-6 md:px-12"
+          aria-labelledby="portfolio-test-count-audit-title"
+          data-testid="portfolio-test-count-audit"
+        >
+          <div className="rounded-sm border border-morgan-yellow/70 bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              17 December 2026 UTC · selected isolated test runs
+            </p>
+            <h2 id="portfolio-test-count-audit-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              Cross-repository test-count audit
+            </h2>
+            <p className="mt-3 max-w-4xl leading-7 text-morgan-muted">
+              <strong className="text-morgan-ink">1,923 / 1,925 executed cases passed (99.90% executed pass rate).</strong>{" "}
+              The selected G4LO, Morgan Wizard Life, and Archon runs found
+              1,929 discovered cases: 2 failed, 3 were skipped, and 1 was marked todo.
+            </p>
+            <p className="mt-2 max-w-4xl leading-7 text-morgan-muted">
+              These are test-run counts, not unique coverage. They do not
+              measure model accuracy or establish commercial readiness,
+              production reliability, or investment merit. Related tests may
+              overlap.
+            </p>
+            <p className="mt-2 max-w-4xl leading-7 text-morgan-muted">
+              Audit date: 17 December 2026 UTC. The saved record has an exact
+              Archon run window of 15:34:08–15:34:53 UTC. Individual G4LO and
+              Morgan run timestamps were not recorded.
+            </p>
+            <details
+              id="portfolio-test-count-details"
+              className="mt-4 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted"
+              data-testid="portfolio-test-count-details"
+            >
+              <summary className="cursor-pointer font-semibold text-morgan-ink">
+                Selected runs, snapshot IDs, commands, and limitations
+              </summary>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <article className="border border-morgan-line bg-morgan-panel p-4">
+                  <h3 className="font-semibold text-morgan-ink">G4LO · passed with failures</h3>
+                  <p className="mt-2">
+                    <strong>878 passed, 2 failed.</strong> Snapshot: <code>main</code>,
+                    commit <code>5cea67734f940779f40ed17fc298962d3c7210b7</code>.
+                    <code>npm test -- --passWithNoTests</code> stopped in its
+                    dependency pretest: 5 of 7 checks passed; 2 failed because
+                    <code>expo/package.json</code> and <code>xcode</code> were missing.
+                    The separate <code>npx vitest run -c vitest.web.config.ts --passWithNoTests</code>
+                    passed 873/873 cases.
+                  </p>
+                  <p className="mt-2">
+                    The local run used Node <code>v24.24.0</code> and npm
+                    <code>11.21.3</code>; CI used Node <code>20.x</code> and failed
+                    at Code Rot lint. Type lint, Vitest, and web-isolation steps
+                    were skipped in that CI run.
+                  </p>
+                </article>
+                <article className="border border-morgan-line bg-morgan-panel p-4">
+                  <h3 className="font-semibold text-morgan-ink">Morgan Wizard Life · passed with todo</h3>
+                  <p className="mt-2">
+                    <strong>774 passed, 1 todo.</strong> Snapshot: <code>main</code>,
+                    commit <code>6fc97e52e682e434fbab475da0b8b89156a38e2e</code>.
+                    <code>pnpm run verify</code> completed ESLint, TypeScript,
+                    Vitest, and Vite build. No GitHub Actions workflow was found
+                    at the audited snapshot.
+                  </p>
+                </article>
+                <article className="border border-morgan-line bg-morgan-panel p-4 sm:col-span-2">
+                  <h3 className="font-semibold text-morgan-ink">Archon · passed with skips</h3>
+                  <p className="mt-2">
+                    <strong>271 passed, 3 skipped.</strong> <code>pnpm run test</code>
+                    ran on the dirty workspace snapshot
+                    <code>e6a55ef1559cc11f154dec30aaa811f5046958d3</code>, reproduced
+                    in an isolated checkout. One inference case needed manually
+                    exported public BPE files; two Python cases needed private
+                    workspace model artifacts.
+                  </p>
+                  <p className="mt-2">
+                    At audit time GitHub <code>main</code> was
+                    <code>32a6939f550fa3fd534b783ce7c9dc12a63f3601</code>, 12 commits
+                    behind the tested workspace snapshot. The audit did not test
+                    that older GitHub snapshot or the published website.
+                  </p>
+                </article>
+              </div>
+              <p className="mt-3">
+                <strong>Arithmetic:</strong> <code>878 + 774 + 271 = 1,923</code>
+                {" "}passes; <code>1,923 / 1,925 × 100 = 99.8961…%</code>, rounded to
+                <strong> 99.90%</strong>. Discovered includes skipped and todo
+                cases; executed excludes both.
+              </p>
+              <p className="mt-2">
+                <strong>Integrity:</strong> the saved Markdown report and
+                structured JSON matched the original SHA-256 manifest before
+                this summary was added. The original audit records remain
+                unchanged; the public JSON is a sanitized aggregate derivative.
+                The original manifest omits its own hash.
+              </p>
+              <p className="mt-2">
+                <strong>Scope:</strong> these selected runs are supporting
+                engineering evidence only. They do not establish unique test
+                coverage, Archon model quality, safety, generalization,
+                commercial readiness, or the state of the published deployment.
+                G4LO and Morgan source links, private source files, and private
+                CI links are not included.
+              </p>
+            </details>
+            <p className="mt-3 text-sm">
+              <a
+                className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"
+                href={`${import.meta.env.BASE_URL}evidence/data/2026-12-17-portfolio-test-audit-summary.json`}
+              >
+                Review the sanitized aggregate JSON and source hashes
+              </a>
+            </p>
+            <p className="mt-3 border-l-4 border-morgan-yellow bg-morgan-page p-3 text-sm font-semibold leading-6 text-morgan-ink">
+              Private repository links and source files are omitted. This is a
+              dated audit of selected snapshots, not a current production test report.
+            </p>
+          </div>
+        </section>
+        <section
           id="show-your-work-standard"
           className="mx-auto max-w-[1120px] px-5 pb-6 md:px-12"
           aria-labelledby="show-your-work-standard-title"
@@ -833,7 +953,7 @@ function ResearchPage() {
                 compiled, no GPU output shape was observed, dispatch and parity
                 are unmeasured, and GPU inference did not occur. This single
                 headless-browser run measured CPU fallback full-run times of
-                61.3 ms (F32) and 50.5 ms (INT8-stored), with 378,112 and
+                76.9 ms (F32) and 45.6 ms (INT8-stored), with 378,112 and
                 100,864 retained CPU tensor bytes. It was not repeated and is
                 not total memory or an iPhone result. GPU timing, GPU memory,
                 energy, and physical telemetry remain N/A. This browser check
@@ -2124,6 +2244,198 @@ function AppContent() {
             <a href={`${evidencePageUrl}#current-research-plan`}>Read the evidence and research plan</a>
             <a href={`${labsPageUrl}#benchmark-lab`}>Open the model and benchmark labs</a>
             <a href={mathReferenceUrl}>Inspect the math guide</a>
+          </nav>
+        </section>
+
+        <section
+          id="support-the-project"
+          lang="en"
+          className="support-project-section mx-auto my-5 max-w-[1120px] px-5 py-8 md:px-12"
+          aria-labelledby="support-project-title"
+          data-testid="support-the-project"
+        >
+          <header className="support-project-heading">
+            <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">
+              Research sponsorship · strategic partnerships
+            </p>
+            <h2 id="support-project-title" className="mt-2 font-editorial text-3xl sm:text-4xl">
+              Support the Project
+            </h2>
+          </header>
+
+          <section className="support-project-subsection mt-6" aria-labelledby="complementing-intelligence-title">
+            <h3 id="complementing-intelligence-title" className="font-editorial text-2xl">
+              Complementing Intelligence, Not Competing With It
+            </h3>
+            <p className="mt-3">
+              Archon&apos;s thesis does not depend on outperforming established
+              open-weight models like Qwen or Llama. Instead, it treats those
+              models as interchangeable proposal layers—shifting the proposition
+              from competing with foundation-model labs to building complementary
+              infrastructure that makes their outputs usable and accountable.
+            </p>
+            <p className="mt-3">
+              A quantized language model paired with a JSON schema validator can
+              enforce syntax, but structural validity alone does not establish
+              mathematical correctness, execution authority, resource
+              efficiency, or reproducibility. Archon investigates the
+              deterministic infrastructure around probabilistic models:
+            </p>
+            <ul className="support-project-principles mt-4">
+              <li><strong>Deterministic validation (MathCore):</strong> Mathematical verification of proposed outputs before execution.</li>
+              <li><strong>Explicit human authority (ProofGate):</strong> Clear boundaries separating model proposals from authorized actions.</li>
+              <li><strong>Replayable evidence (Ledger):</strong> Append-only, independently auditable execution records.</li>
+              <li><strong>Resource-aware execution:</strong> Bounded compute and energy budgets for consumer hardware.</li>
+              <li><strong>Modular skill cartridges:</strong> Specialized capabilities that swap in without retraining the base model.</li>
+              <li><strong>Offline-first deployment:</strong> Local inference without cloud dependence.</li>
+            </ul>
+            <p className="mt-4">
+              Within this architecture, existing open-weight models are
+              potential participants rather than competitors. Archon&apos;s
+              experimental model provides a controlled testbed for studying
+              these principles at the architecture and learning levels, while
+              G4LO and Anchor explore their application at the runtime and
+              governance levels.
+            </p>
+            <p className="mt-4">
+              The opportunity is not necessarily owning the largest model—it is
+              building the verification and execution infrastructure that makes
+              intelligence from multiple providers more reliable, auditable,
+              and deployable. We welcome research sponsorship and strategic
+              partnerships to investigate, validate, and develop these
+              possibilities.
+            </p>
+            <p className="mt-3">
+              We also welcome technical partnerships for focused research and
+              validation.
+            </p>
+          </section>
+
+          <aside
+            id="support-portfolio-audit-card"
+            className="support-portfolio-audit"
+            aria-labelledby="support-portfolio-audit-title"
+          >
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              Supporting engineering evidence · 17 December 2026 UTC
+            </p>
+            <h3 id="support-portfolio-audit-title" className="mt-2 font-editorial text-xl">
+              Cross-repository test-count audit
+            </h3>
+            <p className="mt-2">
+              1,923 of 1,925 executed cases passed (99.90%); 2 failed, 3 were
+              skipped, and 1 was marked todo across 1,929 discovered cases.
+              These selected runs are not unique coverage or model accuracy,
+              and do not establish commercial readiness.
+            </p>
+            <a
+              href={`${evidencePageUrl}#portfolio-test-count-audit`}
+              className="mt-2 inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"
+            >
+              Review the dated audit and its limitations
+            </a>
+          </aside>
+
+          <section className="support-project-subsection mt-7" aria-labelledby="model-agnostic-architecture-title">
+            <h3 id="model-agnostic-architecture-title" className="font-editorial text-2xl">
+              Proposed Model-Agnostic Architecture
+            </h3>
+            <p className="support-architecture-status mt-3">
+              <strong>Status:</strong> Proposed research architecture, not a
+              claim of completed third-party integrations.
+            </p>
+            <p className="support-project-table-hint mt-2">
+              Scroll horizontally to view all three architecture columns.
+            </p>
+            <div
+              className="support-architecture-scroll mt-2"
+              role="region"
+              aria-label="Scrollable model architecture table"
+              tabIndex={0}
+            >
+              <table className="support-architecture-table">
+                <caption className="sr-only">
+                  Proposed Model-Agnostic Architecture: layer, role, and components or targets
+                </caption>
+                <colgroup>
+                  <col className="support-layer-column" />
+                  <col className="support-role-column" />
+                  <col className="support-targets-column" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Layer</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Components / Targets</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Model Layer</th>
+                    <td>Probabilistic proposal generation</td>
+                    <td>Open-weight models (Qwen, Llama), Archon experimental models</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Governance &amp; Runtime Layer</th>
+                    <td>Validation, authority, and accounting</td>
+                    <td>G4LO, Anchor, MathCore, ProofGate, Ledger, resource budgets</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Application Layer</th>
+                    <td>Local execution environments</td>
+                    <td>Edge apps, agentic systems, interactive simulations, offline workflows</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <aside className="support-evidence-status mt-5" aria-labelledby="support-evidence-status-title">
+            <h3 id="support-evidence-status-title" className="font-semibold">
+              Evidence status and limits
+            </h3>
+            <ul className="mt-2">
+              <li>Schema validation checks structure; it does not establish that a claim is true.</li>
+              <li>MathCore checks specified mathematical contracts, not arbitrary truth.</li>
+              <li>Ledger audit and replay depend on implemented, persistent, and tested records.</li>
+              <li>Resource and energy budgets require defined hardware inputs and actual measurements.</li>
+              <li>Cartridges and external model integrations remain research targets unless verified in a tested integration.</li>
+            </ul>
+          </aside>
+
+          <section className="support-project-subsection mt-7" aria-labelledby="support-project-wedge-title">
+            <h3 id="support-project-wedge-title" className="font-editorial text-2xl">
+              Where the Wedge Exists
+            </h3>
+            <p className="mt-3">
+              If external models can integrate cleanly into this governance
+              layer, every improvement in upstream open-weight intelligence
+              strengthens the ecosystem rather than obsoleting it.
+            </p>
+            <p className="mt-3">
+              Any durable moat would come from validated mathematical contracts,
+              reusable runtime integrations, accumulated experimental evidence,
+              and developer adoption—not from owning a standalone schema
+              validator or a single open-source model. Those advantages remain
+              research hypotheses until benchmarked against existing agentic
+              harnesses and validation frameworks.
+            </p>
+            <p className="support-project-closing mt-4">
+              Don&apos;t compete with the intelligence layer. Build the
+              infrastructure that makes intelligence accountable, deployable,
+              and more valuable.
+            </p>
+            <p className="support-project-sponsorship-note mt-3">
+              Research sponsorship supports research and validation, not an
+              equity solicitation. This site does not process or accept payments.
+            </p>
+          </section>
+
+          <nav className="support-project-links mt-5" aria-label="Explore research and project source">
+            <a href={`${evidencePageUrl}#current-research-plan`}>Read the evidence and research plan</a>
+            <a href={`${labsPageUrl}#benchmark-lab`}>Explore the Device Lab</a>
+            <a href={mathReferenceUrl}>Inspect the math guide</a>
+            <a href={repo}>Open the public project repository</a>
           </nav>
         </section>
 

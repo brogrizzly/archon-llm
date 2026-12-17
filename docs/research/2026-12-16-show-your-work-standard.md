@@ -187,8 +187,8 @@ lists the source and artifact bytes; it intentionally does not hash itself.
 - **Observed:** Chrome 159 at 390 CSS pixels returned no WebGPU adapter.
   WGSL source exists, but shader compilation was not attempted, no GPU dispatch
   occurred, no GPU output shape, GPU timing, GPU allocation, or parity was
-  observed, and GPU inference remains unverified. In this single headless
-  browser run, CPU fallback full-run wall time was 61.3 ms for F32 and 50.5 ms
+  observed, and GPU inference remains unverified. In the final single headless
+  browser run, CPU fallback full-run wall time was 76.9 ms for F32 and 45.6 ms
   for INT8-stored. Retained CPU tensor arrays were 378,112 and 100,864 bytes
   respectively; these are observed retained arrays, not total memory. The run
   was not repeated, accuracy was not scored, the host hardware identity is not

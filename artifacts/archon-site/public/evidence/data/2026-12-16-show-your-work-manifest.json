@@ -1,0 +1,147 @@
+{
+  "schema": "archon-show-your-work-manifest.v1",
+  "date": "2026-12-16",
+  "sourceCheckpointCommit": "ffedccf091ec92e7a18ca2a38eed36d740ee4201",
+  "workspaceStartCommit": "1f0a176a2656a52f7e325f358b316d22f93715f6",
+  "continuationCheckpointCommit": "e6a55ef1559cc11f154dec30aaa811f5046958d3",
+  "buildIdentityRoute": "/build-info.json",
+  "heldoutTestUsed": false,
+  "trainingPerformed": false,
+  "selfHashOmitted": true,
+  "missingMeasurements": null,
+  "syntheticFixtureValuesAreMeasurements": false,
+  "files": {
+    "AGENTS.md": {
+      "bytes": 29191,
+      "sha256": "c5fa19901b58d44ba9c4e8162c9c4183df855242b2fccfcec71759a0ea1c6a53"
+    },
+    "README.md": {
+      "bytes": 35495,
+      "sha256": "28b45d9976ecb41e2e706a7149d363e3c738cf8d9751c224ce64c27399ebe0d9"
+    },
+    "replit.md": {
+      "bytes": 16234,
+      "sha256": "764e728b3a964e0b8e546c59e7ce085b46b3a183db9e9e6c1842c44440b7ea08"
+    },
+    "docs/research/2026-12-16-show-your-work-standard.md": {
+      "bytes": 13795,
+      "sha256": "a9150bac68e92ec6f2626f735a95097a417ae8889bbbb204d2ae766cf983f30c"
+    },
+    "docs/research/artifacts/2026-12-16-show-your-work-record.json": {
+      "bytes": 29778,
+      "sha256": "7e9fb913bacda39f98459cbcb7847f46c29547b7eab933280eb82ddbd8e044ae"
+    },
+    "artifacts/archon-site/src/App.tsx": {
+      "bytes": 170132,
+      "sha256": "15d495828fb3e0f626384a7bf50ed257daedbe1f77071e3a5582f3a19a79fff3"
+    },
+    "artifacts/archon-site/public/evidence/index.html": {
+      "bytes": 94944,
+      "sha256": "15d62c66c4d6715b010625f9be1d500b002c1d47061ebcd2928bdf672db575c7"
+    },
+    "artifacts/archon-site/scripts/test-release-static.mjs": {
+      "bytes": 46042,
+      "sha256": "d213cd850a1dd15ce787455abb55871fee36628cd7bd490609169ef0923b4fe0"
+    },
+    "artifacts/archon-site/scripts/test-release-routing.mjs": {
+      "bytes": 10844,
+      "sha256": "5d5b14c493766b276b43a368ac7544a4fa18e5f34d6d45029930b03120892346"
+    },
+    "artifacts/archon-site/public/service-worker.js": {
+      "bytes": 3380,
+      "sha256": "e2efe9ac62449afc01addab041094072985d31b4a2bfc71b62a88a4486bdd251"
+    },
+    "artifacts/archon-site/scripts/write-offline-manifest.mjs": {
+      "bytes": 12036,
+      "sha256": "dccb8ae41886f60ec77721a0340d14041348b1c2f275b7bb0ada2212fd9e1bf4"
+    },
+    "artifacts/archon-site/scripts/test-pwa-preview.mjs": {
+      "bytes": 278308,
+      "sha256": "2a0f177e647d7a263d02d6d137111164c20fee4f009a5409ecdade35a5ae88f8"
+    },
+    "archon/verify_public_bpe_bundles.py": {
+      "bytes": 38886,
+      "sha256": "fa06d1a4d7cf57d2750433e4e435a9583641654082085fd0f2780ce0899ca367"
+    },
+    "archon/trace_dec16_correctness_failures.py": {
+      "bytes": 12939,
+      "sha256": "973f8d8992da7435a6800fbec695fe7caf1939b99daed5c14be748856f932e70"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-16-ten-case-correctness-trace.json": {
+      "bytes": 285708,
+      "sha256": "de37d523cee437c7c19b9e352329ded167d757a443cf181675e64f191a8724d0"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-16-int8-drift-audit.json": {
+      "bytes": 308137,
+      "sha256": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-16-abl-0001-canary.json": {
+      "bytes": 4731,
+      "sha256": "fea5d96920c0bba243e6e937f17c2de8bbdafa288dfd2db833ebf10fad5febda"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-16-artifact-hashes.json": {
+      "bytes": 1833,
+      "sha256": "6c067b4d32d0ec45a8d421fba2599544a803476626e1a9300f70e32a994d62d2"
+    },
+    "evals/ablation/canaries.py": {
+      "bytes": 7370,
+      "sha256": "9085648e93da76b249678ae9b7c4846352db7cbcac89479a018a1b6038ae3832"
+    },
+    "evals/ablation/engine.py": {
+      "bytes": 48320,
+      "sha256": "6351babab9e25138d5552f2d7659fe4786ccdd0d454a727792f9ad05f33de550"
+    },
+    "evals/ablation/registry.json": {
+      "bytes": 14566,
+      "sha256": "f4eb061eb1d48a778e7fe565941287c18f678e882a4a8fcf9dda88d501959e81"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-13-eleven-seed-validation-results.json": {
+      "bytes": 52043,
+      "sha256": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-13-seed55-reproduction-comparison.json": {
+      "bytes": 1511,
+      "sha256": "42ad6a4ac002156826f336336bbd1b44d17f7d9bf356c8806f3232b493cc51e4"
+    },
+    "artifacts/archon-site/public/evidence/data/2026-12-16-correctness-checkpoint-manifest.json": {
+      "bytes": 3747,
+      "sha256": "92f7ef40e782c5aaaf6cf0946cd744171570f45eb9ea6246fb5f2642d673c3a5"
+    },
+    "lib/archon-inference/src/browser/webgpu-linear.ts": {
+      "bytes": 26286,
+      "sha256": "91f829b7a120d56b549fb362b7c0f0185ba667f6d0e9fc25725e887ff4b79ea2"
+    },
+    "lib/archon-inference/src/browser/runtime.ts": {
+      "bytes": 71066,
+      "sha256": "b1675f76638362fc1c494da70a498667a614ab683e85ec1c832afd2eff3c3bd1"
+    },
+    "artifacts/archon-site/src/workers/webgpu-forward-verification-worker.ts": {
+      "bytes": 18506,
+      "sha256": "8c41f64969aaddc24524fb61f47c69d17478249be24b8f86061ff2031588035d"
+    },
+    "artifacts/archon-site/scripts/test-webgpu-forward-browser.mjs": {
+      "bytes": 12445,
+      "sha256": "ca86c20d08059abda89a08c6957470c14bb5d3ded1682d2b87fd40b697389ae1"
+    },
+    "docs/research/2026-12-15-webgpu-forward-path-prototype.md": {
+      "bytes": 9560,
+      "sha256": "fd2767205e82437559becfc24f0d0bccaafc39cbbf0a97d7c49b13810cd117e1"
+    },
+    "artifacts/archon-site/src/components/dynamic-patching-lab.tsx": {
+      "bytes": 22843,
+      "sha256": "40d4f58ba8a747e42cbf9e3df736e729d7a47128bdc25eba5814a2ece167f42a"
+    },
+    "docs/research/2026-12-16-correctness-and-consolidation-checkpoint.md": {
+      "bytes": 9510,
+      "sha256": "29edcdece8d41fec8af06a4ba8d332cdb9ea4b95426edb2f3cb2eb94b1a55993"
+    },
+    "docs/research/2026-12-16-benchmark-and-ablation-canary-checkpoint.md": {
+      "bytes": 7086,
+      "sha256": "dc26104fdf8071c4e7fde707d00aa186d580b95d5a65f35f01b1ca60d09bad7f"
+    },
+    "docs/research/2026-12-15-consolidation-and-measurement-checkpoint.md": {
+      "bytes": 11830,
+      "sha256": "2c43caf1064a7186ef6c38ee84954e941ebded204ebe8af7130788dda5257cee"
+    }
+  }
+}

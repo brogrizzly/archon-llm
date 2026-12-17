@@ -2115,15 +2115,15 @@ try {
       path: "/",
       key: "home",
       heading: "A language model you can inspect.",
-      required: ["Current research update · 16 December 2026", "Current model drift and research checkpoint", "77/100 complete F32 and INT8-stored token sequences matched", "0/100 for both variants", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Why Be Excited About Archon?", "AI With a Flight Recorder", "Intelligence You Can Own", "Intelligence Without a Tokenizer Tax", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
-      noJavaScriptRequired: ["Current research update · 16 December 2026", "Current model drift and research checkpoint", "77/100 complete F32 and INT8-stored token sequences matched", "0/100 for both variants", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Why Be Excited About Archon?", "AI With a Flight Recorder", "Intelligence You Can Own", "Intelligence Without a Tokenizer Tax", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
+      required: ["Current research update · 16 December 2026", "Current model drift and research checkpoint", "77/100 complete F32 and INT8-stored token sequences matched", "0/100 for both variants", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Why Be Excited About Archon?", "AI With a Flight Recorder", "Intelligence You Can Own", "Intelligence Without a Tokenizer Tax", "Support the Project", "Complementing Intelligence, Not Competing With It", "Cross-repository test-count audit", "1,923 of 1,925 executed cases passed", "99.90%", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
+      noJavaScriptRequired: ["Current research update · 16 December 2026", "Current model drift and research checkpoint", "77/100 complete F32 and INT8-stored token sequences matched", "0/100 for both variants", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Why Be Excited About Archon?", "AI With a Flight Recorder", "Intelligence You Can Own", "Intelligence Without a Tokenizer Tax", "Support the Project", "Complementing Intelligence, Not Competing With It", "Cross-repository test-count audit", "1,923 of 1,925 executed cases passed", "99.90%", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
     },
     {
       path: "/evidence/",
       key: "evidence",
       heading: "Research & testing",
-      required: ["Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "16 December 2026 · host comparison and synthetic canaries", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
-      noJavaScriptRequired: ["Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "395/528 exact"],
+      required: ["17 December 2026 UTC · selected isolated test runs", "1,923 / 1,925 executed cases passed", "99.90% executed pass rate", "1,929 discovered", "2 failed", "3 skipped", "1 todo", "G4LO", "Morgan Wizard Life", "Archon", "Private repository links and source files are omitted", "Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "16 December 2026 · host comparison and synthetic canaries", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+      noJavaScriptRequired: ["17 December 2026 UTC · selected isolated test runs", "1,923 / 1,925 executed cases passed", "99.90% executed pass rate", "1,929 discovered", "2 failed", "3 skipped", "1 todo", "G4LO", "Morgan Wizard Life", "Archon", "Private repository links and source files are omitted", "Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "395/528 exact"],
     },
     {
       path: "/labs/",
@@ -2177,6 +2177,54 @@ try {
           );
         }
         if (spec.path === "/evidence/") {
+          const portfolioDisclosure = await page.evaluate(`(() => {
+            const section = document.querySelector('#portfolio-test-count-audit');
+            const details = document.querySelector('#portfolio-test-count-details');
+            const summary = details?.querySelector('summary');
+            const card = document.querySelector('#support-portfolio-audit-card');
+            const cardRect = card?.getBoundingClientRect();
+            const sectionRect = section?.getBoundingClientRect();
+            return {
+              sectionVisible: Boolean(sectionRect && sectionRect.width > 0 && sectionRect.height > 0),
+              sectionWidth: sectionRect?.width ?? null,
+              detailsTag: details?.tagName ?? null,
+              summaryTag: summary?.tagName ?? null,
+              cardHref: card?.querySelector('a[href]')?.getAttribute('href') ?? null,
+              privateLinks: [...(section?.querySelectorAll('a[href]') ?? [])]
+                .filter((link) => /github\\.com\\/brogrizzly\\/(?:4lo|morgan-wizard-life)/i.test(link.href)).length,
+              viewportWidth: window.innerWidth,
+              documentWidth: document.documentElement.scrollWidth,
+            };
+          })()`);
+          assert.equal(portfolioDisclosure.sectionVisible, true);
+          assert.equal(portfolioDisclosure.detailsTag, "DETAILS");
+          assert.equal(portfolioDisclosure.summaryTag, "SUMMARY");
+          assert.equal(portfolioDisclosure.cardHref, "/evidence/#portfolio-test-count-audit");
+          assert.equal(portfolioDisclosure.privateLinks, 0);
+          assert.ok(portfolioDisclosure.sectionWidth <= portfolioDisclosure.viewportWidth + 1);
+          assert.ok(portfolioDisclosure.documentWidth <= portfolioDisclosure.viewportWidth + 1);
+          const portfolioSummaryFocused = await page.evaluate(`(() => {
+            const summary = document.querySelector('#portfolio-test-count-details summary');
+            summary?.focus();
+            return document.activeElement === summary;
+          })()`);
+          assert.equal(portfolioSummaryFocused, true);
+          await press(page, "Enter");
+          assert.equal(
+            await page.evaluate(`document.querySelector('#portfolio-test-count-details')?.open ?? false`),
+            true,
+            "The portfolio audit details must open with keyboard input, including with JavaScript disabled.",
+          );
+          const expandedPortfolioText = await page.evaluate(
+            `document.querySelector('#portfolio-test-count-details')?.innerText ?? ''`,
+          );
+          assert.match(expandedPortfolioText, /npx vitest run -c vitest\.web\.config\.ts/);
+          assert.match(expandedPortfolioText, /pnpm run verify/);
+          await press(page, "Enter");
+          assert.equal(
+            await page.evaluate(`document.querySelector('#portfolio-test-count-details')?.open ?? false`),
+            false,
+          );
           const focused = await page.evaluate(`(() => {
             const summary = document.querySelector('#show-work-correctness summary');
             summary?.focus();
@@ -2302,6 +2350,27 @@ try {
         const searchableText = audit.text.toLocaleLowerCase();
         for (const requiredText of requiredContent) {
           assert.ok(searchableText.includes(requiredText.toLocaleLowerCase()), `${spec.path} is missing ${requiredText} (${javascriptEnabled ? "JS" : "no JS"}).`);
+        }
+        if (spec.path === "/" && width === 390) {
+          const supportAuditMobile = await page.evaluate(`(() => {
+            const card = document.querySelector('#support-portfolio-audit-card');
+            card?.scrollIntoView({ block: 'center', behavior: 'instant' });
+            const rect = card?.getBoundingClientRect();
+            const link = card?.querySelector('a[href]');
+            return {
+              present: Boolean(card),
+              width: rect?.width ?? null,
+              viewportWidth: window.innerWidth,
+              documentWidth: document.documentElement.scrollWidth,
+              linkHref: link?.getAttribute('href') ?? null,
+              hasSummary: card?.innerText?.includes('1,923 of 1,925 executed cases passed') ?? false,
+            };
+          })()`);
+          assert.equal(supportAuditMobile.present, true);
+          assert.equal(supportAuditMobile.linkHref, "/evidence/#portfolio-test-count-audit");
+          assert.equal(supportAuditMobile.hasSummary, true);
+          assert.ok(supportAuditMobile.width <= supportAuditMobile.viewportWidth + 1);
+          assert.ok(supportAuditMobile.documentWidth <= supportAuditMobile.viewportWidth + 1);
         }
         if (spec.path === "/labs/" && javascriptEnabled) {
           assert.ok(audit.text.includes("Ragged vs. Dense CPU Reference Bench"));

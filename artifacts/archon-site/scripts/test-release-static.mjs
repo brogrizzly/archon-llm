@@ -36,6 +36,25 @@ const traceability = await readFile(
   path.resolve(siteDir, "../../docs/research/december-7-master-traceability.md"),
   "utf8",
 );
+const portfolioAuditMarkdown = await readFile(
+  path.resolve(siteDir, "../../docs/research/2026-12-17-portfolio-test-count-audit.md"),
+  "utf8",
+);
+const portfolioAuditSourceJsonText = await readFile(
+  path.resolve(siteDir, "../../docs/research/artifacts/2026-12-17-portfolio-test-count-audit.json"),
+  "utf8",
+);
+const portfolioAuditSourceManifestText = await readFile(
+  path.resolve(siteDir, "../../docs/research/artifacts/2026-12-17-portfolio-test-count-audit-manifest.json"),
+  "utf8",
+);
+const portfolioAuditPublicJsonText = await readFile(
+  path.join(siteDir, "public/evidence/data/2026-12-17-portfolio-test-audit-summary.json"),
+  "utf8",
+);
+const portfolioAuditSource = JSON.parse(portfolioAuditSourceJsonText);
+const portfolioAuditSourceManifest = JSON.parse(portfolioAuditSourceManifestText);
+const portfolioAuditPublic = JSON.parse(portfolioAuditPublicJsonText);
 const readme = await readFile(path.resolve(siteDir, "../../README.md"), "utf8");
 const computeResearch = await readFile(
   path.resolve(siteDir, "../../docs/archon-webgpu-wasm-research-direction-2026-12-08.md"),
@@ -337,6 +356,204 @@ for (const [label, html] of [
   assert.match(html, /href="\/?labs\/#benchmark-lab"/);
   assert.match(html, /href="\/?math\/"/);
 }
+const normalizeSupportCopy = (value) => value
+  .replace(/<\/?(?:strong|em|span)\b[^>]*>/g, "")
+  .replace(/\s+/g, " ")
+  .replaceAll("&apos;", "'")
+  .replaceAll("&#39;", "'")
+  .replaceAll("&amp;", "&");
+const supportProjectCopy = [
+  "Support the Project",
+  "Complementing Intelligence, Not Competing With It",
+  "Archon's thesis does not depend on outperforming established open-weight models like Qwen or Llama. Instead, it treats those models as interchangeable proposal layers—shifting the proposition from competing with foundation-model labs to building complementary infrastructure that makes their outputs usable and accountable.",
+  "A quantized language model paired with a JSON schema validator can enforce syntax, but structural validity alone does not establish mathematical correctness, execution authority, resource efficiency, or reproducibility. Archon investigates the deterministic infrastructure around probabilistic models:",
+  "Deterministic validation (MathCore): Mathematical verification of proposed outputs before execution.",
+  "Explicit human authority (ProofGate): Clear boundaries separating model proposals from authorized actions.",
+  "Replayable evidence (Ledger): Append-only, independently auditable execution records.",
+  "Resource-aware execution: Bounded compute and energy budgets for consumer hardware.",
+  "Modular skill cartridges: Specialized capabilities that swap in without retraining the base model.",
+  "Offline-first deployment: Local inference without cloud dependence.",
+  "Within this architecture, existing open-weight models are potential participants rather than competitors. Archon's experimental model provides a controlled testbed for studying these principles at the architecture and learning levels, while G4LO and Anchor explore their application at the runtime and governance levels.",
+  "The opportunity is not necessarily owning the largest model—it is building the verification and execution infrastructure that makes intelligence from multiple providers more reliable, auditable, and deployable. We welcome research sponsorship and strategic partnerships to investigate, validate, and develop these possibilities.",
+  "We also welcome technical partnerships for focused research and validation.",
+  "Proposed Model-Agnostic Architecture",
+  "Proposed research architecture, not a claim of completed third-party integrations.",
+  "Probabilistic proposal generation",
+  "Open-weight models (Qwen, Llama), Archon experimental models",
+  "Validation, authority, and accounting",
+  "G4LO, Anchor, MathCore, ProofGate, Ledger, resource budgets",
+  "Local execution environments",
+  "Edge apps, agentic systems, interactive simulations, offline workflows",
+  "Schema validation checks structure; it does not establish that a claim is true.",
+  "MathCore checks specified mathematical contracts, not arbitrary truth.",
+  "Ledger audit and replay depend on implemented, persistent, and tested records.",
+  "Resource and energy budgets require defined hardware inputs and actual measurements.",
+  "Cartridges and external model integrations remain research targets unless verified in a tested integration.",
+  "Where the Wedge Exists",
+  "If external models can integrate cleanly into this governance layer, every improvement in upstream open-weight intelligence strengthens the ecosystem rather than obsoleting it.",
+  "Any durable moat would come from validated mathematical contracts, reusable runtime integrations, accumulated experimental evidence, and developer adoption—not from owning a standalone schema validator or a single open-source model. Those advantages remain research hypotheses until benchmarked against existing agentic harnesses and validation frameworks.",
+  "Don't compete with the intelligence layer. Build the infrastructure that makes intelligence accountable, deployable, and more valuable.",
+  "Research sponsorship supports research and validation, not an equity solicitation. This site does not process or accept payments.",
+];
+for (const [label, html] of [
+  ["React homepage", appSource],
+  ["no-JavaScript static template", landing],
+  ["Vite source fallback", homepageHtml],
+]) {
+  const normalizedHtml = normalizeSupportCopy(html);
+  const supportStart = html.indexOf('id="support-the-project"');
+  const currentResearchStart = html.indexOf('id="current-home-research"');
+  assert.ok(supportStart >= 0, `${label}: missing Support the Project section`);
+  assert.ok(
+    html.indexOf('id="why-be-excited-about-archon"') < supportStart &&
+      supportStart < currentResearchStart,
+    `${label}: support section must follow the introduction and precede detailed research`,
+  );
+  for (const copy of supportProjectCopy) {
+    assert.ok(normalizedHtml.includes(copy), `${label}: missing support copy: ${copy}`);
+  }
+  const section = html.slice(supportStart, currentResearchStart);
+  assert.match(section, /<table class(?:Name)?=["']support-architecture-table["']/);
+  assert.match(section, /<th scope=["']col["']>Layer<\/th>/);
+  assert.match(section, /<th scope=["']col["']>Role<\/th>/);
+  assert.match(section, /<th scope=["']col["']>Components \/ Targets<\/th>/);
+  assert.match(section, /aria-label=["']Scrollable model architecture table["']/);
+  assert.match(normalizedHtml, /Scroll horizontally to view all three architecture columns\./);
+  assert.match(section, /href=.*#current-research-plan/);
+  assert.match(section, /href=.*#benchmark-lab/);
+  assert.match(section, /href=.*#portfolio-test-count-audit/);
+  assert.match(section, /mathReferenceUrl|href=["'][^"']*math\//);
+  assert.doesNotMatch(section, /href=["'][^"']*(?:mailto:|stripe|paypal|checkout)/i);
+  assert.match(section, /id=["']support-portfolio-audit-card["']/);
+  const supportCopyWithoutAuditCard = section.replace(
+    /<aside\b[^>]*id=["']support-portfolio-audit-card["'][\s\S]*?<\/aside>/,
+    "",
+  );
+  assert.doesNotMatch(supportCopyWithoutAuditCard, /1,923|1,929|portfolio test count/i);
+}
+const sha256Text = (text) => createHash("sha256").update(text).digest("hex");
+for (const sourceArtifact of portfolioAuditSourceManifest.artifacts) {
+  const sourceText = sourceArtifact.path.endsWith(".md")
+    ? portfolioAuditMarkdown
+    : portfolioAuditSourceJsonText;
+  assert.equal(Buffer.byteLength(sourceText), sourceArtifact.bytes, `${sourceArtifact.path} byte count`);
+  assert.equal(sha256Text(sourceText), sourceArtifact.sha256, `${sourceArtifact.path} SHA-256`);
+}
+assert.equal(portfolioAuditSourceManifest.manifest_self_hash, null);
+assert.equal(portfolioAuditPublic.schema, "archon.portfolio-test-audit-public.v1");
+assert.equal(portfolioAuditPublic.audit_date_utc, "2026-12-17");
+assert.equal(portfolioAuditPublic.source_integrity.source_hashes_verified_against_manifest, true);
+assert.equal(
+  portfolioAuditPublic.source_integrity.saved_audit_markdown_sha256,
+  sha256Text(portfolioAuditMarkdown),
+);
+assert.equal(
+  portfolioAuditPublic.source_integrity.saved_audit_json_sha256,
+  sha256Text(portfolioAuditSourceJsonText),
+);
+assert.equal(
+  portfolioAuditPublic.source_integrity.saved_manifest_sha256,
+  sha256Text(portfolioAuditSourceManifestText),
+);
+assert.equal(portfolioAuditPublic.audit_run_times_utc.g4lo, null);
+assert.equal(portfolioAuditPublic.audit_run_times_utc.morgan_wizard_life, null);
+assert.deepEqual(
+  portfolioAuditPublic.audit_run_times_utc.archon,
+  portfolioAuditSource.archon_isolated_run_utc,
+);
+assert.deepEqual(
+  portfolioAuditPublic.portfolio,
+  {
+    status: "mixed_results",
+    discovered: portfolioAuditSource.portfolio_total_selected_runs.discovered,
+    executed: portfolioAuditSource.portfolio_total_selected_runs.executed,
+    passed: portfolioAuditSource.portfolio_total_selected_runs.passed,
+    failed: portfolioAuditSource.portfolio_total_selected_runs.failed,
+    skipped: portfolioAuditSource.portfolio_total_selected_runs.skipped,
+    todo: portfolioAuditSource.portfolio_total_selected_runs.todo,
+    executed_pass_rate: {
+      label: "Executed pass rate",
+      numerator: 1923,
+      denominator: 1925,
+      percent: 99.9,
+      formula: "1923 / 1925 * 100 = 99.8961...%, rounded to 99.90%.",
+    },
+  },
+);
+assert.equal((1923 / 1925 * 100).toFixed(2), "99.90");
+assert.deepEqual(
+  portfolioAuditPublic.selected_runs.map(({ project, counts }) => ({ project, counts })),
+  portfolioAuditSource.repositories.map(({ name, portfolio_counts }) => ({
+    project: name,
+    counts: portfolio_counts,
+  })),
+);
+assert.equal(portfolioAuditPublic.selected_runs[0].snapshot.commit, "5cea67734f940779f40ed17fc298962d3c7210b7");
+assert.equal(portfolioAuditPublic.selected_runs[1].snapshot.commit, "6fc97e52e682e434fbab475da0b8b89156a38e2e");
+assert.equal(portfolioAuditPublic.selected_runs[2].workspace_snapshot.commit, "e6a55ef1559cc11f154dec30aaa811f5046958d3");
+assert.equal(
+  portfolioAuditPublic.selected_runs[2].github_main_at_audit_time.commit,
+  "32a6939f550fa3fd534b783ce7c9dc12a63f3601",
+);
+assert.equal(portfolioAuditPublic.selected_runs[2].github_main_at_audit_time.workspace_ahead_by_commits, 12);
+assert.equal(portfolioAuditPublic.selected_runs[0].status, "passed_with_failures");
+assert.equal(portfolioAuditPublic.selected_runs[1].status, "passed_with_todo");
+assert.equal(portfolioAuditPublic.selected_runs[2].status, "passed_with_skips");
+assert.doesNotMatch(
+  portfolioAuditPublicJsonText,
+  /https?:\/\/github\.com\/brogrizzly\/(?:4lo|morgan-wizard-life)\b|runner_files|tested_working_tree_files/i,
+);
+const publicAuditSection = evidence.match(
+  /<section id="portfolio-test-count-audit"[\s\S]*?<\/section>/,
+)?.[0] ?? "";
+assert.ok(publicAuditSection, "The static Evidence route must show the portfolio audit.");
+assert.ok(
+  evidence.indexOf('id="portfolio-test-count-audit"') < evidence.indexOf('id="december-16-benchmark-canary"'),
+  "17 December audit must precede the 16 December evidence.",
+);
+for (const text of [
+  "17 December 2026 UTC",
+  "1,929 discovered",
+  "1,925 executed",
+  "1,923 / 1,925 executed cases passed",
+  "99.90%",
+  "2 failed",
+  "3 skipped",
+  "1 todo",
+  "G4LO",
+  "Morgan Wizard Life",
+  "Archon",
+  "not unique coverage",
+  "do not measure model accuracy",
+  "or establish commercial readiness",
+  "5cea67734f940779f40ed17fc298962d3c7210b7",
+  "6fc97e52e682e434fbab475da0b8b89156a38e2e",
+  "e6a55ef1559cc11f154dec30aaa811f5046958d3",
+  "32a6939f550fa3fd534b783ce7c9dc12a63f3601",
+  "npx vitest run -c vitest.web.config.ts --passWithNoTests",
+  "pnpm run verify",
+  "pnpm run test",
+  "Private repository links and source files are omitted",
+]) {
+  assert.ok(publicAuditSection.includes(text), `Static Evidence audit missing ${text}`);
+}
+assert.match(publicAuditSection, /<details\b[^>]*id="portfolio-test-count-details"/);
+assert.match(publicAuditSection, /href="\.\/data\/2026-12-17-portfolio-test-audit-summary\.json"/);
+assert.doesNotMatch(
+  publicAuditSection,
+  /https?:\/\/github\.com\/brogrizzly\/(?:4lo|morgan-wizard-life)\b|runner_files|tested_working_tree_files/i,
+);
+const reactAuditStart = appSource.indexOf('id="portfolio-test-count-audit"');
+const reactAuditEnd = appSource.indexOf('id="show-your-work-standard"', reactAuditStart);
+const reactAuditSection = appSource.slice(reactAuditStart, reactAuditEnd);
+assert.ok(reactAuditStart >= 0 && reactAuditEnd > reactAuditStart);
+for (const text of ["1,923 / 1,925 executed cases passed", "Review the sanitized aggregate JSON", "portfolio-test-count-details"]) {
+  assert.ok(reactAuditSection.includes(text), `React Evidence audit missing ${text}`);
+}
+assert.ok(
+  appSource.indexOf('id="portfolio-test-count-audit"') < appSource.indexOf('id="show-your-work-standard"'),
+  "React Evidence route must lead with the newest portfolio audit.",
+);
 assert.match(evidence, /id="december-16-benchmark-canary"/);
 assert.match(evidence, /0\/100 for F32/);
 assert.match(evidence, /0\/100 for INT8-stored/);
@@ -364,6 +581,8 @@ assert.match(evidence, /href="\.\/data\/2026-12-16-ten-case-correctness-trace\.j
 assert.match(evidence, /href="\.\/data\/2026-12-16-abl-0001-canary\.json"/);
 assert.match(evidence, /href="\.\/data\/2026-12-16-show-your-work-manifest\.json"/);
 assert.match(evidence, /href="\.\.\/labs\/#webgpu-forward-lab"/);
+assert.match(evidence, /76\.9 ms \(F32\) and 45\.6 ms \(INT8-stored\)/);
+assert.match(appSource, /76\.9 ms \(F32\) and 45\.6 ms \(INT8-stored\)/);
 const showWorkStaticSection = evidence.match(
   /<section id="show-your-work-standard"[\s\S]*?<\/section>/,
 )?.[0] ?? "";

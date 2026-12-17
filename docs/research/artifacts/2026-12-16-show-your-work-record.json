@@ -4,6 +4,7 @@
   "source_checkpoint": {
     "requested_checkpoint_commit": "ffedccf091ec92e7a18ca2a38eed36d740ee4201",
     "workspace_start_commit": "1f0a176a2656a52f7e325f358b316d22f93715f6",
+    "continuation_checkpoint_commit": "e6a55ef1559cc11f154dec30aaa811f5046958d3",
     "workspace_start_is_descendant_of_requested_checkpoint": true,
     "historical_evidence_build_identity": "ffedccf091ec-clean",
     "final_build_identity_source": "/build-info.json"
@@ -193,6 +194,10 @@
           "click_delivery_count": 1,
           "observed_cap_after_rollback": "16/16 tokens"
         },
+        "route_configuration_count": 16,
+        "viewport_widths_css_px": [390, 1440],
+        "javascript_enabled_and_disabled": true,
+        "native_details_keyboard_open_close_combinations": 4,
         "route_matrix": "4 routes × 2 viewport widths × JavaScript enabled/disabled = 16 route configurations",
         "additional_flow_assertions": "online/offline generation, saved-weight integrity, patch activation, rollback, and corrupt-patch recovery",
         "assertion_count": null
@@ -321,13 +326,15 @@
           "browser": "Chrome/159.0.8154.58",
           "viewport_css_px": 390,
           "scope": "single run in the headless preview browser; host hardware identity was not recorded",
-          "f32_cpu_full_run_ms": 61.3,
-          "int8_stored_cpu_full_run_ms": 50.5,
+          "f32_cpu_full_run_ms": 76.9,
+          "int8_stored_cpu_full_run_ms": 45.6,
           "f32_retained_cpu_tensor_bytes": 378112,
           "int8_stored_retained_cpu_tensor_bytes": 100864,
           "repeat_count": 1,
           "accuracy_scored": false,
-          "physical_device": false
+          "physical_device": false,
+          "document_width_css_px": 390,
+          "synthetic_shapes_attempted": 11
         },
           "gpu_memory_bytes": null,
           "energy_joules": null,
@@ -363,7 +370,8 @@
         "browser": "Chrome/159.0.8154.58",
         "viewport_css_px": 390,
         "status": "passed as an availability-aware test",
-        "gpu_dispatch_count": null
+        "gpu_dispatch_count": null,
+        "synthetic_shapes_attempted": 11
       },
       "failures_and_limits": [
         "WGSL source presence is not evidence of compilation or execution.",
@@ -420,20 +428,60 @@
       },
       "expected_vs_measured": {
         "expected": "Both Evidence implementations show the same audit summaries; native disclosures and links work without scripting; all listed artifact hashes match their bytes.",
-        "measured": null,
+        "measured": {
+          "root_tests": "passed: 151 TypeScript tests (21 anchor-core, 130 inference) and 125 Python tests; candidate validation and site contract scripts passed",
+          "typecheck": "passed across workspace libraries and four artifact/script packages",
+          "static_evidence_contract": "passed; five native detail disclosures in both React and static Evidence source",
+          "pwa_route_matrix": "passed: 16 route configurations across 390/1440 CSS px with JavaScript on/off; disclosure keyboard open/close passed in all four Evidence combinations",
+          "offline_rollback": "passed: 1 click delivered; immutable runtime cap restored to 16/16",
+          "webgpu_availability": "passed as unavailable-aware: no adapter, no shader compile, no dispatch; 11 synthetic shapes reported unavailable",
+          "build": "passed: PORT=8081 BASE_PATH=/__mockup pnpm run build; this is the workspace build workflow configuration",
+          "release_route_and_manifest_hash_verification": null
+        },
         "mathcore_disposition": "not_applicable",
         "proofgate_disposition": "not_applicable"
       },
       "verification": {
         "commands": [
-          "pnpm --filter @workspace/archon-site run test:release-static",
+          "node artifacts/archon-site/scripts/test-release-static.mjs",
           "pnpm --filter @workspace/archon-site run test:release-routing",
           "pnpm --filter @workspace/archon-site run test:pwa",
           "pnpm run test",
           "pnpm run typecheck",
           "PORT=8081 BASE_PATH=/__mockup pnpm run build"
         ],
-        "status": "pending",
+        "status": "root build passed; final release route and manifest check pending",
+        "completed_commands": [
+          "pnpm run test",
+          "pnpm run typecheck",
+          "PORT=8081 BASE_PATH=/__mockup pnpm run build",
+          "node artifacts/archon-site/scripts/test-release-static.mjs",
+          "pnpm --filter @workspace/archon-site run test:pwa",
+          "pnpm --filter @workspace/archon-site run test:webgpu-browser"
+        ],
+        "pending_commands": [
+          "pnpm --filter @workspace/archon-site run test:release-routing"
+        ],
+        "encountered_failures": [
+          {
+            "command": "pnpm --filter @workspace/archon-site run test:release-routing",
+            "observed": "After the root build, the release check failed because the precache manifest did not contain the versioned entry JS/CSS.",
+            "root_cause": "The root build used BASE_PATH=/__mockup while the release routing test and configured Archon artifact use BASE_PATH=/; the manifest generator only collects asset paths matching the built root URL.",
+            "resolution": "Restarted the managed Archon workflow to rebuild using the artifact's BASE_PATH=/ configuration and restored the original expectation that the entry JS/CSS are precached. Final rerun pending."
+          },
+          {
+            "command": "pnpm --filter @workspace/archon-site run test:release-routing",
+            "observed": "A temporary assertion that entry JS/CSS must not be precached failed against the correctly configured artifact build.",
+            "root_cause": "The reader shell intentionally precaches its entry JS and CSS; the test's existing expectation was correct for BASE_PATH=/.",
+            "resolution": "Reverted the temporary assertion change; the test source and its original artifact-cache contract are restored."
+          },
+          {
+            "command": "pnpm --filter @workspace/archon-site run test:release-routing",
+            "observed": "The manifest contract assertion found sourceCheckpointCommit missing.",
+            "root_cause": "The newly added manifest used requestedCheckpointCommit while the established release check expects sourceCheckpointCommit.",
+            "resolution": "Renamed the manifest field and refreshed its report hash; final rerun pending."
+          }
+        ],
         "assertion_count": null
       },
       "source_test_build_identity": "requested base ffedccf091ec; implementation continued from existing descendant 1f0a176a; final identity is served by /build-info.json"

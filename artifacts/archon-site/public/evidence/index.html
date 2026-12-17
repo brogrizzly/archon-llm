@@ -63,6 +63,37 @@
       <p class="lead" data-route-copy="research.subtitle">Keep the result beside the limit.</p>
       <p data-route-copy="research.intro">Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.</p>
       <p class="language-scope"><strong>Translation scope:</strong> <span data-route-copy="research.languageScope">Research &amp; testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.</span></p>
+      <section id="portfolio-test-count-audit" class="panel" aria-labelledby="portfolio-test-count-audit-title" data-testid="portfolio-test-count-audit-static">
+        <p class="kicker">17 December 2026 UTC · selected isolated test runs</p>
+        <h2 id="portfolio-test-count-audit-title">Cross-repository test-count audit</h2>
+        <p><strong>1,923 / 1,925 executed cases passed (99.90% executed pass rate).</strong> The selected G4LO, Morgan Wizard Life, and Archon runs found 1,929 discovered cases: 2 failed, 3 were skipped, and 1 was marked todo.</p>
+        <p>These are test-run counts, not unique coverage. They do not measure model accuracy or establish commercial readiness, production reliability, or investment merit. Related tests may overlap.</p>
+        <p>Audit date: 17 December 2026 UTC. The saved record has an exact Archon run window of 15:34:08–15:34:53 UTC. Individual G4LO and Morgan run timestamps were not recorded.</p>
+        <details id="portfolio-test-count-details" data-testid="portfolio-test-count-details-static">
+          <summary>Selected runs, snapshot IDs, commands, and limitations</summary>
+          <div class="grid">
+            <article class="panel">
+              <h3>G4LO · passed with failures</h3>
+              <p><strong>878 passed, 2 failed.</strong> Snapshot: <code>main</code>, commit <code>5cea67734f940779f40ed17fc298962d3c7210b7</code>. <code>npm test -- --passWithNoTests</code> stopped in its dependency pretest: 5 of 7 checks passed; 2 failed because <code>expo/package.json</code> and <code>xcode</code> were missing. The separate <code>npx vitest run -c vitest.web.config.ts --passWithNoTests</code> passed 873/873 cases.</p>
+              <p>The local run used Node <code>v24.24.0</code> and npm <code>11.21.3</code>; CI used Node <code>20.x</code> and failed at Code Rot lint. Type lint, Vitest, and web-isolation steps were skipped in that CI run.</p>
+            </article>
+            <article class="panel">
+              <h3>Morgan Wizard Life · passed with todo</h3>
+              <p><strong>774 passed, 1 todo.</strong> Snapshot: <code>main</code>, commit <code>6fc97e52e682e434fbab475da0b8b89156a38e2e</code>. <code>pnpm run verify</code> completed ESLint, TypeScript, Vitest, and Vite build. No GitHub Actions workflow was found at the audited snapshot.</p>
+            </article>
+            <article class="panel">
+              <h3>Archon · passed with skips</h3>
+              <p><strong>271 passed, 3 skipped.</strong> <code>pnpm run test</code> ran on the dirty workspace snapshot <code>e6a55ef1559cc11f154dec30aaa811f5046958d3</code>, reproduced in an isolated checkout. One inference case needed manually exported public BPE files; two Python cases needed private workspace model artifacts.</p>
+              <p>At audit time GitHub <code>main</code> was <code>32a6939f550fa3fd534b783ce7c9dc12a63f3601</code>, 12 commits behind the tested workspace snapshot. The audit did not test that older GitHub snapshot or the published website.</p>
+            </article>
+          </div>
+          <p><strong>Arithmetic:</strong> <code>878 + 774 + 271 = 1,923</code> passes; <code>1,923 / 1,925 × 100 = 99.8961…%</code>, rounded to <strong>99.90%</strong>. Discovered includes skipped and todo cases; executed excludes both.</p>
+          <p><strong>Integrity:</strong> the saved Markdown report and structured JSON matched the original SHA-256 manifest before this summary was added. The original audit records remain unchanged; the public JSON is a sanitized aggregate derivative. The original manifest omits its own hash.</p>
+          <p><strong>Scope:</strong> these selected runs are supporting engineering evidence only. They do not establish unique test coverage, Archon model quality, safety, generalization, commercial readiness, or the state of the published deployment. G4LO and Morgan source links, private source files, and private CI links are not included.</p>
+        </details>
+        <p><a href="./data/2026-12-17-portfolio-test-audit-summary.json">Review the sanitized aggregate JSON and source hashes</a></p>
+        <p class="runtime-note">Private repository links and source files are omitted. This is a dated audit of selected snapshots, not a current production test report.</p>
+      </section>
       <section id="december-16-benchmark-canary" class="panel" aria-labelledby="december-16-benchmark-canary-title" data-testid="december-16-benchmark-canary-static">
         <p class="kicker">16 December 2026 · host comparison and synthetic canaries</p>
         <h2 id="december-16-benchmark-canary-title">Reproduced output drift; correctness remains a failure</h2>
@@ -114,7 +145,7 @@
         <details id="show-work-webgpu" data-testid="show-work-webgpu-static">
           <summary>WebGPU source exists; this browser did not dispatch</summary>
           <p><strong>Reference:</strong> <code>y[i,j] = Σ(k) x[i,k] × W[j,k]</code>, input <code>[M,K]</code>, row-major weights <code>[N,K]</code>, output <code>[M,N]</code>. If dispatched, each finite element must meet <code>|GPU - CPU| &lt;= 1e-4 + 1e-4 × |CPU|</code>.</p>
-          <p>For illustration only, CPU value 2.0 gives an allowed difference of 0.0003, so 2.0002 would pass. This is not a GPU measurement. Chrome 159 at 390 CSS px had no adapter: no shader compilation, dispatch, GPU output shape, parity, or GPU inference. This single headless-browser run measured CPU fallback full-run times of 61.3 ms (F32) and 50.5 ms (INT8-stored), with 378,112 and 100,864 retained CPU tensor bytes. It was not repeated and is not total memory or an iPhone result. GPU timing, GPU memory, energy, and physical telemetry remain N/A. The browser check did not archive a CPU raw transcript or invoke MathCore/ProofGate; GPU raw output is unavailable.</p>
+          <p>For illustration only, CPU value 2.0 gives an allowed difference of 0.0003, so 2.0002 would pass. This is not a GPU measurement. Chrome 159 at 390 CSS px had no adapter: no shader compilation, dispatch, GPU output shape, parity, or GPU inference. This single headless-browser run measured CPU fallback full-run times of 76.9 ms (F32) and 45.6 ms (INT8-stored), with 378,112 and 100,864 retained CPU tensor bytes. It was not repeated and is not total memory or an iPhone result. GPU timing, GPU memory, energy, and physical telemetry remain N/A. The browser check did not archive a CPU raw transcript or invoke MathCore/ProofGate; GPU raw output is unavailable.</p>
           <p><strong>Reference paths:</strong> <code>lib/archon-inference/src/browser/webgpu-linear.ts</code>, <code>lib/archon-inference/src/browser/runtime.ts</code>, and <code>artifacts/archon-site/src/workers/webgpu-forward-verification-worker.ts</code>. <code>pnpm --filter @workspace/archon-site run test:webgpu-browser</code> passed as an availability-aware test with no browser errors; no GPU assertion count is reported.</p>
           <p><a href="../labs/#webgpu-forward-lab">Open the existing WebGPU Labs control</a> · <a href="../build-info.json">Inspect current commit, build date, and artifact hashes</a></p>
         </details>
