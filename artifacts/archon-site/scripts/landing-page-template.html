@@ -133,15 +133,15 @@
     <nav aria-label="Main navigation">
       <a href="/" aria-current="page">Home</a>
       <a href="/evidence/" aria-label="Research and testing roadmap">Research &amp; testing</a>
-      <a href="/labs/">Device Lab</a>
+      <a href="/labs/">Device lab</a>
       <a href="/math/">Math guide</a>
-      <a href="/math/#accessibility-controls">Aa Access</a>
+      <a href="/math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
     </nav>
   </header>
   <p class="static-kicker">Independent experiment · iPhone-first question</p>
   <h1>A language model you can inspect.</h1>
-  <p class="static-lead">An inspectable AI research prototype with experimental quantized inference.</p>
-  <p class="static-lead">Small enough to run. Transparent enough to inspect. Rigorous enough to test.</p>
+  <p class="static-lead">An open-source edge AI prototype exploring quantized local inference.</p>
+  <p class="static-lead">Small enough to run. Open enough to verify. Rigorous enough to test.</p>
   <p class="static-lead" data-testid="home-question"><!-- ARCHON_RESEARCH_QUESTION --></p>
   <p class="static-hypothesis"><strong><!-- ARCHON_RESEARCH_HYPOTHESIS_LABEL -->:</strong> <!-- ARCHON_RESEARCH_HYPOTHESIS --></p>
   <p>Archon is agentic software in development. Its language model is one component, not the whole system.</p>
@@ -192,6 +192,13 @@
       <a href="/math/">Inspect the math guide</a>
     </nav>
   </section>
+  <!-- ARCHON_LEARN_JOURNEY_STATIC -->
+  <section id="two-tests-two-jobs" class="static-panel" aria-labelledby="two-tests-two-jobs-title">
+    <p class="static-kicker">Inspect the output · check the answer separately</p>
+    <h2 id="two-tests-two-jobs-title">Two tests, two different jobs.</h2>
+    <p>The local text generator shows a model proposal. The count-reading comparison checks a separate expected answer; the 3–4–5 example is an independent geometry fixture. Neither establishes general model capability.</p>
+    <p><a href="#public-demo">Read about the local text generator</a> · <a href="/math/#state-vector">Try the 3–4–5 math example</a></p>
+  </section>
   <section id="support-the-project" lang="en" class="support-project-section" aria-labelledby="support-project-title">
     <header>
       <p class="static-kicker">Research sponsorship · strategic partnerships</p>
@@ -199,6 +206,11 @@
     </header>
     <section class="support-project-subsection" aria-labelledby="complementing-intelligence-title">
       <h3 id="complementing-intelligence-title">Complementing Intelligence, Not Competing With It</h3>
+      <p>Archon explores complementary infrastructure around probabilistic models. The proposed architecture and potential advantages remain research hypotheses, not verified integrations or production capabilities.</p>
+      <p>We welcome research sponsorship and technical partnerships for investigation and validation. This is not an equity solicitation; the site does not process payments.</p>
+      <details class="support-project-details">
+        <summary>Read the full research thesis and proposed architecture</summary>
+        <div>
       <p>Archon's thesis does not depend on outperforming established open-weight models like Qwen or Llama. Instead, it treats those models as interchangeable proposal layers—shifting the proposition from competing with foundation-model labs to building complementary infrastructure that makes their outputs usable and accountable.</p>
       <p>A quantized language model paired with a JSON schema validator can enforce syntax, but structural validity alone does not establish mathematical correctness, execution authority, resource efficiency, or reproducibility. Archon investigates the deterministic infrastructure around probabilistic models:</p>
       <ul class="support-project-principles">
@@ -212,6 +224,8 @@
       <p>Within this architecture, existing open-weight models are potential participants rather than competitors. Archon's experimental model provides a controlled testbed for studying these principles at the architecture and learning levels, while G4LO and Anchor explore their application at the runtime and governance levels.</p>
       <p>The opportunity is not necessarily owning the largest model—it is building the verification and execution infrastructure that makes intelligence from multiple providers more reliable, auditable, and deployable. We welcome research sponsorship and strategic partnerships to investigate, validate, and develop these possibilities.</p>
       <p>We also welcome technical partnerships for focused research and validation.</p>
+        </div>
+      </details>
     </section>
     <aside id="support-portfolio-audit-card" class="support-portfolio-audit" aria-labelledby="support-portfolio-audit-title">
       <p class="static-kicker">Supporting engineering evidence · 17 December 2026 UTC</p>
@@ -219,6 +233,9 @@
       <p>1,923 of 1,925 executed cases passed (99.90%); 2 failed, 3 skipped, and 1 todo across 1,929 discovered cases. These selected runs are not unique coverage or model accuracy, and do not establish commercial readiness.</p>
       <a href="/evidence/#portfolio-test-count-audit">Review the dated audit and its limitations</a>
     </aside>
+    <details class="support-project-details">
+      <summary>View the proposed architecture, evidence limits, and research opportunity</summary>
+      <div>
     <section class="support-project-subsection" aria-labelledby="model-agnostic-architecture-title">
       <h3 id="model-agnostic-architecture-title">Proposed Model-Agnostic Architecture</h3>
       <p class="support-architecture-status"><strong>Status:</strong> Proposed research architecture, not a claim of completed third-party integrations.</p>
@@ -251,8 +268,9 @@
       <p>If external models can integrate cleanly into this governance layer, every improvement in upstream open-weight intelligence strengthens the ecosystem rather than obsoleting it.</p>
       <p>Any durable moat would come from validated mathematical contracts, reusable runtime integrations, accumulated experimental evidence, and developer adoption—not from owning a standalone schema validator or a single open-source model. Those advantages remain research hypotheses until benchmarked against existing agentic harnesses and validation frameworks.</p>
       <p class="support-project-closing">Don't compete with the intelligence layer. Build the infrastructure that makes intelligence accountable, deployable, and more valuable.</p>
-      <p class="support-project-sponsorship-note">Research sponsorship supports research and validation, not an equity solicitation. This site does not process or accept payments.</p>
     </section>
+      </div>
+    </details>
     <nav class="support-project-links" aria-label="Explore research and project source">
       <a href="/evidence/#current-research-plan">Read the evidence and research plan</a>
       <a href="/labs/#benchmark-lab">Explore the Device Lab</a>
@@ -261,8 +279,24 @@
     </nav>
   </section>
   <section id="current-home-research" class="static-panel" lang="en" aria-labelledby="current-home-research-title">
+    <p class="static-kicker">Latest status · 17 December 2026</p>
+    <h2 id="current-home-research-title">Latest status</h2>
+    <ul>
+      <li><strong>17 December:</strong> 1,923/1,925 selected portfolio test executions passed; this is not unique coverage, model accuracy, or commercial readiness. <a href="/evidence/#portfolio-test-count-audit">Read the audit</a>.</li>
+      <li><strong>16 December:</strong> public BPE diagnostic answer accuracy was 0/100, with 77/100 raw-output agreement; these are distinct measures. <a href="/evidence/#december-16-correctness-audit">Read the correctness record</a>.</li>
+      <li><strong>15 December:</strong> host medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) do not establish a meaningful speedup; the 55-checkpoint queue remains locked. <a href="/evidence/#current-research-plan">Read the current plan</a>.</li>
+      <li><strong>13 December:</strong> the frozen 11-seed validation record remains 395/528 exact, 132/264 pairs, and 2 numeric unknown outputs; it is not a fresh test. <a href="/evidence/#december-13-validation">Open the dated baseline</a>.</li>
+    </ul>
+    <p id="static-evidence"><strong>Historical baseline · 4 December 2026:</strong> 19/20 raw BPE completions agreed; agreement is not correctness. <a href="/evidence/#historical-baseline">Review the full comparison</a>.</p>
+    <p>These runs measure neither unique test coverage nor model accuracy, and do not establish commercial readiness.</p>
+    <p>Physical iPhone validation is pending. Battery percentage is a proxy, not joules; no energy result is claimed.</p>
+    <p><a href="/evidence/#portfolio-test-count-audit">17 December audit</a> · <a href="/evidence/#december-16-correctness-audit">16 December correctness record</a> · <a href="/evidence/#current-research-plan">15 December research plan</a></p>
+    <details class="latest-status-details">
+      <summary>Expand full December research notes and infographics</summary>
+      <div>
+  <section id="current-home-research-detail" class="static-panel" lang="en" aria-labelledby="current-home-research-detail-title">
     <p class="static-kicker">Current research update · 16 December 2026</p>
-    <h2 id="current-home-research-title">Current model drift and research checkpoint</h2>
+    <h3 id="current-home-research-detail-title">Current model drift and research checkpoint</h3>
     <div class="current-update-intro">
       <p class="static-lead">Learning quality and efficient computation are equally necessary. The 11-seed report is validation-only; the ragged result is a reconstructed CPU reference. No physical-device energy or performance result is available.</p>
       <figure class="december-update-figure">
@@ -382,9 +416,9 @@
     <p>Ablation Engine v0.1 is a research schema only: H001–H005 remain untested, and ABL-0001 is unregistered, unauthorized, and not run.</p>
     <p><a href="/evidence/#current-research-plan">Read the current research plan and evidence</a> · <a href="/evidence/#ablation-engine-2026-12-14">Read the 14 December Ablation Engine draft</a> · <a href="/labs/#device-study">Open the D001 iPhone notebook</a></p>
   </section>
-  <section class="static-panel" aria-labelledby="static-evidence">
+  <section class="static-panel" aria-labelledby="static-evidence-title">
     <p class="static-kicker">Historical results · host computer, not iPhone</p>
-    <h2 id="static-evidence">Historical evidence · 4 December 2026</h2>
+    <h3 id="static-evidence-title">Historical evidence · 4 December 2026</h3>
     <div class="static-grid">
       <p><strong>INT8 FILE · 71.8% smaller:</strong> than the F32 reference.</p>
       <p><strong>HOST OUTPUT AGREEMENT · 19/20*:</strong> F32/INT8 raw text matched.</p>
@@ -395,6 +429,9 @@
     <p id="home-evidence-pilot-note" data-route-copy="home.pilotEvidenceNote">The separate 54,096-parameter direct UTF-8 count pilot scored 5/10, 2/10, and 3/10 on seeds 11, 22, and 33 against a 9/10 target. None passed.</p>
     <p><a href="/evidence/#direct-utf8-postmortem" data-route-copy="home.pilotEvidenceLink">Why did it miss? See the hypotheses and proposed tests.</a></p>
     <p><a href="/evidence/#research-testing">Open Research &amp; testing for dates, hashes, test scope, and limitations</a>.</p>
+  </section>
+      </div>
+    </details>
   </section>
   <p>Language coverage: the entry page, guided journey, glossary and G4LO exercise switch among English (UK), English (US), Spanish, French, Japanese, Korean and Ukrainian. Research &amp; testing, Device Lab and the browser-local demo remain in English.</p>
 <section id="efficiency-of-intelligence" class="static-panel" lang="en" aria-labelledby="efficiency-title">
@@ -461,7 +498,6 @@
 <p><a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-efficiency-of-intelligence.md">Research methodology</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">CPU reference evidence</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-byte-patching-runtime-roadmap.md">Byte patching roadmap</a> · <a href="/labs/">Open Device Lab</a></p>
 </section>
 
-  <!-- ARCHON_LEARN_JOURNEY_STATIC -->
   <section id="public-demo" class="static-panel" aria-labelledby="static-demo-title">
     <h2 id="static-demo-title">Try the text demo</h2>
     <p>The browser-local 94,528-parameter text pilot needs JavaScript. Its public weight files are retrieved only after you press Generate, then checked against pinned SHA-256 hashes. This static reading page does not execute a model.</p>
@@ -486,4 +522,19 @@
     <img src="/images/brand/Morgan-Moth-Still.webp" width="600" height="400" loading="lazy" alt="Bigfoot carries a Morgan Company surfboard with a pink moth at its tip.">
     <figcaption id="morgan-art-caption">Morgan / field notes · original Bigfoot artwork</figcaption>
   </figure>
+  <footer class="static-footer">
+    <nav aria-label="Footer navigation">
+      <a href="/">Home</a>
+      <a href="/evidence/">Research &amp; testing</a>
+      <a href="/labs/">Device lab</a>
+      <a href="/math/">Math guide</a>
+    </nav>
+    <details>
+      <summary>Project documents and sources</summary>
+      <ul>
+        <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/README.md">Project README and developer notes</a></li>
+        <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md">Selected sources and bibliography</a></li>
+      </ul>
+    </details>
+  </footer>
 </main>

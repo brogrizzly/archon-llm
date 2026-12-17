@@ -55,7 +55,7 @@
           <a href="../labs/#archon-chat" aria-label="Open Archon chat using the local model"><strong style="display:inline-grid;width:2.5rem;aspect-ratio:1;place-items:center;background:#6c55cc;color:white;font-family:monospace">A</strong></a>
           <a href="../" aria-label="Archon home"><span style="font:800 1.4rem ui-monospace,monospace;color:#fff">archon.</span> <img class="brand-mascot" src="../assets/runway-msc-bigfoot-decal-144.webp" alt="" aria-hidden="true" width="144" height="88"></a>
         </div>
-        <nav aria-label="Archon sections"><a href="../">Home</a><a href="./" aria-current="page">Research &amp; testing</a><a href="../labs/">Device Lab</a><a href="../math/">Math guide</a><a href="../math/#accessibility-controls">Aa Access</a></nav>
+        <nav aria-label="Archon sections"><a href="../">Home</a><a href="./" aria-current="page">Research &amp; testing</a><a href="../labs/">Device lab</a><a href="../math/">Math guide</a><a href="../math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a></nav>
         <p><a href="../research/">Open the seven-round roadmap</a></p>
       </header>
       <p class="kicker">Research / evidence checkpoint</p>
@@ -63,6 +63,33 @@
       <p class="lead" data-route-copy="research.subtitle">Keep the result beside the limit.</p>
       <p data-route-copy="research.intro">Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.</p>
       <p class="language-scope"><strong>Translation scope:</strong> <span data-route-copy="research.languageScope">Research &amp; testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.</span></p>
+      <nav class="panel" aria-label="Seven-round research index">
+        <strong>Seven-round research index</strong>
+        <ol class="grid">
+          <li><a href="#round-01">01 · Reliable local inference</a></li>
+          <li><a href="#round-02">02 · Quantization and output agreement</a></li>
+          <li><a href="#round-03">03 · Device constraints</a></li>
+          <li><a href="#round-04">04 · Independent math checks</a></li>
+          <li><a href="#round-05">05 · Language representation</a></li>
+          <li><a href="#round-06">06 · Safety and uncertainty</a></li>
+          <li><a href="#round-07">07 · Accessibility and offline use</a></li>
+        </ol>
+      </nav>
+      <nav class="panel" aria-label="Dated checkpoints, newest first">
+        <strong>Dated checkpoints · newest first</strong>
+        <ol class="grid">
+          <li><a href="#portfolio-test-count-audit">17 December · portfolio test-count audit</a></li>
+          <li><a href="#december-16-benchmark-canary">16 December · benchmark and canaries</a></li>
+          <li><a href="#december-16-correctness-audit">16 December · correctness audit</a></li>
+          <li><a href="#current-research-plan">15 December · consolidation and research plan</a></li>
+          <li><a href="#ablation-engine-2026-12-14">14 December · Ablation Engine draft</a></li>
+          <li><a href="#december-13-validation">13 December · frozen 11-seed validation</a></li>
+          <li><a href="#offline-phone-slice-evidence">8 December · One Triangle phone slice</a></li>
+          <li><a href="#december-7-completeness">7 December · traceability checklist</a></li>
+          <li><a href="#december-6-release-audit">6 December · historical release audit</a></li>
+          <li><a href="#historical-baseline">4 December · BPE host baseline</a></li>
+        </ol>
+      </nav>
       <section id="portfolio-test-count-audit" class="panel" aria-labelledby="portfolio-test-count-audit-title" data-testid="portfolio-test-count-audit-static">
         <p class="kicker">17 December 2026 UTC · selected isolated test runs</p>
         <h2 id="portfolio-test-count-audit-title">Cross-repository test-count audit</h2>
@@ -203,7 +230,8 @@
           <p><a href="../#efficiency-of-intelligence">Open the hypothetical Amdahl explorer</a></p>
         </section>
         <div class="grid">
-          <article class="panel">
+            <article id="december-13-validation" class="panel">
+              <p class="kicker">13 December 2026 · frozen validation baseline</p>
             <p class="kicker">Track A · Learning</p>
             <h3>Keep model failures visible</h3>
             <p>Original direct UTF-8 held-out complete-pair scores remain seed 11: 5/10, seed 22: 2/10, and seed 33: 3/10. Later historical test scores were 4/10, 7/10, and 4/10 for seeds 44, 55, and 66. None of the six met the 9/10 target.</p>
@@ -320,7 +348,7 @@
             <p data-route-copy="research.evidenceCards.1.body">Seeds 11, 22, and 33 scored 5/10, 2/10, and 3/10 held-out count pairs against a 9/10 target. None passed. This narrow synthetic task does not establish general language ability.</p>
           </article>
         </div>
-        <details>
+        <details id="december-6-release-audit">
           <summary data-route-copy="research.releaseChecklistHeading">December 6 audit and personal release checklist</summary>
           <p data-route-copy="research.releaseChecklist.0">The December 6 production review is historical: it recorded a mismatch between the workspace/GitHub build and the published build while confirming the then-checked model downloads. It is not a current deployment identity or a fresh production check.</p>
           <p data-route-copy="research.releaseChecklist.1">Release checks to keep open: deployment/build parity; model size and hash verification; saved-weight retention and corruption recovery; airplane-mode inference; physical timing, battery and thermal observations; concurrent workloads; independent math checks; safety; accessibility; and generated-mockup comparison.</p>

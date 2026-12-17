@@ -102,8 +102,8 @@ const homePresentation: Record<SiteLanguage, {
   evidenceNote: string;
 }> = {
   "en-US": {
-    positioning: "An inspectable AI research prototype with experimental quantized inference.",
-    subtitle: "Small enough to run. Transparent enough to inspect. Rigorous enough to test.",
+    positioning: "An open-source edge AI prototype exploring quantized local inference.",
+    subtitle: "Small enough to run. Open enough to verify. Rigorous enough to test.",
     destinationsTitle: "Explore Archon",
     destinations: [
       { title: "Run Archon", detail: "Browser-local pilot · retrieve on request" },
@@ -122,8 +122,8 @@ const homePresentation: Record<SiteLanguage, {
     evidenceNote: "The * marks the original host PyTorch CPU comparison: 19 of 20 fixed prompts produced identical raw completions from the F32 and experimental INT8 files. That is output agreement—not correctness or phone performance. The 71.8% figure compares file sizes only; this browser runtime dequantizes weights for floating-point computation.",
   },
   "en-GB": {
-    positioning: "An inspectable AI research prototype with experimental quantised inference.",
-    subtitle: "Small enough to run. Transparent enough to inspect. Rigorous enough to test.",
+    positioning: "An open-source edge AI prototype exploring quantized local inference.",
+    subtitle: "Small enough to run. Open enough to verify. Rigorous enough to test.",
     destinationsTitle: "Explore Archon",
     destinations: [
       { title: "Run Archon", detail: "Browser-local pilot · retrieve on request" },
@@ -2129,7 +2129,7 @@ function AppContent() {
         <nav aria-label={text.mainNavigation} className="site-header-research-nav">
           <a href={`${import.meta.env.BASE_URL}`} aria-current="page" data-testid="link-header-home">Home</a>
           <a href={evidencePageUrl} data-testid="link-header-research-testing">{text.researchTesting}</a>
-          <a href={labsPageUrl}>Device Lab</a>
+          <a href={labsPageUrl}>Device lab</a>
           <a href={mathReferenceUrl}>Math guide</a>
         </nav>
         <div className="order-2 ml-auto flex shrink-0 items-center gap-2">
@@ -2248,6 +2248,42 @@ function AppContent() {
           </nav>
         </section>
 
+        <LearnJourney
+          {...learnContent}
+          language={language}
+          links={{ lab: `${labsPageUrl}#device-study`, math: mathReferenceUrl, evidence: evidencePageUrl }}
+          onLaunchDemo={focusTextDemo}
+        />
+        <HomeG4loCalculatorGate />
+        <section
+          id="two-tests-two-jobs"
+          className="mx-auto my-5 max-w-[1120px] scroll-mt-8 px-5 md:px-12"
+          aria-labelledby="two-tests-two-jobs-title"
+        >
+          <div className="border border-morgan-line bg-morgan-panel p-5 sm:p-7">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              Inspect the output · check the answer separately
+            </p>
+            <h2 id="two-tests-two-jobs-title" className="mt-2 font-editorial text-2xl sm:text-3xl">
+              Two tests, two different jobs.
+            </h2>
+            <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">
+              The local text generator shows a model proposal. The count-reading
+              comparison checks a separate expected answer; the 3–4–5 example
+              is an independent geometry fixture. Neither establishes general
+              model capability.
+            </p>
+            <nav className="mt-4 flex flex-wrap gap-3" aria-label="Open the two research tests">
+              <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#use-archon">
+                Try the local text generator
+              </a>
+              <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#g4lo-math">
+                Try the 3–4–5 example
+              </a>
+            </nav>
+          </div>
+        </section>
+
         <section
           id="support-the-project"
           lang="en"
@@ -2268,6 +2304,22 @@ function AppContent() {
             <h3 id="complementing-intelligence-title" className="font-editorial text-2xl">
               Complementing Intelligence, Not Competing With It
             </h3>
+            <p className="mt-3">
+              Archon explores complementary infrastructure around probabilistic
+              models. The proposed architecture and potential advantages remain
+              research hypotheses, not verified integrations or production
+              capabilities.
+            </p>
+            <p className="mt-3">
+              We welcome research sponsorship and technical partnerships for
+              investigation and validation. This is not an equity solicitation;
+              the site does not process payments.
+            </p>
+            <details className="mt-4 border-y border-morgan-line py-3">
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+                Read the full research thesis and proposed architecture
+              </summary>
+              <div className="pt-3">
             <p className="mt-3">
               Archon&apos;s thesis does not depend on outperforming established
               open-weight models like Qwen or Llama. Instead, it treats those
@@ -2310,6 +2362,8 @@ function AppContent() {
               We also welcome technical partnerships for focused research and
               validation.
             </p>
+              </div>
+            </details>
           </section>
 
           <aside
@@ -2337,6 +2391,11 @@ function AppContent() {
             </a>
           </aside>
 
+          <details className="mt-5 border-y border-morgan-line py-3">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+              View the proposed architecture, evidence limits, and research opportunity
+            </summary>
+          <div className="pt-3">
           <section className="support-project-subsection mt-7" aria-labelledby="model-agnostic-architecture-title">
             <h3 id="model-agnostic-architecture-title" className="font-editorial text-2xl">
               Proposed Model-Agnostic Architecture
@@ -2426,11 +2485,9 @@ function AppContent() {
               infrastructure that makes intelligence accountable, deployable,
               and more valuable.
             </p>
-            <p className="support-project-sponsorship-note mt-3">
-              Research sponsorship supports research and validation, not an
-              equity solicitation. This site does not process or accept payments.
-            </p>
           </section>
+          </div>
+          </details>
 
           <nav className="support-project-links mt-5" aria-label="Explore research and project source">
             <a href={`${evidencePageUrl}#current-research-plan`}>Read the evidence and research plan</a>
@@ -2447,13 +2504,39 @@ function AppContent() {
           aria-labelledby="current-home-research-title"
           data-testid="current-home-research"
         >
+          <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7" data-testid="home-latest-status">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              Latest status · 17 December 2026
+            </p>
+            <h2 id="current-home-research-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+              Latest status
+            </h2>
+            <ul className="mt-3 space-y-2 leading-6 text-morgan-muted">
+              <li><strong>17 December:</strong> 1,923/1,925 selected portfolio test executions passed; this is not unique coverage, model accuracy, or commercial readiness. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#portfolio-test-count-audit`}>Read the audit</a>.</li>
+              <li><strong>16 December:</strong> public BPE diagnostic answer accuracy was 0/100, with 77/100 raw-output agreement; these are distinct measures. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#december-16-correctness-audit`}>Read the correctness record</a>.</li>
+              <li><strong>15 December:</strong> host medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) do not establish a meaningful speedup; the 55-checkpoint queue remains locked. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#current-research-plan`}>Read the current plan</a>.</li>
+              <li><strong>13 December:</strong> the frozen 11-seed validation record remains 395/528 exact, 132/264 pairs, and 2 numeric unknown outputs; it is not a fresh test. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#december-13-validation`}>Open the dated baseline</a>.</li>
+            </ul>
+            <p id="static-evidence" className="mt-3 border-l-4 border-morgan-line pl-3 text-sm leading-6 text-morgan-muted">
+              <strong>Historical baseline · 4 December 2026:</strong> 19/20 raw BPE completions agreed; agreement is not correctness. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#historical-baseline`}>Review the full comparison</a>.
+            </p>
+            <p className="mt-3 text-sm leading-6 text-morgan-muted">
+              Physical iPhone validation is pending. Battery percentage is a
+              proxy, not joules; no energy result is claimed.
+            </p>
+          </div>
+          <details className="mt-3 rounded-sm border border-morgan-line bg-morgan-panel px-4 py-2">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+              Expand full December research notes and infographics
+            </summary>
+            <div className="pt-3">
           <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
               Current research update · 16 December 2026
             </p>
-            <h2 id="current-home-research-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+            <h3 id="current-home-research-detail-title" className="mt-2 text-2xl font-bold sm:text-3xl">
               Current model drift and research checkpoint
-            </h2>
+            </h3>
             <div className="mt-2 grid gap-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:items-start">
               <p className="max-w-3xl leading-7 text-morgan-muted">
                 Learning quality and efficient computation are equally necessary.
@@ -2761,8 +2844,14 @@ function AppContent() {
                 Open the D001 protocol and manual recorder
               </a>
             </section>
+            </div>
+          </details>
         </section>
 
+        <details className="mx-auto my-3 max-w-[1120px] px-5 md:px-12">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+            Historical evidence · 4 December 2026
+          </summary>
         <section className="home-evidence mx-auto max-w-[1440px] px-5 py-5 md:px-12 lg:px-[7.4%]" aria-labelledby="home-evidence-title" data-testid="home-evidence-status">
           <div className="home-evidence-heading">
             <h2 id="home-evidence-title" className="font-code">{presentation.evidenceTitle}</h2>
@@ -2792,6 +2881,7 @@ function AppContent() {
         </section>
 
         </section>
+        </details>
 
         <section
           id="efficiency-of-intelligence"
@@ -3017,15 +3107,6 @@ function AppContent() {
           </p>
         </section>
 
-        <LearnJourney
-          {...learnContent}
-          language={language}
-          links={{ lab: `${labsPageUrl}#device-study`, math: mathReferenceUrl, evidence: evidencePageUrl }}
-          onLaunchDemo={focusTextDemo}
-        />
-
-        <HomeG4loCalculatorGate />
-
         <div lang="en">
         <section id="use-archon" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="use-title">
           <div className="layer-transition layer-transition-lab" data-testid="interactive-layer-label">
@@ -3040,7 +3121,7 @@ function AppContent() {
                      <Code2 size={16} /> The live text demo
                   </p>
                   <h2 id="use-title" className="font-editorial text-4xl tracking-[-.045em] sm:text-5xl">
-                     Two tests, two different jobs.
+                     Browser-local text generator
                   </h2>
                   <p className="mt-4 max-w-3xl text-base leading-7 text-morgan-muted">
                      First, try the public text generator below. Farther down, a separate count test compares a note with an expected answer. Neither is a general-purpose assistant.

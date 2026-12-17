@@ -188,10 +188,10 @@
         <nav class="site-nav" aria-label="Archon sections">
           <a href="../">Home</a>
           <a href="../evidence/">Research &amp; testing</a>
-          <a href="../labs/">Device Lab</a>
+          <a href="../labs/">Device lab</a>
           <a href="./" aria-current="page">Math guide</a>
         </nav>
-        <a class="access-link" href="#accessibility-controls">Aa Access</a>
+        <a class="access-link" href="#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
       </div>
     </header>
 
@@ -202,7 +202,7 @@
         <p class="lede">Plain English comes first. Each card then names its symbols and units, works an example, points to the test evidence, and says what the result cannot prove.</p>
         <p class="plain-note"><strong>Important:</strong> a correct calculation is not the same as a correct model answer or a measurement from a real phone. The full Anchor formula is not ready to calculate.</p>
         <details id="accessibility-controls" class="accessibility-controls">
-          <summary>Aa Access · text, contrast and maths</summary>
+          <summary>Aa Access · text, contrast, and math</summary>
           <form id="math-accessibility-form">
             <label for="math-text-size">Text size
               <select id="math-text-size" name="textSize">
@@ -228,16 +228,16 @@
           <strong>Jump to:</strong>
           <ul>
             <li><a href="#energy">Energy</a></li>
-            <li><a href="#resource-budget">Battery is Truth — Resource Budget</a></li>
             <li><a href="#thermal">Thermal recovery</a></li>
             <li><a href="#state-vector">G4LO state</a></li>
-            <li><a href="#state-example">Worked state example</a></li>
             <li><a href="#anchor">Anchor formula</a></li>
             <li><a href="#authority">Correlated authority</a></li>
-            <li><a href="#correlation-model">Proposed correlation model</a></li>
+            <li><a href="#model-evidence">Model evidence</a></li>
             <li><a href="#backprop-research">Backpropagation research</a></li>
             <li><a href="#dynamic-ragged-tensors">Dynamic-length ragged tensors</a></li>
-            <li><a href="#model-evidence">Model evidence</a></li>
+            <li><a href="#state-example">Worked state example</a></li>
+            <li><a href="#correlation-model">Proposed correlation model</a></li>
+            <li><a href="#resource-budget">Battery is truth — resource budget</a></li>
             <li><a href="#glossary">Glossary</a></li>
             <li><a href="#ledger">Evidence ledger</a></li>
           </ul>
@@ -360,6 +360,7 @@ recovered = elapsed_ms >= min_recovery_ms
           </section>
           <section class="part">
             <h3>Define</h3>
+            <p><strong>Note on notation:</strong> <code>d</code> does not denote a distance bound here; in the pinned G4LO source, <code>d</code> represents data or ledger state.</p>
             <p><code>S=(x,y,t,d,a,e)</code>: x and y are workstation position; t is session continuity; d is data/ledger state; a is attention burden; e is human energy cost. The source does not specify numerical encodings or compatible units for these fields.</p>
           </section>
           <section class="part">
@@ -498,11 +499,11 @@ gate: N_eff >= Q</pre>
           </section>
           <section class="part">
             <h3>Test</h3>
-            <p>On 5 December 2026, <code>./.pythonlibs/bin/python -m archon.validate_candidate</code> matched the analytical formula, module graph, and declared count. The same date's CPU golden test passed 1 test for the 94,528-parameter public smoke-test checkpoint using PyTorch <code>2.15.0+cpu</code>; digest <code>34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593</code>.</p>
+            <p>On 5 December 2026, the <code>archon.validate_candidate</code> module matched the analytical formula, module graph, and declared count. Reproduce it with <code>./.pythonlibs/bin/python -m archon.validate_candidate</code>. The same date's CPU golden test passed 1 test for the 94,528-parameter public smoke-test checkpoint using PyTorch <code>2.15.0+cpu</code>; digest <code>34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593</code>.</p>
           </section>
           <section class="part">
             <h3>Disclose</h3>
-            <p>The 94,528-parameter pilot is tiny and not a general assistant. The 2B candidate is not approved or trained. A CPU golden checks repeatable output for one fixture, not language quality or physical-device performance.</p>
+            <p>The 94,528-parameter pilot is tiny and not a general assistant. The 2B candidate is not approved or trained. A CPU golden reference checks repeatable output for one fixture, not language quality or physical-device performance.</p>
           </section>
         </div>
         <details id="training-math">
@@ -583,7 +584,7 @@ Adam:
 
       <section id="backprop-research" class="math-card" aria-labelledby="backprop-research-title">
         <header>
-          <p class="eyebrow">Traceable research · 7 December 2026</p>
+          <p class="eyebrow">07 / Traceable research · 7 December 2026</p>
           <h2 id="backprop-research-title">Backpropagation Lab equations and evidence</h2>
           <span class="status-tag">Bounded software fixtures · no model weights changed</span>
         </header>
@@ -636,7 +637,7 @@ At η=.05, raw candidate=(1.7,.8), Lx=.09, Ly=2.1609</pre>
 
       <section id="dynamic-ragged-tensors" class="math-card" aria-labelledby="dynamic-ragged-tensors-title">
         <header>
-          <p class="eyebrow">Proposed reference · CPU representation evidence</p>
+          <p class="eyebrow">08 / Proposed reference · CPU representation evidence</p>
           <h2 id="dynamic-ragged-tensors-title">Dynamic-length ragged tensors (proposed reference)</h2>
           <span class="status-tag">JS CPU REFERENCE · NOT AN ACCELERATOR CLAIM</span>
         </header>
@@ -681,7 +682,7 @@ dense bytes = num_patches * max_patch_len * d * b</pre>
       <!-- BEGIN GENERATED MATH CARD: state-example -->
       <section id="state-example" class="math-card" aria-labelledby="state-example-title">
         <header>
-          <p class="eyebrow">07 / G4LO state-vector illustration</p>
+          <p class="eyebrow">09 / G4LO state-vector illustration</p>
           <h2 id="state-example-title">A worked example without inventing units</h2>
           <span class="status-tag">ILLUSTRATIVE · SOURCE UNITS OPEN</span>
         </header>
@@ -693,7 +694,7 @@ dense bytes = num_patches * max_patch_len * d * b</pre>
           <section class="part" data-card="state-example">
             <h3>Define</h3>
             <ul>
-              <li>S = (x, y, t, d, a, e). The pinned source describes x/y as workstation position, t as session continuity, d as data or ledger state, a as attention burden, and e as human energy cost.</li>
+              <li><code>S = (x, y, t, d, a, e)</code>. The pinned source describes x/y as workstation position, t as session continuity, d as data or ledger state, a as attention burden, and e as human energy cost.</li>
               <li>The source gives no numeric encoding or compatible unit for these fields. Millimetres are an explicit assumption for this x/y illustration only.</li>
               <li>The side values τ_clock = 500 ms and E_electric = 0.002 Wh are illustrative worksheet values; neither is assigned to the source fields t or e.</li>
             </ul>
@@ -728,7 +729,7 @@ separate proposed bound: r ≤ r_max (mm)</pre>
       <!-- BEGIN GENERATED MATH CARD: correlation-model -->
       <section id="correlation-model" class="math-card" aria-labelledby="correlation-model-title">
         <header>
-          <p class="eyebrow">08 / Proposed statistical model and policy</p>
+          <p class="eyebrow">10 / Proposed statistical model and policy</p>
           <h2 id="correlation-model-title">A proposed correlation-aware evidence weight</h2>
           <span class="status-tag">PROPOSED · NOT THE G4LO IMPLEMENTATION</span>
         </header>
@@ -778,8 +779,8 @@ w = min(1, N_eff / N_req) × V</pre>
       <!-- BEGIN GENERATED MATH CARD: resource-budget -->
       <section id="resource-budget" class="math-card" aria-labelledby="resource-budget-title">
         <header>
-          <p class="eyebrow">09 / Proposed resource-budget doctrine</p>
-          <h2 id="resource-budget-title">Battery is Truth — Resource Budget</h2>
+          <p class="eyebrow">11 / Proposed resource-budget doctrine</p>
+          <h2 id="resource-budget-title">Battery is truth — resource budget</h2>
           <span class="status-tag">PROPOSED DOCTRINE · NOT A VALIDATED METRIC</span>
         </header>
         <div class="five-parts">
@@ -824,6 +825,7 @@ w = min(1, N_eff / N_req) × V</pre>
 
       <section id="glossary" class="glossary-card" aria-labelledby="glossary-title">
         <p class="eyebrow">Quick definitions</p>
+        <p class="eyebrow">12 / Terms</p>
         <h2 id="glossary-title">Glossary</h2>
         <p>Each definition is one sentence; open the notes below for qualifications.</p>
         <dl>
@@ -863,6 +865,7 @@ w = min(1, N_eff / N_req) × V</pre>
 
       <section id="ledger" class="ledger-card" aria-labelledby="ledger-title">
         <p class="eyebrow">What the evidence supports</p>
+        <p class="eyebrow">13 / Evidence status</p>
         <h2 id="ledger-title">Epistemic ledger</h2>
         <p>“Verified” below means the cited check supports that narrow statement, not every claim that might be associated with it.</p>
         <div class="table-region" tabindex="0" role="region" aria-label="Scrollable evidence ledger table">
