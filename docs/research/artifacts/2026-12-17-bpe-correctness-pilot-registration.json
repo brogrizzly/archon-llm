@@ -1,0 +1,16 @@
+{
+  "schema": "archon.bpe-correctness-pilot-registration.v1",
+  "experiment_id": "BPE-CORRECTNESS-2026-12-17-001",
+  "revision": 1,
+  "status": "registered",
+  "registered_at_utc": "2026-12-17T16:55:16Z",
+  "registration_config_path": "archon/configs/bpe-correctness-pilot-2026-12-17.json",
+  "registration_config_sha256": "b4bdab80af9fb1d595de291f2393c81a2975fac3bf7c6d485e9bdac9c0a1a0e7",
+  "preregistration_path": "docs/research/2026-12-17-bpe-correctness-pilot-preregistration.md",
+  "authorization_source": "Explicit user request in this conversation, 17 December 2026",
+  "authorized_scope": "bounded three-seed pilot only",
+  "heldout_test_used": false,
+  "max_wall_seconds": 1800,
+  "max_optimizer_steps": 1800,
+  "no_training_before_registration": true
+}

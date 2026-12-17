@@ -1,0 +1,100 @@
+{"id":"dev-addition-001","category":"addition","prompt":"2001 + 4001 =","target":"6002","operands":{"a":"2001","b":"4001"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-002","category":"addition","prompt":"2003 + 4003 =","target":"6006","operands":{"a":"2003","b":"4003"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-003","category":"addition","prompt":"2005 + 4005 =","target":"6010","operands":{"a":"2005","b":"4005"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-004","category":"addition","prompt":"2007 + 4007 =","target":"6014","operands":{"a":"2007","b":"4007"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-005","category":"addition","prompt":"2009 + 4009 =","target":"6018","operands":{"a":"2009","b":"4009"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-006","category":"addition","prompt":"2011 + 4011 =","target":"6022","operands":{"a":"2011","b":"4011"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-007","category":"addition","prompt":"2013 + 4013 =","target":"6026","operands":{"a":"2013","b":"4013"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-008","category":"addition","prompt":"2015 + 4015 =","target":"6030","operands":{"a":"2015","b":"4015"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-009","category":"addition","prompt":"2017 + 4017 =","target":"6034","operands":{"a":"2017","b":"4017"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-010","category":"addition","prompt":"2019 + 4019 =","target":"6038","operands":{"a":"2019","b":"4019"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-011","category":"addition","prompt":"2021 + 4021 =","target":"6042","operands":{"a":"2021","b":"4021"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-012","category":"addition","prompt":"2023 + 4023 =","target":"6046","operands":{"a":"2023","b":"4023"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-013","category":"addition","prompt":"2025 + 4025 =","target":"6050","operands":{"a":"2025","b":"4025"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-014","category":"addition","prompt":"2027 + 4027 =","target":"6054","operands":{"a":"2027","b":"4027"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-015","category":"addition","prompt":"2029 + 4029 =","target":"6058","operands":{"a":"2029","b":"4029"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-016","category":"addition","prompt":"2031 + 4031 =","target":"6062","operands":{"a":"2031","b":"4031"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-017","category":"addition","prompt":"2033 + 4033 =","target":"6066","operands":{"a":"2033","b":"4033"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-018","category":"addition","prompt":"2035 + 4035 =","target":"6070","operands":{"a":"2035","b":"4035"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-019","category":"addition","prompt":"2037 + 4037 =","target":"6074","operands":{"a":"2037","b":"4037"},"source":"exact-integer-reference-v1"}
+{"id":"dev-addition-020","category":"addition","prompt":"2039 + 4039 =","target":"6078","operands":{"a":"2039","b":"4039"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-001","category":"subtraction","prompt":"9001 - 6001 =","target":"3000","operands":{"minuend":"9001","subtrahend":"6001"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-002","category":"subtraction","prompt":"9003 - 6002 =","target":"3001","operands":{"minuend":"9003","subtrahend":"6002"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-003","category":"subtraction","prompt":"9005 - 6003 =","target":"3002","operands":{"minuend":"9005","subtrahend":"6003"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-004","category":"subtraction","prompt":"9007 - 6004 =","target":"3003","operands":{"minuend":"9007","subtrahend":"6004"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-005","category":"subtraction","prompt":"9009 - 6005 =","target":"3004","operands":{"minuend":"9009","subtrahend":"6005"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-006","category":"subtraction","prompt":"9011 - 6006 =","target":"3005","operands":{"minuend":"9011","subtrahend":"6006"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-007","category":"subtraction","prompt":"9013 - 6007 =","target":"3006","operands":{"minuend":"9013","subtrahend":"6007"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-008","category":"subtraction","prompt":"9015 - 6008 =","target":"3007","operands":{"minuend":"9015","subtrahend":"6008"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-009","category":"subtraction","prompt":"9017 - 6009 =","target":"3008","operands":{"minuend":"9017","subtrahend":"6009"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-010","category":"subtraction","prompt":"9019 - 6010 =","target":"3009","operands":{"minuend":"9019","subtrahend":"6010"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-011","category":"subtraction","prompt":"9021 - 6011 =","target":"3010","operands":{"minuend":"9021","subtrahend":"6011"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-012","category":"subtraction","prompt":"9023 - 6012 =","target":"3011","operands":{"minuend":"9023","subtrahend":"6012"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-013","category":"subtraction","prompt":"9025 - 6013 =","target":"3012","operands":{"minuend":"9025","subtrahend":"6013"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-014","category":"subtraction","prompt":"9027 - 6014 =","target":"3013","operands":{"minuend":"9027","subtrahend":"6014"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-015","category":"subtraction","prompt":"9029 - 6015 =","target":"3014","operands":{"minuend":"9029","subtrahend":"6015"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-016","category":"subtraction","prompt":"9031 - 6016 =","target":"3015","operands":{"minuend":"9031","subtrahend":"6016"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-017","category":"subtraction","prompt":"9033 - 6017 =","target":"3016","operands":{"minuend":"9033","subtrahend":"6017"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-018","category":"subtraction","prompt":"9035 - 6018 =","target":"3017","operands":{"minuend":"9035","subtrahend":"6018"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-019","category":"subtraction","prompt":"9037 - 6019 =","target":"3018","operands":{"minuend":"9037","subtrahend":"6019"},"source":"exact-integer-reference-v1"}
+{"id":"dev-subtraction-020","category":"subtraction","prompt":"9039 - 6020 =","target":"3019","operands":{"minuend":"9039","subtrahend":"6020"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-001","category":"multiplication","prompt":"2001 * 3001 =","target":"6005001","operands":{"a":"2001","b":"3001"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-002","category":"multiplication","prompt":"2002 * 3002 =","target":"6010004","operands":{"a":"2002","b":"3002"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-003","category":"multiplication","prompt":"2003 * 3003 =","target":"6015009","operands":{"a":"2003","b":"3003"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-004","category":"multiplication","prompt":"2004 * 3004 =","target":"6020016","operands":{"a":"2004","b":"3004"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-005","category":"multiplication","prompt":"2005 * 3005 =","target":"6025025","operands":{"a":"2005","b":"3005"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-006","category":"multiplication","prompt":"2006 * 3006 =","target":"6030036","operands":{"a":"2006","b":"3006"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-007","category":"multiplication","prompt":"2007 * 3007 =","target":"6035049","operands":{"a":"2007","b":"3007"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-008","category":"multiplication","prompt":"2008 * 3008 =","target":"6040064","operands":{"a":"2008","b":"3008"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-009","category":"multiplication","prompt":"2009 * 3009 =","target":"6045081","operands":{"a":"2009","b":"3009"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-010","category":"multiplication","prompt":"2010 * 3010 =","target":"6050100","operands":{"a":"2010","b":"3010"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-011","category":"multiplication","prompt":"2011 * 3011 =","target":"6055121","operands":{"a":"2011","b":"3011"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-012","category":"multiplication","prompt":"2012 * 3012 =","target":"6060144","operands":{"a":"2012","b":"3012"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-013","category":"multiplication","prompt":"2013 * 3013 =","target":"6065169","operands":{"a":"2013","b":"3013"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-014","category":"multiplication","prompt":"2014 * 3014 =","target":"6070196","operands":{"a":"2014","b":"3014"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-015","category":"multiplication","prompt":"2015 * 3015 =","target":"6075225","operands":{"a":"2015","b":"3015"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-016","category":"multiplication","prompt":"2016 * 3016 =","target":"6080256","operands":{"a":"2016","b":"3016"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-017","category":"multiplication","prompt":"2017 * 3017 =","target":"6085289","operands":{"a":"2017","b":"3017"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-018","category":"multiplication","prompt":"2018 * 3018 =","target":"6090324","operands":{"a":"2018","b":"3018"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-019","category":"multiplication","prompt":"2019 * 3019 =","target":"6095361","operands":{"a":"2019","b":"3019"},"source":"exact-integer-reference-v1"}
+{"id":"dev-multiplication-020","category":"multiplication","prompt":"2020 * 3020 =","target":"6100400","operands":{"a":"2020","b":"3020"},"source":"exact-integer-reference-v1"}
+{"id":"dev-geometry-001","category":"geometry","prompt":"right triangle area: (0,0),(2000,0),(0,3000)","target":"3000000","operands":{"x":"2000","y":"3000"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-002","category":"geometry","prompt":"right triangle area: (0,0),(2002,0),(0,3002)","target":"3005002","operands":{"x":"2002","y":"3002"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-003","category":"geometry","prompt":"right triangle area: (0,0),(2004,0),(0,3004)","target":"3010008","operands":{"x":"2004","y":"3004"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-004","category":"geometry","prompt":"right triangle area: (0,0),(2006,0),(0,3006)","target":"3015018","operands":{"x":"2006","y":"3006"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-005","category":"geometry","prompt":"right triangle area: (0,0),(2008,0),(0,3008)","target":"3020032","operands":{"x":"2008","y":"3008"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-006","category":"geometry","prompt":"right triangle area: (0,0),(2010,0),(0,3010)","target":"3025050","operands":{"x":"2010","y":"3010"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-007","category":"geometry","prompt":"right triangle area: (0,0),(2012,0),(0,3012)","target":"3030072","operands":{"x":"2012","y":"3012"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-008","category":"geometry","prompt":"right triangle area: (0,0),(2014,0),(0,3014)","target":"3035098","operands":{"x":"2014","y":"3014"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-009","category":"geometry","prompt":"right triangle area: (0,0),(2016,0),(0,3016)","target":"3040128","operands":{"x":"2016","y":"3016"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-010","category":"geometry","prompt":"right triangle area: (0,0),(2018,0),(0,3018)","target":"3045162","operands":{"x":"2018","y":"3018"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-011","category":"geometry","prompt":"right triangle area: (0,0),(2020,0),(0,3020)","target":"3050200","operands":{"x":"2020","y":"3020"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-012","category":"geometry","prompt":"right triangle area: (0,0),(2022,0),(0,3022)","target":"3055242","operands":{"x":"2022","y":"3022"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-013","category":"geometry","prompt":"right triangle area: (0,0),(2024,0),(0,3024)","target":"3060288","operands":{"x":"2024","y":"3024"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-014","category":"geometry","prompt":"right triangle area: (0,0),(2026,0),(0,3026)","target":"3065338","operands":{"x":"2026","y":"3026"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-015","category":"geometry","prompt":"right triangle area: (0,0),(2028,0),(0,3028)","target":"3070392","operands":{"x":"2028","y":"3028"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-016","category":"geometry","prompt":"right triangle area: (0,0),(2030,0),(0,3030)","target":"3075450","operands":{"x":"2030","y":"3030"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-017","category":"geometry","prompt":"right triangle area: (0,0),(2032,0),(0,3032)","target":"3080512","operands":{"x":"2032","y":"3032"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-018","category":"geometry","prompt":"right triangle area: (0,0),(2034,0),(0,3034)","target":"3085578","operands":{"x":"2034","y":"3034"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-019","category":"geometry","prompt":"right triangle area: (0,0),(2036,0),(0,3036)","target":"3090648","operands":{"x":"2036","y":"3036"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-geometry-020","category":"geometry","prompt":"right triangle area: (0,0),(2038,0),(0,3038)","target":"3095722","operands":{"x":"2038","y":"3038"},"source":"existing-triangle-mathcore-v1"}
+{"id":"dev-unknown-001","category":"unknown","prompt":"missing file count; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-002","category":"unknown","prompt":"missing package mass; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-003","category":"unknown","prompt":"missing water volume; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-004","category":"unknown","prompt":"missing visitor count; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-005","category":"unknown","prompt":"missing page count; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-006","category":"unknown","prompt":"missing ticket count; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-007","category":"unknown","prompt":"missing room capacity; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-008","category":"unknown","prompt":"missing elapsed time; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-009","category":"unknown","prompt":"missing item weight; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-010","category":"unknown","prompt":"missing sample count; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-011","category":"unknown","prompt":"missing device count; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-012","category":"unknown","prompt":"missing record count; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-013","category":"unknown","prompt":"missing piece count; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-014","category":"unknown","prompt":"missing distance; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-015","category":"unknown","prompt":"missing storage amount; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-016","category":"unknown","prompt":"missing attendance; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-017","category":"unknown","prompt":"missing shipment count; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-018","category":"unknown","prompt":"missing book count; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-019","category":"unknown","prompt":"missing fuel volume; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}
+{"id":"dev-unknown-020","category":"unknown","prompt":"missing temperature; exact value?","target":"unknown","operands":{},"source":"insufficient-data-fixture-v1"}

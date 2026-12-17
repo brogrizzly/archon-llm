@@ -1,0 +1,151 @@
+{
+  "schema": "archon.bpe-correctness-pilot-config.v1",
+  "experiment_id": "BPE-CORRECTNESS-2026-12-17-001",
+  "revision": 1,
+  "status": "registered",
+  "workspace_base_commit": "423901079d83e6a94bb426cd844ec7ee7a2885bf",
+  "remote_main_at_registration": "4a79ffb2588c661d999c77a9c5056dea77043e92",
+  "authorization": {
+    "explicit_user_request": true,
+    "scope": "bounded three-seed pilot only",
+    "allowed": [
+      "CPU-only paired training for seeds 55, 44, and 66",
+      "80- and 300-step evaluations on registered development data",
+      "local synthetic and non-held-out diagnostic scoring"
+    ],
+    "excluded": [
+      "direct UTF-8 held-out records",
+      "55-checkpoint queue",
+      "hybrid seed queue",
+      "training beyond 300 steps per arm and seed",
+      "GPU, INT8, physical device, deployment, and publication"
+    ]
+  },
+  "seeds": [
+    55,
+    44,
+    66
+  ],
+  "arms": [
+    "math_curriculum",
+    "original_prose_control"
+  ],
+  "steps": [
+    80,
+    300
+  ],
+  "model": {
+    "parameter_count": 94528,
+    "layers": 2,
+    "hidden_size": 64,
+    "intermediate_size": 128,
+    "attention_heads": 4,
+    "key_value_heads": 2,
+    "head_dimension": 16,
+    "context_length": 64,
+    "vocabulary_size": 320,
+    "initialization": "fresh random initialization; paired exact across arms per seed"
+  },
+  "training": {
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.01,
+    "gradient_clip_norm": 1.0,
+    "batch_size": 8,
+    "context_length": 64,
+    "device": "cpu",
+    "threads": 1
+  },
+  "scoring": {
+    "historical_max_new_tokens": 16,
+    "curriculum_max_new_tokens": 16,
+    "decoding": "greedy argmax; temperature and sampling disabled",
+    "answer_contract": "unchanged existing complete-completion scorer; NFKC, trim, casefold, boundary punctuation trim, whitespace collapse, exact Decimal numeric equality",
+    "primary_benchmark": "unchanged historical 100-case diagnostic, confirmed non-held-out",
+    "primary_goal": "unweighted three-seed mean >=25 exact answers per seed at step 300",
+    "secondary_benchmark": "new 100-case development curriculum, 20 per category"
+  },
+  "resource_budget": {
+    "cpu_only": true,
+    "max_wall_seconds": 1800,
+    "max_optimizer_steps": 1800,
+    "cgroup_memory_max_bytes": 8589934592
+  },
+  "evidence_result_path": "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-results.json",
+  "artifacts": {
+    "curriculum_train": {
+      "path": "docs/research/artifacts/2026-12-17-bpe-math-curriculum-train.jsonl",
+      "sha256": "c354467f7a91ce40673ddbe121cdae1cef337dfbb482fb5db6fdcdb8cf57c2e1"
+    },
+    "curriculum_dev": {
+      "path": "docs/research/artifacts/2026-12-17-bpe-math-curriculum-dev.jsonl",
+      "sha256": "bab32050f1d973469306ee042e9afc847f9902a1b521175663487f2a5b8fd6f1"
+    },
+    "pinned_checkpoint_sha256": "34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593",
+    "pinned_tokenizer_sha256": "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137",
+    "baseline_manifest_sha256": "551dd47d4923290bf5ecdfeb429accbc457039c73bd8d7abb129e26bfe275832",
+    "baseline_pilot_config_sha256": "a98ecaa3c0f1a970b30e6fd9a8055baa332824acc0d438d382b9e6bd84e1fc3f",
+    "historical_cases_sha256": "779fed2568b8035635d5cdaa05f4fa2013ac836bc36713a505bad66f09a444b9",
+    "historical_audit_artifact": {
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-16-int8-drift-audit.json",
+      "sha256": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05"
+    },
+    "original_prose_corpus_sha256": "843dec3e3e1b2dbb2a80437c34e4c19afa4ef1f73e5868eb8ec02e70a25632d8",
+    "original_prose_train_split_sha256": "c2fa01daff2a9e0b273ca8126b9524aaebbd9d7e87ea5caf044463145cdfbbc4"
+  },
+  "source_files": [
+    {
+      "path": "archon/run_math_correctness_pilot.py",
+      "sha256": "3b82d7647fdf8f9cbe0d00ba8a73748824f52b172b9194954644ccf35ebfe661"
+    },
+    {
+      "path": "archon/generate_math_correctness_data.ts",
+      "sha256": "6e274470ae1fd58e3bbf6291d5c644c2f70f5883e859e6c21a692d8af2055131"
+    },
+    {
+      "path": "archon/tests/test_math_correctness_pilot.py",
+      "sha256": "e9c66594a0d863be615b1f33c0f00a39878be072fe1dbf0c8d67986a9fd21dcc"
+    },
+    {
+      "path": "archon/verify_public_bpe_bundles.py",
+      "sha256": "fa06d1a4d7cf57d2750433e4e435a9583641654082085fd0f2780ce0899ca367"
+    },
+    {
+      "path": "archon/export_public_bpe_bundles.py",
+      "sha256": "ec422f5bb5498d441f5d205ec4147fae9133f7ef58a5fc2064967ab328fe1e51"
+    },
+    {
+      "path": "archon/model.py",
+      "sha256": "a5343d6451bbae9b0bd746d1ee6ce82209b46d124e8c5de9356ab3bad6041777"
+    },
+    {
+      "path": "archon/inference.py",
+      "sha256": "ce61bf562658d6b6f453bb3b25b135904fcb0285c079d255b98ca0b151c1e802"
+    },
+    {
+      "path": "archon/tokenizer.py",
+      "sha256": "87d1e3e4831a4048384cda2a6f50e6c8db1a86f9f80acf17d311bcf909d53485"
+    },
+    {
+      "path": "archon/configs/pilot.json",
+      "sha256": "a98ecaa3c0f1a970b30e6fd9a8055baa332824acc0d438d382b9e6bd84e1fc3f"
+    },
+    {
+      "path": "archon/train.py",
+      "sha256": "3628af4214c0e531e992e60835b3ae896b1d02334fdf131a9542a3285ff353c7"
+    },
+    {
+      "path": "archon/data_pipeline.py",
+      "sha256": "4b6f6710af2392354c76ecb469bc9669f7f3bd77cccec8b63048e0e88461b420"
+    },
+    {
+      "path": "lib/archon-inference/package.json",
+      "sha256": "12fc454b36c76539a51f30cf7c320102ee6bc0e00ea4402d0fe0977065286e18"
+    },
+    {
+      "path": "lib/archon-inference/src/offline-phone-slice-01.ts",
+      "sha256": "1704e4c5c13f537c7472d51a42a8c89c08962e103d9ec2c1e52b56573f7af7b9"
+    }
+  ],
+  "heldout_test_used": false
+}
