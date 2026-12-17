@@ -146,6 +146,22 @@
     </nav>
     <a class="access-link" href="/math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
   </header>
+  <details class="site-search" data-site-search>
+    <summary>Search public site text</summary>
+    <div class="site-search-content">
+      <form class="site-search-form" data-site-search-form role="search" hidden>
+        <label for="site-search-query">Search Home, Evidence, Labs, and Math</label>
+        <div class="site-search-controls">
+          <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: 395/528">
+          <button type="submit">Search</button>
+        </div>
+        <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
+        <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
+        <ol class="site-search-results" data-search-results></ol>
+      </form>
+      <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
+    </div>
+  </details>
   <p class="static-kicker">Independent experiment · iPhone-first question</p>
   <h1>A language model you can inspect.</h1>
   <p class="static-lead">An open-source edge AI prototype exploring quantized local inference.</p>
@@ -205,7 +221,7 @@
     <p class="static-kicker">Inspect the output · check the answer separately</p>
     <h2 id="two-tests-two-jobs-title">Two tests, two different jobs.</h2>
     <p>The local text generator shows a model proposal. The count-reading comparison checks a separate expected answer; the 3–4–5 example is an independent geometry fixture. Neither establishes general model capability.</p>
-    <p><a href="#public-demo">Read about the local text generator</a> · <a href="#g4lo-math">Try the 3–4–5 math example</a></p>
+    <p><a href="#use-archon">Read about the local text generator</a> · <a href="#g4lo-math">Try the 3–4–5 math example</a></p>
   </section>
   <section id="support-the-project" lang="en" class="support-project-section" aria-labelledby="support-project-title">
     <header>
@@ -508,7 +524,8 @@
 <p><a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-efficiency-of-intelligence.md">Research methodology</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">CPU reference evidence</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-byte-patching-runtime-roadmap.md">Byte patching roadmap</a> · <a href="/labs/">Open Device Lab</a></p>
 </section>
 
-  <section id="public-demo" class="static-panel" aria-labelledby="static-demo-title">
+  <section id="use-archon" class="static-panel" aria-labelledby="static-demo-title" tabindex="-1">
+    <span id="public-demo" class="anchor-alias" aria-hidden="true"></span>
     <h2 id="static-demo-title">Try the text demo</h2>
     <p>The browser-local 94,528-parameter text pilot needs JavaScript. Its public weight files are retrieved only after you press Generate, then checked against pinned SHA-256 hashes. This static reading page does not execute a model.</p>
     <p>With JavaScript enabled, inference runs in a browser worker using the public BPE pilot. Experimental INT8-stored weights are dequantized for floating-point compute; this is not native INT8 arithmetic. No canned response or remote inference fallback is used.</p>
@@ -518,7 +535,7 @@
     <h2 id="static-reading-title">Read without running a model</h2>
     <ul>
       <li><a href="/evidence/">Seven-round Research &amp; testing roadmap and historical evidence</a></li>
-      <li><a href="/evidence/#industry-applications">Industry applications as research hypotheses, not commitments</a></li>
+      <li><a href="/research/#industry-applications">Industry applications as research hypotheses, not commitments</a></li>
       <li><a href="/labs/">Device Lab, model comparison, and iPhone setup</a></li>
       <li><a href="/math/#resource-budget">Battery is Truth — Resource Budget</a></li>
       <li>December 6 audit history: published 776f966ce7dc versus workspace/GitHub main 4ba92bd</li>
@@ -548,3 +565,4 @@
     </details>
   </footer>
 </main>
+<script src="site-search.js" defer></script>

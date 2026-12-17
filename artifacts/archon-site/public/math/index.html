@@ -5,8 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <meta name="color-scheme" content="dark">
+    <meta name="description" content="A plain-language, static Archon math guide with reproducible formulas, worked examples, and evidence limits.">
     <title>Archon math and evidence guide</title>
+    <link rel="manifest" href="../manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <link rel="canonical" href="https://archon-llm.replit.app/math/">
+    <link rel="stylesheet" href="../site-search.css">
     <style>
       :root {
         color-scheme: dark;
@@ -212,6 +217,22 @@
         <a class="access-link" href="#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
       </div>
     </header>
+    <details class="site-search" data-site-search>
+      <summary>Search public site text</summary>
+      <div class="site-search-content">
+        <form class="site-search-form" data-site-search-form role="search" hidden>
+          <label for="site-search-query">Search Home, Evidence, Labs, and Math</label>
+          <div class="site-search-controls">
+            <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: 395/528">
+            <button type="submit">Search</button>
+          </div>
+          <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
+          <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
+          <ol class="site-search-results" data-search-results></ol>
+        </form>
+        <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
+      </div>
+    </details>
 
     <main id="main" class="wrap">
       <section class="intro" aria-labelledby="page-title">
@@ -991,5 +1012,7 @@ w = min(1, N_eff / N_req) × V</pre>
         apply();
       })();
     </script>
+    <script src="../site-shell.js" defer></script>
+    <script src="../site-search.js" defer></script>
   </body>
 </html>

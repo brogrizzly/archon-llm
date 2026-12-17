@@ -9,6 +9,8 @@
     <link rel="manifest" href="../manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="canonical" href="https://archon-llm.replit.app/labs/" />
+    <link rel="stylesheet" href="../site-search.css" />
     <style>
       .static-site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
       .static-site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
@@ -58,6 +60,22 @@
         </nav>
         <a class="access-link" href="../math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
       </header>
+      <details class="site-search" data-site-search>
+        <summary>Search public site text</summary>
+        <div class="site-search-content">
+          <form class="site-search-form" data-site-search-form role="search" hidden>
+            <label for="site-search-query">Search Home, Evidence, Labs, and Math</label>
+            <div class="site-search-controls">
+              <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: 395/528">
+              <button type="submit">Search</button>
+            </div>
+            <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
+            <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
+            <ol class="site-search-results" data-search-results></ol>
+          </form>
+          <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
+        </div>
+      </details>
       <main id="route-reading" class="static-main">
         <p class="eyebrow">Device lab · English</p>
         <h1 data-route-copy="labs.pageTitle">Offline model bench.</h1>
@@ -142,6 +160,7 @@
         </section>
 
         <section id="benchmark-lab" aria-labelledby="benchmark-title">
+          <span id="historical-baseline" class="anchor-alias" aria-hidden="true"></span>
           <h2 id="benchmark-title">Compare the F32 reference and experimental INT8 file</h2>
           <p class="runtime-note" data-route-copy="labs.runtimePublicBpe">Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.</p>
           <p>The F32 file is 384,120 bytes. The experimental row-wise 8-bit file is 108,472 bytes, a historical 71.8% storage reduction. The runtime expands weights to floating-point values before computation.</p>

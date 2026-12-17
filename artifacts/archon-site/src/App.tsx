@@ -15,6 +15,7 @@ import { AmdahlExplorer } from '@/components/amdahl-explorer';
 import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import { RaggedCpuBenchmark } from '@/components/ragged-cpu-benchmark';
 import { WebGpuForwardLab } from '@/components/webgpu-forward-lab';
+import { SiteSearch } from '@/components/site-search';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -70,6 +71,60 @@ const mathReferenceUrl = `${import.meta.env.BASE_URL}math/`;
 const evidencePageUrl = `${import.meta.env.BASE_URL}evidence/`;
 const researchPageUrl = evidencePageUrl;
 const labsPageUrl = `${import.meta.env.BASE_URL}labs/`;
+const productionOrigin = 'https://archon-llm.replit.app';
+const routeMetadata = {
+  '/': {
+    title: 'Archon — A language model you can inspect',
+    description: 'Archon is an open-source edge AI prototype exploring quantized local inference, inspectable mathematics, and resource limits.',
+  },
+  '/evidence/': {
+    title: 'Archon Research & testing',
+    description: 'Dated Archon research evidence, methods, downloadable artifacts, and explicit limits.',
+  },
+  '/research/': {
+    title: 'Archon Research & testing',
+    description: 'Archon’s seven research rounds, evidence rules, and open architecture questions.',
+  },
+  '/labs/': {
+    title: 'Archon Device Lab',
+    description: 'Manual, bounded Archon model experiments, reproducible CPU references, and iPhone setup notes.',
+  },
+};
+
+function normalizeRoutePath(pathname: string) {
+  const basePath = new URL(import.meta.env.BASE_URL, window.location.origin).pathname;
+  const prefix = basePath.endsWith('/') ? basePath : `${basePath}/`;
+  if (pathname === basePath || pathname === prefix) return '/';
+  return pathname.startsWith(prefix) ? `/${pathname.slice(prefix.length)}` : pathname;
+}
+
+function setPageMetadata(pathname: string) {
+  const route = routeMetadata[pathname as keyof typeof routeMetadata] ?? routeMetadata['/'];
+  const canonical = new URL(pathname, productionOrigin).href;
+  document.title = route.title;
+
+  const setMeta = (selector: string, key: string, value: string) => {
+    let element = document.head.querySelector<HTMLMetaElement>(selector);
+    if (!element) {
+      element = document.createElement('meta');
+      element.setAttribute(selector.startsWith('meta[property=') ? 'property' : 'name', key);
+      document.head.append(element);
+    }
+    element.content = value;
+  };
+  setMeta('meta[name="description"]', 'description', route.description);
+  setMeta('meta[property="og:title"]', 'og:title', route.title);
+  setMeta('meta[property="og:description"]', 'og:description', route.description);
+  setMeta('meta[property="og:url"]', 'og:url', canonical);
+
+  let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonicalLink) {
+    canonicalLink = document.createElement('link');
+    canonicalLink.rel = 'canonical';
+    document.head.append(canonicalLink);
+  }
+  canonicalLink.href = canonical;
+}
 const docs = [
   { number: '01', title: 'Project overview', detail: 'What the project is building', href: `${repo}/blob/main/README.md`, icon: BookOpen },
   { number: '02', title: 'System positioning', detail: 'Component roles, design goals, and current limits', href: `${repo}/blob/main/docs/archon-positioning-2026-12-05.md`, icon: FileText },
@@ -614,7 +669,8 @@ function ResearchPage() {
         {homeCopy["en-US"].skip}
       </a>
       <RouteHeader currentPage="evidence" />
-      <main id="main" tabIndex={-1}>
+      <SiteSearch />
+      <main id="main" tabIndex={-1} lang="en">
         <section className="mx-auto max-w-[1120px] px-5 pb-5 pt-6 md:px-12" aria-labelledby="research-page-title">
           <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">Research / evidence checkpoint</p>
           <h1 id="research-page-title" className="mt-2 max-w-[20ch] text-3xl font-bold leading-tight tracking-[-.035em] sm:text-4xl">
@@ -1825,7 +1881,8 @@ function LabsPage({
         {homeCopy[language].skip}
       </a>
       <RouteHeader currentPage="labs" sticky />
-      <main id="main" tabIndex={-1}>
+      <SiteSearch />
+      <main id="main" tabIndex={-1} lang="en">
         <section className="mx-auto max-w-[1120px] px-5 py-8 md:px-12" aria-labelledby="evidence-page-title">
           <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">Device Lab / offline model bench</p>
           <h1 id="evidence-page-title" className="mt-2 text-3xl font-bold leading-tight tracking-[-.035em] sm:text-4xl">
@@ -2004,6 +2061,10 @@ function focusWhenRendered(targetId: string) {
   const focusTarget = () => {
     const target = document.getElementById(targetId);
     if (!(target instanceof HTMLElement)) return false;
+    for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
+    }
+    target.tabIndex = -1;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     target.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
     target.focus({ preventScroll: true });
@@ -2036,50 +2097,29 @@ function AppContent() {
   }, []);
   const focusTextDemo = () => {
     setLocalDemoReady(true);
-    focusWhenRendered("public-demo");
+    focusWhenRendered("use-archon");
   };
   useEffect(() => {
-    const hash = window.location.hash.slice(1);
-    if (!hash) return;
-    let targetId = hash;
-    try {
-      targetId = decodeURIComponent(hash);
-    } catch {
-      return;
-    }
-    if (targetId === "public-demo" || targetId === "evidence-pilot") {
-      setLocalDemoReady(true);
+    const handleHashNavigation = () => {
+      let targetId: string;
+      try {
+        targetId = decodeURIComponent(window.location.hash.slice(1));
+      } catch {
+        return;
+      }
+      if (!targetId) return;
+      if (targetId === "public-demo" || targetId === "evidence-pilot") {
+        setLocalDemoReady(true);
+      }
       focusWhenRendered(targetId);
-      return;
-    }
-    if (
-      targetId === "device-study" ||
-      targetId === "training-history" ||
-      targetId === "offline-model-lab" ||
-      targetId === "ragged-bench" ||
-      targetId === "webgpu-forward-lab" ||
-      targetId === "iphone-install-guide" ||
-      targetId === "g4lo-math" ||
-      targetId === "benchmark-lab" ||
-      targetId === "dynamic-patching" ||
-      targetId === "backpropagation-lab" ||
-      targetId === "offline-phone-slice-01" ||
-      targetId === "int4-research-checkpoint" ||
-      targetId === "int4-packing"
-    ) {
-      focusWhenRendered(targetId);
-      return;
-    }
-    if (targetId === "research-testing") {
-      focusWhenRendered(targetId);
-      return;
-    }
-    requestAnimationFrame(() => {
-      const target = document.getElementById(targetId);
-      if (!target) return;
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
-    });
+    };
+    handleHashNavigation();
+    window.addEventListener("hashchange", handleHashNavigation);
+    window.addEventListener("popstate", handleHashNavigation);
+    return () => {
+      window.removeEventListener("hashchange", handleHashNavigation);
+      window.removeEventListener("popstate", handleHashNavigation);
+    };
   }, []);
   useEffect(() => {
     if (localDemoReady) return;
@@ -2101,8 +2141,11 @@ function AppContent() {
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [localDemoReady]);
-  const currentPath = window.location.pathname;
+  const currentPath = normalizeRoutePath(window.location.pathname);
   const currentHash = window.location.hash.slice(1);
+  useEffect(() => {
+    setPageMetadata(normalizeRoutePath(window.location.pathname));
+  }, []);
   const researchHashes = new Set([
     "research-testing",
     "industry-applications",
@@ -2155,6 +2198,7 @@ function AppContent() {
         </div>
       </header>
 
+      <SiteSearch />
       <main id="main" tabIndex={-1}>
         <section className="hero-section relative mx-auto max-w-[1440px] px-5 pb-8 pt-7 md:px-12 md:pb-12 md:pt-12 lg:px-[7.4%]" aria-labelledby="hero-title" data-testid="home-hero">
           <div className="home-intro">

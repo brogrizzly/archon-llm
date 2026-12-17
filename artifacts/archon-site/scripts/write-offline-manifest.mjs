@@ -21,6 +21,7 @@ const publicModelDownloads = new Set([
   "models/archon-bpe-reference-f32.safetensors",
   "models/archon-bpe-experimental-int8-rowwise.safetensors",
 ]);
+const configuredBasePath = (process.env.BASE_PATH ?? "/").replace(/\/+$/, "");
 
 const packageInfo = JSON.parse(
   await readFile(path.join(siteDir, "package.json"), "utf8"),
@@ -152,6 +153,12 @@ if (
   throw new Error("The built homepage root and module entry point could not be located.");
 }
 let landingTemplate = await readFile(landingTemplatePath, "utf8");
+if (configuredBasePath) {
+  landingTemplate = landingTemplate.replace(
+    /\b(href|src|action|poster)="\/(?!\/)([^"]*)"/g,
+    (_, attribute, urlPath) => `${attribute}="${configuredBasePath}/${urlPath}"`,
+  );
+}
 const journeyCopyByLocale = JSON.parse(
   await readFile(path.join(siteDir, "src/content/learn-journey-copy.json"), "utf8"),
 );
@@ -248,11 +255,10 @@ for (const route of ["research", "evidence", "labs"]) {
   if (!routeHtml.includes("<!-- ARCHON_BUILD_ASSETS -->")) {
     throw new Error(`The static ${route} page is missing its build asset marker.`);
   }
-  await writeFile(
-    routePath,
-    routeHtml.replace("<!-- ARCHON_BUILD_ASSETS -->", builtAppAssets),
-    "utf8",
-  );
+  const routeAssets = route === "labs"
+    ? `${builtAppAssets}\n    <link rel="stylesheet" href="../site-search.css">\n    <script src="../site-shell.js" defer></script>\n    <script src="../site-search.js" defer></script>`
+    : `${builtAppAssets}\n    <link rel="stylesheet" href="../site-search.css">\n    <script src="../site-shell.js" defer></script>${route === "evidence" ? '\n    <script src="../site-search.js" defer></script>' : ""}`;
+  await writeFile(routePath, routeHtml.replace("<!-- ARCHON_BUILD_ASSETS -->", routeAssets), "utf8");
 }
 if (
   !/href="[^"]*manifest\.webmanifest"/.test(homepageHtml) ||
@@ -262,7 +268,7 @@ if (
   throw new Error("The manifest or icon URL is malformed for the configured base path.");
 }
 const referencedAppAssets = [
-  ...homepageHtml.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g),
+  ...homepageHtml.matchAll(/(?:src|href)="[^"]*\/assets\/([^"/]+)"/g),
 ].map((match) => `assets/${match[1]}`);
 const coreReaderFiles = [
   "index.html",
@@ -274,6 +280,10 @@ const coreReaderFiles = [
   "apple-touch-icon.png",
   "favicon.svg",
   "build-info.json",
+  "site-search.css",
+  "site-search.js",
+  "site-search-index.json",
+  "site-shell.js",
   "models/archon-bpe-manifest.json",
   "assets/runway-msc-bigfoot-decal-144.webp",
   "assets/december-update-bigfoot.webp",

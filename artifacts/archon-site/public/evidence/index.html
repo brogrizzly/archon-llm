@@ -9,6 +9,8 @@
     <link rel="manifest" href="../manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <link rel="canonical" href="https://archon-llm.replit.app/evidence/">
+    <link rel="stylesheet" href="../site-search.css">
     <!-- ARCHON_BUILD_ASSETS -->
     <style>
       :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; background: #080808; color: #f4f4f4; }
@@ -65,9 +67,25 @@
         <nav aria-label="Archon sections"><a href="../">Home</a><a href="./" aria-current="page">Research &amp; testing</a><a href="../labs/">Device lab</a><a href="../math/">Math guide</a></nav>
         <a class="access-link" href="../math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
       </header>
+      <details class="site-search" data-site-search>
+        <summary>Search public site text</summary>
+        <div class="site-search-content">
+          <form class="site-search-form" data-site-search-form role="search" hidden>
+            <label for="site-search-query">Search Home, Evidence, Labs, and Math</label>
+            <div class="site-search-controls">
+              <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: 395/528">
+              <button type="submit">Search</button>
+            </div>
+            <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
+            <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
+            <ol class="site-search-results" data-search-results></ol>
+          </form>
+          <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
+        </div>
+      </details>
       <p><a href="../research/">Open the seven-round roadmap</a></p>
       <p class="kicker">Research / evidence checkpoint</p>
-      <h1 data-route-copy="research.pageTitle">Research &amp; testing</h1>
+      <h1 id="research-testing" data-route-copy="research.pageTitle">Research &amp; testing</h1>
       <p class="lead" data-route-copy="research.subtitle">Keep the result beside the limit.</p>
       <p data-route-copy="research.intro">Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.</p>
       <p class="language-scope"><strong>Translation scope:</strong> <span data-route-copy="research.languageScope">Research &amp; testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.</span></p>
@@ -83,25 +101,37 @@
           <li><a href="#round-07">07 · Accessibility and offline use</a></li>
         </ol>
       </nav>
-      <nav class="panel" aria-label="Dated checkpoints, newest first">
-        <strong>Dated checkpoints · newest first</strong>
+      <nav class="panel" aria-label="Latest dated evidence">
+        <strong>Latest evidence · newest first</strong>
         <ol class="grid">
-          <li><a href="#portal-presentation-2026-12-17">17 December · portal presentation</a></li>
           <li><a href="#portfolio-test-count-audit">17 December · portfolio test-count audit</a></li>
-          <li><a href="#december-16-benchmark-canary">16 December · benchmark and canaries</a></li>
           <li><a href="#december-16-correctness-audit">16 December · correctness audit</a></li>
-          <li><a href="#current-research-plan">15 December · consolidation and research plan</a></li>
+          <li><a href="#current-research-plan">15 December · consolidation checkpoint</a></li>
           <li><a href="#ablation-engine-2026-12-14">14 December · Ablation Engine draft</a></li>
           <li><a href="#december-13-validation">13 December · frozen 11-seed validation</a></li>
-          <li><a href="#december-12-ragged-cpu-reference">12 December · ragged CPU reference</a></li>
-          <li><a href="#offline-phone-slice-evidence">8 December · One Triangle phone slice</a></li>
-          <li><a href="#direct-utf8-postmortem">8 December · direct UTF-8 hypothesis</a></li>
-          <li><a href="#int4-research-checkpoint">8 December · INT4 storage hypothesis</a></li>
-          <li><a href="#december-7-completeness">7 December · traceability checklist</a></li>
-          <li><a href="#december-6-release-audit">6 December · historical release audit</a></li>
-          <li><a href="#historical-baseline">4 December · BPE host baseline</a></li>
         </ol>
       </nav>
+      <details id="dated-checkpoint-index" class="panel">
+        <summary>All dated checkpoints · newest first</summary>
+        <nav aria-label="Dated checkpoints, newest first">
+          <ol class="grid">
+            <li><a href="#portal-presentation-2026-12-17">17 December · portal presentation</a></li>
+            <li><a href="#portfolio-test-count-audit">17 December · portfolio test-count audit</a></li>
+            <li><a href="#december-16-benchmark-canary">16 December · benchmark and canaries</a></li>
+            <li><a href="#december-16-correctness-audit">16 December · correctness audit</a></li>
+            <li><a href="#current-research-plan">15 December · consolidation and research plan</a></li>
+            <li><a href="#ablation-engine-2026-12-14">14 December · Ablation Engine draft</a></li>
+            <li><a href="#december-13-validation">13 December · frozen 11-seed validation</a></li>
+            <li><a href="#december-12-ragged-cpu-reference">12 December · ragged CPU reference</a></li>
+            <li><a href="#offline-phone-slice-evidence">8 December · One Triangle phone slice</a></li>
+            <li><a href="#direct-utf8-postmortem">8 December · direct UTF-8 hypothesis</a></li>
+            <li><a href="#int4-research-checkpoint">8 December · INT4 storage hypothesis</a></li>
+            <li><a href="#december-7-completeness">7 December · traceability checklist</a></li>
+            <li><a href="#december-6-release-audit">6 December · historical release audit</a></li>
+            <li><a href="../labs/#historical-baseline">4 December · BPE host baseline</a></li>
+          </ol>
+        </nav>
+      </details>
       <section id="portal-presentation-2026-12-17" class="panel" aria-labelledby="portal-presentation-title">
         <p class="kicker">17 December 2026 · presentation-only checkpoint</p>
         <h2 id="portal-presentation-title">Portal presentation and navigation consolidation</h2>
