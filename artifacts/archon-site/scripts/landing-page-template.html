@@ -7,8 +7,9 @@
   .static-skip-link:focus { transform: translateY(0); }
   .static-reader header, .static-reader nav { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
   .static-reader header { justify-content: space-between; margin-bottom: 1.4rem; border-bottom: 1px solid #36565a; padding-bottom: .8rem; }
-  .static-reader nav[aria-label="Main navigation"] a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .4rem .65rem; border: 1px solid #36565a; text-decoration: none; }
+  .static-reader nav[aria-label="Main navigation"] a { display: inline-flex; min-height: 44px; align-items: center; padding: .4rem .65rem; border: 1px solid #36565a; text-decoration: none; }
   .static-reader nav[aria-label="Main navigation"] a[aria-current="page"] { border-color: #b8c76f; background: #b8c76f; color: #0b0e11; font-weight: 700; }
+  .static-reader .access-link { display: inline-flex; min-height: 44px; align-items: center; margin-left: auto; border: 1px solid #36565a; padding: .4rem .65rem; color: #79d5cf; }
   .static-reader .static-brand-group { display: inline-flex; align-items: center; gap: .65rem; }
   .static-reader .static-mark { display: inline-grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.3rem/1 monospace; }
   .static-reader .static-wordmark { color: #f4f4f4; font: 800 1.35rem/1 monospace; letter-spacing: -.08em; text-decoration: none; }
@@ -73,6 +74,13 @@
   .static-reader .support-project-links a { display: inline-flex; min-height: 2.75rem; align-items: center; border: 1px solid #79d5cf; padding: .55rem .8rem; color: #79d5cf; font-weight: 650; }
   .static-reader .support-project-links a:hover { background: #0b292e; color: #f3ecd7; }
   .static-reader .support-project-links a:focus-visible { outline: 3px solid #d1dc72; outline-offset: 3px; }
+  .static-reader .support-project-details summary { display: flex; align-items: center; color: #79d5cf; text-decoration: underline; text-underline-offset: .2em; }
+  .static-reader .support-project-details summary:focus-visible, .static-reader .latest-status-details summary:focus-visible, .static-reader .static-footer summary:focus-visible { outline: 3px solid #d1dc72; outline-offset: 3px; }
+  .static-reader .latest-status-details { border: 1px solid #36565a; padding: .75rem 1rem; background: #091e26; }
+  .static-reader .static-footer { margin-top: 2rem; border-top: 1px solid #36565a; padding-top: 1rem; }
+  .static-reader .static-footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+  .static-reader .static-footer nav a { display: inline-flex; min-height: 2.75rem; align-items: center; color: #79d5cf; text-underline-offset: .2em; }
+  .static-reader .static-footer nav a:focus-visible { outline: 3px solid #d1dc72; outline-offset: 3px; }
   .static-reader .static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
   .static-reader .research-infographic-card { border: 1px solid #c9c4d5; border-radius: .3rem; background: #f3efe5; color: #27313a; }
   .static-reader .research-infographic-figure { max-width: 100%; margin: 0 auto 1.25rem; border: 1px solid #c9c4d5; background: #ebe7f1; padding: .5rem; }
@@ -123,7 +131,7 @@
   @media (min-width: 640px) { .static-reader .why-archon-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .static-reader .why-archon-caveats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 960px) { .static-reader .why-archon-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
-<a class="static-skip-link" href="#static-reading">Skip to main content</a>
+  <a class="static-skip-link" href="#static-reading">Skip to main content</a>
 <main id="static-reading" class="static-reader">
   <header aria-label="Archon">
     <div class="static-brand-group">
@@ -135,8 +143,8 @@
       <a href="/evidence/" aria-label="Research and testing roadmap">Research &amp; testing</a>
       <a href="/labs/">Device lab</a>
       <a href="/math/">Math guide</a>
-      <a href="/math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
     </nav>
+    <a class="access-link" href="/math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
   </header>
   <p class="static-kicker">Independent experiment · iPhone-first question</p>
   <h1>A language model you can inspect.</h1>
@@ -173,7 +181,7 @@
       <h3>Small by Design. Ambitious by Purpose.</h3>
       <p>Archon is exploring a different relationship between intelligence, mathematics, hardware and human authority.</p>
       <p><strong>Probability proposes. MathCore validates. Ledger remembers. Human authorizes. Battery is truth.</strong></p>
-      <p>“Battery is truth” is a research hypothesis about measuring device resource limits; battery percentage is not joules.</p>
+      <p>“Battery is truth” is a research hypothesis about measuring resource limits. Battery percentage is not joules.</p>
     </div>
     <aside class="why-archon-disclaimer" role="note" aria-label="Research capability disclaimer">
       <strong>These are research objectives under active investigation, not established production capabilities.</strong>
@@ -197,7 +205,7 @@
     <p class="static-kicker">Inspect the output · check the answer separately</p>
     <h2 id="two-tests-two-jobs-title">Two tests, two different jobs.</h2>
     <p>The local text generator shows a model proposal. The count-reading comparison checks a separate expected answer; the 3–4–5 example is an independent geometry fixture. Neither establishes general model capability.</p>
-    <p><a href="#public-demo">Read about the local text generator</a> · <a href="/math/#state-vector">Try the 3–4–5 math example</a></p>
+    <p><a href="#public-demo">Read about the local text generator</a> · <a href="#g4lo-math">Try the 3–4–5 math example</a></p>
   </section>
   <section id="support-the-project" lang="en" class="support-project-section" aria-labelledby="support-project-title">
     <header>
@@ -207,7 +215,8 @@
     <section class="support-project-subsection" aria-labelledby="complementing-intelligence-title">
       <h3 id="complementing-intelligence-title">Complementing Intelligence, Not Competing With It</h3>
       <p>Archon explores complementary infrastructure around probabilistic models. The proposed architecture and potential advantages remain research hypotheses, not verified integrations or production capabilities.</p>
-      <p>We welcome research sponsorship and technical partnerships for investigation and validation. This is not an equity solicitation; the site does not process payments.</p>
+      <p>We welcome research sponsorship and technical partnerships for investigation and validation.</p>
+      <p>Research sponsorship supports research and validation, not an equity solicitation. This site does not process or accept payments.</p>
       <details class="support-project-details">
         <summary>Read the full research thesis and proposed architecture</summary>
         <div>
@@ -278,9 +287,9 @@
       <a href="https://github.com/brogrizzly/archon-llm">Open the public project repository</a>
     </nav>
   </section>
-  <section id="current-home-research" class="static-panel" lang="en" aria-labelledby="current-home-research-title">
+  <section id="current-home-research" class="static-panel" lang="en" aria-labelledby="latest-status-title">
     <p class="static-kicker">Latest status · 17 December 2026</p>
-    <h2 id="current-home-research-title">Latest status</h2>
+    <h2 id="latest-status-title">Latest status</h2>
     <ul>
       <li><strong>17 December:</strong> 1,923/1,925 selected portfolio test executions passed; this is not unique coverage, model accuracy, or commercial readiness. <a href="/evidence/#portfolio-test-count-audit">Read the audit</a>.</li>
       <li><strong>16 December:</strong> public BPE diagnostic answer accuracy was 0/100, with 77/100 raw-output agreement; these are distinct measures. <a href="/evidence/#december-16-correctness-audit">Read the correctness record</a>.</li>
@@ -289,14 +298,15 @@
     </ul>
     <p id="static-evidence"><strong>Historical baseline · 4 December 2026:</strong> 19/20 raw BPE completions agreed; agreement is not correctness. <a href="/evidence/#historical-baseline">Review the full comparison</a>.</p>
     <p>These runs measure neither unique test coverage nor model accuracy, and do not establish commercial readiness.</p>
-    <p>Physical iPhone validation is pending. Battery percentage is a proxy, not joules; no energy result is claimed.</p>
+    <p>Physical iPhone validation is pending. Energy remains unmeasured.</p>
+    <p>These runs measure neither unique test coverage nor model accuracy, and do not establish commercial readiness.</p>
     <p><a href="/evidence/#portfolio-test-count-audit">17 December audit</a> · <a href="/evidence/#december-16-correctness-audit">16 December correctness record</a> · <a href="/evidence/#current-research-plan">15 December research plan</a></p>
     <details class="latest-status-details">
       <summary>Expand full December research notes and infographics</summary>
       <div>
   <section id="current-home-research-detail" class="static-panel" lang="en" aria-labelledby="current-home-research-detail-title">
     <p class="static-kicker">Current research update · 16 December 2026</p>
-    <h3 id="current-home-research-detail-title">Current model drift and research checkpoint</h3>
+    <h2 id="current-home-research-title">Current model drift and research checkpoint</h2>
     <div class="current-update-intro">
       <p class="static-lead">Learning quality and efficient computation are equally necessary. The 11-seed report is validation-only; the ragged result is a reconstructed CPU reference. No physical-device energy or performance result is available.</p>
       <figure class="december-update-figure">
@@ -524,7 +534,7 @@
   </figure>
   <footer class="static-footer">
     <nav aria-label="Footer navigation">
-      <a href="/">Home</a>
+      <a href="/" aria-current="page">Home</a>
       <a href="/evidence/">Research &amp; testing</a>
       <a href="/labs/">Device lab</a>
       <a href="/math/">Math guide</a>

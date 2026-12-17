@@ -242,7 +242,7 @@
   "labs": {
     "documentTitle": "Archon Device Lab",
     "pageTitle": "Offline model bench.",
-    "lead": "Historical measurements are labelled by date and environment. Browser checks are not physical iPhone acceptance.",
+    "lead": "Historical measurements are labeled by date and environment. Browser checks are not physical iPhone acceptance.",
     "runtimePublicBpe": "Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy."
   }
 }

@@ -43,7 +43,7 @@ type LanguageLabels = {
 
 const labels: Record<SiteLanguage, LanguageLabels> = {
   "en-US": {
-    open: "Accessibility settings",
+    open: "text, contrast, and math",
     short: "Access",
     title: "Display and language",
     language: "Language",
@@ -59,14 +59,14 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Deaf or hard-of-hearing visitors: this site uses text; no sound is needed.",
     scope:
-      "The entry page, guided Learn journey, glossary, and G4LO exercise switch languages. Research & testing, Device Lab, and the browser-local text demo stay in English.",
+      "The entry page, guided Learn journey, glossary, and G4LO exercise switch languages. Research & testing, Device lab, and the browser-local text demo stay in English.",
   },
   "en-GB": {
-    open: "Accessibility settings",
+    open: "text, contrast, and math",
     short: "Access",
     title: "Display and language",
     language: "Language",
-    math: "Maths display",
+    math: "Math display",
     equation: "Equation and description",
     words: "Words only",
     textSize: "Text size",
@@ -78,7 +78,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Deaf or hard-of-hearing visitors: this site uses text; no sound is needed.",
     scope:
-      "The entry page, guided Learn journey, glossary, and G4LO exercise switch languages. Research & testing, Device Lab, and the browser-local text demo stay in English.",
+      "The entry page, guided Learn journey, glossary, and G4LO exercise switch languages. Research & testing, Device lab, and the browser-local text demo stay in English.",
   },
   es: {
     open: "Ajustes de accesibilidad",
@@ -313,7 +313,11 @@ export function AccessibilitySettings() {
     >
       <summary
         className="accessibility-settings-trigger"
-        aria-label={`${text.short} — ${text.open}`}
+        aria-label={
+          language === "en-US" || language === "en-GB"
+            ? "Aa Access · text, contrast, and math"
+            : `${text.short} — ${text.open}`
+        }
         data-testid="button-accessibility-settings"
       >
         <span aria-hidden="true">Aa</span>

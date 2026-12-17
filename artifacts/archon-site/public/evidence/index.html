@@ -14,6 +14,7 @@
       :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; background: #080808; color: #f4f4f4; }
       * { box-sizing: border-box; }
       body { margin: 0; }
+      [id] { scroll-margin-top: 1rem; }
       main { max-width: 72rem; margin: auto; padding: max(1rem, env(safe-area-inset-top)) 1rem max(3rem, env(safe-area-inset-bottom)); }
       a { color: #a8f5ff; text-underline-offset: .18em; }
       a:focus-visible, summary:focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
@@ -21,8 +22,14 @@
       .skip-link:focus { transform: translateY(0); }
       header, nav { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
       header { justify-content: space-between; border-bottom: 1px solid #444; padding: .5rem 0 1rem; }
+      .route-footer { max-width: 72rem; margin: auto; border-top: 1px solid #444; padding: 1rem; }
+      .route-footer nav a[aria-current="page"] { border-color: #b8c76f; color: #b8c76f; font-weight: 700; }
       .brand-mascot { width: 4.5rem; height: 2.75rem; object-fit: contain; }
       nav a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .45rem .7rem; border: 1px solid #546a76; }
+      header > nav[aria-label="Archon sections"] a { min-height: 44px; }
+      header > nav[aria-label="Archon sections"] a[aria-current="page"] { border-color: #b8c76f; color: #b8c76f; font-weight: 700; }
+      .access-link { display: inline-flex; min-height: 44px; align-items: center; padding: .45rem .7rem; border: 1px solid #546a76; }
+      header > .access-link { margin-left: auto; }
       h1 { max-width: 18ch; font-size: clamp(2rem, 8vw, 4rem); line-height: 1.04; }
       h2 { font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.2; }
       p, li, dd { max-width: 72ch; }
@@ -55,9 +62,10 @@
           <a href="../labs/#archon-chat" aria-label="Open Archon chat using the local model"><strong style="display:inline-grid;width:2.5rem;aspect-ratio:1;place-items:center;background:#6c55cc;color:white;font-family:monospace">A</strong></a>
           <a href="../" aria-label="Archon home"><span style="font:800 1.4rem ui-monospace,monospace;color:#fff">archon.</span> <img class="brand-mascot" src="../assets/runway-msc-bigfoot-decal-144.webp" alt="" aria-hidden="true" width="144" height="88"></a>
         </div>
-        <nav aria-label="Archon sections"><a href="../">Home</a><a href="./" aria-current="page">Research &amp; testing</a><a href="../labs/">Device lab</a><a href="../math/">Math guide</a><a href="../math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a></nav>
-        <p><a href="../research/">Open the seven-round roadmap</a></p>
+        <nav aria-label="Archon sections"><a href="../">Home</a><a href="./" aria-current="page">Research &amp; testing</a><a href="../labs/">Device lab</a><a href="../math/">Math guide</a></nav>
+        <a class="access-link" href="../math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
       </header>
+      <p><a href="../research/">Open the seven-round roadmap</a></p>
       <p class="kicker">Research / evidence checkpoint</p>
       <h1 data-route-copy="research.pageTitle">Research &amp; testing</h1>
       <p class="lead" data-route-copy="research.subtitle">Keep the result beside the limit.</p>
@@ -78,18 +86,38 @@
       <nav class="panel" aria-label="Dated checkpoints, newest first">
         <strong>Dated checkpoints · newest first</strong>
         <ol class="grid">
+          <li><a href="#portal-presentation-2026-12-17">17 December · portal presentation</a></li>
           <li><a href="#portfolio-test-count-audit">17 December · portfolio test-count audit</a></li>
           <li><a href="#december-16-benchmark-canary">16 December · benchmark and canaries</a></li>
           <li><a href="#december-16-correctness-audit">16 December · correctness audit</a></li>
           <li><a href="#current-research-plan">15 December · consolidation and research plan</a></li>
           <li><a href="#ablation-engine-2026-12-14">14 December · Ablation Engine draft</a></li>
           <li><a href="#december-13-validation">13 December · frozen 11-seed validation</a></li>
+          <li><a href="#december-12-ragged-cpu-reference">12 December · ragged CPU reference</a></li>
           <li><a href="#offline-phone-slice-evidence">8 December · One Triangle phone slice</a></li>
+          <li><a href="#direct-utf8-postmortem">8 December · direct UTF-8 hypothesis</a></li>
+          <li><a href="#int4-research-checkpoint">8 December · INT4 storage hypothesis</a></li>
           <li><a href="#december-7-completeness">7 December · traceability checklist</a></li>
           <li><a href="#december-6-release-audit">6 December · historical release audit</a></li>
           <li><a href="#historical-baseline">4 December · BPE host baseline</a></li>
         </ol>
       </nav>
+      <section id="portal-presentation-2026-12-17" class="panel" aria-labelledby="portal-presentation-title">
+        <p class="kicker">17 December 2026 · presentation-only checkpoint</p>
+        <h2 id="portal-presentation-title">Portal presentation and navigation consolidation</h2>
+        <p>This pass reorders existing information across Home, Evidence, Labs, and Math. The current checkpoint and research journey appear first; December 4 remains dated historical evidence. No benchmark, model, weight, research artifact, or interactive benchmark logic was changed.</p>
+        <p>Home now leads from the research objectives into the guided journey and 3–4–5 example, followed by a concise sponsorship summary and a compact status card. Evidence opens with a seven-round index and newest-first dated checkpoints. Math’s jump links follow the numbered body sections.</p>
+        <p>Battery percentage is not joules. Physical iPhone validation remains pending. Historical scores, validation-only labels, and untrained/locked research status remain unchanged.</p>
+        <details>
+          <summary>Changed paths, verification, and limits</summary>
+          <div>
+            <p><strong>Scope:</strong> Home React and no-JavaScript template; shared accessibility labels; Labs, Evidence, and Math navigation; Math section source data. No equation was changed by this presentation pass; section numbering and display notation were reorganized only.</p>
+            <p><strong>Reference pages:</strong> <a href="../#current-home-research">Home status card</a> · <a href="../labs/#ragged-bench">Labs ragged reference</a> · <a href="../math/#dynamic-ragged-tensors">Math ragged section</a>.</p>
+            <p><strong>Detailed developer record:</strong> <code>docs/research/2026-12-17-portal-presentation-consolidation.md</code>. It records source paths, commands, actual test outcomes, build identity, and a generated artifact hash; it is not a new benchmark or scientific result.</p>
+            <p><strong>Limits:</strong> these checks assess presentation and software behavior only. They do not establish model accuracy, unique test coverage, commercial readiness, or physical-device behavior.</p>
+          </div>
+        </details>
+      </section>
       <section id="portfolio-test-count-audit" class="panel" aria-labelledby="portfolio-test-count-audit-title" data-testid="portfolio-test-count-audit-static">
         <p class="kicker">17 December 2026 UTC · selected isolated test runs</p>
         <h2 id="portfolio-test-count-audit-title">Cross-repository test-count audit</h2>
@@ -269,8 +297,8 @@
             </details>
             <p><a href="data/2026-12-13-eleven-seed-validation-results.json">Download the validation report, per-seed failures, and artifact hashes</a> · <a href="data/2026-12-13-seed55-reproduction-comparison.json">Download the Seed 55 matching-hash comparison</a></p>
           </article>
-          <article class="panel">
-            <p class="kicker">Track B · Computation</p>
+          <article id="december-12-ragged-cpu-reference" class="panel">
+            <p class="kicker">12 December 2026 · Track B · Computation</p>
             <h3>Separate measured CPU evidence from proposals</h3>
             <ul>
               <li><strong>Fixed patches:</strong> deterministic byte-length baseline.</li>
@@ -688,6 +716,14 @@
         <p>Full per-request status, test evidence, preserved historical results, and explicit missing items are in the <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/december-7-master-traceability.md">master December 7 traceability checklist</a>. The mathematical derivations and fixtures are in the <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-backpropagation-stages-01-07-v0.1.md">Stage 01–07 research protocol</a>.</p>
       </section>
     </main>
+    <footer class="route-footer">
+      <nav aria-label="Footer navigation">
+        <a href="../">Home</a>
+        <a href="./" aria-current="page">Research &amp; testing</a>
+        <a href="../labs/">Device lab</a>
+        <a href="../math/">Math guide</a>
+      </nav>
+    </footer>
     </div>
   </body>
 </html>

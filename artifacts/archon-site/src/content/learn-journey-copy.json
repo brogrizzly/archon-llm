@@ -216,7 +216,7 @@
       "stageNamesLabel": "Learning stages",
       "launchDemoLabel": "Open browser-local text demo",
       "launchLabLabel": "Open the local Device Lab",
-      "launchMathLabel": "Read the static maths guide",
+      "launchMathLabel": "Read the static math guide",
       "evidenceLinkLabel": "Open Research & testing",
       "launchDemoDescription": "The 94,528-parameter pilot runs in your browser. Its two public weight files download only after you choose Generate; it is not the proposed 2B model.",
       "interactiveIndexes": { "nextWord": "01 / SUPPLIED EXAMPLE", "weight": "02 / HYPOTHETICAL STORAGE", "doctrine": "01 / PROPOSED WORKFLOW" }
@@ -286,7 +286,7 @@
         "explanations": {
           "beginner": "Local AI means the model runs on your device. This small browser pilot retrieves public files only after you start it; its files can be saved for offline relaunch, but physical-phone behavior is not yet verified.",
           "intermediate": "Offline use requires both a cached app shell and model files saved by an explicit user action. Browser storage can be evicted. No physical iPhone inference, battery, thermal or VoiceOver result is claimed.",
-          "technical": "The site hosts a 94,528-parameter smoke-test model and provides user-triggered local experiments with public verified bundles. The proposed 2,013,399,040-parameter model is not trained; browser checks do not establish Safari or device behaviour."
+          "technical": "The site hosts a 94,528-parameter smoke-test model and provides user-triggered local experiments with public verified bundles. The proposed 2,013,399,040-parameter model is not trained; browser checks do not establish Safari or device behavior."
         },
         "example": "A downloaded reference book can open in airplane mode after it is saved. A web app also needs its app files and model weights available locally; either can be missing or evicted.",
         "exercise": "Open the Device Lab instructions. Check the manual iPhone list, but leave device, battery, heat and VoiceOver results pending until a real phone test is performed.",

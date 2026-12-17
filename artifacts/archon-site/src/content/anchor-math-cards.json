@@ -3,8 +3,8 @@
   "cards": [
     {
       "id": "state-example",
-      "number": "07",
-      "eyebrow": "07 / G4LO state-vector illustration",
+      "number": "09",
+      "eyebrow": "09 / G4LO state-vector illustration",
       "title": "A worked example without inventing units",
       "status": "ILLUSTRATIVE · SOURCE UNITS OPEN",
       "parts": [
@@ -18,14 +18,15 @@
           "heading": "Define",
           "bullets": [
             "S = (x, y, t, d, a, e). The pinned source describes x/y as workstation position, t as session continuity, d as data or ledger state, a as attention burden, and e as human energy cost.",
-            "The source gives no numeric encoding or compatible unit for these fields. Millimetres are an explicit assumption for this x/y illustration only.",
+            "Note on notation: d does not denote a distance bound here; in the pinned G4LO source, d represents data or ledger state.",
+            "The source gives no numeric encoding or compatible unit for these fields. Millimeters are an explicit assumption for this x/y illustration only.",
             "The side values τ_clock = 500 ms and E_electric = 0.002 Wh are illustrative worksheet values; neither is assigned to the source fields t or e."
           ]
         },
         {
           "heading": "Calculate",
           "equation": {
-            "label": "Illustrative two-dimensional displacement: square root of three millimetres squared plus four millimetres squared equals five millimetres.",
+            "label": "Illustrative two-dimensional displacement: square root of three millimeters squared plus four millimeters squared equals five millimeters.",
             "mathml": "<mrow><mi>r</mi><mo>=</mo><msqrt><msup><mrow><mn>3</mn><mtext> mm</mtext></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mn>4</mn><mtext> mm</mtext></mrow><mn>2</mn></msup></msqrt><mo>=</mo><mn>5</mn><mtext> mm</mtext></mrow>",
             "text": "r = √((3 mm)² + (4 mm)²) = 5 mm\nseparate proposed bound: r ≤ r_max (mm)"
           },
@@ -36,7 +37,7 @@
         {
           "heading": "Test",
           "paragraphs": [
-            "Archon's existing host fixture instead uses declared 1 m scales for x/y, fixes the other four coordinates at zero, and returns a dimensionless denominator of 5 for (3 m, 4 m). Five tests cover that fixture, including zero displacement and input bounds. The millimetre example here is direct Euclidean arithmetic, not a new runtime test."
+            "Archon's existing host fixture instead uses declared 1 m scales for x/y, fixes the other four coordinates at zero, and returns a dimensionless denominator of 5 for (3 m, 4 m). Five tests cover that fixture, including zero displacement and input bounds. The millimeter example here is direct Euclidean arithmetic, not a new runtime test."
           ],
           "links": [
             {
@@ -64,8 +65,8 @@
     },
     {
       "id": "correlation-model",
-      "number": "08",
-      "eyebrow": "08 / Proposed statistical model and policy",
+      "number": "10",
+      "eyebrow": "10 / Proposed statistical model and policy",
       "title": "A proposed correlation-aware evidence weight",
       "status": "PROPOSED · NOT THE G4LO IMPLEMENTATION",
       "parts": [
@@ -128,9 +129,9 @@
     },
     {
       "id": "resource-budget",
-      "number": "09",
-      "eyebrow": "09 / Proposed resource-budget doctrine",
-      "title": "Battery is Truth — Resource Budget",
+      "number": "11",
+      "eyebrow": "11 / Proposed resource-budget doctrine",
+      "title": "Battery is truth — resource budget",
       "status": "PROPOSED DOCTRINE · NOT A VALIDATED METRIC",
       "parts": [
         {
@@ -146,7 +147,7 @@
           "bullets": [
             "B is the proposed resource-budget vector; E is energy consumed, M is peak memory required, T is elapsed time required, S is storage required, and H is heat generated.",
             "Suggested units are joules (J) for E, bytes of peak memory for M, seconds (s) for T, bytes of storage for S, and joules of dissipated heat for H when a valid method can measure it.",
-            "Temperature rise is a separately labelled thermal proxy, not heat energy and not H. Do not convert a temperature reading to joules without a defined physical model and measurements.",
+            "Temperature rise is a separately labeled thermal proxy, not heat energy and not H. Do not convert a temperature reading to joules without a defined physical model and measurements.",
             "If a quantity cannot be measured, record it as unknown, not zero or an estimate."
           ]
         },

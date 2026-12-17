@@ -1319,7 +1319,7 @@ footer { border-top: 1px solid var(--c64-light-blue); }
     order: 3;
     flex-basis: 100%;
   }
-  .site-header-research-nav a { min-height: 40px; }
+  .site-header-research-nav a { min-height: 44px; }
   .site-header .brand-mark { column-gap: .5rem; }
   .header-mascot-track { flex-basis: 52px; width: 52px; height: 44px; }
   .header-mascot { width: 50px; height: 42px; }

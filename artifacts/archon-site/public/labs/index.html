@@ -11,6 +11,14 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <style>
       .static-site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
+      .static-site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+      .static-site-header nav a { display: inline-flex; min-height: 44px; align-items: center; border: 1px solid #31505a; padding: .45rem .7rem; color: #a8f5ff; text-underline-offset: .18em; }
+      .static-site-header nav a[aria-current="page"] { border-color: #b8c76f; background: #b8c76f; color: #0b0e11; font-weight: 700; }
+      .route-footer { margin-top: 2rem; border-top: 1px solid #31505a; padding: 1rem 0; }
+      .route-footer nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+      .route-footer a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .45rem .7rem; color: #a8f5ff; text-underline-offset: .18em; }
+      .route-footer a:focus-visible, .access-link:focus-visible { outline: 3px solid #f2d876; outline-offset: 3px; }
+      .access-link { display: inline-flex; min-height: 44px; align-items: center; margin-left: auto; border: 1px solid #31505a; padding: .45rem .7rem; color: #a8f5ff; text-underline-offset: .18em; }
       .brand-link, .brand-link > a { display: inline-flex; align-items: center; gap: .6rem; }
       .brand-link > a { min-height: 2.75rem; color: inherit; text-decoration: none; }
       .brand-square { display: inline-grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.25rem/1 ui-monospace, monospace; }
@@ -25,6 +33,7 @@
       .runtime-note { border-left: 4px solid #ff8a80; padding: .75rem; background: #211419; font-weight: 700; }
       .skip-link { position: absolute; z-index: 5; inset: 0 auto auto 0; transform: translateY(-150%); padding: .75rem 1rem; background: #f2d876; color: #071e24; }
       .skip-link:focus { transform: translateY(0); }
+      [id] { scroll-margin-top: 1rem; }
     </style>
     <!-- ARCHON_BUILD_ASSETS -->
   </head>
@@ -44,15 +53,15 @@
         <nav aria-label="Main navigation">
           <a href="../">Home</a>
           <a href="../evidence/">Research &amp; testing</a>
-          <a href="./" aria-current="page">Device Lab</a>
+          <a href="./" aria-current="page">Device lab</a>
           <a href="../math/">Math guide</a>
-          <a href="../math/#accessibility-controls">Aa Access</a>
         </nav>
+        <a class="access-link" href="../math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
       </header>
       <main id="route-reading" class="static-main">
-        <p class="eyebrow">Device Lab · English</p>
+        <p class="eyebrow">Device lab · English</p>
         <h1 data-route-copy="labs.pageTitle">Offline model bench.</h1>
-        <p class="lead" data-route-copy="labs.lead">Historical measurements are labelled by date and environment. Browser checks are not physical iPhone acceptance.</p>
+        <p class="lead" data-route-copy="labs.lead">Historical measurements are labeled by date and environment. Browser checks are not physical iPhone acceptance.</p>
         <p class="runtime-note" data-route-copy="labs.runtimePublicBpe">Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.</p>
         <p class="lead">The lab is manual. Choose a model, verify its files, then start a bounded run yourself. It does not silently download or switch to a remote model.</p>
         <section id="archon-chat" class="static-panel" aria-labelledby="static-archon-chat-title">
@@ -69,7 +78,7 @@
           <a href="#webgpu-forward-lab">WebGPU forward test</a>
           <a href="#benchmark-lab">F32 and INT8 comparison</a>
           <a href="#dynamic-patching">Dynamic Patching</a>
-          <a href="#backpropagation-lab">Backpropagation Lab</a>
+          <a href="#backpropagation-lab">Backpropagation lab</a>
           <a href="#offline-phone-slice-01">One Triangle</a>
           <a href="#iphone-install-guide">iPhone setup</a>
           <a href="#count-pilot">54,096-parameter pilot</a>
@@ -152,7 +161,7 @@
 
         <section id="backpropagation-lab" aria-labelledby="backpropagation-lab-title">
           <p class="eyebrow">Research stage 01 · scalar calculus · software model only</p>
-          <h2 id="backpropagation-lab-title">Backpropagation Lab V0.1</h2>
+          <h2 id="backpropagation-lab-title">Backpropagation lab v0.1</h2>
           <p>This is a hand-checkable teaching fixture, not Archon training. It never opens or changes model weights.</p>
           <p><strong>Scalar equation:</strong> <var>y</var> = 3<var>w</var>, target <var>t</var> = 12, loss <var>L</var> = (3<var>w</var> − 12)², gradient d<var>L</var>/d<var>w</var> = 18<var>w</var> − 72.</p>
           <p><strong>Update:</strong> <var>w</var><sub>new</sub> = <var>w</var> − η(d<var>L</var>/d<var>w</var>). With error <var>e</var> = <var>w</var> − 4, this exact fixture follows <var>e</var><sub>new</sub> = (1 − 18η)<var>e</var>.</p>
@@ -347,6 +356,14 @@
           </ul>
         </section>
       </main>
+      <footer class="route-footer">
+        <nav aria-label="Footer navigation">
+          <a href="../">Home</a>
+          <a href="../evidence/">Research &amp; testing</a>
+          <a href="./" aria-current="page">Device lab</a>
+          <a href="../math/">Math guide</a>
+        </nav>
+      </footer>
     </div>
   </body>
 </html>

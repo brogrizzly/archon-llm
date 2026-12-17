@@ -29,6 +29,7 @@
       * { box-sizing: border-box; }
       html { scroll-behavior: auto; }
       body { margin: 0; min-width: 0; background: var(--black); color: var(--cream); }
+      [id] { scroll-margin-top: 1rem; }
       a { color: var(--link); text-decoration-thickness: 0.09em; text-underline-offset: 0.2em; }
       a:hover { color: var(--cream); }
       a:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
@@ -52,6 +53,10 @@
       }
       .skip-link:focus { transform: translateY(0); }
       .wrap { width: min(100% - 2rem, 74rem); margin-inline: auto; }
+      main#main.wrap {
+        width: calc(100% - 14.8vw) !important;
+        max-width: 74rem !important;
+      }
       .site-header {
         border-bottom: 1px solid var(--line);
         padding-block-start: env(safe-area-inset-top);
@@ -87,6 +92,8 @@
       }
       nav.contents { margin-top: 1.5rem; }
       nav.contents ul { display: flex; flex-wrap: wrap; gap: 0.45rem 1.25rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+      nav.contents a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: 0.3rem 0.5rem; border: 1px solid transparent; }
+      nav.contents a:hover, nav.contents a:focus-visible { border-color: var(--lime); }
       main { padding-bottom: 4rem; }
       .math-card, .ledger-card, .glossary-card, .status-card {
         min-width: 0;
@@ -135,7 +142,7 @@
         font-size: 0.78em; font-weight: 700; letter-spacing: 0.04em;
       }
       details { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
-      summary { width: fit-content; cursor: pointer; color: var(--lime); font-weight: 700; }
+      summary { width: fit-content; min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; color: var(--lime); font-weight: 700; }
       details > div, details > p, details > ul { margin-top: 0.75rem; }
       dl { display: grid; grid-template-columns: minmax(10rem, 0.6fr) minmax(0, 1.4fr); gap: 0; margin: 0; }
       dt, dd { margin: 0; padding: 0.75rem 0; border-top: 1px solid var(--line); }
@@ -147,6 +154,7 @@
       td { color: var(--muted); }
        .footer { margin-top: 2rem; padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--muted); }
       .footer-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.2rem; }
+      .footer-links a { display: inline-flex; min-height: 2.75rem; align-items: center; }
 
       @media (min-width: 40rem) {
         .header-row { padding-inline: 1.25rem; }
@@ -154,11 +162,21 @@
       @media (min-width: 48rem) {
         .header-row { padding-inline: 3rem; padding-block: 1.25rem; }
       }
+      @media (min-width: 48rem) and (max-width: 63.999rem) {
+        main#main.wrap { width: calc(100% - 6rem) !important; }
+      }
+      @media (min-width: 40rem) and (max-width: 47.999rem) {
+        main#main.wrap { width: calc(100% - 2.5rem) !important; }
+      }
+      @media (min-width: 36.001rem) and (max-width: 39.999rem) {
+        main#main.wrap { width: calc(100% - 1.5rem) !important; }
+      }
       @media (min-width: 64rem) {
         .header-row { padding-inline: 7.4%; }
       }
       @media (max-width: 36rem) {
         .wrap { width: min(100% - 1.25rem, 74rem); }
+        main#main.wrap { width: calc(100% - 2.75rem) !important; }
         .header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.65rem; }
         .brand-group { min-width: 0; gap: 0.4rem; }
         .brand-wordmark { font-size: 1.15rem; }
@@ -361,7 +379,7 @@ recovered = elapsed_ms >= min_recovery_ms
           <section class="part">
             <h3>Define</h3>
             <p><strong>Note on notation:</strong> <code>d</code> does not denote a distance bound here; in the pinned G4LO source, <code>d</code> represents data or ledger state.</p>
-            <p><code>S=(x,y,t,d,a,e)</code>: x and y are workstation position; t is session continuity; d is data/ledger state; a is attention burden; e is human energy cost. The source does not specify numerical encodings or compatible units for these fields.</p>
+          <p><code>S = (x, y, t, d, a, e)</code>: x and y are workstation position; t is session continuity; d is data/ledger state; a is attention burden; e is human energy cost. The source does not specify numerical encodings or compatible units for these fields.</p>
           </section>
           <section class="part">
             <h3>Calculate</h3>
@@ -410,7 +428,7 @@ recovered = elapsed_ms >= min_recovery_ms
           </section>
           <section class="part">
             <h3>Test</h3>
-            <p>The five Archon geometry tests verify only a bounded denominator fixture. They do not test the full equation, numerator, `Π`, or a state commit.</p>
+            <p>The five Archon geometry tests verify only a bounded denominator fixture. They do not test the full equation, numerator, <code>Π</code>, or a state commit.</p>
           </section>
           <section class="part">
             <h3>Disclose</h3>
@@ -585,7 +603,7 @@ Adam:
       <section id="backprop-research" class="math-card" aria-labelledby="backprop-research-title">
         <header>
           <p class="eyebrow">07 / Traceable research · 7 December 2026</p>
-          <h2 id="backprop-research-title">Backpropagation Lab equations and evidence</h2>
+          <h2 id="backprop-research-title">Backpropagation lab equations and evidence</h2>
           <span class="status-tag">Bounded software fixtures · no model weights changed</span>
         </header>
         <div class="five-parts">
@@ -619,7 +637,7 @@ At η=.05, raw candidate=(1.7,.8), Lx=.09, Ly=2.1609</pre>
           </section>
           <section class="part">
             <h3>Calculate</h3>
-            <p>The software toy treats <code>S=(x,y,t,d,a,e)</code> as six different hard gates, not a Euclidean norm. It does not redefine G4LO. Strict η=.15 rejects before work; unguarded δ=4.05 gives w=6.55 and loss 58.5225. Explicitly authorized clipping to .5 gives w=3 and loss 20.25→9.</p>
+            <p>The software toy treats <code>S = (x, y, t, d, a, e)</code> as six different hard gates, not a Euclidean norm. It does not redefine G4LO. Strict η=.15 rejects before work; unguarded δ=4.05 gives w=6.55 and loss 58.5225. Explicitly authorized clipping to .5 gives w=3 and loss 20.25 → 9.</p>
           </section>
           <section class="part">
             <h3>Test</h3>
@@ -694,8 +712,9 @@ dense bytes = num_patches * max_patch_len * d * b</pre>
           <section class="part" data-card="state-example">
             <h3>Define</h3>
             <ul>
-              <li><code>S = (x, y, t, d, a, e)</code>. The pinned source describes x/y as workstation position, t as session continuity, d as data or ledger state, a as attention burden, and e as human energy cost.</li>
-              <li>The source gives no numeric encoding or compatible unit for these fields. Millimetres are an explicit assumption for this x/y illustration only.</li>
+              <li>S = (x, y, t, d, a, e). The pinned source describes x/y as workstation position, t as session continuity, d as data or ledger state, a as attention burden, and e as human energy cost.</li>
+              <li>Note on notation: d does not denote a distance bound here; in the pinned G4LO source, d represents data or ledger state.</li>
+              <li>The source gives no numeric encoding or compatible unit for these fields. Millimeters are an explicit assumption for this x/y illustration only.</li>
               <li>The side values τ_clock = 500 ms and E_electric = 0.002 Wh are illustrative worksheet values; neither is assigned to the source fields t or e.</li>
             </ul>
           </section>
@@ -703,7 +722,7 @@ dense bytes = num_patches * max_patch_len * d * b</pre>
             <h3>Calculate</h3>
             <p>The proposed bound applies only to the separate distance r; r_max is not chosen here. The timestamp and electrical-energy values above are examples, not measurements.</p>
             <div class="equation-region" tabindex="0" role="region" aria-label="Scrollable calculate equation">
-              <math display="block" aria-label="Illustrative two-dimensional displacement: square root of three millimetres squared plus four millimetres squared equals five millimetres."><mrow><mi>r</mi><mo>=</mo><msqrt><msup><mrow><mn>3</mn><mtext> mm</mtext></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mn>4</mn><mtext> mm</mtext></mrow><mn>2</mn></msup></msqrt><mo>=</mo><mn>5</mn><mtext> mm</mtext></mrow></math>
+              <math display="block" aria-label="Illustrative two-dimensional displacement: square root of three millimeters squared plus four millimeters squared equals five millimeters."><mrow><mi>r</mi><mo>=</mo><msqrt><msup><mrow><mn>3</mn><mtext> mm</mtext></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mn>4</mn><mtext> mm</mtext></mrow><mn>2</mn></msup></msqrt><mo>=</mo><mn>5</mn><mtext> mm</mtext></mrow></math>
               <pre>r = √((3 mm)² + (4 mm)²) = 5 mm
 separate proposed bound: r ≤ r_max (mm)</pre>
               <p class="scroll-hint">Focus this equation and use the left/right arrow keys if it does not fit.</p>
@@ -711,7 +730,7 @@ separate proposed bound: r ≤ r_max (mm)</pre>
           </section>
           <section class="part" data-card="state-example">
             <h3>Test</h3>
-            <p>Archon&#39;s existing host fixture instead uses declared 1 m scales for x/y, fixes the other four coordinates at zero, and returns a dimensionless denominator of 5 for (3 m, 4 m). Five tests cover that fixture, including zero displacement and input bounds. The millimetre example here is direct Euclidean arithmetic, not a new runtime test.</p>
+            <p>Archon&#39;s existing host fixture instead uses declared 1 m scales for x/y, fixes the other four coordinates at zero, and returns a dimensionless denominator of 5 for (3 m, 4 m). Five tests cover that fixture, including zero displacement and input bounds. The millimeter example here is direct Euclidean arithmetic, not a new runtime test.</p>
             <ul class="source-links">
               <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/anchor-mathematics.md" target="_blank" rel="noreferrer">Archon Anchor mathematics and fixture</a></li>
               <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/4lo-math-scan.md" target="_blank" rel="noreferrer">Pinned G4LO source review</a></li>
@@ -795,7 +814,7 @@ w = min(1, N_eff / N_req) × V</pre>
             <ul>
               <li>B is the proposed resource-budget vector; E is energy consumed, M is peak memory required, T is elapsed time required, S is storage required, and H is heat generated.</li>
               <li>Suggested units are joules (J) for E, bytes of peak memory for M, seconds (s) for T, bytes of storage for S, and joules of dissipated heat for H when a valid method can measure it.</li>
-              <li>Temperature rise is a separately labelled thermal proxy, not heat energy and not H. Do not convert a temperature reading to joules without a defined physical model and measurements.</li>
+              <li>Temperature rise is a separately labeled thermal proxy, not heat energy and not H. Do not convert a temperature reading to joules without a defined physical model and measurements.</li>
               <li>If a quantity cannot be measured, record it as unknown, not zero or an estimate.</li>
             </ul>
           </section>
@@ -906,12 +925,20 @@ w = min(1, N_eff / N_req) × V</pre>
       </section>
 
       <footer class="footer">
-        <div class="footer-links">
-          <a href="../">Archon homepage</a>
-          <a href="https://github.com/brogrizzly/archon-llm/blob/main/README.md">Project README</a>
-          <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md">Works Cited</a>
-          <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/4lo-math-scan.md">G4LO source review</a>
-        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="../">Home</a>
+          <a href="../evidence/">Research &amp; testing</a>
+          <a href="../labs/">Device lab</a>
+          <a href="./" aria-current="page">Math guide</a>
+        </nav>
+        <details>
+          <summary>Project documents and sources</summary>
+          <ul>
+            <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/README.md">Project README</a></li>
+            <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md">Works Cited</a></li>
+            <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/4lo-math-scan.md">G4LO source review</a></li>
+          </ul>
+        </details>
         <p>Static reference page; equations and explanations remain available without JavaScript. Physical iPhone VoiceOver behavior is not verified by this browser preview.</p>
       </footer>
     </main>

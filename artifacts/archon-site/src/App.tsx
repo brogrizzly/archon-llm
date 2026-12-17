@@ -109,7 +109,7 @@ const homePresentation: Record<SiteLanguage, {
       { title: "Run Archon", detail: "Browser-local pilot · retrieve on request" },
       { title: "Research & testing", detail: "Seven proposed rounds · evidence kept separate" },
       { title: "Explore Anchor", detail: "Math notes · formula unresolved" },
-      { title: "Device Lab", detail: "Browser tests · phone checks manual" },
+      { title: "Device lab", detail: "Browser tests · phone checks manual" },
       { title: "Inspect Ledger", detail: "Evidence and open questions" },
     ],
     evidenceTitle: "Historical evidence · 4 December 2026",
@@ -128,8 +128,8 @@ const homePresentation: Record<SiteLanguage, {
     destinations: [
       { title: "Run Archon", detail: "Browser-local pilot · retrieve on request" },
       { title: "Research & testing", detail: "Seven proposed rounds · evidence kept separate" },
-      { title: "Explore Anchor", detail: "Maths notes · formula unresolved" },
-      { title: "Device Lab", detail: "Browser tests · phone checks manual" },
+      { title: "Explore Anchor", detail: "Math notes · formula unresolved" },
+      { title: "Device lab", detail: "Browser tests · phone checks manual" },
       { title: "Inspect Ledger", detail: "Evidence and open questions" },
     ],
     evidenceTitle: "Historical evidence · 4 December 2026",
@@ -321,9 +321,9 @@ const homeCopy: Record<SiteLanguage, {
     guide: 'Read the beginner guide', tryDemo: 'Try the text generator',
     offline: 'Open the offline model bench',
     launchMenu: 'Launch menu',
-    launchExercise: 'G4LO 3–4–5 maths exercise',
+    launchExercise: 'G4LO 3–4–5 math exercise',
     benchmark: 'Benchmark Lab',
-    mathReference: 'Maths guide & test evidence',
+    mathReference: 'Math guide & test evidence',
     principles: ['Independent experiment', 'iPhone-first question', 'People decide', 'Show the limits'],
     mobileCount: 'Count-reading test',
     bibliographyScope: 'The 4LO repository is private, so Archon cites selected original sources in its own Works Cited. G4LO is the broader foundational architecture; the formula exercise here covers one issue-specific part, not the whole environment.',
@@ -488,13 +488,29 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
       <nav className="site-header-research-nav" aria-label={text.mainNavigation}>
         <a href={`${import.meta.env.BASE_URL}`} aria-current={currentPageLabel === "home" ? "page" : undefined}>Home</a>
         <a href={evidencePageUrl} aria-current={currentPageLabel === "evidence" ? "page" : undefined}>{text.researchTesting}</a>
-        <a href={labsPageUrl} aria-current={currentPageLabel === "labs" ? "page" : undefined}>Device Lab</a>
+        <a href={labsPageUrl} aria-current={currentPageLabel === "labs" ? "page" : undefined}>Device lab</a>
         <a href={mathReferenceUrl} aria-current={currentPageLabel === "math" ? "page" : undefined}>Math guide</a>
       </nav>
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <AccessibilitySettings />
       </div>
     </header>
+  );
+}
+
+function RouteFooter({ currentPage }: { currentPage: MainPage }) {
+  return (
+    <footer className="bg-morgan-blue text-morgan-ink">
+      <nav
+        className="mx-auto flex max-w-[1440px] flex-wrap gap-x-6 gap-y-2 px-5 py-7 md:px-12 lg:px-[7.4%]"
+        aria-label="Footer navigation"
+      >
+        <a className="footer-link min-h-11" href={import.meta.env.BASE_URL} aria-current={currentPage === "home" ? "page" : undefined}>Home</a>
+        <a className="footer-link min-h-11" href={evidencePageUrl} aria-current={currentPage === "evidence" ? "page" : undefined}>Research &amp; testing</a>
+        <a className="footer-link min-h-11" href={labsPageUrl} aria-current={currentPage === "labs" ? "page" : undefined}>Device lab</a>
+        <a className="footer-link min-h-11" href={mathReferenceUrl} aria-current={currentPage === "math" ? "page" : undefined}>Math guide</a>
+      </nav>
+    </footer>
   );
 }
 
@@ -542,7 +558,7 @@ function HomeG4loCalculatorGate() {
         <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-coral">G4LO · independent geometry check</p>
         <h2 id="home-g4lo-placeholder-title" className="mt-2 font-editorial text-3xl sm:text-4xl">Try the 3–4–5 example</h2>
         <p className="mt-3 max-w-3xl text-base leading-7 text-morgan-muted">
-          Move 3 metres horizontally and 4 metres vertically from the fixed origin. The independent Euclidean displacement is 5 metres; the normalized six-coordinate denominator is 5 and unitless in this fixture. When you scroll here, the editable calculator loads. The remaining G4LO formula is not defined by this example.
+          Move 3 meters horizontally and 4 meters vertically from the fixed origin. The independent Euclidean displacement is 5 meters; the normalized six-coordinate denominator is 5 and unitless in this fixture. When you scroll here, the editable calculator loads. The remaining G4LO formula is not defined by this example.
         </p>
       </div>
     </section>
@@ -1745,6 +1761,7 @@ function ResearchPage() {
           </a>
         </nav>
       </main>
+      <RouteFooter currentPage="evidence" />
     </div>
   );
 }
@@ -1978,6 +1995,7 @@ function LabsPage({
           <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={`${import.meta.env.BASE_URL}`}>Back to the beginning</a>
         </nav>
       </main>
+      <RouteFooter currentPage="labs" />
     </div>
   );
 }
@@ -2153,6 +2171,7 @@ function AppContent() {
               <p className="energy-goal-copy">{text.goalText}</p>
             </div>
           </div>
+        </section>
 
         <section
           id="why-be-excited-about-archon"
@@ -2218,10 +2237,8 @@ function AppContent() {
               authorizes. Battery is truth.
             </p>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-morgan-muted">
-              These are research objectives under active investigation, not
-              established production capabilities. “Battery is truth” is a
-              hypothesis about measuring device resource limits; battery
-              percentage is not joules.
+              “Battery is truth” is a research hypothesis about measuring
+              device resource limits. Battery percentage is not joules.
             </p>
           </div>
           <div className="why-archon-disclaimer mt-5" role="note" aria-label="Research capability disclaimer">
@@ -2312,8 +2329,11 @@ function AppContent() {
             </p>
             <p className="mt-3">
               We welcome research sponsorship and technical partnerships for
-              investigation and validation. This is not an equity solicitation;
-              the site does not process payments.
+              investigation and validation.
+            </p>
+            <p className="mt-3 text-sm leading-6 text-morgan-muted">
+              Research sponsorship supports research and validation, not an
+              equity solicitation. This site does not process or accept payments.
             </p>
             <details className="mt-4 border-y border-morgan-line py-3">
               <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
@@ -2501,14 +2521,14 @@ function AppContent() {
           id="current-home-research"
           lang="en"
           className="mx-auto my-5 max-w-[1120px] scroll-mt-8 px-5 md:px-12"
-          aria-labelledby="current-home-research-title"
+          aria-labelledby="latest-status-title"
           data-testid="current-home-research"
         >
           <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7" data-testid="home-latest-status">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
               Latest status · 17 December 2026
             </p>
-            <h2 id="current-home-research-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+            <h2 id="latest-status-title" className="mt-2 text-2xl font-bold sm:text-3xl">
               Latest status
             </h2>
             <ul className="mt-3 space-y-2 leading-6 text-morgan-muted">
@@ -2517,12 +2537,15 @@ function AppContent() {
               <li><strong>15 December:</strong> host medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) do not establish a meaningful speedup; the 55-checkpoint queue remains locked. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#current-research-plan`}>Read the current plan</a>.</li>
               <li><strong>13 December:</strong> the frozen 11-seed validation record remains 395/528 exact, 132/264 pairs, and 2 numeric unknown outputs; it is not a fresh test. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#december-13-validation`}>Open the dated baseline</a>.</li>
             </ul>
+            <p className="mt-3 text-sm leading-6 text-morgan-muted">
+              These runs measure neither unique test coverage nor model
+              accuracy, and do not establish commercial readiness.
+            </p>
             <p id="static-evidence" className="mt-3 border-l-4 border-morgan-line pl-3 text-sm leading-6 text-morgan-muted">
               <strong>Historical baseline · 4 December 2026:</strong> 19/20 raw BPE completions agreed; agreement is not correctness. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#historical-baseline`}>Review the full comparison</a>.
             </p>
             <p className="mt-3 text-sm leading-6 text-morgan-muted">
-              Physical iPhone validation is pending. Battery percentage is a
-              proxy, not joules; no energy result is claimed.
+              Physical iPhone validation is pending. Energy remains unmeasured.
             </p>
           </div>
           <details className="mt-3 rounded-sm border border-morgan-line bg-morgan-panel px-4 py-2">
@@ -2534,9 +2557,9 @@ function AppContent() {
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
               Current research update · 16 December 2026
             </p>
-            <h3 id="current-home-research-detail-title" className="mt-2 text-2xl font-bold sm:text-3xl">
+            <h2 id="current-home-research-title" className="mt-2 text-2xl font-bold sm:text-3xl">
               Current model drift and research checkpoint
-            </h3>
+            </h2>
             <div className="mt-2 grid gap-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:items-start">
               <p className="max-w-3xl leading-7 text-morgan-muted">
                 Learning quality and efficient computation are equally necessary.
@@ -2879,8 +2902,6 @@ function AppContent() {
             )}
           </p>
         </section>
-
-        </section>
         </details>
 
         <section
@@ -3222,8 +3243,25 @@ function AppContent() {
         <div className="mx-auto max-w-[1440px] px-5 py-10 md:px-12 lg:px-[7.4%]">
           <div className="flex flex-col gap-8 border-b border-morgan-line pb-9 md:flex-row md:items-end md:justify-between">
             <div><Mark /><p className="mt-4 max-w-[390px] text-base leading-6 text-morgan-ink">Open work, explicit limits, and a clearer path from mathematics to model.</p></div>
-            <div className="flex flex-wrap gap-x-6 gap-y-3 text-base text-morgan-ink"><a className="footer-link" href={mathReferenceUrl}>Math guide and test evidence</a><a className="footer-link" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer">README</a><a className="footer-link" href={`${repo}/blob/main/docs/archon-positioning-2026-12-05.md`} target="_blank" rel="noreferrer">System positioning</a><a className="footer-link" href={`${repo}/blob/main/docs/works-cited.md`} target="_blank" rel="noreferrer">Works Cited</a><a className="footer-link" href={`${repo}/blob/main/docs/anchor-mathematics.md`} target="_blank" rel="noreferrer">Anchor formula notes</a><a className="footer-link" href={repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight className="ml-1 inline" size={16} /></a></div>
+            <nav className="flex flex-wrap gap-x-6 gap-y-3 text-base text-morgan-ink" aria-label="Footer navigation">
+              <a className="footer-link" href={import.meta.env.BASE_URL} aria-current="page">Home</a>
+              <a className="footer-link" href={evidencePageUrl}>Research &amp; testing</a>
+              <a className="footer-link" href={labsPageUrl}>Device lab</a>
+              <a className="footer-link" href={mathReferenceUrl}>Math guide</a>
+            </nav>
           </div>
+          <details className="border-b border-morgan-line py-3">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-morgan-ink underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+              Project documents and sources
+            </summary>
+            <nav className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-base text-morgan-ink" aria-label="Project source links">
+              <a className="footer-link" href={`${repo}/blob/main/README.md`} target="_blank" rel="noreferrer">README</a>
+              <a className="footer-link" href={`${repo}/blob/main/docs/archon-positioning-2026-12-05.md`} target="_blank" rel="noreferrer">System positioning</a>
+              <a className="footer-link" href={`${repo}/blob/main/docs/works-cited.md`} target="_blank" rel="noreferrer">Works Cited</a>
+              <a className="footer-link" href={`${repo}/blob/main/docs/anchor-mathematics.md`} target="_blank" rel="noreferrer">Anchor formula notes</a>
+              <a className="footer-link" href={repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight className="ml-1 inline" size={16} /></a>
+            </nav>
+          </details>
           <div className="flex flex-col gap-2 pt-5 text-sm text-morgan-muted sm:flex-row sm:items-center sm:justify-between"><span>Archon is agentic software in development; its language model is one component.</span><span className="inline-flex items-center gap-2"><Check size={16} /> Preview prompts are not stored or logged.</span></div>
           <p className="mt-4 max-w-3xl text-sm leading-5 text-morgan-muted">Morgan artwork is owner-provided brand art for the developers behind Archon; it does not imply a legal entity. Project status is stated as documented, not as a performance or capability claim.</p>
         </div>
