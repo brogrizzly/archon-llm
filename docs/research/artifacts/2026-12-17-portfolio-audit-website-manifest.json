@@ -1,0 +1,123 @@
+{
+  "schema": "archon.sha256-manifest.v1",
+  "checkpoint_date_utc": "2026-12-17",
+  "description": "External integrity manifest for the verified portfolio audit inputs, website summary, dated checkpoint, and preview build outputs.",
+  "base_commit": "135af9c905bf531866b148682d48e9c571baa322",
+  "working_tree_dirty": true,
+  "build_identity": {
+    "identity": "135af9c905bf-dirty",
+    "built_at_utc": "2026-12-17T16:04:28.293Z"
+  },
+  "verification": {
+    "audit_inputs_match_original_manifest": true,
+    "production_test_status": "not tested",
+    "production_publication": false,
+    "github_push": false
+  },
+  "artifacts": [
+    {
+      "path": "docs/research/2026-12-17-portfolio-test-count-audit.md",
+      "bytes": 11109,
+      "sha256": "1df4a8db6d9335064df00123d24af947893782e714ab2a563f13c2cf7b993a2b",
+      "role": "verified original audit report"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-17-portfolio-test-count-audit.json",
+      "bytes": 9746,
+      "sha256": "452728330e85d421fc04bb6507dfda7ca3775d2e075c68fac4fc619d0623533e",
+      "role": "verified original audit data"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-17-portfolio-test-count-audit-manifest.json",
+      "bytes": 5996,
+      "sha256": "a41803c6e6d2c383c962bad0fe61930275dafe8a5514d6c73ddf4693419ac40d",
+      "role": "original audit hash manifest; its own self-hash is omitted"
+    },
+    {
+      "path": "docs/research/2026-12-17-portfolio-test-audit-website-checkpoint.md",
+      "bytes": 8982,
+      "sha256": "2f3151a1e2cdf570008471f4404d1196c4c5c0a756babf7f94b90e73c290f85b",
+      "role": "website implementation checkpoint"
+    },
+    {
+      "path": "artifacts/archon-site/src/App.tsx",
+      "bytes": 187633,
+      "sha256": "982881263616a01d118bec8d6ba7e6e2b43348b466e677496b16d96e2d21f30b",
+      "role": "React Evidence section and homepage support card"
+    },
+    {
+      "path": "artifacts/archon-site/index.html",
+      "bytes": 72194,
+      "sha256": "ce772f23f7d84ab3ab1bcbfa729fb9f4bb85b7e7668bd225194ba4e0e99dd3c0",
+      "role": "static homepage fallback"
+    },
+    {
+      "path": "artifacts/archon-site/public/evidence/index.html",
+      "bytes": 99338,
+      "sha256": "0ed605695cede7cb5fa7cf77bf41667727004b8077a0a17034881f8a2ff61dd2",
+      "role": "static Evidence route"
+    },
+    {
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-17-portfolio-test-audit-summary.json",
+      "bytes": 6434,
+      "sha256": "42a4e9b72f3f6ff726fe5b381da224f6faa5a26c36be40359aca94f42e28ac41",
+      "role": "sanitized public audit summary"
+    },
+    {
+      "path": "artifacts/archon-site/scripts/landing-page-template.html",
+      "bytes": 49706,
+      "sha256": "571a795c9a123b6c228e08f286b239a102e88a9fd13241f23e5cb7af5488c205",
+      "role": "no-JavaScript homepage template"
+    },
+    {
+      "path": "artifacts/archon-site/scripts/test-release-static.mjs",
+      "bytes": 58638,
+      "sha256": "786580e77f6dec288d12724213bf2d2da2da56d62410f9dc40ee631f7e876e9d",
+      "role": "audit integrity and static content regression checks"
+    },
+    {
+      "path": "artifacts/archon-site/scripts/test-pwa-preview.mjs",
+      "bytes": 283307,
+      "sha256": "529ab0e7d057a62eb5387973b389fe128f0d6209b67bf87bdb34eb19a5391950",
+      "role": "responsive, no-JavaScript, link, and disclosure regression checks"
+    },
+    {
+      "path": "artifacts/archon-site/dist/public/build-info.json",
+      "bytes": 767,
+      "sha256": "09fd0883364cfd2d517c59d084af4af5494153bd70b6a856c7e62a69f1100138",
+      "role": "preview build identity and model input hashes"
+    },
+    {
+      "path": "artifacts/archon-site/dist/public/evidence/data/2026-12-17-portfolio-test-audit-summary.json",
+      "bytes": 6434,
+      "sha256": "42a4e9b72f3f6ff726fe5b381da224f6faa5a26c36be40359aca94f42e28ac41",
+      "role": "served sanitized audit data"
+    },
+    {
+      "path": "artifacts/archon-site/dist/public/evidence/index.html",
+      "bytes": 99459,
+      "sha256": "4f2cd1df29cc9c22f64ef8a1a647e6186f45370f53927a2e69e85c64373a757f",
+      "role": "built Evidence route"
+    },
+    {
+      "path": "artifacts/archon-site/dist/public/index.html",
+      "bytes": 74893,
+      "sha256": "813d30c4237948815e003c016d759a48ed610df4bc2b81ebd620e59adc91cf89",
+      "role": "built homepage and static fallback"
+    },
+    {
+      "path": "artifacts/archon-site/dist/public/assets/index-Bkrdodbh.js",
+      "bytes": 661643,
+      "sha256": "570a482843e2adb99bf3016b671ae966ecb17e9767f46c16260d95042fc82531",
+      "role": "preview application JavaScript"
+    },
+    {
+      "path": "artifacts/archon-site/dist/public/assets/index-Boqv0-p4.css",
+      "bytes": 168291,
+      "sha256": "cda9357427b4b2a5f77e1c7f9dd76e42830bb057a0edce0f835d3d6e5baf8ed9",
+      "role": "preview application stylesheet"
+    }
+  ],
+  "manifest_self_hash": null,
+  "self_hash_omitted_reason": "This manifest is external to the artifacts it hashes; hashing itself would be self-referential."
+}

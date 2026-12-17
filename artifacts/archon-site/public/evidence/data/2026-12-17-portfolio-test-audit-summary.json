@@ -160,6 +160,7 @@
     }
   ],
   "interpretation_limits": [
+    "The portfolio total covers three projects, not Archon alone; the selected Archon run contributed 271 passes.",
     "The aggregate is a sum of selected test-case runs, not unique coverage or unique test logic.",
     "Related or copied tests may overlap across repositories; this audit does not deduplicate behavior.",
     "Test counts do not measure Archon model accuracy, answer quality, safety, or generalization.",

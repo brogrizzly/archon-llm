@@ -2181,15 +2181,14 @@ try {
             const section = document.querySelector('#portfolio-test-count-audit');
             const details = document.querySelector('#portfolio-test-count-details');
             const summary = details?.querySelector('summary');
-            const card = document.querySelector('#support-portfolio-audit-card');
-            const cardRect = card?.getBoundingClientRect();
             const sectionRect = section?.getBoundingClientRect();
+            const jsonLink = section?.querySelector('a[href*="2026-12-17-portfolio-test-audit-summary.json"]');
             return {
               sectionVisible: Boolean(sectionRect && sectionRect.width > 0 && sectionRect.height > 0),
               sectionWidth: sectionRect?.width ?? null,
               detailsTag: details?.tagName ?? null,
               summaryTag: summary?.tagName ?? null,
-              cardHref: card?.querySelector('a[href]')?.getAttribute('href') ?? null,
+              jsonPath: jsonLink ? new URL(jsonLink.href, location.href).pathname : null,
               privateLinks: [...(section?.querySelectorAll('a[href]') ?? [])]
                 .filter((link) => /github\\.com\\/brogrizzly\\/(?:4lo|morgan-wizard-life)/i.test(link.href)).length,
               viewportWidth: window.innerWidth,
@@ -2199,7 +2198,7 @@ try {
           assert.equal(portfolioDisclosure.sectionVisible, true);
           assert.equal(portfolioDisclosure.detailsTag, "DETAILS");
           assert.equal(portfolioDisclosure.summaryTag, "SUMMARY");
-          assert.equal(portfolioDisclosure.cardHref, "/evidence/#portfolio-test-count-audit");
+          assert.equal(portfolioDisclosure.jsonPath, "/evidence/data/2026-12-17-portfolio-test-audit-summary.json");
           assert.equal(portfolioDisclosure.privateLinks, 0);
           assert.ok(portfolioDisclosure.sectionWidth <= portfolioDisclosure.viewportWidth + 1);
           assert.ok(portfolioDisclosure.documentWidth <= portfolioDisclosure.viewportWidth + 1);

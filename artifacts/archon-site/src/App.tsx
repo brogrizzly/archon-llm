@@ -628,13 +628,14 @@ function ResearchPage() {
             <p className="mt-3 max-w-4xl leading-7 text-morgan-muted">
               <strong className="text-morgan-ink">1,923 / 1,925 executed cases passed (99.90% executed pass rate).</strong>{" "}
               The selected G4LO, Morgan Wizard Life, and Archon runs found
-              1,929 discovered cases: 2 failed, 3 were skipped, and 1 was marked todo.
+              1,929 discovered cases: 2 failed, 3 skipped, and 1 todo.
             </p>
             <p className="mt-2 max-w-4xl leading-7 text-morgan-muted">
-              These are test-run counts, not unique coverage. They do not
-              measure model accuracy or establish commercial readiness,
-              production reliability, or investment merit. Related tests may
-              overlap.
+              This is a portfolio total, not an Archon-only count; the selected
+              Archon run contributed 271 passes. These are test-run counts, not
+              unique coverage. They do not measure model accuracy or establish
+              commercial readiness, production reliability, or investment
+              merit. Related tests may overlap.
             </p>
             <p className="mt-2 max-w-4xl leading-7 text-morgan-muted">
               Audit date: 17 December 2026 UTC. The saved record has an exact
@@ -2323,8 +2324,8 @@ function AppContent() {
               Cross-repository test-count audit
             </h3>
             <p className="mt-2">
-              1,923 of 1,925 executed cases passed (99.90%); 2 failed, 3 were
-              skipped, and 1 was marked todo across 1,929 discovered cases.
+              1,923 of 1,925 executed cases passed (99.90%); 2 failed, 3
+              skipped, and 1 todo across 1,929 discovered cases.
               These selected runs are not unique coverage or model accuracy,
               and do not establish commercial readiness.
             </p>

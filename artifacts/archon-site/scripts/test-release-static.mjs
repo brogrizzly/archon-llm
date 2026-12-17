@@ -516,6 +516,7 @@ for (const text of [
   "1,929 discovered",
   "1,925 executed",
   "1,923 / 1,925 executed cases passed",
+  "not an Archon-only count",
   "99.90%",
   "2 failed",
   "3 skipped",
