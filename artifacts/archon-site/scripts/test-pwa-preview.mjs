@@ -5574,6 +5574,10 @@ try {
            mobileViewports: patchViewportChecks,
            offlineRelaunchPatchedComparison: offlinePatchedComparison,
            offlineRollbackBaselineComparison: offlineComparison,
+           offlineRollbackInteraction: {
+             clickCount: offlineRollbackClickCount,
+             observedState: offlineRollbackState,
+           },
            offlineEvents: offlinePatchEvents,
            interruptedOfflineRecovery: interruptedPatchRecovery,
            corruptedStoredPatchRecovery,
