@@ -6,13 +6,15 @@
   "working_tree_dirty": true,
   "build_identity": {
     "identity": "135af9c905bf-dirty",
-    "built_at_utc": "2026-12-17T16:04:28.293Z"
+    "built_at_utc": "2026-12-17T16:09:47.307Z"
   },
   "verification": {
     "audit_inputs_match_original_manifest": true,
     "production_test_status": "not tested",
     "production_publication": false,
-    "github_push": false
+    "github_push_at_checkpoint_update": true,
+    "verified_github_main_sha_at_checkpoint_update": "37ba7e563a6e4ed362e98218428adc8a86acfc02",
+    "push_mode": "fast-forward"
   },
   "artifacts": [
     {
@@ -35,8 +37,8 @@
     },
     {
       "path": "docs/research/2026-12-17-portfolio-test-audit-website-checkpoint.md",
-      "bytes": 8982,
-      "sha256": "2f3151a1e2cdf570008471f4404d1196c4c5c0a756babf7f94b90e73c290f85b",
+      "bytes": 9482,
+      "sha256": "bcf927d334f64c69bb3ec83fd3b20f6cb6d7afe8bdb62c50112fc1535f16560a",
       "role": "website implementation checkpoint"
     },
     {
@@ -84,7 +86,7 @@
     {
       "path": "artifacts/archon-site/dist/public/build-info.json",
       "bytes": 767,
-      "sha256": "09fd0883364cfd2d517c59d084af4af5494153bd70b6a856c7e62a69f1100138",
+      "sha256": "8cb95211574dee182f746d58e1ace06c568f07d26ad6502e51f70a83a5c91a5a",
       "role": "preview build identity and model input hashes"
     },
     {

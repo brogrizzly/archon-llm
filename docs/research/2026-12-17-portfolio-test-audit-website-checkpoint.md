@@ -157,15 +157,23 @@ warning, not a build failure.
 ## Build identity and limitations
 
 - Git branch: `main`.
-- Base commit: `135af9c905bf531866b148682d48e9c571baa322`.
-- Workspace was dirty for these uncommitted website changes.
-- Final preview build: `135af9c905bf-dirty`, built at
-  `2026-12-17T16:04:28.293Z`; see `artifacts/archon-site/dist/public/build-info.json`.
+- Base commit before the website changes:
+  `135af9c905bf531866b148682d48e9c571baa322`.
+- The website changes were recorded in local commit
+  `37ba7e563a6e4ed362e98218428adc8a86acfc02` and pushed to GitHub `main` as a
+  fast-forward from `32a6939f550fa3fd534b783ce7c9dc12a63f3601`. `git ls-remote`
+  and the GitHub branch API both confirmed `main` at `37ba7e5`. The push command
+  returned a local remote-tracking-reference lock error after GitHub accepted
+  the update; no force push was used.
+- The preview build identity remains `135af9c905bf-dirty`, built at
+  `2026-12-17T16:09:47.307Z`; its site source diff was subsequently recorded in
+  commit `37ba7e5`. See `artifacts/archon-site/dist/public/build-info.json`.
 - Artifact hashes for the public summary, built Evidence page, built Home page,
   application JavaScript, and CSS are recorded in the external manifest
   `docs/research/artifacts/2026-12-17-portfolio-audit-website-manifest.json`.
 - Physical iPhone behavior, production publication, and current production test
   status were not verified.
 
-The saved portfolio audit and website implementation checkpoint are for review
-only. No GitHub push or website publication was performed.
+The saved portfolio audit and website implementation checkpoint were pushed for
+review. No website publication was performed; publishing remains a separate
+user-initiated action.
