@@ -149,8 +149,12 @@ Run on 17 December 2026 UTC:
 An initial PWA run failed because the visible copy said “3 were skipped” and
 “1 was marked todo,” while the regression expected the concise recorded status
 labels “3 skipped” and “1 todo.” The copy was clarified and the complete PWA
-suite passed on rerun. The root build uses a different preview base path; the
-Archon web workflow was restarted after it so final browser checks used the
+suite passed on rerun. A later separate PWA run reached all route/viewport/
+JavaScript combinations but timed out on the existing Journey-to-demo focus
+check; the following full rerun passed that check and the suite. That journey
+behavior was not changed by this task, so the intermittent timeout remains a
+test limitation to monitor. The root build uses a different preview base path;
+the Archon web workflow was restarted after it so final browser checks used the
 actual site preview. A generated JavaScript chunk-size warning remains a build
 warning, not a build failure.
 
