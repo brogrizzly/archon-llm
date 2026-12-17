@@ -1,0 +1,179 @@
+{
+  "schema": "archon.bpe-correctness-pilot-sha256-manifest.v1",
+  "experiment_id": "BPE-CORRECTNESS-2026-12-17-001",
+  "manifest_policy": "External manifest; this file intentionally does not contain its own SHA-256.",
+  "workspace_base_commit": "423901079d83e6a94bb426cd844ec7ee7a2885bf",
+  "workspace_snapshot_commit": "04d591b51b3085846e7231c1894facae587f24af",
+  "github_origin_main_observed": "4a79ffb2588c661d999c77a9c5056dea77043e92",
+  "heldout_test_used": false,
+  "artifacts": [
+    {
+      "path": "docs/research/2026-12-17-bpe-correctness-pilot-preregistration.md",
+      "sha256": "f42b223065988298b5028aac4664888995842881276a2a6b65e17c72dffb1d5a"
+    },
+    {
+      "path": "docs/research/2026-12-17-bpe-correctness-pilot-amendment.md",
+      "sha256": "48977e0ebcbbe4375c90b186dba9c9fb294d3ebc6150795dd9a88b624c5e4346"
+    },
+    {
+      "path": "docs/research/2026-12-17-bpe-correctness-pilot-results.md",
+      "sha256": "9b35d0cbd6ddd069b0032915672473df0e2f3d81d086f0f547d34a0051ed4048"
+    },
+    {
+      "path": "archon/configs/bpe-correctness-pilot-2026-12-17.json",
+      "sha256": "b4bdab80af9fb1d595de291f2393c81a2975fac3bf7c6d485e9bdac9c0a1a0e7"
+    },
+    {
+      "path": "archon/configs/bpe-correctness-pilot-2026-12-17-r2.json",
+      "sha256": "f322f867838dc2aaa4f47687613a04b1805425e34061934e7856b937cbe039e6"
+    },
+    {
+      "path": "archon/generate_math_correctness_data.ts",
+      "sha256": "6e274470ae1fd58e3bbf6291d5c644c2f70f5883e859e6c21a692d8af2055131"
+    },
+    {
+      "path": "archon/run_math_correctness_pilot.py",
+      "sha256": "289641547e08de21827359796c57c4eb67dab3d2ab17ced55ead9aa58ede32d5"
+    },
+    {
+      "path": "archon/tests/test_math_correctness_pilot.py",
+      "sha256": "c5128fb837acdbb3130463557c841c0e0913738b9689b9ca2f6cb5b92de34662"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-registration.json",
+      "sha256": "61cdd49c19476c928747961727dbd0ebbff147e440254efcf4de3208016e641b"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-registration-r2.json",
+      "sha256": "fe9b79e56b8776a5e771c92080a10cea24b4b67182a564a7d6f629014023ccd1"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-results.json",
+      "sha256": "e581d0e6033d1af28363dbb287e747b1e37ac7b03b3b01df292e2f7988713abd"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-results-revision2.json",
+      "sha256": "8908b55cd1ca8ea9c0f50d25d3601fadf56972f2f02789ffe23ad9a6f297b21d"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-17-bpe-math-curriculum-train.jsonl",
+      "sha256": "c354467f7a91ce40673ddbe121cdae1cef337dfbb482fb5db6fdcdb8cf57c2e1"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-17-bpe-math-curriculum-dev.jsonl",
+      "sha256": "bab32050f1d973469306ee042e9afc847f9902a1b521175663487f2a5b8fd6f1"
+    },
+    {
+      "path": "archon/verify_public_bpe_bundles.py",
+      "sha256": "fa06d1a4d7cf57d2750433e4e435a9583641654082085fd0f2780ce0899ca367"
+    },
+    {
+      "path": "archon/export_public_bpe_bundles.py",
+      "sha256": "ec422f5bb5498d441f5d205ec4147fae9133f7ef58a5fc2064967ab328fe1e51"
+    },
+    {
+      "path": "archon/model.py",
+      "sha256": "a5343d6451bbae9b0bd746d1ee6ce82209b46d124e8c5de9356ab3bad6041777"
+    },
+    {
+      "path": "archon/inference.py",
+      "sha256": "ce61bf562658d6b6f453bb3b25b135904fcb0285c079d255b98ca0b151c1e802"
+    },
+    {
+      "path": "archon/tokenizer.py",
+      "sha256": "87d1e3e4831a4048384cda2a6f50e6c8db1a86f9f80acf17d311bcf909d53485"
+    },
+    {
+      "path": "archon/train.py",
+      "sha256": "3628af4214c0e531e992e60835b3ae896b1d02334fdf131a9542a3285ff353c7"
+    },
+    {
+      "path": "archon/data_pipeline.py",
+      "sha256": "4b6f6710af2392354c76ecb469bc9669f7f3bd77cccec8b63048e0e88461b420"
+    },
+    {
+      "path": "lib/archon-inference/package.json",
+      "sha256": "12fc454b36c76539a51f30cf7c320102ee6bc0e00ea4402d0fe0977065286e18"
+    },
+    {
+      "path": "lib/archon-inference/src/offline-phone-slice-01.ts",
+      "sha256": "1704e4c5c13f537c7472d51a42a8c89c08962e103d9ec2c1e52b56573f7af7b9"
+    },
+    {
+      "path": "archon/configs/pilot.json",
+      "sha256": "a98ecaa3c0f1a970b30e6fd9a8055baa332824acc0d438d382b9e6bd84e1fc3f"
+    },
+    {
+      "path": "archon/checkpoints/pilot-smoke-test/inference.pt",
+      "sha256": "34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593"
+    },
+    {
+      "path": "archon/checkpoints/pilot-smoke-test/tokenizer.json",
+      "sha256": "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137"
+    },
+    {
+      "path": "archon/checkpoints/pilot-smoke-test/manifest.json",
+      "sha256": "551dd47d4923290bf5ecdfeb429accbc457039c73bd8d7abb129e26bfe275832"
+    },
+    {
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-13-eleven-seed-validation-results.json",
+      "sha256": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4"
+    },
+    {
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-13-seed55-reproduction-comparison.json",
+      "sha256": "42ad6a4ac002156826f336336bbd1b44d17f7d9bf356c8806f3232b493cc51e4"
+    },
+    {
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-16-int8-drift-audit.json",
+      "sha256": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17/seed-55/math_curriculum/step-80.pt",
+      "sha256": "63019eea29351cc64ef2d98ad18e9e165b08f01a3b3d4e3d8467820a33e29007"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17/seed-55/math_curriculum/step-300.pt",
+      "sha256": "a53240cd26cc5055133169a07269425c7c58ce67bd1530fdd797ed9ae45143a2"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17-revision2/seed-55/original_prose_control/step-80.pt",
+      "sha256": "57960b851d63d5cbfef1583e6327eb20aac3de43b6838d01e620b673e0c06c91"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17-revision2/seed-55/original_prose_control/step-300.pt",
+      "sha256": "e70aff4a3d94a989757036e85c15d1bd7ba9a39a39a68b06ca2e49b195c2dffe"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17-revision2/seed-44/math_curriculum/step-80.pt",
+      "sha256": "16cc08c3655dcd0c7a7eb98accda393a81744a1281911529c92dfab33d6b78f3"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17-revision2/seed-44/math_curriculum/step-300.pt",
+      "sha256": "db7021189b0a73df468c1a03ccd3ad27c14f13631d77ab63ea809627295bcb3b"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17-revision2/seed-44/original_prose_control/step-80.pt",
+      "sha256": "fa25fc9b3d939c13e013bdbd6e5f5ac47b33ea74768677b71ce2fb80fca9537a"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17-revision2/seed-44/original_prose_control/step-300.pt",
+      "sha256": "3fa3463b36af6c02307d90dd7d3c48b5a673aa7583d3c1e69c2c54ddf1cda656"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17-revision2/seed-66/math_curriculum/step-80.pt",
+      "sha256": "dd122b6de5a0b52a84821df4fa5e82d39c40190d0c80109a53ec564c57280bf3"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17-revision2/seed-66/math_curriculum/step-300.pt",
+      "sha256": "b713a372708a0999a5233d72cce44e16dcd71adada8caa609e0cc11343e2f5d2"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17-revision2/seed-66/original_prose_control/step-80.pt",
+      "sha256": "a77c2c839cd6117a546f09441777ec33eefd3b50ef23027ae2581496cab13e1d"
+    },
+    {
+      "path": "archon/runs/bpe-correctness-pilot-2026-12-17-revision2/seed-66/original_prose_control/step-300.pt",
+      "sha256": "e190d5c056dd674d1cbabee3b0cb1d7e079255e4bdf3219942647f263d61ab98"
+    }
+  ]
+}

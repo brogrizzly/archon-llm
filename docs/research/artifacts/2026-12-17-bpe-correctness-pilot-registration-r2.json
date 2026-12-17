@@ -1,0 +1,22 @@
+{
+  "schema": "archon.bpe-correctness-pilot-registration.v1",
+  "experiment_id": "BPE-CORRECTNESS-2026-12-17-001",
+  "revision": 2,
+  "status": "registered",
+  "registered_at_utc": "2026-12-17T17:07:06Z",
+  "registration_config_path": "archon/configs/bpe-correctness-pilot-2026-12-17-r2.json",
+  "registration_config_sha256": "f322f867838dc2aaa4f47687613a04b1805425e34061934e7856b937cbe039e6",
+  "workspace_snapshot_commit": "04d591b51b3085846e7231c1894facae587f24af",
+  "amendment_path": "docs/research/2026-12-17-bpe-correctness-pilot-amendment.md",
+  "prior_registration_config_sha256": "b4bdab80af9fb1d595de291f2393c81a2975fac3bf7c6d485e9bdac9c0a1a0e7",
+  "prior_attempt_result_sha256": "e581d0e6033d1af28363dbb287e747b1e37ac7b03b3b01df292e2f7988713abd",
+  "resume_checkpoint_sha256": "a53240cd26cc5055133169a07269425c7c58ce67bd1530fdd797ed9ae45143a2",
+  "authorization_source": "Original explicit user request in this conversation, with a bounded measurement-handling amendment",
+  "authorized_scope": "same bounded three-seed pilot; 300 prior optimizer steps accounted; at most 1500 remaining",
+  "heldout_test_used": false,
+  "remaining_wall_seconds": 1786,
+  "cumulative_wall_seconds_cap": 1800,
+  "remaining_optimizer_steps": 1500,
+  "cumulative_optimizer_steps_cap": 1800,
+  "no_training_before_amendment_registration": true
+}

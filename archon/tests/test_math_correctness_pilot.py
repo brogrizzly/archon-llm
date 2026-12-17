@@ -2,18 +2,22 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import time
 import unittest
+from unittest.mock import patch
 
 import torch
 
 from archon.run_math_correctness_pilot import (
     _answers_match,
+    _evaluate,
     _is_abstention,
     canonical_sha256,
     historical_cases,
     read_jsonl,
     tensor_state_sha256,
 )
+from archon.inference import InferenceFailure
 from archon.tokenizer import load_text_codec
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -141,6 +145,47 @@ class MathCorrectnessPilotPreflightTests(unittest.TestCase):
         state = {"weight": torch.tensor([[1.0, 2.0]], dtype=torch.float32)}
         self.assertEqual(tensor_state_sha256(state), tensor_state_sha256(state))
         self.assertEqual(len(tensor_state_sha256(state)), 64)
+
+    def test_invalid_utf8_completion_is_recorded_and_evaluation_continues(self) -> None:
+        cases = [
+            {
+                "id": "invalid-utf8",
+                "category": "addition",
+                "prompt": "2 + 2 =",
+                "expected": "4",
+            },
+            {
+                "id": "following-case",
+                "category": "addition",
+                "prompt": "3 + 3 =",
+                "expected": "6",
+            },
+        ]
+        with patch(
+            "archon.run_math_correctness_pilot.generate_text",
+            side_effect=[
+                InferenceFailure(
+                    "INVALID_GENERATED_TEXT",
+                    "Generated output is not valid complete UTF-8.",
+                ),
+                ("6", "eos"),
+            ],
+        ):
+            result = _evaluate(
+                object(),
+                object(),
+                cases,
+                dataset="historical-diagnostic",
+                step=300,
+                deadline=time.monotonic() + 60,
+            )
+        first, second = result["outputs"]
+        self.assertIsNone(first["raw_output"])
+        self.assertEqual(first["generation_error"]["code"], "INVALID_GENERATED_TEXT")
+        self.assertFalse(first["raw_exact_correct"])
+        self.assertEqual(result["generation_failures"], 1)
+        self.assertEqual(result["raw_exact_correct"], 1)
+        self.assertEqual(second["raw_output"], "6")
 
     def test_mathcore_geometry_examples_are_exact_integers(self) -> None:
         dev = read_jsonl(DATA / "2026-12-17-bpe-math-curriculum-dev.jsonl")

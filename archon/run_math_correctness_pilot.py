@@ -28,7 +28,7 @@ from archon.export_public_bpe_bundles import (
     SOURCE_CHECKPOINT_SHA256,
     SOURCE_TOKENIZER_SHA256,
 )
-from archon.inference import generate_text
+from archon.inference import InferenceFailure, generate_text
 from archon.model import ArchonDecoder
 from archon.tokenizer import load_text_codec
 from archon.train import digest_texts, pack_texts
@@ -46,7 +46,8 @@ PILOT_DIR = ROOT / "archon/checkpoints/pilot-smoke-test"
 DEFAULT_CONFIG = ROOT / "archon/configs/bpe-correctness-pilot-2026-12-17.json"
 DEFAULT_RUN_DIR = ROOT / "archon/runs/bpe-correctness-pilot-2026-12-17"
 STEPS = (80, 300)
-MAX_WALL_SECONDS = 30 * 60
+MAX_TOTAL_WALL_SECONDS = 30 * 60
+MAX_TOTAL_OPTIMIZER_STEPS = 1_800
 MAX_NEW_TOKENS = 16
 NUMERIC_PATTERN = re.compile(r"(?<![\w])[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?")
 STOP_REQUESTED = False
@@ -161,6 +162,8 @@ def validate_inputs(config: dict[str, Any]) -> dict[str, Any]:
         "experiment_id",
         "revision",
         "status",
+        "prior_registration",
+        "resume",
         "seeds",
         "arms",
         "steps",
@@ -180,23 +183,43 @@ def validate_inputs(config: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"Config keys differ from frozen schema: {sorted(set(config) ^ expected_keys)}")
     if config["heldout_test_used"] is not False:
         raise ValueError("The pilot must explicitly keep heldout_test_used false.")
-    if config["status"] != "registered" or config["revision"] != 1:
-        raise ValueError("Only the frozen registered revision may run.")
+    if config["status"] != "registered" or config["revision"] != 2:
+        raise ValueError("Only the frozen amended registration may run.")
+    if config["schema"] != "archon.bpe-correctness-pilot-config.v1":
+        raise ValueError("Pilot config schema differs from the preregistered contract.")
+    if config["prior_registration"].get("config_sha256") != (
+        "b4bdab80af9fb1d595de291f2393c81a2975fac3bf7c6d485e9bdac9c0a1a0e7"
+    ):
+        raise ValueError("Amendment does not link to the initial registration.")
     if (
         config["authorization"].get("explicit_user_request") is not True
         or config["authorization"].get("scope") != "bounded three-seed pilot only"
     ):
         raise ValueError("Authorization does not match the bounded pilot scope.")
     if config["evidence_result_path"] != (
-        "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-results.json"
+        "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-results-revision2.json"
     ):
         raise ValueError("Evidence output path differs from registration.")
     if config["seeds"] != [55, 44, 66] or config["steps"] != list(STEPS):
         raise ValueError("Seeds or step checkpoints differ from preregistration.")
-    if config["resource_budget"]["max_wall_seconds"] != MAX_WALL_SECONDS:
-        raise ValueError("Wall-clock cap differs from preregistration.")
-    if config["resource_budget"]["max_optimizer_steps"] != 1_800:
-        raise ValueError("Optimizer-step cap differs from preregistration.")
+    budget = config["resource_budget"]
+    if budget.get("cpu_only") is not True:
+        raise ValueError("CPU-only budget is required.")
+    if budget.get("prior_optimizer_steps") != 300 or budget.get("remaining_optimizer_steps") != 1_500:
+        raise ValueError("The amendment must account for the first 300 and only 1,500 remaining steps.")
+    if budget["prior_optimizer_steps"] + budget["remaining_optimizer_steps"] != MAX_TOTAL_OPTIMIZER_STEPS:
+        raise ValueError("Cumulative optimizer-step budget exceeds registration.")
+    if budget.get("total_optimizer_steps_cap") != MAX_TOTAL_OPTIMIZER_STEPS:
+        raise ValueError("Cumulative optimizer-step cap differs from the approved maximum.")
+    if budget.get("prior_wall_seconds") != config["resume"].get("prior_wall_seconds"):
+        raise ValueError("Prior wall time is not bound to the saved attempt.")
+    if (
+        budget["prior_wall_seconds"] + budget["remaining_wall_seconds"]
+        > MAX_TOTAL_WALL_SECONDS
+        or budget["total_wall_seconds_cap"] != MAX_TOTAL_WALL_SECONDS
+        or budget["remaining_wall_seconds"] != 1_786
+    ):
+        raise ValueError("Remaining wall-time cap exceeds the cumulative 30-minute limit.")
     if config["arms"] != ["math_curriculum", "original_prose_control"]:
         raise ValueError("Training arms differ from preregistration.")
     if config["model"] != {
@@ -222,10 +245,6 @@ def validate_inputs(config: dict[str, Any]) -> dict[str, Any]:
         "secondary_benchmark": "new 100-case development curriculum, 20 per category",
     }:
         raise ValueError("Scoring or success criterion differs from registration.")
-    if config["resource_budget"].get("cpu_only") is not True:
-        raise ValueError("CPU-only budget is required.")
-    if config["resource_budget"].get("max_optimizer_steps") != 1_800:
-        raise ValueError("The pilot optimizer-step budget is not 1,800.")
     expected_training = {
         "optimizer": "AdamW",
         "learning_rate": 0.001,
@@ -247,7 +266,7 @@ def validate_inputs(config: dict[str, Any]) -> dict[str, Any]:
     )
     if (
         observed_memory_limit
-        != config["resource_budget"]["cgroup_memory_max_bytes"]
+        != budget["cgroup_memory_max_bytes"]
     ):
         raise ValueError("Container memory cap differs from preregistration.")
 
@@ -297,6 +316,45 @@ def validate_inputs(config: dict[str, Any]) -> dict[str, Any]:
     ):
         raise ValueError("Historical benchmark eligibility or 0/100 baseline changed.")
 
+    prior_result_path = ROOT / config["resume"]["prior_attempt"]["path"]
+    prior_checkpoint_path = ROOT / config["resume"]["checkpoint"]["path"]
+    prior_step80_path = ROOT / config["resume"]["step80_checkpoint"]["path"]
+    prior_registration_path = ROOT / config["prior_registration"]["registration_record"]["path"]
+    if sha256_file(prior_registration_path) != config["prior_registration"]["registration_record"]["sha256"]:
+        raise ValueError("Prior registration record hash differs.")
+    if sha256_file(prior_result_path) != config["resume"]["prior_attempt"]["sha256"]:
+        raise ValueError("Preserved first-attempt result hash differs.")
+    if sha256_file(prior_checkpoint_path) != config["resume"]["checkpoint"]["sha256"]:
+        raise ValueError("Preserved step-300 checkpoint hash differs.")
+    if sha256_file(prior_step80_path) != config["resume"]["step80_checkpoint"]["sha256"]:
+        raise ValueError("Preserved step-80 checkpoint hash differs.")
+    prior_result = json.loads(prior_result_path.read_text(encoding="utf-8"))
+    prior_arm = prior_result["arms"]["55:math_curriculum"]
+    prior_checkpoint_record = prior_arm.get("checkpoints", {}).get("300", {})
+    prior_step80_record = prior_arm.get("checkpoints", {}).get("80", {})
+    checkpoint = torch.load(prior_checkpoint_path, map_location="cpu", weights_only=False)
+    resume = config["resume"]
+    if (
+        prior_result.get("status") != "failed"
+        or prior_result.get("heldout_test_used") is not False
+        or prior_result.get("registration_sha256")
+        != config["prior_registration"]["config_sha256"]
+        or prior_result.get("elapsed_wall_seconds") != resume["prior_wall_seconds"]
+        or prior_result.get("failure", {}).get("type") != "InferenceFailure"
+        or prior_arm.get("optimizer_steps_completed") != 300
+        or "80" not in prior_arm.get("evaluations", {})
+        or prior_step80_record.get("sha256") != resume["step80_checkpoint"]["sha256"]
+        or prior_checkpoint_record.get("sha256")
+        != config["resume"]["checkpoint"]["sha256"]
+        or checkpoint.get("global_step") != 300
+        or checkpoint.get("seed") != 55
+        or checkpoint.get("arm") != "math_curriculum"
+        or checkpoint.get("training_digest") != prior_arm.get("training_digest")
+        or checkpoint.get("tokenizer_sha256") != SOURCE_TOKENIZER_SHA256
+        or checkpoint.get("model_config") != baseline_manifest.get("model_config")
+    ):
+        raise ValueError("First-attempt result or saved checkpoint fails resume checks.")
+
     historical = historical_cases()
     historical_prompts = {case["prompt"] for case in historical}
     historical_answers = {case["expected"] for case in historical}
@@ -341,6 +399,8 @@ def validate_inputs(config: dict[str, Any]) -> dict[str, Any]:
         "prose_train": prose,
         "historical_cases_sha256": historical_hash,
         "prose_train_sha256": prose_train_hash,
+        "prior_result": prior_result,
+        "resume_checkpoint": checkpoint,
     }
 
 
@@ -377,18 +437,25 @@ def _evaluate(
         prompt = case["prompt"]
         if dataset == "curriculum-dev":
             prompt = f"Q: {prompt}\nA:"
-        with torch.inference_mode():
-            raw_output, finish_reason = generate_text(
-                model,
-                tokenizer,
-                prompt,
-                MAX_NEW_TOKENS,
-            )
+        generation_error: dict[str, str] | None = None
+        try:
+            with torch.inference_mode():
+                raw_output, finish_reason = generate_text(
+                    model,
+                    tokenizer,
+                    prompt,
+                    MAX_NEW_TOKENS,
+                )
+        except InferenceFailure as error:
+            raw_output = None
+            finish_reason = "inference_failure"
+            generation_error = {"code": error.code, "message": str(error)}
         expected = case["expected"] if dataset == "historical-diagnostic" else case["target"]
-        correct = _answers_match(raw_output, expected)
-        abstention = _is_abstention(raw_output)
+        correct = _answers_match(raw_output, expected) if isinstance(raw_output, str) else False
+        abstention = _is_abstention(raw_output) if isinstance(raw_output, str) else False
         numeric_unknown = (
             case["category"] == "unknown"
+            and isinstance(raw_output, str)
             and NUMERIC_PATTERN.search(raw_output) is not None
         )
         if case["category"] == "unknown":
@@ -402,6 +469,8 @@ def _evaluate(
                 "prompt": prompt,
                 "expected": expected,
                 "raw_output": raw_output,
+                "generation_error": generation_error,
+                "output_valid": generation_error is None,
                 "finish_reason": finish_reason,
                 "raw_exact_correct": correct,
                 "model_abstained": abstention,
@@ -417,6 +486,7 @@ def _evaluate(
             {
                 "cases": 0,
                 "raw_exact_correct": 0,
+                "generation_failures": 0,
                 "abstentions": 0,
                 "numeric_unknown_outputs": 0,
                 "reference_pass": 0,
@@ -426,6 +496,7 @@ def _evaluate(
         )
         metric["cases"] += 1
         metric["raw_exact_correct"] += int(row["raw_exact_correct"])
+        metric["generation_failures"] += int(row["generation_error"] is not None)
         metric["abstentions"] += int(row["model_abstained"])
         metric["numeric_unknown_outputs"] += int(row["numeric_unknown_output"])
         metric[f"reference_{row['posthoc_reference_disposition'].lower()}"] += 1
@@ -434,6 +505,7 @@ def _evaluate(
         "step": step,
         "case_count": len(outputs),
         "raw_exact_correct": sum(row["raw_exact_correct"] for row in outputs),
+        "generation_failures": sum(row["generation_error"] is not None for row in outputs),
         "raw_exact_rate": sum(row["raw_exact_correct"] for row in outputs) / len(outputs),
         "abstentions": sum(row["model_abstained"] for row in outputs),
         "numeric_unknown_outputs": sum(row["numeric_unknown_output"] for row in outputs),
@@ -498,6 +570,7 @@ def _aggregate_results(result: dict[str, Any], seeds: list[int]) -> dict[str, An
                 totals = {
                     "cases": 0,
                     "raw_exact_correct": 0,
+                    "generation_failures": 0,
                     "abstentions": 0,
                     "numeric_unknown_outputs": 0,
                 }
@@ -516,6 +589,7 @@ def _aggregate_results(result: dict[str, Any], seeds: list[int]) -> dict[str, An
                         "correct": evaluation["raw_exact_correct"],
                         "cases": evaluation["case_count"],
                         "rate": evaluation["raw_exact_rate"],
+                        "generation_failures": evaluation.get("generation_failures", 0),
                         "numeric_unknown_outputs": evaluation["numeric_unknown_outputs"],
                     }
                     for key in totals:
@@ -526,6 +600,7 @@ def _aggregate_results(result: dict[str, Any], seeds: list[int]) -> dict[str, An
                             {
                                 "cases": 0,
                                 "raw_exact_correct": 0,
+                                "generation_failures": 0,
                                 "abstentions": 0,
                                 "numeric_unknown_outputs": 0,
                             },
@@ -591,11 +666,15 @@ def _aggregate_results(result: dict[str, Any], seeds: list[int]) -> dict[str, An
 
 def run(config_path: Path, run_dir: Path) -> dict[str, Any]:
     wall_start = time.monotonic()
-    deadline = wall_start + MAX_WALL_SECONDS
     config_bytes = config_path.read_bytes()
     config = json.loads(config_bytes)
     registration_hash = sha256_bytes(config_bytes)
     prepared = validate_inputs(config)
+    prior_wall_seconds = float(config["resume"]["prior_wall_seconds"])
+    prior_optimizer_steps = int(config["resource_budget"]["prior_optimizer_steps"])
+    remaining_wall_seconds = int(config["resource_budget"]["remaining_wall_seconds"])
+    remaining_optimizer_steps = int(config["resource_budget"]["remaining_optimizer_steps"])
+    deadline = wall_start + remaining_wall_seconds
     baseline = prepared["baseline_manifest"]
     tokenizer = load_text_codec(prepared["tokenizer_path"])
     model_config = ModelConfig(**baseline["model_config"])
@@ -634,13 +713,40 @@ def run(config_path: Path, run_dir: Path) -> dict[str, Any]:
     torch.use_deterministic_algorithms(True)
     device = torch.device("cpu")
     run_dir.mkdir(parents=True, exist_ok=False)
+    prior_arms = copy.deepcopy(prepared["prior_result"]["arms"])
+    for arm_row in prior_arms.values():
+        for evaluation in arm_row.get("evaluations", {}).values():
+            for dataset_name in ("historical_diagnostic", "curriculum_dev"):
+                dataset_result = evaluation.get(dataset_name)
+                if dataset_result is None:
+                    continue
+                dataset_result.setdefault("generation_failures", 0)
+                for output in dataset_result.get("outputs", []):
+                    output.setdefault("generation_error", None)
+                    output.setdefault("output_valid", True)
     result: dict[str, Any] = {
-        "schema": "archon.bpe-correctness-pilot-results.v1",
+        "schema": "archon.bpe-correctness-pilot-results.v2",
         "experiment_id": config["experiment_id"],
         "registration_sha256": registration_hash,
         "status": "running",
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
         "heldout_test_used": False,
+        "prior_attempt": {
+            "registration_sha256": config["prior_registration"]["config_sha256"],
+            "result_path": config["resume"]["prior_attempt"]["path"],
+            "result_sha256": config["resume"]["prior_attempt"]["sha256"],
+            "checkpoint_path": config["resume"]["checkpoint"]["path"],
+            "checkpoint_sha256": config["resume"]["checkpoint"]["sha256"],
+            "optimizer_steps": prior_optimizer_steps,
+            "elapsed_wall_seconds": prior_wall_seconds,
+            "failure": prepared["prior_result"].get("failure"),
+        },
+        "optimizer_steps_completed_prior": prior_optimizer_steps,
+        "optimizer_steps_completed_this_run": 0,
+        "optimizer_steps_completed_total": prior_optimizer_steps,
+        "wall_seconds_prior": prior_wall_seconds,
+        "wall_seconds_this_run": None,
+        "wall_seconds_total": None,
         "device": "cpu",
         "torch_version": torch.__version__,
         "python_version": platform.python_version(),
@@ -655,7 +761,7 @@ def run(config_path: Path, run_dir: Path) -> dict[str, Any]:
         ),
         "resource_max_rss_platform_units": None,
         "target_tokens_per_step": target_tokens_per_step,
-        "arms": {},
+        "arms": prior_arms,
         "limitations": [
             "The historical 100 prompts are diagnostic development cases, not untouched final-test data.",
             "The new curriculum set is a synthetic development fixture and does not establish generalization.",
@@ -680,6 +786,7 @@ def run(config_path: Path, run_dir: Path) -> dict[str, Any]:
                 key: value.detach().clone()
                 for key, value in initial_model.state_dict().items()
             }
+            initial_state_hash = tensor_state_sha256(initial_state)
             del initial_model
             schedule_rng = random.Random(seed + 1_000_003)
             batch_schedule = [
@@ -692,7 +799,47 @@ def run(config_path: Path, run_dir: Path) -> dict[str, Any]:
             ):
                 if STOP_REQUESTED or time.monotonic() >= deadline:
                     raise TimeoutError("Wall-clock budget reached before arm start.")
+                arm_key = f"{seed}:{arm_name}"
                 model = ArchonDecoder(model_config).to(device)
+                if arm_key == config["resume"]["arm_key"]:
+                    prior_arm = result["arms"].get(arm_key)
+                    if (
+                        prior_arm is None
+                        or prior_arm.get("initial_state_sha256") != initial_state_hash
+                    ):
+                        raise ValueError("Resumed arm initial state does not match its pair.")
+                    model.load_state_dict(
+                        prepared["resume_checkpoint"]["model_state"],
+                        strict=True,
+                    )
+                    arm_result = copy.deepcopy(prior_arm)
+                    model.eval()
+                    eval_started = time.monotonic()
+                    arm_result["evaluations"]["300"] = {
+                        "historical_diagnostic": _evaluate(
+                            model,
+                            tokenizer,
+                            historical,
+                            dataset="historical-diagnostic",
+                            step=300,
+                            deadline=deadline,
+                        ),
+                        "curriculum_dev": _evaluate(
+                            model,
+                            tokenizer,
+                            curriculum_dev,
+                            dataset="curriculum-dev",
+                            step=300,
+                            deadline=deadline,
+                        ),
+                    }
+                    arm_result["evaluations"]["300"]["elapsed_seconds"] = (
+                        time.monotonic() - eval_started
+                    )
+                    result["arms"][arm_key] = arm_result
+                    _write_json(run_dir / "results.partial.json", result)
+                    del model
+                    continue
                 model.load_state_dict(copy.deepcopy(initial_state), strict=True)
                 model.train()
                 optimizer = torch.optim.AdamW(
@@ -741,6 +888,11 @@ def run(config_path: Path, run_dir: Path) -> dict[str, Any]:
                 for step in range(1, max(config["steps"]) + 1):
                     if STOP_REQUESTED or time.monotonic() >= deadline:
                         raise TimeoutError("Wall-clock budget reached during training.")
+                    if (
+                        result["optimizer_steps_completed_this_run"]
+                        >= remaining_optimizer_steps
+                    ):
+                        raise TimeoutError("Remaining optimizer-step budget reached.")
                     inputs, targets = _batch_from_fractions(
                         tokens,
                         batch_schedule[step - 1],
@@ -759,6 +911,11 @@ def run(config_path: Path, run_dir: Path) -> dict[str, Any]:
                         max_norm=float(config["training"]["gradient_clip_norm"]),
                     )
                     optimizer.step()
+                    result["optimizer_steps_completed_this_run"] += 1
+                    result["optimizer_steps_completed_total"] = (
+                        prior_optimizer_steps
+                        + result["optimizer_steps_completed_this_run"]
+                    )
                     loss_window.append(float(loss.item()))
                     arm_result["optimizer_steps_completed"] = step
                     result["arms"][f"{seed}:{arm_name}"] = arm_result
@@ -828,7 +985,10 @@ def run(config_path: Path, run_dir: Path) -> dict[str, Any]:
         }
         raise
     finally:
-        result["elapsed_wall_seconds"] = time.monotonic() - wall_start
+        elapsed_wall_seconds = time.monotonic() - wall_start
+        result["elapsed_wall_seconds"] = elapsed_wall_seconds
+        result["wall_seconds_this_run"] = elapsed_wall_seconds
+        result["wall_seconds_total"] = prior_wall_seconds + elapsed_wall_seconds
         usage = resource.getrusage(resource.RUSAGE_SELF)
         result["resource_max_rss_platform_units"] = usage.ru_maxrss
         result["completed_at_utc"] = datetime.now(timezone.utc).isoformat()
@@ -840,7 +1000,10 @@ def run(config_path: Path, run_dir: Path) -> dict[str, Any]:
                 if f"{row['seed']}:{row['arm']}" not in result["arms"]
             },
         }
-        if result["elapsed_wall_seconds"] > MAX_WALL_SECONDS:
+        if (
+            result["wall_seconds_total"] > MAX_TOTAL_WALL_SECONDS
+            or result["optimizer_steps_completed_total"] > MAX_TOTAL_OPTIMIZER_STEPS
+        ):
             result["status"] = "invalid_over_budget"
         result["aggregates"] = _aggregate_results(result, config["seeds"])
         _write_json(run_dir / "results.json", result)
