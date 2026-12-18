@@ -21,7 +21,7 @@
     }
     const target = document.getElementById(id);
     if (!(target instanceof HTMLElement)) return;
-    for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+    for (let parent = target; parent; parent = parent.parentElement) {
       if (parent instanceof HTMLDetailsElement) parent.open = true;
     }
     requestAnimationFrame(() => {

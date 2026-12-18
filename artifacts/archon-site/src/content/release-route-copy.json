@@ -5,6 +5,7 @@
   },
   "research": {
     "documentTitle": "Archon Research & testing",
+    "roadmapDocumentTitle": "Archon research roadmap",
     "pageTitle": "Research & testing",
     "subtitle": "Keep the result beside the limit.",
     "intro": "Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.",

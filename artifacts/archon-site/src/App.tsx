@@ -82,7 +82,7 @@ const routeMetadata = {
     description: 'Dated Archon research evidence, methods, downloadable artifacts, and explicit limits.',
   },
   '/research/': {
-    title: 'Archon Research & testing',
+    title: 'Archon research roadmap',
     description: 'Archon’s seven research rounds, evidence rules, and open architecture questions.',
   },
   '/labs/': {
@@ -693,6 +693,7 @@ function ResearchPage() {
           <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-morgan-yellow">Latest checkpoints · newest first</h2>
             <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portal-production-polish-2026-12-18">18 Dec · Portal production-polish audit</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portfolio-test-count-audit">17 Dec · Portfolio test-count audit</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-16-correctness-audit">16 Dec · Correctness audit</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#current-research-plan">15 Dec · Consolidation</a></li>
@@ -704,6 +705,7 @@ function ResearchPage() {
                 All dated checkpoints · newest first
               </summary>
               <ol className="grid gap-x-5 gap-y-1 pt-2 text-sm sm:grid-cols-2">
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portal-production-polish-2026-12-18">18 Dec · Portal production-polish audit</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portal-presentation-2026-12-17">17 Dec · Portal presentation</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portfolio-test-count-audit">17 Dec · Portfolio test-count audit</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-16-benchmark-canary">16 Dec · Benchmark canaries</a></li>
@@ -711,16 +713,70 @@ function ResearchPage() {
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#current-research-plan">15 Dec · Consolidation checkpoint</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#ablation-engine-2026-12-14">14 Dec · Ablation Engine</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-13-validation">13 Dec · Frozen 11-seed validation</a></li>
-                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#ragged-bench`}>12 Dec · Ragged CPU reference</a></li>
+                <li id="december-12-ragged-cpu-reference"><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#ragged-bench`}>12 Dec · Ragged CPU reference</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#offline-phone-slice-01">8 Dec · One Triangle phone slice</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#direct-utf8-postmortem">8 Dec · Direct UTF-8 evidence</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#int4-research-checkpoint">8 Dec · INT4 storage hypothesis</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-7-completeness">7 Dec · Traceability checklist</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-6-release-audit">6 Dec · Historical release audit</a></li>
-                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#historical-baseline`}>4 Dec · BPE host baseline</a></li>
+                <li id="historical-baseline"><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#historical-baseline`}>4 Dec · BPE host baseline</a></li>
               </ol>
             </details>
           </div>
         </nav>
+        <details
+          id="portal-production-polish-2026-12-18"
+          className="mx-auto mb-5 max-w-[1120px] scroll-mt-24 border border-morgan-line bg-morgan-panel px-5 py-3 md:px-12"
+        >
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
+            18 December · Portal production-polish audit
+          </summary>
+          <p className="pt-2 text-sm leading-6 text-morgan-muted">
+            This presentation and navigation audit checks internal links,
+            direct hashes, responsive layout, local-only search, service-worker
+            assets, and route metadata. It does not change model results,
+            training, weights, or historical evidence.
+          </p>
+          <p className="pt-2 text-sm leading-6 text-morgan-muted">
+            The comparison is the older live production snapshot versus this
+            workspace build, not a same-build causal benchmark. At 390 × 844,
+            scroll heights (production → workspace) are Home 16,992 → 17,069 px,
+            Evidence 52,837 → 53,756 px, Labs 43,654 → 43,731 px, and Math
+            33,136 → 33,229 px. None overflowed horizontally at 390 px or
+            1,440 px.
+          </p>
+          <ul className="pt-2 text-sm leading-6 text-morgan-muted">
+            <li>
+              Exact same-origin transfer and script-byte comparisons are listed
+              in the linked manifest.
+            </li>
+            <li>
+              373 links across five preserved routes yielded 179 internal hash
+              links checked and zero unresolved targets. The browser-local
+              search indexes public page text only. Offline navigation and an
+              eight-result search succeeded from the cached index; exact index
+              size and entry count are in the linked manifest.
+            </li>
+            <li>
+              Production network capture saw fonts.googleapis.com,
+              fonts.gstatic.com, i.replit.com, and replit-cdn.com. None appear
+              in application source; the preview made no third-party requests.
+              This does not establish zero third-party requests in production.
+            </li>
+            <li>
+              The typecheck and builds passed. The canonical test command still
+              fails on old copy/order/formula assertions; seven isolated site
+              checks passed and five failed on those assertions. The dated
+              checkpoint records the exact commands and outcomes. No training,
+              held-out access, push, or deployment occurred.
+            </li>
+          </ul>
+          <p className="pt-2 text-sm">
+            <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}data/2026-12-18-portal-polish-manifest.json`}>
+              Open the audit manifest and source hashes
+            </a>
+          </p>
+        </details>
         <details
           id="portal-presentation-2026-12-17"
           className="mx-auto mb-5 max-w-[1120px] scroll-mt-24 border border-morgan-line bg-morgan-panel px-5 py-3 md:px-12"
@@ -1599,7 +1655,7 @@ function ResearchPage() {
             </p>
           </div>
         </section>
-        <section className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12" aria-labelledby="research-evidence-title" data-testid="research-evidence-summary">
+        <section id="research-evidence-summary" className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12" aria-labelledby="research-evidence-title" data-testid="research-evidence-summary">
           <div className="rounded-sm border border-morgan-line bg-morgan-panel p-5 sm:p-7">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">Historical baseline results · retain for comparison</p>
             <h2 id="research-evidence-title" className="mt-2 text-2xl font-bold sm:text-3xl">Historical evidence and earlier release audits</h2>
@@ -1688,6 +1744,7 @@ function ResearchPage() {
           aria-labelledby="offline-phone-slice-evidence-title"
           data-testid="offline-phone-slice-evidence"
         >
+          <span id="offline-phone-slice-evidence" className="anchor-alias" aria-hidden="true" />
           <div className="rounded-sm border border-morgan-line bg-morgan-panel p-5 sm:p-7">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
               {triangleSliceCopy.eyebrow} · {triangleSliceCopy.maturity}
@@ -2139,10 +2196,24 @@ function LabsPage({
 }
 
 function focusWhenRendered(targetId: string) {
+  const routePath = normalizeRoutePath(window.location.pathname);
+  const roundAlias = /^round-0([1-7])$/.exec(targetId);
+  const backpropStageAlias =
+    /^backprop-stage-0[2-7]-lab$/.test(targetId) && /\/labs\/?$/.test(routePath);
+  const resolvedTargetId =
+    targetId === "route-reading"
+      ? "main"
+      : roundAlias && (/\/evidence\/?$|\/research\/?$/.test(routePath))
+        ? `research-round-${roundAlias[1]}`
+        : targetId;
   const focusTarget = () => {
-    const target = document.getElementById(targetId);
+    const target =
+      document.getElementById(resolvedTargetId) ??
+      (backpropStageAlias
+        ? document.getElementById("backpropagation-research-experiments")
+        : null);
     if (!(target instanceof HTMLElement)) return false;
-    for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+    for (let parent: HTMLElement | null = target; parent; parent = parent.parentElement) {
       if (parent instanceof HTMLDetailsElement) parent.open = true;
     }
     target.tabIndex = -1;
@@ -2175,6 +2246,11 @@ function AppContent() {
   const localDemoSentinel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     performance.mark("archon-app-ready");
+  }, []);
+  useEffect(() => {
+    document.querySelectorAll<HTMLAnchorElement>('a[href="#route-reading"]').forEach((link) => {
+      link.href = "#main";
+    });
   }, []);
   const focusTextDemo = () => {
     setLocalDemoReady(true);

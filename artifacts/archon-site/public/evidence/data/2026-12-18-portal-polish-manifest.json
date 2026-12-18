@@ -1,0 +1,140 @@
+{
+  "schema": "archon-portal-polish-manifest.v1",
+  "date": "2026-12-18",
+  "status": "workspace preview verified; publication not performed",
+  "scope": {
+    "routes": ["/", "/evidence/", "/labs/", "/math/", "/research/"],
+    "presentationOnly": true,
+    "trainingRun": false,
+    "heldoutTestUsed": false,
+    "pushed": false,
+    "deployed": false
+  },
+  "build": {
+    "commit": "72ae97d6e68ec15b76fe114e27f6f911655e1a66",
+    "workingTreeDirty": true,
+    "identity": "72ae97d6e68e-dirty",
+    "buildInfoSource": "/build-info.json"
+  },
+  "measurements": {
+    "comparison": "older live production snapshot versus current workspace preview; different builds, not a same-build causal comparison",
+    "viewportsCssPx": {
+      "mobile": [390, 844],
+      "desktop": [1440, 900]
+    },
+    "scrollHeightPx": {
+      "/": {"mobile": [16992, 17069], "desktop": [11327, 11404]},
+      "/evidence/": {"mobile": [52837, 53756], "desktop": [28343, 28975]},
+      "/labs/": {"mobile": [43654, 43731], "desktop": [22808, 22885]},
+      "/math/": {"mobile": [33136, 33229], "desktop": [22180, 22282]}
+    },
+    "sameOriginTransferBytesAt390Px": {
+      "/": [949531, 970332],
+      "/evidence/": [1053224, 1084475],
+      "/labs/": [1325234, 1353252],
+      "/math/": [89374, 99336]
+    },
+    "sameOriginTransferBytesAt1440Px": {
+      "/": [949022, 969823],
+      "/evidence/": [1053224, 1084475],
+      "/labs/": [1325234, 1353252],
+      "/math/": [89374, 99336]
+    },
+    "sameOriginScriptBytesAt390Px": {
+      "/": [669252, 686435],
+      "/evidence/": [750257, 769425],
+      "/labs/": [1086119, 1105277],
+      "/math/": [0, 0]
+    },
+    "sameOriginScriptBytesAt1440Px": {
+      "/": [669252, 686435],
+      "/evidence/": [750257, 769425],
+      "/labs/": [1086119, 1105277],
+      "/math/": [0, 0]
+    },
+    "horizontalOverflow": false,
+    "linkAudit": {
+      "routes": 5,
+      "linksSeen": 373,
+      "internalHashLinksChecked": 179,
+      "unresolvedTargets": 0,
+      "duplicateIds": 0
+    },
+    "search": {
+      "publicEntries": 1133,
+      "rootIndexBytes": 345155,
+      "mockupBaseIndexBytes": 355352,
+      "networkRequest": "same-origin index only; query remains in browser",
+      "offlineNavigationAndSearch": "passed; eight results returned from cached index"
+    },
+    "externalHosts": {
+      "production": [
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "i.replit.com",
+        "replit-cdn.com"
+      ],
+      "workspacePreview": []
+    },
+    "assets": {
+      "rootManifest": 200,
+      "favicon": 200,
+      "appleTouchIcon": 200,
+      "searchCss": 200,
+      "searchJs": 200,
+      "searchIndex": 200,
+      "serviceWorker": 200,
+      "auditJson": 200
+    },
+    "offlineSearchVerified": true
+  },
+  "testResults": {
+    "typecheck": "passed",
+    "basePathBuilds": "root and /__mockup builds passed",
+    "rootCanonicalTest": "failed at test-math-reference.mjs; stale formula spacing expectation",
+    "anchorCore": {"passed": 21, "failed": 0},
+    "archonInference": {"passed": 130, "failed": 0},
+    "siteScripts": {"passed": 7, "failed": 5},
+    "pythonCandidateValidation": "passed; candidate remains unapproved",
+    "pythonUnittest": "not run because the suite includes training calls",
+    "testSuitesModified": false,
+    "browserRouteDom": "passed across five routes; one h1, unique IDs, active page state, and direct-hash behavior checked",
+    "routeMetadata": "passed; distinct route titles, descriptions, and canonical URLs verified in static and React-rendered output",
+    "aaAccessControls": "one accessible control per route",
+    "noJavaScriptDetails": "passed; static evidence remained readable and native details expanded",
+    "keyboardDetails": "passed; focused summary opened with Space",
+    "offlineSearch": "passed; cached 1,133-entry index returned eight same-origin results with network offline"
+  },
+  "historicalArtifactIntegrity": {
+    "manifestCopies": 2,
+    "listedEntries": 18,
+    "uniquePaths": 9,
+    "matchedEntries": 18,
+    "mismatchedEntries": 0,
+    "mirroredManifestsIdentical": true,
+    "baselineSha256": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4"
+  },
+  "sourceSha256": {
+    "artifacts/archon-site/index.html": "bbeba5353b0f00967308d306c56e3cb91d7ba557c836ff62ab39dec7e4e89a6c",
+    "artifacts/archon-site/public/evidence/index.html": "9474c654adb25adf06d4f0ceaad584ea062b346731ad0f7248d9f2cac40c4ed8",
+    "artifacts/archon-site/public/research/index.html": "1f6458c859719dfd30d748303bdbb77febd7f9b00193083dc2cb3f0dc145aa0c",
+    "artifacts/archon-site/public/math/index.html": "247d038e78eb80c58c60b68f5525379bed5c4e0cfa8bdf1e0e3755664f6f6cb4",
+    "artifacts/archon-site/public/site-search.js": "c291c40f53a2c2bffcbed37433466a3b6659955e7105f1f89a2ae4154ed8687c",
+    "artifacts/archon-site/public/site-shell.js": "1a99dced70f411f9987fff93f75b703cf556b9f352e5df76408fbe35d59db812",
+    "artifacts/archon-site/scripts/generate-site-search-index.mjs": "37a240c74f0b78615047388247a2926c5c526b04a469cef699908333d2c31b4e",
+    "artifacts/archon-site/scripts/landing-page-template.html": "db2da16ca487bbbb34074fcf7cd6dcebf858efefb84117fca5408a940f9366b1",
+    "artifacts/archon-site/scripts/render-learn-journey-static.mjs": "39d7c1dc298bec967dbd317a172cf10253892b99eab5de7f71c4a502def7f063",
+    "artifacts/archon-site/scripts/render-static-route-copy.mjs": "a6b5e0dc164d4f3d69c7f448b8c857c92018ffa6821d2767810eb6dc3d4d9a55",
+    "artifacts/archon-site/scripts/write-offline-manifest.mjs": "6dfc6260ed665c147eb0e1c514d6e37ad502158deb3efb896a15cd19e235be25",
+    "artifacts/archon-site/src/App.tsx": "0a5ffdd5481515478c8b615c72d7053e15d033a522f1e23982234bcf91c4712c",
+    "artifacts/archon-site/src/content/release-route-copy.json": "4fcb1c26f645ea93b36f33c000a6cf80505518a7d5f18366c2268c8540489de2"
+  },
+  "selfHashOmitted": true,
+  "limitations": [
+    "No physical iPhone measurements were made.",
+    "The live website was not changed by this workspace audit.",
+    "Production observed four external hosts; application source contains no references to them, and the requests may be platform-injected.",
+    "The production and workspace snapshots are different builds, so measured deltas are descriptive rather than causal.",
+    "Five existing site checks fail because their copy/order/formula expectations conflict with the requested presentation; tests were not edited."
+  ]
+}

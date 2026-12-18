@@ -83,7 +83,7 @@ function renderLesson(stage, stageIndex, data, glossaryEntries) {
     : "";
   const launch = stage.id === "launch"
     ? `<p class="static-destinations">
-        <a href="#public-demo">${escapeHtml(copy.launchDemoLabel)}</a>
+        <a href="#use-archon">${escapeHtml(copy.launchDemoLabel)}</a>
         <a href="/labs/">${escapeHtml(copy.launchLabLabel)}</a>
         <a href="/math/">${escapeHtml(copy.launchMathLabel)}</a>
       </p>

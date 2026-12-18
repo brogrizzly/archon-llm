@@ -241,7 +241,14 @@ landingTemplate = landingTemplate.replace(
   renderLearnJourneyStatic(journeyCopyByLocale["en-GB"], staticGlossary),
 );
 const landingDocument = `${html.slice(0, rootContentStart)}\n${landingTemplate}\n${html.slice(rootCloseStart)}`;
-await writeFile(path.join(outputDir, "index.html"), landingDocument, "utf8");
+if (!landingDocument.includes("</body>")) {
+  throw new Error("The built homepage body could not be located for local search enhancement.");
+}
+const enhancedLandingDocument = landingDocument.replace(
+  "</body>",
+  '  <script src="site-search.js" defer></script>\n</body>',
+);
+await writeFile(path.join(outputDir, "index.html"), enhancedLandingDocument, "utf8");
 const homepageHtml = await readFile(path.join(outputDir, "index.html"), "utf8");
 const builtStyles = homepageHtml.match(/<link[^>]+rel="stylesheet"[^>]*>/g) ?? [];
 const builtScripts = homepageHtml.match(/<script[^>]+type="module"[^>]*><\/script>/g) ?? [];
@@ -255,11 +262,21 @@ for (const route of ["research", "evidence", "labs"]) {
   if (!routeHtml.includes("<!-- ARCHON_BUILD_ASSETS -->")) {
     throw new Error(`The static ${route} page is missing its build asset marker.`);
   }
-  const routeAssets = route === "labs"
-    ? `${builtAppAssets}\n    <link rel="stylesheet" href="../site-search.css">\n    <script src="../site-shell.js" defer></script>\n    <script src="../site-search.js" defer></script>`
-    : `${builtAppAssets}\n    <link rel="stylesheet" href="../site-search.css">\n    <script src="../site-shell.js" defer></script>${route === "evidence" ? '\n    <script src="../site-search.js" defer></script>' : ""}`;
+  const routeAssets = `${builtAppAssets}\n    <link rel="stylesheet" href="../site-search.css">\n    <script src="../site-shell.js" defer></script>\n    <script src="../site-search.js" defer></script>`;
   await writeFile(routePath, routeHtml.replace("<!-- ARCHON_BUILD_ASSETS -->", routeAssets), "utf8");
 }
+const mathRoutePath = path.join(outputDir, "math", "index.html");
+let mathRouteHtml = await readFile(mathRoutePath, "utf8");
+const searchScript = (await readFile(path.join(siteDir, "public", "site-search.js"), "utf8"))
+  .replace(/<\/script/gi, "<\\/script");
+const shellScript = (await readFile(path.join(siteDir, "public", "site-shell.js"), "utf8"))
+  .replace(/<\/script/gi, "<\\/script");
+const inlineEnhancements = `\n    <script>${shellScript}</script>\n    <script data-search-index="../site-search-index.json">${searchScript}</script>\n`;
+if (!mathRouteHtml.includes("</body>") || mathRouteHtml.includes("data-search-index=")) {
+  throw new Error("The static Math guide cannot accept its inline local enhancements.");
+}
+mathRouteHtml = mathRouteHtml.replace("</body>", `${inlineEnhancements}  </body>`);
+await writeFile(mathRoutePath, mathRouteHtml, "utf8");
 if (
   !/href="[^"]*manifest\.webmanifest"/.test(homepageHtml) ||
   !/href="[^"]*favicon\.svg"/.test(homepageHtml) ||

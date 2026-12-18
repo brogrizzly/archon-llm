@@ -259,7 +259,7 @@ const routeFiles = [
   {
     file: "public/research/index.html",
     keys: [
-      "research.documentTitle",
+      "research.roadmapDocumentTitle",
       "research.pageTitle",
       "research.subtitle",
       "research.intro",

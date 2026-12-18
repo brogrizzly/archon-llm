@@ -104,6 +104,7 @@
       <nav class="panel" aria-label="Latest dated evidence">
         <strong>Latest evidence · newest first</strong>
         <ol class="grid">
+          <li><a href="#portal-production-polish-2026-12-18">18 December · portal production-polish audit</a></li>
           <li><a href="#portfolio-test-count-audit">17 December · portfolio test-count audit</a></li>
           <li><a href="#december-16-correctness-audit">16 December · correctness audit</a></li>
           <li><a href="#current-research-plan">15 December · consolidation checkpoint</a></li>
@@ -115,6 +116,7 @@
         <summary>All dated checkpoints · newest first</summary>
         <nav aria-label="Dated checkpoints, newest first">
           <ol class="grid">
+            <li><a href="#portal-production-polish-2026-12-18">18 December · portal production-polish audit</a></li>
             <li><a href="#portal-presentation-2026-12-17">17 December · portal presentation</a></li>
             <li><a href="#portfolio-test-count-audit">17 December · portfolio test-count audit</a></li>
             <li><a href="#december-16-benchmark-canary">16 December · benchmark and canaries</a></li>
@@ -132,6 +134,22 @@
           </ol>
         </nav>
       </details>
+      <section id="portal-production-polish-2026-12-18" class="panel" aria-labelledby="portal-production-polish-title">
+        <p class="kicker">18 December 2026 · presentation and production-polish audit</p>
+        <h2 id="portal-production-polish-title">Portal production-polish checkpoint</h2>
+        <p>This dated pass checks route links, deep-link behavior, browser-local search, offline assets, metadata, and responsive layout. It does not change model results, training, weights, or historical evidence.</p>
+        <details>
+          <summary>Measured layout, payload, search, and limits</summary>
+          <p>The comparison is the older live production snapshot versus this workspace build, not a same-build causal benchmark. At 390 × 844, scroll heights (production → workspace) are Home 16,992 → 17,069 px, Evidence 52,837 → 53,756 px, Labs 43,654 → 43,731 px, and Math 33,136 → 33,229 px. None overflowed horizontally at 390 px or 1,440 px.</p>
+          <ul>
+            <li>Exact same-origin transfer and script-byte comparisons are recorded in the linked JSON manifest.</li>
+            <li>373 links across five preserved routes yielded 179 internal hash links checked and zero unresolved targets. Browser-local search indexes public page text only; offline navigation and an eight-result search succeeded from the cached index. Its exact entry count and size are in the JSON manifest.</li>
+            <li>Production network capture saw fonts.googleapis.com, fonts.gstatic.com, i.replit.com, and replit-cdn.com. None appear in application source; the workspace preview made no third-party requests. This does not establish zero third-party requests in production.</li>
+            <li>Typecheck and builds passed. The canonical test command fails on old copy/order/formula assertions; seven isolated site checks passed and five failed on those assertions. The dated developer checkpoint records exact commands and results. No training, held-out access, push, or deployment occurred.</li>
+          </ul>
+        </details>
+        <p><a href="./data/2026-12-18-portal-polish-manifest.json">Open the audit manifest and source hashes</a></p>
+      </section>
       <section id="portal-presentation-2026-12-17" class="panel" aria-labelledby="portal-presentation-title">
         <p class="kicker">17 December 2026 · presentation-only checkpoint</p>
         <h2 id="portal-presentation-title">Portal presentation and navigation consolidation</h2>
@@ -707,12 +725,12 @@
         <p><strong>Static scalar equation.</strong> <var>y</var>=3<var>w</var>; target <var>t</var>=12; <var>L</var>=(3<var>w</var>−12)²; d<var>L</var>/d<var>w</var>=18<var>w</var>−72. With <var>e</var>=<var>w</var>−4, the recurrence is <var>e</var><sub>new</sub>=(1−18η)<var>e</var>. Starting at <var>w</var>=2.5 and η=.05 gives gradient −27, delta +1.35, <var>w</var><sub>new</sub>=3.85, and loss 20.25→.2025. Central-difference tolerance is 1e−7 (±1e−7); named scalar fixtures use 1e−10 (±1e−10).</p>
         <nav aria-label="Open each implemented Backpropagation experiment">
           <a href="../labs/#backpropagation-lab">01 · Scalar calculus</a>
-          <a href="../labs/#backprop-stage-02-lab">02 · Coupled updates</a>
-          <a href="../labs/#backprop-stage-03-lab">03 · Governance gates</a>
-          <a href="../labs/#backprop-stage-04-lab">04 · F32 artifacts</a>
-          <a href="../labs/#backprop-stage-05-lab">05 · Proof and rollback</a>
-          <a href="../labs/#backprop-stage-06-lab">06 · Quantization</a>
-          <a href="../labs/#backprop-stage-07-lab">07 · Resource math</a>
+          <a href="../labs/#backpropagation-research-experiments">02 · Coupled updates</a>
+          <a href="../labs/#backpropagation-research-experiments">03 · Governance gates</a>
+          <a href="../labs/#backpropagation-research-experiments">04 · F32 artifacts</a>
+          <a href="../labs/#backpropagation-research-experiments">05 · Proof and rollback</a>
+          <a href="../labs/#backpropagation-research-experiments">06 · Quantization</a>
+          <a href="../labs/#backpropagation-research-experiments">07 · Resource math</a>
         </nav>
         <ol aria-label="Backpropagation software stages and physical acceptance">
           <li><h3>01 · Scalar calculus — implemented and tested</h3><p>Checks exact boundaries 1/18 and 1/9, finite differences, governed rejection, explicit teaching mode, candidate isolation and hash-verified baseline rollback. No model checkpoint changed.</p></li>

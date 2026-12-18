@@ -11,7 +11,6 @@
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="apple-touch-icon" href="../apple-touch-icon.png">
     <link rel="canonical" href="https://archon-llm.replit.app/math/">
-    <link rel="stylesheet" href="../site-search.css">
     <style>
       :root {
         color-scheme: dark;
@@ -77,6 +76,35 @@
       .site-nav a, .access-link { display: inline-flex; min-height: 2.75rem; align-items: center; padding: 0.4rem 0.65rem; border: 1px solid var(--line); text-decoration: none; }
       .site-nav a[aria-current="page"] { border-color: var(--lime); color: var(--cream); }
       .access-link { flex: 0 0 auto; margin-left: auto; }
+      .site-search {
+        width: min(100% - 2rem, 72rem); margin: 1rem auto; color: var(--cream);
+        border: 1px solid var(--line); background: var(--panel);
+      }
+      .site-search > summary {
+        min-height: 2.75rem; display: flex; align-items: center; padding: 0.45rem 0.8rem;
+        color: var(--lime); font-weight: 700; cursor: pointer;
+      }
+      .site-search-content { padding: 0.75rem 0.8rem 1rem; border-top: 1px solid var(--line); }
+      .site-search-form label { display: block; margin-bottom: 0.35rem; font-weight: 700; }
+      .site-search-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .site-search-controls input {
+        flex: 1 1 15rem; min-width: 0; min-height: 2.75rem; padding: 0.55rem 0.7rem;
+        color: var(--cream); border: 1px solid #84939a; background: var(--black); font: inherit;
+      }
+      .site-search-controls button {
+        min-width: 7rem; min-height: 2.75rem; padding: 0.55rem 0.9rem;
+        color: #0b0e11; border: 1px solid var(--lime); background: var(--lime);
+        font: inherit; font-weight: 700; cursor: pointer;
+      }
+      .site-search :focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+      .site-search-hint, .site-search-status { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.9rem; }
+      .site-search-results { display: grid; gap: 0.55rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
+      .site-search-results a {
+        display: grid; gap: 0.2rem; min-height: 2.75rem; padding: 0.65rem;
+        color: var(--cream); border: 1px solid var(--line); background: #171717; text-decoration: none;
+      }
+      .site-search-results strong { color: var(--lime); }
+      .site-search-results span { color: var(--muted); font-size: 0.9rem; }
       .accessibility-controls { margin: 0 0 1.5rem; padding: 0.75rem 1rem; border: 1px solid var(--line); background: var(--panel); }
       .accessibility-controls summary { min-height: 2.75rem; display: flex; align-items: center; }
       .accessibility-controls form { display: grid; gap: 0.75rem; padding-top: 0.75rem; }
@@ -214,7 +242,7 @@
           <a href="../labs/">Device lab</a>
           <a href="./" aria-current="page">Math guide</a>
         </nav>
-        <a class="access-link" href="#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
+        <a class="access-link" aria-label="Aa Access · text, contrast, and math" href="#accessibility-controls">Aa Access</a>
       </div>
     </header>
     <details class="site-search" data-site-search lang="en">
@@ -1012,7 +1040,5 @@ w = min(1, N_eff / N_req) × V</pre>
         apply();
       })();
     </script>
-    <script src="../site-shell.js" defer></script>
-    <script src="../site-search.js" defer></script>
   </body>
 </html>

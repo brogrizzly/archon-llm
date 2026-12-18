@@ -1,7 +1,13 @@
 (() => {
-  const scriptUrl = document.currentScript?.src;
-  if (!scriptUrl) return;
-  const indexUrl = new URL("site-search-index.json", scriptUrl);
+  const scriptElement = document.currentScript;
+  const indexReference = scriptElement?.dataset.searchIndex;
+  const scriptUrl = scriptElement?.src;
+  const indexUrl = indexReference
+    ? new URL(indexReference, document.baseURI)
+    : scriptUrl
+      ? new URL("site-search-index.json", scriptUrl)
+      : null;
+  if (!indexUrl) return;
   let indexPromise;
 
   async function loadIndex() {

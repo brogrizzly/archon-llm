@@ -86,15 +86,7 @@ const anchorAliases = {
     "public-demo": "use-archon",
   },
   "/evidence/": {
-    "round-01": "research-round-1",
-    "round-02": "research-round-2",
-    "round-03": "research-round-3",
-    "round-04": "research-round-4",
-    "round-05": "research-round-5",
-    "round-06": "research-round-6",
-    "round-07": "research-round-7",
     "december-12-ragged-cpu-reference": "/labs/#ragged-bench",
-    "offline-phone-slice-evidence": "offline-phone-slice-01",
     "historical-baseline": "/labs/#historical-baseline",
   },
   "/labs/": {
@@ -217,9 +209,6 @@ const entries = allEntries.filter((entry) => {
 });
 
 const output = path.join(outputDir, "site-search-index.json");
-await writeFile(
-  output,
-  `${JSON.stringify({ schema: "archon-public-search.v1", entries }, null, 2)}\n`,
-  "utf8",
-);
-console.log(`Generated ${entries.length} public search records (${Buffer.byteLength(JSON.stringify(entries))} bytes).`);
+const serialized = `${JSON.stringify({ schema: "archon-public-search.v1", entries }, null, 2)}\n`;
+await writeFile(output, serialized, "utf8");
+console.log(`Generated ${entries.length} public search records (${Buffer.byteLength(serialized)} bytes).`);
