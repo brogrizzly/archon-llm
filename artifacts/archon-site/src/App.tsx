@@ -16,6 +16,7 @@ import { useOfflineShellReadiness } from '@/hooks/use-offline-shell-readiness';
 import { RaggedCpuBenchmark } from '@/components/ragged-cpu-benchmark';
 import { WebGpuForwardLab } from '@/components/webgpu-forward-lab';
 import { SiteSearch } from '@/components/site-search';
+import { siteRouteCopy } from '@/components/site-route-copy';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -535,16 +536,16 @@ type MainPage = "home" | "evidence" | "labs" | "math";
 
 function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; sticky?: boolean }) {
   const { language } = useAccessibilityPreferences();
-  const text = homeCopy[language];
+  const routeText = siteRouteCopy[language];
   const currentPageLabel = currentPage;
   return (
     <header className={`site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%]${sticky ? " labs-site-header" : ""}`}>
       <Mark />
-      <nav className="site-header-research-nav" aria-label={text.mainNavigation}>
-        <a href={`${import.meta.env.BASE_URL}`} aria-current={currentPageLabel === "home" ? "page" : undefined}>Home</a>
-        <a href={evidencePageUrl} aria-current={currentPageLabel === "evidence" ? "page" : undefined}>{text.researchTesting}</a>
-        <a href={labsPageUrl} aria-current={currentPageLabel === "labs" ? "page" : undefined}>Device lab</a>
-        <a href={mathReferenceUrl} aria-current={currentPageLabel === "math" ? "page" : undefined}>Math guide</a>
+      <nav className="site-header-research-nav" aria-label={routeText.mainNavigation} lang={language}>
+        <a href={`${import.meta.env.BASE_URL}`} aria-current={currentPageLabel === "home" ? "page" : undefined}>{routeText.home}</a>
+        <a href={evidencePageUrl} aria-current={currentPageLabel === "evidence" ? "page" : undefined}>{routeText.evidence}</a>
+        <a href={labsPageUrl} aria-current={currentPageLabel === "labs" ? "page" : undefined}>{routeText.labs}</a>
+        <a href={mathReferenceUrl} aria-current={currentPageLabel === "math" ? "page" : undefined}>{routeText.math}</a>
         <SiteSearch />
       </nav>
       <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -555,16 +556,18 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
 }
 
 function RouteFooter({ currentPage }: { currentPage: MainPage }) {
+  const { language } = useAccessibilityPreferences();
+  const text = siteRouteCopy[language];
   return (
-    <footer className="bg-morgan-blue text-morgan-ink" lang="en">
+    <footer className="bg-morgan-blue text-morgan-ink" lang={language}>
       <nav
         className="mx-auto flex max-w-[1440px] flex-wrap gap-x-6 gap-y-2 px-5 py-7 md:px-12 lg:px-[7.4%]"
-        aria-label="Footer navigation"
+        aria-label={text.footerNavigation}
       >
-        <a className="footer-link min-h-11" href={import.meta.env.BASE_URL} aria-current={currentPage === "home" ? "page" : undefined}>Home</a>
-        <a className="footer-link min-h-11" href={evidencePageUrl} aria-current={currentPage === "evidence" ? "page" : undefined}>Research &amp; testing</a>
-        <a className="footer-link min-h-11" href={labsPageUrl} aria-current={currentPage === "labs" ? "page" : undefined}>Device lab</a>
-        <a className="footer-link min-h-11" href={mathReferenceUrl} aria-current={currentPage === "math" ? "page" : undefined}>Math guide</a>
+        <a className="footer-link min-h-11" href={import.meta.env.BASE_URL} aria-current={currentPage === "home" ? "page" : undefined}>{text.home}</a>
+        <a className="footer-link min-h-11" href={evidencePageUrl} aria-current={currentPage === "evidence" ? "page" : undefined}>{text.evidence}</a>
+        <a className="footer-link min-h-11" href={labsPageUrl} aria-current={currentPage === "labs" ? "page" : undefined}>{text.labs}</a>
+        <a className="footer-link min-h-11" href={mathReferenceUrl} aria-current={currentPage === "math" ? "page" : undefined}>{text.math}</a>
       </nav>
     </footer>
   );
@@ -660,6 +663,8 @@ const ablationHypotheses = [
 ] as const;
 
 function ResearchPage() {
+  const { language } = useAccessibilityPreferences();
+  const text = siteRouteCopy[language];
   useEffect(() => {
     const path = normalizeRoutePath(window.location.pathname);
     setPageMetadata(path === "/research/" ? "/research/" : "/evidence/");
@@ -668,21 +673,21 @@ function ResearchPage() {
   return (
     <div id="top" className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
-        {homeCopy["en-US"].skip}
+        {text.skip}
       </a>
       <RouteHeader currentPage="evidence" />
       <main id="main" tabIndex={-1} lang="en">
-        <section className="mx-auto max-w-[1120px] px-5 pb-5 pt-6 md:px-12" aria-labelledby="research-page-title">
-          <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">Research / evidence checkpoint</p>
+        <section lang={language} className="mx-auto max-w-[1120px] px-5 pb-5 pt-6 md:px-12" aria-labelledby="research-page-title">
+          <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">{text.evidenceEyebrow}</p>
           <h1 id="research-page-title" className="mt-2 max-w-[20ch] text-3xl font-bold leading-tight tracking-[-.035em] sm:text-4xl">
-            {routeCopy.research.pageTitle}
+            {text.evidenceTitle}
           </h1>
-          <p className="mt-2 text-xl font-semibold text-morgan-cyan">{routeCopy.research.subtitle}</p>
-          <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">{routeCopy.research.intro}</p>
+          <p className="mt-2 text-xl font-semibold text-morgan-cyan">{text.evidenceSubtitle}</p>
+          <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">{text.evidenceIntro}</p>
         </section>
-        <section className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12" aria-label="Research language scope">
+        <section lang={language} className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12" aria-label={text.evidenceLanguageScope}>
           <p className="border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted">
-            {routeCopy.research.languageScope}
+            {text.evidenceLanguageScope}
           </p>
         </section>
         <nav
@@ -691,7 +696,7 @@ function ResearchPage() {
           data-testid="dated-evidence-index"
         >
           <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-5">
-            <h2 className="text-sm font-semibold text-morgan-yellow">Latest checkpoints · newest first</h2>
+            <h2 className="text-sm font-semibold text-morgan-yellow">{text.latestCheckpoints}</h2>
             <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portal-production-polish-2026-12-18">18 Dec · Portal production-polish audit</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portfolio-test-count-audit">17 Dec · Portfolio test-count audit</a></li>
@@ -702,7 +707,7 @@ function ResearchPage() {
             </ol>
             <details id="dated-checkpoint-index" className="mt-3 border-t border-morgan-line pt-2">
               <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
-                All dated checkpoints · newest first
+                {text.allCheckpoints}
               </summary>
               <ol className="grid gap-x-5 gap-y-1 pt-2 text-sm sm:grid-cols-2">
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portal-production-polish-2026-12-18">18 Dec · Portal production-polish audit</a></li>
@@ -1940,7 +1945,7 @@ function ResearchPage() {
         </section>
         <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the research page…</div>}>
           <Int4ResearchExplainer />
-          <ResearchRounds language="en-US" />
+          <ResearchRounds language={language} />
           <IndustryApplications />
         </Suspense>
         <nav className="mx-auto flex max-w-[1120px] flex-wrap gap-3 px-5 py-8 md:px-12" aria-label="Continue to labs and math">
@@ -1968,6 +1973,7 @@ function LabsPage({
   launchChatOnMount?: boolean;
 }) {
   const { language } = useAccessibilityPreferences();
+  const routeText = siteRouteCopy[language];
   const [chatLaunchPending, setChatLaunchPending] = useState(launchChatOnMount);
   const [iphoneGuideContainer, setIphoneGuideContainer] = useState<HTMLDivElement | null>(null);
   const [referenceFile, setReferenceFile] = useState<File | null>(null);
@@ -2020,14 +2026,14 @@ function LabsPage({
       </a>
       <RouteHeader currentPage="labs" sticky />
       <main id="main" tabIndex={-1} lang="en">
-        <section className="mx-auto max-w-[1120px] px-5 py-8 md:px-12" aria-labelledby="evidence-page-title">
-          <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">Device Lab / offline model bench</p>
+        <section lang={language} className="mx-auto max-w-[1120px] px-5 py-8 md:px-12" aria-labelledby="evidence-page-title">
+          <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">{routeText.labsEyebrow}</p>
           <h1 id="evidence-page-title" className="mt-2 text-3xl font-bold leading-tight tracking-[-.035em] sm:text-4xl">
-            {routeCopy.labs.pageTitle}
+            {routeText.labsTitle}
           </h1>
-          <p className="mt-3 max-w-3xl text-base leading-7 text-morgan-muted">{routeCopy.labs.lead}</p>
+          <p className="mt-3 max-w-3xl text-base leading-7 text-morgan-muted">{routeText.labsLead}</p>
           <p className="mt-5 border-l-4 border-morgan-yellow bg-morgan-blue/40 p-4 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-page">
-            {routeCopy.labs.runtimePublicBpe}
+            {routeText.labsRuntime}
           </p>
           <LabsSectionNavigation />
         </section>

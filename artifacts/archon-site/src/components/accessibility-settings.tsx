@@ -59,7 +59,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Deaf or hard-of-hearing visitors: this site uses text; no sound is needed.",
     scope:
-      "The entry page, guided Learn journey, glossary, and G4LO exercise switch languages. Research & testing, Device lab, and the browser-local text demo stay in English.",
+      "The home guide, glossary, G4LO exercise, navigation, and selected page summaries switch languages. Detailed Evidence, Labs, and Math content is still being translated.",
   },
   "en-GB": {
     open: "text, contrast, and math",
@@ -78,7 +78,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Deaf or hard-of-hearing visitors: this site uses text; no sound is needed.",
     scope:
-      "The entry page, guided Learn journey, glossary, and G4LO exercise switch languages. Research & testing, Device lab, and the browser-local text demo stay in English.",
+      "The home guide, glossary, G4LO exercise, navigation, and selected page summaries switch languages. Detailed Evidence, Labs, and Math content is still being translated.",
   },
   es: {
     open: "Ajustes de accesibilidad",
@@ -97,7 +97,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Personas sordas o con dificultades auditivas: este sitio usa texto; no necesita sonido.",
     scope:
-      "La página de inicio, el recorrido guiado, el glosario y el ejercicio G4LO cambian de idioma. Investigación, Device Lab y la demo local del navegador siguen en inglés.",
+      "La guía de inicio, el glosario, el ejercicio G4LO, la navegación y algunos resúmenes cambian de idioma. El contenido detallado de Evidencia, el laboratorio y Matemáticas sigue en traducción.",
   },
   fr: {
     open: "Paramètres d’accessibilité",
@@ -116,7 +116,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Personnes sourdes ou malentendantes : le site utilise du texte ; aucun son n’est nécessaire.",
     scope:
-      "La page d’accueil, le parcours guidé, le glossaire et l’exercice G4LO changent de langue. Recherche, Device Lab et la démo locale du navigateur restent en anglais.",
+      "Le guide d’accueil, le glossaire, l’exercice G4LO, la navigation et certains résumés changent de langue. Les détails de Recherche, du laboratoire et des Maths sont encore en cours de traduction.",
   },
   ja: {
     open: "アクセシビリティ設定",
@@ -135,7 +135,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "聴覚に障害のある方へ：このサイトはテキストを使用し、音声は必要ありません。",
     scope:
-      "トップページ、ガイド付き学習、用語集、G4LO 演習は言語を切り替えられます。研究資料、Device Lab、ブラウザー内デモは英語です。",
+      "ホームのガイド、用語集、G4LO 演習、ナビゲーション、一部の概要は選択した言語に切り替わります。エビデンス、実験室、数学の詳細は翻訳作業中です。",
   },
   ko: {
     open: "접근성 설정",
@@ -154,7 +154,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "청각 장애가 있는 방문자: 이 사이트는 텍스트를 사용하며 소리가 필요하지 않습니다.",
     scope:
-      "첫 화면, 안내 학습, 용어집, G4LO 연습은 언어를 바꿀 수 있습니다. 연구, Device Lab, 브라우저 로컬 데모는 영어입니다.",
+      "홈 안내, 용어집, G4LO 연습, 탐색 메뉴, 일부 요약은 선택한 언어로 바뀝니다. 증거, 실험실, 수학의 상세 내용은 번역 중입니다.",
   },
   uk: {
     open: "Налаштування доступності",
@@ -173,7 +173,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Для глухих і слабкочуючих відвідувачів: сайт використовує текст, звук не потрібен.",
     scope:
-      "Головна сторінка, навчальний маршрут, глосарій і вправа G4LO доступні різними мовами. Дослідження, Device Lab і локальне демо в браузері залишаються англійською.",
+      "Домашній посібник, глосарій, вправа G4LO, навігація та окремі підсумки доступні вибраною мовою. Детальний зміст доказів, лабораторії та математики ще перекладається.",
   },
 } as const;
 
