@@ -58,6 +58,22 @@
           <a href="./" aria-current="page">Research &amp; testing</a>
           <a href="../labs/">Device Lab</a>
           <a href="../math/">Math guide</a>
+          <details class="site-search" data-site-search lang="en">
+            <summary aria-label="Search public site text">Search</summary>
+            <div class="site-search-content">
+              <form class="site-search-form" data-site-search-form role="search" hidden>
+                <label for="site-search-query">Search Home, Evidence, Labs, and Math</label>
+                <div class="site-search-controls">
+                  <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: 395/528">
+                  <button type="submit">Search</button>
+                </div>
+                <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
+                <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
+                <ol class="site-search-results" data-search-results></ol>
+              </form>
+              <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
+            </div>
+          </details>
           <a href="../math/#accessibility-controls">Aa Access</a>
         </nav>
       </header>

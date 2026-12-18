@@ -545,6 +545,7 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
         <a href={evidencePageUrl} aria-current={currentPageLabel === "evidence" ? "page" : undefined}>{text.researchTesting}</a>
         <a href={labsPageUrl} aria-current={currentPageLabel === "labs" ? "page" : undefined}>Device lab</a>
         <a href={mathReferenceUrl} aria-current={currentPageLabel === "math" ? "page" : undefined}>Math guide</a>
+        <SiteSearch />
       </nav>
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <AccessibilitySettings />
@@ -670,7 +671,6 @@ function ResearchPage() {
         {homeCopy["en-US"].skip}
       </a>
       <RouteHeader currentPage="evidence" />
-      <SiteSearch />
       <main id="main" tabIndex={-1} lang="en">
         <section className="mx-auto max-w-[1120px] px-5 pb-5 pt-6 md:px-12" aria-labelledby="research-page-title">
           <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">Research / evidence checkpoint</p>
@@ -2019,7 +2019,6 @@ function LabsPage({
         {homeCopy[language].skip}
       </a>
       <RouteHeader currentPage="labs" sticky />
-      <SiteSearch />
       <main id="main" tabIndex={-1} lang="en">
         <section className="mx-auto max-w-[1120px] px-5 py-8 md:px-12" aria-labelledby="evidence-page-title">
           <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">Device Lab / offline model bench</p>
@@ -2349,13 +2348,13 @@ function AppContent() {
           <a href={evidencePageUrl} data-testid="link-header-research-testing">{text.researchTesting}</a>
           <a href={labsPageUrl}>Device lab</a>
           <a href={mathReferenceUrl}>Math guide</a>
+          <SiteSearch />
         </nav>
         <div className="order-2 ml-auto flex shrink-0 items-center gap-2">
           <AccessibilitySettings />
         </div>
       </header>
 
-      <SiteSearch />
       <main id="main" tabIndex={-1}>
         <section className="hero-section relative mx-auto max-w-[1440px] px-5 pb-8 pt-7 md:px-12 md:pb-12 md:pt-12 lg:px-[7.4%]" aria-labelledby="hero-title" data-testid="home-hero">
           <div className="home-intro">

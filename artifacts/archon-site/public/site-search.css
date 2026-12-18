@@ -1,20 +1,54 @@
 .site-search {
   box-sizing: border-box;
-  width: min(100% - 2rem, 72rem);
-  margin: 1rem auto;
+  position: relative;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 0;
   color: #f4f1e8;
   border: 1px solid #526b76;
   background: #10171b;
 }
 
 .site-search > summary {
-  min-height: 2.75rem;
+  min-height: 44px;
   display: flex;
   align-items: center;
   padding: 0.45rem 0.8rem;
   color: #b8c76f;
   font-weight: 700;
   cursor: pointer;
+  list-style: none;
+}
+
+.site-search > summary::-webkit-details-marker {
+  display: none;
+}
+
+.site-search > summary::after {
+  content: "⌕";
+  margin-left: 0.45rem;
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+.site-search-content {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  width: min(calc(100vw - 2rem), 30rem);
+  max-height: min(75vh, 40rem);
+  overflow-y: auto;
+  border: 1px solid #526b76;
+  background: #10171b;
+  box-shadow: 0 1rem 2rem rgb(0 0 0 / 35%);
+}
+
+.static-reader header .site-search {
+  margin: 0;
+  padding: 0;
+  border: 1px solid #526b76;
 }
 
 .site-search > summary:focus-visible,
@@ -27,7 +61,6 @@
 
 .site-search-content {
   padding: 0.75rem 0.8rem 1rem;
-  border-top: 1px solid #526b76;
 }
 
 .site-search-form label {

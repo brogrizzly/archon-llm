@@ -77,14 +77,21 @@
       .site-nav a[aria-current="page"] { border-color: var(--lime); color: var(--cream); }
       .access-link { flex: 0 0 auto; margin-left: auto; }
       .site-search {
-        width: min(100% - 2rem, 72rem); margin: 1rem auto; color: var(--cream);
+        position: relative; flex: 0 0 auto; width: auto; margin: 0; padding: 0; color: var(--cream);
         border: 1px solid var(--line); background: var(--panel);
       }
       .site-search > summary {
-        min-height: 2.75rem; display: flex; align-items: center; padding: 0.45rem 0.8rem;
-        color: var(--lime); font-weight: 700; cursor: pointer;
+        min-height: 44px; display: flex; align-items: center; padding: 0.45rem 0.8rem;
+        color: var(--lime); font-weight: 700; cursor: pointer; list-style: none;
       }
-      .site-search-content { padding: 0.75rem 0.8rem 1rem; border-top: 1px solid var(--line); }
+      .site-search > summary::-webkit-details-marker { display: none; }
+      .site-search > summary::after { content: "⌕"; margin-left: .45rem; font-size: 1.2em; line-height: 1; }
+      .site-search-content {
+        position: absolute; z-index: 60; top: calc(100% + .45rem); right: 0;
+        width: min(calc(100vw - 2rem), 30rem); max-height: min(75vh, 40rem); overflow-y: auto;
+        border: 1px solid var(--line); background: var(--panel); box-shadow: 0 1rem 2rem rgb(0 0 0 / 35%);
+        padding: 0.75rem 0.8rem 1rem;
+      }
       .site-search-form label { display: block; margin-bottom: 0.35rem; font-weight: 700; }
       .site-search-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
       .site-search-controls input {
@@ -241,27 +248,26 @@
           <a href="../evidence/">Research &amp; testing</a>
           <a href="../labs/">Device lab</a>
           <a href="./" aria-current="page">Math guide</a>
+          <details class="site-search" data-site-search lang="en">
+            <summary aria-label="Search public site text">Search</summary>
+            <div class="site-search-content">
+              <form class="site-search-form" data-site-search-form role="search" hidden>
+                <label for="site-search-query">Search Home, Evidence, Labs, and Math</label>
+                <div class="site-search-controls">
+                  <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: 395/528">
+                  <button type="submit">Search</button>
+                </div>
+                <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
+                <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
+                <ol class="site-search-results" data-search-results></ol>
+              </form>
+              <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
+            </div>
+          </details>
         </nav>
         <a class="access-link" aria-label="Aa Access · text, contrast, and math" href="#accessibility-controls">Aa Access</a>
       </div>
     </header>
-    <details class="site-search" data-site-search lang="en">
-      <summary>Search public site text</summary>
-      <div class="site-search-content">
-        <form class="site-search-form" data-site-search-form role="search" hidden>
-          <label for="site-search-query">Search Home, Evidence, Labs, and Math</label>
-          <div class="site-search-controls">
-            <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: 395/528">
-            <button type="submit">Search</button>
-          </div>
-          <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
-          <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
-          <ol class="site-search-results" data-search-results></ol>
-        </form>
-        <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
-      </div>
-    </details>
-
     <main id="main" class="wrap">
       <section class="intro" aria-labelledby="page-title">
         <p class="eyebrow">A readable, static reference</p>

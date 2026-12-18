@@ -64,25 +64,27 @@
           <a href="../labs/#archon-chat" aria-label="Open Archon chat using the local model"><strong style="display:inline-grid;width:2.5rem;aspect-ratio:1;place-items:center;background:#6c55cc;color:white;font-family:monospace">A</strong></a>
           <a href="../" aria-label="Archon home"><span style="font:800 1.4rem ui-monospace,monospace;color:#fff">archon.</span> <img class="brand-mascot" src="../assets/runway-msc-bigfoot-decal-144.webp" alt="" aria-hidden="true" width="144" height="88"></a>
         </div>
-        <nav aria-label="Archon sections"><a href="../">Home</a><a href="./" aria-current="page">Research &amp; testing</a><a href="../labs/">Device lab</a><a href="../math/">Math guide</a></nav>
+        <nav aria-label="Archon sections">
+          <a href="../">Home</a><a href="./" aria-current="page">Research &amp; testing</a><a href="../labs/">Device lab</a><a href="../math/">Math guide</a>
+          <details class="site-search" data-site-search lang="en">
+            <summary aria-label="Search public site text">Search</summary>
+            <div class="site-search-content">
+              <form class="site-search-form" data-site-search-form role="search" hidden>
+                <label for="site-search-query">Search Home, Evidence, Labs, and Math</label>
+                <div class="site-search-controls">
+                  <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: 395/528">
+                  <button type="submit">Search</button>
+                </div>
+                <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
+                <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
+                <ol class="site-search-results" data-search-results></ol>
+              </form>
+              <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
+            </div>
+          </details>
+        </nav>
         <a class="access-link" href="../math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
       </header>
-      <details class="site-search" data-site-search lang="en">
-        <summary>Search public site text</summary>
-        <div class="site-search-content">
-          <form class="site-search-form" data-site-search-form role="search" hidden>
-            <label for="site-search-query">Search Home, Evidence, Labs, and Math</label>
-            <div class="site-search-controls">
-              <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: 395/528">
-              <button type="submit">Search</button>
-            </div>
-            <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
-            <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
-            <ol class="site-search-results" data-search-results></ol>
-          </form>
-          <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
-        </div>
-      </details>
       <p><a href="../research/">Open the seven-round roadmap</a></p>
       <p class="kicker">Research / evidence checkpoint</p>
       <h1 id="research-testing" data-route-copy="research.pageTitle">Research &amp; testing</h1>

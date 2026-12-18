@@ -1,7 +1,7 @@
 export function SiteSearch() {
   return (
     <details className="site-search" data-site-search lang="en">
-      <summary>Search public site text</summary>
+      <summary aria-label="Search public site text">Search</summary>
       <div className="site-search-content">
         <form className="site-search-form" data-site-search-form role="search" hidden>
           <label htmlFor="site-search-query">Search Home, Evidence, Labs, and Math</label>
