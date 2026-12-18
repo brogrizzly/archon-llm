@@ -555,7 +555,7 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
 
 function RouteFooter({ currentPage }: { currentPage: MainPage }) {
   return (
-    <footer className="bg-morgan-blue text-morgan-ink">
+    <footer className="bg-morgan-blue text-morgan-ink" lang="en">
       <nav
         className="mx-auto flex max-w-[1440px] flex-wrap gap-x-6 gap-y-2 px-5 py-7 md:px-12 lg:px-[7.4%]"
         aria-label="Footer navigation"
@@ -660,7 +660,8 @@ const ablationHypotheses = [
 
 function ResearchPage() {
   useEffect(() => {
-    document.title = routeCopy.research.documentTitle;
+    const path = normalizeRoutePath(window.location.pathname);
+    setPageMetadata(path === "/research/" ? "/research/" : "/evidence/");
   }, []);
 
   return (
@@ -684,6 +685,61 @@ function ResearchPage() {
             {routeCopy.research.languageScope}
           </p>
         </section>
+        <nav
+          className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12"
+          aria-label="Dated evidence index, newest first"
+          data-testid="dated-evidence-index"
+        >
+          <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-5">
+            <h2 className="text-sm font-semibold text-morgan-yellow">Latest checkpoints · newest first</h2>
+            <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portfolio-test-count-audit">17 Dec · Portfolio test-count audit</a></li>
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-16-correctness-audit">16 Dec · Correctness audit</a></li>
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#current-research-plan">15 Dec · Consolidation</a></li>
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#ablation-engine-2026-12-14">14 Dec · Ablation draft</a></li>
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-13-validation">13 Dec · Frozen validation</a></li>
+            </ol>
+            <details id="dated-checkpoint-index" className="mt-3 border-t border-morgan-line pt-2">
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
+                All dated checkpoints · newest first
+              </summary>
+              <ol className="grid gap-x-5 gap-y-1 pt-2 text-sm sm:grid-cols-2">
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portal-presentation-2026-12-17">17 Dec · Portal presentation</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portfolio-test-count-audit">17 Dec · Portfolio test-count audit</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-16-benchmark-canary">16 Dec · Benchmark canaries</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-16-correctness-audit">16 Dec · Correctness audit</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#current-research-plan">15 Dec · Consolidation checkpoint</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#ablation-engine-2026-12-14">14 Dec · Ablation Engine</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-13-validation">13 Dec · Frozen 11-seed validation</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#ragged-bench`}>12 Dec · Ragged CPU reference</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#offline-phone-slice-01">8 Dec · One Triangle phone slice</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#direct-utf8-postmortem">8 Dec · Direct UTF-8 evidence</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-7-completeness">7 Dec · Traceability checklist</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-6-release-audit">6 Dec · Historical release audit</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#historical-baseline`}>4 Dec · BPE host baseline</a></li>
+              </ol>
+            </details>
+          </div>
+        </nav>
+        <details
+          id="portal-presentation-2026-12-17"
+          className="mx-auto mb-5 max-w-[1120px] scroll-mt-24 border border-morgan-line bg-morgan-panel px-5 py-3 md:px-12"
+        >
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
+            17 December · Portal presentation and route audit
+          </summary>
+          <p className="pt-2 text-sm leading-6 text-morgan-muted">
+            This checkpoint verifies internal links, direct hashes, mobile layout,
+            search, offline assets, and route metadata. It is a presentation and
+            navigation audit, not a model or benchmark result. The detailed
+            record is in the dated developer checkpoint linked below.
+          </p>
+          <p className="pt-2 text-sm">
+            <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}data/2026-12-17-portal-polish-manifest.json`}>
+              Read the checkpoint and verify its artifact hashes
+            </a>
+          </p>
+        </details>
         <section
           id="portfolio-test-count-audit"
           className="mx-auto max-w-[1120px] px-5 pb-6 md:px-12"
@@ -1347,7 +1403,8 @@ function ResearchPage() {
               <a className="mt-2 inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}#efficiency-of-intelligence`}>Open the hypothetical Amdahl explorer</a>
             </div>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
-              <article className="min-w-0 border border-morgan-line bg-morgan-page p-4 sm:p-5" data-testid="current-learning-track">
+              <article id="december-13-validation" className="min-w-0 scroll-mt-24 border border-morgan-line bg-morgan-page p-4 sm:p-5" data-testid="current-learning-track">
+                <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">13 December 2026 · frozen validation baseline</p>
                 <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-cyan">Track A · Learning</p>
                 <h3 className="mt-2 text-xl font-bold">Keep model failures visible</h3>
                 <p className="mt-2 text-sm leading-6 text-morgan-muted">
@@ -1554,10 +1611,34 @@ function ResearchPage() {
                 </article>
               ))}
             </div>
-            <details className="mt-4 border-y border-morgan-line py-2">
+            <details id="december-6-release-audit" className="mt-4 border-y border-morgan-line py-2">
               <summary className="flex min-h-12 cursor-pointer items-center font-semibold">{routeCopy.research.releaseChecklistHeading}</summary>
               <div className="space-y-3 py-3 text-sm leading-6 text-morgan-muted">
                 {routeCopy.research.releaseChecklist.map((item) => <p key={item}>{item}</p>)}
+              </div>
+            </details>
+            <details id="december-7-completeness" className="mt-3 border-y border-morgan-line py-2">
+              <summary className="flex min-h-12 cursor-pointer items-center font-semibold">
+                December 7 completeness checklist · historical
+              </summary>
+              <div className="space-y-3 py-3 text-sm leading-6 text-morgan-muted">
+                <p>
+                  The 7 December record marked bounded software fixtures, release
+                  routing, build identity, offline shell, file integrity, and
+                  the narrow UTF-8 pilot as workspace work. It did not record a
+                  new production release. Physical iPhone, Safari, VoiceOver,
+                  airplane-mode, battery, thermal, and timing checks remained
+                  unrun.
+                </p>
+                <p>
+                  The historical pilot scores were 5/10, 2/10, and 3/10 for
+                  seeds 11, 22, and 33 against a 9/10 target; the counted 2B
+                  candidate was unapproved and untrained. This dated note does
+                  not change the current production identity.
+                </p>
+                <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${repo}/blob/main/docs/research/december-7-master-traceability.md`}>
+                  Open the full December 7 traceability record
+                </a>
               </div>
             </details>
             <nav className="mt-4 flex flex-wrap gap-3" aria-label="Reproducible evidence and test sources">
@@ -1866,7 +1947,7 @@ function LabsPage({
     setSharedModelStatus("Selected file handles cleared. No worker is loaded.");
   };
   useEffect(() => {
-    document.title = routeCopy.labs.documentTitle;
+    setPageMetadata("/labs/");
   }, []);
   useEffect(() => {
     const openLocalChat = () => {
@@ -2586,7 +2667,7 @@ function AppContent() {
               accuracy, and do not establish commercial readiness.
             </p>
             <p id="static-evidence" className="mt-3 border-l-4 border-morgan-line pl-3 text-sm leading-6 text-morgan-muted">
-              <strong>Historical baseline · 4 December 2026:</strong> 19/20 raw BPE completions agreed; agreement is not correctness. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#historical-baseline`}>Review the full comparison</a>.
+              <strong>Historical baseline · 4 December 2026:</strong> 19/20 raw BPE completions agreed; agreement is not correctness. <a className="text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#historical-baseline`}>Review the full comparison</a>.
             </p>
             <p className="mt-3 text-sm leading-6 text-morgan-muted">
               Physical iPhone validation is pending. Energy remains unmeasured.
@@ -3173,7 +3254,7 @@ function AppContent() {
         </section>
 
         <div lang="en">
-        <section id="use-archon" className="scroll-mt-8 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="use-title">
+        <section id="use-archon" tabIndex={-1} className="scroll-mt-24 mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24 lg:px-[7.4%]" aria-labelledby="use-title">
           <div className="layer-transition layer-transition-lab" data-testid="interactive-layer-label">
             <span className="font-code">LAB / USER-TRIGGERED</span>
             <p>Interactive tools load when you reach them; model files still require a separate, explicit choice.</p>

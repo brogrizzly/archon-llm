@@ -360,7 +360,7 @@ export function IndustryApplications() {
             <p>
               <a
                 className="footer-link font-semibold text-morgan-yellow"
-                href="#research-testing"
+                href={`${import.meta.env.BASE_URL}evidence/#research-testing`}
               >
                 Return to the seven-round evidence roadmap
               </a>

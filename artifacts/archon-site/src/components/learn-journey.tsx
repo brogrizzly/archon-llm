@@ -707,7 +707,7 @@ export function LearnJourney({
             <section className="lj-launch-actions" aria-label={copy.launchDemoDescription}>
               <p>{copy.launchDemoDescription}</p>
               <a
-                href="#public-demo"
+                href="#use-archon"
                 className="lj-primary-button"
                 onClick={onLaunchDemo}
                 data-testid="button-journey-launch-demo"

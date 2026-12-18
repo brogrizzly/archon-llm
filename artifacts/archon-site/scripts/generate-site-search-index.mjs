@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const packageDir = process.cwd();
-const outputDir = path.join(packageDir, "dist");
+const outputDir = path.join(packageDir, "dist/public");
 const basePath = (process.env.BASE_PATH ?? "/").replace(/\/+$/, "");
 const sources = [
   {
@@ -93,7 +93,6 @@ const anchorAliases = {
     "round-05": "research-round-5",
     "round-06": "research-round-6",
     "round-07": "research-round-7",
-    "portal-presentation-2026-12-17": "portfolio-test-count-audit",
     "december-12-ragged-cpu-reference": "/labs/#ragged-bench",
     "offline-phone-slice-evidence": "offline-phone-slice-01",
     "historical-baseline": "/labs/#historical-baseline",
