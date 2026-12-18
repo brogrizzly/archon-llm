@@ -26,12 +26,18 @@ const requiredKeys = [
   "labsTitle",
   "labsLead",
   "labsRuntime",
+  "labsSectionLabels",
 ];
 
 assert.deepEqual(Object.keys(siteRouteCopy).sort(), [...languages].sort());
 for (const language of languages) {
   const copy = siteRouteCopy[language];
   for (const key of requiredKeys) {
+    if (key === "labsSectionLabels") {
+      assert.equal(copy[key].length, 10, `${language}.${key} must preserve all lab anchors`);
+      assert.ok(copy[key].every((label) => label.trim()), `${language}.${key} must not contain empty labels`);
+      continue;
+    }
     assert.equal(typeof copy[key], "string", `${language}.${key} must be text`);
     assert.ok(copy[key].trim(), `${language}.${key} must not be empty`);
   }

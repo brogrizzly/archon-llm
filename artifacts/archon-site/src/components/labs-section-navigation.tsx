@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useAccessibilityPreferences } from "./accessibility-settings";
+import { siteRouteCopy } from "./site-route-copy";
 
 const labSections = [
   { id: "device-study", label: "D001 iPhone record" },
@@ -24,6 +26,8 @@ function scrollToPhoneGuide(summary: HTMLElement) {
 }
 
 export function LabsSectionNavigation() {
+  const { language } = useAccessibilityPreferences();
+  const copy = siteRouteCopy[language];
   const navRef = useRef<HTMLElement>(null);
   const [activeSection, setActiveSection] = useState<string>(() => {
     const requested = typeof window === "undefined" ? "" : window.location.hash.slice(1);
@@ -114,10 +118,11 @@ export function LabsSectionNavigation() {
     <nav
       ref={navRef}
       className="labs-section-nav mt-5 flex flex-wrap gap-2"
-      aria-label="Device Lab sections"
+      aria-label={copy.labs}
+      lang={language}
       data-testid="labs-section-navigation"
     >
-      {labSections.map(({ id, label }) => (
+      {labSections.map(({ id }, index) => (
         <a
           key={id}
           className="inline-flex min-h-11 shrink-0 items-center border border-morgan-line px-3 py-2 text-sm underline underline-offset-4"
@@ -134,7 +139,7 @@ export function LabsSectionNavigation() {
           }}
           data-testid={`link-labs-section-${id}`}
         >
-          {label}
+          {copy.labsSectionLabels[index]}
         </a>
       ))}
     </nav>

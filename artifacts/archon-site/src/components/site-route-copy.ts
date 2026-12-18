@@ -24,6 +24,7 @@ export type SiteRouteCopy = {
   labsTitle: string;
   labsLead: string;
   labsRuntime: string;
+  labsSectionLabels: [string, string, string, string, string, string, string, string, string, string];
 };
 
 export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
@@ -51,6 +52,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labsTitle: "Offline model bench.",
     labsLead: "Historical measurements are labeled by date and environment. Browser checks are not physical iPhone acceptance.",
     labsRuntime: "Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.",
+    labsSectionLabels: ["D001 iPhone record", "Training history", "Offline model bench", "Ragged vs. dense CPU", "WebGPU forward test", "F32 / INT8", "Dynamic Patching", "Backpropagation", "One Triangle", "iPhone setup"],
   },
   "en-GB": {
     skip: "Skip to content",
@@ -76,6 +78,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labsTitle: "Offline model bench.",
     labsLead: "Historical measurements are labelled by date and environment. Browser checks are not physical iPhone acceptance.",
     labsRuntime: "Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.",
+    labsSectionLabels: ["D001 iPhone record", "Training history", "Offline model bench", "Ragged vs. dense CPU", "WebGPU forward test", "F32 / INT8", "Dynamic Patching", "Backpropagation", "One Triangle", "iPhone setup"],
   },
   es: {
     skip: "Saltar al contenido",
@@ -101,6 +104,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labsTitle: "Banco de modelos sin conexión.",
     labsLead: "Las mediciones históricas indican fecha y entorno. Las pruebas en navegador no equivalen a la aceptación en un iPhone físico.",
     labsRuntime: "Ejecución: pesos INT8 almacenados y cálculo F32 tras descuantización; no es aritmética INT8 nativa. El 71,8 % solo indica reducción del tamaño del archivo; 19/20 es concordancia en el equipo, no una medida de precisión.",
+    labsSectionLabels: ["Registro de iPhone D001", "Historial de entrenamiento", "Banco sin conexión", "CPU irregular y densa", "Prueba WebGPU", "F32 / INT8", "Parches dinámicos", "Retropropagación", "Un triángulo", "Configuración de iPhone"],
   },
   fr: {
     skip: "Aller au contenu",
@@ -126,6 +130,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labsTitle: "Banc de modèles hors ligne.",
     labsLead: "Les mesures historiques indiquent leur date et leur environnement. Les tests dans un navigateur ne valident pas un iPhone physique.",
     labsRuntime: "Exécution : poids stockés en INT8 puis calcul F32 après déquantification ; ce n’est pas de l’arithmétique INT8 native. Les 71,8 % indiquent uniquement une réduction de taille de fichier ; 19/20 correspond à l’accord sur l’hôte, pas à la précision.",
+    labsSectionLabels: ["Dossier iPhone D001", "Historique d’entraînement", "Banc hors ligne", "CPU irrégulier et dense", "Test WebGPU", "F32 / INT8", "Patching dynamique", "Rétropropagation", "Un triangle", "Configuration iPhone"],
   },
   ja: {
     skip: "本文へ移動",
@@ -151,6 +156,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labsTitle: "オフラインモデルベンチ。",
     labsLead: "過去の測定値には日付と環境を明記しています。ブラウザーでの確認は、実機 iPhone での検証ではありません。",
     labsRuntime: "実行方式：INT8 形式で保存した重みを逆量子化し、F32 で計算します。ネイティブ INT8 演算ではありません。71.8% はファイルサイズの削減率のみ、19/20 はホスト環境での出力一致率であり、正解率ではありません。",
+    labsSectionLabels: ["D001 iPhone 記録", "学習履歴", "オフラインモデルベンチ", "Ragged と Dense の CPU 比較", "WebGPU 順伝播テスト", "F32 / INT8", "動的パッチング", "誤差逆伝播", "ワントライアングル", "iPhone の設定"],
   },
   ko: {
     skip: "본문으로 건너뛰기",
@@ -176,6 +182,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labsTitle: "오프라인 모델 벤치.",
     labsLead: "과거 측정값에는 날짜와 환경을 표시합니다. 브라우저 확인은 실제 iPhone 승인 테스트가 아닙니다.",
     labsRuntime: "실행 방식: INT8 저장 가중치를 역양자화한 뒤 F32로 계산합니다. 네이티브 INT8 연산이 아닙니다. 71.8%는 파일 크기 감소만을 뜻하며, 19/20은 호스트 출력 일치율이지 정확도가 아닙니다.",
+    labsSectionLabels: ["D001 iPhone 기록", "학습 기록", "오프라인 모델 벤치", "Ragged / Dense CPU", "WebGPU 순전파 테스트", "F32 / INT8", "동적 패칭", "역전파", "삼각형 예제", "iPhone 설정"],
   },
   uk: {
     skip: "Перейти до вмісту",
@@ -201,5 +208,6 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labsTitle: "Автономний стенд моделей.",
     labsLead: "Історичні вимірювання мають дату й опис середовища. Перевірки в браузері не підтверджують роботу на фізичному iPhone.",
     labsRuntime: "Виконання: ваги збережено в INT8, а після деквантування обчислення виконуються у F32. Це не нативна арифметика INT8. 71,8% — лише зменшення розміру файла; 19/20 — збіг виходів на хості, а не точність.",
+    labsSectionLabels: ["Запис iPhone D001", "Історія навчання", "Автономний стенд", "Розріджений і щільний CPU", "Тест WebGPU", "F32 / INT8", "Динамічні патчі", "Зворотне поширення", "Один трикутник", "Налаштування iPhone"],
   },
 };
