@@ -77,6 +77,11 @@
   .static-reader .support-project-details summary { display: flex; align-items: center; color: #79d5cf; text-decoration: underline; text-underline-offset: .2em; }
   .static-reader .support-project-details summary:focus-visible, .static-reader .latest-status-details summary:focus-visible, .static-reader .static-footer summary:focus-visible { outline: 3px solid #d1dc72; outline-offset: 3px; }
   .static-reader .latest-status-details { border: 1px solid #36565a; padding: .75rem 1rem; background: #091e26; }
+  .static-reader .tuna-checkpoint { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); align-items: center; gap: 1rem; margin-top: 1rem; border: 1px solid #547984; border-left: 4px solid #d1dc72; padding: .85rem; background: #0b292e; }
+  .static-reader .tuna-checkpoint-art { min-width: 0; margin: 0; border: 1px solid #547984; padding: .3rem; background: #0b0e11; }
+  .static-reader .tuna-checkpoint-art img { display: block; width: 100%; height: auto; }
+  .static-reader .tuna-checkpoint-art figcaption { padding: .4rem .2rem .1rem; color: #d1dc72; font: .72rem/1.45 ui-monospace, monospace; }
+  .static-reader .tuna-checkpoint h3 { color: #f3ecd7; }
   .static-reader .static-footer { margin-top: 2rem; border-top: 1px solid #36565a; padding-top: 1rem; }
   .static-reader .static-footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
   .static-reader .static-footer nav a { display: inline-flex; min-height: 2.75rem; align-items: center; color: #79d5cf; text-underline-offset: .2em; }
@@ -125,6 +130,7 @@
   .static-reader figure img { display: block; width: 100%; height: auto; }
   @media (max-width: 767px) { .static-reader h1 { font-size: clamp(2.2rem, 8.8vw, 2.8rem); } }
   @media (max-width: 600px) { .static-reader .current-update-intro { grid-template-columns: minmax(0, 1fr); } .static-reader .december-update-figure { max-width: min(100%, 18rem); } }
+  @media (max-width: 600px) { .static-reader .tuna-checkpoint { grid-template-columns: minmax(0, 1fr); } .static-reader .tuna-checkpoint-art { width: min(100%, 24rem); } }
   @media (max-width: 420px) { .static-reader header { align-items: flex-start; } }
   @media (max-width: 600px) { .static-reader .research-infographic-card { margin-inline: -1rem; padding: .75rem; } }
   @media (max-width: 480px) { .static-reader .support-architecture-table { font-size: .82rem; } .static-reader .support-architecture-table th, .static-reader .support-architecture-table td { padding: .5rem .4rem; } }
@@ -306,6 +312,17 @@
   <section id="current-home-research" class="static-panel" lang="en" aria-labelledby="latest-status-title">
     <p class="static-kicker">Latest status · 17 December 2026</p>
     <h2 id="latest-status-title">Latest status</h2>
+    <aside class="tuna-checkpoint" aria-labelledby="tuna-checkpoint-title-static" data-testid="tuna-approved-checkpoint-static">
+      <figure class="tuna-checkpoint-art">
+        <img src="/assets/tuna-approved-website-checkpoint.png" alt="Pixel-art cat and flower with the words “Tuna Approved”." width="1536" height="1024" loading="lazy" decoding="async">
+        <figcaption>Tuna approved for today’s website-fixes checkpoint.</figcaption>
+      </figure>
+      <div>
+        <p class="static-kicker">18 December 2026 · Website fixes</p>
+        <h3 id="tuna-checkpoint-title-static">Full-site language work is in progress</h3>
+        <p>Shared route elements now follow the selected language. Reviewed translations for the detailed Home, Evidence, Labs, and Math content are still in progress.</p>
+      </div>
+    </aside>
     <ul>
       <li><strong>17 December:</strong> 1,923/1,925 selected portfolio test executions passed; this is not unique coverage, model accuracy, or commercial readiness. <a href="/evidence/#portfolio-test-count-audit">Read the audit</a>.</li>
       <li><strong>16 December:</strong> public BPE diagnostic answer accuracy was 0/100, with 77/100 raw-output agreement; these are distinct measures. <a href="/evidence/#december-16-correctness-audit">Read the correctness record</a>.</li>

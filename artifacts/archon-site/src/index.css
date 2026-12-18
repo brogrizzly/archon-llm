@@ -662,6 +662,38 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   font: .72rem/1.4 var(--app-font-mono);
   text-align: center;
 }
+.tuna-checkpoint {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid var(--c64-light-blue);
+  border-left: 4px solid var(--c64-yellow);
+  background: var(--c64-blue);
+  padding: .85rem;
+}
+.tuna-checkpoint-art {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--c64-light-blue);
+  background: var(--c64-black);
+  padding: .3rem;
+}
+.tuna-checkpoint-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tuna-checkpoint-art figcaption {
+  padding: .4rem .2rem .1rem;
+  color: var(--c64-yellow);
+  font: .72rem/1.45 var(--app-font-mono);
+}
+.tuna-checkpoint h3 { color: var(--c64-white); }
+@media (max-width: 639px) {
+  .tuna-checkpoint { grid-template-columns: minmax(0, 1fr); }
+  .tuna-checkpoint-art { width: min(100%, 24rem); }
+}
 .research-infographic-card {
   border: 1px solid #c9c4d5;
   border-radius: .3rem;

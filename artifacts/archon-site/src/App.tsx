@@ -2737,6 +2737,31 @@ function AppContent() {
             <h2 id="latest-status-title" className="mt-2 text-2xl font-bold sm:text-3xl">
               Latest status
             </h2>
+            <aside className="tuna-checkpoint mt-4" aria-labelledby="tuna-checkpoint-title" data-testid="tuna-approved-checkpoint">
+              <figure className="tuna-checkpoint-art">
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/tuna-approved-website-checkpoint.png`}
+                  alt="Pixel-art cat and flower with the words “Tuna Approved”."
+                  width="1536"
+                  height="1024"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>Tuna approved for today’s website-fixes checkpoint.</figcaption>
+              </figure>
+              <div>
+                <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">
+                  18 December 2026 · Website fixes
+                </p>
+                <h3 id="tuna-checkpoint-title" className="mt-2 text-lg font-bold">
+                  Full-site language work is in progress
+                </h3>
+                <p className="mt-2 leading-6 text-morgan-muted">
+                  Shared route elements now follow the selected language. Reviewed translations
+                  for the detailed Home, Evidence, Labs, and Math content are still in progress.
+                </p>
+              </div>
+            </aside>
             <ul className="mt-3 space-y-2 leading-6 text-morgan-muted">
               <li><strong>17 December:</strong> 1,923/1,925 selected portfolio test executions passed; this is not unique coverage, model accuracy, or commercial readiness. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#portfolio-test-count-audit`}>Read the audit</a>.</li>
               <li><strong>16 December:</strong> public BPE diagnostic answer accuracy was 0/100, with 77/100 raw-output agreement; these are distinct measures. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#december-16-correctness-audit`}>Read the correctness record</a>.</li>
