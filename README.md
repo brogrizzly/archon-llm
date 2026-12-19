@@ -552,3 +552,7 @@ for the observed result and device limits.
 The project code is licensed under the MIT License; see [`LICENSE`](LICENSE).
 The pilot corpus has a separate declaration in
 [`archon/data/README.md`](archon/data/README.md).
+
+## Privacy, data sovereignty and research scope
+
+Archon follows a local-first research approach and human authorization. Local storage is not a zero-knowledge guarantee; network-capable features and hosting may involve remote processing or logs. Battery is truth: physical energy and thermal values remain unknown unless measured. See [research and privacy boundaries](LEGAL.md) and the [engineering standard](docs/engineering/README.md). Existing licensing remains unchanged.
