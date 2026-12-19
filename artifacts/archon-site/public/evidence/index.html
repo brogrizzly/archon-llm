@@ -55,6 +55,9 @@
       .micro-proposal-table-region th, .micro-proposal-table-region td { border: 1px solid var(--reader-line); padding: .55rem; color: var(--reader-ink); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
       .micro-proposal-table-region thead th { background: var(--reader-panel); color: var(--reader-link); }
       .micro-proposal-table-region tbody th { width: 27%; color: var(--reader-link); }
+       .quantum-needle-figure { margin: 1rem 0; }
+       .quantum-needle-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--reader-line); }
+       .quantum-needle-figure figcaption { margin-top: .5rem; color: var(--reader-muted); font-size: .9rem; }
       dl { display: grid; grid-template-columns: minmax(9rem, .35fr) 1fr; gap: .35rem .9rem; }
       dd { margin: 0; overflow-wrap: anywhere; }
       .runtime-note { border-left: 4px solid #ff8a80; padding: .75rem; background: #211419; font-weight: 700; }
@@ -118,6 +121,7 @@
       <nav class="panel" aria-label="Latest dated evidence">
         <strong>Latest evidence · newest first</strong>
         <ol class="grid">
+          <li><a href="#december-19-research-and-testing">19 December · Quantum Needle research checkpoint</a></li>
           <li><a href="#archon-micro-correctness-tuning-2026-12-19">19 December · Archon Micro correctness proposal</a></li>
           <li><a href="#site-theme-disclosure-2026-12-19">19 December · theme and disclosure accessibility</a></li>
           <li><a href="#portal-production-polish-2026-12-18">18 December · portal production-polish audit</a></li>
@@ -132,6 +136,7 @@
         <summary>All dated checkpoints · newest first</summary>
         <nav aria-label="Dated checkpoints, newest first">
           <ol class="grid">
+            <li><a href="#december-19-research-and-testing">19 December · Quantum Needle research checkpoint</a></li>
             <li><a href="#archon-micro-correctness-tuning-2026-12-19">19 December · Archon Micro correctness proposal</a></li>
             <li><a href="#site-theme-disclosure-2026-12-19">19 December · theme and disclosure accessibility</a></li>
             <li><a href="#portal-production-polish-2026-12-18">18 December · portal production-polish audit</a></li>
@@ -152,6 +157,64 @@
           </ol>
         </nav>
       </details>
+      <section id="december-19-research-and-testing" class="panel" aria-labelledby="quantum-needle-title">
+        <p class="kicker">19 December 2026 · active research and testing checkpoint</p>
+        <h2 id="quantum-needle-title">Quantum Needle of Edge AI</h2>
+        <p><strong>“How much verified intelligence can fit in a tiny edge model?”</strong> “Quantum Needle” is a research metaphor for precision and useful capability within tight resource limits. It does not refer to quantum hardware, quantum algorithms, or quantum advantage. The aim is narrow, dependable competence on ordinary consumer hardware—not general-purpose scale.</p>
+        <figure class="quantum-needle-figure">
+          <a href="../assets/archon-quantum-needle-dec19.webp">
+            <img src="../assets/archon-quantum-needle-dec19.webp" width="2560" height="1712" loading="lazy" decoding="async" alt="Archon’s December 19 Quantum Needle research infographic. It summarizes the historical 94,528-parameter model’s 0 of 100 exact answers and 77 of 100 matching outputs, proposed full-loss and answer-only comparisons, direct UTF-8 and BLT-inspired patch research, six proposed Micro seeds, 63 focused mechanics checks, and unrun correctness milestones.">
+          </a>
+          <figcaption>Owner-selected December 19 research infographic. The tables and text below provide a text equivalent. Image SHA-256: <code>a6d29db71693cc7ae2dc905ab6e3d16ea31914d23218554e908352903c8cc6e1</code>.</figcaption>
+        </figure>
+        <h3>Why correctness comes first</h3>
+        <p>The historical Seed 7331 BPE pilot has 94,528 parameters, 2 layers, width 64, 4 heads, vocabulary 320, and 80 prose next-token steps. It was not instruction-tuned. The December 16 diagnostic measured 0/100 exact numeric answers for both F32 and INT8-stored weights; 77/100 raw completions agreed. Agreement is not accuracy.</p>
+        <h3>How the tiny-model study is staged</h3>
+        <p>The frozen synthetic set contains 16 overfit examples, 85 training examples, and three development splits for unseen operand pairs, templates, and operand lengths. Full next-token loss and answer-only loss use identical input tokens; the answer-only labels include EOS. The AMC-001 candidate was not trained or evaluated. Required root regression tests ran 14 existing optimizer steps in temporary pilot fixtures, and the browser suite exercised existing smoke-test inference; neither touched AMC-001 or changed public weights.</p>
+        <p class="panel">Proposed work only: no AMC-001 training or evaluation ran. Battery, energy, thermal behavior, and physical iPhone readings remain unknown. Elapsed time, file size, and battery percentage are not joules.</p>
+        <details>
+          <summary>Open the research tables, controls, and status</summary>
+          <div class="micro-proposal-table-region" tabindex="0" role="region" aria-label="Quantum Needle research emphasis comparison">
+            <table>
+              <caption>Research emphasis · hypotheses, not comparative findings</caption>
+              <thead><tr><th scope="col">Conventional emphasis</th><th scope="col">Quantum Needle research question</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Parameter count</th><td>Study the minimum practical parameter budget instead of assuming larger is better.</td></tr>
+                <tr><th scope="row">Capability</th><td>Defined task competence and honest abstention rather than broad knowledge claims.</td></tr>
+                <tr><th scope="row">Execution</th><td>Local-first consumer-device research rather than assuming cloud-first access.</td></tr>
+                <tr><th scope="row">Compute</th><td>Correct answers per measured resource rather than more computation by itself.</td></tr>
+                <tr><th scope="row">Validation</th><td>Independent deterministic checks within a specified scope; never count rejection as a raw neural answer.</td></tr>
+                <tr><th scope="row">Resources</th><td>Battery, memory, and thermal limits as design constraints; none are measured here.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="micro-proposal-table-region" tabindex="0" role="region" aria-label="Research metrics and units">
+            <table>
+              <caption>Measurement contract · denominators and units</caption>
+              <thead><tr><th scope="col">Measure</th><th scope="col">Definition and reporting rule</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Raw exact accuracy</th><td>Exact unassisted completions / eligible prompts; show count and denominator.</td></tr>
+                <tr><th scope="row">Accuracy per million parameters</th><td>Raw accuracy in percentage points / measured parameter count in millions.</td></tr>
+                <tr><th scope="row">Accuracy per MB</th><td>Raw accuracy in percentage points / actual model-file MB; report runtime memory separately.</td></tr>
+                <tr><th scope="row">Correct answers per joule</th><td>Exact raw correct answers / directly measured workload joules.</td></tr>
+                <tr><th scope="row">Time per correct answer</th><td>Total workload seconds / raw correct answers; also report latency distribution.</td></tr>
+                <tr><th scope="row">Memory and thermal</th><td>Observed peak bytes and method; physical temperature only when measured.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>December 19 scope and controls</h3>
+          <ul>
+            <li>AMC-001 proposes two codecs × two loss objectives × six seeds: 24 candidate runs, each capped at 500 proposed optimizer steps. Development seeds are 44, 55, 66; replication seeds are 77, 88, 99. Replication needs separate human review.</li>
+            <li>The hybrid study proposes five seed pairs: 77, 88, 99, 101, 111. Its 20 conditions are 10 model candidates and 10 review-only conditions—not 20 separately trained models. The entropy patch boundary is a causal reference, not a trained BLT result.</li>
+            <li>Direct UTF-8 and BLT-inspired patches are research alternatives. The diagram linking a learned proposal to G4LO MathCore, ProofGate, Ledger, and human authority is conceptual; it does not claim an implemented hybrid, redefine Anchor mathematics, or alter the separate G4LO product.</li>
+            <li>Keep the public 100-prompt diagnostic and final holdout out of training and tuning. Raw exact answers, JSON syntax validity, arithmetic accuracy, abstention, and assisted dispositions remain separate metrics.</li>
+            <li>The historical 395/528 direct UTF-8 validation score is a different task and split. It is not a hybrid or Micro result.</li>
+            <li>Correctness comes first, parameter scaling second, and quantization/device measurements later. Battery, energy, thermal behavior, and physical iPhone D001 readings remain unknown. Time, file size, and battery percentage are not joules.</li>
+          </ul>
+          <p><strong>Mechanics evidence:</strong> the earlier focused suite passed 63/63 checks and was reproduced in this workspace; the added runner contract suite passed 10/10. These tests cover software mechanics, not trained-model correctness or performance.</p>
+        </details>
+        <p>These are proposals and mechanics checks, not model outcomes. No AMC-001 optimizer steps or inference, queue unlock, final-holdout access, weight changes, or deployment occurred. Existing regression fixtures and browser smoke tests are not candidate results. Read the <a href="#december-16-correctness-audit">December 16 correctness checkpoint</a>, <a href="https://github.com/brogrizzly/archon-llm/pull/8">review PR #8</a>, the <a href="https://github.com/brogrizzly/archon-llm/blob/research/dec-19-research-and-testing/docs/engineering/2026-12-19-research-and-testing-implementation.md">show-your-work implementation record</a>, its <a href="https://github.com/brogrizzly/archon-llm/blob/research/dec-19-research-and-testing/docs/research/artifacts/2026-12-19-research-and-testing/replit-validation.json">validation record</a>, and <a href="../legal/">research, privacy, and license disclosure</a>.</p>
+      </section>
       <section id="archon-micro-correctness-tuning-2026-12-19" class="panel" aria-labelledby="archon-micro-correctness-title">
         <p class="kicker">19 December 2026 · proposed research · not preregistered or run</p>
         <h2 id="archon-micro-correctness-title">Archon Micro — Correctness Tuning v0.1</h2>

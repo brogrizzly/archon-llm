@@ -4,6 +4,8 @@ Updated 2026-12-19 · Morgan Software Company project name; no assertion of lega
 
 Archon is an experimental, curiosity-driven local-first research project. Neither its pilot models nor Anchor are certified safety systems or approved general-purpose inference products. Probabilistic outputs are proposals; deterministic checks validate only their defined scope, and humans retain authorization. Do not rely on model outputs for medical, legal, financial or safety-critical decisions.
 
+“Quantum Needle of Edge AI” is a research metaphor for precision and useful capability within resource constraints. It does not claim quantum hardware, quantum algorithms, quantum advantage, or a completed product capability.
+
 ## Data and privacy boundaries
 
 - Local model files can be verified and stored in IndexedDB; accessibility preferences and offline assets use browser storage/cache. Storage may be cleared or evicted. Export only explicitly approved information.

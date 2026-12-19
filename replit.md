@@ -72,6 +72,14 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/research/2026-12-19-archon-micro-correctness-tuning-v0.1.md` — proposed
   correctness-first curriculum, matched controls, model-size ladder, and
   unrun milestone targets; no training authorization
+- `docs/research/2026-12-19-research-and-testing.md` — December 19 Quantum
+  Needle scope, isolated AMC-001 and hybrid proposals, original manifest, and
+  frozen synthetic split references
+- `archon/micro_training_runner.py` — fail-closed CPU AMC-001 candidate runner;
+  default registration remains draft and the public model is unchanged
+- `docs/engineering/2026-12-19-research-and-testing-implementation.md` — dated
+  implementation evidence, exact verification, limitations, STAR, risk, 5 Whys,
+  and async standup
 - `docs/research/2026-12-16-show-your-work-standard.md` — the project-wide
   evidence requirement and retrospective records for model accuracy, rollback,
   synthetic gates, and WebGPU availability

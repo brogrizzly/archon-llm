@@ -27,7 +27,41 @@ for current implementation boundaries.
 > proposed 2B configuration remains unapproved. Anchor's G4LO formula is
 > recorded, while its execution semantics remain incomplete.
 
-## Current research checkpoint — 16 December 2026
+## Current research checkpoint — 19 December 2026
+
+The December 19 research direction is **Quantum Needle of Edge AI**: a
+falsifiable study of narrow, verifiable capability under consumer-device
+resource constraints. “Quantum Needle” is a metaphor, not a quantum-computing
+claim or a new model. The website Evidence route includes the selected
+infographic, a text equivalent, measurement definitions, and the proposed
+research scope.
+
+The isolated AMC-001 CPU runner is implemented but remains fail-closed: its
+registration is still `draft`, execution authority is false, and no AMC-001
+optimizer step or candidate inference ran. The required root regression suite
+did run 14 existing optimizer steps in temporary pilot fixtures; the browser
+suite exercised existing smoke-test inference. Neither touched AMC-001 or
+changed public weights. The runner validates the frozen 16-case
+overfit set, 85-case training split, three development splits, codec and
+parameter-count contracts, deterministic initialization, answer-only masking,
+causal logits, checkpoint provenance/resume, and candidate budget. The proposed
+matrix remains 24 candidates (two codecs × two loss objectives × six seeds),
+at most 500 proposed steps per candidate and 12,000 proposed steps total.
+Development seeds are 44/55/66; replication seeds 77/88/99 require separate
+review. These mechanics tests are not model-accuracy results. The public
+100-prompt diagnostic and ungenerated final holdout remain outside training and
+tuning; the 55-checkpoint queue and 2B candidate remain locked/unapproved.
+
+The hybrid plan remains 20 conditions (10 model candidates and 10 review-only
+conditions) over seeds 77/88/99/101/111. Its relationship to G4LO MathCore,
+ProofGate, Ledger, and human authority is conceptual, not a verified integration
+or change to Anchor or the separate G4LO product. Historical 0/100 exact
+numeric answers and 77/100 output agreement are distinct from the separate
+395/528 direct UTF-8 validation task. Battery, energy, thermal, and physical
+iPhone measurements remain unknown. See the [December 19 research checkpoint](docs/research/2026-12-19-research-and-testing.md)
+and [implementation verification record](docs/engineering/2026-12-19-research-and-testing-implementation.md).
+
+## Historical correctness checkpoint — 16 December 2026
 
 The 16 December host diagnostic re-ran the fixed 100-prompt F32 / INT8-stored
 comparison: 77/100 complete token sequences matched and 23 changed. Exact
