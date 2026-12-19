@@ -90,9 +90,12 @@ export function QuantumNeedleCheckpoint() {
           </article>
         </div>
         <p className="mt-4 border-l-2 border-morgan-yellow bg-morgan-page p-3 text-sm leading-6 text-morgan-muted">
-          Proposed work only: no AMC-001 training or evaluation ran. Battery,
-          energy, thermal behavior, and physical iPhone readings remain unknown.
-          Elapsed time, file size, and battery percentage are not joules.
+          Proposed work only: no AMC-001 optimizer steps or inference ran. The
+          root regression suite used 14 optimizer steps in temporary pilot
+          fixtures and the browser suite exercised smoke-test inference; neither
+          used the AMC candidate or changed public weights. Battery, energy,
+          thermal behavior, and physical iPhone readings remain unknown. Elapsed
+          time, file size, and battery percentage are not joules.
         </p>
 
         <details className="mt-5 border-y border-morgan-line py-2">
