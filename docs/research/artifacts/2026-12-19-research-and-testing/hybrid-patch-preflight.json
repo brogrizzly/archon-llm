@@ -1,0 +1,31 @@
+{
+  "certain_entropy_bits": -0.0,
+  "classification": "synthetic mechanics only",
+  "energy": null,
+  "g4lo_invoked": false,
+  "heldout_test_used": false,
+  "high_entropy_patch_lengths": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "inference_calls": 0,
+  "input_bytes": 8,
+  "latent_model": false,
+  "learned_predictor": false,
+  "low_entropy_patch_lengths": [
+    4,
+    4
+  ],
+  "model_accuracy": null,
+  "optimizer_steps": 0,
+  "schema": "archon.hybrid-patch-reference.v1",
+  "threshold_bits": 4,
+  "training_authorized": false,
+  "uniform_entropy_bits": 8.0
+}

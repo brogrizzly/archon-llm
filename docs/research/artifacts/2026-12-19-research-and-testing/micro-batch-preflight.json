@@ -1,0 +1,50 @@
+{
+  "heldout_test_used": false,
+  "inference_calls": 0,
+  "model_accuracy": null,
+  "optimizer_steps": 0,
+  "results": {
+    "existing-utf8-byte-258": {
+      "overfit": {
+        "answer_only_supervised_labels": 48,
+        "answer_suffix_labels": 48,
+        "full_supervised_labels": 280,
+        "shape": [
+          16,
+          64
+        ]
+      },
+      "train": {
+        "answer_only_supervised_labels": 284,
+        "answer_suffix_labels": 284,
+        "full_supervised_labels": 1419,
+        "shape": [
+          85,
+          64
+        ]
+      }
+    },
+    "pinned-bpe-320": {
+      "overfit": {
+        "answer_only_supervised_labels": 48,
+        "answer_suffix_labels": 48,
+        "full_supervised_labels": 256,
+        "shape": [
+          16,
+          64
+        ]
+      },
+      "train": {
+        "answer_only_supervised_labels": 284,
+        "answer_suffix_labels": 284,
+        "full_supervised_labels": 1389,
+        "shape": [
+          85,
+          64
+        ]
+      }
+    }
+  },
+  "schema": "archon.amc-001.batch-preflight.v1",
+  "training_authorized": false
+}

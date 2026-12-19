@@ -3,6 +3,15 @@
 This roadmap separates definition work from implementation so the code does
 not silently decide the math.
 
+## December 19 Research and Testing — active handoff
+
+See [December 19 Research and Testing](docs/research/2026-12-19-research-and-testing.md)
+for the implementation order, two research tracks, GitHub ownership,
+Replit validation gates, and measured mechanics evidence. The December 13
+plan below remains historical, including the locked 55-checkpoint queue
+and proposed hybrid seeds. This new roadmap does not itself authorize training,
+architecture scaling, final holdout access, or deployment.
+
 ## Current research plan — 13 December 2026
 
 See the dated [research checkpoint](docs/research/2026-12-13-archon-research-checkpoint.md)
