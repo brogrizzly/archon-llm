@@ -1,4 +1,5 @@
 {
+  "amends_manifest_at_commit": "85d0994022ed2c912693fef2349cf5b452e8b8f6",
   "base_commit": "48bcaeb3daf4d067c9c6e9cbedf0aff840f7dadc",
   "files": [
     {
@@ -17,14 +18,14 @@
       "sha256": "8068fd4c86289c8ec33deff0d30413d9a0fe70dd8e17c985f979b55c4ab3f285"
     },
     {
-      "bytes": 1534,
+      "bytes": 1871,
       "path": "archon/configs/amc-001-draft.json",
-      "sha256": "527e072a79ded17289dfa8ad6f6c2153e61e0665c89aebaaa78d8ddda3434f37"
+      "sha256": "56482d706327b2e6837f71040d5b9fee6af37e6342261e5577fc4102482e834f"
     },
     {
-      "bytes": 11206,
+      "bytes": 12407,
       "path": "docs/research/2026-12-19-archon-micro-correctness-tuning.md",
-      "sha256": "18ba8f7138b0659b11b9c8287b83b82dc686126fd5b521ad3facf42484f6a5d4"
+      "sha256": "206665d92facf128d575ae5c121e202fe085e26a60e8c12b4e9a1e6897221664"
     },
     {
       "bytes": 2070,

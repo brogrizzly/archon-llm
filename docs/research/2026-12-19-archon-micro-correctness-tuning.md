@@ -142,11 +142,29 @@ historical scorer is unchanged.
 
 The [draft config](../../archon/configs/amc-001-draft.json) explicitly denies
 execution. Proposed first mechanics matrix is two existing codecs × two
-objective arms (full vs answer suffix) × three seeds (44/55/66). Fixed seed
+objective arms (full vs answer suffix) × six seeds, staged in two cohorts:
+44/55/66 for development, 77/88/99 for replication. Fixed seed
 paired initialization within identical vocabulary/architecture; across different
 vocabularies report actual counts and match backbone where possible.
-Proposed cap 500 steps per arm/seed, batch and LR still to be registered;
-no promotion until every selected candidate's 16/16 criterion and actual
+Proposed cap 500 steps per arm/seed, batch and LR still to be registered.
+This yields 12 runs and 6,000 maximum steps per cohort (24 runs and 12,000
+maximum steps total), all draft, not execution authorization. Replication
+seeds use fresh initialization and the same frozen protocol after separate
+human review; do not select or tune hyperparameters on replication scores.
+Record every seed and arm, including failures, and report cohorts separately.
+These seed IDs apply to AMC-001 only and do not unlock the historical hybrid
+queue or access any held-out records. The replication cohort is not a blinded
+data test; separate final holdout custody is still required.
+
+19 December amendment: the owner requested seeds 77, 88, 99 for the new work.
+The initial preflight commit is retained unchanged in history:
+[85d0994](https://github.com/brogrizzly/archon-llm/commit/85d0994022ed2c912693fef2349cf5b452e8b8f6).
+Only draft config, research text and the external hash manifest are changed.
+A standard-library config consistency check verified unique seeds, disjoint
+cohorts, matrix arithmetic, and execution/holdout locks. No application tests
+or training were run for this documentation/config amendment.
+
+There is no promotion until every selected candidate's 16/16 criterion and actual
 development results reviewed. No model weights, training runner or queue
 unlocks are included here.
 
