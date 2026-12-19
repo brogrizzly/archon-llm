@@ -1,0 +1,16 @@
+{
+  "schema": "archon.research-testing.validation-hashes.v1",
+  "self_hash_omitted": true,
+  "files": [
+    {
+      "path": "docs/engineering/2026-12-19-research-and-testing-implementation.md",
+      "bytes": 18792,
+      "sha256": "ab9b79148f17969f29fc7b489d11f36517e808f3398f8f821de2ae005928de68"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-19-research-and-testing/replit-validation.json",
+      "bytes": 9483,
+      "sha256": "bfb1f3afe400777016467f4ff932f29d256963351ba623a03d59209dbad93bd6"
+    }
+  ]
+}
