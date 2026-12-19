@@ -11,6 +11,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png">
     <link rel="canonical" href="https://archon-llm.replit.app/evidence/">
     <link rel="stylesheet" href="../site-search.css">
+    <link rel="stylesheet" href="../site-theme.css">
     <!-- ARCHON_BUILD_ASSETS -->
     <style>
       :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; background: #080808; color: #f4f4f4; }
@@ -54,6 +55,7 @@
       @media (max-width: 420px) { dl { grid-template-columns: 1fr; gap: .1rem; } dd { margin-bottom: .5rem; } }
       @media (max-width: 600px) { .current-update-intro { grid-template-columns: minmax(0, 1fr); } .december-update-figure { max-width: min(100%, 18rem); } }
     </style>
+    <script src="../site-shell.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#route-reading">Skip to main content</a>
@@ -83,6 +85,11 @@
             </div>
           </details>
         </nav>
+        <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
+          <legend class="sr-only">Color theme</legend>
+          <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
+          <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+        </fieldset>
         <a class="access-link" href="../math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
       </header>
       <p><a href="../research/">Open the seven-round roadmap</a></p>
@@ -785,6 +792,7 @@
         <a href="./" aria-current="page">Research &amp; testing</a>
         <a href="../labs/">Device lab</a>
         <a href="../math/">Math guide</a>
+        <a href="../legal/">Research &amp; privacy limits</a>
       </nav>
     </footer>
     </div>

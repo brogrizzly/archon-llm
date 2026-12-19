@@ -1569,3 +1569,241 @@ html[data-text-size="large"] .archon-site :where(button, a, input, select, texta
     animation: none;
   }
 }
+
+/* Day and low-glare modes share the existing accessibility preference owner. */
+html[data-theme="day"] {
+  color-scheme: light;
+  --morgan-page: #f2f0e8;
+  --morgan-panel: #faf8f1;
+  --morgan-ink: #242a27;
+  --morgan-muted: #4b534f;
+  --morgan-line: #aeb4ad;
+  --background: 42 30% 94%;
+  --foreground: 155 8% 15%;
+  --border: 40 12% 71%;
+  --input: 40 12% 71%;
+  --ring: 162 44% 25%;
+}
+
+html[data-theme="day"] .archon-site {
+  --morgan-page: #f2f0e8;
+  --morgan-panel: #faf8f1;
+  --morgan-ink: #242a27;
+  --morgan-muted: #4b534f;
+  --morgan-line: #aeb4ad;
+  --c64-black: #f2f0e8;
+  --c64-white: #242a27;
+  --c64-red: #873c35;
+  --c64-cyan: #075e68;
+  --c64-purple: #654274;
+  --c64-green: #426d36;
+  --c64-blue: #e3e0ee;
+  --c64-yellow: #635b1d;
+  --c64-orange: #765018;
+  --c64-brown: #504318;
+  --c64-light-red: #85493f;
+  --c64-dark-grey: #aeb4ad;
+  --c64-grey: #6b746f;
+  --c64-light-green: #dce5b8;
+  --c64-light-blue: #625c92;
+  --c64-light-grey: #4b534f;
+  color-scheme: light;
+  background-color: var(--morgan-page);
+  color: var(--morgan-ink);
+}
+
+html[data-theme="day"] .archon-site .button-primary,
+html[data-theme="day"] .archon-site .button-primary:hover:not(:disabled) {
+  border-color: #746a25;
+  background-color: #e0dcae;
+  color: #242a27;
+}
+
+html[data-theme="day"] .archon-site .button-primary:disabled,
+html[data-theme="day"] .archon-site .button-primary[aria-disabled="true"] {
+  border-color: #a9aa8e;
+  background-color: #dedcc7;
+  color: #43463d;
+}
+
+html[data-theme="day"] .archon-site :where(.site-header-research-nav a, .site-theme-toggle label) {
+  color: #242a27;
+}
+
+html[data-theme="day"] .archon-site :where(.accessibility-settings-panel, .site-search-content) {
+  border-color: #8b918a;
+  background: #faf8f1;
+  color: #242a27;
+  box-shadow: 0 12px 28px rgb(24 30 28 / 18%);
+}
+
+html[data-theme="day"] .archon-site nav[aria-label="Device Lab sections"] {
+  background: #f2f0e8;
+}
+
+html[data-theme="day"] .archon-site .benchmark-lab label:has(input[type="radio"]:checked),
+html[data-theme="day"] .archon-site .benchmark-lab fieldset:disabled label:has(input[type="radio"]:checked) {
+  border-color: #625c92;
+  background-color: #e3e0ee;
+  box-shadow: inset 3px 0 #625c92;
+}
+
+html[data-theme="day"] .archon-site .benchmark-lab label:has(input[type="radio"]:checked) :where(span, strong),
+html[data-theme="day"] .archon-site .benchmark-lab fieldset:disabled label:has(input[type="radio"]:checked) {
+  color: #242a27;
+}
+
+html[data-theme="day"] .archon-site .benchmark-lab fieldset:disabled label {
+  border-color: #aeb4ad;
+  background-color: #e8e6df;
+  color: #4b534f;
+}
+
+html[data-theme="day"] .archon-site :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  box-shadow: 0 0 0 2px #f2f0e8;
+}
+
+html[data-theme="day"][data-high-contrast="high"] {
+  color-scheme: light;
+  --morgan-page: #ffffff;
+  --morgan-panel: #ffffff;
+  --morgan-ink: #000000;
+  --morgan-muted: #111111;
+  --morgan-line: #000000;
+}
+
+html[data-theme="day"][data-high-contrast="high"] .archon-site {
+  --morgan-page: #ffffff;
+  --morgan-panel: #ffffff;
+  --morgan-ink: #000000;
+  --morgan-muted: #111111;
+  --morgan-line: #000000;
+  --c64-black: #ffffff;
+  --c64-white: #000000;
+  --c64-red: #720000;
+  --c64-cyan: #004b59;
+  --c64-purple: #4c1768;
+  --c64-green: #245300;
+  --c64-blue: #dfe4ff;
+  --c64-yellow: #4a4300;
+  --c64-orange: #703300;
+  --c64-dark-grey: #000000;
+  --c64-light-grey: #111111;
+}
+
+html[data-theme="low-glare"] {
+  color-scheme: dark;
+}
+
+html[data-theme="low-glare"][data-high-contrast="high"] {
+  --morgan-page: #000000;
+  --morgan-panel: #050505;
+  --morgan-ink: #ffffff;
+  --morgan-muted: #ffffff;
+  --morgan-line: #ffffff;
+  color-scheme: dark;
+}
+
+html[data-theme="low-glare"][data-high-contrast="high"] .archon-site {
+  --morgan-page: #000000;
+  --morgan-panel: #050505;
+  --morgan-ink: #ffffff;
+  --morgan-muted: #ffffff;
+  --morgan-line: #ffffff;
+  --c64-black: #000000;
+  --c64-white: #ffffff;
+  --c64-cyan: #a8f5ff;
+  --c64-yellow: #ffff00;
+  --c64-blue: #001b55;
+  --c64-dark-grey: #a0a0a0;
+  --c64-light-grey: #ffffff;
+}
+
+.accessibility-settings-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.site-theme-toggle {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.2rem;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.site-theme-toggle label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--morgan-line);
+  border-radius: 0.2rem;
+  padding: 0.35rem 0.45rem;
+  color: var(--morgan-ink);
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.site-theme-toggle label.is-selected {
+  border-color: var(--c64-yellow);
+  background: color-mix(in srgb, var(--morgan-panel) 84%, var(--c64-yellow));
+}
+
+.site-theme-toggle input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--c64-yellow);
+}
+
+.site-theme-toggle label:focus-within {
+  outline: 3px solid var(--c64-yellow);
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .accessibility-settings-group {
+    gap: 0.35rem;
+  }
+
+  .site-theme-toggle label {
+    gap: 0.22rem;
+    padding-inline: 0.36rem;
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) {
+    color-scheme: light;
+    --morgan-page: #f2f0e8;
+    --morgan-panel: #faf8f1;
+    --morgan-ink: #242a27;
+    --morgan-muted: #4b534f;
+    --morgan-line: #aeb4ad;
+  }
+
+  html:not([data-theme]) .archon-site {
+    --morgan-page: #f2f0e8;
+    --morgan-panel: #faf8f1;
+    --morgan-ink: #242a27;
+    --morgan-muted: #4b534f;
+    --morgan-line: #aeb4ad;
+    --c64-black: #f2f0e8;
+    --c64-white: #242a27;
+    --c64-cyan: #075e68;
+    --c64-blue: #e3e0ee;
+    --c64-yellow: #635b1d;
+    color-scheme: light;
+  }
+}

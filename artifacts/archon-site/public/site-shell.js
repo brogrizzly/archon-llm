@@ -1,6 +1,66 @@
 (() => {
+  const storageKey = "archon-accessibility-preferences-v1";
   const manifest = document.querySelector('link[rel="manifest"]');
   const manifestUrl = manifest instanceof HTMLLinkElement ? manifest.href : null;
+  const themeRoot = document.documentElement;
+
+  function readPreferences() {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
+      return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function applyTheme(preference) {
+    const systemPrefersDay = window.matchMedia?.("(prefers-color-scheme: light)").matches ?? false;
+    const theme = preference === "day" || (preference === "system" && systemPrefersDay)
+      ? "day"
+      : "low-glare";
+    themeRoot.dataset.theme = theme;
+    themeRoot.dataset.themePreference = preference;
+    themeRoot.style.colorScheme = theme === "day" ? "light" : "dark";
+    document.querySelectorAll("[data-static-theme-toggle] label").forEach((label) => {
+      const input = label.querySelector('input[name="archon-color-theme"]');
+      label.classList.toggle("is-selected", input instanceof HTMLInputElement && input.value === theme);
+    });
+  }
+
+  const initialPreferences = readPreferences();
+  const initialTheme = initialPreferences.theme === "day" || initialPreferences.theme === "low-glare"
+    ? initialPreferences.theme
+    : "system";
+  applyTheme(initialTheme);
+
+  const colorScheme = window.matchMedia?.("(prefers-color-scheme: light)");
+  colorScheme?.addEventListener("change", () => {
+    const preference = readPreferences().theme;
+    if (preference !== "day" && preference !== "low-glare") applyTheme("system");
+  });
+
+  function bindStaticThemeControls() {
+    document.querySelectorAll("[data-static-theme-toggle]").forEach((toggle) => {
+      const radios = toggle.querySelectorAll('input[name="archon-color-theme"]');
+      if (!radios.length) return;
+      radios.forEach((radio) => {
+        if (!(radio instanceof HTMLInputElement)) return;
+        radio.checked = radio.value === themeRoot.dataset.theme;
+        radio.addEventListener("change", () => {
+          if (radio.value !== "day" && radio.value !== "low-glare") return;
+          const current = readPreferences();
+          const next = { ...current, theme: radio.value };
+          applyTheme(radio.value);
+          try {
+            window.localStorage.setItem(storageKey, JSON.stringify(next));
+          } catch {
+            // The selected theme remains active for this page if storage is unavailable.
+          }
+        });
+      });
+      toggle.hidden = false;
+    });
+  }
 
   function registerWorker() {
     if (document.querySelector(".archon-site") || !("serviceWorker" in navigator) || !manifestUrl) return;
@@ -32,9 +92,11 @@
   }
 
   if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindStaticThemeControls, { once: true });
     document.addEventListener("DOMContentLoaded", revealHashTarget, { once: true });
     document.addEventListener("DOMContentLoaded", () => window.setTimeout(registerWorker, 0), { once: true });
   } else {
+    bindStaticThemeControls();
     revealHashTarget();
     window.setTimeout(registerWorker, 0);
   }

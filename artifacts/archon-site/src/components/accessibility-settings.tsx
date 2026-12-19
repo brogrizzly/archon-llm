@@ -9,16 +9,21 @@ import {
 
 export type SiteLanguage = "en-US" | "en-GB" | "es" | "fr" | "ja" | "ko" | "uk";
 export type MathDisplay = "equation" | "words";
+export type ThemePreference = "system" | "day" | "low-glare";
+export type ResolvedTheme = "day" | "low-glare";
 
 type Preferences = {
   language: SiteLanguage;
   mathDisplay: MathDisplay;
   largeText: boolean;
   highContrast: boolean;
+  theme: ThemePreference;
+  resolvedTheme: ResolvedTheme;
   setLanguage: (value: SiteLanguage) => void;
   setMathDisplay: (value: MathDisplay) => void;
   setLargeText: (value: boolean) => void;
   setHighContrast: (value: boolean) => void;
+  setTheme: (value: Exclude<ThemePreference, "system">) => void;
 };
 
 const STORAGE_KEY = "archon-accessibility-preferences-v1";
@@ -28,6 +33,9 @@ type LanguageLabels = {
   open: string;
   short: string;
   title: string;
+  theme: string;
+  day: string;
+  lowGlare: string;
   language: string;
   math: string;
   equation: string;
@@ -46,6 +54,9 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     open: "text, contrast, and math",
     short: "Access",
     title: "Display and language",
+    theme: "Color theme",
+    day: "Light / Day",
+    lowGlare: "Dark / Low-glare",
     language: "Language",
     math: "Math display",
     equation: "Equation and description",
@@ -65,6 +76,9 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     open: "text, contrast, and math",
     short: "Access",
     title: "Display and language",
+    theme: "Color theme",
+    day: "Light / Day",
+    lowGlare: "Dark / Low-glare",
     language: "Language",
     math: "Math display",
     equation: "Equation and description",
@@ -84,6 +98,9 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     open: "Ajustes de accesibilidad",
     short: "Acceso",
     title: "Visualización e idioma",
+    theme: "Tema de color",
+    day: "Claro / día",
+    lowGlare: "Oscuro / menos brillo",
     language: "Idioma",
     math: "Formato matemático",
     equation: "Ecuación y descripción",
@@ -103,6 +120,9 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     open: "Paramètres d’accessibilité",
     short: "Accès",
     title: "Affichage et langue",
+    theme: "Thème de couleur",
+    day: "Clair / jour",
+    lowGlare: "Sombre / faible luminosité",
     language: "Langue",
     math: "Affichage des maths",
     equation: "Équation et description",
@@ -122,6 +142,9 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     open: "アクセシビリティ設定",
     short: "設定",
     title: "表示と言語",
+    theme: "配色",
+    day: "ライト / 昼",
+    lowGlare: "ダーク / 低グレア",
     language: "言語",
     math: "数式の表示",
     equation: "数式と説明",
@@ -141,6 +164,9 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     open: "접근성 설정",
     short: "설정",
     title: "화면 및 언어",
+    theme: "색상 테마",
+    day: "밝게 / 주간",
+    lowGlare: "어둡게 / 눈부심 완화",
     language: "언어",
     math: "수식 표시",
     equation: "수식과 설명",
@@ -160,6 +186,9 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     open: "Налаштування доступності",
     short: "Доступ",
     title: "Відображення та мова",
+    theme: "Колірна тема",
+    day: "Світла / день",
+    lowGlare: "Темна / менше відблисків",
     language: "Мова",
     math: "Відображення математики",
     equation: "Рівняння й опис",
@@ -182,12 +211,14 @@ function readSavedPreferences(): {
   mathDisplay: MathDisplay;
   largeText: boolean;
   highContrast: boolean;
+  theme: ThemePreference;
 } {
   const defaults = {
     language: "en-US" as SiteLanguage,
     mathDisplay: "words" as MathDisplay,
     largeText: false,
     highContrast: false,
+    theme: "system" as ThemePreference,
   };
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -209,6 +240,10 @@ function readSavedPreferences(): {
       mathDisplay: saved.mathDisplay === "equation" ? "equation" : "words",
       largeText: saved.largeText === true,
       highContrast: saved.highContrast === true,
+      theme:
+        saved.theme === "day" || saved.theme === "low-glare"
+          ? saved.theme
+          : "system",
     };
   } catch {
     return defaults;
@@ -221,21 +256,45 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
   const [mathDisplay, setMathDisplay] = useState<MathDisplay>(saved.mathDisplay);
   const [largeText, setLargeText] = useState(saved.largeText);
   const [highContrast, setHighContrast] = useState(saved.highContrast);
+  const [theme, setTheme] = useState<ThemePreference>(saved.theme);
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
+    saved.theme === "day" || saved.theme === "low-glare"
+      ? saved.theme
+      : window.matchMedia?.("(prefers-color-scheme: light)").matches
+        ? "day"
+        : "low-glare",
+  );
 
   useEffect(() => {
     const root = document.documentElement;
+    const media = window.matchMedia?.("(prefers-color-scheme: light)");
+    const applyTheme = () => {
+      const nextTheme: ResolvedTheme =
+        theme === "system"
+          ? media?.matches
+            ? "day"
+            : "low-glare"
+          : theme;
+      root.dataset.theme = nextTheme;
+      root.dataset.themePreference = theme;
+      root.style.colorScheme = nextTheme === "day" ? "light" : "dark";
+      setResolvedTheme(nextTheme);
+    };
     root.lang = language;
     root.dataset.textSize = largeText ? "large" : "standard";
     root.dataset.highContrast = highContrast ? "high" : "standard";
+    applyTheme();
+    media?.addEventListener("change", applyTheme);
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ language, mathDisplay, largeText, highContrast }),
+        JSON.stringify({ language, mathDisplay, largeText, highContrast, theme }),
       );
     } catch {
       // Preferences remain active for this tab if browser storage is unavailable.
     }
-  }, [language, mathDisplay, largeText, highContrast]);
+    return () => media?.removeEventListener("change", applyTheme);
+  }, [language, mathDisplay, largeText, highContrast, theme]);
 
   return (
     <PreferencesContext.Provider
@@ -244,10 +303,13 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
         mathDisplay,
         largeText,
         highContrast,
+        theme,
+        resolvedTheme,
         setLanguage,
         setMathDisplay,
         setLargeText,
         setHighContrast,
+        setTheme,
       }}
     >
       {children}
@@ -270,10 +332,13 @@ export function AccessibilitySettings() {
     mathDisplay,
     largeText,
     highContrast,
+    theme,
+    resolvedTheme,
     setLanguage,
     setMathDisplay,
     setLargeText,
     setHighContrast,
+    setTheme,
   } = useAccessibilityPreferences();
   const text = labels[language];
   useEffect(() => {
@@ -299,6 +364,34 @@ export function AccessibilitySettings() {
   }, []);
 
   return (
+    <div className="accessibility-settings-group">
+      <fieldset className="site-theme-toggle" aria-label={text.theme} data-testid="site-theme-toggle">
+        <legend className="sr-only">{text.theme}</legend>
+        <label className={resolvedTheme === "day" ? "is-selected" : ""}>
+          <input
+            type="radio"
+            name="archon-color-theme"
+            value="day"
+            checked={resolvedTheme === "day"}
+            onChange={() => setTheme("day")}
+            aria-label={text.day}
+            data-testid="theme-day"
+          />
+          <span>{text.day}</span>
+        </label>
+        <label className={resolvedTheme === "low-glare" ? "is-selected" : ""}>
+          <input
+            type="radio"
+            name="archon-color-theme"
+            value="low-glare"
+            checked={resolvedTheme === "low-glare"}
+            onChange={() => setTheme("low-glare")}
+            aria-label={text.lowGlare}
+            data-testid="theme-low-glare"
+          />
+          <span>{text.lowGlare}</span>
+        </label>
+      </fieldset>
     <details
       ref={detailsRef}
       id="accessibility-settings"
@@ -382,5 +475,6 @@ export function AccessibilitySettings() {
         </div>
       </div>
     </details>
+    </div>
   );
 }

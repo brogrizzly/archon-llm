@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
-    <meta name="color-scheme" content="dark">
+    <meta name="color-scheme" content="light dark">
     <meta name="description" content="A plain-language, static Archon math guide with reproducible formulas, worked examples, and evidence limits.">
     <title>Archon math and evidence guide</title>
     <link rel="manifest" href="../manifest.webmanifest">
@@ -234,6 +234,8 @@
         *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; }
       }
     </style>
+    <link rel="stylesheet" href="../site-theme.css">
+    <script src="../site-shell.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to the math and evidence</a>
@@ -266,6 +268,11 @@
           </details>
         </nav>
         <a class="access-link" aria-label="Aa Access · text, contrast, and math" href="#accessibility-controls">Aa Access</a>
+        <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
+          <legend class="sr-only">Color theme</legend>
+          <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
+          <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+        </fieldset>
       </div>
     </header>
     <main id="main" class="wrap" lang="en">
@@ -996,6 +1003,7 @@ w = min(1, N_eff / N_req) × V</pre>
           <a href="../evidence/">Research &amp; testing</a>
           <a href="../labs/">Device lab</a>
           <a href="./" aria-current="page">Math guide</a>
+          <a href="../legal/">Research &amp; privacy limits</a>
         </nav>
         <details>
           <summary>Project documents and sources</summary>
