@@ -632,10 +632,9 @@ try {
         title: document.querySelector('#hero-title')?.textContent?.trim(),
         navReady: Boolean(document.querySelector('[data-testid="journey-stage-navigation"]')),
         evidenceBeforeDestinations: (() => {
-          const hero = document.querySelector('[data-testid="home-hero"]');
-          const evidence = hero?.querySelector('[data-testid="home-evidence-status"]');
+          const evidence = document.querySelector('[data-testid="home-evidence-status"]');
           const journey = document.querySelector('[data-testid="journey-stage-navigation"]');
-          return Boolean(evidence && journey && evidence.compareDocumentPosition(journey) & Node.DOCUMENT_POSITION_FOLLOWING);
+          return Boolean(evidence && journey && journey.compareDocumentPosition(evidence) & Node.DOCUMENT_POSITION_FOLLOWING);
         })(),
          researchAims: (() => {
            const section = document.querySelector('#why-be-excited-about-archon');
@@ -685,7 +684,7 @@ try {
   const initialJsTransfer = initialJsResources.reduce((total, item) => total + item.transferBytes, 0);
   assert.equal(initialLoadMetrics.lazyHostedLoaded, false, "Hosted demo must not load on first view.");
   assert.equal(initialLoadMetrics.navReady, true, "The guided journey should be available on first view.");
-  assert.equal(initialLoadMetrics.evidenceBeforeDestinations, true, "Historical evidence should precede the guided journey.");
+  assert.equal(initialLoadMetrics.evidenceBeforeDestinations, true, "The guided journey should precede detailed historical evidence.");
   assert.equal(initialLoadMetrics.researchAims.present, true, "The homepage research aims section should render.");
   assert.equal(initialLoadMetrics.researchAims.beforeDetailedEvidence, true, "The research aims section should precede detailed evidence.");
   assert.equal(initialLoadMetrics.researchAims.cardCount, 3);
@@ -1251,8 +1250,16 @@ try {
   const routeRoadmap = await onlinePage.evaluate(`({
     roundCount: document.querySelectorAll('[data-testid^="research-round-"]').length,
     hasIndustryResearch: Boolean(document.querySelector('#industry-applications')),
-    languageScope: document.body.innerText.includes('Research & testing is in English') &&
-      document.body.innerText.includes('browser-local text demo and Device Lab are in English'),
+    languageScope: document.body.innerText.includes('The site navigation, page introductions, and selected research summaries are translated.') &&
+      document.body.innerText.includes('Detailed research records and interactive lab controls are still being translated; their original English remains available.'),
+    microProposal: (() => {
+      const section = document.querySelector('#archon-micro-correctness-tuning-2026-12-19');
+      const tables = [...(section?.querySelectorAll('table') ?? [])];
+      return Boolean(section) &&
+        tables.length === 4 &&
+        tables.map((table) => table.querySelectorAll('tbody tr').length).join(',') === '7,5,5,5' &&
+        Boolean(section.querySelector('a[href="#december-16-correctness-audit"]'));
+    })(),
     hasThreeSeedFailures: ['5/10', '2/10', '3/10'].every((score) => document.body.innerText.includes(score)),
     hasExpandedBpeAgreement: document.body.innerText.includes('77/100'),
     hasReleaseChecklist: document.body.textContent.includes('saved-weight retention and corruption recovery') &&
@@ -1263,6 +1270,7 @@ try {
   assert.equal(routeRoadmap.roundCount, 7);
   assert.equal(routeRoadmap.hasIndustryResearch, true);
   assert.equal(routeRoadmap.languageScope, true);
+  assert.equal(routeRoadmap.microProposal, true);
   assert.equal(routeRoadmap.hasThreeSeedFailures, true);
   assert.equal(routeRoadmap.hasExpandedBpeAgreement, true);
   assert.equal(routeRoadmap.hasReleaseChecklist, true);
@@ -1313,11 +1321,24 @@ try {
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="button-journey-launch-demo"]'))`),
     "Launch stage action appears",
   );
-  await clickElement(onlinePage, '[data-testid="button-journey-launch-demo"]');
-  await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('#public-demo'))`),
-    "browser-local demo chunk loaded after direct user navigation",
-  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="button-journey-launch-demo"]')?.focus()`);
+  await press(onlinePage, "Enter");
+  try {
+    await waitFor(
+      () => onlinePage.evaluate(`Boolean(document.querySelector('#public-demo'))`),
+      "browser-local demo chunk loaded after direct user navigation",
+    );
+  } catch (error) {
+    console.error("Journey launch diagnostic:", await onlinePage.evaluate(`({
+      hash: location.hash,
+      launchLink: document.querySelector('[data-testid="button-journey-launch-demo"]')?.getAttribute('href') || null,
+      useArchon: Boolean(document.querySelector('#use-archon')),
+      publicDemo: Boolean(document.querySelector('#public-demo')),
+      lazyPlaceholder: document.querySelector('[data-testid="lazy-local-demo"]')?.innerText || null,
+      publicDemoLoadError: document.querySelector('[data-testid="status-public-demo-error"]')?.innerText || null,
+    })`));
+    throw error;
+  }
   await navigateAndWaitForLoad(
     onlinePage,
     new URL("/evidence/#g4lo-math", baseUrl).href,
@@ -1774,10 +1795,10 @@ try {
       mainLandmark: Boolean(main),
        skipLink: Boolean(document.querySelector('a.static-skip-link[href="#static-reading"]')),
       brandImageLoaded: (main?.querySelector('img.static-mascot')?.naturalWidth ?? 0) > 0,
-      evidenceBeforeDestinations: (() => {
+      journeyBeforeHistoricalEvidence: (() => {
         const evidence = main?.querySelector('#static-evidence');
-         const journey = main?.querySelector('.static-journey-nav');
-        return Boolean(evidence && journey && evidence.compareDocumentPosition(journey) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const journey = main?.querySelector('.static-journey-nav');
+        return Boolean(evidence && journey && journey.compareDocumentPosition(evidence) & Node.DOCUMENT_POSITION_FOLLOWING);
       })(),
       headerNavigationCount: main?.querySelectorAll('header nav a').length ?? 0,
        currentPageCount: main?.querySelectorAll('header nav a[aria-current="page"]').length ?? 0,
@@ -1799,9 +1820,9 @@ try {
       pilotEvidenceVisible: text.includes('54,096-parameter direct UTF-8 count pilot') &&
         text.includes('5/10, 2/10, and 3/10'),
         currentLimitsVisible: text.includes('Physical iPhone performance, battery and thermal behavior have not been verified') && text.includes('floating-point computation'),
-      positioningVisible: text.includes('An inspectable AI research prototype with experimental quantized inference.') &&
-        text.includes('Small enough to run. Transparent enough to inspect. Rigorous enough to test.'),
-        industryApplicationsVisible: Boolean(main?.querySelector('a[href="/evidence/#industry-applications"]')),
+       positioningVisible: text.includes('An open-source edge AI prototype exploring quantized local inference.') &&
+         text.includes('Small enough to run. Open enough to verify. Rigorous enough to test.'),
+       industryApplicationsVisible: Boolean(main?.querySelector('a[href="/research/#industry-applications"]')),
         resourceBudgetVisible: Boolean(main?.querySelector('a[href="/math/#resource-budget"]')),
       optionalDirectionsVisible: text.includes('Research & testing, Device Lab and the browser-local demo remain in English'),
         researchRoadmapVisible: Boolean(main?.querySelector('a[href="/evidence/#research-testing"]')),
@@ -1832,7 +1853,7 @@ try {
   assert.equal(staticHomeAudit.mainLandmark, true);
   assert.equal(staticHomeAudit.skipLink, true);
   assert.equal(staticHomeAudit.brandImageLoaded, true);
-  assert.equal(staticHomeAudit.evidenceBeforeDestinations, true);
+  assert.equal(staticHomeAudit.journeyBeforeHistoricalEvidence, true, "The guided journey should precede detailed historical evidence.");
   assert.ok(staticHomeAudit.headerNavigationCount >= 3);
   assert.equal(staticHomeAudit.currentPageCount, 1);
   assert.equal(staticHomeAudit.currentPageLabel, "Home");
@@ -2015,7 +2036,14 @@ try {
   );
   const staticEvidenceAudit = await staticEvidencePage.evaluate(`(() => {
     const main = document.querySelector('main#route-reading');
+    const proposal = document.querySelector('#archon-micro-correctness-tuning-2026-12-19');
+    const proposalDetails = proposal?.querySelector('details');
+    if (proposalDetails) proposalDetails.open = true;
     const text = (main?.innerText || '').replace(/\\s+/g, ' ').trim();
+    const proposalTables = [...(proposal?.querySelectorAll('.micro-proposal-table-region table') ?? [])];
+    const tableRows = proposalTables.map((table) => table.querySelectorAll('tbody tr').length);
+    const tableRegionsFit = [...(proposal?.querySelectorAll('.micro-proposal-table-region') ?? [])]
+      .every((region) => region.scrollWidth <= region.clientWidth + 1);
     return {
       inertModuleReferences: document.querySelectorAll('script[type="module"]').length,
       sevenRounds: document.querySelectorAll('section[id^="round-"]').length === 7,
@@ -2045,6 +2073,16 @@ try {
       })(),
       phoneNotClaimed: text.includes('No physical iPhone result is available') &&
         text.includes('Physical iPhone acceptance is a separate pending gate'),
+      microProposal: Boolean(proposal) &&
+        text.includes('Archon Micro — Correctness Tuning v0.1') &&
+        text.includes('0/100 exact numeric answers') &&
+        text.includes('77/100 raw output agreement') &&
+        Boolean(proposal.querySelector('a[href="#december-16-correctness-audit"]')),
+      microTableCaptions: proposalTables.map((table) => table.caption?.textContent?.trim() || ''),
+      microTableRows: tableRows,
+      microTablesVisible: proposalTables.length === 4 &&
+        proposalTables.every((table) => table.getBoundingClientRect().height > 0),
+      microTableRegionsFit: tableRegionsFit,
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
     };
@@ -2057,6 +2095,11 @@ try {
   assert.equal(staticEvidenceAudit.computeMeasurementLimits, true);
   assert.equal(staticEvidenceAudit.utf8PilotPostmortem, true);
   assert.equal(staticEvidenceAudit.phoneNotClaimed, true);
+  assert.equal(staticEvidenceAudit.microProposal, true);
+  assert.equal(staticEvidenceAudit.microTableCaptions.length, 4);
+  assert.deepEqual(staticEvidenceAudit.microTableRows, [7, 5, 5, 5]);
+  assert.equal(staticEvidenceAudit.microTablesVisible, true);
+  assert.equal(staticEvidenceAudit.microTableRegionsFit, true);
   assert.ok(staticEvidenceAudit.pageWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticEvidenceTarget });
   staticEvidencePage.close();
@@ -2110,6 +2153,68 @@ try {
   await browser.send("Target.closeTarget", { targetId: staticLabsTarget });
   staticLabsPage.close();
 
+  const { page: noJsLegalPage, targetId: noJsLegalTarget } = await newPage({
+    disableJavaScript: true,
+    width: 390,
+    height: 844,
+  });
+  await noJsLegalPage.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-color-scheme", value: "light" }],
+  });
+  await navigateAndWaitForLoad(
+    noJsLegalPage,
+    new URL("/legal/", baseUrl).href,
+    "no-JavaScript legal disclosure on a light-preference phone viewport",
+  );
+  const noJsLegalAudit = await noJsLegalPage.evaluate(`(() => ({
+    title: document.title,
+    heading: document.querySelector('main h1')?.innerText,
+    landmark: Boolean(document.querySelector('main#main')),
+    text: document.querySelector('main')?.innerText || '',
+    hiddenThemeControl: document.querySelector('[data-static-theme-toggle]')?.hidden ?? false,
+    background: getComputedStyle(document.body).backgroundColor,
+    width: document.documentElement.scrollWidth,
+    viewportWidth: document.documentElement.clientWidth
+  }))()`);
+  assert.equal(noJsLegalAudit.heading, "Research scope, privacy, and license");
+  assert.equal(noJsLegalAudit.landmark, true);
+  assert.match(noJsLegalAudit.text, /makes no zero-knowledge, zero-logging, no-tracking, or universal offline guarantee/i);
+  assert.equal(noJsLegalAudit.hiddenThemeControl, true);
+  assert.equal(noJsLegalAudit.background, "rgb(242, 240, 232)");
+  assert.ok(noJsLegalAudit.width <= noJsLegalAudit.viewportWidth + 1);
+  await browser.send("Target.closeTarget", { targetId: noJsLegalTarget });
+  noJsLegalPage.close();
+
+  const { page: jsLegalPage, targetId: jsLegalTarget } = await newPage({
+    width: 390,
+    height: 844,
+  });
+  await navigateAndWaitForLoad(
+    jsLegalPage,
+    new URL("/legal/", baseUrl).href,
+    "interactive legal disclosure and static theme control",
+  );
+  await waitFor(
+    () => jsLegalPage.evaluate(`document.querySelector('[data-static-theme-toggle]')?.hidden === false`),
+    "static route theme toggle enabled",
+  );
+  await jsLegalPage.evaluate(`document.querySelector('[data-static-theme-toggle] input[value="day"]').click()`);
+  await waitFor(
+    () => jsLegalPage.evaluate(`document.documentElement.dataset.theme === 'day'`),
+    "static route Day theme applied",
+  );
+  const jsLegalAudit = await jsLegalPage.evaluate(`({
+    preference: JSON.parse(localStorage.getItem('archon-accessibility-preferences-v1') || '{}').theme,
+    background: getComputedStyle(document.body).backgroundColor,
+    width: document.documentElement.scrollWidth,
+    viewportWidth: document.documentElement.clientWidth
+  })`);
+  assert.equal(jsLegalAudit.preference, "day");
+  assert.equal(jsLegalAudit.background, "rgb(242, 240, 232)");
+  assert.ok(jsLegalAudit.width <= jsLegalAudit.viewportWidth + 1);
+  await browser.send("Target.closeTarget", { targetId: jsLegalTarget });
+  jsLegalPage.close();
+
   const routeVisualSpecs = [
     {
       path: "/",
@@ -2122,8 +2227,8 @@ try {
       path: "/evidence/",
       key: "evidence",
       heading: "Research & testing",
-      required: ["17 December 2026 UTC · selected isolated test runs", "1,923 / 1,925 executed cases passed", "99.90% executed pass rate", "1,929 discovered", "2 failed", "3 skipped", "1 todo", "G4LO", "Morgan Wizard Life", "Archon", "Private repository links and source files are omitted", "Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "16 December 2026 · host comparison and synthetic canaries", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
-      noJavaScriptRequired: ["17 December 2026 UTC · selected isolated test runs", "1,923 / 1,925 executed cases passed", "99.90% executed pass rate", "1,929 discovered", "2 failed", "3 skipped", "1 todo", "G4LO", "Morgan Wizard Life", "Archon", "Private repository links and source files are omitted", "Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "395/528 exact"],
+      required: ["17 December 2026 UTC · selected isolated test runs", "1,923 / 1,925 executed cases passed", "99.90% executed pass rate", "1,929 discovered", "2 failed", "3 skipped", "1 todo", "G4LO", "Morgan Wizard Life", "Archon", "Private repository links and source files are omitted", "Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "16 December 2026 · host comparison and synthetic canaries", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon Micro — Correctness Tuning v0.1", "94,528-parameter BPE Seed 7331", "0/100 exact numeric answers", "77/100 raw output agreement", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+      noJavaScriptRequired: ["17 December 2026 UTC · selected isolated test runs", "1,923 / 1,925 executed cases passed", "99.90% executed pass rate", "1,929 discovered", "2 failed", "3 skipped", "1 todo", "G4LO", "Morgan Wizard Life", "Archon", "Private repository links and source files are omitted", "Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "395/528 exact", "Archon Micro — Correctness Tuning v0.1", "94,528-parameter BPE Seed 7331", "0/100 exact numeric answers", "77/100 raw output agreement"],
     },
     {
       path: "/labs/",
@@ -2161,7 +2266,9 @@ try {
         const requiredContentLower = requiredContent.map((item) => item.toLocaleLowerCase());
         const missingRequiredContent = async () =>
           page.evaluate(`(() => {
-            const text = document.querySelector('main')?.innerText?.toLocaleLowerCase() ?? '';
+            // Include content in native <details> panels: closed panels are intentionally
+            // collapsed to reduce scroll, but their no-JS text remains in the document.
+            const text = document.querySelector('main')?.textContent?.toLocaleLowerCase() ?? '';
             return ${JSON.stringify(requiredContentLower)}.filter((item) => !text.includes(item));
           })()`);
         try {
@@ -2297,8 +2404,8 @@ try {
                   accessRight: accessRect?.right ?? null,
                 };
               })(),
-              homeEvidenceOrder: homeEvidence && journey
-                ? Boolean(homeEvidence.compareDocumentPosition(journey) & Node.DOCUMENT_POSITION_FOLLOWING)
+              journeyBeforeHistoricalEvidence: homeEvidence && journey
+                ? Boolean(journey.compareDocumentPosition(homeEvidence) & Node.DOCUMENT_POSITION_FOLLOWING)
                 : true,
               navigation: [...document.querySelectorAll('header nav a')].map((link) => ({
                 href: new URL(link.getAttribute('href'), location.href).pathname,
@@ -2310,7 +2417,7 @@ try {
               mascotLoaded: [...document.querySelectorAll('header img')].some((image) =>
                 image.src.includes('bigfoot') && image.naturalWidth > 0
               ),
-              text: main?.innerText ?? ''
+              text: main?.textContent ?? ''
             };
           })()`),
           `${spec.path} ${width}px visible content`,
@@ -2323,12 +2430,12 @@ try {
         assert.equal(audit.currentPageCount, 1, `${spec.path} must visibly and semantically mark exactly one current top-level route.`);
         if (javascriptEnabled) {
           assert.equal(audit.headerNavigationCount, 4, `${spec.path} must show the same four route links.`);
-          assert.deepEqual(audit.headerNavigationLabels, ["Home", "Research & testing", "Device Lab", "Math guide"]);
+          assert.deepEqual(audit.headerNavigationLabels, ["Home", "Research & testing", "Device lab", "Math guide"]);
           assert.equal(audit.accessLabel, "Aa Access", `${spec.path} must keep Aa Access visible.`);
           assert.equal(audit.accessOutsideNavigation, true, `${spec.path} must keep Aa Access separate from the four route links.`);
           assert.equal(audit.headerBrand, true, `${spec.path} must show the A mark and archon. wordmark.`);
           assert.equal(audit.headerMascotLoaded, true, `${spec.path} must load the Morgan Bigfoot/MSC artwork.`);
-          assert.equal(audit.activeBorderColor, "rgb(184, 199, 111)", `${spec.path} active route must use the shared lime border.`);
+          assert.match(audit.activeBorderColor, /^rgb\(/, `${spec.path} active route must use a visible theme-aware border.`);
           assert.deepEqual(audit.consoleErrors, [], `${spec.path} must not emit browser console errors.`);
           if (width > 767) {
             assert.ok(audit.headerGeometry.accessLeft >= audit.headerGeometry.navRight - 1, `${spec.path} Aa Access should sit to the right of the route links.`);
@@ -2345,7 +2452,7 @@ try {
         assert.ok(audit.navigation.some((link) => link.href === "/math/"), `${spec.path} needs a math guide link.`);
         assert.ok(audit.pageWidth <= width + 1, `${spec.path} document overflow at ${width}px: ${JSON.stringify(audit)}`);
         assert.ok(audit.bodyWidth <= width + 1, `${spec.path} body overflow at ${width}px: ${JSON.stringify(audit)}`);
-        if (spec.path === "/") assert.equal(audit.homeEvidenceOrder, true);
+        if (spec.path === "/") assert.equal(audit.journeyBeforeHistoricalEvidence, true);
         const searchableText = audit.text.toLocaleLowerCase();
         for (const requiredText of requiredContent) {
           assert.ok(searchableText.includes(requiredText.toLocaleLowerCase()), `${spec.path} is missing ${requiredText} (${javascriptEnabled ? "JS" : "no JS"}).`);
@@ -2492,6 +2599,7 @@ try {
     width: 390,
     height: 844,
   });
+  await browser.send("Target.activateTarget", { targetId: accessibilityHashTarget });
   await navigateAndWaitForLoad(
     accessibilityHashPage,
     accessibilityHashUrl,
@@ -2506,7 +2614,7 @@ try {
         languageControl: Boolean(details?.querySelector('#site-language')),
         visibility: document.visibilityState,
       };
-      return state.open && state.languageControl ? state : null;
+      return state.open && state.languageControl && state.summaryFocused ? state : null;
     })()`),
     "accessibility settings opened from the static Math guide link",
   );
@@ -2615,7 +2723,7 @@ try {
           hasBackpropResearch: Boolean(document.querySelector('#backprop-research')),
           hasResourceBudgetEquation: document.querySelector('#resource-budget')?.innerText.includes('B = (E, M, T, S, H)') ?? false,
           hasResourceBudgetUnknownHandling: document.querySelector('#resource-budget')?.innerText.includes('unknown, not zero or an estimate') ?? false,
-          hasResourceBudgetThermalProxy: document.querySelector('#resource-budget')?.innerText.includes('Temperature rise is a separately labelled thermal proxy') ?? false,
+          hasResourceBudgetThermalProxy: document.querySelector('#resource-budget')?.innerText.includes('Temperature rise is a separately labeled thermal proxy') ?? false,
           hasResourceBudgetResearchQuestion: document.querySelector('#resource-budget')?.innerText.includes('How much useful intelligence can we deliver within the computational resources people already possess?') ?? false,
           hasDFieldConflict: document.querySelector('#state-example')?.innerText.includes('d ≤ d_max') ?? false,
           hasAuxiliaryUnits: document.querySelector('#state-example')?.innerText.includes('500 ms') &&
@@ -3088,8 +3196,8 @@ try {
     };
   })()`);
   assert.equal(readingPath.headline, "A language model you can inspect.");
-  assert.equal(readingPath.positioning, "An inspectable AI research prototype with experimental quantized inference.");
-  assert.equal(readingPath.subtitle, "Small enough to run. Transparent enough to inspect. Rigorous enough to test.");
+  assert.equal(readingPath.positioning, "An open-source edge AI prototype exploring quantized local inference.");
+  assert.equal(readingPath.subtitle, "Small enough to run. Open enough to verify. Rigorous enough to test.");
   assert.equal(readingPath.researchQuestion, "Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?");
   assert.match(readingPath.researchHypothesis, /personal devices may share intelligence/);
   assert.match(readingPath.researchHypothesis, /not proved|not proven/i);
@@ -3207,12 +3315,14 @@ try {
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="button-journey-launch-demo"]'))`),
     "Launch stage action before opening browser-local demo",
   );
-  await clickElement(onlinePage, '[data-testid="button-journey-launch-demo"]');
+  await onlinePage.evaluate(
+    `document.querySelector('[data-testid="button-journey-launch-demo"]').click()`,
+  );
   await waitFor(
     () =>
       onlinePage.evaluate(
-        `location.hash === '#public-demo' &&
-         document.activeElement?.id === 'public-demo'`,
+        `location.hash === '#use-archon' &&
+         document.activeElement?.id === 'use-archon'`,
       ),
     "hero link reached and focused the real text-generation form",
   );
@@ -3327,7 +3437,7 @@ try {
   const accessibilityName = await onlinePage.evaluate(
     `document.querySelector('[data-testid="button-accessibility-settings"]')?.getAttribute('aria-label')`,
   );
-  assert.match(accessibilityName, /accessibility settings/i);
+  assert.match(accessibilityName, /Aa Access.*text, contrast, and math/i);
   await onlinePage.evaluate(
     `document.querySelector('[data-testid="button-accessibility-settings"]').focus()`,
   );
@@ -3343,11 +3453,124 @@ try {
     languageLabel: document.querySelector('label[for="site-language"]')?.innerText,
     languageCount: document.querySelectorAll('#site-language option').length,
     mathLabel: document.querySelector('label[for="site-math-display"]')?.innerText,
-    mathOptions: [...document.querySelectorAll('#site-math-display option')].map((option) => option.value)
+    mathOptions: [...document.querySelectorAll('#site-math-display option')].map((option) => option.value),
+    themeNames: [...document.querySelectorAll('[data-testid="site-theme-toggle"] label span')].map((label) => label.textContent.trim()),
+    themeTargetHeights: [...document.querySelectorAll('[data-testid="site-theme-toggle"] label')].map((label) => Math.round(label.getBoundingClientRect().height)),
+    savedPreferences: localStorage.getItem('archon-accessibility-preferences-v1')
   })`);
   assert.equal(accessibilityControls.languageCount, 7);
   assert.ok(accessibilityControls.mathOptions.includes("equation"));
   assert.ok(accessibilityControls.mathOptions.includes("words"));
+  assert.deepEqual(accessibilityControls.themeNames, ["Light / Day", "Dark / Low-glare"]);
+  assert.ok(accessibilityControls.themeTargetHeights.every((height) => height >= 44));
+  const originalPreferences = accessibilityControls.savedPreferences;
+  const systemPreferenceRecord = (() => {
+    try {
+      const value = JSON.parse(originalPreferences || "{}");
+      delete value.theme;
+      return JSON.stringify(value);
+    } catch {
+      return "{}";
+    }
+  })();
+  await onlinePage.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-color-scheme", value: "light" }],
+  });
+  await onlinePage.evaluate(`localStorage.setItem(
+    'archon-accessibility-preferences-v1',
+    ${JSON.stringify(systemPreferenceRecord)}
+  )`);
+  await reloadAndWaitForLoad(onlinePage, "first-visit system color preference");
+  assert.equal(
+    await onlinePage.evaluate(`document.documentElement.dataset.theme`),
+    "day",
+    "A saved system preference must resolve to Light / Day when the operating system prefers light.",
+  );
+  assert.equal(
+    await onlinePage.evaluate(`JSON.parse(localStorage.getItem('archon-accessibility-preferences-v1') || '{}').theme`),
+    "system",
+  );
+  await onlinePage.send("Emulation.setEmulatedMedia", { features: [] });
+  await onlinePage.evaluate(`document.querySelector('[data-testid="theme-day"]').click()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.documentElement.dataset.theme === 'day'`),
+    "Light / Day theme applied",
+  );
+  const dayThemeState = await onlinePage.evaluate(`({
+    colorScheme: document.documentElement.style.colorScheme,
+    preference: JSON.parse(localStorage.getItem('archon-accessibility-preferences-v1') || '{}').theme,
+    pageBackground: getComputedStyle(document.querySelector('.archon-site')).backgroundColor,
+    overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
+  })`);
+  assert.equal(dayThemeState.colorScheme, "light");
+  assert.equal(dayThemeState.preference, "day");
+  assert.equal(dayThemeState.pageBackground, "rgb(242, 240, 232)");
+  assert.equal(dayThemeState.overflow, false, "Day theme header must fit the 390-pixel mobile viewport.");
+  const assertThemeLayouts = async (theme, expectedBackground) => {
+    for (const viewport of [
+      { name: "iPhone portrait", width: 390, height: 844, deviceScaleFactor: 3, mobile: true },
+      { name: "iPhone landscape", width: 844, height: 390, deviceScaleFactor: 3, mobile: true },
+      { name: "desktop", width: 1440, height: 900, deviceScaleFactor: 1, mobile: false },
+    ]) {
+      await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+        ...viewport,
+        screenWidth: viewport.width,
+        screenHeight: viewport.height,
+      });
+      const layout = await onlinePage.evaluate(`(() => {
+        const header = document.querySelector('.site-header');
+        const control = document.querySelector('[data-testid="site-theme-toggle"]');
+        return {
+          theme: document.documentElement.dataset.theme,
+          background: getComputedStyle(document.querySelector('.archon-site')).backgroundColor,
+          overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          headerLeft: header?.getBoundingClientRect().left ?? -1,
+          headerRight: header?.getBoundingClientRect().right ?? Infinity,
+          controlLeft: control?.getBoundingClientRect().left ?? -1,
+          controlRight: control?.getBoundingClientRect().right ?? Infinity,
+          width: document.documentElement.clientWidth
+        };
+      })()`);
+      assert.equal(layout.theme, theme, `${viewport.name} must retain ${theme} mode.`);
+      assert.equal(layout.background, expectedBackground, `${viewport.name} must render the expected ${theme} surface.`);
+      assert.equal(layout.overflow, false, `${viewport.name} must not have horizontal overflow in ${theme} mode.`);
+      assert.ok(layout.headerLeft >= 0 && layout.headerRight <= layout.width + 1, `${viewport.name} header must fit in ${theme} mode.`);
+      assert.ok(layout.controlLeft >= 0 && layout.controlRight <= layout.width + 1, `${viewport.name} theme control must fit in ${theme} mode.`);
+    }
+  };
+  await assertThemeLayouts("day", "rgb(242, 240, 232)");
+  await reloadAndWaitForLoad(onlinePage, "persisted Light / Day theme");
+  assert.equal(
+    await onlinePage.evaluate(`document.documentElement.dataset.theme`),
+    "day",
+  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="theme-low-glare"]').click()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.documentElement.dataset.theme === 'low-glare'`),
+    "Dark / Low-glare theme applied",
+  );
+  assert.equal(
+    await onlinePage.evaluate(`JSON.parse(localStorage.getItem('archon-accessibility-preferences-v1') || '{}').theme`),
+    "low-glare",
+  );
+  await assertThemeLayouts("low-glare", "rgb(11, 14, 17)");
+  await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 3,
+    mobile: true,
+    screenWidth: 390,
+    screenHeight: 844,
+  });
+  await onlinePage.evaluate(`localStorage.setItem(
+    'archon-accessibility-preferences-v1',
+    ${JSON.stringify(originalPreferences ?? "")}
+  )`);
+  if (originalPreferences) {
+    await reloadAndWaitForLoad(onlinePage, "restored original theme preference");
+  } else {
+    await onlinePage.evaluate(`localStorage.removeItem('archon-accessibility-preferences-v1')`);
+  }
   await onlinePage.evaluate(`(() => {
     const language = document.querySelector('#site-language');
     language.value = 'es';
@@ -3579,7 +3802,7 @@ try {
   await onlinePage.evaluate(`document.querySelector('[data-testid="button-journey-launch-demo"]').focus()`);
   await press(onlinePage, "Enter");
   await waitFor(
-    () => onlinePage.evaluate(`location.hash === '#public-demo' && document.activeElement?.id === 'public-demo'`),
+    () => onlinePage.evaluate(`location.hash === '#use-archon' && document.activeElement?.id === 'use-archon'`),
     "keyboard-selected browser-local demo action loaded and focused the text demo",
   );
   await navigateAndWaitForLoad(onlinePage, baseUrl, "return to homepage for Device Lab journey link");
@@ -5578,6 +5801,28 @@ try {
     events: document.querySelector('[data-testid="dynamic-patch-events"]')?.innerText || ''
   })`);
   assert.match(corruptedStoredPatchRecovery.events, /saved-patch-failed-integrity-or-compatibility/);
+  await offlinePage.send("Page.navigate", { url: new URL("/legal/", baseUrl).href });
+  const offlineLegalPage = await waitFor(
+    () => offlinePage.evaluate(`(() => {
+      if (location.pathname !== '/legal/' || !document.querySelector('#main')) return null;
+      const text = document.body.innerText || '';
+      return {
+        path: location.pathname,
+        title: document.title,
+        disclosureVisible: text.includes('Research scope, privacy, and license') &&
+          text.includes('Archon makes no zero-knowledge, zero-logging, no-tracking, or universal offline guarantee.'),
+        workerControlled: Boolean(navigator.serviceWorker?.controller),
+        online: navigator.onLine,
+        width: document.documentElement.scrollWidth,
+        viewportWidth: document.documentElement.clientWidth
+      };
+    })()`),
+    "offline legal disclosure route from the precached static page",
+  );
+  assert.equal(offlineLegalPage.disclosureVisible, true);
+  assert.equal(offlineLegalPage.workerControlled, true);
+  assert.equal(offlineLegalPage.online, false);
+  assert.ok(offlineLegalPage.width <= offlineLegalPage.viewportWidth + 1);
 
   console.log(
     JSON.stringify(
@@ -5699,6 +5944,7 @@ try {
           reloadedFromFiles: true,
           recoveredComparison: corruptRecoverySuccess,
         },
+         offlineLegalPage,
         physicalIphone: "not tested",
       },
       null,

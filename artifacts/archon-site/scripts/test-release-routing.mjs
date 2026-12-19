@@ -57,7 +57,7 @@ try {
   }
   assert.ok(ready, `release server did not start: ${stderr}`);
 
-  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse, labsResponse, labsReloadResponse, faviconResponse, mascotResponse] =
+  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse, labsResponse, labsReloadResponse, legalResponse, faviconResponse, mascotResponse] =
     await Promise.all([
       fetch(`${base}/`),
       fetch(`${base}/math/`),
@@ -66,6 +66,7 @@ try {
       fetch(`${base}/evidence/`),
       fetch(`${base}/labs/`),
       fetch(`${base}/labs/`),
+      fetch(`${base}/legal/`),
       fetch(`${base}/favicon.svg`),
       fetch(`${base}/assets/runway-msc-bigfoot-decal-144.webp`),
     ]);
@@ -76,8 +77,16 @@ try {
   assert.equal(evidenceResponse.status, 200);
   assert.equal(labsResponse.status, 200);
   assert.equal(labsReloadResponse.status, 200, "A direct reload of the Device Lab route must return the static page.");
+  assert.equal(legalResponse.status, 200, "The legal and privacy disclosure must have a static route.");
+  const legalNoSlashResponse = await fetch(`${base}/legal`);
+  assert.equal(legalNoSlashResponse.status, 200, "The disclosure must also resolve without a trailing slash.");
   assert.equal(faviconResponse.status, 200, "Math guide favicon must resolve on a direct request.");
   assert.equal(mascotResponse.status, 200, "Static brand artwork must be available to offline routes.");
+  const offlineManifestResponse = await fetch(`${base}/precache-manifest.json`);
+  assert.equal(offlineManifestResponse.status, 200, "The offline manifest must be served.");
+  const offlineManifest = await offlineManifestResponse.json();
+  assert.ok(offlineManifest.files.includes("legal/index.html"), "The disclosure page must be precached for offline reading.");
+  assert.ok(offlineManifest.files.includes("site-theme.css"), "The shared theme stylesheet must be precached.");
   assert.match(faviconResponse.headers.get("content-type") ?? "", /image\/svg\+xml/);
   assert.match(mascotResponse.headers.get("content-type") ?? "", /image\/webp/);
   const socialImageResponse = await fetch(`${base}/assets/runway-msc-bigfoot-social.webp`);
@@ -91,12 +100,13 @@ try {
   assert.match(homeHtml, /property="og:image:height" content="680"/);
   assert.match(homeHtml, /name="twitter:image" content="https:\/\/archon-llm\.replit\.app\/assets\/runway-msc-bigfoot-social\.webp"/);
   assert.notEqual(homeHtml, await mathResponse.clone().text());
-  const [mathHtml, researchHtml, evidenceHtml, labsHtml, labsReloadHtml] = await Promise.all([
+  const [mathHtml, researchHtml, evidenceHtml, labsHtml, labsReloadHtml, legalHtml] = await Promise.all([
     mathResponse.text(),
     researchResponse.text(),
     evidenceResponse.text(),
     labsResponse.text(),
     labsReloadResponse.text(),
+    legalResponse.text(),
   ]);
   assert.match(mathHtml, /Battery is Truth — Resource Budget/);
   assert.match(mathHtml, /rel="icon" type="image\/svg\+xml" href="\.\.\/favicon\.svg"/);
@@ -117,6 +127,9 @@ try {
   assert.match(labsHtml, /Offline model bench/);
   assert.match(labsHtml, /Dynamic Patching · experimental V0\.1/);
   assert.match(labsHtml, /id="offline-phone-slice-01"/);
+  assert.match(legalResponse.headers.get("content-type") ?? "", /text\/html/);
+  assert.match(legalHtml, /Research scope, privacy, and license/);
+  assert.match(legalHtml, /no zero-knowledge, zero-logging, no-tracking, or universal offline guarantee/);
   assert.match(labsHtml, /data-testid="offline-phone-slice-static"/);
   assert.match(labsHtml, /archon\.triangle\.v1/);
   assert.match(labsHtml, /HYPOTHESIZED/);

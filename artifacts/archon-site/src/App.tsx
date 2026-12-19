@@ -17,6 +17,7 @@ import { RaggedCpuBenchmark } from '@/components/ragged-cpu-benchmark';
 import { WebGpuForwardLab } from '@/components/webgpu-forward-lab';
 import { SiteSearch } from '@/components/site-search';
 import { siteRouteCopy } from '@/components/site-route-copy';
+import { MicroCorrectnessProposal } from '@/components/micro-correctness-proposal';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -568,6 +569,7 @@ function RouteFooter({ currentPage }: { currentPage: MainPage }) {
         <a className="footer-link min-h-11" href={evidencePageUrl} aria-current={currentPage === "evidence" ? "page" : undefined}>{text.evidence}</a>
         <a className="footer-link min-h-11" href={labsPageUrl} aria-current={currentPage === "labs" ? "page" : undefined}>{text.labs}</a>
         <a className="footer-link min-h-11" href={mathReferenceUrl} aria-current={currentPage === "math" ? "page" : undefined}>{text.math}</a>
+        <a className="footer-link min-h-11" href={`${import.meta.env.BASE_URL}legal/`}>Research &amp; privacy limits</a>
       </nav>
     </footer>
   );
@@ -690,6 +692,7 @@ function ResearchPage() {
             {text.evidenceLanguageScope}
           </p>
         </section>
+        <MicroCorrectnessProposal />
         <nav
           className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12"
           aria-label="Dated evidence index, newest first"
@@ -698,6 +701,7 @@ function ResearchPage() {
           <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-morgan-yellow">{text.latestCheckpoints}</h2>
             <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#archon-micro-correctness-tuning-2026-12-19">19 Dec · Archon Micro correctness proposal</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portal-production-polish-2026-12-18">18 Dec · Portal production-polish audit</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portfolio-test-count-audit">17 Dec · Portfolio test-count audit</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-16-correctness-audit">16 Dec · Correctness audit</a></li>
@@ -710,6 +714,7 @@ function ResearchPage() {
                 {text.allCheckpoints}
               </summary>
               <ol className="grid gap-x-5 gap-y-1 pt-2 text-sm sm:grid-cols-2">
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#archon-micro-correctness-tuning-2026-12-19">19 Dec · Archon Micro correctness proposal</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portal-production-polish-2026-12-18">18 Dec · Portal production-polish audit</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portal-presentation-2026-12-17">17 Dec · Portal presentation</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portfolio-test-count-audit">17 Dec · Portfolio test-count audit</a></li>
@@ -3479,6 +3484,7 @@ function AppContent() {
               <a className="footer-link" href={evidencePageUrl}>Research &amp; testing</a>
               <a className="footer-link" href={labsPageUrl}>Device lab</a>
               <a className="footer-link" href={mathReferenceUrl}>Math guide</a>
+              <a className="footer-link" href={`${import.meta.env.BASE_URL}legal/`}>Research &amp; privacy limits</a>
             </nav>
           </div>
           <details className="border-b border-morgan-line py-3">
@@ -3493,7 +3499,7 @@ function AppContent() {
               <a className="footer-link" href={repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight className="ml-1 inline" size={16} /></a>
             </nav>
           </details>
-          <div className="flex flex-col gap-2 pt-5 text-sm text-morgan-muted sm:flex-row sm:items-center sm:justify-between"><span>Archon is agentic software in development; its language model is one component.</span><span className="inline-flex items-center gap-2"><Check size={16} /> Preview prompts are not stored or logged.</span></div>
+          <div className="flex flex-col gap-2 pt-5 text-sm text-morgan-muted sm:flex-row sm:items-center sm:justify-between"><span>Archon is agentic software in development; its language model is one component.</span><a className="footer-link" href={`${import.meta.env.BASE_URL}legal/`}>Read privacy, storage, and research limits</a></div>
           <p className="mt-4 max-w-3xl text-sm leading-5 text-morgan-muted">Morgan artwork is owner-provided brand art for the developers behind Archon; it does not imply a legal entity. Project status is stated as documented, not as a performance or capability claim.</p>
         </div>
       </footer>

@@ -689,8 +689,8 @@ assert.ok(
   "Static homepage must link its direct UTF-8 pilot result to the explainer.",
 );
 assert.ok(
-  landing.indexOf('id="static-evidence"') < landing.indexOf("ARCHON_LEARN_JOURNEY_STATIC"),
-  "No-JS homepage must show dated evidence before the learning journey.",
+  landing.indexOf("ARCHON_LEARN_JOURNEY_STATIC") < landing.indexOf('id="static-evidence"'),
+  "No-JS homepage must keep the learning journey before the later historical evidence card.",
 );
 assert.match(landing, /static-skip-link/);
 assert.match(landing, /static-mascot/);
@@ -946,7 +946,8 @@ assert.match(math, /href="#accessibility-controls">Aa Access/);
 const mathHeaderNavigation = math.match(/<nav class="site-nav" aria-label="Archon sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
 assert.equal([...mathHeaderNavigation.matchAll(/<a\b/g)].length, 4, "Math must keep four route links beside the brand.");
 assert.match(math, /class="site-nav"[\s\S]*?<a href="\.\/" aria-current="page">Math guide<\/a>/);
-assert.match(math, /<a class="access-link" href="#accessibility-controls">Aa Access<\/a>/);
+assert.match(math, /<a\b[^>]*class="access-link"[^>]*>Aa Access<\/a>/);
+assert.match(math, /class="access-link"[^>]*aria-label="Aa Access[^"]*"[^>]*href="#accessibility-controls"|class="access-link"[^>]*href="#accessibility-controls"[^>]*aria-label="Aa Access[^"]*"/);
 assert.match(math, /\.site-nav a\[aria-current="page"\]\s*\{[^}]*border-color:\s*var\(--lime\)/);
 assert.match(math, /id="dynamic-ragged-tensors"/);
 assert.match(math, /Dynamic-length ragged tensors \(proposed reference\)/);
@@ -969,9 +970,9 @@ assert.match(manifestWriter, /assets\/runway-msc-bigfoot-decal-144\.webp/);
 assert.doesNotMatch(manifestWriter, /evidenceRouteHtml/, "The offline build must preserve separate static Research and Evidence pages.");
 assert.doesNotMatch(manifestWriter, /researchSource/, "The offline build must not overwrite static Evidence with the Research route.");
 assert.match(manifestWriter, /for \(const route of \["research", "evidence", "labs"\]\)/);
-assert.match(routeCopyRenderer, /Rendered shared route copy/);
-assert.match(appSource, /routeCopy\.research\.pageTitle/);
-assert.match(appSource, /routeCopy\.labs\.runtimePublicBpe/);
+assert.match(routeCopyRenderer, /release-route-copy\.json/);
+assert.match(appSource, /'\/evidence\/':\s*\{\s*title: 'Archon Research & testing'/);
+assert.match(appSource, /'\/labs\/':\s*\{\s*title: 'Archon Device Lab'/);
 assert.match(accessibilitySettings, /id="accessibility-settings"/);
 assert.match(accessibilitySettings, /openFromHash/);
 for (const [key, value] of [

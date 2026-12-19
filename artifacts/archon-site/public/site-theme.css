@@ -1,0 +1,274 @@
+:root {
+  color-scheme: dark;
+  --reader-page: #09272b;
+  --reader-panel: #10363b;
+  --reader-ink: #f3ecd7;
+  --reader-muted: #c0c8c6;
+  --reader-line: #36565a;
+  --reader-link: #79d5cf;
+  --reader-focus: #d1dc72;
+}
+
+html[data-theme="day"] {
+  color-scheme: light;
+  --reader-page: #f2f0e8;
+  --reader-panel: #faf8f1;
+  --reader-ink: #242a27;
+  --reader-muted: #4b534f;
+  --reader-line: #aeb4ad;
+  --reader-link: #075e68;
+  --reader-focus: #635b1d;
+  --black: #f2f0e8;
+  --panel: #faf8f1;
+  --cream: #242a27;
+  --muted: #4b534f;
+  --teal: #075e68;
+  --coral: #873c35;
+  --lime: #635b1d;
+  --line: #aeb4ad;
+  --link: #075e68;
+}
+
+html[data-theme="low-glare"] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) {
+    color-scheme: light;
+    --reader-page: #f2f0e8;
+    --reader-panel: #faf8f1;
+    --reader-ink: #242a27;
+    --reader-muted: #4b534f;
+    --reader-line: #aeb4ad;
+    --reader-link: #075e68;
+    --reader-focus: #635b1d;
+    --black: #f2f0e8;
+    --panel: #faf8f1;
+    --cream: #242a27;
+    --muted: #4b534f;
+    --teal: #075e68;
+    --coral: #873c35;
+    --lime: #635b1d;
+    --line: #aeb4ad;
+    --link: #075e68;
+  }
+
+  html:not([data-theme]) body {
+    background-color: var(--reader-page) !important;
+    color: var(--reader-ink) !important;
+  }
+}
+
+html[data-high-contrast="high"] {
+  --reader-page: #000000;
+  --reader-panel: #050505;
+  --reader-ink: #ffffff;
+  --reader-muted: #ffffff;
+  --reader-line: #ffffff;
+  --reader-link: #a8f5ff;
+  --reader-focus: #ffff00;
+}
+
+html[data-theme="day"][data-high-contrast="high"] {
+  color-scheme: light;
+  --reader-page: #ffffff;
+  --reader-panel: #ffffff;
+  --reader-ink: #000000;
+  --reader-muted: #111111;
+  --reader-line: #000000;
+  --reader-link: #004b59;
+  --reader-focus: #473f00;
+  --black: #ffffff;
+  --panel: #ffffff;
+  --cream: #000000;
+  --muted: #111111;
+  --teal: #004b59;
+  --coral: #720000;
+  --lime: #473f00;
+  --line: #000000;
+  --link: #004b59;
+}
+
+html[data-theme="low-glare"][data-high-contrast="high"] {
+  color-scheme: dark;
+  --black: #000000;
+  --panel: #050505;
+  --cream: #ffffff;
+  --muted: #ffffff;
+  --teal: #a8f5ff;
+  --coral: #ffb0a6;
+  --lime: #ffff00;
+  --line: #ffffff;
+  --link: #a8f5ff;
+}
+
+body { color: var(--reader-ink); }
+
+.static-route-page {
+  background-color: var(--reader-page);
+  color: var(--reader-ink);
+}
+
+#route-reading { color: var(--reader-ink); }
+
+.static-reader {
+  background: var(--reader-page) !important;
+  color: var(--reader-ink) !important;
+}
+
+.static-reader a,
+#route-reading a,
+.route-footer a,
+.static-footer a {
+  color: var(--reader-link);
+}
+
+.static-reader :focus-visible,
+#route-reading :focus-visible,
+.route-footer :focus-visible,
+.static-footer :focus-visible {
+  outline-color: var(--reader-focus);
+}
+
+.route-footer,
+.static-footer,
+.static-site-header {
+  color: var(--reader-ink);
+}
+
+#route-reading .panel,
+#route-reading .card,
+#route-reading details,
+.legal-page section {
+  border-color: var(--reader-line);
+  background-color: var(--reader-panel);
+  color: var(--reader-ink);
+}
+
+html[data-theme="day"] :where(#root, #route-reading, .static-site-header, .route-footer, .static-footer) {
+  background-color: var(--reader-page) !important;
+  color: var(--reader-ink) !important;
+}
+
+html[data-theme="day"] body {
+  background-color: var(--reader-page) !important;
+  color: var(--reader-ink) !important;
+}
+
+html[data-theme="day"] :where(#route-reading, .static-reader) :where(
+  section,
+  article,
+  aside,
+  details,
+  .panel,
+  .card,
+  .route-footer,
+  .table-scroll,
+  .traceability-table-region,
+  .site-search,
+  .site-search-content
+) {
+  border-color: var(--reader-line) !important;
+  background-color: var(--reader-panel) !important;
+  color: var(--reader-ink) !important;
+}
+
+html[data-theme="day"] #route-reading :where(h1, h2, h3, h4, strong, th, dt, summary),
+html[data-theme="day"] .static-reader :where(h1, h2, h3, h4, strong, th, dt, summary) {
+  color: var(--reader-ink);
+}
+
+html[data-theme="day"] #route-reading :where(p, li, td, dd, figcaption),
+html[data-theme="day"] .static-reader :where(p, li, td, dd, figcaption) {
+  color: var(--reader-muted);
+}
+
+html[data-theme="day"] #route-reading :where(input, select, textarea, pre, code),
+html[data-theme="day"] .static-reader :where(input, select, textarea, pre, code) {
+  border-color: var(--reader-line);
+  background-color: var(--reader-panel);
+  color: var(--reader-ink);
+}
+
+html[data-theme="day"] .equation-region,
+html[data-theme="day"] .table-region {
+  border-color: var(--reader-line);
+  background: var(--reader-panel);
+}
+
+html[data-theme="day"] .site-theme-toggle label {
+  border-color: var(--reader-line);
+  background: var(--reader-panel);
+  color: var(--reader-ink);
+}
+
+.site-theme-toggle[data-static-theme-toggle] {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.2rem;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.site-theme-toggle[data-static-theme-toggle] label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--reader-line);
+  border-radius: 0.2rem;
+  padding: 0.35rem 0.45rem;
+  background: var(--reader-panel);
+  color: var(--reader-ink);
+  cursor: pointer;
+  font: 650 0.76rem/1.15 system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.site-theme-toggle[data-static-theme-toggle] input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--reader-focus);
+}
+
+.site-theme-toggle[data-static-theme-toggle] label:focus-within {
+  outline: 3px solid var(--reader-focus);
+  outline-offset: 3px;
+}
+
+.site-theme-toggle[data-static-theme-toggle] label.is-selected {
+  border-color: var(--reader-focus);
+  box-shadow: inset 0 -2px var(--reader-focus);
+}
+
+.site-theme-toggle[data-static-theme-toggle] label.is-selected input {
+  accent-color: var(--reader-focus);
+}
+
+.site-theme-toggle[data-static-theme-toggle][hidden] {
+  display: none;
+}
+
+html[data-text-size="large"] :where(.static-reader, #route-reading, .legal-page) {
+  font-size: 1.125rem;
+}
+
+html[data-high-contrast="high"] :where(.static-reader, #route-reading, .legal-page) {
+  color: var(--reader-ink);
+}
+
+html[data-high-contrast="high"] :where(.static-reader, #route-reading, .legal-page) :where(a, h1, h2, h3, h4, strong, th, dt) {
+  color: var(--reader-link);
+}
+
+@media (max-width: 520px) {
+  .site-theme-toggle[data-static-theme-toggle] label {
+    gap: 0.22rem;
+    padding-inline: 0.36rem;
+    font-size: 0.7rem;
+  }
+}

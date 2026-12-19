@@ -207,8 +207,8 @@ assert.ok(
   "The homepage must preserve the owner’s conversation-first invitation",
 );
 assert.match(appSource, /A language model you can inspect\./);
-assert.match(appSource, /An inspectable AI research prototype with experimental quantized inference\./);
-assert.match(appSource, /Small enough to run\. Transparent enough to inspect\. Rigorous enough to test\./);
+assert.match(appSource, /An open-source edge AI prototype exploring quantized local inference\./);
+assert.match(appSource, /Small enough to run\. Open enough to verify\. Rigorous enough to test\./);
 assert.match(appSource, /Research & testing/);
 assert.match(appSource, /link-header-research-testing/);
 assert.match(researchRoundsSource, /id="research-testing"/);
