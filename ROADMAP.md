@@ -7,7 +7,10 @@ not silently decide the math.
 
 See [December 19 Research and Testing](docs/research/2026-12-19-research-and-testing.md)
 for the implementation order, two research tracks, GitHub ownership,
-Replit validation gates, and measured mechanics evidence. The December 13
+Replit validation gates, and measured mechanics evidence. Quantum Needle of
+Edge AI is the research direction: minimum viable model size, independently
+verified correctness, measured resource use and human authority. Advancement
+is evidence-gated, with no calendar deadlines. The December 13
 plan below remains historical, including the locked 55-checkpoint queue
 and proposed hybrid seeds. This new roadmap does not itself authorize training,
 architecture scaling, final holdout access, or deployment.

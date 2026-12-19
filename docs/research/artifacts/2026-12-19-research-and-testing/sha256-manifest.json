@@ -2,14 +2,14 @@
   "base_commit": "33e4df396aa73e5eb991d49d9dd937788b76f1c9",
   "files": [
     {
-      "bytes": 14135,
+      "bytes": 14353,
       "path": "ROADMAP.md",
-      "sha256": "eb078081d9139667347534cfb4de9b2354d8fc7ad99284136bf7d6ecf2f691ec"
+      "sha256": "ecfa9c17f827408832063fdcc56e0cd61812b9f8d3b07e4ccdaff1bb74112760"
     },
     {
-      "bytes": 14760,
+      "bytes": 21682,
       "path": "docs/research/2026-12-19-research-and-testing.md",
-      "sha256": "8f952f21f1ea35bb4ab67330a458aa1f1b33acc7f6233e94ffbf10a18fe7b37f"
+      "sha256": "d8d19d3ded0fa4059e273997cdfd57a44d2a1454a867231fbef158901912e0e1"
     },
     {
       "bytes": 4663,

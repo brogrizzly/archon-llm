@@ -11,6 +11,116 @@ is merged. The [six-seed update PR #7](https://github.com/brogrizzly/archon-llm/
 was open when inspected. This change is independent of that PR; reconcile
 both non-destructively before execution. No assumption about Replit state.
 
+## Research direction: Quantum Needle of Edge AI
+
+**Owner's mission:** Build the smallest practical intelligence capable of
+delivering verifiable, resource-efficient results at the edge, under human
+authority. Minimum intelligence. Maximum precision. Battery is truth.
+Assimilate before you accumulate.
+
+“Quantum Needle” is the project's research metaphor for computational
+precision and density. It does not describe quantum hardware, quantum
+algorithms, quantum advantage, a proven product capability, or a new model
+release. The aim is narrow, dependable competence on ordinary consumer
+hardware, not general-purpose scale for its own sake. A smaller candidate
+that achieves the same independently measured correctness with less resource
+use is preferable; this is a falsifiable research hypothesis, not a finding.
+
+| Conventional scaling emphasis | Quantum Needle research emphasis |
+| --- | --- |
+| Increasing parameter count | Minimum viable parameter budget |
+| Broad knowledge | Defined task competence and abstention |
+| Cloud execution | Local-first consumer-device research |
+| More computation | Correct answers per unit of resource |
+| Probabilistic answers alone | Independent deterministic evaluation and bounded validation |
+| Resource use as secondary | Battery, memory and thermal limits as design constraints |
+
+### Architecture research boundary
+
+Study the existing direct UTF-8 path and a BLT-inspired adaptive patch path
+as alternatives, then evaluate compact Archon Micro probabilistic proposals.
+MathCore independently validates only its supported scope; ProofGate enforces
+documented authorization boundaries; Ledger records approved evidence and
+humans retain final authority. This is the intended conceptual arrangement,
+not an implemented hybrid system or a change to Anchor mathematics, real G4LO
+product, or public inference path. Never count a deterministic correction
+or rejection as a correct raw neural answer.
+
+### Measurement contract
+
+Report raw exact task accuracy and independently verified assisted outcomes
+separately; include JSON validity, abstention sensitivity and false abstention,
+coverage, accepted-correct and accepted-incorrect counts. Report per-seed
+values, sample counts, variation, task level and OOD operand/template split.
+Keep development, replication and untouched final partitions distinct.
+Never publish or persist private prompts or raw outputs beyond existing
+approved artifact policy.
+
+| Resource/correctness measure | Definition and units |
+| --- | --- |
+| Exact accuracy | correct raw completions / eligible prompts; include denominator and percent |
+| Accuracy per million parameters | raw accuracy in percentage points / (actual parameter count / 1,000,000) |
+| Accuracy per MB | raw accuracy in percentage points / (measured model-file bytes / 1,000,000); state encoding and include runtime footprint separately |
+| Correct answers per joule | exact correct raw completions / directly measured energy in joules for the declared workload |
+| Time per correct answer | total timed workload seconds / correct raw completions; report individual latency distribution separately |
+| Memory and thermal | observed peak bytes, measurement method, physical surface or sensor temperature when available; never substitute model-file size for peak memory |
+| Training exposure | optimization steps, unique examples, total tokens/bytes and supervised labels; distinguish training from inference resource measurements |
+
+Missing or zero denominators are N/A; missing physical or device readings
+are null/unknown, not zero. State device, runtime, workload, warm/cold cache,
+instrumentation and uncertainty; no energy claim from parameter count,
+elapsed time or storage size. Report baseline and candidate under equivalent
+conditions, including failures, abstention and rejected outputs. Raw and
+assisted resource measurements use separately declared workloads.
+
+Synthetic worked example (illustration only, not an Archon result):
+a 250,000-parameter candidate answering 50/100 correctly has 50% raw exact
+accuracy and 200 percentage points per million parameters. If its measured
+file size were 1,000,000 bytes, its accuracy density would be 50 percentage
+points/MB. If 100 prompts consumed a measured 25 J over 20 s, the ratios
+would be 2 correct answers/J and 0.4 s/correct answer. No such measurements
+are asserted for Archon. These density ratios complement, never replace,
+absolute correctness, workload and coverage.
+
+### Refinement gates — no calendar deadlines
+
+Advance based on reproducible evidence and human review, not scheduled
+dates. Keep the Dec 19 title as a checkpoint identity only.
+
+1. Reconcile repository state and validate the isolated runner; establish the
+   16/16 overfit sanity gate before authorizing generalization experiments.
+2. Compare pinned BPE and direct UTF-8 under both full and answer-only loss.
+   Retain development seeds 44/55/66 and replication seeds 77/88/99;
+   track actual exposure. Separate formatting, arithmetic and abstention;
+   establish simple arithmetic first, then JSON, supported geometry and
+   insufficient-information cases. Reserve OOD operand ranges and templates.
+3. Treat raw diagnostic milestones 0 → 10 → 50 → 90 → 99 correct out of 100
+   as proposed targets, not results, automatic approvals, or final-test
+   criteria. Tune learning rates fairly across parameter budgets, freeze
+   configurations before replication, and preserve failures. If a gate fails,
+   investigate instead of adding parameters.
+4. Run controlled direct-byte vs learned BLT-inspired research using
+   77/88/99/101/111; compare unassisted and independently reviewed outputs
+   without additional retraining for review-only arms. Establish patch and
+   latent causality, actual resource costs and supported MathCore behavior.
+5. Once a meaningful trained F32 correctness floor (proposed 50/100 diagnostic)
+   is reached and verified, compare matched F32, INT8-stored and block-only
+   INT8 checkpoints. Quantization agreement alone is not quality or efficiency.
+6. Validate the selected candidate on actual iPhone hardware through D001.
+   Publish measured, commit-linked evidence and website tables only after
+   release, privacy and accessibility checks. Keep physical measurements
+   unknown until observed. Keep the 2B candidate unapproved.
+
+Conserve Replit credits: GitHub/ChatGPT implementation and bounded verification
+first; Replit independently validates reviewed commits and executes only
+registered, explicitly authorized runs when available. No date or duration
+is assigned to any gate; failing or blocked gates remain open.
+
+This direction addendum is documentation only: no model changes, new
+experimental results, legal/privacy certification, or deployment. Its
+hypothesis and metric definitions are proposed; the existing 63-test
+mechanical result below is historical, not a rerun for this addendum.
+
 ## Objective
 
 Make Archon correct before scaling or claiming quantization efficiency.
