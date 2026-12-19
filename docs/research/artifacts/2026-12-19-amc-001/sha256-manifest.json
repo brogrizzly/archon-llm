@@ -1,0 +1,66 @@
+{
+  "base_commit": "48bcaeb3daf4d067c9c6e9cbedf0aff840f7dadc",
+  "files": [
+    {
+      "bytes": 9169,
+      "path": "archon/micro_correctness.py",
+      "sha256": "ba4bf5748271db162a1a3b849389455cd8cc73aac5ee4c928a469b22e905c51f"
+    },
+    {
+      "bytes": 5426,
+      "path": "archon/tests/test_micro_correctness.py",
+      "sha256": "765075babee7eda5244f6e3595e14fb1ea6691786dd5db82c470b5870630b967"
+    },
+    {
+      "bytes": 2633,
+      "path": "archon/audit_micro_historical_overlap.py",
+      "sha256": "8068fd4c86289c8ec33deff0d30413d9a0fe70dd8e17c985f979b55c4ab3f285"
+    },
+    {
+      "bytes": 1534,
+      "path": "archon/configs/amc-001-draft.json",
+      "sha256": "527e072a79ded17289dfa8ad6f6c2153e61e0665c89aebaaa78d8ddda3434f37"
+    },
+    {
+      "bytes": 11206,
+      "path": "docs/research/2026-12-19-archon-micro-correctness-tuning.md",
+      "sha256": "18ba8f7138b0659b11b9c8287b83b82dc686126fd5b521ad3facf42484f6a5d4"
+    },
+    {
+      "bytes": 2070,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/dev_length.jsonl",
+      "sha256": "e70ae041623eb746519fc4a23480532c9231bbee5bf5c5c9d861b4c7b410e77a"
+    },
+    {
+      "bytes": 4966,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/dev_pair.jsonl",
+      "sha256": "4288847d5ddfc6a3b993f0a34bb557475900734b67b44d3bf8c32450b23a232f"
+    },
+    {
+      "bytes": 17624,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/dev_template.jsonl",
+      "sha256": "d603da5b0c629a7ab6cc9fb613bb979e0a823466c218f42c42bab41634c0f86e"
+    },
+    {
+      "bytes": 413,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/historical-overlap.json",
+      "sha256": "89f87fffd475b869a47561dd223e431fe761a3c58015d3a8a483934bf7418a68"
+    },
+    {
+      "bytes": 3192,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/overfit.jsonl",
+      "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c"
+    },
+    {
+      "bytes": 4352,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/preflight.json",
+      "sha256": "57abdc3d66343280f669abc1a7e46a0733ae4b664f5b2c183fe8d490e1aa4c30"
+    },
+    {
+      "bytes": 16419,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/train.jsonl",
+      "sha256": "58d09f04e3893bb64345e7f61bedc0b51a9864e00c3c59ebada56df556dcdc62"
+    }
+  ],
+  "schema": "archon.amc-001.hashes.v1"
+}

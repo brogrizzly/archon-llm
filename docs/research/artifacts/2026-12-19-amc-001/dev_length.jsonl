@@ -1,0 +1,10 @@
+{"category":"addition","id":"dev_length-addition-000","operands":[10,20],"prompt":"Q: 10 + 20 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"dev_length","target":"30","template":"equation"}
+{"category":"addition","id":"dev_length-addition-001","operands":[11,21],"prompt":"Q: 11 + 21 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"dev_length","target":"32","template":"equation"}
+{"category":"addition","id":"dev_length-addition-002","operands":[12,22],"prompt":"Q: 12 + 22 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"dev_length","target":"34","template":"equation"}
+{"category":"addition","id":"dev_length-addition-003","operands":[13,23],"prompt":"Q: 13 + 23 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"dev_length","target":"36","template":"equation"}
+{"category":"addition","id":"dev_length-addition-004","operands":[14,24],"prompt":"Q: 14 + 24 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"dev_length","target":"38","template":"equation"}
+{"category":"addition","id":"dev_length-addition-005","operands":[15,25],"prompt":"Q: 15 + 25 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"dev_length","target":"40","template":"equation"}
+{"category":"addition","id":"dev_length-addition-006","operands":[16,26],"prompt":"Q: 16 + 26 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"dev_length","target":"42","template":"equation"}
+{"category":"addition","id":"dev_length-addition-007","operands":[17,27],"prompt":"Q: 17 + 27 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"dev_length","target":"44","template":"equation"}
+{"category":"addition","id":"dev_length-addition-008","operands":[18,28],"prompt":"Q: 18 + 28 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"dev_length","target":"46","template":"equation"}
+{"category":"addition","id":"dev_length-addition-009","operands":[19,29],"prompt":"Q: 19 + 29 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"dev_length","target":"48","template":"equation"}

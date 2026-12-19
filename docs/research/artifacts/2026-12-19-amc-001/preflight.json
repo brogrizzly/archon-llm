@@ -1,0 +1,167 @@
+{
+  "abstention_accuracy": null,
+  "accuracy": null,
+  "battery": null,
+  "codec_preflight": {
+    "bpe_merge_count": 62,
+    "codecs": {
+      "pinned_bpe": {
+        "splits": {
+          "dev_length": {
+            "answer_suffix_labels_one_pass": 40,
+            "examples": 10,
+            "max_framed_tokens": 20,
+            "next_token_labels_one_pass": 190
+          },
+          "dev_pair": {
+            "answer_suffix_labels_one_pass": 91,
+            "examples": 25,
+            "max_framed_tokens": 18,
+            "next_token_labels_one_pass": 416
+          },
+          "dev_template": {
+            "answer_suffix_labels_one_pass": 284,
+            "examples": 85,
+            "max_framed_tokens": 24,
+            "next_token_labels_one_pass": 1459
+          },
+          "overfit": {
+            "answer_suffix_labels_one_pass": 48,
+            "examples": 16,
+            "max_framed_tokens": 17,
+            "next_token_labels_one_pass": 256
+          },
+          "train": {
+            "answer_suffix_labels_one_pass": 284,
+            "examples": 85,
+            "max_framed_tokens": 18,
+            "next_token_labels_one_pass": 1389
+          }
+        },
+        "vocab_size": 320
+      },
+      "utf8_bytes": {
+        "splits": {
+          "dev_length": {
+            "answer_suffix_labels_one_pass": 40,
+            "examples": 10,
+            "max_framed_tokens": 20,
+            "next_token_labels_one_pass": 190
+          },
+          "dev_pair": {
+            "answer_suffix_labels_one_pass": 91,
+            "examples": 25,
+            "max_framed_tokens": 18,
+            "next_token_labels_one_pass": 416
+          },
+          "dev_template": {
+            "answer_suffix_labels_one_pass": 284,
+            "examples": 85,
+            "max_framed_tokens": 28,
+            "next_token_labels_one_pass": 1799
+          },
+          "overfit": {
+            "answer_suffix_labels_one_pass": 48,
+            "examples": 16,
+            "max_framed_tokens": 20,
+            "next_token_labels_one_pass": 280
+          },
+          "train": {
+            "answer_suffix_labels_one_pass": 284,
+            "examples": 85,
+            "max_framed_tokens": 20,
+            "next_token_labels_one_pass": 1419
+          }
+        },
+        "vocab_size": 258
+      }
+    },
+    "digit_containing_bpe_merges": 0,
+    "digit_probe_ids": {
+      "123": [
+        256,
+        49,
+        50,
+        51,
+        257
+      ],
+      "12345": [
+        256,
+        49,
+        50,
+        51,
+        52,
+        53,
+        257
+      ],
+      "42": [
+        256,
+        52,
+        50,
+        257
+      ]
+    },
+    "fixture_rows_compared": 221,
+    "identical_full_token_sequences": 118
+  },
+  "energy": null,
+  "experiment": "AMC-001",
+  "final_test_generated": false,
+  "fixtures": {
+    "dev_length": {
+      "bytes": 2070,
+      "categories": {
+        "addition": 10
+      },
+      "count": 10,
+      "sha256": "e70ae041623eb746519fc4a23480532c9231bbee5bf5c5c9d861b4c7b410e77a"
+    },
+    "dev_pair": {
+      "bytes": 4966,
+      "categories": {
+        "addition": 25
+      },
+      "count": 25,
+      "sha256": "4288847d5ddfc6a3b993f0a34bb557475900734b67b44d3bf8c32450b23a232f"
+    },
+    "dev_template": {
+      "bytes": 17624,
+      "categories": {
+        "addition": 75,
+        "recognition": 10
+      },
+      "count": 85,
+      "sha256": "d603da5b0c629a7ab6cc9fb613bb979e0a823466c218f42c42bab41634c0f86e"
+    },
+    "overfit": {
+      "bytes": 3192,
+      "categories": {
+        "addition": 8,
+        "recognition": 8
+      },
+      "count": 16,
+      "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c"
+    },
+    "train": {
+      "bytes": 16419,
+      "categories": {
+        "addition": 75,
+        "recognition": 10
+      },
+      "count": 85,
+      "sha256": "58d09f04e3893bb64345e7f61bedc0b51a9864e00c3c59ebada56df556dcdc62"
+    }
+  },
+  "heldout_test_used": false,
+  "inference_calls": 0,
+  "json_validity": null,
+  "mathcore_disposition": "not_invoked",
+  "optimizer_steps": 0,
+  "physical_device": null,
+  "pinned_bpe_sha256": "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137",
+  "proofgate_disposition": "not_invoked",
+  "schema": "archon.amc-001.preflight.v1",
+  "status": "draft-fixture-preflight-only",
+  "thermal": null,
+  "training_authorized": false
+}
