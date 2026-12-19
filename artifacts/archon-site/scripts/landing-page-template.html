@@ -77,7 +77,7 @@
   .static-reader .support-project-details summary { display: flex; align-items: center; color: #79d5cf; text-decoration: underline; text-underline-offset: .2em; }
   .static-reader .support-project-details summary:focus-visible, .static-reader .latest-status-details summary:focus-visible, .static-reader .static-footer summary:focus-visible { outline: 3px solid #d1dc72; outline-offset: 3px; }
   .static-reader .latest-status-details { border: 1px solid #36565a; padding: .75rem 1rem; background: #091e26; }
-  .static-reader .tuna-checkpoint { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); align-items: center; gap: 1rem; margin-top: 1rem; border: 1px solid #547984; border-left: 4px solid #d1dc72; padding: .85rem; background: #0b292e; }
+  .static-reader .tuna-checkpoint { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); align-items: center; gap: 1rem; margin-top: 1rem; border: 1px solid #547984; border-left: 4px solid #d1dc72; padding: .85rem; background: #0b292e; }
   .static-reader .tuna-checkpoint-art { min-width: 0; margin: 0; border: 1px solid #547984; padding: .3rem; background: #0b0e11; }
   .static-reader .tuna-checkpoint-art img { display: block; width: 100%; height: auto; }
   .static-reader .tuna-checkpoint-art figcaption { padding: .4rem .2rem .1rem; color: #d1dc72; font: .72rem/1.45 ui-monospace, monospace; }
@@ -130,7 +130,7 @@
   .static-reader figure img { display: block; width: 100%; height: auto; }
   @media (max-width: 767px) { .static-reader h1 { font-size: clamp(2.2rem, 8.8vw, 2.8rem); } }
   @media (max-width: 600px) { .static-reader .current-update-intro { grid-template-columns: minmax(0, 1fr); } .static-reader .december-update-figure { max-width: min(100%, 18rem); } }
-  @media (max-width: 600px) { .static-reader .tuna-checkpoint { grid-template-columns: minmax(0, 1fr); } .static-reader .tuna-checkpoint-art { width: min(100%, 24rem); } }
+  @media (max-width: 600px) { .static-reader .tuna-checkpoint { grid-template-columns: minmax(0, 1fr); } .static-reader .tuna-checkpoint-art { width: min(100%, 10rem); } }
   @media (max-width: 420px) { .static-reader header { align-items: flex-start; } }
   @media (max-width: 600px) { .static-reader .research-infographic-card { margin-inline: -1rem; padding: .75rem; } }
   @media (max-width: 480px) { .static-reader .support-architecture-table { font-size: .82rem; } .static-reader .support-architecture-table th, .static-reader .support-architecture-table td { padding: .5rem .4rem; } }
@@ -166,6 +166,11 @@
         </div>
       </details>
     </nav>
+    <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
+      <legend class="sr-only">Color theme</legend>
+      <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
+      <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+    </fieldset>
     <a class="access-link" href="/math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
   </header>
   <p class="static-kicker">Independent experiment · iPhone-first question</p>
@@ -572,6 +577,7 @@
       <a href="/evidence/">Research &amp; testing</a>
       <a href="/labs/">Device lab</a>
       <a href="/math/">Math guide</a>
+      <a href="/legal/">Research &amp; privacy limits</a>
     </nav>
     <details>
       <summary>Project documents and sources</summary>

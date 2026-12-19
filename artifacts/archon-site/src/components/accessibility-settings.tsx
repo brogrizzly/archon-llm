@@ -278,6 +278,8 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
       root.dataset.theme = nextTheme;
       root.dataset.themePreference = theme;
       root.style.colorScheme = nextTheme === "day" ? "light" : "dark";
+      const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      themeColor?.setAttribute("content", nextTheme === "day" ? "#f2f0e8" : "#0b0e11");
       setResolvedTheme(nextTheme);
     };
     root.lang = language;

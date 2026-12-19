@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0e11">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="Archon's research scope, browser and server data boundaries, licensing, and measurement limitations.">
+    <title>Research, privacy, and license · Archon</title>
+    <link rel="canonical" href="https://archon-llm.replit.app/legal/">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <link rel="stylesheet" href="../site-theme.css">
+    <script src="../site-shell.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 1rem/1.65 system-ui, sans-serif; }
+      .legal-page { width: min(100% - 2rem, 70rem); margin: 0 auto; padding: 1rem 0 3rem; }
+      .legal-page a { text-underline-offset: .18em; }
+      .legal-page header, .legal-page footer, .legal-nav, .legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+      .legal-page header, .legal-page footer { justify-content: space-between; border-block: 1px solid var(--reader-line); padding: .8rem 0; }
+      .legal-nav a, .legal-links a { display: inline-flex; min-height: 44px; align-items: center; }
+      .legal-page section { margin-top: 1rem; border: 1px solid var(--reader-line); background: var(--reader-panel); padding: clamp(1rem, 3vw, 1.5rem); }
+      .legal-page h1 { font-size: clamp(2rem, 7vw, 3.4rem); line-height: 1.1; }
+      .legal-page h2 { margin-top: 0; font-size: clamp(1.3rem, 4vw, 1.8rem); }
+      .legal-page :focus-visible { outline: 3px solid var(--reader-focus); outline-offset: 3px; }
+      .legal-tag { display: inline-block; border: 1px solid var(--reader-line); padding: .2rem .55rem; font-size: .9rem; font-weight: 700; }
+      .legal-header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+      .skip-link { position: absolute; top: -5rem; left: .5rem; z-index: 5; padding: .75rem; background: var(--reader-focus); color: var(--reader-page); }
+      .skip-link:focus { top: .5rem; }
+    </style>
+  </head>
+  <body class="static-route-page">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <main class="legal-page" id="main">
+      <header>
+        <a href="../" aria-label="Archon home"><strong>archon.</strong></a>
+        <nav class="legal-nav" aria-label="Main navigation">
+          <a href="../">Home</a>
+          <a href="../evidence/">Research &amp; testing</a>
+          <a href="../labs/">Device lab</a>
+          <a href="../math/">Math guide</a>
+        </nav>
+        <div class="legal-header-tools">
+          <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
+            <legend class="sr-only">Color theme</legend>
+            <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
+            <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+          </fieldset>
+        </div>
+      </header>
+      <p class="legal-tag">Research disclosure · updated 19 December 2026</p>
+      <h1>Research scope, privacy, and license</h1>
+      <p>Archon is experimental, curiosity-driven research. Its pilot models and Anchor are not certified safety systems or approved general-purpose inference products. Model outputs are proposals; deterministic checks only validate their specified contracts, and a human remains responsible for authorization.</p>
+
+      <section aria-labelledby="data-title">
+        <h2 id="data-title">Browser and server data boundaries</h2>
+        <ul>
+          <li>Browser features can use local storage for preferences, offline assets, verified model files, and optional benchmark records. Benchmark history is separate opt-in, remains in this browser, and can include prompts and raw outputs. Browser storage is not encrypted by Archon, account-bound, or guaranteed to persist; browsers may clear or evict it.</li>
+          <li>The repository includes a server-backed demo route. If a visitor uses that route, the submitted prompt is sent to the server for the bounded request. The local browser model path is separate. Do not submit sensitive information.</li>
+          <li>Application source has request-metadata logging and does not configure request-body serialization in that logger. This source observation does not establish deployed log contents, provider retention, or behavior of hosting-injected scripts and services.</li>
+          <li>Network requests occur for site delivery, updates, and user-requested downloads. Optional speech features may use browser or vendor services. Third-party collection, hosting retention, and consent behavior have not been fully audited.</li>
+        </ul>
+        <p>Archon makes no zero-knowledge, zero-logging, no-tracking, or universal offline guarantee. Review the deployment and browser settings before using the site with sensitive material.</p>
+      </section>
+
+      <section aria-labelledby="research-title">
+        <h2 id="research-title">Research and device limits</h2>
+        <p>Local inference still uses compute and can consume battery. Battery percentage and elapsed time are coarse proxies, not joules. Physical energy, thermal behavior, and iPhone/Safari acceptance remain unknown unless a dated evidence record reports actual measurements.</p>
+        <p>Agreement between outputs is not accuracy. Synthetic fixtures, browser automation, model file size, and theoretical weight storage do not establish real-world correctness, energy savings, or production capability. See the dated records on the <a href="../evidence/">Research &amp; testing</a> page.</p>
+      </section>
+
+      <section aria-labelledby="license-title">
+        <h2 id="license-title">License and legal scope</h2>
+        <p>The repository’s existing MIT License applies to project code. Model weights, datasets, and artwork can have separate terms; check their accompanying declarations before reuse. This research disclosure is not legal advice, a compliance assessment, or a guarantee of liability immunity.</p>
+        <p><a href="https://github.com/brogrizzly/archon-llm/blob/main/LEGAL.md">Read the source disclosure</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/main/LICENSE">Read the code license</a></p>
+      </section>
+
+      <footer>
+        <nav class="legal-nav" aria-label="Footer navigation">
+          <a href="../">Home</a>
+          <a href="../evidence/">Research &amp; testing</a>
+          <a href="../labs/">Device lab</a>
+          <a href="../math/">Math guide</a>
+          <a href="./" aria-current="page">Research &amp; privacy limits</a>
+        </nav>
+      </footer>
+    </main>
+  </body>
+</html>

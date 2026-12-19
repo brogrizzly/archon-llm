@@ -59,6 +59,9 @@ function routeFile(urlPathname) {
   if (urlPathname === "/labs" || urlPathname === "/labs/") {
     return path.join(publicRoot, "labs", "index.html");
   }
+  if (urlPathname === "/legal" || urlPathname === "/legal/") {
+    return path.join(publicRoot, "legal", "index.html");
+  }
   return safeFilePath(urlPathname);
 }
 

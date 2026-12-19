@@ -129,6 +129,8 @@ if (
   !allFiles.includes("evidence/index.html") ||
   !allFiles.includes("labs/index.html") ||
   !allFiles.includes("math/index.html") ||
+  !allFiles.includes("legal/index.html") ||
+  !allFiles.includes("site-theme.css") ||
   !allFiles.includes("manifest.webmanifest") ||
   !allFiles.includes("apple-touch-icon.png")
 ) {
@@ -255,7 +257,10 @@ const builtScripts = homepageHtml.match(/<script[^>]+type="module"[^>]*><\/scrip
 if (builtScripts.length === 0) {
   throw new Error("The built application entry point is missing.");
 }
-const builtAppAssets = [...builtStyles, ...builtScripts].join("\n    ");
+const builtAppAssets = [
+  ...builtStyles.filter((tag) => !/href="[^"]*site-theme\.css"/.test(tag)),
+  ...builtScripts,
+].join("\n    ");
 for (const route of ["research", "evidence", "labs"]) {
   const routePath = path.join(outputDir, route, "index.html");
   const routeHtml = await readFile(routePath, "utf8");
@@ -267,10 +272,18 @@ for (const route of ["research", "evidence", "labs"]) {
 }
 const mathRoutePath = path.join(outputDir, "math", "index.html");
 let mathRouteHtml = await readFile(mathRoutePath, "utf8");
+const sharedThemeCss = await readFile(path.join(siteDir, "public", "site-theme.css"), "utf8");
 const searchScript = (await readFile(path.join(siteDir, "public", "site-search.js"), "utf8"))
   .replace(/<\/script/gi, "<\\/script");
 const shellScript = (await readFile(path.join(siteDir, "public", "site-shell.js"), "utf8"))
   .replace(/<\/script/gi, "<\\/script");
+if (!mathRouteHtml.includes("</head>") || mathRouteHtml.includes("data-shared-site-theme")) {
+  throw new Error("The static Math guide cannot accept the shared theme stylesheet.");
+}
+mathRouteHtml = mathRouteHtml.replace(
+  "</head>",
+  `  <style data-shared-site-theme>\n${sharedThemeCss}\n  </style>\n</head>`,
+);
 const inlineEnhancements = `\n    <script>${shellScript}</script>\n    <script data-search-index="../site-search-index.json">${searchScript}</script>\n`;
 if (!mathRouteHtml.includes("</body>") || mathRouteHtml.includes("data-search-index=")) {
   throw new Error("The static Math guide cannot accept its inline local enhancements.");
@@ -301,6 +314,8 @@ const coreReaderFiles = [
   "site-search.js",
   "site-search-index.json",
   "site-shell.js",
+  "site-theme.css",
+  "legal/index.html",
   "models/archon-bpe-manifest.json",
   "assets/runway-msc-bigfoot-decal-144.webp",
   "assets/december-update-bigfoot.webp",

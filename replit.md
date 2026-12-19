@@ -69,6 +69,9 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/research/2026-12-16-correctness-and-consolidation-checkpoint.md` — the
   reproduced 0/100 answer result, ten traced failures, offline rollback test
   diagnosis, and actual WebGPU adapter status
+- `docs/research/2026-12-19-archon-micro-correctness-tuning-v0.1.md` — proposed
+  correctness-first curriculum, matched controls, model-size ladder, and
+  unrun milestone targets; no training authorization
 - `docs/research/2026-12-16-show-your-work-standard.md` — the project-wide
   evidence requirement and retrospective records for model accuracy, rollback,
   synthetic gates, and WebGPU availability

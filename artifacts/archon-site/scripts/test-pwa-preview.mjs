@@ -2015,7 +2015,14 @@ try {
   );
   const staticEvidenceAudit = await staticEvidencePage.evaluate(`(() => {
     const main = document.querySelector('main#route-reading');
+    const proposal = document.querySelector('#archon-micro-correctness-tuning-2026-12-19');
+    const proposalDetails = proposal?.querySelector('details');
+    if (proposalDetails) proposalDetails.open = true;
     const text = (main?.innerText || '').replace(/\\s+/g, ' ').trim();
+    const proposalTables = [...(proposal?.querySelectorAll('.micro-proposal-table-region table') ?? [])];
+    const tableRows = proposalTables.map((table) => table.querySelectorAll('tbody tr').length);
+    const tableRegionsFit = [...(proposal?.querySelectorAll('.micro-proposal-table-region') ?? [])]
+      .every((region) => region.scrollWidth <= region.clientWidth + 1);
     return {
       inertModuleReferences: document.querySelectorAll('script[type="module"]').length,
       sevenRounds: document.querySelectorAll('section[id^="round-"]').length === 7,
@@ -2045,6 +2052,16 @@ try {
       })(),
       phoneNotClaimed: text.includes('No physical iPhone result is available') &&
         text.includes('Physical iPhone acceptance is a separate pending gate'),
+      microProposal: Boolean(proposal) &&
+        text.includes('Archon Micro — Correctness Tuning v0.1') &&
+        text.includes('0/100 exact numeric answers') &&
+        text.includes('77/100 raw output agreement') &&
+        Boolean(proposal.querySelector('a[href="#december-16-correctness-audit"]')),
+      microTableCaptions: proposalTables.map((table) => table.caption?.textContent?.trim() || ''),
+      microTableRows: tableRows,
+      microTablesVisible: proposalTables.length === 4 &&
+        proposalTables.every((table) => table.getBoundingClientRect().height > 0),
+      microTableRegionsFit,
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
     };
@@ -2057,6 +2074,11 @@ try {
   assert.equal(staticEvidenceAudit.computeMeasurementLimits, true);
   assert.equal(staticEvidenceAudit.utf8PilotPostmortem, true);
   assert.equal(staticEvidenceAudit.phoneNotClaimed, true);
+  assert.equal(staticEvidenceAudit.microProposal, true);
+  assert.equal(staticEvidenceAudit.microTableCaptions.length, 4);
+  assert.deepEqual(staticEvidenceAudit.microTableRows, [7, 5, 5, 5]);
+  assert.equal(staticEvidenceAudit.microTablesVisible, true);
+  assert.equal(staticEvidenceAudit.microTableRegionsFit, true);
   assert.ok(staticEvidenceAudit.pageWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticEvidenceTarget });
   staticEvidencePage.close();
@@ -2110,6 +2132,68 @@ try {
   await browser.send("Target.closeTarget", { targetId: staticLabsTarget });
   staticLabsPage.close();
 
+  const { page: noJsLegalPage, targetId: noJsLegalTarget } = await newPage({
+    disableJavaScript: true,
+    width: 390,
+    height: 844,
+  });
+  await noJsLegalPage.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-color-scheme", value: "light" }],
+  });
+  await navigateAndWaitForLoad(
+    noJsLegalPage,
+    new URL("/legal/", baseUrl).href,
+    "no-JavaScript legal disclosure on a light-preference phone viewport",
+  );
+  const noJsLegalAudit = await noJsLegalPage.evaluate(`(() => ({
+    title: document.title,
+    heading: document.querySelector('main h1')?.innerText,
+    landmark: Boolean(document.querySelector('main#main')),
+    text: document.querySelector('main')?.innerText || '',
+    hiddenThemeControl: document.querySelector('[data-static-theme-toggle]')?.hidden ?? false,
+    background: getComputedStyle(document.body).backgroundColor,
+    width: document.documentElement.scrollWidth,
+    viewportWidth: document.documentElement.clientWidth
+  }))()`);
+  assert.equal(noJsLegalAudit.heading, "Research scope, privacy, and license");
+  assert.equal(noJsLegalAudit.landmark, true);
+  assert.match(noJsLegalAudit.text, /No zero-knowledge, zero-logging, no-tracking, or universal offline guarantee/);
+  assert.equal(noJsLegalAudit.hiddenThemeControl, true);
+  assert.equal(noJsLegalAudit.background, "rgb(242, 240, 232)");
+  assert.ok(noJsLegalAudit.width <= noJsLegalAudit.viewportWidth + 1);
+  await browser.send("Target.closeTarget", { targetId: noJsLegalTarget });
+  noJsLegalPage.close();
+
+  const { page: jsLegalPage, targetId: jsLegalTarget } = await newPage({
+    width: 390,
+    height: 844,
+  });
+  await navigateAndWaitForLoad(
+    jsLegalPage,
+    new URL("/legal/", baseUrl).href,
+    "interactive legal disclosure and static theme control",
+  );
+  await waitFor(
+    () => jsLegalPage.evaluate(`document.querySelector('[data-static-theme-toggle]')?.hidden === false`),
+    "static route theme toggle enabled",
+  );
+  await jsLegalPage.evaluate(`document.querySelector('[data-static-theme-toggle] input[value="day"]').click()`);
+  await waitFor(
+    () => jsLegalPage.evaluate(`document.documentElement.dataset.theme === 'day'`),
+    "static route Day theme applied",
+  );
+  const jsLegalAudit = await jsLegalPage.evaluate(`({
+    preference: JSON.parse(localStorage.getItem('archon-accessibility-preferences-v1') || '{}').theme,
+    background: getComputedStyle(document.body).backgroundColor,
+    width: document.documentElement.scrollWidth,
+    viewportWidth: document.documentElement.clientWidth
+  })`);
+  assert.equal(jsLegalAudit.preference, "day");
+  assert.equal(jsLegalAudit.background, "rgb(242, 240, 232)");
+  assert.ok(jsLegalAudit.width <= jsLegalAudit.viewportWidth + 1);
+  await browser.send("Target.closeTarget", { targetId: jsLegalTarget });
+  jsLegalPage.close();
+
   const routeVisualSpecs = [
     {
       path: "/",
@@ -2122,8 +2206,8 @@ try {
       path: "/evidence/",
       key: "evidence",
       heading: "Research & testing",
-      required: ["17 December 2026 UTC · selected isolated test runs", "1,923 / 1,925 executed cases passed", "99.90% executed pass rate", "1,929 discovered", "2 failed", "3 skipped", "1 todo", "G4LO", "Morgan Wizard Life", "Archon", "Private repository links and source files are omitted", "Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "16 December 2026 · host comparison and synthetic canaries", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
-      noJavaScriptRequired: ["17 December 2026 UTC · selected isolated test runs", "1,923 / 1,925 executed cases passed", "99.90% executed pass rate", "1,929 discovered", "2 failed", "3 skipped", "1 todo", "G4LO", "Morgan Wizard Life", "Archon", "Private repository links and source files are omitted", "Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "395/528 exact"],
+      required: ["17 December 2026 UTC · selected isolated test runs", "1,923 / 1,925 executed cases passed", "99.90% executed pass rate", "1,929 discovered", "2 failed", "3 skipped", "1 todo", "G4LO", "Morgan Wizard Life", "Archon", "Private repository links and source files are omitted", "Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "16 December 2026 · host comparison and synthetic canaries", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "does not call a ragged segment reducer", "Historical evidence and earlier release audits", "395/528 exact", "Archon Micro — Correctness Tuning v0.1", "94,528-parameter BPE Seed 7331", "0/100 exact numeric answers", "77/100 raw output agreement", "Archon × G4LO Offline Phone Slice 01 — One Triangle", "Compare compute paths, not backend labels", "WebGPU · packed INT8 DP4a", "Master December 7 traceability checklist", "Stage 01–07 equations"],
+      noJavaScriptRequired: ["17 December 2026 UTC · selected isolated test runs", "1,923 / 1,925 executed cases passed", "99.90% executed pass rate", "1,929 discovered", "2 failed", "3 skipped", "1 todo", "G4LO", "Morgan Wizard Life", "Archon", "Private repository links and source files are omitted", "Show your work", "77/100 raw agreement is not 0/100 answer accuracy", "Offline rollback: the test driver missed an inactive tab", "Synthetic gate canaries test decisions, not science", "WebGPU source exists; this browser did not dispatch", "How this Evidence section was implemented and checked", "Open the raw ten-case trace", "Verify source and artifact hashes", "The 0/100 result is a model failure", "Download ten-case input-to-logit trace", "0/100 for F32", "0/100 for INT8-stored", "H001–H005 remain untested", "395/528 exact", "Archon Micro — Correctness Tuning v0.1", "94,528-parameter BPE Seed 7331", "0/100 exact numeric answers", "77/100 raw output agreement"],
     },
     {
       path: "/labs/",
@@ -3343,11 +3427,124 @@ try {
     languageLabel: document.querySelector('label[for="site-language"]')?.innerText,
     languageCount: document.querySelectorAll('#site-language option').length,
     mathLabel: document.querySelector('label[for="site-math-display"]')?.innerText,
-    mathOptions: [...document.querySelectorAll('#site-math-display option')].map((option) => option.value)
+    mathOptions: [...document.querySelectorAll('#site-math-display option')].map((option) => option.value),
+    themeNames: [...document.querySelectorAll('[data-testid="site-theme-toggle"] label span')].map((label) => label.textContent.trim()),
+    themeTargetHeights: [...document.querySelectorAll('[data-testid="site-theme-toggle"] label')].map((label) => Math.round(label.getBoundingClientRect().height)),
+    savedPreferences: localStorage.getItem('archon-accessibility-preferences-v1')
   })`);
   assert.equal(accessibilityControls.languageCount, 7);
   assert.ok(accessibilityControls.mathOptions.includes("equation"));
   assert.ok(accessibilityControls.mathOptions.includes("words"));
+  assert.deepEqual(accessibilityControls.themeNames, ["Light / Day", "Dark / Low-glare"]);
+  assert.ok(accessibilityControls.themeTargetHeights.every((height) => height >= 44));
+  const originalPreferences = accessibilityControls.savedPreferences;
+  const systemPreferenceRecord = (() => {
+    try {
+      const value = JSON.parse(originalPreferences || "{}");
+      delete value.theme;
+      return JSON.stringify(value);
+    } catch {
+      return "{}";
+    }
+  })();
+  await onlinePage.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-color-scheme", value: "light" }],
+  });
+  await onlinePage.evaluate(`localStorage.setItem(
+    'archon-accessibility-preferences-v1',
+    ${JSON.stringify(systemPreferenceRecord)}
+  )`);
+  await reloadAndWaitForLoad(onlinePage, "first-visit system color preference");
+  assert.equal(
+    await onlinePage.evaluate(`document.documentElement.dataset.theme`),
+    "day",
+    "A saved system preference must resolve to Light / Day when the operating system prefers light.",
+  );
+  assert.equal(
+    await onlinePage.evaluate(`JSON.parse(localStorage.getItem('archon-accessibility-preferences-v1') || '{}').theme`),
+    "system",
+  );
+  await onlinePage.send("Emulation.setEmulatedMedia", { features: [] });
+  await onlinePage.evaluate(`document.querySelector('[data-testid="theme-day"]').click()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.documentElement.dataset.theme === 'day'`),
+    "Light / Day theme applied",
+  );
+  const dayThemeState = await onlinePage.evaluate(`({
+    colorScheme: document.documentElement.style.colorScheme,
+    preference: JSON.parse(localStorage.getItem('archon-accessibility-preferences-v1') || '{}').theme,
+    pageBackground: getComputedStyle(document.querySelector('.archon-site')).backgroundColor,
+    overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
+  })`);
+  assert.equal(dayThemeState.colorScheme, "light");
+  assert.equal(dayThemeState.preference, "day");
+  assert.equal(dayThemeState.pageBackground, "rgb(242, 240, 232)");
+  assert.equal(dayThemeState.overflow, false, "Day theme header must fit the 390-pixel mobile viewport.");
+  const assertThemeLayouts = async (theme, expectedBackground) => {
+    for (const viewport of [
+      { name: "iPhone portrait", width: 390, height: 844, deviceScaleFactor: 3, mobile: true },
+      { name: "iPhone landscape", width: 844, height: 390, deviceScaleFactor: 3, mobile: true },
+      { name: "desktop", width: 1440, height: 900, deviceScaleFactor: 1, mobile: false },
+    ]) {
+      await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+        ...viewport,
+        screenWidth: viewport.width,
+        screenHeight: viewport.height,
+      });
+      const layout = await onlinePage.evaluate(`(() => {
+        const header = document.querySelector('.site-header');
+        const control = document.querySelector('[data-testid="site-theme-toggle"]');
+        return {
+          theme: document.documentElement.dataset.theme,
+          background: getComputedStyle(document.querySelector('.archon-site')).backgroundColor,
+          overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          headerLeft: header?.getBoundingClientRect().left ?? -1,
+          headerRight: header?.getBoundingClientRect().right ?? Infinity,
+          controlLeft: control?.getBoundingClientRect().left ?? -1,
+          controlRight: control?.getBoundingClientRect().right ?? Infinity,
+          width: document.documentElement.clientWidth
+        };
+      })()`);
+      assert.equal(layout.theme, theme, `${viewport.name} must retain ${theme} mode.`);
+      assert.equal(layout.background, expectedBackground, `${viewport.name} must render the expected ${theme} surface.`);
+      assert.equal(layout.overflow, false, `${viewport.name} must not have horizontal overflow in ${theme} mode.`);
+      assert.ok(layout.headerLeft >= 0 && layout.headerRight <= layout.width + 1, `${viewport.name} header must fit in ${theme} mode.`);
+      assert.ok(layout.controlLeft >= 0 && layout.controlRight <= layout.width + 1, `${viewport.name} theme control must fit in ${theme} mode.`);
+    }
+  };
+  await assertThemeLayouts("day", "rgb(242, 240, 232)");
+  await reloadAndWaitForLoad(onlinePage, "persisted Light / Day theme");
+  assert.equal(
+    await onlinePage.evaluate(`document.documentElement.dataset.theme`),
+    "day",
+  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="theme-low-glare"]').click()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.documentElement.dataset.theme === 'low-glare'`),
+    "Dark / Low-glare theme applied",
+  );
+  assert.equal(
+    await onlinePage.evaluate(`JSON.parse(localStorage.getItem('archon-accessibility-preferences-v1') || '{}').theme`),
+    "low-glare",
+  );
+  await assertThemeLayouts("low-glare", "rgb(11, 14, 17)");
+  await onlinePage.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 3,
+    mobile: true,
+    screenWidth: 390,
+    screenHeight: 844,
+  });
+  await onlinePage.evaluate(`localStorage.setItem(
+    'archon-accessibility-preferences-v1',
+    ${JSON.stringify(originalPreferences ?? "")}
+  )`);
+  if (originalPreferences) {
+    await reloadAndWaitForLoad(onlinePage, "restored original theme preference");
+  } else {
+    await onlinePage.evaluate(`localStorage.removeItem('archon-accessibility-preferences-v1')`);
+  }
   await onlinePage.evaluate(`(() => {
     const language = document.querySelector('#site-language');
     language.value = 'es';
@@ -5578,6 +5775,28 @@ try {
     events: document.querySelector('[data-testid="dynamic-patch-events"]')?.innerText || ''
   })`);
   assert.match(corruptedStoredPatchRecovery.events, /saved-patch-failed-integrity-or-compatibility/);
+  await offlinePage.send("Page.navigate", { url: new URL("/legal/", baseUrl).href });
+  const offlineLegalPage = await waitFor(
+    () => offlinePage.evaluate(`(() => {
+      if (location.pathname !== '/legal/' || !document.querySelector('#main')) return null;
+      const text = document.body.innerText || '';
+      return {
+        path: location.pathname,
+        title: document.title,
+        disclosureVisible: text.includes('Research scope, privacy, and license') &&
+          text.includes('No zero-knowledge, zero-logging, no-tracking, or universal offline guarantee.'),
+        workerControlled: Boolean(navigator.serviceWorker?.controller),
+        online: navigator.onLine,
+        width: document.documentElement.scrollWidth,
+        viewportWidth: document.documentElement.clientWidth
+      };
+    })()`),
+    "offline legal disclosure route from the precached static page",
+  );
+  assert.equal(offlineLegalPage.disclosureVisible, true);
+  assert.equal(offlineLegalPage.workerControlled, true);
+  assert.equal(offlineLegalPage.online, false);
+  assert.ok(offlineLegalPage.width <= offlineLegalPage.viewportWidth + 1);
 
   console.log(
     JSON.stringify(
@@ -5699,6 +5918,7 @@ try {
           reloadedFromFiles: true,
           recoveredComparison: corruptRecoverySuccess,
         },
+         offlineLegalPage,
         physicalIphone: "not tested",
       },
       null,

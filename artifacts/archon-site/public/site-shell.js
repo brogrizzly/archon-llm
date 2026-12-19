@@ -21,6 +21,8 @@
     themeRoot.dataset.theme = theme;
     themeRoot.dataset.themePreference = preference;
     themeRoot.style.colorScheme = theme === "day" ? "light" : "dark";
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute("content", theme === "day" ? "#f2f0e8" : "#0b0e11");
     document.querySelectorAll("[data-static-theme-toggle] label").forEach((label) => {
       const input = label.querySelector('input[name="archon-color-theme"]');
       label.classList.toggle("is-selected", input instanceof HTMLInputElement && input.value === theme);
@@ -31,6 +33,8 @@
   const initialTheme = initialPreferences.theme === "day" || initialPreferences.theme === "low-glare"
     ? initialPreferences.theme
     : "system";
+  themeRoot.dataset.textSize = initialPreferences.largeText === true ? "large" : "standard";
+  themeRoot.dataset.highContrast = initialPreferences.highContrast === true ? "high" : "standard";
   applyTheme(initialTheme);
 
   const colorScheme = window.matchMedia?.("(prefers-color-scheme: light)");

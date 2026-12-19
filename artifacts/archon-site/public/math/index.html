@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#0b0e11">
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="A plain-language, static Archon math guide with reproducible formulas, worked examples, and evidence limits.">
     <title>Archon math and evidence guide</title>
@@ -14,14 +14,14 @@
     <style>
       :root {
         color-scheme: dark;
-        --black: #000000;
-        --panel: #111111;
+        --black: #0b0e11;
+        --panel: #121a1e;
         --cream: #f5f0df;
         --muted: #d0d0c8;
         --teal: #70a4b2;
         --coral: #c28673;
         --lime: #b8c76f;
-        --line: #444444;
+        --line: #46575d;
         --link: #b8c76f;
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         font-size: clamp(1rem, 1rem + 0.2vw, 1.15rem);
@@ -66,7 +66,7 @@
         padding-block-start: env(safe-area-inset-top);
         padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
       }
-      .header-row { width: 100%; max-width: 90rem; display: flex; align-items: center; justify-content: flex-start; gap: 1rem; padding: 0.75rem 0.75rem; }
+      .header-row { width: 100%; max-width: 90rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 1rem; padding: 0.75rem 0.75rem; }
       .brand-group { display: flex; flex: 0 0 auto; align-items: center; gap: 0.65rem; }
       .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--cream); font-weight: 750; text-decoration: none; letter-spacing: -0.04em; }
       .brand-square { display: inline-grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.25rem/1 ui-monospace, monospace; }
@@ -224,6 +224,7 @@
         .site-nav { grid-column: 1 / -1; grid-row: 2; width: 100%; gap: 0.35rem; }
         .site-nav a { flex: 1 1 calc(50% - 0.35rem); justify-content: center; padding-inline: 0.35rem; text-align: center; }
         .access-link { grid-column: 2; grid-row: 1; justify-self: end; margin-left: 0; padding-inline: 0.5rem; }
+        .header-row .site-theme-toggle[data-static-theme-toggle] { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
         dl { grid-template-columns: 1fr; }
         dt { padding-bottom: 0; border-bottom: 0; }
         dd { padding-top: 0.25rem; }
@@ -234,8 +235,6 @@
         *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; }
       }
     </style>
-    <link rel="stylesheet" href="../site-theme.css">
-    <script src="../site-shell.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to the math and evidence</a>
@@ -1039,6 +1038,7 @@ w = min(1, N_eff / N_req) × V</pre>
           mathDisplay: saved.mathDisplay === "equation" ? "equation" : "words",
           largeText: saved.largeText === true,
           highContrast: saved.highContrast === true,
+          theme: saved.theme === "day" || saved.theme === "low-glare" ? saved.theme : "system",
         };
         const languageScope = {
           "en-US": "Some navigation and page summaries change language. Detailed mathematical explanations are being translated; their English source remains available.",
@@ -1050,6 +1050,15 @@ w = min(1, N_eff / N_req) × V</pre>
           uk: "Навігація та окремі підсумки доступні вибраною мовою. Детальні математичні пояснення ще перекладаються; англійський оригінал залишається доступним.",
         };
         const apply = () => {
+          const resolvedTheme = preferences.theme === "day" || (
+            preferences.theme === "system" &&
+            (window.matchMedia?.("(prefers-color-scheme: light)").matches ?? false)
+          ) ? "day" : "low-glare";
+          root.dataset.theme = resolvedTheme;
+          root.dataset.themePreference = preferences.theme;
+          root.style.colorScheme = resolvedTheme === "day" ? "light" : "dark";
+          const themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) themeColor.content = resolvedTheme === "day" ? "#f2f0e8" : "#0b0e11";
           root.lang = preferences.language;
           root.dataset.textSize = preferences.largeText ? "large" : "standard";
           root.dataset.highContrast = preferences.highContrast ? "high" : "standard";
@@ -1058,6 +1067,9 @@ w = min(1, N_eff / N_req) × V</pre>
           textSize.value = preferences.largeText ? "large" : "standard";
           mathDisplay.value = preferences.mathDisplay;
           highContrast.checked = preferences.highContrast;
+          document.querySelectorAll('input[name="archon-color-theme"]').forEach((radio) => {
+            if (radio instanceof HTMLInputElement) radio.checked = radio.value === resolvedTheme;
+          });
           const scope = document.getElementById("math-language-scope");
           if (scope) {
             scope.textContent = languageScope[preferences.language];
@@ -1083,6 +1095,14 @@ w = min(1, N_eff / N_req) × V</pre>
         highContrast.addEventListener("change", () => {
           preferences.highContrast = highContrast.checked;
           persist();
+        });
+        document.querySelectorAll('input[name="archon-color-theme"]').forEach((radio) => {
+          if (!(radio instanceof HTMLInputElement)) return;
+          radio.addEventListener("change", () => {
+            if (radio.value !== "day" && radio.value !== "low-glare") return;
+            preferences.theme = radio.value;
+            persist();
+          });
         });
         apply();
       })();

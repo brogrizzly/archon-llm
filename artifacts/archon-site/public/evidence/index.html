@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#352879">
+    <meta name="theme-color" content="#0b0e11">
     <meta name="description" content="Dated Archon model evidence, downloadable public files, and user-triggered local benchmark exercises.">
     <title data-route-copy="research.documentTitle">Archon Research &amp; testing</title>
     <link rel="manifest" href="../manifest.webmanifest">
@@ -49,15 +49,20 @@
       .traceability-table-region { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
       .traceability-table-region:focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
       .traceability-table-region table { min-width: 48rem; border-collapse: collapse; }
+      .micro-proposal-table-region { max-width: 100%; margin: .7rem 0 1rem; overflow-x: auto; overscroll-behavior-inline: contain; }
+      .micro-proposal-table-region table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; }
+      .micro-proposal-table-region caption { padding: .45rem 0; color: var(--reader-muted); text-align: left; font-weight: 700; }
+      .micro-proposal-table-region th, .micro-proposal-table-region td { border: 1px solid var(--reader-line); padding: .55rem; color: var(--reader-ink); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+      .micro-proposal-table-region thead th { background: var(--reader-panel); color: var(--reader-link); }
+      .micro-proposal-table-region tbody th { width: 27%; color: var(--reader-link); }
       dl { display: grid; grid-template-columns: minmax(9rem, .35fr) 1fr; gap: .35rem .9rem; }
       dd { margin: 0; overflow-wrap: anywhere; }
       .runtime-note { border-left: 4px solid #ff8a80; padding: .75rem; background: #211419; font-weight: 700; }
       @media (max-width: 420px) { dl { grid-template-columns: 1fr; gap: .1rem; } dd { margin-bottom: .5rem; } }
       @media (max-width: 600px) { .current-update-intro { grid-template-columns: minmax(0, 1fr); } .december-update-figure { max-width: min(100%, 18rem); } }
     </style>
-    <script src="../site-shell.js"></script>
   </head>
-  <body>
+  <body class="static-route-page">
     <a class="skip-link" href="#route-reading">Skip to main content</a>
     <div id="root">
     <main id="route-reading">
@@ -113,6 +118,8 @@
       <nav class="panel" aria-label="Latest dated evidence">
         <strong>Latest evidence · newest first</strong>
         <ol class="grid">
+          <li><a href="#archon-micro-correctness-tuning-2026-12-19">19 December · Archon Micro correctness proposal</a></li>
+          <li><a href="#site-theme-disclosure-2026-12-19">19 December · theme and disclosure accessibility</a></li>
           <li><a href="#portal-production-polish-2026-12-18">18 December · portal production-polish audit</a></li>
           <li><a href="#portfolio-test-count-audit">17 December · portfolio test-count audit</a></li>
           <li><a href="#december-16-correctness-audit">16 December · correctness audit</a></li>
@@ -125,6 +132,8 @@
         <summary>All dated checkpoints · newest first</summary>
         <nav aria-label="Dated checkpoints, newest first">
           <ol class="grid">
+            <li><a href="#archon-micro-correctness-tuning-2026-12-19">19 December · Archon Micro correctness proposal</a></li>
+            <li><a href="#site-theme-disclosure-2026-12-19">19 December · theme and disclosure accessibility</a></li>
             <li><a href="#portal-production-polish-2026-12-18">18 December · portal production-polish audit</a></li>
             <li><a href="#portal-presentation-2026-12-17">17 December · portal presentation</a></li>
             <li><a href="#portfolio-test-count-audit">17 December · portfolio test-count audit</a></li>
@@ -143,6 +152,98 @@
           </ol>
         </nav>
       </details>
+      <section id="archon-micro-correctness-tuning-2026-12-19" class="panel" aria-labelledby="archon-micro-correctness-title">
+        <p class="kicker">19 December 2026 · proposed research · not preregistered or run</p>
+        <h2 id="archon-micro-correctness-title">Archon Micro — Correctness Tuning v0.1</h2>
+        <p>This proposal preserves the public 94,528-parameter BPE Seed 7331 pilot: 2 layers, width 64, 4 heads, vocabulary 320, and 80 next-token steps on prose. It was not instruction-tuned. The 16 December diagnostic measured 0/100 exact numeric answers for both F32 and INT8-stored weights, with 77/100 raw output agreement. Agreement is not accuracy. <a href="#december-16-correctness-audit">Read the source correctness checkpoint.</a></p>
+        <p><strong>Proposal status:</strong> no training, weight change, held-out access, quantization experiment, device test, queue unlock, or result claim. The 100 public diagnostic prompts stay out of training; a separate untouched final holdout is reserved.</p>
+        <details>
+          <summary>Open the four proposed tables and controls</summary>
+          <div class="micro-proposal-table-region" tabindex="0" role="region" aria-label="Proposed curriculum levels table">
+            <table>
+              <caption>Table 1 · Proposed curriculum levels</caption>
+              <thead><tr><th scope="col">Level</th><th scope="col">Proposed content</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">1</th><td>Number recognition</td></tr>
+                <tr><th scope="row">2</th><td>Addition and subtraction</td></tr>
+                <tr><th scope="row">3</th><td>Multiplication and division</td></tr>
+                <tr><th scope="row">4</th><td>Comparisons and missing values</td></tr>
+                <tr><th scope="row">5</th><td>Structured JSON responses</td></tr>
+                <tr><th scope="row">6</th><td>G4LO mathematical formulas</td></tr>
+                <tr><th scope="row">7</th><td>Recognizing insufficient information</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="micro-proposal-table-region" tabindex="0" role="region" aria-label="Proposed parameter ladder table">
+            <table>
+              <caption>Table 2 · Proposed parameter ladder</caption>
+              <thead><tr><th scope="col">Proposed model</th><th scope="col">Approximate parameter count and status</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Archon Micro</th><td>94,528 · existing historical baseline</td></tr>
+                <tr><th scope="row">Archon Seed</th><td>~250,000 · proposed first successor</td></tr>
+                <tr><th scope="row">Archon Sprout</th><td>~1,000,000 · proposed</td></tr>
+                <tr><th scope="row">Archon Mini</th><td>~4,000,000 · proposed</td></tr>
+                <tr><th scope="row">Archon Mobile</th><td>~16,000,000 · proposed</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="micro-proposal-table-region" tabindex="0" role="region" aria-label="Proposed controlled pilot candidates table">
+            <table>
+              <caption>Table 3 · Proposed controlled pilot candidates</caption>
+              <thead><tr><th scope="col">Candidate</th><th scope="col">Budget and comparison</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Historical baseline</th><td>80 steps · existing prose next-token pilot; historical reference, not a matched control</td></tr>
+                <tr><th scope="row">A</th><td>500 proposed steps · curriculum versus matched prose-only control</td></tr>
+                <tr><th scope="row">B</th><td>2,000 proposed steps · curriculum versus matched prose-only control</td></tr>
+                <tr><th scope="row">C</th><td>10,000 proposed steps · curriculum versus matched prose-only control</td></tr>
+                <tr><th scope="row">D</th><td>10,000 proposed steps at ~250,000 parameters · proposed successor versus matched prose-only control</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="micro-proposal-table-region" tabindex="0" role="region" aria-label="Proposed correctness milestones table">
+            <table>
+              <caption>Table 4 · Proposed model-only correctness milestones</caption>
+              <thead><tr><th scope="col">Milestone</th><th scope="col">Exact answers and status</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Observed historical baseline</th><td>0/100 · measured 16 December diagnostic</td></tr>
+                <tr><th scope="row">First learning milestone</th><td>10/100 · proposed target, not a promise</td></tr>
+                <tr><th scope="row">Meaningful improvement</th><td>50/100 · proposed target, not a promise</td></tr>
+                <tr><th scope="row">Narrow competence target</th><td>90/100 · proposed target, not a promise</td></tr>
+                <tr><th scope="row">Reliability research target</th><td>99/100 · proposed target, not a promise</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Controls before any authorized run</h3>
+          <ul>
+            <li>Use the same synthetic curriculum and match data, batch size, number of seen examples, and step budgets as relevant. Add a tiny-batch overfit check; its size must be preregistered, not guessed here.</li>
+            <li>Use three seeds selected and preregistered before training. Record exact parameter counts, data and weight hashes, exact tokenizer/framing and split manifests. Split by template and operand families to prevent paraphrase/operand leakage.</li>
+            <li>Keep the public 100 diagnostic prompts out of training and reserve a distinct untouched final holdout. No holdout has been accessed for this proposal.</li>
+            <li>MathCore may generate and independently score synthetic cases, but may not answer model-only inference or reveal the scoring key. Report raw model-only accuracy, model rejection/abstention, MathCore rejection, and assisted results separately.</li>
+            <li>Proceed in order: correctness first, parameter scaling second, then quantization and device measurements. Energy, thermal behavior, and physical iPhone results remain unknown.</li>
+          </ul>
+          <p><strong>Rationale, not a guarantee:</strong> <a href="https://arxiv.org/abs/2307.03381" rel="noreferrer">Teaching Arithmetic to Small Transformers (ICLR 2024)</a> and <a href="https://arxiv.org/abs/2203.15556" rel="noreferrer">the Chinchilla compute-optimal study</a> motivate controlled questions; neither predicts Archon results.</p>
+          <p><strong>Developer record:</strong> <code>docs/research/2026-12-19-archon-micro-correctness-tuning-v0.1.md</code>. All proposed step counts, successor sizes, and milestone values are unrun targets.</p>
+        </details>
+      </section>
+      <section id="site-theme-disclosure-2026-12-19" class="panel" aria-labelledby="site-theme-disclosure-title">
+        <p class="kicker">19 December 2026 · accessibility and privacy disclosure</p>
+        <h2 id="site-theme-disclosure-title">Day and low-glare themes share the accessibility preferences</h2>
+        <p>The header now offers <strong>Light / Day</strong> and <strong>Dark / Low-glare</strong> beside the existing accessibility settings. First visit follows the operating-system color preference; a chosen theme persists in the existing preference record when browser storage permits. Static routes keep their content available without JavaScript.</p>
+        <p>The new <a href="../legal/">Research, privacy, and license</a> page documents the distinction between browser-local inference and the bounded server demo route, browser storage, hosting limitations, and measurement caveats. It does not claim zero logging, zero tracking, zero knowledge, or universal offline behavior.</p>
+        <p>The “Tuna Approved” image remains a small supplemental checkpoint illustration, not the page’s main feature or evidence of scientific validation.</p>
+        <details>
+          <summary>Contrast calculation, implementation paths, and limits</summary>
+          <div>
+            <p><strong>Problem and hypothesis:</strong> theme choice should be visible in the shared header without creating another preference system. Reusing <code>archon-accessibility-preferences-v1</code> should keep the theme choice with language, text size, contrast, and math display.</p>
+            <p><strong>Color example:</strong> relative contrast is (L<sub>lighter</sub> + 0.05) / (L<sub>darker</sub> + 0.05), where L is WCAG relative luminance. The implemented Day text pair #242A27 on #F2F0E8 measures 12.82:1; Day links #075E68 on #F2F0E8 measure 6.55:1; low-glare text #F3ECD7 on #09272B measures 13.31:1. These are calculated CSS color-pair ratios, not a full page accessibility certification.</p>
+            <p><strong>Inputs and units:</strong> the stored theme is one of <code>system</code>, <code>day</code>, or <code>low-glare</code>. Responsive checks use CSS viewport pixels: 390 × 844, 844 × 390, and 1,440 × 900. Theme-control labels have a 44 CSS-pixel minimum height.</p>
+            <p><strong>Changed paths:</strong> the existing React preference provider and theme tokens, static route shell and shared stylesheet, static legal page, offline manifest packaging, route tests, and this public Evidence summary. No model, weight, inference, training, or research-result code changed. Raw model output and MathCore/ProofGate dispositions are not applicable to this presentation-only work.</p>
+            <p><strong>Verification:</strong> see the linked manifest for exact commands, counts, build identity, and SHA-256 values. Browser tests can verify responsive CSS and storage behavior in Chromium; they do not establish physical iPhone Safari, VoiceOver, battery, hosting retention, or third-party behavior.</p>
+            <p><strong>Open limits:</strong> a browser may deny or clear storage. A static page without JavaScript follows system theme but cannot read a saved user preference. Hosting logs, injected services, and deployment-specific retention remain unknown.</p>
+          </div>
+        </details>
+        <p><a href="./data/2026-12-19-theme-disclosure-manifest.json">Open the dated implementation and hash manifest</a></p>
+      </section>
       <section id="website-language-checkpoint-2026-12-18" class="panel" aria-labelledby="website-language-checkpoint-title">
         <p class="kicker">18 December 2026 · website-fixes checkpoint</p>
         <h2 id="website-language-checkpoint-title">Tuna-approved language and presentation work</h2>
@@ -747,12 +848,12 @@
         <p><strong>Static scalar equation.</strong> <var>y</var>=3<var>w</var>; target <var>t</var>=12; <var>L</var>=(3<var>w</var>−12)²; d<var>L</var>/d<var>w</var>=18<var>w</var>−72. With <var>e</var>=<var>w</var>−4, the recurrence is <var>e</var><sub>new</sub>=(1−18η)<var>e</var>. Starting at <var>w</var>=2.5 and η=.05 gives gradient −27, delta +1.35, <var>w</var><sub>new</sub>=3.85, and loss 20.25→.2025. Central-difference tolerance is 1e−7 (±1e−7); named scalar fixtures use 1e−10 (±1e−10).</p>
         <nav aria-label="Open each implemented Backpropagation experiment">
           <a href="../labs/#backpropagation-lab">01 · Scalar calculus</a>
-          <a href="../labs/#backpropagation-research-experiments">02 · Coupled updates</a>
-          <a href="../labs/#backpropagation-research-experiments">03 · Governance gates</a>
-          <a href="../labs/#backpropagation-research-experiments">04 · F32 artifacts</a>
-          <a href="../labs/#backpropagation-research-experiments">05 · Proof and rollback</a>
-          <a href="../labs/#backpropagation-research-experiments">06 · Quantization</a>
-          <a href="../labs/#backpropagation-research-experiments">07 · Resource math</a>
+          <a href="../labs/#backprop-stage-02-lab">02 · Coupled updates</a>
+          <a href="../labs/#backprop-stage-03-lab">03 · Governance gates</a>
+          <a href="../labs/#backprop-stage-04-lab">04 · F32 artifacts</a>
+          <a href="../labs/#backprop-stage-05-lab">05 · Proof and rollback</a>
+          <a href="../labs/#backprop-stage-06-lab">06 · Quantization</a>
+          <a href="../labs/#backprop-stage-07-lab">07 · Resource math</a>
         </nav>
         <ol aria-label="Backpropagation software stages and physical acceptance">
           <li><h3>01 · Scalar calculus — implemented and tested</h3><p>Checks exact boundaries 1/18 and 1/9, finite differences, governed rejection, explicit teaching mode, candidate isolation and hash-verified baseline rollback. No model checkpoint changed.</p></li>

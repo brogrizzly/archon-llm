@@ -114,7 +114,7 @@ assert.doesNotMatch(html, /milliwatt-milliseconds|mW\s*[·×]\s*ms/i);
 assert.match(html, /charge\/discharge direction/);
 assert.match(html, /recovery state is supplied/);
 assert.match(html, /31\.2 °C/);
-assert.match(html, /S=\(x,y,t,d,a,e\)/);
+assert.match(html, /S\s*=\s*\(x,\s*y,\s*t,\s*d,\s*a,\s*e\)/);
 assert.match(html, /<code>m<\/code> is the number of timestamped readings/);
 assert.match(html, /<code>N<\/code> must be greater than zero/);
 assert.match(html, /seven interface layers/);
@@ -142,7 +142,7 @@ const resourceBudgetEnd = html.indexOf("<!-- END GENERATED MATH CARD: resource-b
 assert.ok(resourceBudgetStart >= 0 && resourceBudgetEnd > resourceBudgetStart);
 const resourceBudgetCard = html.slice(resourceBudgetStart, resourceBudgetEnd);
 for (const text of [
-  "Battery is Truth — Resource Budget",
+  "Battery is truth — resource budget",
   "PROPOSED DOCTRINE · NOT A VALIDATED METRIC",
   "B = (E, M, T, S, H)",
   "not terms to add into one score",
@@ -153,7 +153,7 @@ for (const text of [
   "seconds (s)",
   "bytes of storage",
   "joules of dissipated heat",
-  "Temperature rise is a separately labelled thermal proxy",
+  "Temperature rise is a separately labeled thermal proxy",
   "unknown, not zero or an estimate",
   "computational resources people already possess",
   "not evidence of environmental benefit or privacy",

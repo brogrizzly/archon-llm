@@ -53,6 +53,11 @@ html[data-theme="low-glare"] {
     --line: #aeb4ad;
     --link: #075e68;
   }
+
+  html:not([data-theme]) body {
+    background-color: var(--reader-page) !important;
+    color: var(--reader-ink) !important;
+  }
 }
 
 html[data-high-contrast="high"] {
@@ -74,16 +79,38 @@ html[data-theme="day"][data-high-contrast="high"] {
   --reader-line: #000000;
   --reader-link: #004b59;
   --reader-focus: #473f00;
+  --black: #ffffff;
+  --panel: #ffffff;
+  --cream: #000000;
+  --muted: #111111;
+  --teal: #004b59;
+  --coral: #720000;
+  --lime: #473f00;
+  --line: #000000;
+  --link: #004b59;
 }
 
 html[data-theme="low-glare"][data-high-contrast="high"] {
   color-scheme: dark;
+  --black: #000000;
+  --panel: #050505;
+  --cream: #ffffff;
+  --muted: #ffffff;
+  --teal: #a8f5ff;
+  --coral: #ffb0a6;
+  --lime: #ffff00;
+  --line: #ffffff;
+  --link: #a8f5ff;
 }
 
-body {
-  background: var(--reader-page);
+body { color: var(--reader-ink); }
+
+.static-route-page {
+  background-color: var(--reader-page);
   color: var(--reader-ink);
 }
+
+#route-reading { color: var(--reader-ink); }
 
 .static-reader {
   background: var(--reader-page) !important;
@@ -110,7 +137,21 @@ body {
   color: var(--reader-ink);
 }
 
+#route-reading .panel,
+#route-reading .card,
+#route-reading details,
+.legal-page section {
+  border-color: var(--reader-line);
+  background-color: var(--reader-panel);
+  color: var(--reader-ink);
+}
+
 html[data-theme="day"] :where(#root, #route-reading, .static-site-header, .route-footer, .static-footer) {
+  background-color: var(--reader-page) !important;
+  color: var(--reader-ink) !important;
+}
+
+html[data-theme="day"] body {
   background-color: var(--reader-page) !important;
   color: var(--reader-ink) !important;
 }
@@ -133,15 +174,18 @@ html[data-theme="day"] :where(#route-reading, .static-reader) :where(
   color: var(--reader-ink) !important;
 }
 
-html[data-theme="day"] :where(#route-reading, .static-reader) :where(h1, h2, h3, h4, strong, th, dt, summary) {
+html[data-theme="day"] #route-reading :where(h1, h2, h3, h4, strong, th, dt, summary),
+html[data-theme="day"] .static-reader :where(h1, h2, h3, h4, strong, th, dt, summary) {
   color: var(--reader-ink);
 }
 
-html[data-theme="day"] :where(#route-reading, .static-reader) :where(p, li, td, dd, figcaption) {
+html[data-theme="day"] #route-reading :where(p, li, td, dd, figcaption),
+html[data-theme="day"] .static-reader :where(p, li, td, dd, figcaption) {
   color: var(--reader-muted);
 }
 
-html[data-theme="day"] :where(#route-reading, .static-reader) :where(input, select, textarea, pre, code) {
+html[data-theme="day"] #route-reading :where(input, select, textarea, pre, code),
+html[data-theme="day"] .static-reader :where(input, select, textarea, pre, code) {
   border-color: var(--reader-line);
   background-color: var(--reader-panel);
   color: var(--reader-ink);
@@ -201,6 +245,18 @@ html[data-theme="day"] .site-theme-toggle label {
 
 .site-theme-toggle[data-static-theme-toggle][hidden] {
   display: none;
+}
+
+html[data-text-size="large"] :where(.static-reader, #route-reading, .legal-page) {
+  font-size: 1.125rem;
+}
+
+html[data-high-contrast="high"] :where(.static-reader, #route-reading, .legal-page) {
+  color: var(--reader-ink);
+}
+
+html[data-high-contrast="high"] :where(.static-reader, #route-reading, .legal-page) :where(a, h1, h2, h3, h4, strong, th, dt) {
+  color: var(--reader-link);
 }
 
 @media (max-width: 520px) {

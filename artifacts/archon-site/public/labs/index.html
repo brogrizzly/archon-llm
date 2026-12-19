@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#071e24" />
+    <meta name="theme-color" content="#0b0e11" />
     <meta name="description" content="Manual, bounded Archon model experiments and iPhone setup notes." />
     <title data-route-copy="labs.documentTitle">Archon Device Lab</title>
     <link rel="manifest" href="../manifest.webmanifest" />
@@ -11,6 +11,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <link rel="canonical" href="https://archon-llm.replit.app/labs/" />
     <link rel="stylesheet" href="../site-search.css" />
+    <link rel="stylesheet" href="../site-theme.css" />
     <style>
       .static-site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
       .static-site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
@@ -39,7 +40,7 @@
     </style>
     <!-- ARCHON_BUILD_ASSETS -->
   </head>
-  <body>
+  <body class="static-route-page">
     <a class="skip-link" href="#route-reading">Skip to main content</a>
     <div id="root">
       <header class="static-site-header">
@@ -74,6 +75,11 @@
             </div>
           </details>
         </nav>
+        <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
+          <legend class="sr-only">Color theme</legend>
+          <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
+          <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+        </fieldset>
         <a class="access-link" href="../math/#accessibility-controls" aria-label="Aa Access · text, contrast, and math">Aa Access</a>
       </header>
       <main id="route-reading" class="static-main">
@@ -381,6 +387,7 @@
           <a href="../evidence/">Research &amp; testing</a>
           <a href="./" aria-current="page">Device lab</a>
           <a href="../math/">Math guide</a>
+          <a href="../legal/">Research &amp; privacy limits</a>
         </nav>
       </footer>
     </div>

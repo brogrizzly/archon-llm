@@ -568,6 +568,7 @@ function RouteFooter({ currentPage }: { currentPage: MainPage }) {
         <a className="footer-link min-h-11" href={evidencePageUrl} aria-current={currentPage === "evidence" ? "page" : undefined}>{text.evidence}</a>
         <a className="footer-link min-h-11" href={labsPageUrl} aria-current={currentPage === "labs" ? "page" : undefined}>{text.labs}</a>
         <a className="footer-link min-h-11" href={mathReferenceUrl} aria-current={currentPage === "math" ? "page" : undefined}>{text.math}</a>
+        <a className="footer-link min-h-11" href={`${import.meta.env.BASE_URL}legal/`}>Research &amp; privacy limits</a>
       </nav>
     </footer>
   );
@@ -3479,6 +3480,7 @@ function AppContent() {
               <a className="footer-link" href={evidencePageUrl}>Research &amp; testing</a>
               <a className="footer-link" href={labsPageUrl}>Device lab</a>
               <a className="footer-link" href={mathReferenceUrl}>Math guide</a>
+              <a className="footer-link" href={`${import.meta.env.BASE_URL}legal/`}>Research &amp; privacy limits</a>
             </nav>
           </div>
           <details className="border-b border-morgan-line py-3">
@@ -3493,7 +3495,7 @@ function AppContent() {
               <a className="footer-link" href={repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight className="ml-1 inline" size={16} /></a>
             </nav>
           </details>
-          <div className="flex flex-col gap-2 pt-5 text-sm text-morgan-muted sm:flex-row sm:items-center sm:justify-between"><span>Archon is agentic software in development; its language model is one component.</span><span className="inline-flex items-center gap-2"><Check size={16} /> Preview prompts are not stored or logged.</span></div>
+          <div className="flex flex-col gap-2 pt-5 text-sm text-morgan-muted sm:flex-row sm:items-center sm:justify-between"><span>Archon is agentic software in development; its language model is one component.</span><a className="footer-link" href={`${import.meta.env.BASE_URL}legal/`}>Read privacy, storage, and research limits</a></div>
           <p className="mt-4 max-w-3xl text-sm leading-5 text-morgan-muted">Morgan artwork is owner-provided brand art for the developers behind Archon; it does not imply a legal entity. Project status is stated as documented, not as a performance or capability claim.</p>
         </div>
       </footer>

@@ -664,7 +664,7 @@ footer { border-top: 1px solid var(--c64-light-blue); }
 }
 .tuna-checkpoint {
   display: grid;
-  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
   align-items: center;
   gap: 1rem;
   border: 1px solid var(--c64-light-blue);
@@ -674,6 +674,7 @@ footer { border-top: 1px solid var(--c64-light-blue); }
 }
 .tuna-checkpoint-art {
   min-width: 0;
+  width: min(100%, 12rem);
   margin: 0;
   border: 1px solid var(--c64-light-blue);
   background: var(--c64-black);
@@ -692,7 +693,7 @@ footer { border-top: 1px solid var(--c64-light-blue); }
 .tuna-checkpoint h3 { color: var(--c64-white); }
 @media (max-width: 639px) {
   .tuna-checkpoint { grid-template-columns: minmax(0, 1fr); }
-  .tuna-checkpoint-art { width: min(100%, 24rem); }
+  .tuna-checkpoint-art { width: min(100%, 10rem); }
 }
 .research-infographic-card {
   border: 1px solid #c9c4d5;
