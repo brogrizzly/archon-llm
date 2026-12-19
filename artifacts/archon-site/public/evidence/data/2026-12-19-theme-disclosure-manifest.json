@@ -1,0 +1,181 @@
+{
+  "schema": "archon-show-your-work-manifest-v1",
+  "date": "2026-12-19",
+  "title": "Archon Micro proposal and accessibility presentation checkpoint",
+  "status": "workspace preview; review branch; not deployed",
+  "scope": [
+    "Added the dated Archon Micro correctness-tuning proposal and four responsive tables to dynamic and static Evidence reading.",
+    "Completed the bounded shared Day/Low-glare preference presentation and its static-page contrast/accessibility regression fixes."
+  ],
+  "gitAtVerification": {
+    "branch": "review/morgan-research-standard-v0.1",
+    "head": "2789c6c270574e2793e42d608ca5019545190ae3",
+    "workingTreeDirty": true,
+    "buildIdentity": "2789c6c27057-dirty",
+    "remoteReviewBranchAtVerification": "ba1ebca8f359246ba00f25b6630f32e8f89d8e56",
+    "remoteMainAtVerification": "48bcaeb3daf4d067c9c6e9cbedf0aff840f7dadc"
+  },
+  "researchProposal": {
+    "name": "Archon Micro — Correctness Tuning v0.1",
+    "proposalDate": "2026-12-19",
+    "status": "not preregistered; not run",
+    "historicalBaseline": {
+      "parameters": 94528,
+      "seed": 7331,
+      "layers": 2,
+      "width": 64,
+      "heads": 4,
+      "vocabulary": 320,
+      "trainingSteps": 80,
+      "objective": "prose next-token continuation",
+      "instructionTuned": false,
+      "diagnosticDate": "2026-12-16",
+      "diagnosticPromptCount": 100,
+      "f32ExactNumericAnswers": {
+        "correct": 0,
+        "total": 100
+      },
+      "int8StoredExactNumericAnswers": {
+        "correct": 0,
+        "total": 100
+      },
+      "rawOutputAgreement": {
+        "matching": 77,
+        "total": 100
+      },
+      "agreementIsAccuracy": false,
+      "diagnosticSetIsUntouchedFinalTest": false
+    },
+    "execution": {
+      "trainingPerformed": false,
+      "weightsChanged": false,
+      "heldoutTestUsed": false,
+      "publicDiagnosticPromptsUsedForTraining": false,
+      "lockedQueueUnlocked": false,
+      "quantizationExperimentRun": false,
+      "physicalIPhoneMeasurement": null,
+      "energyMeasurement": null,
+      "thermalMeasurement": null
+    },
+    "controlsProposed": {
+      "pairedCurriculumAndProseOnlyArms": true,
+      "sameSyntheticCurriculumAndMatchedBudgetsAsRelevant": true,
+      "tinyBatchOverfitCheck": true,
+      "preregisteredSeeds": 3,
+      "splitByTemplateAndOperandFamilies": true,
+      "separateUntouchedFinalHoldout": true,
+      "mathCoreAnswersModelOnlyInference": false,
+      "correctnessBeforeScalingAndQuantization": true
+    }
+  },
+  "verification": [
+    {
+      "command": "pnpm run test",
+      "status": "passed",
+      "details": [
+        "Workspace test chain completed successfully across 10 of 11 packages with test scripts.",
+        "Anchor core: 21 passed.",
+        "Archon inference: 130 passed, 0 failed, 0 skipped, 0 todo.",
+        "Python unittest discovery: 134 passed, 0 failed."
+      ],
+      "notes": [
+        "Candidate validation reported 2,013,399,040 parameters and candidate-not-approved; this is accounting validation, not training or an additional test count.",
+        "PyTorch emitted an environment warning that NumPy is not installed; the command still passed."
+      ]
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test",
+      "status": "passed",
+      "details": [
+        "13 existing and new site test scripts passed.",
+        "Archon Micro proposal assertions: 34.",
+        "Theme/accessibility assertions: 55.",
+        "Math reference: 9 five-part cards, 24 glossary entries, and 13 labelled MathML equations.",
+        "Project explainer: 7 locales and 147 glossary entries.",
+        "Learning journey: 7 locales by 5 stages, including static no-JavaScript rendering.",
+        "Shared route copy: 7 locales by 24 labels.",
+        "Day 27 bridge assertions: 68; benchmark export checks: 17."
+      ]
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:pwa",
+      "status": "passed",
+      "browser": "Headless Chrome 159.0.8154.58",
+      "details": [
+        "Home, Evidence, Labs, and Math passed at 390x844 and 1440x1000 with JavaScript enabled and disabled: 16 route/viewport/script-mode combinations.",
+        "Local browser inference demo completed after explicit user-action simulation; this is a functional-path check, not an accuracy result.",
+        "The legal disclosure loaded from the offline service-worker-controlled page."
+      ],
+      "physicalIPhone": null
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run typecheck",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "limitations": [
+    "The proposal tables describe unrun research plans and targets, not results.",
+    "The browser tests do not verify physical iPhone Safari, VoiceOver, battery, energy, thermal behavior, or production hosting retention.",
+    "A successful local browser model run does not establish model accuracy or public production behavior.",
+    "The 19 December changes are presentation and documentation only; no model implementation, weights, training data, or inference semantics changed."
+  ],
+  "sourceSha256": [
+    {
+      "path": "docs/research/2026-12-19-archon-micro-correctness-tuning-v0.1.md",
+      "sha256": "64e5b5c6ab00074c15025edc6d6692b154bd2b145e9c86bda30aec8dd062e62c"
+    },
+    {
+      "path": "artifacts/archon-site/src/components/micro-correctness-proposal.tsx",
+      "sha256": "52eabe0e5b4dd40bd9b27d250f4af1718060f88c1cc57cbd8180a32c5a013a91"
+    },
+    {
+      "path": "artifacts/archon-site/src/App.tsx",
+      "sha256": "021b3cdf37d38ce0799cc9bcd5fa4c8dd558cafdb6fde2f5d0bd1a6c62e0b294"
+    },
+    {
+      "path": "artifacts/archon-site/src/components/accessibility-settings.tsx",
+      "sha256": "9cd1ac7512e9a5b09a68f11c1d0c0d407fda2b98073e878c96f977c0a1bdefc0"
+    },
+    {
+      "path": "artifacts/archon-site/src/index.css",
+      "sha256": "e290568eb64cfebe864f4c0b59d0ed1bcf7446b5bf04735684f1f86a2e6657c9"
+    },
+    {
+      "path": "artifacts/archon-site/public/evidence/index.html",
+      "sha256": "2c2e2a0b78cddee02a723c66ebc31d359bb519cb4a342921452246320057760a"
+    },
+    {
+      "path": "artifacts/archon-site/public/math/index.html",
+      "sha256": "98a65d691571b63d2dc5dedff474d98ef0b285c431a7707e976db6ea18298a97"
+    },
+    {
+      "path": "artifacts/archon-site/public/site-shell.js",
+      "sha256": "0263466048b3b024ee13f1dde024688cef76240f7a7e5df34fabfb612a0fc8f7"
+    },
+    {
+      "path": "artifacts/archon-site/public/site-theme.css",
+      "sha256": "e4eedf2b70a5d2b8c84f38eca95b06919476b625a185478d6b6e76206870b979"
+    },
+    {
+      "path": "artifacts/archon-site/scripts/test-micro-correctness-proposal.mjs",
+      "sha256": "50fc58721be529eb53124871198aa5311c6b0e889885de1de23fccf301379478"
+    },
+    {
+      "path": "artifacts/archon-site/scripts/test-theme-accessibility.mjs",
+      "sha256": "33cc6f714fa6ebb4cc28d356a86b3490f9d3c235036eb2daffdc94d753992e86"
+    },
+    {
+      "path": "artifacts/archon-site/scripts/test-pwa-preview.mjs",
+      "sha256": "32cd832ae4bdb233bcfe40662975ef9a04e61ed26897144bacbf7813d0704dca"
+    }
+  ],
+  "manifestHashing": {
+    "selfHashStoredHere": false,
+    "externalDigestFile": "2026-12-19-theme-disclosure-manifest.sha256",
+    "buildInfo": "build-info.json and artifact-manifest.json supply the current generated build identity and output hashes."
+  }
+}

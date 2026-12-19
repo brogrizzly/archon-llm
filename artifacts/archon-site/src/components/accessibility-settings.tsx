@@ -354,15 +354,22 @@ export function AccessibilitySettings() {
   }, []);
 
   useEffect(() => {
+    let focusFrame = 0;
     const openFromHash = () => {
       if (window.location.hash === "#accessibility-settings") {
         detailsRef.current?.setAttribute("open", "");
-        detailsRef.current?.querySelector("summary")?.focus();
+        window.cancelAnimationFrame(focusFrame);
+        focusFrame = window.requestAnimationFrame(() => {
+          detailsRef.current?.querySelector("summary")?.focus();
+        });
       }
     };
     openFromHash();
     window.addEventListener("hashchange", openFromHash);
-    return () => window.removeEventListener("hashchange", openFromHash);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener("hashchange", openFromHash);
+    };
   }, []);
 
   return (
@@ -376,6 +383,7 @@ export function AccessibilitySettings() {
             value="day"
             checked={resolvedTheme === "day"}
             onChange={() => setTheme("day")}
+            onClick={() => setTheme("day")}
             aria-label={text.day}
             data-testid="theme-day"
           />
@@ -388,6 +396,7 @@ export function AccessibilitySettings() {
             value="low-glare"
             checked={resolvedTheme === "low-glare"}
             onChange={() => setTheme("low-glare")}
+            onClick={() => setTheme("low-glare")}
             aria-label={text.lowGlare}
             data-testid="theme-low-glare"
           />

@@ -1404,6 +1404,15 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   border-bottom: 1px solid var(--morgan-line);
 }
 
+.archon-site .labs-section-nav {
+  position: sticky;
+  top: var(--archon-header-height, 0px);
+  z-index: 29;
+  padding-block: .4rem;
+  border-block: 1px solid var(--morgan-line);
+  background: var(--morgan-page);
+}
+
 .archon-site .site-header-research-nav a[aria-current="page"] {
   border-color: var(--c64-yellow);
   color: var(--c64-yellow);
@@ -1574,6 +1583,7 @@ html[data-text-size="large"] .archon-site :where(button, a, input, select, texta
 /* Day and low-glare modes share the existing accessibility preference owner. */
 html[data-theme="day"] {
   color-scheme: light;
+  --color-morgan-cyan: #075e68;
   --morgan-page: #f2f0e8;
   --morgan-panel: #faf8f1;
   --morgan-ink: #242a27;

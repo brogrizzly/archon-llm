@@ -150,13 +150,24 @@ are not joules.
 - **Reference:** the existing host verifier and frozen 16 December checkpoint
   are historical references. The independent expected-answer scorer must remain
   outside model-only inference.
-- **Changed paths:** this proposal adds no implementation, training code, model
-  behavior, or weights. The dated proposal and corresponding static Evidence
-  section are documentation only.
-- **Verification:** document hashes and website checks are listed in the
-  website's external 19 December theme/disclosure manifest after the current
-  review build. Proposal-specific tests verify the four tables and their
-  labels; they do not run or validate a model.
+- **Changed paths:** the proposal itself changes no model behavior, training
+  code, or weights. Its presentation is added to the responsive React Evidence
+  route and the static no-JavaScript Evidence page; the dated proposal and
+  regression checks are `docs/research/2026-12-19-archon-micro-correctness-tuning-v0.1.md`,
+  `artifacts/archon-site/src/components/micro-correctness-proposal.tsx`,
+  `artifacts/archon-site/src/App.tsx`,
+  `artifacts/archon-site/public/evidence/index.html`,
+  `artifacts/archon-site/scripts/test-micro-correctness-proposal.mjs`,
+  `artifacts/archon-site/scripts/test-pwa-preview.mjs`, and
+  `artifacts/archon-site/package.json`. Other 19 December accessibility polish
+  remains a separate presentation change.
+- **Verification:** document and source hashes, exact website checks, and the
+  dirty preview build identity are listed in the public
+  [19 December implementation manifest](../../artifacts/archon-site/public/evidence/data/2026-12-19-theme-disclosure-manifest.json).
+  Verify its separate digest in
+  [`2026-12-19-theme-disclosure-manifest.sha256`](../../artifacts/archon-site/public/evidence/data/2026-12-19-theme-disclosure-manifest.sha256).
+  Proposal-specific tests verify the four tables and their labels; they do not
+  run or validate a model.
 - **Limitations and human decisions:** there are no measured results for any
   proposed arm. A separate human-approved preregistration, explicit budget,
   seed selection, data/split hashes, scoring contract, and training authorization

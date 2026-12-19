@@ -34,21 +34,25 @@ check(preferences.includes('root.dataset.theme = nextTheme'), "The preference ow
 check(preferences.includes('JSON.stringify({ language, mathDisplay, largeText, highContrast, theme })'), "Theme persistence must retain existing accessibility preferences.");
 check(preferences.includes('data-testid="theme-day"') && preferences.includes('data-testid="theme-low-glare"'), "Both visible theme options must be testable.");
 check(preferences.includes('aria-label={text.day}') && preferences.includes('aria-label={text.lowGlare}'), "Theme options must have explicit accessible names.");
+check(preferences.includes('onClick={() => setTheme("day")}') && preferences.includes('onClick={() => setTheme("low-glare")}'), "Clicking the currently resolved system theme must persist an explicit choice.");
 check(preferences.includes('day: "Light / Day"') && preferences.includes('lowGlare: "Dark / Low-glare"'), "English controls must use the requested labels.");
 for (const localeText of ["Claro / día", "Clair / jour", "ライト / 昼", "밝게 / 주간", "Світла / день"]) {
   check(preferences.includes(localeText), `Theme labels should be present for supported locale: ${localeText}`);
 }
 
 check(reactCss.includes("--morgan-page: #f2f0e8"), "Day mode must use a neutral off-white surface.");
+check(reactCss.includes("--color-morgan-cyan: #075e68"), "Day mode must override the legacy pastel link utility with an accessible teal.");
 check(reactCss.includes("html[data-theme=\"low-glare\"]"), "Dark low-glare mode must remain available.");
 check(reactCss.includes('html[data-theme="day"][data-high-contrast="high"]'), "High contrast must override the day palette.");
 check(reactCss.includes('html[data-theme="low-glare"][data-high-contrast="high"]'), "High contrast must override the low-glare palette.");
 check(reactCss.includes("min-height: 44px"), "Theme controls must meet the 44-pixel touch target.");
 check(reactCss.includes("@media (prefers-reduced-motion: reduce)"), "Existing reduced-motion support must remain.");
 check(staticCss.includes("@media (prefers-color-scheme: light)"), "Static readers must honor system preference without JavaScript.");
+check(staticCss.includes('html[data-theme="day"] .equation-region') && staticCss.includes("background: var(--reader-panel)"), "Day mode must keep static Math equation text on a light surface.");
 check(staticCss.includes('html[data-text-size="large"]'), "Static pages must reuse saved large-text preference.");
 check(shell.includes("window.localStorage.getItem(storageKey)"), "Static theme must read the shared preference key.");
 check(shell.includes("window.localStorage.setItem(storageKey"), "Static theme must persist with browser-storage fallback.");
+check(shell.includes("radio.addEventListener(\"click\", selectTheme)"), "Static readers must persist an explicit choice even when it matches the current system appearance.");
 check(shell.includes("data-static-theme-toggle"), "Static/offline pages must expose the same toggle when JavaScript is available.");
 
 for (const [route, content] of [["home", home], ["evidence", evidence], ["labs", labs], ["math", math], ["legal", legal]]) {
@@ -59,6 +63,7 @@ for (const [route, content] of [["home", home], ["evidence", evidence], ["labs",
   }
 }
 check(entry.includes('href="site-theme.css"'), "The no-JavaScript home shell must load the shared theme stylesheet.");
+check(math.includes("border: 1px solid var(--teal); background: var(--panel)"), "Static Math equation regions must follow the day and low-glare surface tokens.");
 check(manifestWriter.includes("data-shared-site-theme"), "The static Math guide must inline the shared theme without adding an external stylesheet dependency.");
 
 check(app.includes("Research &amp; privacy limits"), "The React footer must link to the disclosure.");

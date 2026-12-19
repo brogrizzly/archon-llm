@@ -17,6 +17,7 @@ import { RaggedCpuBenchmark } from '@/components/ragged-cpu-benchmark';
 import { WebGpuForwardLab } from '@/components/webgpu-forward-lab';
 import { SiteSearch } from '@/components/site-search';
 import { siteRouteCopy } from '@/components/site-route-copy';
+import { MicroCorrectnessProposal } from '@/components/micro-correctness-proposal';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -691,6 +692,7 @@ function ResearchPage() {
             {text.evidenceLanguageScope}
           </p>
         </section>
+        <MicroCorrectnessProposal />
         <nav
           className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12"
           aria-label="Dated evidence index, newest first"
@@ -699,6 +701,7 @@ function ResearchPage() {
           <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-morgan-yellow">{text.latestCheckpoints}</h2>
             <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#archon-micro-correctness-tuning-2026-12-19">19 Dec · Archon Micro correctness proposal</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portal-production-polish-2026-12-18">18 Dec · Portal production-polish audit</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portfolio-test-count-audit">17 Dec · Portfolio test-count audit</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-16-correctness-audit">16 Dec · Correctness audit</a></li>
@@ -711,6 +714,7 @@ function ResearchPage() {
                 {text.allCheckpoints}
               </summary>
               <ol className="grid gap-x-5 gap-y-1 pt-2 text-sm sm:grid-cols-2">
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#archon-micro-correctness-tuning-2026-12-19">19 Dec · Archon Micro correctness proposal</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portal-production-polish-2026-12-18">18 Dec · Portal production-polish audit</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portal-presentation-2026-12-17">17 Dec · Portal presentation</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portfolio-test-count-audit">17 Dec · Portfolio test-count audit</a></li>

@@ -191,6 +191,12 @@ html[data-theme="day"] .static-reader :where(input, select, textarea, pre, code)
   color: var(--reader-ink);
 }
 
+html[data-theme="day"] .equation-region,
+html[data-theme="day"] .table-region {
+  border-color: var(--reader-line);
+  background: var(--reader-panel);
+}
+
 html[data-theme="day"] .site-theme-toggle label {
   border-color: var(--reader-line);
   background: var(--reader-panel);

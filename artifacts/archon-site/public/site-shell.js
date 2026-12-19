@@ -50,9 +50,10 @@
       radios.forEach((radio) => {
         if (!(radio instanceof HTMLInputElement)) return;
         radio.checked = radio.value === themeRoot.dataset.theme;
-        radio.addEventListener("change", () => {
+        const selectTheme = () => {
           if (radio.value !== "day" && radio.value !== "low-glare") return;
           const current = readPreferences();
+          if (current.theme === radio.value) return;
           const next = { ...current, theme: radio.value };
           applyTheme(radio.value);
           try {
@@ -60,7 +61,9 @@
           } catch {
             // The selected theme remains active for this page if storage is unavailable.
           }
-        });
+        };
+        radio.addEventListener("change", selectTheme);
+        radio.addEventListener("click", selectTheme);
       });
       toggle.hidden = false;
     });
