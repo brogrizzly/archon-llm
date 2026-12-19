@@ -1,0 +1,16 @@
+{"category":"recognition","id":"overfit-recognition-000","operands":[0],"prompt":"Q: Identify 0\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"0","template":"identify"}
+{"category":"recognition","id":"overfit-recognition-001","operands":[1],"prompt":"Q: Identify 1\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"1","template":"identify"}
+{"category":"recognition","id":"overfit-recognition-002","operands":[3],"prompt":"Q: Identify 3\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"3","template":"identify"}
+{"category":"recognition","id":"overfit-recognition-003","operands":[4],"prompt":"Q: Identify 4\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"4","template":"identify"}
+{"category":"recognition","id":"overfit-recognition-004","operands":[5],"prompt":"Q: Identify 5\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"5","template":"identify"}
+{"category":"recognition","id":"overfit-recognition-005","operands":[7],"prompt":"Q: Identify 7\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"7","template":"identify"}
+{"category":"recognition","id":"overfit-recognition-006","operands":[8],"prompt":"Q: Identify 8\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"8","template":"identify"}
+{"category":"recognition","id":"overfit-recognition-007","operands":[9],"prompt":"Q: Identify 9\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"9","template":"identify"}
+{"category":"addition","id":"overfit-addition-000","operands":[1,2],"prompt":"Q: 1 + 2 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"3","template":"equation"}
+{"category":"addition","id":"overfit-addition-001","operands":[2,3],"prompt":"Q: 2 + 3 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"5","template":"equation"}
+{"category":"addition","id":"overfit-addition-002","operands":[3,4],"prompt":"Q: 3 + 4 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"7","template":"equation"}
+{"category":"addition","id":"overfit-addition-003","operands":[4,4],"prompt":"Q: 4 + 4 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"8","template":"equation"}
+{"category":"addition","id":"overfit-addition-004","operands":[5,4],"prompt":"Q: 5 + 4 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"9","template":"equation"}
+{"category":"addition","id":"overfit-addition-005","operands":[0,3],"prompt":"Q: 0 + 3 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"3","template":"equation"}
+{"category":"addition","id":"overfit-addition-006","operands":[6,2],"prompt":"Q: 6 + 2 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"8","template":"equation"}
+{"category":"addition","id":"overfit-addition-007","operands":[1,6],"prompt":"Q: 1 + 6 =\nA:","source":"synthetic-exact-integer-reference-v1","split":"overfit","target":"7","template":"equation"}

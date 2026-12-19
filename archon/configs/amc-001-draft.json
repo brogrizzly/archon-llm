@@ -1,0 +1,24 @@
+{
+  "schema": "archon.amc-001.draft.v1",
+  "experiment_id": "AMC-001",
+  "status": "draft",
+  "execution_authorized": false,
+  "purpose": "Overfit sanity check, then narrow development comparison; no training yet",
+  "base_commit": "48bcaeb3daf4d067c9c6e9cbedf0aff840f7dadc",
+  "seed_proposal": [44, 55, 66],
+  "codec_arms": ["pinned-bpe-320", "existing-utf8-byte-258"],
+  "loss_arms_proposed": ["full-next-token", "answer-suffix-only-including-eos"],
+  "model_backbone": {"layers": 2, "width": 64, "intermediate_size": 128, "heads": 4, "kv_heads": 2, "context": 64},
+  "estimated_unique_parameters": {"pinned-bpe-320": 94528, "existing-utf8-byte-258": 90560},
+  "overfit": {"examples": 16, "acceptance_exact_per_seed": 16, "proposed_max_steps_per_arm_seed": 500},
+  "generation": {"greedy": true, "max_new_tokens": 16, "requires_eos": true},
+  "development_axes": ["unseen_commutative_pairs", "unseen_template_known_operands", "unseen_two_digit_length"],
+  "final_holdout": {"generated": false, "access_authorized": false},
+  "unresolved_before_execution": [
+    "Human approval of exact budget and frozen registration",
+    "torch-backed training runner and tests; no production inference changes",
+    "matched objective/codec controls, LR selection protocol and actual parameter counts",
+    "final-test custody and semantic-duplicate review beyond exact overlap"
+  ],
+  "excluded": ["public checkpoint changes", "ABL-0001", "55-checkpoint queue", "hybrid queue", "2B candidate", "INT8", "physical device claims", "deployment"]
+}

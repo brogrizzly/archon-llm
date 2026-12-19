@@ -1,0 +1,10 @@
+{
+  "classification": "public historical diagnostic prompt exact-overlap check, not final holdout",
+  "exact_framed_or_unframed_overlap": 0,
+  "heldout_test_used": false,
+  "historical_prompts": 100,
+  "source_path": "archon/verify_public_bpe_bundles.py",
+  "source_sha256": "fa06d1a4d7cf57d2750433e4e435a9583641654082085fd0f2780ce0899ca367",
+  "target_values_inspected": false,
+  "unique_training_prompts": 85
+}
