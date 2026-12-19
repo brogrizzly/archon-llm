@@ -7,9 +7,9 @@
       "sha256": "ecfa9c17f827408832063fdcc56e0cd61812b9f8d3b07e4ccdaff1bb74112760"
     },
     {
-      "bytes": 21682,
+      "bytes": 24750,
       "path": "docs/research/2026-12-19-research-and-testing.md",
-      "sha256": "d8d19d3ded0fa4059e273997cdfd57a44d2a1454a867231fbef158901912e0e1"
+      "sha256": "00556cad842e9c61e374ef68a53f9bb891e5fa79a59d4f7d8f828c905e766f06"
     },
     {
       "bytes": 4663,
@@ -40,6 +40,11 @@
       "bytes": 1093,
       "path": "docs/research/artifacts/2026-12-19-research-and-testing/micro-batch-preflight.json",
       "sha256": "747549bbd00a0f465f696d30ad564baed9b678d88189150e7ecdc90c8cc503bb"
+    },
+    {
+      "bytes": 2969166,
+      "path": "artifacts/archon-site/public/assets/archon-quantum-needle-dec19.webp",
+      "sha256": "a6d29db71693cc7ae2dc905ab6e3d16ea31914d23218554e908352903c8cc6e1"
     }
   ],
   "schema": "archon.dec19-research-testing.hashes.v1"

@@ -308,3 +308,51 @@ holdout inspected, no 55-checkpoint/hybrid queue unlock, no 2B approval.
 
 **Decision:** advance both implementation tracks without Replit credit usage.
 Human retains registration, training, sync and deployment authority.
+
+
+## Website infographic — owner-selected December 19 revision
+
+The owner selected the revised explanatory Quantum Needle graphic for the
+December 19 website checkpoint. It is saved as a first-party, static website
+asset: [archon-quantum-needle-dec19.webp](../../artifacts/archon-site/public/assets/archon-quantum-needle-dec19.webp).
+Use the existing Evidence/Labs and no-JavaScript research reader placement
+during Replit validation; do not replace prior historical graphics.
+
+- Browser asset path: `/assets/archon-quantum-needle-dec19.webp`.
+- 2560 × 1712 pixels, lossless WebP, 2,969,166 bytes, SHA-256
+  `a6d29db71693cc7ae2dc905ab6e3d16ea31914d23218554e908352903c8cc6e1`.
+- Original Runway asset task `f2295662-9abd-45c2-93aa-ec97ce3434af`;
+  original PNG SHA-256 `02daf957be58b671eb6625ca379eb54e4847fe32dfd9b3789d47719dee8f2622`.
+  Conversion validated with exact RGB pixel parity; no visual edits.
+- Suggested alt text: “December 19 Archon Quantum Needle research poster:
+  historical zero-correct diagnostic, answer-only training, proposed hybrid
+  byte patching and independent validation, seed controls and verified
+  software tests.” Provide the visible adjacent summary below, link to full
+  research tables, responsive width and a full-size image link. Avoid making
+  embedded small print the only accessible evidence; preserve low-glare,
+  daylight, text size, keyboard focus and reduced-motion preferences.
+- Editorial note: the image is conceptual, not a precise dataflow diagram.
+  Both raw-direct and learned adaptive-patch alternatives feed Archon Micro
+  first, then the raw model proposal is independently checked by supported
+  MathCore rules; the printed arrows should not be read as a path bypassing
+  model inference. A worked arithmetic example illustrates supervision,
+  not a model-generated answer. Quantization comparison can begin at the
+  proposed 50/100 diagnostic floor, subject to separate approval; 90/99
+  remain aspirational milestones.
+
+Accessible summary: the historical 94,528-parameter pilot scored 0/100
+exact in F32 and both INT8 variants. 77/100 sequence agreements did not prove
+correctness. The research compares pinned BPE and direct UTF-8, full and
+answer-only causal loss, frozen overfit and OOD tests. The proposed hybrid
+compares direct bytes and learned entropy-based patches with and without
+independent review; 44 comparison conditions encompass 34 distinct model
+candidates and 10 review-only conditions. 63 focused mechanics tests passed
+in the prior checkpoint; no new training or hybrid performance is claimed.
+The earlier 395/528 exact score is from a different direct-byte counting
+task. Physical iPhone, energy and latency measurements remain pending.
+
+This commit registers the static asset and text handoff only. The website
+page, production deployment, full repository build and runtime behavior
+are unchanged and were not tested. Validate layout, all text/metrics,
+accessibility and local asset load before publication; no remote Runway
+URL or external request is required by the eventual site.
