@@ -356,8 +356,75 @@ def validate_single_overfit_preregistration(
         "optimizer_steps": 0,
         "inference_calls": 0,
         "execution_ready": False,
-        "blocking_issue": "wall-time and RSS caps are not enforced by the existing runner",
+        "blocking_issue": (
+            "trusted owner authorization, aggregate worker-tree memory containment, "
+            "and durable cumulative budget accounting are unavailable"
+        ),
     }
+
+
+def execution_supervision_preflight() -> dict[str, Any]:
+    """Read-only check of available host facts; never treats a probe as enforcement.
+
+    The existing Replit shell cgroup is not a delegated per-run cgroup. This
+    function deliberately cannot grant execution based on a writable probe,
+    RLIMIT_AS, sampled RSS, or a local JSON approval assertion.
+    """
+    cgroup_root = Path("/sys/fs/cgroup")
+    cgroup_path: str | None = None
+    cgroup_dir: Path | None = None
+    memory_max_bytes: int | None = None
+    memory_current_bytes: int | None = None
+    cgroup_readable = False
+    cgroup_writable = False
+    try:
+        for line in Path("/proc/self/cgroup").read_text(encoding="utf-8").splitlines():
+            if line.startswith("0::"):
+                cgroup_path = line[3:]
+                candidate = (cgroup_root / cgroup_path.lstrip("/")).resolve(strict=True)
+                if candidate != cgroup_root.resolve() and not candidate.is_relative_to(
+                    cgroup_root.resolve()
+                ):
+                    raise ValueError("Current cgroup path resolves outside cgroup root.")
+                cgroup_dir = candidate
+                cgroup_readable = True
+                cgroup_writable = os.access(candidate, os.W_OK)
+                raw_limit = (candidate / "memory.max").read_text(encoding="ascii").strip()
+                raw_current = (candidate / "memory.current").read_text(encoding="ascii").strip()
+                memory_max_bytes = int(raw_limit) if raw_limit.isdigit() else None
+                memory_current_bytes = int(raw_current) if raw_current.isdigit() else None
+                break
+    except (OSError, ValueError):
+        cgroup_readable = False
+
+    blockers = [
+        "no delegated per-run cgroup is available to set and verify the 2 GiB aggregate limit",
+        "no trusted external owner-approval proof is available",
+        "no durable atomic reservation/accounting store protects concurrent starts, failures, and resume",
+    ]
+    return {
+        "ready": False,
+        "cgroup_version": "v2" if (cgroup_root / "cgroup.controllers").is_file() else None,
+        "current_cgroup_path": cgroup_path,
+        "current_cgroup_readable": cgroup_readable,
+        "current_cgroup_writable": cgroup_writable,
+        "current_cgroup_memory_max_bytes": memory_max_bytes,
+        "current_cgroup_memory_current_bytes": memory_current_bytes,
+        "dedicated_worker_tree_cgroup_verified": False,
+        "aggregate_memory_limit_enforced": False,
+        "trusted_owner_authorization_verified": False,
+        "durable_budget_accounting_available": False,
+        "blockers": blockers,
+    }
+
+
+def require_execution_supervision() -> None:
+    """Fail closed until actual trusted supervision is integrated and verified."""
+    status = execution_supervision_preflight()
+    if not status["ready"]:
+        raise PermissionError(
+            "AMC execution is blocked: " + "; ".join(status["blockers"])
+        )
 
 
 def overfit_batch_rows(rows: Sequence[Fixture], batch_size: int) -> tuple[Fixture, ...]:
@@ -684,6 +751,9 @@ def run_candidate(
     is_interrupted: Callable[[], bool] = lambda: False,
 ) -> dict[str, Any]:
     """Run one authorized CPU candidate; no campaign/queue launcher exists."""
+    # This check precedes local registration assertions, split loading, model
+    # construction, generation, and every optimizer operation.
+    require_execution_supervision()
     authorization = execution_authorization(
         registration, seed=seed, codec_name=codec_name, objective=objective,
         split=split, max_steps=max_steps,
@@ -933,6 +1003,7 @@ def validation_report(registration: dict[str, Any]) -> dict[str, Any]:
         "per_candidate_step_cap": MAX_STEPS_PER_RUN,
         "campaign_step_cap_proposed": MAX_CAMPAIGN_STEPS,
         "parameter_counts": codecs,
+        "execution_supervision": execution_supervision_preflight(),
         "artifacts": artifacts,
         "ood_evaluation_splits": list(DEV_SPLITS),
         "json_validity": None,

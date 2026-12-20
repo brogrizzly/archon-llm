@@ -14,10 +14,12 @@ from archon.micro_correctness import ROOT
 from archon.micro_training_batch import OBJECTIVES, prepare_batch
 from archon.micro_training_runner import (
     execution_authorization,
+    execution_supervision_preflight,
     evaluate_overfit_split,
     load_frozen_overfit_rows,
     load_checkpoint,
     overfit_batch_rows,
+    run_candidate,
     save_checkpoint,
     state_sha256,
     validate_single_overfit_preregistration,
@@ -106,6 +108,40 @@ class MicroOverfitReviewTests(unittest.TestCase):
                 split="overfit",
                 max_steps=500,
             )
+
+    def test_live_candidate_path_fails_closed_before_authorization_or_model_setup(self) -> None:
+        with (
+            patch(
+                "archon.micro_training_runner.execution_authorization",
+                side_effect=AssertionError("local JSON must not authorize a real run"),
+            ) as authorization,
+            patch(
+                "archon.micro_training_runner.initialize_fresh_model",
+                side_effect=AssertionError("model construction must not begin"),
+            ) as initialize,
+        ):
+            with self.assertRaisesRegex(
+                PermissionError, "aggregate limit"
+            ):
+                run_candidate(
+                    self.current_draft,
+                    seed=44,
+                    codec_name="existing-utf8-byte-258",
+                    objective=OBJECTIVES[1],
+                    split="overfit",
+                    max_steps=500,
+                )
+        authorization.assert_not_called()
+        initialize.assert_not_called()
+
+    def test_environment_probe_does_not_mistake_observation_for_enforcement(self) -> None:
+        status = execution_supervision_preflight()
+        self.assertFalse(status["ready"])
+        self.assertFalse(status["aggregate_memory_limit_enforced"])
+        self.assertFalse(status["dedicated_worker_tree_cgroup_verified"])
+        self.assertFalse(status["trusted_owner_authorization_verified"])
+        self.assertFalse(status["durable_budget_accounting_available"])
+        self.assertTrue(status["blockers"])
 
     def test_overfit_rows_and_answer_only_batch_do_not_materialize_dev_splits(self) -> None:
         rows = load_frozen_overfit_rows()
