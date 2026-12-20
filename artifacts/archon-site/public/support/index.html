@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0e11">
+    <title>Support Archon research</title>
+    <meta name="description" content="Research sponsorship and technical partnership context for Archon’s proposed model-agnostic architecture.">
+    <link rel="canonical" href="https://archon-llm.replit.app/support/">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <link rel="stylesheet" href="../site-theme.css">
+    <link rel="stylesheet" href="../site-portal.css">
+    <link rel="stylesheet" href="../site-search.css">
+    <script src="../site-shell.js" defer></script>
+    <script src="../site-search.js" defer></script>
+  </head>
+  <body>
+    <div id="support-page">
+      <a class="static-skip-link" href="#main">Skip to support research</a>
+      <header class="static-site-header" lang="en-US">
+        <a class="static-wordmark" href="../" aria-label="Archon home">Archon.</a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../">Home</a>
+          <a href="../learn/">Learn</a>
+          <a href="../evidence/">Research &amp; testing</a>
+          <a href="../labs/">Device lab</a>
+          <a href="../math/">Math guide</a>
+          <a href="./" aria-current="page">Support</a>
+          <details class="site-search" data-site-search lang="en">
+            <summary aria-label="Search public Archon pages">Search</summary>
+            <div class="site-search-content">
+              <form class="site-search-form" data-site-search-form role="search" hidden>
+                <label for="site-search-query">Search Home, Learn, Evidence, Labs, Math, and Support</label>
+                <div class="site-search-controls">
+                  <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: UTF-8 byte">
+                  <button type="submit">Search</button>
+                </div>
+                <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
+                <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
+                <ol class="site-search-results" data-search-results></ol>
+              </form>
+              <noscript><p class="site-search-hint">Search needs JavaScript. Page text remains available with your browser’s Find command.</p></noscript>
+            </div>
+          </details>
+        </nav>
+        <details class="static-accessibility-settings" id="accessibility-settings">
+          <summary class="access-link" aria-label="Aa Access · text, contrast, and math">Aa Access</summary>
+          <div class="site-theme-toggle" data-static-theme-toggle hidden>
+            <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
+            <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+          </div>
+          <noscript><p class="static-theme-noscript">This page follows your device color preference.</p></noscript>
+        </details>
+      </header>
+      <main id="main" class="static-reader portal-support" tabindex="-1">
+        <header class="portal-page-intro">
+          <p class="static-kicker">RESEARCH SPONSORSHIP · STRATEGIC TECHNICAL PARTNERSHIPS</p>
+          <h1>Support the Project</h1>
+          <p>Archon is research in progress. This page invites support for research and validation, not investment or equity. No checkout, payment flow, funding target, or contact channel is offered here.</p>
+        </header>
+
+        <section id="support-the-project" aria-labelledby="complementing-intelligence-title">
+          <h2 id="complementing-intelligence-title">Complementing Intelligence, Not Competing With It</h2>
+          <p>Archon's thesis does not depend on outperforming established open-weight models like Qwen or Llama. Instead, it treats those models as interchangeable proposal layers—shifting the proposition from competing with foundation-model labs to building complementary infrastructure that makes their outputs usable and accountable.</p>
+          <p>A quantized language model paired with a JSON schema validator can enforce structure, but structural validity alone does not establish mathematical correctness, execution authority, resource efficiency, or reproducibility. Archon investigates the deterministic infrastructure around probabilistic models:</p>
+          <ul>
+            <li><strong>Deterministic validation (MathCore):</strong> Mathematical verification of specified outputs before execution. MathCore checks stated contracts; it does not verify arbitrary truth.</li>
+            <li><strong>Explicit human authority (ProofGate):</strong> Clear boundaries separating model proposals from authorized actions. A browser label is not authenticated owner authorization.</li>
+            <li><strong>Replayable evidence (Ledger):</strong> Append-only, independently auditable execution records. Audit and replay depend on the actual storage and verification implementation.</li>
+            <li><strong>Resource-aware execution:</strong> Bounded compute and energy budgets for consumer hardware. Local compute still consumes energy; budgets require measured implementation evidence.</li>
+            <li><strong>Modular skill cartridges:</strong> Specialized capabilities that swap in without retraining the base model. Cartridges remain a research target unless verified.</li>
+            <li><strong>Offline-first deployment:</strong> Local inference without cloud dependence. This describes a design goal and selected browser paths, not every route or integration.</li>
+          </ul>
+          <p>Within this architecture, existing open-weight models are potential participants rather than competitors. Archon's experimental model provides a controlled testbed for studying these principles at the architecture and learning levels, while G4LO and Anchor explore their application at the runtime and governance levels.</p>
+          <p>The opportunity is not necessarily owning the largest model—it is building the verification and execution infrastructure that makes intelligence from multiple providers more reliable, auditable, and deployable. We welcome research sponsorship and strategic partnerships to investigate, validate, and develop these possibilities.</p>
+        </section>
+
+        <section id="model-agnostic-architecture-title" aria-labelledby="architecture-title">
+          <h2 id="architecture-title">Proposed Model-Agnostic Architecture</h2>
+          <p><strong>Status:</strong> Proposed research architecture, not a claim of completed third-party integrations.</p>
+          <div class="table-scroll support-architecture-scroll" role="region" aria-label="Proposed architecture table; scroll horizontally if needed" tabindex="0">
+            <table>
+              <caption>Proposed layers, roles, and components or targets</caption>
+              <thead><tr><th scope="col">Layer</th><th scope="col">Role</th><th scope="col">Components / Targets</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Model Layer</th><td>Probabilistic proposal generation</td><td>Open-weight models (Qwen, Llama), Archon experimental models</td></tr>
+                <tr><th scope="row">Governance &amp; Runtime Layer</th><td>Validation, authority, and accounting</td><td>G4LO, Anchor, MathCore, ProofGate, Ledger, resource budgets</td></tr>
+                <tr><th scope="row">Application Layer</th><td>Local execution environments</td><td>Edge apps, agentic systems, interactive simulations, offline workflows</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul aria-label="Architecture evidence qualifications">
+            <li>JSON schema validation establishes structure, not mathematical correctness.</li>
+            <li>Energy-budget claims require measured resource data; battery percentage is not joules.</li>
+            <li>External integrations and modular cartridges are targets unless an implementation is independently verified.</li>
+          </ul>
+        </section>
+
+        <section id="support-project-wedge-title" aria-labelledby="wedge-title">
+          <h2 id="wedge-title">Where the Wedge Exists</h2>
+          <p>If external models can integrate cleanly into this governance layer, every improvement in upstream open-weight intelligence strengthens the ecosystem rather than obsoleting it.</p>
+          <p>Any durable moat would come from validated mathematical contracts, reusable runtime integrations, accumulated experimental evidence, and developer adoption—not from owning a standalone schema validator or a single open-source model. Those advantages remain research hypotheses until benchmarked against existing agentic harnesses and validation frameworks.</p>
+          <p><strong>Don't compete with the intelligence layer. Build the infrastructure that makes intelligence accountable, deployable, and more valuable.</strong></p>
+          <p>This is a research sponsorship and technical-partnership invitation only. It is not an equity solicitation and does not imply an investment opportunity.</p>
+        </section>
+
+        <section id="support-portfolio-audit-card" aria-labelledby="support-evidence-title">
+          <h2 id="support-evidence-title">Evidence and scope</h2>
+          <p>The 17 December 2026 portfolio test-count audit reports selected isolated test-suite executions. The counts are engineering evidence only: they do not measure unique coverage or model accuracy and do not establish commercial readiness. Details, exact command records, repository scope, and limitations are on the Evidence route.</p>
+          <nav class="support-project-links" aria-label="Read supporting research">
+            <a href="../evidence/#portfolio-test-count-audit">Read the portfolio audit</a>
+            <a href="../evidence/#december-20-public-portal-consolidation">Read the latest dated checkpoint</a>
+            <a href="../math/">Inspect the math guide</a>
+            <a href="../labs/">Open the Device Lab</a>
+          </nav>
+        </section>
+
+        <aside class="portal-support-contact-note" role="note">
+          <p><strong>How to follow up:</strong> Use only contact details or channels that are published in the project’s verified repository or profile. None are supplied on this page; no contact address or payment link is invented here.</p>
+        </aside>
+      </main>
+      <footer class="portal-static-footer" aria-label="Footer navigation">
+        <a href="../">Home</a><a href="../learn/">Learn</a><a href="../evidence/">Research &amp; testing</a>
+        <a href="../labs/">Device lab</a><a href="../math/">Math guide</a><a href="./" aria-current="page">Support</a>
+        <a href="../legal/">Research &amp; privacy limits</a>
+      </footer>
+    </div>
+  </body>
+</html>

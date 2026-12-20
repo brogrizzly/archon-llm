@@ -5,9 +5,11 @@ export type SiteRouteCopy = {
   mainNavigation: string;
   footerNavigation: string;
   home: string;
+  learn: string;
   evidence: string;
   labs: string;
   math: string;
+  support: string;
   search: string;
   searchLabel: string;
   searchButton: string;
@@ -33,9 +35,11 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     mainNavigation: "Main navigation",
     footerNavigation: "Footer navigation",
     home: "Home",
+    learn: "Learn",
     evidence: "Research & testing",
     labs: "Device lab",
     math: "Math guide",
+    support: "Support",
     search: "Search",
     searchLabel: "Search Home, Evidence, Labs, and Math",
     searchButton: "Search",
@@ -59,9 +63,11 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     mainNavigation: "Main navigation",
     footerNavigation: "Footer navigation",
     home: "Home",
+    learn: "Learn",
     evidence: "Research & testing",
     labs: "Device lab",
     math: "Math guide",
+    support: "Support",
     search: "Search",
     searchLabel: "Search Home, Evidence, Labs, and Math",
     searchButton: "Search",
@@ -85,9 +91,11 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     mainNavigation: "Navegación principal",
     footerNavigation: "Navegación del pie de página",
     home: "Inicio",
+    learn: "Aprender",
     evidence: "Investigación y pruebas",
     labs: "Laboratorio de dispositivos",
     math: "Guía de matemáticas",
+    support: "Apoyar",
     search: "Buscar",
     searchLabel: "Buscar en Inicio, Evidencia, Laboratorio y Matemáticas",
     searchButton: "Buscar",
@@ -111,9 +119,11 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     mainNavigation: "Navigation principale",
     footerNavigation: "Navigation du pied de page",
     home: "Accueil",
+    learn: "Apprendre",
     evidence: "Recherche et tests",
     labs: "Laboratoire d’appareils",
     math: "Guide de maths",
+    support: "Soutenir",
     search: "Rechercher",
     searchLabel: "Rechercher dans Accueil, Recherche, Laboratoire et Maths",
     searchButton: "Rechercher",
@@ -137,9 +147,11 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     mainNavigation: "メインナビゲーション",
     footerNavigation: "フッターナビゲーション",
     home: "ホーム",
+    learn: "学ぶ",
     evidence: "研究とテスト",
     labs: "デバイス実験室",
     math: "数学ガイド",
+    support: "支援",
     search: "検索",
     searchLabel: "ホーム、エビデンス、実験室、数学を検索",
     searchButton: "検索",
@@ -163,9 +175,11 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     mainNavigation: "주요 탐색",
     footerNavigation: "바닥글 탐색",
     home: "홈",
+    learn: "배우기",
     evidence: "연구 및 테스트",
     labs: "기기 실험실",
     math: "수학 안내서",
+    support: "후원 안내",
     search: "검색",
     searchLabel: "홈, 증거, 실험실, 수학 검색",
     searchButton: "검색",
@@ -189,9 +203,11 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     mainNavigation: "Головна навігація",
     footerNavigation: "Навігація внизу сторінки",
     home: "Головна",
+    learn: "Навчання",
     evidence: "Дослідження й тестування",
     labs: "Лабораторія пристроїв",
     math: "Математичний довідник",
+    support: "Підтримка",
     search: "Пошук",
     searchLabel: "Шукати на головній, у доказах, лабораторії та математиці",
     searchButton: "Пошук",

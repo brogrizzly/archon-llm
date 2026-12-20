@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0e11">
+    <title>Learn Archon</title>
+    <meta name="description" content="A plain-language guide to Archon, model proposals, evidence, mathematics, and human authority.">
+    <link rel="canonical" href="https://archon-llm.replit.app/learn/">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <link rel="stylesheet" href="../site-theme.css">
+    <link rel="stylesheet" href="../site-portal.css">
+    <link rel="stylesheet" href="../site-search.css">
+    <script src="../site-shell.js" defer></script>
+    <script src="../site-search.js" defer></script>
+  </head>
+  <body>
+    <div id="root">
+      <a class="static-skip-link" href="#main">Skip to the learning guide</a>
+      <header class="static-site-header" lang="en-US">
+        <a class="static-wordmark" href="../" aria-label="Archon home">Archon.</a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../">Home</a>
+          <a href="./" aria-current="page">Learn</a>
+          <a href="../evidence/">Research &amp; testing</a>
+          <a href="../labs/">Device lab</a>
+          <a href="../math/">Math guide</a>
+          <a href="../support/">Support</a>
+          <details class="site-search" data-site-search lang="en">
+            <summary aria-label="Search public Archon pages">Search</summary>
+            <div class="site-search-content">
+              <form class="site-search-form" data-site-search-form role="search" hidden>
+                <label for="site-search-query">Search Home, Learn, Evidence, Labs, Math, and Support</label>
+                <div class="site-search-controls">
+                  <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: UTF-8 byte">
+                  <button type="submit">Search</button>
+                </div>
+                <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
+                <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
+                <ol class="site-search-results" data-search-results></ol>
+              </form>
+              <noscript><p class="site-search-hint">Search needs JavaScript. Page text remains available with your browser’s Find command.</p></noscript>
+            </div>
+          </details>
+        </nav>
+        <details class="static-accessibility-settings" id="accessibility-settings">
+          <summary class="access-link" aria-label="Aa Access · text, contrast, and math">Aa Access</summary>
+          <div class="site-theme-toggle" data-static-theme-toggle hidden>
+            <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
+            <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+          </div>
+          <noscript><p class="static-theme-noscript">This page follows your device color preference.</p></noscript>
+        </details>
+      </header>
+      <main id="main" class="static-reader portal-learn" tabindex="-1">
+        <header class="portal-page-intro">
+          <p class="static-kicker">PLAIN LANGUAGE · CHOOSE A READING LEVEL</p>
+          <h1>Learn Archon</h1>
+          <p>A guided path through the ideas and evidence behind Archon. The interactive guide starts at Beginner for new visitors and remembers your reading-level choice in this browser.</p>
+          <p>Archon is agentic software in development. Archon LLM is its probabilistic language-and-reasoning component; Anchor is the deterministic computational foundation. These roles describe project direction, not a completed integrated system.</p>
+        </header>
+        <div id="learn-static-content" class="learn-static-content">
+          <section aria-labelledby="learn-discover">
+            <h2 id="learn-discover">Discover · Rules, learning and likely words</h2>
+            <p>Conventional software follows instructions people wrote. A language model uses patterns learned from examples to predict likely text. Likely does not mean true.</p>
+            <p>A model proposes. A separate calculation can check only a specified mathematical contract, and a person retains authority over consequential actions.</p>
+          </section>
+          <section aria-labelledby="learn-understand">
+            <h2 id="learn-understand">Understand · Numbers, text and two model jobs</h2>
+            <p>Parameters are learned numbers used by a model. Training adjusts them under a stated objective; inference uses a fixed model to produce scores or text. A checkpoint is a saved state, not proof that it is useful or approved.</p>
+            <p>Tokens are model-specific units, not a fixed number of characters. UTF-8 characters can use one to four bytes. A UTF-8 byte count can vary across scripts.</p>
+          </section>
+          <section aria-labelledby="learn-triangle">
+            <h2 id="learn-triangle">One Triangle · One fixed geometry example</h2>
+            <p>For the unitless right triangle with sides 3 and 4, the hypotenuse is 5, the area is 6 square units, and the perimeter is 12 units. This fixture is calculated independently of the language model.</p>
+            <p><a href="../math/#g4lo-math">Open the 3–4–5 calculator on the Math guide</a></p>
+          </section>
+          <section aria-labelledby="learn-inspect">
+            <h2 id="learn-inspect">Inspect · Claims, calculations and authority</h2>
+            <p>Probability proposes. MathCore validates specified contracts. Ledger records depend on implemented storage and replay. ProofGate represents an authority boundary; a browser label is not authenticated authorization.</p>
+            <p>Archon’s 94,528-parameter BPE model is a short prose next-token pilot, not instruction-tuned or general-purpose. Its measured correctness limitations and dated evidence are available on the Evidence route.</p>
+          </section>
+          <section aria-labelledby="learn-experiment">
+            <h2 id="learn-experiment">Experiment · Try bounded examples</h2>
+            <p>The local demo runs only after an explicit user action. Its output is a model proposal, not verified advice. Historical synthetic results and physical-device unknowns are kept separate.</p>
+            <p><a href="../#use-archon">Open the local demo</a> · <a href="../evidence/">Read the dated evidence</a> · <a href="../labs/">Explore bounded device experiments</a></p>
+          </section>
+          <details id="learn-glossary">
+            <summary class="min-h-11 cursor-pointer py-2 font-semibold">Open the glossary</summary>
+            <dl>
+              <dt>Model</dt><dd>A parameterized computation that maps supplied context to scores or generated output.</dd>
+              <dt>Training</dt><dd>Adjusting model parameters from examples using a stated objective and update procedure.</dd>
+              <dt>Prompt</dt><dd>The text and context supplied to a model before inference.</dd>
+              <dt>Inference</dt><dd>Running a loaded model to calculate scores or generate output.</dd>
+              <dt>Checkpoint</dt><dd>A saved model state and configuration, not proof that it is approved or useful.</dd>
+              <dt>Seed</dt><dd>A starting value for pseudo-random choices that supports repeatable experiments.</dd>
+              <dt>Held-out pair</dt><dd>A prompt and expected answer kept out of training and validation for final scoring.</dd>
+              <dt>Token</dt><dd>A model-specific encoded unit, not the same as a character or byte.</dd>
+              <dt>UTF-8 byte</dt><dd>One 8-bit part of text encoding; one visible character may use several bytes.</dd>
+              <dt>EOS</dt><dd>An end-of-sequence marker showing generation stopped, not that an answer is correct.</dd>
+              <dt>MathCore</dt><dd>A checker for specified mathematical contracts, not a verifier of arbitrary truth.</dd>
+              <dt>ProofGate</dt><dd>A project concept for separating proposals from authorized action; browser labels do not authenticate an owner.</dd>
+              <dt>Ledger</dt><dd>A record of events whose audit and replay properties depend on the actual implementation.</dd>
+              <dt>Anchor</dt><dd>The intended deterministic computational foundation; some mathematical terms remain unresolved.</dd>
+            </dl>
+          </details>
+        </div>
+        <noscript><p>JavaScript is off. The plain-language guide and glossary remain readable; the interactive reading-level controls are unavailable.</p></noscript>
+      </main>
+      <footer class="portal-static-footer" aria-label="Footer navigation">
+        <a href="../">Home</a><a href="./">Learn</a><a href="../evidence/">Research &amp; testing</a>
+        <a href="../labs/">Device lab</a><a href="../math/">Math guide</a><a href="../support/">Support</a>
+        <a href="../legal/">Research &amp; privacy limits</a>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

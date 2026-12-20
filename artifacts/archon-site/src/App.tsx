@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github, Menu, X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityProvider,
@@ -75,6 +75,8 @@ const mathReferenceUrl = `${import.meta.env.BASE_URL}math/`;
 const evidencePageUrl = `${import.meta.env.BASE_URL}evidence/`;
 const researchPageUrl = evidencePageUrl;
 const labsPageUrl = `${import.meta.env.BASE_URL}labs/`;
+const learnPageUrl = `${import.meta.env.BASE_URL}learn/`;
+const supportPageUrl = `${import.meta.env.BASE_URL}support/`;
 const productionOrigin = 'https://archon-llm.replit.app';
 const routeMetadata = {
   '/': {
@@ -92,6 +94,18 @@ const routeMetadata = {
   '/labs/': {
     title: 'Archon Device Lab',
     description: 'Manual, bounded Archon model experiments, reproducible CPU references, and iPhone setup notes.',
+  },
+  '/learn/': {
+    title: 'Learn Archon',
+    description: 'A plain-language guide to Archon, model proposals, evidence, mathematics, and human authority.',
+  },
+  '/math/': {
+    title: 'Archon math and evidence guide',
+    description: 'Mathematical definitions, worked examples, and bounded interactive calculators for Archon research.',
+  },
+  '/support/': {
+    title: 'Support Archon research',
+    description: 'Research sponsorship and technical partnership context for Archon’s proposed model-agnostic architecture.',
   },
 };
 
@@ -520,40 +534,95 @@ function Mark() {
         <span className="brand-monogram grid h-10 w-10 place-items-center font-code text-[15px]">A</span>
       </a>
       <a href={`${import.meta.env.BASE_URL}`} className="brand-home-link inline-flex items-center gap-3" aria-label={homeLabel} data-testid="link-archon-home">
-        <span className="brand-wordmark text-[17px] font-semibold tracking-[-.04em]">archon<span className="text-morgan-yellow">.</span></span>
-        <span className="header-mascot-track" aria-hidden="true" data-testid="header-mascot-track">
-          <img
-            className="header-mascot"
-            src={runwayBigfootDecal}
-            alt=""
-            draggable={false}
-            data-testid="header-mascot"
-          />
-        </span>
+        <span className="brand-wordmark text-[17px] font-semibold tracking-[-.04em]">Archon<span className="text-morgan-yellow">.</span></span>
       </a>
     </div>
   );
 }
 
-type MainPage = "home" | "evidence" | "labs" | "math";
+type MainPage = "home" | "learn" | "evidence" | "labs" | "math";
 
 function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; sticky?: boolean }) {
   const { language } = useAccessibilityPreferences();
   const routeText = siteRouteCopy[language];
   const currentPageLabel = currentPage;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const focusable = () =>
+      Array.from(drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? []);
+    requestAnimationFrame(() => focusable()[0]?.focus());
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
+
+  const links = (
+    <>
+      <a href={`${import.meta.env.BASE_URL}`} aria-current={currentPageLabel === "home" ? "page" : undefined}>{routeText.home}</a>
+      <a href={learnPageUrl} aria-current={currentPageLabel === "learn" ? "page" : undefined}>{routeText.learn}</a>
+      <a href={evidencePageUrl} aria-current={currentPageLabel === "evidence" ? "page" : undefined}>{routeText.evidence}</a>
+      <a href={labsPageUrl} aria-current={currentPageLabel === "labs" ? "page" : undefined}>{routeText.labs}</a>
+      <a href={mathReferenceUrl} aria-current={currentPageLabel === "math" ? "page" : undefined}>{routeText.math}</a>
+      <a href={supportPageUrl}>{routeText.support}</a>
+    </>
+  );
+
   return (
-    <header className={`site-header relative z-20 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5 sm:py-5 md:px-12 lg:px-[7.4%]${sticky ? " labs-site-header" : ""}`}>
+    <header className={`site-header portal-header relative z-20 mx-auto max-w-[1440px] px-3 py-2 sm:px-5 md:px-12 lg:px-[7.4%]${sticky ? " labs-site-header" : ""}`}>
       <Mark />
-      <nav className="site-header-research-nav" aria-label={routeText.mainNavigation} lang={language}>
-        <a href={`${import.meta.env.BASE_URL}`} aria-current={currentPageLabel === "home" ? "page" : undefined}>{routeText.home}</a>
-        <a href={evidencePageUrl} aria-current={currentPageLabel === "evidence" ? "page" : undefined}>{routeText.evidence}</a>
-        <a href={labsPageUrl} aria-current={currentPageLabel === "labs" ? "page" : undefined}>{routeText.labs}</a>
-        <a href={mathReferenceUrl} aria-current={currentPageLabel === "math" ? "page" : undefined}>{routeText.math}</a>
-        <SiteSearch />
+      <nav className="site-header-research-nav portal-desktop-nav" aria-label={routeText.mainNavigation} lang={language}>
+        {links}
       </nav>
-      <div className="ml-auto flex shrink-0 items-center gap-2">
-        <AccessibilitySettings />
-      </div>
+      <SiteSearch />
+      <AccessibilitySettings />
+      <button
+        ref={menuButtonRef}
+        className="portal-menu-toggle"
+        type="button"
+        aria-label={menuOpen ? "Close main navigation menu" : "Open main navigation menu"}
+        aria-expanded={menuOpen}
+        aria-controls="portal-mobile-nav"
+        onClick={() => setMenuOpen((open) => !open)}
+        data-testid="portal-menu-toggle"
+      >
+        {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        <span className="sr-only">{menuOpen ? "Close menu" : "Menu"}</span>
+      </button>
+      <nav
+        ref={drawerRef}
+        id="portal-mobile-nav"
+        className="portal-mobile-drawer"
+        aria-label={routeText.mainNavigation}
+        hidden={!menuOpen}
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("a")) setMenuOpen(false);
+        }}
+      >
+        {links}
+      </nav>
     </header>
   );
 }
@@ -568,12 +637,42 @@ function RouteFooter({ currentPage }: { currentPage: MainPage }) {
         aria-label={text.footerNavigation}
       >
         <a className="footer-link min-h-11" href={import.meta.env.BASE_URL} aria-current={currentPage === "home" ? "page" : undefined}>{text.home}</a>
+        <a className="footer-link min-h-11" href={learnPageUrl} aria-current={currentPage === "learn" ? "page" : undefined}>{text.learn}</a>
         <a className="footer-link min-h-11" href={evidencePageUrl} aria-current={currentPage === "evidence" ? "page" : undefined}>{text.evidence}</a>
         <a className="footer-link min-h-11" href={labsPageUrl} aria-current={currentPage === "labs" ? "page" : undefined}>{text.labs}</a>
         <a className="footer-link min-h-11" href={mathReferenceUrl} aria-current={currentPage === "math" ? "page" : undefined}>{text.math}</a>
+        <a className="footer-link min-h-11" href={supportPageUrl}>{text.support}</a>
         <a className="footer-link min-h-11" href={`${import.meta.env.BASE_URL}legal/`}>Research &amp; privacy limits</a>
       </nav>
     </footer>
+  );
+}
+
+function LearnPage() {
+  const { language } = useAccessibilityPreferences();
+  const learnContent = getLearnJourneyContent(language);
+  return (
+    <div className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
+      <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        {siteRouteCopy[language].skip}
+      </a>
+      <RouteHeader currentPage="learn" />
+      <main id="main" tabIndex={-1} className="portal-learn-page">
+        <header className="portal-page-intro mx-auto max-w-[1120px] px-5 py-8 md:px-12">
+          <p className="font-code text-[13px] uppercase tracking-[.14em] text-morgan-yellow">Plain language · choose a reading level</p>
+          <h1 className="mt-2 font-editorial text-4xl leading-tight sm:text-5xl">Learn Archon</h1>
+          <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">
+            A guided path through the ideas and evidence behind Archon. New visitors start with the beginner explanation; your reading-level choice is saved in this browser.
+          </p>
+        </header>
+        <LearnJourney
+          {...learnContent}
+          language={language}
+          links={{ lab: `${labsPageUrl}#device-study`, math: mathReferenceUrl, evidence: evidencePageUrl }}
+        />
+      </main>
+      <RouteFooter currentPage="learn" />
+    </div>
   );
 }
 
@@ -2337,7 +2436,6 @@ function AppContent() {
     "ragged-bench",
     "webgpu-forward-lab",
     "iphone-install-guide",
-    "g4lo-math",
   ]);
   const isResearchPage =
     /\/evidence\/?$/.test(currentPath) ||
@@ -2346,8 +2444,54 @@ function AppContent() {
   const isLabsPage =
     /\/labs\/?$/.test(currentPath) ||
     (/\/evidence\/?$/.test(currentPath) &&
-      (labsHashes.has(currentHash) || currentHash === "g4lo-math")) ||
+      labsHashes.has(currentHash)) ||
     (currentPath === "/" && labsHashes.has(currentHash));
+  const legacySupportHashes = new Set([
+    "support-the-project",
+    "complementing-intelligence-title",
+    "support-portfolio-audit-card",
+    "model-agnostic-architecture-title",
+    "support-project-wedge-title",
+  ]);
+  const legacyMathHashes = new Set([
+    "g4lo-math",
+    "efficiency-of-intelligence",
+    "efficiency-calculator",
+    "amdahl-explorer",
+    "efficiency-calculator-title",
+  ]);
+  const legacyEvidenceHashes = new Set([
+    "current-home-research",
+    "current-home-research-detail",
+    "current-home-research-title",
+    "current-inference-profile-title",
+    "december-16-host-drift-summary",
+    "research-infographic-placement",
+    "hybrid-seed-infographic",
+    "consolidation-checkpoint-2026-12-15",
+    "static-evidence",
+  ]);
+  const legacyLearnHash =
+    currentHash === "plain-language" || currentHash.startsWith("journey-");
+  const legacyDestination =
+    currentPath !== "/"
+      ? null
+      : legacyLearnHash
+        ? `${learnPageUrl}#${currentHash}`
+        : legacySupportHashes.has(currentHash)
+          ? `${supportPageUrl}#${currentHash}`
+          : legacyMathHashes.has(currentHash)
+            ? `${mathReferenceUrl}#${currentHash}`
+            : legacyEvidenceHashes.has(currentHash)
+              ? `${evidencePageUrl}#${currentHash === "static-evidence" ? "historical-baseline" : "december-20-runtime-overhead"}`
+              : currentHash === "research"
+                ? evidencePageUrl
+                : currentHash === "morgan-field-notes"
+                  ? `${supportPageUrl}#support-the-project`
+                  : null;
+  useEffect(() => {
+    if (legacyDestination) window.location.replace(legacyDestination);
+  }, [legacyDestination]);
   if (isLabsPage) {
     return (
       <LabsPage
@@ -2357,6 +2501,151 @@ function AppContent() {
     );
   }
   if (isResearchPage) return <ResearchPage />;
+  if (currentPath === "/learn") return <LearnPage />;
+  if (currentPath === "/math") {
+    return (
+      <div className="portal-math-tools">
+        <section className="portal-math-tools-intro mx-auto max-w-[1120px] px-5 py-6 md:px-12" aria-labelledby="portal-math-tools-title">
+          <p className="font-code text-[13px] uppercase tracking-[.14em] text-morgan-yellow">Interactive calculations · browser-local</p>
+          <h2 id="portal-math-tools-title" className="mt-2 font-editorial text-3xl sm:text-4xl">Math tools</h2>
+          <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">
+            These bounded examples use entered or stated assumptions. They do not run, train, or change model weights. Unknown measurements stay unknown.
+          </p>
+        </section>
+        <HomeG4loCalculatorGate />
+        <div className="mx-auto grid max-w-[1120px] gap-5 px-5 pb-8 md:px-12">
+          <EfficiencyCalculator />
+          <AmdahlExplorer />
+        </div>
+      </div>
+    );
+  }
+  if (legacyDestination) {
+    return (
+      <main className="portal-legacy-redirect mx-auto max-w-2xl px-5 py-12" id="main" tabIndex={-1}>
+        <h1 className="font-editorial text-3xl">This section has moved.</h1>
+        <p className="mt-3">Open the linked destination to continue reading.</p>
+        <a className="mt-4 inline-flex min-h-11 items-center underline underline-offset-4" href={legacyDestination}>Continue to the section</a>
+      </main>
+    );
+  }
+  if (currentPath === "/") {
+    return (
+      <div id="top" className="archon-site portal-home min-h-[100dvh] bg-morgan-page text-morgan-ink">
+        <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{text.skip}</a>
+        <RouteHeader currentPage="home" />
+        <main id="main" tabIndex={-1}>
+          <section className="portal-home-hero mx-auto max-w-[1120px] px-5 py-8 md:px-12 md:py-12" aria-labelledby="hero-title" data-testid="home-hero">
+            <p className="home-kicker font-code"><span aria-hidden="true" />{text.badge}</p>
+            <h1 id="hero-title" className="hero-title">{learnContent.copy.tagline}</h1>
+            <p className="home-positioning" data-testid="home-positioning">{presentation.positioning}</p>
+            <p className="home-subtitle" data-testid="home-subtitle">{presentation.subtitle}</p>
+            <nav className="portal-home-actions" aria-label="Primary actions">
+              <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>Try local demo</a>
+              <a className="portal-secondary-action" href={`${evidencePageUrl}#december-20-runtime-overhead`}>Read evidence</a>
+            </nav>
+          </section>
+
+          <section
+            id="why-be-excited-about-archon"
+            lang="en"
+            className="why-archon-section mx-auto my-4 max-w-[1120px] px-5 py-7 md:px-12"
+            aria-labelledby="why-archon-title"
+            data-testid="why-be-excited-about-archon"
+          >
+            <header className="why-archon-heading">
+              <p className="font-code text-[13px] uppercase tracking-[.16em]">Research aims · not production claims</p>
+              <h2 id="why-archon-title" className="mt-2 font-editorial text-3xl sm:text-4xl">Why Be Excited About Archon?</h2>
+              <p className="mt-4 max-w-3xl text-lg leading-7">
+                What if AI belonged to you, worked offline, respected your battery,
+                and could explain why its decisions were accepted or refused?
+              </p>
+            </header>
+            <div className="why-archon-cards mt-5">
+              <article className="why-archon-card" data-testid="why-archon-card-flight-recorder">
+                <p className="why-archon-number">01</p>
+                <h3>AI With a Flight Recorder</h3>
+                <p>Imagine an offline AI assistant whose decisions can be inspected, replayed and challenged. From field inspections to remote research, Archon aims to make AI accountable rather than mysterious.</p>
+              </article>
+              <article className="why-archon-card" data-testid="why-archon-card-ownership">
+                <p className="why-archon-number">02</p>
+                <h3>Intelligence You Can Own</h3>
+                <p>Imagine downloading specialized AI cartridges like classic video games. A magical companion, mathematics tutor or accessibility assistant that runs locally, respects defined rules and requires no per-token cloud fees.</p>
+              </article>
+              <article className="why-archon-card" data-testid="why-archon-card-bytes">
+                <p className="why-archon-number">03</p>
+                <h3>Intelligence Without a Tokenizer Tax</h3>
+                <p>Imagine AI that reads languages, mathematics, code and structured data directly as bytes, dynamically allocating computational resources according to information complexity rather than a fixed vocabulary.</p>
+              </article>
+            </div>
+            <div className="why-archon-closing mt-5">
+              <h3 className="font-editorial text-2xl sm:text-3xl">Small by Design. Ambitious by Purpose.</h3>
+              <p className="mt-2 max-w-3xl leading-7">Archon is exploring a different relationship between intelligence, mathematics, hardware and human authority.</p>
+              <p className="mt-3 font-semibold">Probability proposes. MathCore validates. Ledger remembers. Human authorizes. Battery is truth.</p>
+              <p className="mt-2 text-sm leading-6 text-morgan-muted">“Battery is truth” is a research hypothesis about measuring device resource limits. Battery percentage is not joules.</p>
+            </div>
+            <div className="why-archon-disclaimer mt-4" role="note" aria-label="Research capability disclaimer">
+              <strong>These are research objectives under active investigation, not established production capabilities.</strong>
+              <p className="mt-2">Follow our experiments, inspect the mathematics and examine the evidence as Archon evolves.</p>
+            </div>
+            <ul className="why-archon-caveats mt-3" aria-label="Important research caveats">
+              <li>Bit-exact replay across hardware is unproven.</li>
+              <li>Local computation still consumes energy.</li>
+              <li>UTF-8 byte lengths differ by script.</li>
+              <li>Critical applications require independent validation.</li>
+              <li>We do not claim cloud systems structurally cannot implement similar features.</li>
+            </ul>
+            <nav className="why-archon-links mt-4 flex flex-wrap gap-3" aria-label="Explore Archon research">
+              <a href={learnPageUrl}>Start the plain-language guide</a>
+              <a href={`${evidencePageUrl}#december-20-runtime-overhead`}>Read dated evidence</a>
+              <a href={`${labsPageUrl}#benchmark-lab`}>Open the model and benchmark labs</a>
+              <a href={mathReferenceUrl}>Inspect the math guide</a>
+            </nav>
+          </section>
+
+          <section id="two-tests-two-jobs" className="mx-auto my-4 max-w-[1120px] scroll-mt-8 px-5 md:px-12" aria-labelledby="two-tests-two-jobs-title">
+            <div className="border border-morgan-line bg-morgan-panel p-5 sm:p-6">
+              <p className="font-code text-[13px] uppercase tracking-[.14em] text-morgan-yellow">Inspect the output · check the answer separately</p>
+              <h2 id="two-tests-two-jobs-title" className="mt-2 font-editorial text-2xl sm:text-3xl">Two tests, two different jobs.</h2>
+              <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">The local text generator shows a model proposal. The count-reading comparison checks a separate expected answer; the 3–4–5 example is an independent geometry fixture. Neither establishes general model capability.</p>
+              <nav className="mt-3 flex flex-wrap gap-3" aria-label="Open the two research tests">
+                <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#use-archon" onClick={focusTextDemo}>Try the local text generator</a>
+                <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${mathReferenceUrl}#g4lo-math`}>Try the 3–4–5 example</a>
+              </nav>
+            </div>
+          </section>
+
+          <section className="portal-home-status mx-auto my-4 max-w-[1120px] px-5 md:px-12" aria-labelledby="latest-status-title" data-testid="home-latest-status">
+            <div className="border border-morgan-cyan/60 bg-morgan-panel p-4 sm:p-5">
+              <p className="font-code text-[13px] uppercase tracking-[.14em] text-morgan-yellow">Latest checkpoint · 20 December 2026</p>
+              <h2 id="latest-status-title" className="mt-1 text-xl font-bold">Portal consolidation is in review.</h2>
+              <p className="mt-2 leading-6 text-morgan-muted">The runtime-overhead work remains synthetic; AMC-001-OF-001 is proposed and unapproved. No candidate training or evaluation has run.</p>
+              <a className="mt-2 inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#december-20-public-portal-consolidation`}>Read the dated checkpoint</a>
+            </div>
+          </section>
+
+          <section id="use-archon" tabIndex={-1} className="portal-local-demo mx-auto max-w-[1120px] scroll-mt-24 px-5 py-8 md:px-12" aria-labelledby="use-title">
+            <p className="font-code text-[13px] uppercase tracking-[.14em] text-morgan-yellow">Browser-local model · explicit user action</p>
+            <h2 id="use-title" className="mt-2 font-editorial text-3xl sm:text-4xl">Try the local demo.</h2>
+            <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">The public 94,528-parameter BPE pilot is a small prose next-token experiment, not a general-purpose assistant. Its public model files load only after you choose Generate; this browser demo has no remote model fallback.</p>
+            <div ref={localDemoSentinel} className="mt-5" data-testid="lazy-local-demo">
+              {localDemoReady ? (
+                <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the local demo…</div>}>
+                  <PublicDemo />
+                </Suspense>
+              ) : (
+                <button type="button" className="portal-primary-action" onClick={() => setLocalDemoReady(true)}>Load the local demo</button>
+              )}
+            </div>
+            <p className="mt-3 text-sm leading-6 text-morgan-muted" data-testid="offline-shell-readiness">
+              Offline shell: {offlineShellReadiness.label}. Model files are separate, user-triggered downloads and are not automatically cached.
+            </p>
+          </section>
+        </main>
+        <RouteFooter currentPage="home" />
+      </div>
+    );
+  }
   return (
     <div id="top" className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{text.skip}</a>
