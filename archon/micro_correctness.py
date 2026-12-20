@@ -71,10 +71,15 @@ def pair_key(pair: tuple[int, ...]) -> tuple[int, ...]:
     return tuple(sorted(pair))
 
 
-def build_splits() -> dict[str, tuple[Fixture, ...]]:
-    overfit = tuple(make("overfit", "recognition", "identify", (n,), i)
-                    for i, n in enumerate(DIGITS)) + tuple(
+def build_overfit_split() -> tuple[Fixture, ...]:
+    """Construct only the frozen 16-row overfit fixture."""
+    return tuple(make("overfit", "recognition", "identify", (n,), i)
+                 for i, n in enumerate(DIGITS)) + tuple(
         make("overfit", "addition", "equation", pair, i) for i, pair in enumerate(PAIRS))
+
+
+def build_splits() -> dict[str, tuple[Fixture, ...]]:
+    overfit = build_overfit_split()
     # Hold out entire commutative groups, not merely swapped operands.
     required = {pair_key(pair) for pair in PAIRS}
     other = [(a, b) for a in range(10) for b in range(a, 10) if (a, b) not in required]

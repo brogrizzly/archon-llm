@@ -24,6 +24,7 @@ from .inference import generate_text
 from .micro_correctness import (
     CONTEXT,
     Fixture,
+    MAX_NEW_TOKENS,
     ROOT,
     build_splits,
     fixture_bytes,
@@ -153,6 +154,217 @@ def verify_frozen_artifacts() -> dict[str, Any]:
         "split_sha256": split_hashes,
         "heldout_test_used": False,
         "final_holdout_accessed": False,
+    }
+
+
+def load_frozen_overfit_rows() -> tuple[Fixture, ...]:
+    """Read and verify only the frozen 16-row overfit artifact.
+
+    This deliberately does not call build_splits(): development fixtures are
+    neither materialized nor read by the overfit-only evaluation path.
+    """
+    manifest_path = ARTIFACTS / "sha256-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    relative = (ARTIFACTS / "overfit.jsonl").relative_to(REPO_ROOT).as_posix()
+    entries = [item for item in manifest.get("files", []) if item.get("path") == relative]
+    if len(entries) != 1:
+        raise ValueError("The frozen overfit fixture must have one manifest entry.")
+    entry = entries[0]
+    path = REPO_ROOT / relative
+    raw = path.read_bytes()
+    if len(raw) != entry.get("bytes") or sha256(raw) != entry.get("sha256"):
+        raise ValueError("Frozen overfit fixture hash or byte count mismatch.")
+    records = [json.loads(line) for line in raw.decode("utf-8").splitlines()]
+    if len(records) != 16:
+        raise ValueError("The isolated overfit check requires exactly 16 frozen rows.")
+    rows = tuple(
+        Fixture(
+            id=record["id"],
+            split=record["split"],
+            category=record["category"],
+            template=record["template"],
+            operands=tuple(record["operands"]),
+            prompt=record["prompt"],
+            target=record["target"],
+            source=record["source"],
+        )
+        for record in records
+    )
+    if any(row.split != "overfit" for row in rows) or len({row.id for row in rows}) != 16:
+        raise ValueError("The frozen artifact contains a non-overfit or duplicate row.")
+    return rows
+
+
+def validate_single_overfit_preregistration(
+    registration: dict[str, Any],
+) -> dict[str, Any]:
+    """Validate the proposed one-run record without loading any dev split."""
+    if registration.get("schema") != "archon.amc-001-overfit-preregistration.v1":
+        raise ValueError("Unsupported single-overfit preregistration schema.")
+    candidate = registration.get("candidate", {})
+    if candidate != {
+        "id": "AMC-001-OF-001",
+        "seed": 44,
+        "cohort": "development",
+        "codec": "existing-utf8-byte-258",
+        "objective": "answer-suffix-only-including-eos",
+        "split": "overfit",
+        "parameter_count": 90560,
+        "fresh_initialization": True,
+    }:
+        raise ValueError("The proposed candidate differs from the single frozen condition.")
+    if (
+        registration.get("status") != "proposed_unapproved"
+        or registration.get("execution_authorized") is not False
+        or registration.get("owner_approval") is not None
+        or registration.get("heldout_test_used") is not False
+        or registration.get("final_holdout") != {
+            "generated": False,
+            "access_authorized": False,
+        }
+        or registration.get("development_splits_accessed") is not False
+    ):
+        raise ValueError("The proposal must remain unapproved and isolated from held-out data.")
+
+    artifact_inputs = registration.get("artifact_inputs", {})
+    expected_inputs = {
+        "overfit_jsonl": (
+            "docs/research/artifacts/2026-12-19-amc-001/overfit.jsonl",
+            "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c",
+        ),
+        "amc_artifact_manifest": (
+            "docs/research/artifacts/2026-12-19-amc-001/sha256-manifest.json",
+            "1232684387ee3d7cac1cbd8c5938ebfc3a0077403a137a3d5ad155f58bd32e2f",
+        ),
+        "model_manifest": (
+            "archon/checkpoints/pilot-smoke-test/manifest.json",
+            "551dd47d4923290bf5ecdfeb429accbc457039c73bd8d7abb129e26bfe275832",
+        ),
+        "utf8_codec_source": (
+            "archon/tokenizer.py",
+            "87d1e3e4831a4048384c4da2a6f50e6c8db1a86f9f80acf17d311bcf909d53485",
+        ),
+    }
+    for key, (relative, expected_digest) in expected_inputs.items():
+        item = artifact_inputs.get(key, {})
+        if item.get("path") != relative:
+            raise ValueError(f"Unexpected frozen input path: {key}.")
+        path = ROOT / relative
+        digest = sha256(path.read_bytes())
+        if digest != expected_digest or item.get("sha256") != digest:
+            raise ValueError(f"Frozen input hash mismatch: {key}.")
+
+    training = registration.get("training", {})
+    if training != {
+        "optimizer": "AdamW",
+        "batch_size": 16,
+        "fixed_full_batch_each_step": True,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0,
+        "gradient_clip_norm": 1.0,
+        "context_length_tokens": 64,
+        "device": "cpu",
+        "threads": 1,
+        "python_seed": 44,
+        "torch_seed": 44,
+        "deterministic_algorithms": True,
+    }:
+        raise ValueError("Single-run training settings differ from the reviewed proposal.")
+    budget = registration.get("budget", {})
+    if budget != {
+        "max_optimizer_steps": 500,
+        "evaluation_steps": [0, 25, 50, 100, 250, 500],
+        "max_wall_seconds": 600,
+        "max_rss_bytes": 2147483648,
+        "max_inference_calls": 96,
+        "stop_on_first_16_of_16": True,
+    }:
+        raise ValueError("Single-run step, evaluation, or resource limits changed.")
+    if registration.get("resource_limit_enforcement") != "blocked_not_implemented":
+        raise ValueError("Unimplemented resource caps must remain an explicit execution blocker.")
+
+    rows = load_frozen_overfit_rows()
+    codec = Utf8ByteCodec()
+    expected_tokenizer = artifact_inputs["utf8_codec_source"]["sha256"]
+    if not re.fullmatch(r"[0-9a-f]{64}", str(expected_tokenizer)):
+        raise ValueError("The direct UTF-8 codec source identity is malformed.")
+    if model_config(codec).parameter_count() != candidate["parameter_count"]:
+        raise ValueError("The direct UTF-8 parameter count differs from the proposal.")
+    return {
+        "registration_status": "proposed_unapproved",
+        "registration_sha256": sha256(
+            (ROOT / "docs/research/artifacts/2026-12-20-amc-001-overfit/registration.json").read_bytes()
+        ),
+        "frozen_overfit_examples": len(rows),
+        "overfit_sha256": artifact_inputs["overfit_jsonl"]["sha256"],
+        "parameter_count": candidate["parameter_count"],
+        "development_splits_accessed": False,
+        "final_holdout_accessed": False,
+        "optimizer_steps": 0,
+        "inference_calls": 0,
+        "execution_ready": False,
+        "blocking_issue": "wall-time and RSS caps are not enforced by the existing runner",
+    }
+
+
+def overfit_batch_rows(rows: Sequence[Fixture], batch_size: int) -> tuple[Fixture, ...]:
+    """Return the exact 16-row overfit batch; never sample with replacement."""
+    if len(rows) != 16 or any(row.split != "overfit" for row in rows) or batch_size != 16:
+        raise ValueError("The overfit sanity candidate requires the complete frozen 16-row batch.")
+    return tuple(rows)
+
+
+@torch.inference_mode()
+def evaluate_overfit_split(
+    model: ArchonDecoder,
+    codec: TextCodec,
+    generate: Callable[..., tuple[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Score only the frozen overfit rows; expected answers never reach generation.
+
+    The optional generator exists for isolated contract tests. Production use
+    defaults to the existing greedy generate_text implementation.
+    """
+    if not isinstance(codec, Utf8ByteCodec):
+        raise ValueError("The single-candidate overfit preregistration requires direct UTF-8.")
+    rows = load_frozen_overfit_rows()
+    generator = generate or generate_text
+    eos_terminated = non_eos = format_errors = generation_errors = 0
+    exact = canonical = 0
+    for row in rows:
+        try:
+            output, finish_reason = generator(
+                model, codec, row.prompt, max_new_tokens=MAX_NEW_TOKENS
+            )
+        except Exception:
+            generation_errors += 1
+            continue
+        valid_format = (
+            isinstance(output, str)
+            and re.fullmatch(r"(?:0|[1-9][0-9]*)", output) is not None
+        )
+        canonical += int(valid_format)
+        if not valid_format:
+            format_errors += 1
+        if finish_reason == "eos":
+            eos_terminated += 1
+        else:
+            non_eos += 1
+        exact += int(valid_format and finish_reason == "eos" and output == row.target)
+    count = len(rows)
+    return {
+        "schema": "archon.amc-001-overfit-score.v1",
+        "split": "overfit",
+        "examples": count,
+        "acceptance": {"exact_complete": exact, "required": 16, "passed": exact == 16},
+        "canonical_integer_format": {"valid": canonical, "count": count},
+        "termination": {"eos": eos_terminated, "non_eos": non_eos, "count": count},
+        "errors": {"format": format_errors, "generation": generation_errors, "count": count},
+        "raw_outputs_persisted": False,
+        "mathcore_invoked": False,
+        "heldout_test_used": False,
+        "final_holdout_accessed": False,
+        "development_splits_accessed": False,
     }
 
 
@@ -371,6 +583,8 @@ def execution_authorization(
         raise PermissionError("Training settings exceed the supported CPU-only runner contract.")
     if max_steps > registration["proposed_campaign"]["max_optimizer_steps_per_run"]:
         raise PermissionError("Candidate steps exceed the registered per-run cap.")
+    if split == "overfit" and training["batch_size"] != 16:
+        raise PermissionError("The overfit check requires all 16 frozen rows in each batch.")
     return {"candidate": candidate, "training": training}
 
 
@@ -421,9 +635,13 @@ def run_candidate(
         registration, seed=seed, codec_name=codec_name, objective=objective,
         split=split, max_steps=max_steps,
     )
-    artifacts = verify_frozen_artifacts()
-    rows = build_splits()[split]
-    split_digest = artifacts["split_sha256"][split]
+    if split == "overfit":
+        rows = load_frozen_overfit_rows()
+        split_digest = sha256((ARTIFACTS / "overfit.jsonl").read_bytes())
+    else:
+        artifacts = verify_frozen_artifacts()
+        rows = build_splits()[split]
+        split_digest = artifacts["split_sha256"][split]
     metadata = _candidate_metadata(
         registration, seed=seed, codec_name=codec_name, objective=objective,
         split=split, split_sha256=split_digest,
@@ -472,8 +690,11 @@ def run_candidate(
                 checkpoint_path, model, optimizer, step=completed_steps, metadata=metadata,
             )
             break
-        row_indices = torch.randint(0, len(rows), (training["batch_size"],)).tolist()
-        batch_rows = [rows[index] for index in row_indices]
+        if split == "overfit":
+            batch_rows = overfit_batch_rows(rows, training["batch_size"])
+        else:
+            row_indices = torch.randint(0, len(rows), (training["batch_size"],)).tolist()
+            batch_rows = [rows[index] for index in row_indices]
         batch = prepare_batch(
             batch_rows, codec, objective, context=training["context_length"],
         )

@@ -9,7 +9,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
-from .micro_correctness import CONTEXT, Fixture, build_splits, load_pinned_bpe
+from .micro_correctness import (
+    CONTEXT,
+    Fixture,
+    build_overfit_split,
+    build_splits,
+    load_pinned_bpe,
+)
 from .tokenizer import ByteBPE, Utf8ByteCodec
 
 IGNORE_INDEX = -100
@@ -40,8 +46,10 @@ def prepare_batch(rows: Sequence[Fixture], codec: ByteBPE | Utf8ByteCodec,
         raise ValueError("Context must be an integer from 1 through 64")
     if not rows:
         raise ValueError("An empty batch cannot be trained")
-    splits = build_splits()
-    allowed = {row.id: row for name in ("overfit", "train") for row in splits[name]}
+    if all(isinstance(row, Fixture) and row.split == "overfit" for row in rows):
+        allowed = {row.id: row for row in build_overfit_split()}
+    else:
+        allowed = {row.id: row for row in build_splits()["train"]}
     inputs, labels, positions = [], [], []
     answer_count = 0
     for row in rows:
