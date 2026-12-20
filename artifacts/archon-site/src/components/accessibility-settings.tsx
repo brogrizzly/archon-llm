@@ -374,35 +374,6 @@ export function AccessibilitySettings() {
 
   return (
     <div className="accessibility-settings-group">
-      <fieldset className="site-theme-toggle" aria-label={text.theme} data-testid="site-theme-toggle">
-        <legend className="sr-only">{text.theme}</legend>
-        <label className={resolvedTheme === "day" ? "is-selected" : ""}>
-          <input
-            type="radio"
-            name="archon-color-theme"
-            value="day"
-            checked={resolvedTheme === "day"}
-            onChange={() => setTheme("day")}
-            onClick={() => setTheme("day")}
-            aria-label={text.day}
-            data-testid="theme-day"
-          />
-          <span>{text.day}</span>
-        </label>
-        <label className={resolvedTheme === "low-glare" ? "is-selected" : ""}>
-          <input
-            type="radio"
-            name="archon-color-theme"
-            value="low-glare"
-            checked={resolvedTheme === "low-glare"}
-            onChange={() => setTheme("low-glare")}
-            onClick={() => setTheme("low-glare")}
-            aria-label={text.lowGlare}
-            data-testid="theme-low-glare"
-          />
-          <span>{text.lowGlare}</span>
-        </label>
-      </fieldset>
     <details
       ref={detailsRef}
       id="accessibility-settings"
@@ -432,6 +403,35 @@ export function AccessibilitySettings() {
         aria-label={text.title}
       >
         <h2 className="font-semibold">{text.title}</h2>
+        <fieldset className="site-theme-toggle" aria-label={text.theme} data-testid="site-theme-toggle">
+          <legend>{text.theme}</legend>
+          <label className={resolvedTheme === "day" ? "is-selected" : ""}>
+            <input
+              type="radio"
+              name="archon-color-theme"
+              value="day"
+              checked={resolvedTheme === "day"}
+              onChange={() => setTheme("day")}
+              onClick={() => setTheme("day")}
+              aria-label={text.day}
+              data-testid="theme-day"
+            />
+            <span>{text.day}</span>
+          </label>
+          <label className={resolvedTheme === "low-glare" ? "is-selected" : ""}>
+            <input
+              type="radio"
+              name="archon-color-theme"
+              value="low-glare"
+              checked={resolvedTheme === "low-glare"}
+              onChange={() => setTheme("low-glare")}
+              onClick={() => setTheme("low-glare")}
+              aria-label={text.lowGlare}
+              data-testid="theme-low-glare"
+            />
+            <span>{text.lowGlare}</span>
+          </label>
+        </fieldset>
         <label className="accessibility-field" htmlFor="site-language">
           <span>{text.language}</span>
           <select

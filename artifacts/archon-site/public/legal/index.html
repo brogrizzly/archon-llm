@@ -43,11 +43,15 @@
           <a href="../math/">Math guide</a>
         </nav>
         <div class="legal-header-tools">
-          <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
-            <legend class="sr-only">Color theme</legend>
-            <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
-            <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
-          </fieldset>
+          <details class="static-accessibility-settings">
+            <summary class="access-link" aria-label="Aa Access · text, contrast, and math">Aa Access</summary>
+            <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
+              <legend>Color theme</legend>
+              <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
+              <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+            </fieldset>
+            <noscript><p class="static-theme-noscript">This static page follows your device color preference.</p></noscript>
+          </details>
         </div>
       </header>
       <p class="legal-tag">Research disclosure · updated 19 December 2026</p>

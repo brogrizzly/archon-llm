@@ -224,7 +224,7 @@
         .site-nav { grid-column: 1 / -1; grid-row: 2; width: 100%; gap: 0.35rem; }
         .site-nav a { flex: 1 1 calc(50% - 0.35rem); justify-content: center; padding-inline: 0.35rem; text-align: center; }
         .access-link { grid-column: 2; grid-row: 1; justify-self: end; margin-left: 0; padding-inline: 0.5rem; }
-        .header-row .site-theme-toggle[data-static-theme-toggle] { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
+        .header-row .static-accessibility-settings { grid-column: 2; grid-row: 1; justify-self: end; margin-left: 0; }
         dl { grid-template-columns: 1fr; }
         dt { padding-bottom: 0; border-bottom: 0; }
         dd { padding-top: 0.25rem; }
@@ -266,12 +266,15 @@
             </div>
           </details>
         </nav>
-        <a class="access-link" aria-label="Aa Access · text, contrast, and math" href="#accessibility-controls">Aa Access</a>
-        <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
-          <legend class="sr-only">Color theme</legend>
-          <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
-          <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
-        </fieldset>
+        <details class="static-accessibility-settings">
+          <summary class="access-link" aria-label="Aa Access · text, contrast, and math">Aa Access</summary>
+          <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
+            <legend>Color theme</legend>
+            <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
+            <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+          </fieldset>
+          <noscript><p class="static-theme-noscript">This static page follows your device color preference.</p></noscript>
+        </details>
       </div>
     </header>
     <main id="main" class="wrap" lang="en">

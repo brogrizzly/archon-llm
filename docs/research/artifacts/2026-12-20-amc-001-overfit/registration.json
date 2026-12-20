@@ -1,0 +1,136 @@
+{
+  "schema": "archon.amc-001-overfit-preregistration.v1",
+  "registration_id": "AMC-001-OF-001",
+  "status": "proposed_unapproved",
+  "execution_authorized": false,
+  "owner_approval": null,
+  "base_commit": "74649bc37dae124ede66b24f5b93693fbf8da1f3",
+  "candidate": {
+    "id": "AMC-001-OF-001",
+    "seed": 44,
+    "cohort": "development",
+    "codec": "existing-utf8-byte-258",
+    "objective": "answer-suffix-only-including-eos",
+    "split": "overfit",
+    "parameter_count": 90560,
+    "fresh_initialization": true
+  },
+  "model_config": {
+    "layers": 2,
+    "width": 64,
+    "intermediate_size": 128,
+    "heads": 4,
+    "kv_heads": 2,
+    "context_tokens": 64,
+    "vocabulary_size": 258,
+    "parameter_count": 90560,
+    "source_manifest_sha256": "551dd47d4923290bf5ecdfeb429accbc457039c73bd8d7abb129e26bfe275832"
+  },
+  "artifact_inputs": {
+    "overfit_jsonl": {
+      "path": "docs/research/artifacts/2026-12-19-amc-001/overfit.jsonl",
+      "bytes": 3192,
+      "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c"
+    },
+    "amc_artifact_manifest": {
+      "path": "docs/research/artifacts/2026-12-19-amc-001/sha256-manifest.json",
+      "sha256": "1232684387ee3d7cac1cbd8c5938ebfc3a0077403a137a3d5ad155f58bd32e2f",
+      "sha256": "1232684387ee3d7cac1cbd8c5938ebfc3a0077403a137a3d5ad155f58bd32e2f"
+    },
+    "model_manifest": {
+      "path": "archon/checkpoints/pilot-smoke-test/manifest.json",
+      "sha256": "551dd47d4923290bf5ecdfeb429accbc457039c73bd8d7abb129e26bfe275832"
+    },
+    "tokenizer": {
+      "path": "archon/checkpoints/pilot-smoke-test/tokenizer.json",
+      "sha256": "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137"
+    },
+    "utf8_codec_source": {
+      "path": "archon/tokenizer.py",
+      "sha256": "87d1e3e4831a4048384cda2a6f50e6c8db1a86f9f80acf17d311bcf909d53485"
+    }
+  },
+  "dataset": {
+    "name": "frozen AMC-001 synthetic overfit split",
+    "examples": 16,
+    "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c",
+    "use_all_rows_every_step": true,
+    "development_splits_accessed": false,
+    "heldout_test_used": false,
+    "final_holdout": {
+      "generated": false,
+      "access_authorized": false
+    }
+  },
+  "training": {
+    "optimizer": "AdamW",
+    "batch_size": 16,
+    "fixed_full_batch_each_step": true,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0,
+    "gradient_clip_norm": 1.0,
+    "context_length_tokens": 64,
+    "device": "cpu",
+    "threads": 1,
+    "python_seed": 44,
+    "torch_seed": 44,
+    "deterministic_algorithms": true
+  },
+  "budget": {
+    "max_optimizer_steps": 500,
+    "evaluation_steps": [
+      0,
+      25,
+      50,
+      100,
+      250,
+      500
+    ],
+    "max_wall_seconds": 600,
+    "max_rss_bytes": 2147483648,
+    "max_inference_calls": 96,
+    "stop_on_first_16_of_16": true
+  },
+  "evaluation": {
+    "decoder": "existing greedy decoder; argmax, no sampling",
+    "max_new_tokens": 16,
+    "eos_required": true,
+    "strict_canonical_integer": true,
+    "acceptance_exact_complete": "16/16",
+    "metrics": [
+      "canonical_integer_format",
+      "eos_and_non_eos_termination",
+      "generation_errors",
+      "exact_complete_answers"
+    ],
+    "expected_answer_passed_to_generator": false,
+    "mathcore_answer_injection": false,
+    "raw_outputs_persisted": false
+  },
+  "resource_limit_enforcement": "blocked_not_implemented",
+  "stop_conditions": [
+    "first scheduled 16/16 exact complete EOS pass",
+    "500 optimizer-step ceiling",
+    "600-second wall-time cap",
+    "2,147,483,648-byte peak RSS cap",
+    "non-finite loss, gradient, or model state",
+    "input or registration hash mismatch",
+    "unexpected split access",
+    "owner interruption"
+  ],
+  "heldout_test_used": false,
+  "development_splits_accessed": false,
+  "final_holdout": {
+    "generated": false,
+    "access_authorized": false
+  },
+  "results": {
+    "optimizer_steps": 0,
+    "inference_calls": 0,
+    "accuracy": null,
+    "checkpoint_sha256": null,
+    "energy_joules": null,
+    "battery_percent": null,
+    "thermal_celsius": null
+  }
+}

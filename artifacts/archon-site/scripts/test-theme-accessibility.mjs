@@ -33,6 +33,9 @@ check(preferences.includes('window.matchMedia?.("(prefers-color-scheme: light)")
 check(preferences.includes('root.dataset.theme = nextTheme'), "The preference owner must apply the selected theme.");
 check(preferences.includes('JSON.stringify({ language, mathDisplay, largeText, highContrast, theme })'), "Theme persistence must retain existing accessibility preferences.");
 check(preferences.includes('data-testid="theme-day"') && preferences.includes('data-testid="theme-low-glare"'), "Both visible theme options must be testable.");
+const settingsPanelIndex = preferences.indexOf('className="accessibility-settings-panel"');
+const themeToggleIndex = preferences.indexOf('className="site-theme-toggle"');
+check(settingsPanelIndex >= 0 && themeToggleIndex > settingsPanelIndex, "React theme choices must be inside the Accessible settings panel.");
 check(preferences.includes('aria-label={text.day}') && preferences.includes('aria-label={text.lowGlare}'), "Theme options must have explicit accessible names.");
 check(preferences.includes('onClick={() => setTheme("day")}') && preferences.includes('onClick={() => setTheme("low-glare")}'), "Clicking the currently resolved system theme must persist an explicit choice.");
 check(preferences.includes('day: "Light / Day"') && preferences.includes('lowGlare: "Dark / Low-glare"'), "English controls must use the requested labels.");
@@ -42,12 +45,14 @@ for (const localeText of ["Claro / día", "Clair / jour", "ライト / 昼", "�
 
 check(reactCss.includes("--morgan-page: #f2f0e8"), "Day mode must use a neutral off-white surface.");
 check(reactCss.includes("--color-morgan-cyan: #075e68"), "Day mode must override the legacy pastel link utility with an accessible teal.");
+check(reactCss.includes("--c64-yellow: #4d4310"), "Day accent text must use a stronger dark-gold foreground.");
 check(reactCss.includes("html[data-theme=\"low-glare\"]"), "Dark low-glare mode must remain available.");
 check(reactCss.includes('html[data-theme="day"][data-high-contrast="high"]'), "High contrast must override the day palette.");
 check(reactCss.includes('html[data-theme="low-glare"][data-high-contrast="high"]'), "High contrast must override the low-glare palette.");
 check(reactCss.includes("min-height: 44px"), "Theme controls must meet the 44-pixel touch target.");
 check(reactCss.includes("@media (prefers-reduced-motion: reduce)"), "Existing reduced-motion support must remain.");
 check(staticCss.includes("@media (prefers-color-scheme: light)"), "Static readers must honor system preference without JavaScript.");
+check(staticCss.includes(".static-accessibility-settings[open] > .site-theme-toggle"), "Static theme controls must open inside Accessible settings.");
 check(staticCss.includes('html[data-theme="day"] .equation-region') && staticCss.includes("background: var(--reader-panel)"), "Day mode must keep static Math equation text on a light surface.");
 check(staticCss.includes('html[data-text-size="large"]'), "Static pages must reuse saved large-text preference.");
 check(shell.includes("window.localStorage.getItem(storageKey)"), "Static theme must read the shared preference key.");
@@ -58,6 +63,11 @@ check(shell.includes("data-static-theme-toggle"), "Static/offline pages must exp
 for (const [route, content] of [["home", home], ["evidence", evidence], ["labs", labs], ["math", math], ["legal", legal]]) {
   check(content.includes('name="archon-color-theme" value="day"'), `${route} must offer Light / Day.`);
   check(content.includes('name="archon-color-theme" value="low-glare"'), `${route} must offer Dark / Low-glare.`);
+  const settings = content.indexOf('<details class="static-accessibility-settings">');
+  const fieldset = content.indexOf('class="site-theme-toggle" data-static-theme-toggle', settings);
+  const closeSettings = content.indexOf("</details>", settings);
+  check(settings >= 0 && fieldset > settings && closeSettings > fieldset, `${route} theme options must be nested in Aa Access settings.`);
+  check(content.includes("This static page follows your device color preference."), `${route} no-JavaScript mode must explain system theme fallback.`);
   if (route !== "home" && route !== "math") {
     check(content.includes("site-theme.css"), `${route} must load the shared static theme tokens.`);
   }
@@ -86,6 +96,7 @@ function contrastRatio(foreground, background) {
 }
 check(contrastRatio("#242a27", "#f2f0e8") >= 7, "Day body text must have strong contrast on off-white.");
 check(contrastRatio("#075e68", "#f2f0e8") >= 6, "Day links must remain readable on off-white.");
+check(contrastRatio("#4d4310", "#f2f0e8") >= 8, "Day gold accent text must have stronger contrast on off-white.");
 check(contrastRatio("#f3ecd7", "#09272b") >= 7, "Low-glare body text must remain strongly readable.");
 
 console.log(`Theme/accessibility regression checks passed: ${checks} assertions.`);

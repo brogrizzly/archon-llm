@@ -17,14 +17,14 @@ html[data-theme="day"] {
   --reader-muted: #4b534f;
   --reader-line: #aeb4ad;
   --reader-link: #075e68;
-  --reader-focus: #635b1d;
+  --reader-focus: #4d4310;
   --black: #f2f0e8;
   --panel: #faf8f1;
   --cream: #242a27;
   --muted: #4b534f;
   --teal: #075e68;
   --coral: #873c35;
-  --lime: #635b1d;
+  --lime: #4d4310;
   --line: #aeb4ad;
   --link: #075e68;
 }
@@ -42,14 +42,14 @@ html[data-theme="low-glare"] {
     --reader-muted: #4b534f;
     --reader-line: #aeb4ad;
     --reader-link: #075e68;
-    --reader-focus: #635b1d;
+    --reader-focus: #4d4310;
     --black: #f2f0e8;
     --panel: #faf8f1;
     --cream: #242a27;
     --muted: #4b534f;
     --teal: #075e68;
     --coral: #873c35;
-    --lime: #635b1d;
+    --lime: #4d4310;
     --line: #aeb4ad;
     --link: #075e68;
   }
@@ -213,6 +213,47 @@ html[data-theme="day"] .site-theme-toggle label {
   padding: 0;
 }
 
+.static-accessibility-settings {
+  position: relative;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.static-accessibility-settings > summary.access-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+
+.static-accessibility-settings > summary.access-link::-webkit-details-marker {
+  display: none;
+}
+
+.static-accessibility-settings[open] > .site-theme-toggle[data-static-theme-toggle]:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 50;
+  border: 1px solid var(--reader-line);
+  border-radius: 0.25rem;
+  background: var(--reader-page);
+  padding: 0.5rem;
+  box-shadow: 0 0.75rem 1.75rem rgb(0 0 0 / 24%);
+}
+
+.static-theme-noscript {
+  max-width: 16rem;
+  margin: 0.5rem 0 0;
+  border: 1px solid var(--reader-line);
+  background: var(--reader-panel);
+  padding: 0.65rem;
+  color: var(--reader-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
 .site-theme-toggle[data-static-theme-toggle] label {
   display: inline-flex;
   min-height: 44px;
@@ -224,7 +265,7 @@ html[data-theme="day"] .site-theme-toggle label {
   background: var(--reader-panel);
   color: var(--reader-ink);
   cursor: pointer;
-  font: 650 0.76rem/1.15 system-ui, sans-serif;
+  font: 650 0.875rem/1.2 system-ui, sans-serif;
   white-space: nowrap;
 }
 
@@ -269,6 +310,6 @@ html[data-high-contrast="high"] :where(.static-reader, #route-reading, .legal-pa
   .site-theme-toggle[data-static-theme-toggle] label {
     gap: 0.22rem;
     padding-inline: 0.36rem;
-    font-size: 0.7rem;
+    font-size: 0.8rem;
   }
 }

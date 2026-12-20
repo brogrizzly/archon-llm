@@ -199,8 +199,20 @@ def validate_single_overfit_preregistration(
     registration: dict[str, Any],
 ) -> dict[str, Any]:
     """Validate the proposed one-run record without loading any dev split."""
+    registration_path = (
+        ROOT / "docs/research/artifacts/2026-12-20-amc-001-overfit/registration.json"
+    )
+    if not registration_path.is_file() or json.loads(
+        registration_path.read_text(encoding="utf-8")
+    ) != registration:
+        raise ValueError("Registration differs from the frozen review document.")
     if registration.get("schema") != "archon.amc-001-overfit-preregistration.v1":
         raise ValueError("Unsupported single-overfit preregistration schema.")
+    if (
+        registration.get("registration_id") != "AMC-001-OF-001"
+        or registration.get("base_commit") != "74649bc37dae124ede66b24f5b93693fbf8da1f3"
+    ):
+        raise ValueError("Registration identity or review base differs.")
     candidate = registration.get("candidate", {})
     if candidate != {
         "id": "AMC-001-OF-001",
@@ -217,12 +229,35 @@ def validate_single_overfit_preregistration(
         registration.get("status") != "proposed_unapproved"
         or registration.get("execution_authorized") is not False
         or registration.get("owner_approval") is not None
+        or "human_approved" in registration
+        or "run_authorization" in registration
         or registration.get("heldout_test_used") is not False
         or registration.get("final_holdout") != {
             "generated": False,
             "access_authorized": False,
         }
         or registration.get("development_splits_accessed") is not False
+        or registration.get("dataset") != {
+            "name": "frozen AMC-001 synthetic overfit split",
+            "examples": 16,
+            "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c",
+            "use_all_rows_every_step": True,
+            "development_splits_accessed": False,
+            "heldout_test_used": False,
+            "final_holdout": {
+                "generated": False,
+                "access_authorized": False,
+            },
+        }
+        or registration.get("results") != {
+            "optimizer_steps": 0,
+            "inference_calls": 0,
+            "accuracy": None,
+            "checkpoint_sha256": None,
+            "energy_joules": None,
+            "battery_percent": None,
+            "thermal_celsius": None,
+        }
     ):
         raise ValueError("The proposal must remain unapproved and isolated from held-out data.")
 
@@ -240,9 +275,13 @@ def validate_single_overfit_preregistration(
             "archon/checkpoints/pilot-smoke-test/manifest.json",
             "551dd47d4923290bf5ecdfeb429accbc457039c73bd8d7abb129e26bfe275832",
         ),
+        "tokenizer": (
+            "archon/checkpoints/pilot-smoke-test/tokenizer.json",
+            "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137",
+        ),
         "utf8_codec_source": (
             "archon/tokenizer.py",
-            "87d1e3e4831a4048384c4da2a6f50e6c8db1a86f9f80acf17d311bcf909d53485",
+            "87d1e3e4831a4048384cda2a6f50e6c8db1a86f9f80acf17d311bcf909d53485",
         ),
     }
     for key, (relative, expected_digest) in expected_inputs.items():
@@ -282,18 +321,32 @@ def validate_single_overfit_preregistration(
         raise ValueError("Single-run step, evaluation, or resource limits changed.")
     if registration.get("resource_limit_enforcement") != "blocked_not_implemented":
         raise ValueError("Unimplemented resource caps must remain an explicit execution blocker.")
+    if registration.get("evaluation") != {
+        "decoder": "existing greedy decoder; argmax, no sampling",
+        "max_new_tokens": 16,
+        "eos_required": True,
+        "strict_canonical_integer": True,
+        "acceptance_exact_complete": "16/16",
+        "metrics": [
+            "canonical_integer_format",
+            "eos_and_non_eos_termination",
+            "generation_errors",
+            "exact_complete_answers",
+        ],
+        "expected_answer_passed_to_generator": False,
+        "mathcore_answer_injection": False,
+        "raw_outputs_persisted": False,
+    }:
+        raise ValueError("Scoring or generation settings differ from the preregistered gate.")
 
     rows = load_frozen_overfit_rows()
     codec = Utf8ByteCodec()
-    expected_tokenizer = artifact_inputs["utf8_codec_source"]["sha256"]
-    if not re.fullmatch(r"[0-9a-f]{64}", str(expected_tokenizer)):
-        raise ValueError("The direct UTF-8 codec source identity is malformed.")
     if model_config(codec).parameter_count() != candidate["parameter_count"]:
         raise ValueError("The direct UTF-8 parameter count differs from the proposal.")
     return {
         "registration_status": "proposed_unapproved",
         "registration_sha256": sha256(
-            (ROOT / "docs/research/artifacts/2026-12-20-amc-001-overfit/registration.json").read_bytes()
+            registration_path.read_bytes()
         ),
         "frozen_overfit_examples": len(rows),
         "overfit_sha256": artifact_inputs["overfit_jsonl"]["sha256"],
