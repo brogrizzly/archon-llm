@@ -124,6 +124,7 @@
       <nav class="panel" aria-label="Latest dated evidence">
         <strong>Latest evidence · newest first</strong>
         <ol class="grid">
+          <li><a href="#december-20-runtime-overhead">20 December · runtime overhead and synthetic accounting</a></li>
           <li><a href="#december-19-research-and-testing">19 December · Quantum Needle research checkpoint</a></li>
           <li><a href="#archon-micro-correctness-tuning-2026-12-19">19 December · Archon Micro correctness proposal</a></li>
           <li><a href="#site-theme-disclosure-2026-12-19">19 December · theme and disclosure accessibility</a></li>
@@ -139,6 +140,7 @@
         <summary>All dated checkpoints · newest first</summary>
         <nav aria-label="Dated checkpoints, newest first">
           <ol class="grid">
+            <li><a href="#december-20-runtime-overhead">20 December · runtime overhead and synthetic accounting</a></li>
             <li><a href="#day-mode-accessibility-2026-12-20">20 December · day-mode contrast and settings</a></li>
             <li><a href="#december-19-research-and-testing">19 December · Quantum Needle research checkpoint</a></li>
             <li><a href="#archon-micro-correctness-tuning-2026-12-19">19 December · Archon Micro correctness proposal</a></li>
@@ -161,6 +163,40 @@
           </ol>
         </nav>
       </details>
+      <section id="december-20-runtime-overhead" class="panel" aria-labelledby="december-20-runtime-overhead-title" data-testid="december-20-runtime-overhead-static">
+        <p class="kicker">20 December 2026 · synthetic runtime overhead · workspace evidence</p>
+        <h2 id="december-20-runtime-overhead-title">Framework overhead measured without model work</h2>
+        <p>A prior resource-supervisor reference suite passed 9/16 tests. Seven child-process cases failed before the fixture started because Python could not reserve page-summary memory under a per-process 512 MiB address-space limit. That was a startup failure, not evidence of OOM or memory enforcement. The historical 9/16 result is unchanged.</p>
+        <p>Five fresh processes per available backend ran the same CPU fixture, <code>[2,3] × [3,2] → [2,2]</code>, with expected result <code>[[58,64],[139,154]]</code>. Percentiles use nearest rank. Filesystem caches were not flushed.</p>
+        <div class="micro-proposal-table-region" role="region" tabindex="0" aria-label="Synthetic CPU framework startup and matrix timing table">
+          <table>
+            <caption>Fresh-process observations · median / p95 · milliseconds except resident memory in bytes.</caption>
+            <thead><tr><th scope="col">Backend</th><th scope="col">Process wall</th><th scope="col">Optional framework import</th><th scope="col">2 × 3 fixture call</th><th scope="col">Median observed peak RSS</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Python 3.13.11 · standard library</th><td>253.144 / 269.903 ms</td><td>0 / 0 ms</td><td>0.014 / 0.016 ms</td><td>17,321,984 bytes</td></tr>
+              <tr><th scope="row">PyTorch 2.15.0+cpu</th><td>3,777.458 / 3,994.146 ms</td><td>3,235.208 / 3,500.067 ms</td><td>0.810 / 1.589 ms</td><td>228,761,600 bytes</td></tr>
+              <tr><th scope="row">NumPy</th><td colspan="4">Unavailable: not installed; no installation was attempted.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The PyTorch process had median pre-import RSS 17,395,712 bytes and post-import RSS 225,632,256 bytes. RSS values are per-process observations, not aggregate worker-tree memory or enforced limits. The PyTorch fixture-call timer includes tensor construction and the CPU matrix operation; Python evaluates a list reference. This tiny matrix cannot support a general performance conclusion; it isolates framework startup overhead.</p>
+        <div class="grid">
+          <article class="panel">
+            <h3>Portable worker fixture</h3>
+            <p>The standard-library child started and exited successfully. Parent startup was 171.140 ms; child interpreter entry was 161.432 ms. Baseline RSS was 13,459,456 bytes; observed peak was 13,725,696 bytes after touching a 262,144-byte synthetic allocation. No memory cap was applied. OOM was not inferred. Training steps and model inference calls were zero.</p>
+          </article>
+          <article class="panel">
+            <h3>Narrow arithmetic parity</h3>
+            <p>For <code>Y = XWᵀ</code>, input [2,3] and weights [2,3] produced [2,2]. One worked result is <code>0.5×0.25 − 1×1 + 2×(−2) = −4.875</code>. Manual Python and PyTorch CPU float64 outputs matched exactly (maximum absolute error 0). Masked cross-entropy on logits [2,3,4] with labels [2,3] produced 1.1975118239308558 nats per supervised token; maximum gradient error was 2.78×10⁻¹⁷. Both tolerances were 10⁻¹². No model or optimizer was used.</p>
+          </article>
+        </div>
+        <details>
+          <summary>Accounting checks and remaining execution blockers</summary>
+          <p>The focused command passed 25/25 synthetic checks, including SQLite crash and replay handling, concurrent admission, step/time exhaustion, checkpoint rollback, interruption/resume, worker startup classification, arithmetic parity, and the existing overfit preregistration guard. Synthetic 10/25/50-step segments accounted for 500 proposed steps and 600 proposed seconds; these were bookkeeping fixtures, not executed work.</p>
+          <p>The local SQLite prototype is not integrated as trusted execution authority. The current process cgroup is not a delegated writable 2 GiB aggregate limit, and authenticated owner approval bound to the frozen registration is unavailable. AMC-001-OF-001 remains proposed and unapproved: zero AMC model setup, optimizer steps, inference, holdout access, and score. Physical energy and thermal measurements remain null.</p>
+        </details>
+        <p><a href="./data/2026-12-20-framework-overhead.json">Download five-run raw overhead record</a> · <a href="./data/2026-12-20-synthetic-math-equivalence.json">Download synthetic arithmetic comparison</a> · <a href="../build-info.json">Inspect workspace build identity</a></p>
+      </section>
       <section id="day-mode-accessibility-2026-12-20" class="panel" aria-labelledby="day-mode-accessibility-title">
         <p class="kicker">20 December 2026 · accessibility correction · workspace only</p>
         <h2 id="day-mode-accessibility-title">Day-mode text and settings placement</h2>

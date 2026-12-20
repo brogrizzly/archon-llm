@@ -1,0 +1,556 @@
+{
+  "backends": {
+    "numpy": {
+      "reason": "NumPy is not installed; installation was not attempted.",
+      "samples": [],
+      "status": "unavailable"
+    },
+    "python": {
+      "baseline_rss_bytes_samples": [
+        17321984,
+        17436672,
+        17313792,
+        17391616,
+        17317888
+      ],
+      "framework_import_ms": {
+        "median": 0.0,
+        "p95_nearest_rank": 0.0,
+        "samples": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "observed_peak_rss_bytes_samples": [
+        17321984,
+        17436672,
+        17317888,
+        17391616,
+        17321984
+      ],
+      "post_import_rss_bytes_samples": [
+        17321984,
+        17436672,
+        17313792,
+        17391616,
+        17317888
+      ],
+      "process_wall_ms": {
+        "median": 253.143715,
+        "p95_nearest_rank": 269.903004,
+        "samples": [
+          237.781154,
+          252.591392,
+          269.903004,
+          253.143715,
+          268.259532
+        ]
+      },
+      "sample_count": 5,
+      "sample_records": [
+        {
+          "backend": "python",
+          "baseline_peak_rss_bytes": 17321984,
+          "baseline_rss_bytes": 17321984,
+          "device": "cpu",
+          "framework_import_ms": 0.0,
+          "inference_calls": 0,
+          "matches_fixed_reference": true,
+          "memory_enforcement": "not_tested",
+          "observed_peak_rss_bytes": 17321984,
+          "oom_inferred": false,
+          "parent_observed_process_wall_ms": 237.781154,
+          "post_import_rss_bytes": 17321984,
+          "python_entry_to_output_ms": 3.24293,
+          "python_version": "3.13.11",
+          "result": [
+            [
+              58.0,
+              64.0
+            ],
+            [
+              139.0,
+              154.0
+            ]
+          ],
+          "status": "completed",
+          "synthetic_matmul_ms": 0.013952,
+          "tolerance": {
+            "absolute": 1e-12,
+            "relative": 1e-12
+          },
+          "training_steps": 0,
+          "version": "3.13.11"
+        },
+        {
+          "backend": "python",
+          "baseline_peak_rss_bytes": 17436672,
+          "baseline_rss_bytes": 17436672,
+          "device": "cpu",
+          "framework_import_ms": 0.0,
+          "inference_calls": 0,
+          "matches_fixed_reference": true,
+          "memory_enforcement": "not_tested",
+          "observed_peak_rss_bytes": 17436672,
+          "oom_inferred": false,
+          "parent_observed_process_wall_ms": 252.591392,
+          "post_import_rss_bytes": 17436672,
+          "python_entry_to_output_ms": 3.824578,
+          "python_version": "3.13.11",
+          "result": [
+            [
+              58.0,
+              64.0
+            ],
+            [
+              139.0,
+              154.0
+            ]
+          ],
+          "status": "completed",
+          "synthetic_matmul_ms": 0.012321,
+          "tolerance": {
+            "absolute": 1e-12,
+            "relative": 1e-12
+          },
+          "training_steps": 0,
+          "version": "3.13.11"
+        },
+        {
+          "backend": "python",
+          "baseline_peak_rss_bytes": 17313792,
+          "baseline_rss_bytes": 17313792,
+          "device": "cpu",
+          "framework_import_ms": 0.0,
+          "inference_calls": 0,
+          "matches_fixed_reference": true,
+          "memory_enforcement": "not_tested",
+          "observed_peak_rss_bytes": 17317888,
+          "oom_inferred": false,
+          "parent_observed_process_wall_ms": 269.903004,
+          "post_import_rss_bytes": 17313792,
+          "python_entry_to_output_ms": 3.475741,
+          "python_version": "3.13.11",
+          "result": [
+            [
+              58.0,
+              64.0
+            ],
+            [
+              139.0,
+              154.0
+            ]
+          ],
+          "status": "completed",
+          "synthetic_matmul_ms": 0.01447,
+          "tolerance": {
+            "absolute": 1e-12,
+            "relative": 1e-12
+          },
+          "training_steps": 0,
+          "version": "3.13.11"
+        },
+        {
+          "backend": "python",
+          "baseline_peak_rss_bytes": 17391616,
+          "baseline_rss_bytes": 17391616,
+          "device": "cpu",
+          "framework_import_ms": 0.0,
+          "inference_calls": 0,
+          "matches_fixed_reference": true,
+          "memory_enforcement": "not_tested",
+          "observed_peak_rss_bytes": 17391616,
+          "oom_inferred": false,
+          "parent_observed_process_wall_ms": 253.143715,
+          "post_import_rss_bytes": 17391616,
+          "python_entry_to_output_ms": 3.855446,
+          "python_version": "3.13.11",
+          "result": [
+            [
+              58.0,
+              64.0
+            ],
+            [
+              139.0,
+              154.0
+            ]
+          ],
+          "status": "completed",
+          "synthetic_matmul_ms": 0.015823,
+          "tolerance": {
+            "absolute": 1e-12,
+            "relative": 1e-12
+          },
+          "training_steps": 0,
+          "version": "3.13.11"
+        },
+        {
+          "backend": "python",
+          "baseline_peak_rss_bytes": 17317888,
+          "baseline_rss_bytes": 17317888,
+          "device": "cpu",
+          "framework_import_ms": 0.0,
+          "inference_calls": 0,
+          "matches_fixed_reference": true,
+          "memory_enforcement": "not_tested",
+          "observed_peak_rss_bytes": 17321984,
+          "oom_inferred": false,
+          "parent_observed_process_wall_ms": 268.259532,
+          "post_import_rss_bytes": 17317888,
+          "python_entry_to_output_ms": 3.556354,
+          "python_version": "3.13.11",
+          "result": [
+            [
+              58.0,
+              64.0
+            ],
+            [
+              139.0,
+              154.0
+            ]
+          ],
+          "status": "completed",
+          "synthetic_matmul_ms": 0.013369,
+          "tolerance": {
+            "absolute": 1e-12,
+            "relative": 1e-12
+          },
+          "training_steps": 0,
+          "version": "3.13.11"
+        }
+      ],
+      "status": "measured",
+      "synthetic_matmul_ms": {
+        "median": 0.013952,
+        "p95_nearest_rank": 0.015823,
+        "samples": [
+          0.013952,
+          0.012321,
+          0.01447,
+          0.015823,
+          0.013369
+        ]
+      }
+    },
+    "torch": {
+      "baseline_rss_bytes_samples": [
+        17408000,
+        17244160,
+        17395712,
+        17432576,
+        17334272
+      ],
+      "framework_import_ms": {
+        "median": 3235.207801,
+        "p95_nearest_rank": 3500.066745,
+        "samples": [
+          3500.066745,
+          3235.207801,
+          3234.659988,
+          3187.15784,
+          3239.707962
+        ]
+      },
+      "observed_peak_rss_bytes_samples": [
+        228761600,
+        228720640,
+        228855808,
+        228859904,
+        228716544
+      ],
+      "post_import_rss_bytes_samples": [
+        225632256,
+        225525760,
+        225660928,
+        225730560,
+        225587200
+      ],
+      "process_wall_ms": {
+        "median": 3777.457968,
+        "p95_nearest_rank": 3994.145571,
+        "samples": [
+          3994.145571,
+          3734.960014,
+          3798.564645,
+          3672.024474,
+          3777.457968
+        ]
+      },
+      "sample_count": 5,
+      "sample_records": [
+        {
+          "backend": "torch",
+          "baseline_peak_rss_bytes": 17408000,
+          "baseline_rss_bytes": 17408000,
+          "device": "cpu",
+          "framework_import_ms": 3500.066745,
+          "inference_calls": 0,
+          "matches_fixed_reference": true,
+          "memory_enforcement": "not_tested",
+          "observed_peak_rss_bytes": 228761600,
+          "oom_inferred": false,
+          "parent_observed_process_wall_ms": 3994.145571,
+          "post_import_rss_bytes": 225632256,
+          "python_entry_to_output_ms": 3506.095038,
+          "python_version": "3.13.11",
+          "result": [
+            [
+              58.0,
+              64.0
+            ],
+            [
+              139.0,
+              154.0
+            ]
+          ],
+          "status": "completed",
+          "synthetic_matmul_ms": 1.588911,
+          "tolerance": {
+            "absolute": 1e-12,
+            "relative": 1e-12
+          },
+          "training_steps": 0,
+          "version": "2.15.0+cpu"
+        },
+        {
+          "backend": "torch",
+          "baseline_peak_rss_bytes": 17244160,
+          "baseline_rss_bytes": 17244160,
+          "device": "cpu",
+          "framework_import_ms": 3235.207801,
+          "inference_calls": 0,
+          "matches_fixed_reference": true,
+          "memory_enforcement": "not_tested",
+          "observed_peak_rss_bytes": 228720640,
+          "oom_inferred": false,
+          "parent_observed_process_wall_ms": 3734.960014,
+          "post_import_rss_bytes": 225525760,
+          "python_entry_to_output_ms": 3241.262265,
+          "python_version": "3.13.11",
+          "result": [
+            [
+              58.0,
+              64.0
+            ],
+            [
+              139.0,
+              154.0
+            ]
+          ],
+          "status": "completed",
+          "synthetic_matmul_ms": 1.130718,
+          "tolerance": {
+            "absolute": 1e-12,
+            "relative": 1e-12
+          },
+          "training_steps": 0,
+          "version": "2.15.0+cpu"
+        },
+        {
+          "backend": "torch",
+          "baseline_peak_rss_bytes": 17395712,
+          "baseline_rss_bytes": 17395712,
+          "device": "cpu",
+          "framework_import_ms": 3234.659988,
+          "inference_calls": 0,
+          "matches_fixed_reference": true,
+          "memory_enforcement": "not_tested",
+          "observed_peak_rss_bytes": 228855808,
+          "oom_inferred": false,
+          "parent_observed_process_wall_ms": 3798.564645,
+          "post_import_rss_bytes": 225660928,
+          "python_entry_to_output_ms": 3239.192165,
+          "python_version": "3.13.11",
+          "result": [
+            [
+              58.0,
+              64.0
+            ],
+            [
+              139.0,
+              154.0
+            ]
+          ],
+          "status": "completed",
+          "synthetic_matmul_ms": 0.530821,
+          "tolerance": {
+            "absolute": 1e-12,
+            "relative": 1e-12
+          },
+          "training_steps": 0,
+          "version": "2.15.0+cpu"
+        },
+        {
+          "backend": "torch",
+          "baseline_peak_rss_bytes": 17432576,
+          "baseline_rss_bytes": 17432576,
+          "device": "cpu",
+          "framework_import_ms": 3187.15784,
+          "inference_calls": 0,
+          "matches_fixed_reference": true,
+          "memory_enforcement": "not_tested",
+          "observed_peak_rss_bytes": 228859904,
+          "oom_inferred": false,
+          "parent_observed_process_wall_ms": 3672.024474,
+          "post_import_rss_bytes": 225730560,
+          "python_entry_to_output_ms": 3191.758982,
+          "python_version": "3.13.11",
+          "result": [
+            [
+              58.0,
+              64.0
+            ],
+            [
+              139.0,
+              154.0
+            ]
+          ],
+          "status": "completed",
+          "synthetic_matmul_ms": 0.545706,
+          "tolerance": {
+            "absolute": 1e-12,
+            "relative": 1e-12
+          },
+          "training_steps": 0,
+          "version": "2.15.0+cpu"
+        },
+        {
+          "backend": "torch",
+          "baseline_peak_rss_bytes": 17334272,
+          "baseline_rss_bytes": 17334272,
+          "device": "cpu",
+          "framework_import_ms": 3239.707962,
+          "inference_calls": 0,
+          "matches_fixed_reference": true,
+          "memory_enforcement": "not_tested",
+          "observed_peak_rss_bytes": 228716544,
+          "oom_inferred": false,
+          "parent_observed_process_wall_ms": 3777.457968,
+          "post_import_rss_bytes": 225587200,
+          "python_entry_to_output_ms": 3245.694079,
+          "python_version": "3.13.11",
+          "result": [
+            [
+              58.0,
+              64.0
+            ],
+            [
+              139.0,
+              154.0
+            ]
+          ],
+          "status": "completed",
+          "synthetic_matmul_ms": 0.810471,
+          "tolerance": {
+            "absolute": 1e-12,
+            "relative": 1e-12
+          },
+          "training_steps": 0,
+          "version": "2.15.0+cpu"
+        }
+      ],
+      "status": "measured",
+      "synthetic_matmul_ms": {
+        "median": 0.810471,
+        "p95_nearest_rank": 1.588911,
+        "samples": [
+          1.588911,
+          1.130718,
+          0.530821,
+          0.545706,
+          0.810471
+        ]
+      }
+    }
+  },
+  "cpu_only": true,
+  "fixed_inputs": {
+    "A": [
+      [
+        1.0,
+        2.0,
+        3.0
+      ],
+      [
+        4.0,
+        5.0,
+        6.0
+      ]
+    ],
+    "B": [
+      [
+        7.0,
+        8.0
+      ],
+      [
+        9.0,
+        10.0
+      ],
+      [
+        11.0,
+        12.0
+      ]
+    ],
+    "expected": [
+      [
+        58.0,
+        64.0
+      ],
+      [
+        139.0,
+        154.0
+      ]
+    ]
+  },
+  "lightweight_supervisor_fixture": {
+    "failure_detail": null,
+    "fixture": {
+      "baseline_peak_rss_bytes": 13459456,
+      "baseline_rss_bytes": 13459456,
+      "interpreter_entry_latency_ms": 161.431555,
+      "memory_enforcement": "not_tested",
+      "model_inference_calls": 0,
+      "observed_peak_rss_bytes": 13725696,
+      "oom_inferred": false,
+      "optimizer_steps": 0,
+      "post_fixture_rss_bytes": 13725696,
+      "python_version": "3.13.11",
+      "rss_source": "/proc/self/status",
+      "schema": "archon.synthetic-supervisor-fixture.v1",
+      "status": "completed",
+      "synthetic_allocation_bytes": 262144
+    },
+    "memory_enforcement": "not_tested",
+    "oom_inferred": false,
+    "returncode": 0,
+    "startup_elapsed_ms": 171.139868,
+    "startup_marker_seen": true,
+    "status": "completed"
+  },
+  "memory_definition": "per-process VmRSS/VmHWM snapshots from /proc/self/status; observed only, not aggregate tree memory or enforcement",
+  "memory_enforcement_verified": false,
+  "model_inference_calls": 0,
+  "not_model_measurement": true,
+  "numpy_installed": false,
+  "oom_inferred": false,
+  "percentile_convention": "nearest rank: sorted[ceil(p*n)-1]",
+  "physical_energy_joules": null,
+  "physical_thermal_celsius": null,
+  "recorded_at_utc": "2026-12-20T15:48:18+00:00",
+  "samples_per_available_backend": 5,
+  "schema": "archon.synthetic-framework-overhead.v1",
+  "scope": "fresh-process startup and fixed synthetic CPU matrix multiplication; filesystem caches were not flushed",
+  "timing_definitions": {
+    "framework_import_ms": "elapsed inside the child around optional framework import",
+    "process_wall_ms": "parent elapsed from immediately before subprocess.run until child JSON output and exit",
+    "synthetic_matmul_ms": "Python list calculation; NumPy array creation or PyTorch tensor creation plus CPU matrix multiplication"
+  },
+  "tolerance": {
+    "absolute": 1e-12,
+    "relative": 1e-12
+  },
+  "training_steps": 0
+}

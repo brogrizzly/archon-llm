@@ -400,7 +400,7 @@ def execution_supervision_preflight() -> dict[str, Any]:
     blockers = [
         "no delegated per-run cgroup is available to set and verify the 2 GiB aggregate limit",
         "no trusted external owner-approval proof is available",
-        "no durable atomic reservation/accounting store protects concurrent starts, failures, and resume",
+        "the local SQLite accounting prototype is not integrated as a trusted production authority",
     ]
     return {
         "ready": False,
@@ -414,6 +414,7 @@ def execution_supervision_preflight() -> dict[str, Any]:
         "aggregate_memory_limit_enforced": False,
         "trusted_owner_authorization_verified": False,
         "durable_budget_accounting_available": False,
+        "local_sqlite_accounting_prototype_available": True,
         "blockers": blockers,
     }
 

@@ -1,0 +1,19 @@
+{
+  "aggregate_memory_limit_enforced": false,
+  "blockers": [
+    "no delegated per-run cgroup is available to set and verify the 2 GiB aggregate limit",
+    "no trusted external owner-approval proof is available",
+    "the local SQLite accounting prototype is not integrated as a trusted production authority"
+  ],
+  "cgroup_version": "v2",
+  "current_cgroup_memory_current_bytes": 150921216,
+  "current_cgroup_memory_max_bytes": null,
+  "current_cgroup_path": "/user.slice/shell.slice/shellexec-d4358734-df6f-4711-bc05-b38b2b3a88b1.scope",
+  "current_cgroup_readable": true,
+  "current_cgroup_writable": false,
+  "dedicated_worker_tree_cgroup_verified": false,
+  "durable_budget_accounting_available": false,
+  "local_sqlite_accounting_prototype_available": true,
+  "ready": false,
+  "trusted_owner_authorization_verified": false
+}

@@ -1,0 +1,116 @@
+{
+  "classification": "narrow synthetic arithmetic equivalence; not model validation",
+  "device": "cpu",
+  "dtype": "float64",
+  "heldout_test_used": false,
+  "linear": {
+    "equation": "Y = X W^T; no bias",
+    "fixed_input": [
+      [
+        0.5,
+        -1.0,
+        2.0
+      ],
+      [
+        1.25,
+        0.0,
+        -0.5
+      ]
+    ],
+    "fixed_weight": [
+      [
+        0.25,
+        1.0,
+        -2.0
+      ],
+      [
+        -1.0,
+        0.5,
+        0.75
+      ]
+    ],
+    "input_shape": [
+      2,
+      3
+    ],
+    "max_absolute_error": 0.0,
+    "output_shape": [
+      2,
+      2
+    ],
+    "reference_output": [
+      [
+        -4.875,
+        0.5
+      ],
+      [
+        1.3125,
+        -1.625
+      ]
+    ],
+    "torch_output": [
+      [
+        -4.875,
+        0.5
+      ],
+      [
+        1.3125,
+        -1.625
+      ]
+    ],
+    "weight_shape_out_in": [
+      2,
+      3
+    ]
+  },
+  "masked_cross_entropy": {
+    "absolute_loss_error": 0.0,
+    "equation": "mean(-log softmax(Z)[Y]) over Y != -100",
+    "labels": [
+      [
+        1,
+        -100,
+        3
+      ],
+      [
+        0,
+        2,
+        -100
+      ]
+    ],
+    "labels_shape": [
+      2,
+      3
+    ],
+    "logits_shape": [
+      2,
+      3,
+      4
+    ],
+    "loss_units": "nats per supervised token",
+    "max_absolute_gradient_error": 2.7755575615628914e-17,
+    "reference_gradient_shape": [
+      2,
+      3,
+      4
+    ],
+    "reference_loss": 1.1975118239308558,
+    "supervised_positions": 4,
+    "torch_gradient_shape": [
+      2,
+      3,
+      4
+    ],
+    "torch_loss": 1.1975118239308558
+  },
+  "model_inference": false,
+  "model_training": false,
+  "optimizer_updates": 0,
+  "result": "passed",
+  "schema": "archon.synthetic-math-equivalence.v1",
+  "tolerance": {
+    "absolute": 1e-12,
+    "comparison": "math.isclose with the stated relative and absolute tolerances",
+    "relative": 1e-12
+  }
+}
