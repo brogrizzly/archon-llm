@@ -32,8 +32,15 @@ export function RuntimeOverheadCheckpoint() {
           id="december-20-runtime-overhead-title"
           className="mt-2 text-2xl font-bold sm:text-3xl"
         >
-          Framework overhead measured without model work
+          Framework overhead measured on a synthetic fixture
         </h2>
+        <p className="mt-3 max-w-4xl leading-7 text-morgan-muted">
+          The supplied synthetic-reference report records 16/16 local tests
+          using <code>python -m unittest discover -s tests -v</code>. It
+          reports zero optimizer updates and inference calls; it does not
+          establish aggregate memory containment. This is a separate result
+          from the environment-specific 9/16 run below.
+        </p>
         <p className="mt-3 max-w-4xl leading-7 text-morgan-muted">
           A prior resource-supervisor reference suite passed 9/16 tests. Seven
           child-process cases failed before the fixture started because this
@@ -136,7 +143,7 @@ export function RuntimeOverheadCheckpoint() {
           </summary>
           <div className="space-y-3 py-3 text-sm leading-6 text-morgan-muted">
             <p>
-              The latest focused command passed 25/25 synthetic tests, including
+              The latest focused command passed 37/37 synthetic tests, including
               SQLite transaction crash/replay, concurrent admission, budget
               exhaustion, checkpoint rollback, interruption/resume, worker
               startup classification, arithmetic parity, and the existing
@@ -144,6 +151,17 @@ export function RuntimeOverheadCheckpoint() {
               accounted for a proposed total of 500 steps and 600 seconds; no
               optimizer executed, and those values are bookkeeping fixtures,
               not measured work.
+            </p>
+            <p>
+              <code>PORT=8081 BASE_PATH=/__mockup pnpm run build</code> passed
+              the root regression with 201 Python unit tests, then typecheck
+              and workspace builds. The existing generic synthetic-pilot test
+              made two independent CPU runs capped at two optimizer steps each
+              (four generic fixture updates total), called resume once at its
+              already-completed step target (zero additional updates), and
+              exercised two inference paths capped at three generated tokens.
+              This was a test fixture, not AMC-001; it did not evaluate or
+              retain an AMC candidate output or score.
             </p>
             <p>
               The local SQLite prototype conservatively holds reservations and
@@ -170,6 +188,12 @@ export function RuntimeOverheadCheckpoint() {
             href={`${base}evidence/data/2026-12-20-synthetic-math-equivalence.json`}
           >
             Download synthetic arithmetic comparison
+          </a>
+          <a
+            className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"
+            href={`${base}evidence/data/2026-12-20-amc-current-source-manifest.v1.json`}
+          >
+            Inspect versioned source provenance
           </a>
           <a
             className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"

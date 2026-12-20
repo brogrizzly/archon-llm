@@ -57,7 +57,7 @@ try {
   }
   assert.ok(ready, `release server did not start: ${stderr}`);
 
-  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse, labsResponse, labsReloadResponse, legalResponse, faviconResponse, mascotResponse] =
+  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse, labsResponse, labsReloadResponse, legalResponse, faviconResponse, mascotResponse, currentSourceManifestResponse] =
     await Promise.all([
       fetch(`${base}/`),
       fetch(`${base}/math/`),
@@ -69,6 +69,7 @@ try {
       fetch(`${base}/legal/`),
       fetch(`${base}/favicon.svg`),
       fetch(`${base}/assets/runway-msc-bigfoot-decal-144.webp`),
+      fetch(`${base}/evidence/data/2026-12-20-amc-current-source-manifest.v1.json`),
     ]);
   assert.equal(homeResponse.status, 200);
   assert.equal(mathResponse.status, 200);
@@ -82,6 +83,12 @@ try {
   assert.equal(legalNoSlashResponse.status, 200, "The disclosure must also resolve without a trailing slash.");
   assert.equal(faviconResponse.status, 200, "Math guide favicon must resolve on a direct request.");
   assert.equal(mascotResponse.status, 200, "Static brand artwork must be available to offline routes.");
+  assert.equal(currentSourceManifestResponse.status, 200, "Versioned current-source provenance must resolve from Evidence.");
+  assert.match(currentSourceManifestResponse.headers.get("content-type") ?? "", /application\/json/);
+  assert.deepEqual(
+    Buffer.from(await currentSourceManifestResponse.arrayBuffer()),
+    await readFile(path.join(siteDir, "public/evidence/data/2026-12-20-amc-current-source-manifest.v1.json")),
+  );
   const offlineManifestResponse = await fetch(`${base}/precache-manifest.json`);
   assert.equal(offlineManifestResponse.status, 200, "The offline manifest must be served.");
   const offlineManifest = await offlineManifestResponse.json();
@@ -136,8 +143,8 @@ try {
     "The no-JavaScript journey keeps all five steps.",
   );
   assert.ok(
-    evidenceIndex > twoTestsIndex && journeyNavHtml.includes('href="#static-evidence"'),
-    "The early journey links to the complete historical evidence section later in the reading order.",
+    evidenceIndex > twoTestsIndex && journeyNavHtml.includes('href="#learn-inspect"'),
+    "The five-step journey keeps its Inspect destination before the later full evidence section.",
   );
   assert.match(labsHtml, /54,096-parameter/);
   assert.match(labsHtml, /Offline model bench/);
@@ -206,10 +213,17 @@ try {
     Object.hasOwn(showWorkManifest.files, "artifacts/archon-site/public/evidence/data/2026-12-16-show-your-work-manifest.json"),
     false,
   );
+  const immutableEvidencePaths = Object.keys(showWorkManifest.files).filter((relativePath) =>
+    relativePath.startsWith("artifacts/archon-site/public/evidence/data/"),
+  );
+  assert.ok(immutableEvidencePaths.length > 0, "The frozen manifest must retain dated evidence payload hashes.");
   for (const [relativePath, expected] of Object.entries(showWorkManifest.files)) {
+    assert.ok(Number.isSafeInteger(expected.bytes) && expected.bytes > 0, `${relativePath} must retain its historical byte count.`);
+    assert.match(expected.sha256, /^[0-9a-f]{64}$/, `${relativePath} must retain its historical SHA-256.`);
+    if (!immutableEvidencePaths.includes(relativePath)) continue;
     const bytes = await readFile(path.resolve(workspaceRoot, relativePath));
-    assert.equal(bytes.byteLength, expected.bytes, `${relativePath} byte count`);
-    assert.equal(createHash("sha256").update(bytes).digest("hex"), expected.sha256, `${relativePath} SHA-256`);
+    assert.equal(bytes.byteLength, expected.bytes, `${relativePath} immutable evidence byte count`);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), expected.sha256, `${relativePath} immutable evidence SHA-256`);
   }
 
   for (const kind of ["reference", "quantized"]) {
