@@ -164,13 +164,21 @@ export function RuntimeOverheadCheckpoint() {
               retain an AMC candidate output or score.
             </p>
             <p>
+              The focused suite and the root suite also each ran a synthetic
+              causal-forward test: a fresh seed-44 BPE test model made two
+              forward calls per suite run to compare prefix logits (four calls
+              total). These were not UTF-8 overfit-example evaluations. The
+              candidate entrypoint denial test refused before candidate model
+              setup; candidate generation and scoring remained zero.
+            </p>
+            <p>
               The local SQLite prototype conservatively holds reservations and
               rejects rollback, but it is not integrated as trusted execution
               authority. Replit’s current process cgroup is not a delegated
               writable 2 GiB aggregate limit. Authenticated owner approval
               bound to the frozen registration is unavailable. Therefore
-              AMC-001-OF-001 remains proposed and unapproved; no AMC model
-              setup, optimizer step, inference, holdout access, or score
+              AMC-001-OF-001 remains proposed and unapproved; no candidate
+              setup, optimizer step, generation, scoring, or holdout access
               occurred. Physical energy and thermal measurements remain null.
             </p>
           </div>
