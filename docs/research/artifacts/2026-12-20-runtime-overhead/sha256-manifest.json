@@ -1,0 +1,221 @@
+{
+  "build_identity": "1d24b53aefca-clean",
+  "build_info_sha256": "ad296c78246a79d0f1c59fc34e2ac79c0963dcedc44333a452125a9ff39471d0",
+  "files": [
+    {
+      "bytes": 10604,
+      "path": "archon/framework_overhead_measurement.py",
+      "sha256": "180c8757862eda7343570024aba375aab6824493d42b8a8a3395442b7925d61d"
+    },
+    {
+      "bytes": 9311,
+      "path": "archon/micro_correctness.py",
+      "sha256": "efd056609fffc84609b94bb5cdd33792bfaa8962ed261ca0ef1f2cb98ee892e9"
+    },
+    {
+      "bytes": 45052,
+      "path": "archon/micro_training_runner.py",
+      "sha256": "45123c77c270d8f5f161e332fbc808e1468b60f93ce5dfc8653cad8e21a6be13"
+    },
+    {
+      "bytes": 27771,
+      "path": "archon/resource_accounting.py",
+      "sha256": "2d065ed1a7cf7d746f2b7fbc89ec504ac492a1576f43850ceb5f52dbccce9ae4"
+    },
+    {
+      "bytes": 6620,
+      "path": "archon/synthetic_math_equivalence.py",
+      "sha256": "dbe513887794b7f95306f35866178eba98c647885b2d74b8365944fcfa67d806"
+    },
+    {
+      "bytes": 2808,
+      "path": "archon/synthetic_supervisor_fixture.py",
+      "sha256": "51a14035d101ea6b136d5c8ed148eb6edc184a5d5666701d4e016c09d889be27"
+    },
+    {
+      "bytes": 4061,
+      "path": "archon/synthetic_supervisor_probe.py",
+      "sha256": "6a620eda395ee0a95b83e1282a99734a9d22e748faab247cd603cf6435b74b55"
+    },
+    {
+      "bytes": 18205,
+      "path": "archon/tests/test_resource_accounting.py",
+      "sha256": "3dd844009d4efae0512e84b457c31679b1d3689c850e7068cefc5d3f8b03f630"
+    },
+    {
+      "bytes": 3058,
+      "path": "archon/tests/test_supervisor_portability_and_math.py",
+      "sha256": "c20fa70c19fd43dd543954ab0382f9cf05342a65c2d5df95be233df09a8744f6"
+    },
+    {
+      "bytes": 11024,
+      "path": "artifacts/archon-site/dist/public/artifact-manifest.json",
+      "sha256": "75032d19860e318cc09dfc0828292f141be3a76ef93ca2a194e32bad8d8765e3"
+    },
+    {
+      "bytes": 768,
+      "path": "artifacts/archon-site/dist/public/build-info.json",
+      "sha256": "ad296c78246a79d0f1c59fc34e2ac79c0963dcedc44333a452125a9ff39471d0"
+    },
+    {
+      "bytes": 3999,
+      "path": "artifacts/archon-site/package.json",
+      "sha256": "ddb6b57d1cbd5ca1ea8019d2c7707771365c494c06fd55be6a90b04aa7baa559"
+    },
+    {
+      "bytes": 6868299,
+      "path": "artifacts/archon-site/public/downloads/archon-offline-exercise.zip",
+      "sha256": "73962b0c6380be8f1f06dcf5e6812f8179aab31a463a72cebbf35c8a29ef3e1f"
+    },
+    {
+      "bytes": 52043,
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-13-eleven-seed-validation-results.json",
+      "sha256": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4"
+    },
+    {
+      "bytes": 15205,
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-20-framework-overhead.json",
+      "sha256": "67df0b1a07d16076f34b4457357d302aeeaa0e1bf61d31aec98371651de18698"
+    },
+    {
+      "bytes": 1920,
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-20-synthetic-math-equivalence.json",
+      "sha256": "9bbf227fcbac7da777d114ee83b9c6f1c0dec2be6fbe884b2093dff90cd8e5a0"
+    },
+    {
+      "bytes": 141737,
+      "path": "artifacts/archon-site/public/evidence/index.html",
+      "sha256": "3dbad1a56f2ce746d12fb78d16afa627be8a7a5910b8bf15a5a920464a061c4c"
+    },
+    {
+      "bytes": 7059,
+      "path": "artifacts/archon-site/scripts/test-runtime-overhead-checkpoint.mjs",
+      "sha256": "3232fd0f07f7c069aad887fc00c72b3c59e675a9c5fc14e178240ba6f3eb56cb"
+    },
+    {
+      "bytes": 213009,
+      "path": "artifacts/archon-site/src/App.tsx",
+      "sha256": "66675b7efffdef1375207a8d88c1b66badc66069dcda175f1c26426c7b8d38f6"
+    },
+    {
+      "bytes": 9492,
+      "path": "artifacts/archon-site/src/components/runtime-overhead-checkpoint.tsx",
+      "sha256": "32a7a370fd1f293cf1e7504657aa306ab5e938c51e05fe841034446c26f1e1e4"
+    },
+    {
+      "bytes": 15530,
+      "path": "docs/research/2026-12-20-archon-micro-runtime-overhead-checkpoint.md",
+      "sha256": "f8ea20099391f6d77c04421b48fecf1aaa20012c81c35aee2a60fff5952ad21e"
+    },
+    {
+      "bytes": 8763,
+      "path": "docs/research/2026-12-20-resource-supervisor-integration-review.md",
+      "sha256": "b01b48fdcab903206e1cacf83677f6d2b763e18b649ae51b0abf8d648998b9df"
+    },
+    {
+      "bytes": 3192,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/overfit.jsonl",
+      "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c"
+    },
+    {
+      "bytes": 2425,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/sha256-manifest.json",
+      "sha256": "1232684387ee3d7cac1cbd8c5938ebfc3a0077403a137a3d5ad155f58bd32e2f"
+    },
+    {
+      "bytes": 4110,
+      "path": "docs/research/artifacts/2026-12-20-amc-001-overfit/registration.json",
+      "sha256": "64092cfd519b5059c78a067267e8e90174814ab6ba67c2aeff973f436f390faa"
+    },
+    {
+      "bytes": 1998,
+      "path": "docs/research/artifacts/2026-12-20-resource-supervisor-integration-review/sha256-manifest.json",
+      "sha256": "5e7c4c259a97d02e46a11dd14fd9f5fe34d40dd100e45f48583d169743417a00"
+    },
+    {
+      "bytes": 15205,
+      "path": "docs/research/artifacts/2026-12-20-runtime-overhead/framework-overhead.json",
+      "sha256": "67df0b1a07d16076f34b4457357d302aeeaa0e1bf61d31aec98371651de18698"
+    },
+    {
+      "bytes": 834,
+      "path": "docs/research/artifacts/2026-12-20-runtime-overhead/host-capability-probe.json",
+      "sha256": "61601ddc3c3be57772ba1cb0fa7a5d0016113a54ac707f4aecfb70387cb39284"
+    },
+    {
+      "bytes": 1920,
+      "path": "docs/research/artifacts/2026-12-20-runtime-overhead/synthetic-math-equivalence.json",
+      "sha256": "9bbf227fcbac7da777d114ee83b9c6f1c0dec2be6fbe884b2093dff90cd8e5a0"
+    }
+  ],
+  "protected_hashes": {
+    "frozen_eleven_seed_expected_and_actual": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4",
+    "micro_correctness_current_and_prechange_commit": "efd056609fffc84609b94bb5cdd33792bfaa8962ed261ca0ef1f2cb98ee892e9",
+    "micro_correctness_manifest_expected": "ba4bf5748271db162a1a3b849389455cd8cc73aac5ee4c928a469b22e905c51f",
+    "overfit_fixture_expected_and_actual": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c",
+    "registration_expected_and_actual": "64092cfd519b5059c78a067267e8e90174814ab6ba67c2aeff973f436f390faa"
+  },
+  "recorded_at_utc": "2026-12-20T15:54:23+00:00",
+  "schema": "archon.2026-12-20-runtime-overhead-checkpoint.v1",
+  "selfHashOmitted": true,
+  "source_branch": "review/dec19-research-testing-work",
+  "source_commit": "1d24b53aefcad548202aba537c46693de93f85db",
+  "test_summary": {
+    "amc_candidate": {
+      "heldout_test_used": false,
+      "inference_calls": 0,
+      "optimizer_steps": 0,
+      "score": null
+    },
+    "automatic_root_python_suite": {
+      "discovered": 181,
+      "failed": 1,
+      "failure": "Pre-existing AMC frozen-manifest mismatch for archon/micro_correctness.py.",
+      "passed": 180,
+      "result": "failed"
+    },
+    "focused_synthetic_unittest": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 ./.pythonlibs/bin/python -m unittest archon.tests.test_resource_accounting archon.tests.test_supervisor_portability_and_math archon.tests.test_micro_overfit_review -v",
+      "failed": 0,
+      "passed": 25,
+      "skipped": 0,
+      "todo": 0
+    },
+    "offline_package": {
+      "bytes": 6868299,
+      "command": "pnpm --filter @workspace/archon-site run package:offline",
+      "files": 29,
+      "result": "passed",
+      "sha256": "73962b0c6380be8f1f06dcf5e6812f8179aab31a463a72cebbf35c8a29ef3e1f"
+    },
+    "release_routing": {
+      "command": "pnpm --filter @workspace/archon-site run test:release-routing",
+      "failure": "Pre-existing static homepage evidence-order assertion at scripts/test-release-routing.mjs:123; later checks not reached.",
+      "result": "failed"
+    },
+    "site_build": {
+      "command": "PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build",
+      "result": "passed",
+      "warnings": [
+        "classic site-shell.js not bundled",
+        "site-theme.css resolved at runtime",
+        "minified chunk exceeds 500 kB"
+      ]
+    },
+    "site_suite": {
+      "command": "pnpm --filter @workspace/archon-site run test",
+      "failed": 0,
+      "key_assertions_reported": {
+        "benchmark_export": 17,
+        "day27_mobile_bridge": 68,
+        "micro_correctness_proposal": 34,
+        "theme_accessibility": 71
+      },
+      "scripts_passed": 15
+    },
+    "site_typecheck": {
+      "command": "pnpm --filter @workspace/archon-site run typecheck",
+      "result": "passed"
+    }
+  }
+}
