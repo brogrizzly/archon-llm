@@ -2,6 +2,7 @@
 
 **Status:** Real AMC execution remains blocked; no training or model inference ran.  
 **Workspace base:** `774319e5de418126954222a5cd7e70fa1092452c`  
+**Implementation checkpoint commit:** `e36b2e28faa2c5d59743d4edb95d4385f30cfda4`
 **PR #8 head at review:** `74649bc37dae124ede66b24f5b93693fbf8da1f3`  
 **Reference reviewed:** `0235830a19854c449ff25c91013191ca77d60688`, branch
 `review/dec20-resource-supervisor-reference`

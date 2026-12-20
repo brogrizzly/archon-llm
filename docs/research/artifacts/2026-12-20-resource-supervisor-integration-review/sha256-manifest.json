@@ -1,0 +1,54 @@
+{
+  "schema": "archon.resource-supervisor-integration-review-manifest.v1",
+  "recorded_utc_date": "2026-12-20",
+  "implementation_commit": "e36b2e28faa2c5d59743d4edb95d4385f30cfda4",
+  "workspace_branch": "review/dec19-research-testing-work",
+  "reference_commit": "0235830a19854c449ff25c91013191ca77d60688",
+  "pr_8_head_at_review": "74649bc37dae124ede66b24f5b93693fbf8da1f3",
+  "test_summary": {
+    "focused_workspace_tests": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 ./.pythonlibs/bin/python -m unittest archon.tests.test_micro_overfit_review -v",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "isolated_reference_tests": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 -m unittest discover -s tests -v",
+      "discovered": 16,
+      "passed": 9,
+      "failed": 7,
+      "skipped": 0,
+      "todo": 0,
+      "failure_note": "Child workers failed to start under the reference RLIMIT_AS; no AMC training or inference."
+    }
+  },
+  "protected_inputs": [
+    {
+      "path": "docs/research/artifacts/2026-12-20-amc-001-overfit/registration.json",
+      "sha256": "64092cfd519b5059c78a067267e8e90174814ab6ba67c2aeff973f436f390faa"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-19-amc-001/overfit.jsonl",
+      "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c"
+    }
+  ],
+  "reviewed_files": [
+    {
+      "path": "archon/micro_training_runner.py",
+      "sha256": "356e8fb9059076c7c808ee04bc263bdbb847a54df275084be08bae3f444660c5"
+    },
+    {
+      "path": "archon/tests/test_micro_overfit_review.py",
+      "sha256": "0aeb4d64d45d7c6e6ba6bd6b931c0558b906c0e88770d1a34e9238f0ff7aa09f"
+    },
+    {
+      "path": "docs/research/2026-12-20-resource-supervisor-integration-review.md",
+      "sha256": "2722a2025feca55b85883818ce6748931bab354ffcec9df359e46a5420c75d42"
+    }
+  ],
+  "heldout_test_used": false,
+  "optimizer_steps": 0,
+  "model_inference_calls": 0,
+  "deployment_or_push": false
+}
