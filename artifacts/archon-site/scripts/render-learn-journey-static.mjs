@@ -39,7 +39,8 @@ function renderLesson(stage, stageIndex, data, glossaryEntries) {
           <p><code>area = |det(B−A,C−A)| / 2 = 6</code></p>
           <p><code>perimeter = |AB| + |BC| + |CA| = 4 + 5 + 3 = 12</code></p>
           <p>The Device Lab is in English. This fixture does not claim universal truth verification or physical-device results.</p>
-          <p><a href="/labs/#offline-phone-slice-01">${escapeHtml(copy.launchLabLabel)}</a> · <a href="/evidence/#offline-phone-slice-evidence">${escapeHtml(copy.evidenceLinkLabel)}</a></p>
+          <p><a href="../math/#g4lo-math">Try the 3–4–5 example on the Math guide</a></p>
+          <p><a href="../labs/#offline-phone-slice-01">${escapeHtml(copy.launchLabLabel)}</a> · <a href="../evidence/#offline-phone-slice-evidence">${escapeHtml(copy.evidenceLinkLabel)}</a></p>
         </article>
       </section>`
     : "";
@@ -78,19 +79,20 @@ function renderLesson(stage, stageIndex, data, glossaryEntries) {
         </ol>
         <p id="g4lo-math"><strong>Bounded G4LO geometry fixture:</strong> <code>√(3² + 4²) = 5 mm</code>. This checks one defined calculation, not every G4LO claim or state meaning.</p>
         <p>${escapeHtml(copy.doctrineDisclaimer)}</p>
-        <p><a href="/evidence/#offline-phone-slice-evidence">${escapeHtml(copy.evidenceLinkLabel)}</a></p>
+        <p><a href="../evidence/#offline-phone-slice-evidence">${escapeHtml(copy.evidenceLinkLabel)}</a></p>
       </section>`
     : "";
   const launch = stage.id === "launch"
     ? `<p class="static-destinations">
-        <a href="#use-archon">${escapeHtml(copy.launchDemoLabel)}</a>
-        <a href="/labs/">${escapeHtml(copy.launchLabLabel)}</a>
-        <a href="/math/">${escapeHtml(copy.launchMathLabel)}</a>
+        <a href="../#use-archon">${escapeHtml(copy.launchDemoLabel)}</a>
+        <a href="../labs/">${escapeHtml(copy.launchLabLabel)}</a>
+        <a href="../math/">${escapeHtml(copy.launchMathLabel)}</a>
       </p>
       <p>${escapeHtml(copy.launchDemoDescription)}</p>`
     : "";
 
-  return `<section id="learn-${escapeHtml(stage.id)}" class="static-panel static-lesson" aria-labelledby="static-learn-${escapeHtml(stage.id)}">
+  return `<section id="journey-${escapeHtml(stage.id)}" class="static-panel static-lesson" aria-labelledby="static-learn-${escapeHtml(stage.id)}">
+      <span id="learn-${escapeHtml(stage.id)}" class="portal-anchor-alias" aria-hidden="true"></span>
       <p class="static-kicker">${stageNumber} / ${escapeHtml(stage.label)}</p>
       <h3 id="static-learn-${escapeHtml(stage.id)}">${escapeHtml(stage.title)}</h3>
       <p>${escapeHtml(stage.summary)}</p>
@@ -111,7 +113,7 @@ function renderLesson(stage, stageIndex, data, glossaryEntries) {
     </section>`;
 }
 
-export function renderLearnJourneyStatic(data, glossaryEntries) {
+export function renderLearnJourneyStatic(data, glossaryEntries, language = "en-GB") {
   const { copy, stages } = data;
   const renderedLessons = stages
     .map((stage, index) => renderLesson(stage, index, data, glossaryEntries))
@@ -121,19 +123,20 @@ export function renderLearnJourneyStatic(data, glossaryEntries) {
       <dd>${escapeHtml(entry.definition)}</dd>
     </div>`).join("\n");
 
-  return `<section id="learn-journey" class="static-panel" aria-labelledby="static-learn-title" lang="en-GB">
+  return `<section id="learn-journey" class="static-panel" aria-labelledby="static-learn-title" lang="${escapeHtml(language)}">
     <p class="static-kicker">${escapeHtml(copy.journeyDescription)}</p>
     <h2 id="static-learn-title">${escapeHtml(copy.journeyHeading)}</h2>
     <p class="static-lead">${escapeHtml(copy.tagline)}</p>
     <p class="static-lead">${escapeHtml(copy.researchQuestion)}</p>
     <p class="static-hypothesis"><strong>${escapeHtml(copy.researchHypothesisLabel)}:</strong> ${escapeHtml(copy.researchHypothesis)}</p>
     <nav class="static-journey-nav" aria-label="${escapeHtml(copy.stageNamesLabel)}">
-      <ol>${stages.map((stage) => `<li><a href="#learn-${escapeHtml(stage.id)}">${escapeHtml(stage.label)}</a></li>`).join("")}</ol>
+      <ol>${stages.map((stage) => `<li><a href="#journey-${escapeHtml(stage.id)}">${escapeHtml(stage.label)}</a></li>`).join("")}</ol>
     </nav>
     ${renderedLessons}
-    <section id="static-glossary" class="static-panel" aria-labelledby="static-glossary-title">
-      <h3 id="static-glossary-title">${escapeHtml(copy.glossaryHeading)}</h3>
+    <details id="learn-glossary" class="static-panel">
+      <summary id="static-glossary-title">${escapeHtml(copy.glossaryHeading)}</summary>
+      <span id="static-glossary" class="portal-anchor-alias" aria-hidden="true"></span>
       <dl class="static-glossary">${glossary}</dl>
-    </section>
+    </details>
   </section>`;
 }

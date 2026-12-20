@@ -30,6 +30,14 @@ const staticHomeSource = await readFile(
   path.join(packageRoot, "scripts/landing-page-template.html"),
   "utf8",
 );
+const staticRootHomeSource = await readFile(
+  path.join(packageRoot, "index.html"),
+  "utf8",
+);
+const staticLearnSource = await readFile(
+  path.join(packageRoot, "public/learn/index.html"),
+  "utf8",
+);
 const manifestWriterSource = await readFile(
   path.join(packageRoot, "scripts/write-offline-manifest.mjs"),
   "utf8",
@@ -296,9 +304,13 @@ assert.match(
 );
 assert.match(appSource, /learnContent\.copy\.researchQuestion/);
 assert.match(appSource, /learnContent\.copy\.researchHypothesis/);
-assert.match(staticHomeSource, /ARCHON_RESEARCH_QUESTION/);
-assert.match(staticHomeSource, /ARCHON_RESEARCH_HYPOTHESIS/);
-assert.match(manifestWriterSource, /staticResearchCopy\.researchQuestion/);
+assert.match(staticLearnSource, /ARCHON_LEARN_JOURNEY_STATIC_START/);
+assert.match(staticLearnSource, /ARCHON_LEARN_JOURNEY_STATIC_END/);
+assert.match(staticRootHomeSource, /id="why-be-excited-about-archon"/);
+assert.match(staticRootHomeSource, /Try the 3–4–5 example/);
+assert.match(staticRootHomeSource, /id="two-tests-two-jobs"/);
+assert.match(staticRootHomeSource, /id="use-archon"/);
+assert.doesNotMatch(manifestWriterSource, /staticResearchCopy\.researchQuestion/);
 assert.match(appSource, /agentic software|you can inspect\./i);
 assert.match(appSource, /language model is one component/);
 assert.match(journeyCopySource, /deterministic checks and human authority are separate design goals/);

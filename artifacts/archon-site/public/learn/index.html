@@ -61,52 +61,304 @@
           <p>A guided path through the ideas and evidence behind Archon. The interactive guide starts at Beginner for new visitors and remembers your reading-level choice in this browser.</p>
           <p>Archon is agentic software in development. Archon LLM is its probabilistic language-and-reasoning component; Anchor is the deterministic computational foundation. These roles describe project direction, not a completed integrated system.</p>
         </header>
-        <div id="learn-static-content" class="learn-static-content">
-          <section aria-labelledby="learn-discover">
-            <h2 id="learn-discover">Discover · Rules, learning and likely words</h2>
-            <p>Conventional software follows instructions people wrote. A language model uses patterns learned from examples to predict likely text. Likely does not mean true.</p>
-            <p>A model proposes. A separate calculation can check only a specified mathematical contract, and a person retains authority over consequential actions.</p>
-          </section>
-          <section aria-labelledby="learn-understand">
-            <h2 id="learn-understand">Understand · Numbers, text and two model jobs</h2>
-            <p>Parameters are learned numbers used by a model. Training adjusts them under a stated objective; inference uses a fixed model to produce scores or text. A checkpoint is a saved state, not proof that it is useful or approved.</p>
-            <p>Tokens are model-specific units, not a fixed number of characters. UTF-8 characters can use one to four bytes. A UTF-8 byte count can vary across scripts.</p>
-          </section>
-          <section aria-labelledby="learn-triangle">
-            <h2 id="learn-triangle">One Triangle · One fixed geometry example</h2>
-            <p>For the unitless right triangle with sides 3 and 4, the hypotenuse is 5, the area is 6 square units, and the perimeter is 12 units. This fixture is calculated independently of the language model.</p>
-            <p><a href="../math/#g4lo-math">Open the 3–4–5 calculator on the Math guide</a></p>
-          </section>
-          <section aria-labelledby="learn-inspect">
-            <h2 id="learn-inspect">Inspect · Claims, calculations and authority</h2>
-            <p>Probability proposes. MathCore validates specified contracts. Ledger records depend on implemented storage and replay. ProofGate represents an authority boundary; a browser label is not authenticated authorization.</p>
-            <p>Archon’s 94,528-parameter BPE model is a short prose next-token pilot, not instruction-tuned or general-purpose. Its measured correctness limitations and dated evidence are available on the Evidence route.</p>
-          </section>
-          <section aria-labelledby="learn-experiment">
-            <h2 id="learn-experiment">Experiment · Try bounded examples</h2>
-            <p>The local demo runs only after an explicit user action. Its output is a model proposal, not verified advice. Historical synthetic results and physical-device unknowns are kept separate.</p>
-            <p><a href="../#use-archon">Open the local demo</a> · <a href="../evidence/">Read the dated evidence</a> · <a href="../labs/">Explore bounded device experiments</a></p>
-          </section>
-          <details id="learn-glossary">
-            <summary class="min-h-11 cursor-pointer py-2 font-semibold">Open the glossary</summary>
-            <dl>
-              <dt>Model</dt><dd>A parameterized computation that maps supplied context to scores or generated output.</dd>
-              <dt>Training</dt><dd>Adjusting model parameters from examples using a stated objective and update procedure.</dd>
-              <dt>Prompt</dt><dd>The text and context supplied to a model before inference.</dd>
-              <dt>Inference</dt><dd>Running a loaded model to calculate scores or generate output.</dd>
-              <dt>Checkpoint</dt><dd>A saved model state and configuration, not proof that it is approved or useful.</dd>
-              <dt>Seed</dt><dd>A starting value for pseudo-random choices that supports repeatable experiments.</dd>
-              <dt>Held-out pair</dt><dd>A prompt and expected answer kept out of training and validation for final scoring.</dd>
-              <dt>Token</dt><dd>A model-specific encoded unit, not the same as a character or byte.</dd>
-              <dt>UTF-8 byte</dt><dd>One 8-bit part of text encoding; one visible character may use several bytes.</dd>
-              <dt>EOS</dt><dd>An end-of-sequence marker showing generation stopped, not that an answer is correct.</dd>
-              <dt>MathCore</dt><dd>A checker for specified mathematical contracts, not a verifier of arbitrary truth.</dd>
-              <dt>ProofGate</dt><dd>A project concept for separating proposals from authorized action; browser labels do not authenticate an owner.</dd>
-              <dt>Ledger</dt><dd>A record of events whose audit and replay properties depend on the actual implementation.</dd>
-              <dt>Anchor</dt><dd>The intended deterministic computational foundation; some mathematical terms remain unresolved.</dd>
-            </dl>
-          </details>
-        </div>
+        <!-- ARCHON_LEARN_JOURNEY_STATIC_START -->
+<section id="learn-journey" class="static-panel" aria-labelledby="static-learn-title" lang="en-US">
+    <p class="static-kicker">A guided path through the ideas and evidence behind Archon.</p>
+    <h2 id="static-learn-title">Discover, Understand, One Triangle, Inspect, Experiment</h2>
+    <p class="static-lead">A language model you can inspect.</p>
+    <p class="static-lead">Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?</p>
+    <p class="static-hypothesis"><strong>Research hypothesis:</strong> Small models running on personal devices may share intelligence to finish a task using less electricity overall. We have not proved it, and coordinating models could use more energy.</p>
+    <nav class="static-journey-nav" aria-label="Learning stages">
+      <ol><li><a href="#journey-discover">Discover</a></li><li><a href="#journey-understand">Understand</a></li><li><a href="#journey-experiment">One Triangle</a></li><li><a href="#journey-inspect">Inspect</a></li><li><a href="#journey-launch">Experiment</a></li></ol>
+    </nav>
+    <section id="journey-discover" class="static-panel static-lesson" aria-labelledby="static-learn-discover">
+      <span id="learn-discover" class="portal-anchor-alias" aria-hidden="true"></span>
+      <p class="static-kicker">01 / Discover</p>
+      <h3 id="static-learn-discover">Rules, learning and likely words</h3>
+      <p>Start with the difference between fixed instructions and learned predictions.</p>
+      <article class="static-panel static-idea">
+        <h4>A program follows rules; a language model predicts text.</h4>
+        <p>Conventional software follows instructions people wrote. An AI model uses patterns learned from examples. A language model predicts likely text; likely does not mean true.</p>
+        <details class="static-level">
+      <summary>Intermediate</summary>
+      <p>A conventional program executes specified operations. A language model maps context to a distribution over possible next tokens, then a decoding rule selects or samples output.</p>
+    </details><details class="static-level">
+      <summary>Technical</summary>
+      <p>The model computes scores from learned parameters and context, then decoding produces a sequence. Statistical plausibility is not evidence, proof, intent or authority.</p>
+    </details>
+        <p><strong>Everyday example:</strong> A calculator applies a fixed rule to 2 + 2. A phone keyboard may suggest the next word from context; the suggestion can still be wrong.</p>
+        <p><strong>Try this:</strong> Write down one answer that a fixed calculator can check, then one autocomplete suggestion that needs a person to verify.</p>
+        <p><strong>Where Archon fits:</strong> Archon is agentic software in development. Its probabilistic language model is one component; deterministic checks and human authority are separate design goals.</p>
+        <p><strong>Keep in mind:</strong> A prediction is not proof.</p>
+        <p class="static-terms"><strong>Words to look up:</strong> <a href="#static-term-model">Model</a> · <a href="#static-term-archon">Archon</a> · <a href="#static-term-archon-llm">Archon LLM</a> · <a href="#static-term-probability">Probability</a></p>
+      </article>
+      
+      
+      
+      
+    </section>
+<section id="journey-understand" class="static-panel static-lesson" aria-labelledby="static-learn-understand">
+      <span id="learn-understand" class="portal-anchor-alias" aria-hidden="true"></span>
+      <p class="static-kicker">02 / Understand</p>
+      <h3 id="static-learn-understand">Numbers, text and two model jobs</h3>
+      <p>See what parameters, tokens, UTF-8, training and inference mean.</p>
+      <article class="static-panel static-idea">
+        <h4>A model uses parameters, text encodings and two different processes.</h4>
+        <p>Parameters are learned numbers. A tokenizer turns text into model-specific tokens; UTF-8 encodes text as bytes, which is a different job. Training adjusts parameters from examples; inference uses saved parameters to produce an output.</p>
+        <details class="static-level">
+      <summary>Intermediate</summary>
+      <p>A checkpoint stores parameter values and configuration. Tokenization maps text to vocabulary IDs, while UTF-8 represents text as bytes. Training updates parameters; inference runs the chosen checkpoint without updating it.</p>
+    </details><details class="static-level">
+      <summary>Technical</summary>
+      <p>UTF-8 is a byte encoding, not a tokenizer architecture. Token IDs depend on a vocabulary and tokenizer. Training applies an optimization procedure to parameters; inference evaluates a fixed checkpoint and decoding policy.</p>
+    </details>
+        <p><strong>Everyday example:</strong> The word “café” has four Unicode letters and five UTF-8 bytes. Its token count depends on the tokenizer; do not guess it from the byte count.</p>
+        <p><strong>Try this:</strong> Compare the characters in “café” with its five UTF-8 bytes. Then explain why a tokenizer may split it differently.</p>
+        <p><strong>Where Archon fits:</strong> Archon has a small BPE pilot and a separate direct-UTF-8 counting experiment. The direct-byte results missed their target; BLT and hybrid designs remain research candidates, not implementations.</p>
+        <p><strong>Keep in mind:</strong> Bytes, tokens, training and inference are not interchangeable terms.</p>
+        <p class="static-terms"><strong>Words to look up:</strong> <a href="#static-term-parameter">Parameter</a> · <a href="#static-term-checkpoint">Checkpoint</a> · <a href="#static-term-token">Token</a> · <a href="#static-term-utf-8-byte">UTF-8 byte</a> · <a href="#static-term-tokenization">Tokenization</a> · <a href="#static-term-training">Training</a> · <a href="#static-term-inference">Inference</a> · <a href="#static-term-blt">BLT</a></p>
+      </article>
+      
+      
+      
+      
+    </section>
+<section id="journey-experiment" class="static-panel static-lesson" aria-labelledby="static-learn-experiment">
+      <span id="learn-experiment" class="portal-anchor-alias" aria-hidden="true"></span>
+      <p class="static-kicker">03 / One Triangle</p>
+      <h3 id="static-learn-experiment">One triangle, two checkable results</h3>
+      <p>Run the fixed unitless 3–4–5 fixture as strict text or JSON: area 6 and perimeter 12. The interactive Device Lab is in English.</p>
+      <article class="static-panel static-idea">
+        <h4>The same points, one canonical state.</h4>
+        <p>Write A=(0,0), B=(4,0), C=(0,3) as text or JSON. Both inputs describe the same triangle; a separate calculation gives area 6 and perimeter 12.</p>
+        <details class="static-level">
+      <summary>Intermediate</summary>
+      <p>The parser rejects ambiguous fields and decodes UTF-8 strictly. The same canonical points feed a determinant area check and Euclidean side-length sum; this fixture yields 6 and 12.</p>
+    </details><details class="static-level">
+      <summary>Technical</summary>
+      <p>A=(0,0), B=(4,0), C=(0,3). Area = |det(B−A,C−A)|/2 = 6; perimeter = |AB|+|BC|+|CA| = 12. This is a software substitute, not G4LO MathCore or ProofGate integration.</p>
+    </details>
+        <p><strong>Everyday example:</strong> A carpenter can compare written measurements with a JSON form while keeping the point values identical.</p>
+        <p><strong>Try this:</strong> Open the One Triangle lab. Run strict text and JSON, then submit a wrong perimeter and inspect the rejection.</p>
+        <p><strong>Where Archon fits:</strong> No language model runs here. A bounded proposal is recomputed independently, then waits for a human choice before the temporary session ledger changes.</p>
+        <p><strong>Keep in mind:</strong> One passing fixture shows only this tested calculation, not universal truth verification.</p>
+        <p class="static-terms"><strong>Words to look up:</strong> <a href="#static-term-mathcore">MathCore</a> · <a href="#static-term-proofgate">ProofGate</a> · <a href="#static-term-ledger">Ledger</a> · <a href="#static-term-utf-8-byte">UTF-8 byte</a></p>
+      </article>
+      <section class="static-example-grid" aria-label="One triangle, two checkable results">
+        <article class="static-panel">
+          <h4>One fixed unitless triangle</h4>
+          <p><code>A=(0,0); B=(4,0); C=(0,3)</code></p>
+          <p><code>area = |det(B−A,C−A)| / 2 = 6</code></p>
+          <p><code>perimeter = |AB| + |BC| + |CA| = 4 + 5 + 3 = 12</code></p>
+          <p>The Device Lab is in English. This fixture does not claim universal truth verification or physical-device results.</p>
+          <p><a href="../math/#g4lo-math">Try the 3–4–5 example on the Math guide</a></p>
+          <p><a href="../labs/#offline-phone-slice-01">Open the local Device Lab</a> · <a href="../evidence/#offline-phone-slice-evidence">Open Research &amp; testing</a></p>
+        </article>
+      </section>
+      
+      
+      
+    </section>
+<section id="journey-inspect" class="static-panel static-lesson" aria-labelledby="static-learn-inspect">
+      <span id="learn-inspect" class="portal-anchor-alias" aria-hidden="true"></span>
+      <p class="static-kicker">04 / Inspect</p>
+      <h3 id="static-learn-inspect">Check claims, calculations and authority</h3>
+      <p>Separate a model proposal from a calculation and a human decision.</p>
+      <article class="static-panel static-idea">
+        <h4>A claim, a calculation and an authorization are different.</h4>
+        <p>A language model can produce a plausible but false or unsupported statement; this is often called a hallucination. A calculator can check a defined equation, but it cannot decide whether every claim is true or whether an action is allowed.</p>
+        <details class="static-level">
+      <summary>Intermediate</summary>
+      <p>G4LO treats claims, outputs, logs and state skeptically. A defined fixture such as √(3² + 4²) = 5 mm can be checked independently; unresolved meanings and real-world authorization require separate evidence and a human.</p>
+    </details><details class="static-level">
+      <summary>Technical</summary>
+      <p>The Triangle Doctrine proposes Probability proposes, MathCore validates checkable claims, Ledger remembers, and Human authorizes. MathCore&#39;s domain is bounded by explicit tests; this diagram is a simulation, not a universal verifier or connected ProofGate.</p>
+    </details>
+        <p><strong>Everyday example:</strong> If a model says a displacement is 5 mm for steps of 3 mm and 4 mm, square, add and take the square root. The fixture checks that calculation, not the source data or every meaning in G4LO.</p>
+        <p><strong>Try this:</strong> Check 3² + 4² = 25 and √25 = 5. Then name one question arithmetic alone cannot answer: who may authorize an action?</p>
+        <p><strong>Where Archon fits:</strong> The existing geometry exercise shows one bounded check. Anchor, MathCore, ProofGate and a persistent Ledger describe the wider design; this teaching simulation does not connect to them.</p>
+        <p><strong>Keep in mind:</strong> Verification has a scope, and a human remains the authorizing gate.</p>
+        <p class="static-terms"><strong>Words to look up:</strong> <a href="#static-term-hallucination">Hallucination</a> · <a href="#static-term-g4lo">G4LO</a> · <a href="#static-term-mathcore">MathCore</a> · <a href="#static-term-proofgate">ProofGate</a> · <a href="#static-term-ledger">Ledger</a> · <a href="#static-term-triangle-doctrine">Triangle Doctrine</a></p>
+      </article>
+      
+      
+      <section class="static-panel" aria-labelledby="static-doctrine-title">
+        <h4 id="static-doctrine-title">Explore the Triangle Doctrine</h4>
+        <ol class="static-doctrine">
+          <li><strong>Probability proposes</strong><span>The language model suggests a candidate.</span></li><li><strong>MathCore validates</strong><span>Check only claims that have a defined independent test.</span></li><li><strong>Ledger remembers</strong><span>A proposed inspectable history; this interaction stores nothing.</span></li><li><strong>Human authorizes</strong><span>A person decides whether a consequential action may proceed.</span></li>
+        </ol>
+        <p id="g4lo-math"><strong>Bounded G4LO geometry fixture:</strong> <code>√(3² + 4²) = 5 mm</code>. This checks one defined calculation, not every G4LO claim or state meaning.</p>
+        <p>This is a simulation, not an authorization system. MathCore cannot verify every kind of truth; the Ledger here is not persistent; clicking a role changes no external state. Human authority remains necessary.</p>
+        <p><a href="../evidence/#offline-phone-slice-evidence">Open Research &amp; testing</a></p>
+      </section>
+      
+    </section>
+<section id="journey-launch" class="static-panel static-lesson" aria-labelledby="static-learn-launch">
+      <span id="learn-launch" class="portal-anchor-alias" aria-hidden="true"></span>
+      <p class="static-kicker">05 / Experiment</p>
+      <h3 id="static-learn-launch">Try the examples and choose a bounded lab</h3>
+      <p>Use the fixed probability and size examples, then run the browser-local pilot or open a bounded lab.</p>
+      <article class="static-panel static-idea">
+        <h4>Try the prototype without confusing it with the goal.</h4>
+        <p>Local AI means the model runs on your device. This small browser pilot retrieves public files only after you start it; its files can be saved for offline relaunch, but physical-phone behavior is not yet verified.</p>
+        <details class="static-level">
+      <summary>Intermediate</summary>
+      <p>Offline use requires both a cached app shell and model files saved by an explicit user action. Browser storage can be evicted. No physical iPhone inference, battery, thermal or VoiceOver result is claimed.</p>
+    </details><details class="static-level">
+      <summary>Technical</summary>
+      <p>The site hosts a 94,528-parameter smoke-test model and provides user-triggered local experiments with public verified bundles. The proposed 2,013,399,040-parameter model is not trained; browser checks do not establish Safari or device behavior.</p>
+    </details>
+        <p><strong>Everyday example:</strong> A downloaded reference book can open in airplane mode after it is saved. A web app also needs its app files and model weights available locally; either can be missing or evicted.</p>
+        <p><strong>Try this:</strong> Open the Device Lab instructions. Check the manual iPhone list, but leave device, battery, heat and VoiceOver results pending until a real phone test is performed.</p>
+        <p><strong>Where Archon fits:</strong> The public pilot runs locally in a browser after a user action. That is not a finished 2B model or proof of privacy, efficiency, or reliable offline use on every device.</p>
+        <p><strong>Keep in mind:</strong> Choose the demo or local lab; neither represents the full research goal.</p>
+        <p class="static-terms"><strong>Words to look up:</strong> <a href="#static-term-local-ai">Local AI</a> · <a href="#static-term-inference">Inference</a> · <a href="#static-term-archon">Archon</a> · <a href="#static-term-independent-quantized-model">Independent quantized model</a></p>
+      </article>
+      
+      <section class="static-example-grid" aria-label="Illustrative educational examples">
+        <article class="static-panel">
+          <h4>Choose a possible next word</h4>
+          <p><strong>The prompt:</strong> The cat sat on the …</p>
+          <dl class="static-results">
+            <div><dt>mat</dt><dd>55%</dd></div><div><dt>floor</dt><dd>25%</dd></div><div><dt>chair</dt><dd>15%</dd></div><div><dt>moon</dt><dd>5%</dd></div>
+          </dl>
+          <p>Illustration only: these percentages are supplied for this lesson. They are not live model inference or measured model probabilities.</p>
+        </article>
+        <article class="static-panel">
+          <h4>Estimate raw weight storage</h4>
+          <p>Bytes ≈ parameters × bits per weight ÷ 8; decimal GB = bytes ÷ 1,000,000,000.</p>
+          <dl class="static-results">
+            <div><dt>FP32</dt><dd>8 GB</dd></div><div><dt>FP16</dt><dd>4 GB</dd></div><div><dt>INT8</dt><dd>2 GB</dd></div><div><dt>INT4</dt><dd>1 GB</dd></div>
+          </dl>
+          <p>At 2,000,000,000 parameters: FP32 8 GB, FP16 4 GB, INT8 2 GB, INT4 1 GB. These are hypothetical weight bytes only; overhead is excluded.</p>
+        </article>
+      </section>
+      
+      <p class="static-destinations">
+        <a href="../#use-archon">Open browser-local text demo</a>
+        <a href="../labs/">Open the local Device Lab</a>
+        <a href="../math/">Read the static math guide</a>
+      </p>
+      <p>The 94,528-parameter pilot runs in your browser. Its two public weight files download only after you choose Generate; it is not the proposed 2B model.</p>
+    </section>
+    <details id="learn-glossary" class="static-panel">
+      <summary id="static-glossary-title">Glossary</summary>
+      <span id="static-glossary" class="portal-anchor-alias" aria-hidden="true"></span>
+      <dl class="static-glossary"><div>
+      <dt id="static-term-model">Model</dt>
+      <dd>A model combines learned numbers with a program that uses them to predict text from input.</dd>
+    </div>
+<div>
+      <dt id="static-term-training">Training</dt>
+      <dd>Training adjusts a model’s learned numbers so its predictions fit examples under a chosen error measure.</dd>
+    </div>
+<div>
+      <dt id="static-term-prompt">Prompt</dt>
+      <dd>The text and question given to a model for one response.</dd>
+    </div>
+<div>
+      <dt id="static-term-inference">Inference</dt>
+      <dd>Using a trained model to produce a response to a prompt.</dd>
+    </div>
+<div>
+      <dt id="static-term-checkpoint">Checkpoint</dt>
+      <dd>A checkpoint is a saved copy of model parameters and settings from one point in training.</dd>
+    </div>
+<div>
+      <dt id="static-term-seed">Seed</dt>
+      <dd>A seed sets starting states for random-number generators and helps repeat a run, but does not guarantee identical results on every system.</dd>
+    </div>
+<div>
+      <dt id="static-term-held-out-test-pair">Held-out test pair</dt>
+      <dd>For this count pilot, a pair is two linked questions kept out of training and validation, and it counts as correct only when both trimmed answers exactly match their targets.</dd>
+    </div>
+<div>
+      <dt id="static-term-validation-set">Validation set</dt>
+      <dd>A separate set of examples used to choose a checkpoint by its answer loss, not the final held-out test set.</dd>
+    </div>
+<div>
+      <dt id="static-term-token">Token</dt>
+      <dd>A token is a model-specific input or output unit that may represent bytes, part of a word, or more text, so it is not a fixed number of characters.</dd>
+    </div>
+<div>
+      <dt id="static-term-utf-8-byte">UTF-8 byte</dt>
+      <dd>A byte is one unit of UTF-8 text encoding, and a Unicode character can use one to four bytes.</dd>
+    </div>
+<div>
+      <dt id="static-term-eos">EOS</dt>
+      <dd>“End of sequence” tells the model to stop generating, not that its answer is correct.</dd>
+    </div>
+<div>
+      <dt id="static-term-archon">Archon</dt>
+      <dd>Archon is local-first, human-governed agentic software, and the complete system is still in development.</dd>
+    </div>
+<div>
+      <dt id="static-term-archon-llm">Archon LLM</dt>
+      <dd>Archon LLM is the probabilistic language and reasoning engine in the wider design, while current models are small pilots.</dd>
+    </div>
+<div>
+      <dt id="static-term-anchor">Anchor</dt>
+      <dd>Anchor is the intended deterministic computational foundation, and its full execution formula remains unresolved.</dd>
+    </div>
+<div>
+      <dt id="static-term-mathcore">MathCore</dt>
+      <dd>MathCore is the intended layer for checking calculations independently of model predictions, and current exercises are only small fixtures.</dd>
+    </div>
+<div>
+      <dt id="static-term-proofgate">ProofGate</dt>
+      <dd>ProofGate is the intended layer for validating proposed actions and enforcing required human authorization, and it is not fully integrated.</dd>
+    </div>
+<div>
+      <dt id="static-term-ledger">Ledger</dt>
+      <dd>Ledger is the intended persistent, inspectable history of state changes and sources, and browser chat history is not that Ledger.</dd>
+    </div>
+<div>
+      <dt id="static-term-g4lo">G4LO</dt>
+      <dd>G4LO is the foundational human-governed environment; the owner’s shorthand calls it “a fancy calculator with trust issues and a ledger,” where claims, outputs, logs, and state still require verification and the human is the “12th Gate.”</dd>
+    </div>
+<div>
+      <dt id="static-term-morgan">Morgan</dt>
+      <dd>Morgan is a prospective bounded creativity demonstration and interactive environment for exploring Archon prototypes, not a general creative agent.</dd>
+    </div>
+<div>
+      <dt id="static-term-independent-quantized-model">Independent quantized model</dt>
+      <dd>A model that computes directly with quantized values is a goal, while today&#39;s INT8 pilot converts stored values to floating point for computation.</dd>
+    </div>
+<div>
+      <dt id="static-term-blt">BLT</dt>
+      <dd>BLT (Byte Latent Transformer) is a research candidate and is not implemented in Archon.</dd>
+    </div>
+<div>
+      <dt id="static-term-parameter">Parameter</dt>
+      <dd>A learned number in a model. The count does not by itself show how useful or capable the model is.</dd>
+    </div>
+<div>
+      <dt id="static-term-probability">Probability</dt>
+      <dd>A numerical description of possible outcomes under a stated model or assumption; it is not a guarantee.</dd>
+    </div>
+<div>
+      <dt id="static-term-tokenization">Tokenization</dt>
+      <dd>Mapping text to units from a model-specific vocabulary. Tokens are not necessarily characters or UTF-8 bytes.</dd>
+    </div>
+<div>
+      <dt id="static-term-quantization">Quantization</dt>
+      <dd>Representing values with fewer bits to reduce storage; it can change values and does not prove faster or native integer computation.</dd>
+    </div>
+<div>
+      <dt id="static-term-hallucination">Hallucination</dt>
+      <dd>A plausible-sounding model output that is false, unsupported or not grounded in the supplied evidence.</dd>
+    </div>
+<div>
+      <dt id="static-term-local-ai">Local AI</dt>
+      <dd>Inference performed on the user&#39;s device. Local execution alone does not prove privacy, offline readiness or resource efficiency.</dd>
+    </div>
+<div>
+      <dt id="static-term-triangle-doctrine">Triangle Doctrine</dt>
+      <dd>A proposed workflow: Probability proposes, MathCore validates checkable claims, Ledger remembers, and Human authorizes. It is not universal truth verification.</dd>
+    </div></dl>
+    </details>
+  </section>
+<!-- ARCHON_LEARN_JOURNEY_STATIC_END -->
         <noscript><p>JavaScript is off. The plain-language guide and glossary remain readable; the interactive reading-level controls are unavailable.</p></noscript>
       </main>
       <footer class="portal-static-footer" aria-label="Footer navigation">
@@ -115,6 +367,5 @@
         <a href="../legal/">Research &amp; privacy limits</a>
       </footer>
     </div>
-    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

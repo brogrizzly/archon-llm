@@ -1,664 +1,176 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-US">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="theme-color" content="#0b0e11" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Archon" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0e11">
+    <meta name="description" content="Archon is an open-source edge AI research prototype exploring quantized local inference, inspectable mathematics, and human authority.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://archon-llm.replit.app/assets/runway-msc-bigfoot-social.webp">
+    <meta property="og:image:type" content="image/webp">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="680">
+    <meta property="og:image:alt" content="Archon's MSC Bigfoot decal.">
+    <meta property="og:url" content="https://archon-llm.replit.app/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Archon — A language model you can inspect">
+    <meta name="twitter:description" content="Archon is an open-source edge AI research prototype exploring quantized local inference, inspectable mathematics, and human authority.">
+    <meta name="twitter:image" content="https://archon-llm.replit.app/assets/runway-msc-bigfoot-social.webp">
+    <meta name="twitter:image:alt" content="Archon's MSC Bigfoot decal.">
+    <link rel="canonical" href="https://archon-llm.replit.app/">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="site-theme.css">
+    <link rel="stylesheet" href="site-portal.css">
+    <link rel="stylesheet" href="site-search.css">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="site-shell.js" defer></script>
+    <script src="site-search.js" defer></script>
     <title>Archon — A language model you can inspect</title>
-    <meta name="description" content="Archon is agentic software in development: local-first, human-governed, and designed around inspectable mathematics and resource limits." />
-    <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="Archon — A language model you can inspect" />
-    <meta property="og:description" content="Archon is agentic software in development: local-first, human-governed, and designed around inspectable mathematics and resource limits." />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://archon-llm.replit.app/assets/runway-msc-bigfoot-social.webp" />
-    <meta property="og:image:type" content="image/webp" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="680" />
-    <meta property="og:image:alt" content="Archon's MSC Bigfoot decal." />
-    <meta property="og:url" content="https://archon-llm.replit.app/" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Archon — A language model you can inspect" />
-    <meta name="twitter:description" content="Archon is agentic software in development: local-first, human-governed, and designed around inspectable mathematics and resource limits." />
-    <meta name="twitter:image" content="https://archon-llm.replit.app/assets/runway-msc-bigfoot-social.webp" />
-    <meta name="twitter:image:alt" content="Archon's MSC Bigfoot decal." />
-    <link rel="canonical" href="https://archon-llm.replit.app/" />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="site-theme.css" />
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="stylesheet" href="/site-search.css" />
-    <script src="site-shell.js"></script>
   </head>
   <body>
     <div id="root">
-      <style>
-        .static-reader {
-          box-sizing: border-box;
-          max-width: 68rem;
-          margin: 0 auto;
-          padding: max(1rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
-          color: #f4f4f4;
-          background: #080808;
-          font: 1rem/1.6 system-ui, sans-serif;
-        }
-        .static-reader * { box-sizing: border-box; }
-        .static-reader a { color: #9edcf0; text-decoration: underline; text-underline-offset: .18em; }
-        .static-reader :focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
-        .static-reader header { display: flex; align-items: center; gap: .65rem; margin-bottom: 2rem; font-weight: 800; }
-        .static-reader .static-mark { display: grid; width: 2.5rem; aspect-ratio: 1; place-items: center; background: #6c55cc; color: white; font: 800 1.3rem/1 monospace; text-decoration: none; }
-        .static-reader nav[aria-label="Main navigation"] { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; }
-        .static-reader nav[aria-label="Main navigation"] a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .4rem .65rem; border: 1px solid #546a76; text-decoration: none; }
-        .static-reader nav[aria-label="Main navigation"] a[aria-current="page"] { border-color: #b8c76f; background: #b8c76f; color: #0b0e11; font-weight: 700; }
-        .static-reader .static-wordmark { color: #f4f4f4; font: 800 1.5rem/1 monospace; letter-spacing: -.08em; text-decoration: none; }
-        .static-reader .static-mascot { display: block; width: 4.5rem; height: auto; }
-        .static-reader .static-skip-link { position: absolute; z-index: 2; top: .5rem; left: .5rem; transform: translateY(-180%); padding: .7rem 1rem; background: #b8c76f; color: #0b0e11; font-weight: 700; }
-        .static-reader .static-skip-link:focus { transform: translateY(0); }
-        .static-reader .static-journey-nav { margin-top: 1rem; padding: .8rem; border: 1px solid #546a76; background: #10212b; }
-        .static-reader .static-journey-nav ol { display: flex; flex-wrap: wrap; gap: .7rem 1.1rem; margin: 0; padding-left: 1.25rem; }
-        .static-reader .static-kicker { color: #ffd85a; font: .8rem/1.4 monospace; text-transform: uppercase; letter-spacing: .12em; }
-        .static-reader h1 { max-width: 13ch; margin: .35rem 0 .7rem; font-size: clamp(2.25rem, 10vw, 4.75rem); line-height: 1; letter-spacing: -.055em; }
-        .static-reader h2 { margin: 0 0 .6rem; font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.15; }
-        .static-reader p { max-width: 68ch; }
-        .static-reader .static-lead { font-size: clamp(1.1rem, 4vw, 1.4rem); font-weight: 700; }
-        .static-reader .static-panel { margin-top: 1rem; padding: 1rem; border: 1px solid #546a76; background: #10212b; }
-        .static-reader .static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .8rem; }
-        .static-reader .why-archon-section { margin: 1rem 0; border: 1px solid #546a76; padding: 1rem; background: linear-gradient(135deg, #28213f, #10212b 64%); }
-        .static-reader .why-archon-heading > p:last-child { font-size: 1.15rem; font-weight: 650; }
-        .static-reader .why-archon-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; margin-top: 1rem; }
-        .static-reader .why-archon-card { min-width: 0; border: 1px solid #546a76; border-top: 3px solid #8ddbe1; padding: 1rem; background: #0b0e11; }
-        .static-reader .why-archon-card:nth-child(2) { border-top-color: #b8c76f; }
-        .static-reader .why-archon-card:nth-child(3) { border-top-color: #9abf83; }
-        .static-reader .why-archon-card h3 { color: #f3ecd7; }
-        .static-reader .why-archon-number { color: #b8c76f; font: 700 .8rem/1.2 ui-monospace, monospace; letter-spacing: .12em; }
-        .static-reader .why-archon-closing { margin-top: 1rem; border-left: 3px solid #b8c76f; padding-left: .8rem; }
-        .static-reader .why-archon-disclaimer { margin-top: 1rem; border: 2px solid #b8c76f; padding: .9rem; color: #f3ecd7; background: #172018; }
-        .static-reader .why-archon-disclaimer strong { color: #d1dc72; }
-        .static-reader .why-archon-caveats { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem 1rem; color: #c0c8c6; }
-        .static-reader .why-archon-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
-        .static-reader .why-archon-links a { display: inline-flex; min-height: 2.75rem; align-items: center; border: 1px solid #8ddbe1; padding: .45rem .65rem; }
-        .static-reader .why-archon-links a:focus-visible { outline: 3px solid #b8c76f; outline-offset: 3px; }
-        .static-reader .support-project-section { margin: 1rem 0; border: 1px solid #546a76; padding: 1rem; background: linear-gradient(135deg, #28213f, #10212b 64%); }
-        .static-reader .support-project-subsection > p, .static-reader .support-project-sponsorship-note { max-width: 72ch; color: #c0c8c6; line-height: 1.7; }
-        .static-reader .support-project-principles { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; padding: 0; list-style: none; }
-        .static-reader .support-project-principles li { border-left: 3px solid #8ddbe1; padding: .7rem .85rem; background: #0b0e11; color: #c0c8c6; line-height: 1.55; }
-        .static-reader .support-project-principles li:nth-child(2), .static-reader .support-project-principles li:nth-child(5) { border-left-color: #b8c76f; }
-        .static-reader .support-project-principles li:nth-child(3), .static-reader .support-project-principles li:nth-child(6) { border-left-color: #9abf83; }
-        .static-reader .support-project-principles strong { color: #f3ecd7; }
-        .static-reader .support-portfolio-audit { margin-block: 1.25rem; border: 1px solid #546a76; border-left: 4px solid #b8c76f; padding: 1rem; background: #0b0e11; }
-        .static-reader .support-portfolio-audit h3 { color: #f3ecd7; }
-        .static-reader .support-portfolio-audit p { max-width: 72ch; color: #c0c8c6; line-height: 1.65; }
-        .static-reader .support-portfolio-audit a { display: inline-flex; min-height: 2.75rem; align-items: center; color: #8ddbe1; text-underline-offset: .2em; }
-        .static-reader .support-portfolio-audit a:focus-visible { outline: 3px solid #b8c76f; outline-offset: 3px; }
-        .static-reader .support-architecture-status, .static-reader .support-evidence-status { border: 1px solid #546a76; padding: .8rem 1rem; background: #0b0e11; color: #c0c8c6; line-height: 1.6; }
-        .static-reader .support-architecture-status strong, .static-reader .support-evidence-status h3 { color: #b8c76f; }
-        .static-reader .support-evidence-status { border-left: 3px solid #b8c76f; }
-        .static-reader .support-evidence-status ul { display: grid; gap: .35rem; padding-left: 1.25rem; }
-        .static-reader .support-project-table-hint { color: #c0c8c6; font-size: .86rem; }
-        .static-reader .support-architecture-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; -webkit-overflow-scrolling: touch; }
-        .static-reader .support-architecture-scroll:focus-visible { outline: 3px solid #b8c76f; outline-offset: 3px; }
-        .static-reader .support-architecture-table { width: 100%; min-width: 42rem; table-layout: fixed; border-collapse: collapse; color: #c0c8c6; font-size: .94rem; line-height: 1.5; }
-        .static-reader .support-layer-column { width: 23%; }
-        .static-reader .support-role-column { width: 27%; }
-        .static-reader .support-targets-column { width: 50%; }
-        .static-reader .support-architecture-table th, .static-reader .support-architecture-table td { border: 1px solid #546a76; padding: .75rem; text-align: left; vertical-align: top; word-break: normal; }
-        .static-reader .support-architecture-table thead th { background: #1b2a2f; color: #b8c76f; font-weight: 750; }
-        .static-reader .support-architecture-table tbody tr:nth-child(odd) { background: #10212b; }
-        .static-reader .support-architecture-table tbody th { color: #f3ecd7; font-weight: 700; }
-        .static-reader .support-project-closing { border-left: 3px solid #b8c76f; padding-left: .85rem; color: #f3ecd7; font-weight: 750; }
-        .static-reader .support-project-sponsorship-note { border-top: 1px solid #546a76; padding-top: .7rem; font-size: .9rem; }
-        .static-reader .support-project-links { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
-        .static-reader .support-project-links a { display: inline-flex; min-height: 2.75rem; align-items: center; border: 1px solid #8ddbe1; padding: .55rem .8rem; color: #8ddbe1; font-weight: 650; }
-        .static-reader .support-project-links a:hover { background: #10212b; color: #f3ecd7; }
-        .static-reader .support-project-links a:focus-visible { outline: 3px solid #b8c76f; outline-offset: 3px; }
-        .static-reader .research-infographic-card { border: 1px solid #c9c4d5; border-radius: .3rem; background: #f3efe5; color: #27313a; }
-        .static-reader .research-infographic-figure { max-width: 100%; margin: 0 auto 1.25rem; border: 1px solid #c9c4d5; background: #ebe7f1; padding: .5rem; }
-        .static-reader .research-infographic-image { display: block; width: 100%; height: auto; object-fit: contain; }
-        .static-reader .research-infographic-figure figcaption { padding: .65rem .35rem .2rem; color: #354050; line-height: 1.5; }
-        .static-reader .research-infographic-figure a { color: #27313a; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }
-        .static-reader .research-infographic-text { border-top: 1px solid #c9c4d5; padding-top: 1rem; }
-        .static-reader .research-infographic-kicker { margin: 0; color: #4d566d; font: 700 .75rem/1.45 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
-        .static-reader .research-infographic-data { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .8rem; }
-        .static-reader .research-infographic-data > div { min-width: 0; border-left: 3px solid #8c91ae; background: #e9e6ee; padding: .8rem; }
-        .static-reader .research-infographic-data dt { color: #354050; font-weight: 750; }
-        .static-reader .research-infographic-data dd { margin: .4rem 0 0; line-height: 1.6; }
-        .static-reader .research-infographic-disclaimers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .45rem .9rem; margin-top: 1rem; border-top: 1px solid #c9c4d5; padding-top: .8rem; }
-        .static-reader .research-infographic-disclaimers p { margin: 0; line-height: 1.5; }
-        .static-reader dl { display: grid; grid-template-columns: minmax(8rem, .35fr) 1fr; gap: .35rem .9rem; }
-        .static-reader dt { color: #ffd85a; font-family: monospace; font-weight: 700; }
-        .static-reader dd { margin: 0; }
-        .static-reader details { border-block: 1px solid #546a76; margin-top: .75rem; padding: .65rem 0; }
-        .static-reader summary { min-height: 2.75rem; cursor: pointer; font-weight: 700; }
-        .static-reader code { overflow-wrap: anywhere; }
-        .static-reader ul { padding-left: 1.25rem; }
-        .static-reader li + li { margin-top: .45rem; }
-        @media (max-width: 420px) {
-          .static-reader dl { grid-template-columns: 1fr; gap: .1rem; }
-          .static-reader dd { margin-bottom: .6rem; }
-        }
-        @media (max-width: 600px) {
-          .static-reader .research-infographic-card { margin-inline: -1rem; padding: .75rem; }
-        }
-        @media (max-width: 480px) { .static-reader .support-architecture-table { font-size: .82rem; } .static-reader .support-architecture-table th, .static-reader .support-architecture-table td { padding: .5rem .4rem; } }
-        @media (min-width: 640px) { .static-reader .why-archon-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .static-reader .why-archon-caveats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (min-width: 960px) { .static-reader .why-archon-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-      </style>
-      <main id="static-reading" class="static-reader">
-        <a class="static-skip-link" href="#static-reading">Skip to main content</a>
-        <header aria-label="Archon">
-          <a class="static-mark" href="labs/#archon-chat" aria-label="Open Archon chat">A</a>
-          <a class="static-wordmark" href="#static-reading" aria-label="archon. home">archon.</a>
-          <img class="static-mascot" src="assets/runway-msc-bigfoot-decal-144.webp" width="144" height="88" alt="Archon's MSC Bigfoot decal." />
-          <nav aria-label="Main navigation">
-            <a href="./" aria-current="page">Home</a>
-            <a href="evidence/" aria-label="Research and testing roadmap">Research &amp; testing</a>
-            <a href="labs/">Device Lab</a>
-            <a href="math/">Math guide</a>
-            <a href="math/#accessibility-controls">Aa Access</a>
+      <a class="static-skip-link" href="#main">Skip to main content</a>
+      <header class="static-site-header" lang="en-US">
+        <a class="static-wordmark" href="./" aria-label="Archon home">Archon.</a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="./" aria-current="page">Home</a>
+          <a href="learn/">Learn</a>
+          <a href="evidence/" aria-label="Research and testing roadmap">Research &amp; testing</a>
+          <a href="labs/">Device lab</a>
+          <a href="math/">Math guide</a>
+          <a href="support/">Support</a>
+          <details class="site-search" data-site-search lang="en">
+            <summary aria-label="Search public Archon pages">Search</summary>
+            <div class="site-search-content">
+              <form class="site-search-form" data-site-search-form role="search" hidden>
+                <label for="site-search-query">Search Home, Learn, Evidence, Labs, Math, and Support</label>
+                <div class="site-search-controls">
+                  <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: UTF-8 byte">
+                  <button type="submit">Search</button>
+                </div>
+                <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
+                <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
+                <ol class="site-search-results" data-search-results></ol>
+              </form>
+              <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
+            </div>
+          </details>
+        </nav>
+        <details class="static-accessibility-settings" id="accessibility-settings">
+          <summary class="access-link" aria-label="Aa Access · text, contrast, and math">Aa Access</summary>
+          <div class="site-theme-toggle" data-static-theme-toggle hidden>
+            <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
+            <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+          </div>
+          <noscript><p class="static-theme-noscript">This page follows your device color preference. Reduced motion follows your operating-system setting.</p></noscript>
+          <p><a href="math/#accessibility-controls">Text size, contrast, math display and language controls</a></p>
+        </details>
+      </header>
+      <main id="main" class="static-reader portal-home" tabindex="-1">
+        <section class="portal-home-hero" aria-labelledby="hero-title">
+          <p class="home-kicker">MORGAN · AN INSPECTABLE EXPERIMENT</p>
+          <h1 id="hero-title" class="hero-title">A language model you can inspect.</h1>
+          <p class="home-positioning">An open-source edge AI prototype exploring quantized local inference.</p>
+          <p class="home-subtitle">Small enough to run. Open enough to verify. Rigorous enough to test.</p>
+          <div class="portal-home-status" aria-label="Latest research status">
+            <p class="home-kicker">LATEST CHECKPOINT · 20 DECEMBER 2026</p>
+            <p>Runtime-overhead work remains synthetic; AMC-001-OF-001 is proposed and unapproved. No candidate training or evaluation has run.</p>
+            <a href="evidence/#december-20-public-portal-consolidation">Read the dated checkpoint</a>
+          </div>
+          <nav class="portal-home-actions" aria-label="Primary actions">
+            <a class="portal-primary-action" href="#use-archon">Try local demo</a>
+            <a class="portal-secondary-action" href="evidence/#december-20-runtime-overhead">Read evidence</a>
           </nav>
-        </header>
-        <p class="static-kicker">Morgan / an inspectable experiment</p>
-        <h1 id="static-title">A language model you can inspect.</h1>
-        <p class="static-lead">An inspectable AI research prototype with experimental quantized inference.</p>
-        <p class="static-lead">Small enough to run. Transparent enough to inspect. Rigorous enough to test.</p>
-        <p class="static-lead">Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?</p>
-        <p><strong>Research hypothesis:</strong> Small models running on personal devices may share intelligence to finish a task using less electricity overall. This is not proved; coordinating models could use more energy.</p>
-        <p><strong>Language scope:</strong> English (UK), English (US), Spanish, French, Japanese, Korean and Ukrainian are supported for the entry page, beginner guide, glossary and home-page G4LO exercise. Research &amp; testing, Device Lab and the browser-local demo remain in English.</p>
-        <p>Archon is local-first, human-governed agentic software in development. Its language model is one component, not the whole system. The full agent is not implemented.</p>
-
-        <section class="static-panel" aria-labelledby="static-how">
-          <h2 id="static-how">How does Archon work?</h2>
-          <p>A note says: “There are 3 apples in box 8.” Archon can practice reading the note and answering “How many apples?” The expected answer is <strong>3</strong>. If the count is missing, the expected answer is <strong>unknown</strong>. The model can still get either answer wrong; compare its output with the expected result.</p>
-          <p>G4LO is the owner’s shorthand for “a fancy calculator with trust issues and a ledger”: claims are not truth, outputs are not proof, logs are not reality, state is not authority, verification is mandatory, and the human is the “12th Gate.” This is a trust principle, not a claim that the full formula is implemented.</p>
-          <p>Start with the explanation, then read the math and evidence before trying an interactive lab.</p>
         </section>
 
-        <section class="static-panel" aria-labelledby="static-read">
-          <h2 id="static-read">Read the guide, math and evidence</h2>
-          <p>These pages are ordinary semantic HTML with MathML where needed. The explanation, equations, variable definitions, glossary, research notes and limitations do not need JavaScript.</p>
-          <ul>
-            <li><a href="math/#anchor-title">Explore Anchor mathematics and worked examples</a></li>
-            <li><a href="math/#glossary">Open the complete glossary</a></li>
-            <li><a href="math/#ledger">Inspect evidence and limitations</a></li>
-            <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/g4lo-trust-boundary.md">Read the G4LO trust boundary</a></li>
-            <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/README.md">Read the project README</a></li>
-            <li><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/works-cited.md">Read Works Cited</a></li>
-          </ul>
-        </section>
-
-        <section id="why-be-excited-about-archon" lang="en" class="why-archon-section" aria-labelledby="why-archon-title">
+        <section id="why-be-excited-about-archon" class="why-archon-section" aria-labelledby="why-archon-title">
           <header class="why-archon-heading">
-            <p class="static-kicker">Research aims · not production claims</p>
+            <p class="font-code">RESEARCH AIMS · NOT PRODUCTION CLAIMS</p>
             <h2 id="why-archon-title">Why Be Excited About Archon?</h2>
             <p>What if AI belonged to you, worked offline, respected your battery, and could explain why its decisions were accepted or refused?</p>
           </header>
           <div class="why-archon-cards">
-            <article class="why-archon-card"><p class="why-archon-number">01</p><h3>AI With a Flight Recorder</h3><p>Imagine an offline AI assistant whose decisions can be inspected, replayed and challenged. From field inspections to remote research, Archon aims to make AI accountable rather than mysterious.</p></article>
-            <article class="why-archon-card"><p class="why-archon-number">02</p><h3>Intelligence You Can Own</h3><p>Imagine downloading specialized AI cartridges like classic video games. A magical companion, mathematics tutor or accessibility assistant that runs locally, respects defined rules and requires no per-token cloud fees.</p></article>
-            <article class="why-archon-card"><p class="why-archon-number">03</p><h3>Intelligence Without a Tokenizer Tax</h3><p>Imagine AI that reads languages, mathematics, code and structured data directly as bytes, dynamically allocating computational resources according to information complexity rather than a fixed vocabulary.</p></article>
+            <article class="why-archon-card">
+              <h3>01 — AI With a Flight Recorder</h3>
+              <p>Imagine an offline AI assistant whose decisions can be inspected, replayed and challenged. From field inspections to remote research, Archon aims to make AI accountable rather than mysterious.</p>
+            </article>
+            <article class="why-archon-card">
+              <h3>02 — Intelligence You Can Own</h3>
+              <p>Imagine downloading specialized AI cartridges like classic video games. A magical companion, mathematics tutor or accessibility assistant that runs locally, respects defined rules and requires no per-token cloud fees.</p>
+            </article>
+            <article class="why-archon-card">
+              <h3>03 — Intelligence Without a Tokenizer Tax</h3>
+              <p>Imagine AI that reads languages, mathematics, code and structured data directly as bytes, dynamically allocating computational resources according to information complexity rather than a fixed vocabulary.</p>
+            </article>
           </div>
           <div class="why-archon-closing">
             <h3>Small by Design. Ambitious by Purpose.</h3>
             <p>Archon is exploring a different relationship between intelligence, mathematics, hardware and human authority.</p>
             <p><strong>Probability proposes. MathCore validates. Ledger remembers. Human authorizes. Battery is truth.</strong></p>
-            <p>“Battery is truth” is a research hypothesis about measuring device resource limits; battery percentage is not joules.</p>
+            <p>Battery percentage is not joules; resource and energy claims require measured evidence.</p>
           </div>
-          <aside class="why-archon-disclaimer" role="note" aria-label="Research capability disclaimer">
+          <div class="why-archon-disclaimer" role="note">
             <strong>These are research objectives under active investigation, not established production capabilities.</strong>
             <p>Follow our experiments, inspect the mathematics and examine the evidence as Archon evolves.</p>
-          </aside>
+          </div>
           <ul class="why-archon-caveats" aria-label="Important research caveats">
-            <li>Bit-exact replay across hardware is unproven.</li><li>Local computation still consumes energy.</li><li>UTF-8 byte lengths differ by script.</li><li>Critical applications require independent validation.</li><li>We do not claim cloud systems structurally cannot implement similar features.</li>
+            <li>Bit-exact replay across hardware is unproven.</li>
+            <li>Local compute still consumes energy.</li>
+            <li>UTF-8 byte lengths differ by script.</li>
+            <li>Critical applications require independent validation.</li>
+            <li>No claim is made that cloud systems structurally cannot implement similar features.</li>
           </ul>
-          <nav class="why-archon-links" aria-label="Explore Archon research">
-            <a href="evidence/#current-research-plan">Read the evidence and research plan</a><a href="labs/#benchmark-lab">Open the model and benchmark labs</a><a href="math/">Inspect the math guide</a>
-          </nav>
-        </section>
-
-        <section id="support-the-project" lang="en" class="support-project-section" aria-labelledby="support-project-title">
-          <header>
-            <p class="static-kicker">Research sponsorship · strategic partnerships</p>
-            <h2 id="support-project-title">Support the Project</h2>
-          </header>
-          <section class="support-project-subsection" aria-labelledby="complementing-intelligence-title">
-            <h3 id="complementing-intelligence-title">Complementing Intelligence, Not Competing With It</h3>
-            <p>Archon's thesis does not depend on outperforming established open-weight models like Qwen or Llama. Instead, it treats those models as interchangeable proposal layers—shifting the proposition from competing with foundation-model labs to building complementary infrastructure that makes their outputs usable and accountable.</p>
-            <p>A quantized language model paired with a JSON schema validator can enforce syntax, but structural validity alone does not establish mathematical correctness, execution authority, resource efficiency, or reproducibility. Archon investigates the deterministic infrastructure around probabilistic models:</p>
-            <ul class="support-project-principles">
-              <li><strong>Deterministic validation (MathCore):</strong> Mathematical verification of proposed outputs before execution.</li>
-              <li><strong>Explicit human authority (ProofGate):</strong> Clear boundaries separating model proposals from authorized actions.</li>
-              <li><strong>Replayable evidence (Ledger):</strong> Append-only, independently auditable execution records.</li>
-              <li><strong>Resource-aware execution:</strong> Bounded compute and energy budgets for consumer hardware.</li>
-              <li><strong>Modular skill cartridges:</strong> Specialized capabilities that swap in without retraining the base model.</li>
-              <li><strong>Offline-first deployment:</strong> Local inference without cloud dependence.</li>
-            </ul>
-            <p>Within this architecture, existing open-weight models are potential participants rather than competitors. Archon's experimental model provides a controlled testbed for studying these principles at the architecture and learning levels, while G4LO and Anchor explore their application at the runtime and governance levels.</p>
-            <p>The opportunity is not necessarily owning the largest model—it is building the verification and execution infrastructure that makes intelligence from multiple providers more reliable, auditable, and deployable. We welcome research sponsorship and strategic partnerships to investigate, validate, and develop these possibilities.</p>
-            <p>We also welcome technical partnerships for focused research and validation.</p>
-          </section>
-          <aside id="support-portfolio-audit-card" class="support-portfolio-audit" aria-labelledby="support-portfolio-audit-title">
-            <p class="static-kicker">Supporting engineering evidence · 17 December 2026 UTC</p>
-            <h3 id="support-portfolio-audit-title">Cross-repository test-count audit</h3>
-            <p>1,923 of 1,925 executed cases passed (99.90%); 2 failed, 3 skipped, and 1 todo across 1,929 discovered cases. These selected runs are not unique coverage or model accuracy, and do not establish commercial readiness.</p>
-            <a href="/evidence/#portfolio-test-count-audit">Review the dated audit and its limitations</a>
-          </aside>
-          <section class="support-project-subsection" aria-labelledby="model-agnostic-architecture-title">
-            <h3 id="model-agnostic-architecture-title">Proposed Model-Agnostic Architecture</h3>
-            <p class="support-architecture-status"><strong>Status:</strong> Proposed research architecture, not a claim of completed third-party integrations.</p>
-            <p class="support-project-table-hint">Scroll horizontally to view all three architecture columns.</p>
-            <div class="support-architecture-scroll" role="region" aria-label="Scrollable model architecture table" tabindex="0">
-              <table class="support-architecture-table">
-                <caption>Proposed Model-Agnostic Architecture: layer, role, and components or targets</caption>
-                <colgroup><col class="support-layer-column"><col class="support-role-column"><col class="support-targets-column"></colgroup>
-                <thead><tr><th scope="col">Layer</th><th scope="col">Role</th><th scope="col">Components / Targets</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">Model Layer</th><td>Probabilistic proposal generation</td><td>Open-weight models (Qwen, Llama), Archon experimental models</td></tr>
-                  <tr><th scope="row">Governance &amp; Runtime Layer</th><td>Validation, authority, and accounting</td><td>G4LO, Anchor, MathCore, ProofGate, Ledger, resource budgets</td></tr>
-                  <tr><th scope="row">Application Layer</th><td>Local execution environments</td><td>Edge apps, agentic systems, interactive simulations, offline workflows</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-          <aside class="support-evidence-status" aria-labelledby="support-evidence-status-title">
-            <h3 id="support-evidence-status-title">Evidence status and limits</h3>
-            <ul>
-              <li>Schema validation checks structure; it does not establish that a claim is true.</li>
-              <li>MathCore checks specified mathematical contracts, not arbitrary truth.</li>
-              <li>Ledger audit and replay depend on implemented, persistent, and tested records.</li>
-              <li>Resource and energy budgets require defined hardware inputs and actual measurements.</li>
-              <li>Cartridges and external model integrations remain research targets unless verified in a tested integration.</li>
-            </ul>
-          </aside>
-          <section class="support-project-subsection" aria-labelledby="support-project-wedge-title">
-            <h3 id="support-project-wedge-title">Where the Wedge Exists</h3>
-            <p>If external models can integrate cleanly into this governance layer, every improvement in upstream open-weight intelligence strengthens the ecosystem rather than obsoleting it.</p>
-            <p>Any durable moat would come from validated mathematical contracts, reusable runtime integrations, accumulated experimental evidence, and developer adoption—not from owning a standalone schema validator or a single open-source model. Those advantages remain research hypotheses until benchmarked against existing agentic harnesses and validation frameworks.</p>
-            <p class="support-project-closing">Don't compete with the intelligence layer. Build the infrastructure that makes intelligence accountable, deployable, and more valuable.</p>
-            <p class="support-project-sponsorship-note">Research sponsorship supports research and validation, not an equity solicitation. This site does not process or accept payments.</p>
-          </section>
-          <nav class="support-project-links" aria-label="Explore research and project source">
-            <a href="evidence/#current-research-plan">Read the evidence and research plan</a>
-            <a href="labs/#benchmark-lab">Explore the Device Lab</a>
+          <nav class="why-archon-links" aria-label="Explore research">
+            <a href="learn/">Start the plain-language guide</a>
+            <a href="evidence/#december-20-runtime-overhead">Read dated evidence</a>
+            <a href="labs/#benchmark-lab">Open the model and benchmark labs</a>
             <a href="math/">Inspect the math guide</a>
-            <a href="https://github.com/brogrizzly/archon-llm">Open the public project repository</a>
           </nav>
         </section>
 
-        <section id="current-home-research" class="static-panel" lang="en" aria-labelledby="current-home-research-title">
-          <p class="static-kicker">Current research update · 16 December 2026</p>
-          <h2 id="current-home-research-title">Current model drift and research checkpoint</h2>
-          <p class="static-lead">Learning quality and efficient computation are equally necessary. The 11-seed report is validation-only; the ragged result is a reconstructed CPU reference. No physical-device energy or performance result is available.</p>
-          <p>16 December host reproduction: 77/100 complete F32 and INT8-stored token sequences matched, while 23 changed. Exact fixture-answer scoring was 0/100 for both variants and for a bounded block-only INT8 intervention. This is diagnostic synthetic validation, not an untouched final test. <a href="evidence/data/2026-12-16-int8-drift-audit.json">Read the per-prompt audit</a>; <a href="evidence/data/2026-12-16-abl-0001-canary.json">read the synthetic gate canaries</a>.</p>
-          <section id="consolidation-checkpoint-2026-12-15" class="static-panel" aria-labelledby="consolidation-checkpoint-title">
-            <p class="static-kicker">15 December consolidation · no new engine</p>
-            <h3 id="consolidation-checkpoint-title">Reuse existing code; measure before optimizing</h3>
-            <p>AnchorCore and FileAnchorLedger exist locally, but the ledger uses Node file and crypto APIs and is not connected to browser inference. This checkout has no integrated G4LO MathCore, ProofGate, or physical-sensor Watch; local triangle math, gates, and session records are bounded substitutes.</p>
-            <p>Five-run host warm medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) differ by 0.74 ms, not evidence of a meaningful speedup; five repeats provide no uncertainty estimate. Public BPE inference does not call the ragged reducer, so ragged, SIMD, and WebGPU optimization stays deferred until profiling establishes relevance.</p>
-            <p>D001 is a user-run iPhone protocol, not a result: compare matched offline F32 / INT8-stored workloads; record repeated cold and warm trials; keep output agreement separate from accuracy; leave memory blank unless observable. Elapsed time and battery are proxies, never joules.</p>
-            <p>The five-seed hybrid plan remains proposed, held-out data stays isolated, and the 55-checkpoint / 26,400-step queue stays locked. The counted 2,013,399,040-parameter model is untrained; theoretical weight-only sizes are 8,053,596,160 bytes at F32 and 2,013,399,040 bytes at one byte per parameter—not artifact size or actual memory.</p>
-            <p><a href="/labs/#device-study">Open the D001 protocol and manual recorder</a> · <a href="/evidence/#current-research-plan">Read the current research plan</a></p>
-          </section>
-          <section class="static-panel" aria-labelledby="current-inference-profile-title">
-            <p class="static-kicker">14 December profile · historical evidence</p>
-            <h3 id="current-inference-profile-title">Profile before optimizing</h3>
-            <p>The public BPE inference path does not call a ragged segment reducer. One-host shared-runtime warm medians were 21.18 ms (F32) and 20.44 ms (INT8-stored); the independent Python path measured 19.45 ms warm, with 18.43 ms in model forward calls.</p>
-            <p>These are host profiles, not browser-stage, iPhone, energy, or peak-memory results. Current evidence does not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
-            <p><a href="/#efficiency-of-intelligence">Open the hypothetical Amdahl explorer</a></p>
-          </section>
-          <div class="static-grid">
-            <article class="static-panel">
-              <p class="static-kicker">Track A · Learning</p>
-                <p>395/528 exact validation answers across 11 seeds; 132/264 complete pairs; two numeric outputs for unknown values. Seed 55’s historical held-out score remains 7/10; its completed 600-step investigative reproduction matches the archived hashes. No fresh test or separate baseline retraining is verified.</p>
-            </article>
-            <article class="static-panel">
-              <p class="static-kicker">Track B · Computation</p>
-                <p>Reconstructed JavaScript CPU ragged reference: 15/15 fixtures, 7/7 hardening suites, 256,296 packed bytes versus 526,336 dense bytes for one specified workload. No compiled WASM SIMD kernel, real WebGPU result, or iPhone evidence exists.</p>
-            </article>
-          </div>
-          <section id="research-infographic-placement" class="research-infographic-card static-panel" aria-labelledby="research-infographic-title">
-            <figure class="research-infographic-figure" aria-labelledby="research-infographic-caption">
-              <img class="research-infographic-image" src="/assets/archon-llm-research-infographic.png" alt="Archon LLM research infographic showing research priorities, a controlled training method, proposed research directions, historical prototype evidence, and a human-governed validation doctrine. A full text equivalent follows." width="1536" height="1024" loading="lazy" decoding="async">
-              <figcaption id="research-infographic-caption">Historical prototype infographic. <a href="/assets/archon-llm-research-infographic.png">Open the original-size image</a>.</figcaption>
-            </figure>
-            <div class="research-infographic-text">
-              <p class="research-infographic-kicker">Accessible text equivalent</p>
-              <h3 id="research-infographic-title">Research priorities and historical prototype evidence</h3>
-              <dl class="research-infographic-data">
-                <div>
-                  <dt>Research priorities</dt>
-                  <dd>Local-first inference; respect physical resource limits; independent deterministic mathematical validation; and human authority over whether research advances, iterates, or stops.</dd>
-                </div>
-                <div>
-                  <dt>Training methodology · proposed reference</dt>
-                  <dd>A controlled incremental sequence: small controlled datasets, tiny experimental models, multi-seed validation (for example, 11 seeds), one changed variable, then quantization and comparison.</dd>
-                </div>
-                <div>
-                  <dt>Research directions · proposed</dt>
-                  <dd>Direct UTF-8 versus a BPE control, ragged tensor shapes, SIMD acceleration on mobile ARM devices, and appropriate abstention for unknown answers. These are research directions, not claims of a compiled SIMD kernel or physical-device results.</dd>
-                </div>
-                <div>
-                  <dt>13 December · frozen validation only</dt>
-                  <dd>395/528 exact raw answers (74.8%), 132/264 complete pairs (50%), and two numeric outputs for unknown values across 11 seeds. This split informed checkpoint selection; it is not a fresh held-out test.</dd>
-                </div>
-                <div>
-                  <dt>4 December · historical host prototype comparison</dt>
-                  <dd>F32 reference file: 384,120 bytes. Experimental INT8-stored file: 108,472 bytes (71.8% smaller). The original host PyTorch CPU comparison matched 19/20 raw completions; output agreement and storage size are not accuracy. The browser dequantizes stored weights for floating-point computation.</dd>
-                </div>
-                <div>
-                  <dt>Core doctrine · principle, not a complete implementation</dt>
-                  <dd>Probability proposes; MathCore validates; Ledger remembers; a human authorizes. This doctrine diagram does not claim that the complete architecture is implemented.</dd>
-                </div>
-              </dl>
-            </div>
-            <div class="research-infographic-disclaimers">
-              <p><strong>Latest website audit:</strong> pending.</p>
-              <p><strong>Physical iPhone validation:</strong> pending.</p>
-              <p><strong>Future 2B target:</strong> proposed and untrained; no 2B checkpoint exists.</p>
-            </div>
-          </section>
-        <section id="hybrid-seed-infographic" class="research-infographic-card static-panel" aria-labelledby="hybrid-seed-infographic-title">
-          <figure class="research-infographic-figure" aria-labelledby="hybrid-seed-infographic-caption">
-            <img class="research-infographic-image" src="/assets/archon-hybrid-blt-g4lo-seed-research.png" alt="Proposed Archon hybrid BLT and G4LO seed research infographic. It shows a planned byte-level training pipeline, matched seed and patching-method comparisons, and historical non-hybrid baseline evidence. Results are pending; a full text equivalent follows." width="1536" height="1024" loading="lazy" decoding="async">
-            <figcaption id="hybrid-seed-infographic-caption">Proposed hybrid experiment · results pending. <a href="/assets/archon-hybrid-blt-g4lo-seed-research.png">Open the original-size image</a>.</figcaption>
-          </figure>
-          <div class="research-infographic-text">
-            <p class="research-infographic-kicker">Accessible text equivalent · proposed study</p>
-            <h3 id="hybrid-seed-infographic-title">Hybrid BLT / G4LO seed research · not run</h3>
-            <dl class="research-infographic-data">
-              <div>
-                <dt>Purpose and planned seed arm</dt>
-                <dd>Test whether BLT-inspired byte-level methods can work alongside G4LO validation. Seeds 77, 88, 99, 101, and 111 are proposed for the hybrid arm, each with a matched non-hybrid control. No hybrid training has run.</dd>
-              </div>
-              <div>
-                <dt>Proposed pipeline · not integrated</dt>
-                <dd>Raw UTF-8 bytes → BLT-inspired entropy patches → Archon proposal → independent MathCore validation → ProofGate decision (STOP / ITERATE / UNLOCK) → Ledger evidence → human review. This is a research diagram, not an implemented end-to-end system or an authorization.</dd>
-              </div>
-              <div>
-                <dt>Proposed matched comparison</dt>
-                <dd>Compare a BPE control, fixed byte patches, BLT-inspired dynamic patches, and G4LO-constrained patches. Hold the corpus, split, architecture, training budget, context limits, and shared settings constant; change one intervention at a time. The exact entropy signal and patch rule remain unregistered. Shannon-entropy patching is not implemented.</dd>
-              </div>
-              <div>
-                <dt>Historical baseline · not hybrid evidence</dt>
-                <dd>The frozen 11-seed validation baseline is 395/528 exact answers, 132/264 complete pairs, and two numeric outputs for unknown values. It predates this proposed experiment, informed checkpoint selection, and is neither a fresh held-out test nor a hybrid result.</dd>
-              </div>
-              <div>
-                <dt>Measures proposed for preregistration</dt>
-                <dd>Correct complete answers, complete pairs, false numeric answers on unknown or unanswerable cases, generation latency, and memory. Energy requires actual device measurements; no energy or physical iPhone results are available.</dd>
-              </div>
-              <div>
-                <dt>Governance and current status</dt>
-                <dd>No hybrid performance claims yet. The local event hash-chain is not tamper-proof; the proposed Ledger is not an authenticated record. Human authorization and integrated MathCore / ProofGate / Ledger execution are absent. The 55-checkpoint continuation queue remains locked pending approved preregistration and compute budget.</dd>
-              </div>
-            </dl>
-          </div>
-          <div class="research-infographic-disclaimers">
-            <p><strong>Hybrid status:</strong> proposed; results pending; not authorized or run.</p>
-            <p><strong>Physical iPhone validation:</strong> pending.</p>
-            <p><strong>55-checkpoint queue:</strong> locked.</p>
-          </div>
-        </section>
-          <p>Ablation Engine v0.1 is a research schema only: H001–H005 remain untested, and ABL-0001 is unregistered, unauthorized, and not run.</p>
-          <p><a href="/evidence/#current-research-plan">Read the current research plan and evidence</a> · <a href="/evidence/#ablation-engine-2026-12-14">Read the 14 December Ablation Engine draft</a> · <a href="/labs/#device-study">Open the D001 iPhone notebook</a></p>
-        </section>
-
-        <section class="static-panel" aria-labelledby="static-evidence">
-          <h2 id="static-evidence">Historical evidence · 4 December 2026</h2>
-          <div class="static-grid">
-            <p><strong>71.8% smaller file:</strong> experimental INT8 weight storage compared with its F32 reference. The browser dequantizes the values and computes in floating point; this is not genuine integer arithmetic.</p>
-            <p><strong>December 4 historical baseline — 19/20* and 77/100 host output agreement:</strong> identical raw completions from F32 and experimental INT8 across two fixed prompt sets. Agreement is not accuracy.</p>
-            <p><strong>54,096-parameter direct UTF-8 count pilot:</strong> historical seeds 11, 22 and 33 scored 5/10, 2/10 and 3/10 against the 9/10 threshold; the cause is unknown.</p>
-            <p><strong>2B candidate:</strong> a counted design proposal, not a trained model.</p>
-            <p><strong>Phone validation:</strong> physical iPhone performance, battery and thermal behavior have not been verified.</p>
-          </div>
-          <p><strong>*</strong> Original host PyTorch CPU comparison. Output agreement is not correctness or phone performance; it is not a model accuracy score.</p>
-          <p>“Battery is truth” is a measurement principle and energy-per-token design goal, not a claim of proven battery life or energy savings.</p>
-        </section>
-
-<section id="efficiency-of-intelligence" class="static-panel" lang="en" aria-labelledby="efficiency-title">
-<p class="static-kicker">Research direction</p>
-<h2 id="efficiency-title">Efficiency of Intelligence</h2>
-<p class="static-lead">How much reliable intelligence can we produce within a finite computational and energy budget?</p>
-<p>Learning quality and efficient computation are equally necessary; neither can stand in for the other.</p>
-<div class="static-grid">
-  <article class="static-panel" aria-labelledby="efficiency-learning-title">
-    <p class="static-kicker">Track A · Learning</p>
-    <h3 id="efficiency-learning-title">Improve what the model learns</h3>
-    <p>Keep direct UTF-8, frozen data splits, seed roles, and historical held-out results separate from new development experiments.</p>
-    <p><strong>Eleven-seed validation record:</strong> 395/528 exact answers, 132/264 complete pairs, and 2 numeric answers for unknown values across 11 seeds on the frozen 48-record validation split. The manifest states <code>split=validation</code> and <code>heldout_test_used=false</code>. This split informed checkpoint selection, so these are exploratory results, not a fresh test or a generalization claim.</p>
-    <p><strong>Proposed continuation — not run:</strong> 11 seeds at 600, 900, 1,200, 1,800, and 2,400 steps; 55 proposed checkpoints and 26,400 total steps with one consistent schedule. Historical held-out data stays frozen; reserve a fresh final test until choices are locked.</p>
-    <p><strong>Seed 55 historical selected test:</strong> 7/10 complete pairs on the synthetic benchmark. Across six historical seeds, 0/6 met the preregistered 9/10-pair target with no invented missing value. This is a bounded task result, not general-purpose performance.</p>
-    <p><a href="/evidence/#three-seed-gate">Read the proposed three-seed decision gate</a></p>
-    <details>
-      <summary>Seed 55 validation score and matching reproduction hashes</summary>
-      <p>On the same development split, Seed 55 scored 43/48 exact answers and 19/24 complete pairs. The reproduction matched the historical start checkpoint, selected checkpoint, and selection record byte-for-byte; this does not constitute an independent test.</p>
-      <dl>
-        <dt>Start checkpoint · SHA-256</dt><dd><code style="overflow-wrap:anywhere">a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a</code></dd>
-        <dt>Selected checkpoint · SHA-256</dt><dd><code style="overflow-wrap:anywhere">71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4</code></dd>
-        <dt>Selection record · SHA-256</dt><dd><code style="overflow-wrap:anywhere">efa7f82aefe228d1ac9a4336ab248d605426f79947123d8ccef9d417ef61e3e7</code></dd>
-      </dl>
-    </details>
-  </article>
-  <article class="static-panel" aria-labelledby="efficiency-computation-title">
-    <p class="static-kicker">Track B · Computation</p>
-    <h3 id="efficiency-computation-title">Spend computation carefully</h3>
-    <p>Compare direct UTF-8 byte processing with matched workloads, model budgets, output checks, and resource measurements. Patch boundaries do not prove answer correctness.</p>
-    <ul>
-      <li><strong>Fixed patches:</strong> deterministic byte-length baseline.</li>
-      <li><strong>Byte novelty:</strong> causal novelty-fraction boundary rule; not Shannon entropy or learned predictive uncertainty.</li>
-      <li><strong>Shannon entropy:</strong> separate proposed causal byte-probability rule, H = −Σ p log₂ p; not implemented in the ragged CPU reference.</li>
-    </ul>
-    <p><strong>Reconstructed ragged CPU fixture:</strong> 15/15 acceptance fixtures and 7/7 hardening suites. For 8 sequences, 64 patches, 1,000 rows, float32, feature width 64, packed allocation used 256,296 bytes versus 526,336 bytes for dense masked storage (51.3% fewer bytes); scalar-oracle maximum absolute difference was zero. This is not full-model inference or an energy result.</p>
-    <ul>
-      <li><strong>CPU:</strong> scalar and JavaScript-unrolled references were measured on one Node workload.</li>
-      <li><strong>WASM SIMD:</strong> no compiled ragged SIMD kernel; unsupported and not measured.</li>
-      <li><strong>WebGPU:</strong> no real device adapter or ragged kernel; mocked fallback checks only.</li>
-    </ul>
-  </article>
-</div>
-<section class="static-panel" aria-labelledby="efficiency-governance-title">
-  <h3 id="efficiency-governance-title">From local computation to governed action</h3>
-  <p>The goal is offline inference on a physical iPhone after explicit loading and hash verification of local weights, with clear interruption and recovery behavior and no silent cloud fallback. A model can propose; MathCore and ProofGate must validate; a trusted human must authorize the exact change before any Ledger commit. The browser prototype does not prove this production path.</p>
-  <p>Physical iPhone/Safari, VoiceOver, device performance, battery, thermal behavior, and measured joules remain unverified. Never convert battery percentage or elapsed time into energy.</p>
-</section>
-<section class="static-panel" aria-labelledby="efficiency-metrics-title">
-  <h3 id="efficiency-metrics-title">Illustrative efficiency calculator</h3>
-  <p>Interactive values are available when JavaScript is enabled. No values are prefilled or saved. Use one measured workload; unknown values stay unavailable.</p>
-  <dl>
-    <dt>Correct answers per second</dt><dd>Correct complete answers / measured elapsed seconds</dd>
-    <dt>Correct answers per MiB</dt><dd>Correct complete answers / measured peak memory in MiB</dd>
-    <dt>Correct answers per measured joule</dt><dd>Correct complete answers / measured joules</dd>
-  </dl>
-  <p>A missing or zero denominator is N/A. Battery percentage and elapsed time do not establish joules.</p>
-</section>
-<section class="static-panel" aria-labelledby="amdahl-static-title">
-  <h3 id="amdahl-static-title">Amdahl’s law explorer</h3>
-  <p>With JavaScript enabled, two controls let readers set a hypothetical runtime fraction p and speedup s for that fraction. The illustrative total is 1 / ((1 − p) + p / s); the infinitely-fast limit is 1 / (1 − p).</p>
-  <p>No Archon runtime fraction or kernel speedup has been measured for this calculation. It does not run or change a model, and it is not a measured Archon result or a prediction of achievable performance.</p>
-</section>
-<p><a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-efficiency-of-intelligence.md">Research methodology</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">CPU reference evidence</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-byte-patching-runtime-roadmap.md">Byte patching roadmap</a> · <a href="/labs/">Open Device Lab</a></p>
-</section>
-
-        <nav class="static-journey-nav" aria-label="Learn Archon without JavaScript">
+        <section id="learn-journey" class="portal-journey-nav" aria-label="Five-step learning journey">
           <ol>
-            <li><a href="#static-how">Discover</a></li>
-            <li><a href="#static-glossary">Understand</a></li>
-            <li><a href="#static-lab">Experiment</a></li>
-            <li><a href="#static-evidence">Inspect</a></li>
-            <li><a href="labs/#offline-model-lab">Launch</a></li>
+            <li><a href="learn/#journey-discover">Discover</a></li>
+            <li><a href="learn/#journey-understand">Understand</a></li>
+            <li><a href="learn/#journey-experiment">One Triangle</a></li>
+            <li><a href="learn/#journey-inspect">Inspect</a></li>
+            <li><a href="learn/#journey-launch">Experiment</a></li>
           </ol>
-        </nav>
-
-        <section id="research-testing" class="static-panel" aria-labelledby="static-research" tabindex="-1">
-          <p class="static-kicker">DECEMBER 6 REVIEW · HISTORICAL EVIDENCE LABELLED</p>
-          <h2 id="static-research">Research and testing roadmap</h2>
-          <p>These seven rounds are proposed work, not seven completed tests. Each round needs a repeatable procedure, recorded measurements, failures, evidence and a dated checkpoint. iPhone is the first physical reference platform.</p>
-          <p><a href="#industry-applications">Read the prospective industry applications and measurement questions</a>.</p>
-          <figure aria-labelledby="static-triangle-caption">
-            <svg viewBox="0 0 360 190" role="img" aria-labelledby="triangle-title triangle-description" width="360" height="190" style="max-width:100%;height:auto">
-              <title id="triangle-title">Triangle Doctrine roles</title>
-              <desc id="triangle-description">Probability proposes at the top. MathCore validates on the lower left. Ledger remembers on the lower right. Human authorizes below the triangle.</desc>
-              <path d="M180 18 L42 148 L318 148 Z" fill="none" stroke="#59d3dc" stroke-width="3"/>
-              <circle cx="180" cy="18" r="7" fill="#ffd85a"/>
-              <circle cx="42" cy="148" r="7" fill="#ff8a80"/>
-              <circle cx="318" cy="148" r="7" fill="#ffd85a"/>
-              <text x="180" y="45" text-anchor="middle" fill="#f4f4f4" font-size="15">Probability proposes</text>
-              <text x="42" y="128" text-anchor="start" fill="#f4f4f4" font-size="14">MathCore validates</text>
-              <text x="318" y="128" text-anchor="end" fill="#f4f4f4" font-size="14">Ledger remembers</text>
-              <text x="180" y="184" text-anchor="middle" fill="#ffd85a" font-size="15">Human authorizes</text>
-            </svg>
-            <figcaption id="static-triangle-caption">Text equivalent: Archon probability proposes; MathCore validates; Ledger remembers; Human authorizes. These are intended roles, not proof that a complete agent is implemented.</figcaption>
-          </figure>
-          <div class="static-grid">
-            <details>
-              <summary>01 · Runtime — reliable local inference</summary>
-              <dl><dt>Reproducible criteria</dt><dd>Load each verified public bundle, run a frozen prompt, record output and finish reason, then repeat after an offline relaunch.</dd><dt>Measured result</dt><dd>Today: hosted page and offline-shell readiness reached in browser; no saved-weight offline inference result from this run.</dd><dt>Failure record</dt><dd>The fresh browser run stopped at the no-JavaScript evidence check before saved-weight reload or inference.</dd><dt>Evidence / checkpoint</dt><dd>Prior Chromium evidence is historical; current round remains PROPOSED / NOT RUN to completion.</dd></dl>
-            </details>
-            <details>
-              <summary>02 · Quantization — compression versus accuracy</summary>
-              <dl><dt>Reproducible criteria</dt><dd>Use the same 20 fixed prompts, source checkpoint, greedy settings and host; compare bytes, raw outputs, exact-task correctness and finish reasons separately.</dd><dt>Measured result</dt><dd>December 4 host baseline: F32 384,120 bytes; experimental INT8 108,472 bytes; 71.8% smaller; 19/20 raw completions matched.</dd><dt>Failure record</dt><dd>One completion changed. Matching is not accuracy. Weights are dequantized for floating-point compute; genuine integer computation is not established.</dd><dt>Evidence / checkpoint</dt><dd><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/public-bpe-quantization-pilot.md">Historical host comparison</a>. This is not a new December 6 run.</dd></dl>
-            </details>
-            <details>
-              <summary>03 · Device constraints — time, battery, memory, heat</summary>
-              <dl><dt>Reproducible criteria</dt><dd>On the same iPhone model and OS, record cold/warm load, elapsed time, available memory and thermal state. Run a controlled fixed-prompt baseline separately from a deliberately heavier battery-stress workload.</dd><dt>Measured result</dt><dd>No physical-device, battery, energy-per-token, memory or thermal measurements.</dd><dt>Failure record</dt><dd>No device run is available; do not infer from browser timing or battery percentage.</dd><dt>Evidence / checkpoint</dt><dd>iPhone is the first physical reference platform. PROPOSED / NOT RUN.</dd></dl>
-            </details>
-            <details>
-              <summary>04 · MathCore — independent mathematical verification</summary>
-              <dl><dt>Reproducible criteria</dt><dd>Compare model text against separately calculated fixtures, including 3–4–5 and zero displacement, then test defined boundaries and invalid inputs.</dd><dt>Measured result</dt><dd>Current workspace regression: 21 Anchor-core tests passed, including the editable displacement fixture. This is not a complete G4LO-formula validation round.</dd><dt>Failure record</dt><dd>The full G4LO formula and its Pi, numerator and policy semantics remain unresolved.</dd><dt>Evidence / checkpoint</dt><dd><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/4lo-math-scan.md">Pinned-source review</a>. Round remains open.</dd></dl>
-            </details>
-            <details>
-              <summary>05 · Language Representation and Architecture</summary>
-              <dl><dt>Interface constraint</dt><dd>Keep strict UTF-8 for input and output; this does not choose the model’s internal tokenizer or architecture.</dd><dt>Reproducible criteria</dt><dd>On matched data, splits, seeds and compute budgets, compare the BPE baseline, direct-byte baseline, Byte Latent Transformer (BLT) dynamic byte patches as a research candidate, and possible original G4LO-informed hybrid approaches. Measure memory, timing, training cost, held-out multilingual accuracy and quantization compatibility.</dd><dt>Measured result</dt><dd>Historical direct-byte synthetic count pairs: seeds 11, 22 and 33 scored 5/10, 2/10 and 3/10 against a 9/10 target.</dd><dt>Failure record</dt><dd>None of those seeds met the target. Codec boundary tests do not establish multilingual model quality.</dd><dt>Evidence / checkpoint</dt><dd><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/evidence-pilot-evaluation.md">Three-seed results</a>. Architecture is a hypothesis, not doctrine. BLT and G4LO-informed hybrids are proposed, not implemented or proven.</dd></dl>
-            </details>
-            <details>
-              <summary>06 · Safety — hallucinations, false premises, uncertainty</summary>
-              <dl><dt>Reproducible criteria</dt><dd>Freeze cases with missing facts, false premises and uncertainty; score unsupported answers, clear refusals and false confidence without treating a unit test as a red-team result.</dd><dt>Measured result</dt><dd>No dedicated safety benchmark has been completed.</dd><dt>Failure record</dt><dd>Prompt-injection, data-poisoning and adversarial benchmark coverage remain open.</dd><dt>Evidence / checkpoint</dt><dd><a href="https://github.com/brogrizzly/archon-llm/blob/main/AGENTS.md">Current governance record</a>. PROPOSED / NOT RUN.</dd></dl>
-            </details>
-            <details>
-              <summary>07 · Human experience — accessibility, offline use, usability</summary>
-              <dl><dt>Reproducible criteria</dt><dd>Check 375, 390 and 430 px layouts, large text, keyboard order, labels and result announcements; separately validate Home Screen install, VoiceOver and offline use on iPhone.</dd><dt>Measured result</dt><dd>Past browser checks are historical; physical iPhone and VoiceOver acceptance remain outstanding.</dd><dt>Failure record</dt><dd>Current production serves the manifest as text/plain; Safari compatibility is not verified. Today's browser retest did not reach the phone-layout assertions.</dd><dt>Evidence / checkpoint</dt><dd><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/static-reading-layer-acceptance-gate.md">Previous workspace browser record</a>. PROPOSED / NOT RUN on physical device.</dd></dl>
-            </details>
-          </div>
-          <h3>December 6 deployment check</h3>
-          <p>Fresh HTTP check: production build-info returned valid JSON for <code>776f966ce7dc</code>; workspace and GitHub main were at <code>4ba92bd</code>. The production build is not at that main checkpoint. The browser retest reached service-worker and offline-shell readiness, then failed the no-JavaScript check because the deployed page lacks the new 19/20* explanation. Saved-weight offline inference and corrupted-file recovery were not reverified in that run.</p>
-          <dl><dt>F32 · 384,120 bytes</dt><dd>SHA-256: <code>755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69</code></dd><dt>Experimental INT8 · 108,472 bytes</dt><dd>SHA-256: <code>675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd</code></dd></dl>
-          <h3>First personal release checklist</h3>
-          <ul>
-            <li>Pending: resolve generated mockup drift and bring production to the reviewed workspace/GitHub main.</li>
-            <li>Verified today: production download byte counts and SHA-256 values; build-info is JSON.</li>
-            <li>Pending: recheck persistent model storage, airplane-mode inference and damaged-save recovery on the exact release build.</li>
-            <li>Pending: physical iPhone timing, concurrent workloads, heat, battery stress versus controlled baseline, and energy instrumentation.</li>
-            <li>Pending: independent MathCore validation beyond the bounded fixture, safety evaluation, mobile accessibility and VoiceOver acceptance.</li>
-          </ul>
+          <a class="portal-journey-example" href="math/#g4lo-math">Try the 3–4–5 example</a>
         </section>
 
-        <section id="industry-applications" class="static-panel" aria-labelledby="static-industry-title" lang="en" tabindex="-1">
-          <p class="static-kicker">RESEARCH STRATEGY · 6 DECEMBER 2026</p>
-          <h2 id="static-industry-title">Industry applications to test</h2>
-          <p>Archon may complement large cloud models rather than compete with them. The open question is which work belongs on a constrained device, which benefits from the cloud, and how each result is checked and governed.</p>
-          <p>“The goal isn’t to make money though, the goal is to do something cool.” This is curiosity-driven open-source research, not a commercial venture. We prioritize original mathematics, experimentation, learning, accessibility, ordinary hardware, transparent evidence, and enjoyment.</p>
-          <p><strong>All ten applications and possible outcomes are hypotheses, not established capabilities, sales targets, product commitments, customer results, or instructions to build ten features.</strong></p>
-          <p>The research question is where, when, and under what constraints Archon becomes useful—not whether it is superior. Treat each possible use as something to test, with the <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/g4lo-trust-boundary.md">G4LO trust boundary</a> keeping proposals, checks, records, and human authority distinct.</p>
-          <p>Future demonstration goals: <a href="math/#state-vector">G4LO’s bounded math fixture</a> is available now; <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/archon-industry-applications-2026-12-06.md#morgan-and-g4lo-future-demonstrations">Morgan’s bounded creativity demonstration</a> remains prospective, not an implemented general creative agent.</p>
-          <details>
-            <summary>Optional public description</summary>
-            <blockquote>Archon is an open research initiative exploring how artificial intelligence can become smaller, more inspectable, mathematically accountable and capable of operating within explicit physical and human constraints.</blockquote>
-          </details>
-          <aside class="static-panel" aria-labelledby="static-resource-budget">
-            <p class="static-kicker">PROPOSED DOCTRINE · NOT A VALIDATED METRIC</p>
-            <h3 id="static-resource-budget">Battery is Truth — Resource Budget</h3>
-            <p><code>B = (E, M, T, S, H)</code> is a vector of distinct quantities, not a scalar sum.</p>
-            <p>Proposed alongside the Triangle Doctrine, not a validated or implemented metric.</p>
-            <dl>
-              <dt>E</dt><dd>Energy consumed · joules</dd>
-              <dt>M</dt><dd>Peak memory · bytes</dd>
-              <dt>T</dt><dd>Elapsed time · seconds</dd>
-              <dt>S</dt><dd>Storage required · bytes</dd>
-              <dt>H</dt><dd>Dissipated heat · joules when measurable</dd>
-            </dl>
-            <p>Temperature rise is a separately labelled thermal proxy, not heat energy. Mark unavailable measurements unknown, never zero or invented.</p>
-            <p>Evaluate resources alongside correctness and useful output quality: a smaller model may use more energy if repeated failures require repeated attempts.</p>
-            <p><strong>How much useful intelligence can we deliver within the computational resources people already possess?</strong></p>
-            <p>Ordinary-hardware efficiency is an accessibility research objective, not a proven environmental or privacy benefit.</p>
-            <p><a href="math/#resource-budget">Read the full five-part resource-budget math card</a>.</p>
-          </aside>
-          <h3>Ten prospective applications</h3>
-          <ol class="static-grid" aria-label="Ten prospective industry applications">
-            <li><strong>AI coprocessor for local routine tasks.</strong> Test whether a small local model can handle selected, bounded requests without calling a larger model for every step.</li>
-            <li><strong>Independent verification.</strong> Explore deterministic checks for structured outputs and mathematical claims; a check does not establish general truth.</li>
-            <li><strong>Edge computing.</strong> Measure processing near a sensor or data source against timing, memory, energy, and reliability limits.</li>
-            <li><strong>Private local assistants.</strong> Investigate tasks that can run on an installed device; measure data flows instead of assuming local means private.</li>
-            <li><strong>Agent supervision.</strong> Study permissions, bounded work, interruption, and human approval before consequential actions.</li>
-            <li><strong>Robotics language interpretation.</strong> Test bounded language proposals alongside separate deterministic controllers, never as a replacement for real-time control.</li>
-            <li><strong>Safety research.</strong> Measure responses to false premises, missing information, uncertainty, and unsupported claims.</li>
-            <li><strong>Education.</strong> Teach the difference between a model proposal, deterministic calculation, evidence, and a human decision.</li>
-            <li><strong>Distributed AI networks.</strong> Explore local peers and optional cloud models with explicit provenance, resource limits, and trust boundaries.</li>
-            <li><strong>Game intelligence.</strong> Study bounded, inspectable game-character or strategy behavior; no game agent is currently available.</li>
-          </ol>
-          <h3>Possible outcomes to measure</h3>
-          <p>These are research questions, not a business case or promised benefits.</p>
-          <dl>
-            <dt>Operating cost</dt><dd>Cost per successful task, including device, energy, hosting, and model serving.</dd>
-            <dt>Latency</dt><dd>Time to a usable result under a named workload, including p50 and p95.</dd>
-            <dt>Privacy</dt><dd>Prompt/context bytes sent off-device, recipients, and retention.</dd>
-            <dt>Auditability</dt><dd>Share of proposals with inspectable model, check, evidence, and authorization records.</dd>
-            <dt>Interoperability</dt><dd>Pass rate for documented schemas and checks across models and providers.</dd>
-            <dt>Offline resilience</dt><dd>Task completion and error rates with connectivity unavailable.</dd>
-          </dl>
-          <h3>Three optional future directions</h3>
-          <p>Possible project components or opportunities—not the mission or product launch commitments.</p>
-          <ul>
-            <li><strong>Archon LLM:</strong> an experimental language and reasoning engine; BPE, BLT, direct bytes, and hybrids remain research choices.</li>
-            <li><strong>Anchor:</strong> a deterministic validation and constraint layer that could work with Archon or other models; broad integration is unproven.</li>
-            <li><strong>Archon Research Lab:</strong> a possible environment for benchmarking, education, and inspection; current experiments are prototypes, not a finished lab or commercial commitment.</li>
-          </ul>
-          <details>
-            <summary>How proposed roles could fit together</summary>
-            <p>Local or cloud models could propose. MathCore would check specified mathematics; ProofGate would check permissions and required authorization; Watch would observe declared runtime or resource conditions; Ledger would retain inspectable evidence; and a human would authorize consequential actions. These are intended roles, not proof of an integrated or tamper-proof system. There is no silent cloud fallback for an offline run.</p>
-            <ul>
-              <li>Morgan is a prospective bounded creativity demonstration, not proof of a general creative agent.</li>
-              <li>G4LO is a prospective human-authorized workflow demonstration; the current bounded calculation does not resolve the full formula or demonstrate an integrated workflow.</li>
-              <li>iPhone is the first constrained hardware reference. Physical installation, inference, accessibility, battery, memory, and thermal acceptance remain pending.</li>
-            </ul>
-            <p>Architecture remains open: BPE is the baseline; BLT dynamic byte patches, direct bytes, and possible hybrids are research candidates. Compare training cost, memory, timing, multilingual performance, and quantization compatibility before preferring one.</p>
-          </details>
-          <p>Use the <a href="#research-testing">seven-round evidence roadmap</a> as the gate for future claims. “Battery is truth” is a measurement principle, not a claim of proven savings.</p>
+        <section id="two-tests-two-jobs" class="static-panel" aria-labelledby="two-tests-title">
+          <p class="home-kicker">INSPECT THE OUTPUT · CHECK THE ANSWER SEPARATELY</p>
+          <h2 id="two-tests-title">Two tests, two different jobs.</h2>
+          <p>The local text generator shows a model proposal. A count-reading comparison checks a separate expected answer; the 3–4–5 example is an independent geometry fixture. Neither establishes general model capability.</p>
+          <nav class="portal-home-actions" aria-label="Open the two tests">
+            <a class="portal-primary-action" href="#use-archon">Try the local text generator</a>
+            <a class="portal-secondary-action" href="math/#g4lo-math">Try the 3–4–5 example</a>
+          </nav>
         </section>
 
-        <section class="static-panel" aria-labelledby="static-glossary">
-          <h2 id="static-glossary">Quick glossary</h2>
-          <dl>
-            <dt>Model</dt><dd>A parameterized computation that maps supplied context to scores or generated output.</dd>
-            <dt>Training</dt><dd>Adjusting model parameters from examples using a stated objective and update procedure.</dd>
-            <dt>Prompt</dt><dd>The text and context supplied to a model before inference.</dd>
-            <dt>Inference</dt><dd>Running a loaded model to calculate scores or generate output.</dd>
-            <dt>Checkpoint</dt><dd>A saved model state and configuration, not proof that it is approved or useful.</dd>
-            <dt>Seed</dt><dd>A starting value for pseudo-random choices that supports repeatable experiments.</dd>
-            <dt>Held-out pair</dt><dd>A prompt and expected answer kept out of training and validation for final scoring.</dd>
-            <dt>Token</dt><dd>A model-specific encoded unit, not the same as a character or byte.</dd>
-            <dt>UTF-8 byte</dt><dd>One 8-bit part of text encoding; one visible character may use several bytes.</dd>
-            <dt>EOS</dt><dd>An end-of-sequence marker showing generation stopped, not that an answer is correct.</dd>
-            <dt>Archon and Anchor</dt><dd>Archon is the wider agentic-software design; Anchor is its intended deterministic computational foundation.</dd>
-          </dl>
+        <section id="use-archon" class="static-panel" aria-labelledby="use-archon-title">
+          <p class="home-kicker">BROWSER-LOCAL MODEL · EXPLICIT USER ACTION</p>
+          <h2 id="use-archon-title">Try the local demo.</h2>
+          <p>The public 94,528-parameter BPE pilot is a small prose next-token experiment, not instruction-tuned or general-purpose. In the interactive page, its public model files load only after you choose Generate; the browser path has no remote model fallback.</p>
+          <noscript><p>The local generator requires JavaScript. The rest of this page and all linked research routes remain readable without JavaScript.</p></noscript>
+          <p><a href="labs/#offline-model-bench">Open the Device Lab for the bounded browser-local bench.</a></p>
         </section>
 
-        <section class="static-panel" aria-labelledby="static-lab">
-          <h2 id="static-lab">Interactive experiments</h2>
-          <p>The hosted text demo and browser labs require JavaScript. The hosted demo also needs an internet connection. Local model files are a separate, user-triggered choice; they are not fetched by this reading page.</p>
-          <p>For the current interactive preview, <a href="./">open the Archon website</a> and choose a lab destination.</p>
-        </section>
-        <section class="static-panel" aria-labelledby="static-morgan-notes">
-          <p class="static-kicker">MORGAN / FIELD NOTES</p>
-          <h2 id="static-morgan-notes">The people behind Archon.</h2>
-          <figure>
-            <img src="images/brand/Morgan-Moth-Still.webp" width="600" height="400" loading="lazy" alt="Morgan field-notes artwork with a pink moth above the Bigfoot scene." />
-            <figcaption>Morgan / Field notes</figcaption>
-          </figure>
-        </section>
       </main>
+      <section class="portal-route-links" aria-label="Previously bookmarked sections">
+        <a href="learn/#plain-language"><span id="plain-language">Plain-language guide</span><span id="journey-discover"></span><span id="journey-understand"></span><span id="journey-triangle"></span><span id="journey-inspect"></span><span id="journey-experiment"></span></a>
+        <a href="math/#g4lo-math"><span id="g4lo-math">Geometry and math tools</span><span id="efficiency-of-intelligence"></span><span id="efficiency-calculator"></span><span id="amdahl-explorer"></span></a>
+        <a href="support/#support-the-project"><span id="support-the-project">Research sponsorship</span><span id="complementing-intelligence-title"></span><span id="model-agnostic-architecture-title"></span><span id="support-project-wedge-title"></span><span id="support-portfolio-audit-card"></span></a>
+        <a href="evidence/#december-20-runtime-overhead"><span id="current-home-research">Latest evidence</span><span id="current-home-research-detail"></span><span id="current-inference-profile-title"></span><span id="research-infographic-placement"></span><span id="hybrid-seed-infographic"></span></a>
+      </section>
+      <footer class="portal-static-footer" aria-label="Footer navigation">
+        <a href="./" aria-current="page">Home</a><a href="learn/">Learn</a>
+        <a href="evidence/">Research &amp; testing</a><a href="labs/">Device lab</a>
+        <a href="math/">Math guide</a><a href="support/">Support</a>
+        <a href="legal/">Research &amp; privacy limits</a>
+      </footer>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

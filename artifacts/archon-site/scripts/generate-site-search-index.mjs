@@ -8,7 +8,12 @@ const sources = [
   {
     route: "/",
     routeLabel: "Home",
-    file: path.join(packageDir, "scripts/landing-page-template.html"),
+    file: path.join(packageDir, "index.html"),
+  },
+  {
+    route: "/learn/",
+    routeLabel: "Learn",
+    file: path.join(packageDir, "public/learn/index.html"),
   },
   {
     route: "/evidence/",
@@ -25,17 +30,20 @@ const sources = [
     routeLabel: "Math guide",
     file: path.join(packageDir, "public/math/index.html"),
   },
+  {
+    route: "/support/",
+    routeLabel: "Support",
+    file: path.join(packageDir, "public/support/index.html"),
+  },
 ];
 
 const stableAnchors = {
   "/": new Set([
     "why-be-excited-about-archon",
     "two-tests-two-jobs",
-    "support-the-project",
     "use-archon",
-    "g4lo-math",
-    "efficiency-of-intelligence",
   ]),
+  "/learn/": new Set(["learn-discover", "learn-understand", "learn-triangle", "learn-inspect", "learn-experiment", "learn-glossary"]),
   "/evidence/": new Set([
     "research-page-title",
     "portfolio-test-count-audit",
@@ -79,11 +87,27 @@ const stableAnchors = {
     "int4-research-checkpoint",
     "int4-packing",
   ]),
-  "/math/": null,
+  "/math/": new Set(["math-tools", "ledger"]),
+  "/support/": new Set([
+    "support-the-project",
+    "complementing-intelligence-title",
+    "model-agnostic-architecture-title",
+    "support-project-wedge-title",
+    "support-portfolio-audit-card",
+  ]),
 };
 const anchorAliases = {
   "/": {
     "public-demo": "use-archon",
+    "plain-language": "/learn/#plain-language",
+    "journey-discover": "/learn/#learn-discover",
+    "journey-understand": "/learn/#learn-understand",
+    "journey-triangle": "/learn/#learn-triangle",
+    "journey-inspect": "/learn/#learn-inspect",
+    "journey-experiment": "/learn/#learn-experiment",
+    "support-the-project": "/support/#support-the-project",
+    "g4lo-math": "/math/#math-tools",
+    "efficiency-of-intelligence": "/math/#math-tools",
   },
   "/evidence/": {
     "december-12-ragged-cpu-reference": "/labs/#ragged-bench",

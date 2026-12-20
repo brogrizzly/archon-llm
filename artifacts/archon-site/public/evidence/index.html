@@ -124,6 +124,7 @@
       <nav class="panel" aria-label="Latest dated evidence">
         <strong>Latest evidence · newest first</strong>
         <ol class="grid">
+          <li><a href="#december-20-public-portal-consolidation">20 December · public portal consolidation</a></li>
           <li><a href="#december-20-runtime-overhead">20 December · runtime overhead and synthetic accounting</a></li>
           <li><a href="#december-19-research-and-testing">19 December · Quantum Needle research checkpoint</a></li>
           <li><a href="#archon-micro-correctness-tuning-2026-12-19">19 December · Archon Micro correctness proposal</a></li>
@@ -140,6 +141,7 @@
         <summary>All dated checkpoints · newest first</summary>
         <nav aria-label="Dated checkpoints, newest first">
           <ol class="grid">
+            <li><a href="#december-20-public-portal-consolidation">20 December · public portal consolidation</a></li>
             <li><a href="#december-20-runtime-overhead">20 December · runtime overhead and synthetic accounting</a></li>
             <li><a href="#day-mode-accessibility-2026-12-20">20 December · day-mode contrast and settings</a></li>
             <li><a href="#december-19-research-and-testing">19 December · Quantum Needle research checkpoint</a></li>
@@ -163,7 +165,24 @@
           </ol>
         </nav>
       </details>
+      <section id="december-20-public-portal-consolidation" class="panel" aria-labelledby="december-20-public-portal-consolidation-title">
+        <p class="kicker">20 December 2026 · presentation-only portal consolidation · workspace review</p>
+        <h2 id="december-20-public-portal-consolidation-title">Public routes now separate orientation, learning, evidence, tools, and sponsorship</h2>
+        <p>This presentation-only checkpoint keeps the existing research and model behavior unchanged. Home now gives a concise introduction and latest-status link; the learning journey and glossary, calculators, full Evidence records, and sponsorship copy have dedicated routes. Existing benchmark and training limitations remain in their dated evidence.</p>
+        <p>The work began from the exact live baseline <code>86a2403c46092923e526bc86679ea5ba92257749</code> on an isolated review branch. Main and PR #8 were not modified. No deployment, model training, inference evaluation, held-out access, or physical-device measurement occurred.</p>
+        <details>
+          <summary>Scope, route links, and verification record</summary>
+          <div>
+            <p>Before/after viewport heights, screenshots, exact test commands and counts, build identity, and file hashes are recorded in the linked checkpoint manifest after verification. The layout target is a presentation goal, not a model or commercial claim.</p>
+            <p><a href="./data/2026-12-20-public-portal-consolidation.json">Open the dated verification manifest</a> · <a href="./data/2026-12-20-public-portal-consolidation.sha256">Verify its SHA-256</a></p>
+            <p>Open the <a href="../learn/">Learn guide</a>, <a href="../math/">Math guide and calculators</a>, or <a href="../support/">research sponsorship and partnership page</a>.</p>
+          </div>
+        </details>
+      </section>
       <section id="december-20-runtime-overhead" class="panel" aria-labelledby="december-20-runtime-overhead-title" data-testid="december-20-runtime-overhead-static">
+        <span id="current-home-research" class="portal-anchor-alias" aria-hidden="true"></span>
+        <span id="current-home-research-detail" class="portal-anchor-alias" aria-hidden="true"></span>
+        <span id="current-home-research-title" class="portal-anchor-alias" aria-hidden="true"></span>
         <p class="kicker">20 December 2026 · synthetic runtime overhead · workspace evidence</p>
         <h2 id="december-20-runtime-overhead-title">Framework overhead measured on a synthetic fixture</h2>
         <p>The supplied synthetic-reference report records 16/16 local tests using <code>python -m unittest discover -s tests -v</code>. It reports zero optimizer updates and inference calls; it does not establish aggregate memory containment. This is separate from the environment-specific 9/16 run below.</p>
@@ -277,6 +296,55 @@
         </details>
         <p>These are proposals and mechanics checks, not model outcomes. No AMC-001 optimizer steps or inference, queue unlock, final-holdout access, weight changes, or deployment occurred. Existing regression fixtures and browser smoke tests are not candidate results. Read the <a href="#december-16-correctness-audit">December 16 correctness checkpoint</a>, <a href="https://github.com/brogrizzly/archon-llm/pull/8">review PR #8</a>, the <a href="https://github.com/brogrizzly/archon-llm/blob/research/dec-19-research-and-testing/docs/engineering/2026-12-19-research-and-testing-implementation.md">show-your-work implementation record</a>, its <a href="https://github.com/brogrizzly/archon-llm/blob/research/dec-19-research-and-testing/docs/research/artifacts/2026-12-19-research-and-testing/replit-validation.json">validation record</a>, and <a href="../legal/">research, privacy, and license disclosure</a>.</p>
       </section>
+      <section class="panel" aria-labelledby="historic-research-visuals-title">
+        <h2 id="historic-research-visuals-title">Earlier research infographics and text equivalents</h2>
+        <p>These earlier visuals are retained here after the Home page was shortened. Each remains supplemental to the dated records; proposals and historical measurements are labeled separately.</p>
+        <details id="research-infographic-placement">
+          <summary id="research-infographic-title">Research priorities and historical prototype evidence</summary>
+          <figure class="research-infographic-figure">
+            <a href="../assets/archon-llm-research-infographic.png">
+              <img class="research-infographic-image" src="../assets/archon-llm-research-infographic.png" alt="Archon LLM research infographic showing research priorities, a controlled training method, proposed research directions, historical prototype evidence, and a human-governed validation doctrine. A full text equivalent follows." width="1536" height="1024" loading="lazy" decoding="async">
+            </a>
+            <figcaption id="research-infographic-caption">Historical prototype infographic. <a href="../assets/archon-llm-research-infographic.png">Open the original-size image</a>. SHA-256 is checked by the website regression suite.</figcaption>
+          </figure>
+          <p class="research-infographic-kicker">Accessible text equivalent</p>
+          <dl class="research-infographic-data">
+            <div><dt>Research priorities</dt><dd>Local-first inference; respect physical resource limits; independent deterministic mathematical validation; and human authority over whether research advances, iterates, or stops.</dd></div>
+            <div><dt>Training methodology · proposed reference</dt><dd>A controlled incremental sequence: small controlled datasets, tiny experimental models, multi-seed validation (for example, 11 seeds), one changed variable, then quantization and comparison.</dd></div>
+            <div><dt>Research directions · proposed</dt><dd>Direct UTF-8 versus a BPE control, ragged tensor shapes, SIMD acceleration on mobile ARM devices, and appropriate abstention for unknown answers. These are research directions, not claims of a compiled SIMD kernel or physical-device results.</dd></div>
+            <div><dt>13 December · frozen validation only</dt><dd>395/528 exact raw answers (74.8%), 132/264 complete pairs (50%), and two numeric outputs for unknown values across 11 seeds. This split informed checkpoint selection; it is not a fresh held-out test.</dd></div>
+            <div><dt>4 December · historical host prototype comparison</dt><dd>F32 reference file: 384,120 bytes. Experimental INT8-stored file: 108,472 bytes (71.8% smaller). The original host PyTorch CPU comparison matched 19/20 raw completions; output agreement and storage size are not accuracy. The browser dequantizes stored weights for floating-point computation.</dd></div>
+            <div><dt>Core doctrine · principle, not a complete implementation</dt><dd>Probability proposes; MathCore validates; Ledger remembers; a human authorizes. This doctrine diagram does not claim that the complete architecture is implemented.</dd></div>
+          </dl>
+          <div class="research-infographic-disclaimers">
+            <p><strong>Historical status at the time of this infographic:</strong> website audit pending; physical iPhone validation pending; future 2B target proposed and untrained. These are not current release or validation claims.</p>
+          </div>
+        </details>
+        <details id="hybrid-seed-infographic">
+          <summary id="hybrid-seed-infographic-title">Hybrid BLT / G4LO seed research · proposed, not run</summary>
+          <figure class="research-infographic-figure">
+            <a href="../assets/archon-hybrid-blt-g4lo-seed-research.png">
+              <img class="research-infographic-image" src="../assets/archon-hybrid-blt-g4lo-seed-research.png" alt="Proposed Archon hybrid BLT and G4LO seed research infographic. It shows a planned byte-level training pipeline, matched seed and patching-method comparisons, and historical non-hybrid baseline evidence. Results are pending; a full text equivalent follows." width="1536" height="1024" loading="lazy" decoding="async">
+            </a>
+            <figcaption id="hybrid-seed-infographic-caption">Proposed hybrid experiment · results pending. <a href="../assets/archon-hybrid-blt-g4lo-seed-research.png">Open the original-size image</a>. SHA-256 is checked by the website regression suite.</figcaption>
+          </figure>
+          <p class="research-infographic-kicker">Accessible text equivalent · proposed study</p>
+          <dl class="research-infographic-data">
+            <div><dt>Purpose and planned seed arm</dt><dd>Test whether BLT-inspired byte-level methods can work alongside G4LO validation. Seeds 77, 88, 99, 101, and 111 are proposed for the hybrid arm, each with a matched non-hybrid control. No hybrid training has run.</dd></div>
+            <div><dt>Proposed pipeline · not integrated</dt><dd>Raw UTF-8 bytes → BLT-inspired entropy patches → Archon proposal → independent MathCore validation → ProofGate decision (STOP / ITERATE / UNLOCK) → Ledger evidence → human review. This is a research diagram, not an implemented end-to-end system or an authorization.</dd></div>
+            <div><dt>Proposed matched comparison</dt><dd>Compare a BPE control, fixed byte patches, BLT-inspired dynamic patches, and G4LO-constrained patches. Hold the corpus, split, architecture, training budget, context limits, and shared settings constant; change one intervention at a time. The exact entropy signal and patch rule remain unregistered. Shannon-entropy patching is not implemented.</dd></div>
+            <div><dt>Historical baseline · not hybrid evidence</dt><dd>The frozen 11-seed validation baseline is 395/528 exact answers, 132/264 complete pairs, and two numeric outputs for unknown values. It predates this proposed experiment, informed checkpoint selection, and is neither a fresh held-out test nor a hybrid result.</dd></div>
+            <div><dt>Measures proposed for preregistration</dt><dd>Correct complete answers, complete pairs, false numeric answers on unknown or unanswerable cases, generation latency, and memory. Energy requires actual device measurements; no energy or physical iPhone results are available.</dd></div>
+            <div><dt>Governance and current status</dt><dd>No hybrid performance claims yet. The local event hash-chain is not tamper-proof; the proposed Ledger is not an authenticated record. Human authorization and integrated MathCore / ProofGate / Ledger execution are absent. The 55-checkpoint continuation queue remains locked pending approved preregistration and compute budget.</dd></div>
+          </dl>
+          <div class="research-infographic-disclaimers">
+            <p><strong>Hybrid status:</strong> proposed; results pending; not authorized or run.</p>
+            <p><strong>Physical iPhone validation:</strong> pending.</p>
+            <p><strong>55-checkpoint queue:</strong> locked.</p>
+          </div>
+        </details>
+        <p><a href="#december-16-correctness-audit">December 16 correctness evidence</a> · <a href="#current-research-plan">Current research plan</a> · <a href="../math/#math-tools">Math tools</a>.</p>
+      </section>
       <section id="archon-micro-correctness-tuning-2026-12-19" class="panel" aria-labelledby="archon-micro-correctness-title">
         <p class="kicker">19 December 2026 · proposed research · not preregistered or run</p>
         <h2 id="archon-micro-correctness-title">Archon Micro — Correctness Tuning v0.1</h2>
@@ -372,7 +440,11 @@
       <section id="website-language-checkpoint-2026-12-18" class="panel" aria-labelledby="website-language-checkpoint-title">
         <p class="kicker">18 December 2026 · website-fixes checkpoint</p>
         <h2 id="website-language-checkpoint-title">Tuna-approved language and presentation work</h2>
-        <p>The supplied “Tuna Approved” artwork now marks the current website-fixes checkpoint on Home. Shared route elements follow the selected language, while reviewed translations of detailed Home, Evidence, Labs, and Math content remain in progress across the seven selector languages.</p>
+        <p>The supplied “Tuna Approved” artwork marks the website-fixes checkpoint on this Evidence route as a small supplemental illustration. Shared route elements follow the selected language, while reviewed translations of detailed Home, Evidence, Labs, and Math content remain in progress across the seven selector languages.</p>
+        <figure class="tuna-checkpoint-figure">
+          <img src="../assets/tuna-approved-website-checkpoint.png" alt="Pixel-art cat and flower with the words “Tuna Approved”." width="1536" height="1024" loading="lazy" decoding="async">
+          <figcaption>Tuna approved for the website-fixes checkpoint · 18 December 2026. This artwork is an owner-provided checkpoint illustration, not scientific or model validation.</figcaption>
+        </figure>
         <details>
           <summary>Artwork provenance, implementation, and limits</summary>
           <div>
@@ -544,6 +616,7 @@
           <p>Five-run host warm medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) differ by 0.74 ms, not evidence of a meaningful speedup; five repeats provide no uncertainty estimate. Public BPE inference does not call the ragged reducer, so ragged, SIMD, and WebGPU optimization stays deferred until profiling establishes relevance.</p>
           <p>D001 is a user-run iPhone protocol, not a result: compare matched offline F32 / INT8-stored workloads; record repeated cold and warm trials; keep output agreement separate from accuracy; leave memory blank unless observable. Elapsed time and battery are proxies, never joules.</p>
           <p>The five-seed hybrid plan remains proposed, held-out data stays isolated, and the 55-checkpoint / 26,400-step queue stays locked. The counted 2,013,399,040-parameter model is untrained; theoretical weight-only sizes are 8,053,596,160 bytes at F32 and 2,013,399,040 bytes at one byte per parameter—not artifact size or actual memory.</p>
+          <p>The device goal remains local inference after explicit weight loading and hash verification, with clear interruption and recovery behavior and no silent cloud fallback. A model can propose; MathCore and ProofGate validate only their specified roles; a trusted human must authorize the exact change before a Ledger commit. This browser prototype does not prove the full production path.</p>
           <p><a href="../labs/#device-study">Open the D001 protocol and manual recorder</a> · <a href="./#current-research-plan">Read the full current research plan</a></p>
         </section>
         <section class="panel" aria-labelledby="current-inference-profile-title">
@@ -553,14 +626,49 @@
           <p>These are host profiles, not browser-stage, iPhone, energy, or peak-memory results. Current evidence does not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
           <p><a href="../#efficiency-of-intelligence">Open the hypothetical Amdahl explorer</a></p>
         </section>
+        <section id="ablation-engine-2026-12-14" class="panel" aria-labelledby="ablation-engine-title-static" data-testid="ablation-engine-static">
+          <p class="kicker">14 December 2026 · research checkpoint · draft</p>
+          <h2 id="ablation-engine-title-static">Archon / G4LO Ablation Engine v0.1</h2>
+          <p>This deterministic experimental record and decision schema is a research tool, not a production architecture commitment. All five hypotheses are unproven. No inference, training, held-out inspection, or physical-device measurement was run for this checkpoint.</p>
+          <p>The lifecycle distinguishes draft, registered, authorized, running, measured, validated, reviewed, and archived, with rejected, blocked, aborted, and invalid outcomes. Registration freezes the configuration; revisions require new IDs. Human authorization is bound to the configuration hash. Gate precedence is STOP, then UNLOCK, then ITERATE. UNLOCK means eligible for human review only; it never authorizes execution.</p>
+          <details id="ablation-hypotheses-static">
+            <summary>Five hypotheses, null hypotheses, and falsification criteria · all untested</summary>
+            <div class="grid">
+              <article class="panel"><h3>H001 · Decoupled Triangle</h3><p><strong>Hypothesis:</strong> Separating model proposals from independent MathCore checks can reduce incorrect accepted answers while keeping correct rejection within a preregistered limit.</p><p><strong>Null:</strong> Independent validation does not improve the preregistered correctness and rejection trade-off.</p><p><strong>Falsification:</strong> A preregistered hard stop fires, or the candidate misses any required correctness or rejection threshold.</p></article>
+              <article class="panel"><h3>H002 · Battery is Truth</h3><p><strong>Hypothesis:</strong> A controlled physical-device study can use a direct internal-battery energy measure to assess device energy cost more reliably than USB input energy or surface temperature.</p><p><strong>Null:</strong> The proposed measure is unavailable, too noisy, or adds no useful information under the device protocol.</p><p><strong>Falsification:</strong> The measure cannot be collected reproducibly or fails preregistered agreement and repeatability criteria.</p></article>
+              <article class="panel"><h3>H003 · Rule of 11</h3><p><strong>Hypothesis:</strong> A fixed Seed 55 plus deterministically selected median and low seeds from immutable 11-seed records can screen interventions more safely than a single-seed decision.</p><p><strong>Null:</strong> The three-seed gate does not reliably detect regressions or distinguish candidate improvements in its preregistered tests.</p><p><strong>Falsification:</strong> A synthetic counterexample bypasses STOP precedence, or a later locked evaluation fails its preregistered gate.</p></article>
+              <article class="panel"><h3>H004 · Intelligent Abstention</h3><p><strong>Hypothesis:</strong> A preregistered abstention policy can reduce incorrect accepted answers without an unacceptable increase in unnecessary abstention or correct-answer rejection.</p><p><strong>Null:</strong> The policy does not reduce incorrect acceptance without exceeding preregistered abstention and rejection limits.</p><p><strong>Falsification:</strong> Any preregistered primary metric or hard-stop criterion fails on the locked evaluation.</p></article>
+              <article class="panel"><h3>H005 · Direct UTF-8 versus BPE</h3><p><strong>Hypothesis:</strong> Under matched data, evaluation, parameter, training, runtime, and quantization budgets, direct UTF-8 may offer a better task-quality/resource trade-off than BPE.</p><p><strong>Null:</strong> Direct UTF-8 does not improve the preregistered task-quality/resource trade-off over the matched BPE control.</p><p><strong>Falsification:</strong> A matched comparison fails its preregistered quality or resource threshold, or violates a controlled condition.</p></article>
+            </div>
+          </details>
+          <article class="panel" aria-labelledby="abl-0001-title">
+            <p class="kicker">Linked to H001 and H004 · draft only</p>
+            <h3 id="abl-0001-title">ABL-0001 · raw model output versus independent MathCore validation</h3>
+            <p><strong>Status: draft, unregistered, unauthorized, and not run.</strong> Preserve the small model’s raw output, then record a separate MathCore disposition. Keep model, prompt, dataset, seeds, runtime, and generation settings fixed. Score with independent ground truth; do not give oracle labels to the runtime validator.</p>
+            <p>Preregister counts for correct and incorrect answers, appropriate and unnecessary model abstentions, incorrect accepted answers, correct rejected answers, and validation overhead. Keep raw output separate from validator disposition: rejection by MathCore is not learned model abstention. No model, dataset, seeds, budgets, thresholds, or execution authority have been selected.</p>
+          </article>
+          <p><strong>Fail-closed record rules:</strong> Missing values remain null, never zero; mismatched units or populations and nonfinite results are invalid; paired differences are computed only when defined, with no invented significance or unregistered composite score. Evidence is labeled measured, derived, simulated, historical, estimated, or unavailable. Physical gates require physical evidence.</p>
+          <p>Configuration hashes bind authorization; revisions require new experiment IDs. The local canonical-JSON SHA-256 event chain can reveal broken links but is not tamper-proof and does not authenticate a human. The 55-checkpoint queue remains locked pending approved preregistration and a compute budget. No training or physical-device claim is made.</p>
+          <p><strong>Outcome categories remain separate:</strong> raw model accuracy, MathCore validation, ProofGate rejection, learned abstention, and corrected output are not interchangeable. The synthetic engine tests do not evaluate model capability. December 4 scores remain dated historical evidence, not the lead narrative.</p>
+        </section>
         <div class="grid">
             <article id="december-13-validation" class="panel">
               <p class="kicker">13 December 2026 · frozen validation baseline</p>
             <p class="kicker">Track A · Learning</p>
             <h3>Keep model failures visible</h3>
             <p>Original direct UTF-8 held-out complete-pair scores remain seed 11: 5/10, seed 22: 2/10, and seed 33: 3/10. Later historical test scores were 4/10, 7/10, and 4/10 for seeds 44, 55, and 66. None of the six met the 9/10 target.</p>
+            <p>Seed 55’s historical selected test was 7/10 complete pairs. Across six historical seeds, 0/6 met the preregistered 9/10 target with no invented missing value; this is a bounded task result, not general-purpose performance.</p>
             <p>The 11-seed validation report records 395/528 exact raw answers, 132/264 complete pairs, and two numeric outputs for unknown values on the frozen 48-record validation split. It was used in checkpoint selection; it is not a fresh held-out test.</p>
             <p>The archived run manifest marks Seed 55’s 600-step investigative reproduction complete; its start, selected, and selection-record hashes match exactly. A separate baseline retraining is not verified, and the historical score was not retested.</p>
+            <details id="seed55-validation-hashes">
+              <summary>Seed 55 validation score and matching reproduction hashes</summary>
+              <p>On the same development split, Seed 55 scored 43/48 exact answers and 19/24 complete pairs. The reproduction matched the historical start checkpoint, selected checkpoint, and selection record byte-for-byte; this does not constitute an independent test.</p>
+              <dl>
+                <dt>Start checkpoint · SHA-256</dt><dd><code style="overflow-wrap:anywhere">a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a</code></dd>
+                <dt>Selected checkpoint · SHA-256</dt><dd><code style="overflow-wrap:anywhere">71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4</code></dd>
+                <dt>Selection record · SHA-256</dt><dd><code style="overflow-wrap:anywhere">efa7f82aefe228d1ac9a4336ab248d605426f79947123d8ccef9d417ef61e3e7</code></dd>
+              </dl>
+            </details>
             <details>
               <summary>Proposed training queue · not run</summary>
               <p>For the 11-seed continuation, propose checkpoints at 600, 900, 1,200, 1,800, and 2,400 steps: 55 proposed checkpoints and 26,400 cumulative steps under one consistent schedule. Preserve optimizer and RNG state; do not train or tune against the historical held-out set.</p>
@@ -583,6 +691,7 @@
                 </table>
               </div>
               <p>For non-horizon interventions, use same-seed controls at the same training horizon, change one variable, and freeze checkpoint selection before the run. Inspect validation only; do not open, score, or tune against held-out records.</p>
+              <p><a href="#three-seed-gate">Read the proposed three-seed decision gate</a>.</p>
               <ol>
                 <li><strong>STOP first:</strong> fewer than 112/144 exact answers; fewer than 42/72 complete pairs; any numeric answer for an unknown value; any Seed 55 regression; or any seed losing more than two exact answers or complete pairs.</li>
                 <li><strong>PASS:</strong> at least 122/144 exact answers, at least 54/72 complete pairs, zero numeric unknowns, and both primary metrics strictly improve for every seed.</li>
@@ -601,71 +710,23 @@
               <li><strong>Byte novelty:</strong> causal novelty-fraction boundaries; not Shannon entropy or learned predictive uncertainty.</li>
               <li><strong>Shannon entropy:</strong> proposed causal byte-probability rule; not implemented in the ragged CPU reference.</li>
             </ul>
-            <p>The reconstructed CPU reference passed 15/15 acceptance fixtures and 7/7 hardening suites. On one 8-sequence, 64-patch, 1,000-row, float32, feature-width-64 workload, packed allocation used 256,296 bytes versus 526,336 dense bytes. The scalar-oracle maximum difference was zero. This is not full-model inference or an energy result.</p>
-            <p>This dated ragged result measured only JavaScript CPU references; no compiled WASM SIMD or ragged WebGPU kernel was tested. The separate opt-in forward-path check in the Device Lab reports its own browser result.</p>
+            <p>The reconstructed CPU reference passed 15/15 acceptance fixtures and 7/7 hardening suites. On one 8-sequence, 64-patch, 1,000-row, float32, feature-width-64 workload, packed allocation used 256,296 bytes versus 526,336 bytes for dense masked storage. The scalar-oracle maximum difference was zero. This is not full-model inference or an energy result.</p>
+            <p>This dated ragged result measured only JavaScript CPU references; no compiled ragged SIMD kernel or ragged WebGPU kernel was measured. The separate opt-in forward-path check in the Device Lab reports its own browser result.</p>
             <p>The offline physical-iPhone goal is D001, after explicit weight loading and integrity verification. Probabilistic model, independent MathCore, ProofGate, persistent Ledger, and human authorization are distinct roles; this direct-byte evaluation did not integrate the guards or correct outputs.</p>
           </article>
         </div>
         <p><strong>Outcome categories stay separate:</strong> raw model accuracy is scored before guards. MathCore validation, ProofGate rejection, abstention, and corrected outputs were not measured in the training report. No physical iPhone timing, battery, ambient/thermal, or joule result is claimed. Battery percentage is not joules; USB input energy is not internal battery consumption; surface temperature is not processor temperature. Missing or zero denominators are N/A.</p>
         <p><a href="../labs/#device-study">Open the D001 iPhone evidence notebook and JSON recorder</a> · <a href="https://github.com/brogrizzly/archon-llm/blob/research/ragged-cpu-v0/docs/research/2026-12-12-ragged-cpu-reference-evidence.md">Read the reconstructed ragged CPU evidence</a></p>
       </section>
-      <section id="ablation-engine-2026-12-14" class="panel" aria-labelledby="ablation-engine-title-static" data-testid="ablation-engine-static">
-        <p class="kicker">14 December 2026 · research checkpoint · draft</p>
-        <h2 id="ablation-engine-title-static">Archon / G4LO Ablation Engine v0.1</h2>
-        <p>This deterministic experimental record and decision schema is a research tool, not a production architecture commitment. All five hypotheses are unproven. No inference, training, held-out inspection, or physical-device measurement was run for this checkpoint.</p>
-        <p>The lifecycle distinguishes draft, registered, authorized, running, measured, validated, reviewed, and archived, with rejected, blocked, aborted, and invalid outcomes. Registration freezes the configuration; revisions require new IDs. Human authorization is bound to the configuration hash. Gate precedence is STOP, then UNLOCK, then ITERATE. UNLOCK means eligible for human review only; it never authorizes execution.</p>
-        <details id="ablation-hypotheses-static">
-          <summary>Five hypotheses, null hypotheses, and falsification criteria · all untested</summary>
-          <div class="grid">
-            <article class="panel">
-              <h3>H001 · Decoupled Triangle</h3>
-              <p><strong>Hypothesis:</strong> Separating model proposals from independent MathCore checks can reduce incorrect accepted answers while keeping correct rejection within a preregistered limit.</p>
-              <p><strong>Null:</strong> Independent validation does not improve the preregistered correctness and rejection trade-off.</p>
-              <p><strong>Falsification:</strong> A preregistered hard stop fires, or the candidate misses any required correctness or rejection threshold.</p>
-            </article>
-            <article class="panel">
-              <h3>H002 · Battery is Truth</h3>
-              <p><strong>Hypothesis:</strong> A controlled physical-device study can use a direct internal-battery energy measure to assess device energy cost more reliably than USB input energy or surface temperature.</p>
-              <p><strong>Null:</strong> The proposed measure is unavailable, too noisy, or adds no useful information under the device protocol.</p>
-              <p><strong>Falsification:</strong> The measure cannot be collected reproducibly or fails preregistered agreement and repeatability criteria.</p>
-            </article>
-            <article class="panel">
-              <h3>H003 · Rule of 11</h3>
-              <p><strong>Hypothesis:</strong> A fixed Seed 55 plus deterministically selected median and low seeds from immutable 11-seed records can screen interventions more safely than a single-seed decision.</p>
-              <p><strong>Null:</strong> The three-seed gate does not reliably detect regressions or distinguish candidate improvements in its preregistered tests.</p>
-              <p><strong>Falsification:</strong> A synthetic counterexample bypasses STOP precedence, or a later locked evaluation fails its preregistered gate.</p>
-            </article>
-            <article class="panel">
-              <h3>H004 · Intelligent Abstention</h3>
-              <p><strong>Hypothesis:</strong> A preregistered abstention policy can reduce incorrect accepted answers without an unacceptable increase in unnecessary abstention or correct-answer rejection.</p>
-              <p><strong>Null:</strong> The policy does not reduce incorrect acceptance without exceeding preregistered abstention and rejection limits.</p>
-              <p><strong>Falsification:</strong> Any preregistered primary metric or hard-stop criterion fails on the locked evaluation.</p>
-            </article>
-            <article class="panel">
-              <h3>H005 · Direct UTF-8 versus BPE</h3>
-              <p><strong>Hypothesis:</strong> Under matched data, evaluation, parameter, training, runtime, and quantization budgets, direct UTF-8 may offer a better task-quality/resource trade-off than BPE.</p>
-              <p><strong>Null:</strong> Direct UTF-8 does not improve the preregistered task-quality/resource trade-off over the matched BPE control.</p>
-              <p><strong>Falsification:</strong> A matched comparison fails its preregistered quality or resource threshold, or violates a controlled condition.</p>
-            </article>
-          </div>
-        </details>
-        <article class="panel" aria-labelledby="abl-0001-title">
-          <p class="kicker">Linked to H001 and H004 · draft only</p>
-          <h3 id="abl-0001-title">ABL-0001 · raw model output versus independent MathCore validation</h3>
-          <p><strong>Status: draft, unregistered, unauthorized, and not run.</strong> Preserve the small model’s raw output, then record a separate MathCore disposition. Keep model, prompt, dataset, seeds, runtime, and generation settings fixed. Score with independent ground truth; do not give oracle labels to the runtime validator.</p>
-          <p>Preregister counts for correct and incorrect answers, appropriate and unnecessary model abstentions, incorrect accepted answers, correct rejected answers, and validation overhead. Keep raw output separate from validator disposition: rejection by MathCore is not learned model abstention. No model, dataset, seeds, budgets, thresholds, or execution authority have been selected.</p>
-        </article>
-        <p><strong>Fail-closed record rules:</strong> Missing values remain null, never zero; mismatched units or populations and nonfinite results are invalid; paired differences are computed only when defined, with no invented significance or unregistered composite score. Evidence is labeled measured, derived, simulated, historical, estimated, or unavailable. Physical gates require physical evidence.</p>
-        <p>Configuration hashes bind authorization; revisions require new experiment IDs. The local canonical-JSON SHA-256 event chain can reveal broken links but is not tamper-proof and does not authenticate a human. The 55-checkpoint queue remains locked pending approved preregistration and a compute budget. No training or physical-device claim is made.</p>
-        <p><strong>Outcome categories remain separate:</strong> raw model accuracy, MathCore validation, ProofGate rejection, learned abstention, and corrected output are not interchangeable. The synthetic engine tests do not evaluate model capability. December 4 scores remain dated historical evidence, not the lead narrative.</p>
-      </section>
       <section id="current-evidence-summary" class="panel" aria-labelledby="current-evidence-summary-title">
         <p class="kicker">HISTORICAL BASELINES · FAILED RUNS STAY VISIBLE</p>
         <h2 id="current-evidence-summary-title" data-route-copy="research.evidenceHeading">Historical evidence and earlier release audits</h2>
         <div class="grid">
-          <article class="panel">
-            <h3 data-route-copy="research.evidenceCards.0.title">December 4 · BPE host comparison</h3>
+          <article id="historical-baseline" class="panel">
+            <span id="static-evidence" class="portal-anchor-alias" aria-hidden="true"></span>
+            <h3 id="static-evidence-title" data-route-copy="research.evidenceCards.0.title">December 4 · BPE host comparison</h3>
             <p data-route-copy="research.evidenceCards.0.body">F32 384,120 bytes; experimental 8-bit 108,472 bytes; 71.8% smaller storage. The original host PyTorch CPU comparison matched 19/20 raw completions; the expanded comparison matched 77/100. Agreement is not accuracy. Stored INT8 weights are dequantized for floating-point computation.</p>
+            <p><a href="#december-4-artifact-details">Inspect exact artifact hashes and host output details</a>.</p>
           </article>
           <article class="panel">
             <h3 data-route-copy="research.evidenceCards.1.title">Three direct UTF-8 training runs</h3>
@@ -750,6 +811,7 @@
           <a href="https://developer.chrome.com/blog/new-in-webgpu-123">DP4a WGSL reference</a>
         </nav>
       </section>
+      <span id="home-evidence-pilot-note" class="portal-anchor-alias" aria-hidden="true"></span>
       <section id="direct-utf8-postmortem" class="panel" aria-labelledby="direct-utf8-postmortem-title" data-testid="direct-utf8-postmortem">
         <p class="kicker" data-route-copy="research.utf8Pilot.eyebrow">8 December 2026 · hypothesis checkpoint</p>
         <h2 id="direct-utf8-postmortem-title" data-route-copy="research.utf8Pilot.heading">Why did the direct UTF-8 pilot miss its target?</h2>
@@ -928,15 +990,12 @@
       </section>
 </section>
 <!-- ARCHON_RESEARCH_ROUND_SECTIONS_END -->
-      <section id="historical-baseline" class="panel">
+      <section id="december-4-artifact-details" class="panel">
         <p class="kicker">HISTORICAL HOST RESULT · 4 DECEMBER 2026</p>
-        <h2>Public BPE storage and output comparison</h2>
+        <h2>December 4 model artifact hashes</h2>
         <dl>
           <dt>F32 reference file</dt><dd>384,120 bytes · SHA-256 <code>755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69</code></dd>
           <dt>Experimental INT8 file</dt><dd>108,472 bytes · SHA-256 <code>675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd</code></dd>
-          <dt>Storage difference</dt><dd>71.8% smaller file only; values are dequantized for floating-point computation.</dd>
-          <dt>Host outputs</dt><dd>19/20 raw completions matched in the original host PyTorch CPU comparison. One changed. Agreement is not correctness, accuracy, or phone performance.</dd>
-          <dt>Expanded host comparison</dt><dd>77/100 raw outputs matched; 23 changed across five prompt families. This is also agreement only, not quality.</dd>
         </dl>
         <p><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/public-bpe-quantization-pilot.md">Read the full comparison method and limitations</a>.</p>
       </section>

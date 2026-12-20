@@ -115,7 +115,7 @@ export type LearnJourneyProps = {
   nextWord: NextWordInteractiveData;
   weightCalculator: WeightCalculatorData;
   triangleDoctrine: TriangleDoctrineData;
-  links: { lab: string; math: string; evidence: string };
+  links: { lab: string; math: string; evidence: string; demo: string };
   onLaunchDemo?: () => void;
 };
 
@@ -383,9 +383,6 @@ export function LearnJourney({
         >
             <div className="lj-glossary-head">
               <h2 id="lj-glossary-title">{copy.glossaryHeading}</h2>
-              <button type="button" className="lj-close-button" onClick={() => setGlossaryOpen(false)}>
-                {copy.glossaryClose}
-              </button>
             </div>
             <dl>
               {copy.glossaryEntries.map((entry) => (
@@ -707,7 +704,7 @@ export function LearnJourney({
             <section className="lj-launch-actions" aria-label={copy.launchDemoDescription}>
               <p>{copy.launchDemoDescription}</p>
               <a
-                href="#use-archon"
+                href={links.demo}
                 className="lj-primary-button"
                 onClick={onLaunchDemo}
                 data-testid="button-journey-launch-demo"

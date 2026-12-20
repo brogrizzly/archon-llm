@@ -5,13 +5,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [landing, research, evidence, labs, math, server, worker, manifestWriter] =
+const [landing, research, evidence, labs, math, support, learn, server, worker, manifestWriter] =
   await Promise.all([
     readFile(path.join(siteDir, "scripts/landing-page-template.html"), "utf8"),
     readFile(path.join(siteDir, "public/research/index.html"), "utf8"),
     readFile(path.join(siteDir, "public/evidence/index.html"), "utf8"),
     readFile(path.join(siteDir, "public/labs/index.html"), "utf8"),
     readFile(path.join(siteDir, "public/math/index.html"), "utf8"),
+    readFile(path.join(siteDir, "public/support/index.html"), "utf8"),
+    readFile(path.join(siteDir, "public/learn/index.html"), "utf8"),
     readFile(path.join(siteDir, "server.mjs"), "utf8"),
     readFile(path.join(siteDir, "public/service-worker.js"), "utf8"),
     readFile(path.join(siteDir, "scripts/write-offline-manifest.mjs"), "utf8"),
@@ -130,6 +132,9 @@ assert.match(homepageHtml, /name="twitter:image" content="https:\/\/archon-llm\.
 assert.match(homepageHtml, /<link rel="canonical" href="https:\/\/archon-llm\.replit\.app\/"/);
 const routeCopyRenderer = await readFile(path.join(siteDir, "scripts/render-static-route-copy.mjs"), "utf8");
 const appSource = await readFile(path.join(siteDir, "src/App.tsx"), "utf8");
+const supportPageStart = appSource.indexOf("function SupportPage()");
+const supportPageEnd = appSource.indexOf("\nfunction HomeG4loCalculatorGate()", supportPageStart);
+const reactSupportPage = appSource.slice(supportPageStart, supportPageEnd);
 const showWorkStandard = await readFile(
   path.resolve(siteDir, "../../docs/research/2026-12-16-show-your-work-standard.md"),
   "utf8",
@@ -156,35 +161,26 @@ const escapeHtml = (value) => value
   .replaceAll('"', "&quot;")
   .replaceAll("'", "&#39;");
 
-assert.doesNotMatch(landing, /<script\b/i, "the static homepage reader must not need JavaScript");
-assert.match(landing, /href="\/labs\/#archon-chat" aria-label="Open Archon chat"/);
-assert.match(landing, /href="\/" aria-label="archon\. home"/);
-assert.match(landing, /Historical evidence · 4 December 2026/);
-assert.match(landing, /Current research update · 16 December 2026/);
-assert.match(landing, /<h2 id="current-home-research-title">Current model drift and research checkpoint<\/h2>/);
-assert.match(landing, /15 December consolidation · no new engine/);
-assert.match(landing, /Five-run host warm medians of 21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
-assert.match(landing, /five repeats provide no uncertainty estimate/);
-assert.match(landing, /not evidence of a meaningful speedup/);
-assert.match(landing, /not evidence of a meaningful speedup/);
-assert.match(landing, /does not call a ragged segment reducer/);
+assert.match(homepageHtml, /<h1 id="hero-title" class="hero-title">A language model you can inspect\.<\/h1>/);
+assert.match(homepageHtml, /id="why-be-excited-about-archon"/);
+assert.match(homepageHtml, /id="learn-journey"/);
+assert.match(homepageHtml, /id="two-tests-two-jobs"/);
+assert.match(homepageHtml, /id="use-archon"/);
+assert.match(homepageHtml, /href="support\/#support-the-project"/);
+assert.match(homepageHtml, /<noscript>[\s\S]*local generator requires JavaScript/);
 for (const [label, html] of [
-  ["static homepage", landing],
   ["static Evidence route", evidence],
   ["static Research route", research],
-  ["React site source", appSource],
 ]) {
   assert.match(html, /id=["']consolidation-checkpoint-2026-12-15["']/);
   assert.match(html, /15 December consolidation/);
   assert.match(html, /The 55-checkpoint.{0,50}queue stays locked|55-checkpoint.{0,50}queue stays locked|55-checkpoint continuation queue remains locked/);
 }
 for (const [label, html] of [
-  ["offline homepage", landing],
-  ["no-JavaScript homepage", homepageHtml],
-  ["React homepage", appSource],
+  ["static Evidence route", evidence],
 ]) {
   const normalizedHtml = html.replace(/\s+/g, " ");
-  assert.match(html, /src=["']\/assets\/archon-llm-research-infographic\.png["']/i, `${label} must render the supplied infographic.`);
+  assert.match(html, /src=["'](?:\.\.\/)?assets\/archon-llm-research-infographic\.png["']/i, `${label} must render the supplied infographic.`);
   assert.match(html, /width=(?:["']1536["']|\{1536\})[\s\S]{0,100}height=(?:["']1024["']|\{1024\})/i, `${label} must preserve the source aspect ratio.`);
   assert.match(html, /alt=["']Archon LLM research infographic showing research priorities/);
   assert.match(html, /Open the original-size image/);
@@ -198,9 +194,9 @@ for (const [label, html] of [
   assert.match(html, /384,120 bytes/);
   assert.match(html, /108,472 bytes/);
   assert.match(html, /19\/20\s+raw\s+completions/);
-  assert.match(html, /Latest website audit:<\/strong> pending/);
-  assert.match(html, /Physical iPhone validation:<\/strong> pending/);
-  assert.match(html, /Future 2B target:<\/strong> proposed and untrained/);
+  assert.match(html, /Historical status at the time of this infographic/);
+  assert.match(html, /physical iPhone validation pending/i);
+  assert.match(html, /future 2B target proposed and untrained/);
   assert.doesNotMatch(
     html,
     /Approved artwork placement · awaiting exact file|The approved infographic is not displayed yet|No substitute artwork was generated/i,
@@ -208,7 +204,7 @@ for (const [label, html] of [
   );
   assert.match(
     normalizedHtml,
-    /src=["']\/assets\/archon-hybrid-blt-g4lo-seed-research\.png["']/i,
+    /src=["'](?:\.\.\/)?assets\/archon-hybrid-blt-g4lo-seed-research\.png["']/i,
     `${label} must render the supplied hybrid research infographic.`,
   );
   assert.match(normalizedHtml, /hybrid BLT and G4LO seed research infographic/i);
@@ -243,10 +239,15 @@ assert.match(evidence, /id="three-seed-gate"/);
 assert.match(evidence, /id="ablation-engine-2026-12-14"/);
 assert.match(research, /id="ablation-engine-2026-12-14"/);
 assert.match(appSource, /id="ablation-engine-2026-12-14"/);
+const checkpointIndex = evidence.match(/<nav aria-label="Dated checkpoints, newest first">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+assert.ok(checkpointIndex, "Evidence must expose the dated checkpoint index.");
+const checkpointDays = [...checkpointIndex.matchAll(/>(\d{1,2}) December ·/g)].map((match) => Number(match[1]));
+assert.ok(checkpointDays.length >= 10, "The checkpoint index must include the dated history.");
+assert.deepEqual(checkpointDays, [...checkpointDays].sort((left, right) => right - left), "Dated checkpoint links must be newest-first.");
 assert.match(landing, /href="\/evidence\/#ablation-engine-2026-12-14"/);
-assert.match(homepageHtml, /href="\/evidence\/#ablation-engine-2026-12-14"/);
+assert.match(homepageHtml, /href="evidence\/#december-20-public-portal-consolidation"/);
 assert.match(landing, /H001–H005 remain untested/);
-assert.match(homepageHtml, /H001–H005 remain untested/);
+assert.doesNotMatch(homepageHtml, /H001–H005 remain untested/);
 assert.ok(
   appSource.includes("evidencePageUrl}#ablation-engine-2026-12-14"),
   "Homepage must link to the dated ablation checkpoint.",
@@ -345,14 +346,14 @@ for (const [label, html] of [
     "Probability proposes. MathCore validates. Ledger remembers. Human authorizes. Battery is truth.",
     "These are research objectives under active investigation, not established production capabilities.",
     "Bit-exact replay across hardware is unproven.",
-    "Local computation still consumes energy.",
+    "Local compute still consumes energy.",
     "UTF-8 byte lengths differ by script.",
     "Critical applications require independent validation.",
-    "We do not claim cloud systems structurally cannot implement similar features.",
+    "No claim is made that cloud systems structurally cannot implement similar features.",
   ]) {
     assert.ok(html.includes(copy), `${label}: missing research section copy: ${copy}`);
   }
-  assert.match(html, /href="\/?evidence\/#current-research-plan"/);
+  assert.match(html, /href="\/?evidence\/#(?:current-research-plan|december-20-runtime-overhead)"/);
   assert.match(html, /href="\/?labs\/#benchmark-lab"/);
   assert.match(html, /href="\/?math\/"/);
 }
@@ -385,52 +386,45 @@ const supportProjectCopy = [
   "Local execution environments",
   "Edge apps, agentic systems, interactive simulations, offline workflows",
   "Schema validation checks structure; it does not establish that a claim is true.",
-  "MathCore checks specified mathematical contracts, not arbitrary truth.",
-  "Ledger audit and replay depend on implemented, persistent, and tested records.",
+  "MathCore checks specified contracts, not arbitrary truth.",
+  "Ledger audit and replay depend on the implemented storage and verification.",
   "Resource and energy budgets require defined hardware inputs and actual measurements.",
-  "Cartridges and external model integrations remain research targets unless verified in a tested integration.",
+  "Cartridges and external integrations remain research targets unless verified.",
   "Where the Wedge Exists",
   "If external models can integrate cleanly into this governance layer, every improvement in upstream open-weight intelligence strengthens the ecosystem rather than obsoleting it.",
   "Any durable moat would come from validated mathematical contracts, reusable runtime integrations, accumulated experimental evidence, and developer adoption—not from owning a standalone schema validator or a single open-source model. Those advantages remain research hypotheses until benchmarked against existing agentic harnesses and validation frameworks.",
   "Don't compete with the intelligence layer. Build the infrastructure that makes intelligence accountable, deployable, and more valuable.",
-  "Research sponsorship supports research and validation, not an equity solicitation. This site does not process or accept payments.",
+  "Research sponsorship supports research and validation, not an equity solicitation. This is a technical-partnership invitation, not an investment opportunity. This site does not process or accept payments.",
 ];
 for (const [label, html] of [
-  ["React homepage", appSource],
-  ["no-JavaScript static template", landing],
-  ["Vite source fallback", homepageHtml],
+  ["React Support route", reactSupportPage],
+  ["no-JavaScript Support route", support],
 ]) {
   const normalizedHtml = normalizeSupportCopy(html);
   const supportStart = html.indexOf('id="support-the-project"');
-  const currentResearchStart = html.indexOf('id="current-home-research"');
   assert.ok(supportStart >= 0, `${label}: missing Support the Project section`);
-  assert.ok(
-    html.indexOf('id="why-be-excited-about-archon"') < supportStart &&
-      supportStart < currentResearchStart,
-    `${label}: support section must follow the introduction and precede detailed research`,
-  );
   for (const copy of supportProjectCopy) {
     assert.ok(normalizedHtml.includes(copy), `${label}: missing support copy: ${copy}`);
   }
-  const section = html.slice(supportStart, currentResearchStart);
-  assert.match(section, /<table class(?:Name)?=["']support-architecture-table["']/);
+  const section = html.slice(supportStart);
+  assert.match(section, /<table class(?:Name)?=["']support-architecture-table["']|<table>/);
   assert.match(section, /<th scope=["']col["']>Layer<\/th>/);
   assert.match(section, /<th scope=["']col["']>Role<\/th>/);
   assert.match(section, /<th scope=["']col["']>Components \/ Targets<\/th>/);
-  assert.match(section, /aria-label=["']Scrollable model architecture table["']/);
+  assert.match(section, /aria-label=["'][^"']*architecture table[^"']*["']/i);
   assert.match(normalizedHtml, /Scroll horizontally to view all three architecture columns\./);
-  assert.match(section, /href=.*#current-research-plan/);
-  assert.match(section, /href=.*#benchmark-lab/);
   assert.match(section, /href=.*#portfolio-test-count-audit/);
   assert.match(section, /mathReferenceUrl|href=["'][^"']*math\//);
   assert.doesNotMatch(section, /href=["'][^"']*(?:mailto:|stripe|paypal|checkout)/i);
   assert.match(section, /id=["']support-portfolio-audit-card["']/);
   const supportCopyWithoutAuditCard = section.replace(
-    /<aside\b[^>]*id=["']support-portfolio-audit-card["'][\s\S]*?<\/aside>/,
+    /<(?:aside|section)\b[^>]*id=["']support-portfolio-audit-card["'][\s\S]*?<\/(?:aside|section)>/,
     "",
   );
   assert.doesNotMatch(supportCopyWithoutAuditCard, /1,923|1,929|portfolio test count/i);
 }
+assert.match(homepageHtml, /href="support\/#support-the-project"/);
+assert.doesNotMatch(homepageHtml, /Archon's thesis does not depend on outperforming/);
 const sha256Text = (text) => createHash("sha256").update(text).digest("hex");
 for (const sourceArtifact of portfolioAuditSourceManifest.artifacts) {
   const sourceText = sourceArtifact.path.endsWith(".md")
@@ -629,17 +623,11 @@ assert.ok(
   "Static and rendered homepage evidence must share the direct UTF-8 pilot result.",
 );
 assert.match(appSource, /routeCopy\.home\.pilotEvidenceNote/);
-for (const [label, html] of [
-  ["index static reader", homepageHtml],
-  ["static landing template", landing],
-]) {
-  assert.match(html, /id="efficiency-of-intelligence"[^>]*lang="en"/, `${label}: efficiency section`);
-  for (const evidence of [
+for (const required of [
     "Track A · Learning",
     "Track B · Computation",
     "395/528 exact answers",
     "132/264 complete pairs",
-    "heldout_test_used=false",
     "55 proposed checkpoints",
     "7/10 complete pairs",
     "a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a",
@@ -647,29 +635,36 @@ for (const [label, html] of [
     "256,296 bytes",
     "526,336 bytes",
     "no compiled ragged SIMD kernel",
+    "trusted human must authorize",
+    "no silent cloud fallback",
+    "Read the proposed three-seed decision gate",
+]) {
+  assert.ok(evidence.includes(required), `Static Evidence route: missing moved research evidence ${required}`);
+}
+for (const required of [
     "Correct answers per measured joule",
     "missing or zero denominator is N/A",
     "Amdahl’s law explorer",
     "No Archon runtime fraction or kernel speedup has been measured",
     "not a measured Archon result",
-    "trusted human must authorize",
-    "no silent cloud fallback",
-    "Read the proposed three-seed decision gate",
-  ]) {
-    assert.ok(html.includes(evidence), `${label}: missing efficiency evidence ${evidence}`);
-  }
+]) {
+  assert.ok(math.includes(required), `Static Math route: missing moved calculator reference ${required}`);
 }
 for (const [label, html] of [
-  ["index static reader", homepageHtml],
-  ["static landing template", landing],
+  ["static Evidence route", evidence],
 ]) {
-  assert.match(html, /Current research update · 16 December 2026/);
-  assert.match(html, /77\/100 complete F32 and INT8-stored token sequences matched/);
-  assert.match(html, /0\/100 for both variants/);
-  assert.match(html, /395\/528 exact validation answers/);
-  assert.match(html, /256,296 packed bytes versus 526,336 dense bytes/);
-  assert.match(html, /No compiled WASM SIMD kernel, real WebGPU result, or iPhone evidence exists\./);
+  assert.match(html, /16 December 2026 · correctness and consolidation/);
+  assert.match(html, /77\/100 raw completion agreement/);
+  assert.match(html, /0\/100 exact fixture answers for both F32 and INT8-stored outputs/);
+  assert.match(html, /395\/528 exact answers/);
+  assert.match(html, /256,296 bytes versus 526,336 bytes/);
+  assert.match(html, /no compiled ragged SIMD kernel or ragged WebGPU kernel was measured/);
 }
+assert.match(homepageHtml, /Latest research status/);
+assert.match(homepageHtml, /Try local demo/);
+assert.match(homepageHtml, /Read evidence/);
+assert.match(homepageHtml, /Five-step learning journey/);
+assert.doesNotMatch(homepageHtml, /395\/528|77\/100|heldout_test_used=false|55 proposed checkpoints/);
 assert.equal(seedValidationResults.status, "completed");
 assert.equal(seedValidationResults.split, "validation");
 assert.equal(seedValidationResults.heldout_test_used, false);
@@ -945,7 +940,7 @@ assert.match(math, /rel="icon" type="image\/svg\+xml" href="\.\.\/favicon\.svg"/
 assert.match(math, /<details class="static-accessibility-settings">[\s\S]*?<summary class="access-link" aria-label="Aa Access/);
 assert.match(math, /id="accessibility-controls"/, "The existing accessibility-controls deep link must remain available.");
 const mathHeaderNavigation = math.match(/<nav class="site-nav" aria-label="Archon sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
-assert.equal([...mathHeaderNavigation.matchAll(/<a\b/g)].length, 4, "Math must keep four route links beside the brand.");
+assert.equal([...mathHeaderNavigation.matchAll(/<a\b/g)].length, 6, "Math must keep all six shared route links beside the brand.");
 assert.match(math, /class="site-nav"[\s\S]*?<a href="\.\/" aria-current="page">Math guide<\/a>/);
 assert.match(math, /<summary class="access-link" aria-label="Aa Access[^"]*">Aa Access<\/summary>/);
 assert.match(math, /<fieldset class="site-theme-toggle" data-static-theme-toggle hidden>/);
@@ -972,8 +967,11 @@ assert.doesNotMatch(manifestWriter, /evidenceRouteHtml/, "The offline build must
 assert.doesNotMatch(manifestWriter, /researchSource/, "The offline build must not overwrite static Evidence with the Research route.");
 assert.match(manifestWriter, /for \(const route of \["research", "evidence", "labs"\]\)/);
 assert.match(routeCopyRenderer, /release-route-copy\.json/);
-assert.match(appSource, /'\/evidence\/':\s*\{\s*title: 'Archon Research & testing'/);
-assert.match(appSource, /'\/labs\/':\s*\{\s*title: 'Archon Device Lab'/);
+assert.match(appSource, /'\/evidence':\s*\{\s*title: 'Archon Research & testing'/);
+assert.match(appSource, /'\/labs':\s*\{\s*title: 'Archon Device Lab'/);
+assert.match(appSource, /'\/learn':\s*\{\s*title: 'Learn Archon'/);
+assert.match(appSource, /'\/math':\s*\{\s*title: 'Archon math and evidence guide'/);
+assert.match(appSource, /'\/support':\s*\{\s*title: 'Support Archon research'/);
 assert.match(accessibilitySettings, /id="accessibility-settings"/);
 assert.match(accessibilitySettings, /openFromHash/);
 for (const [key, value] of [

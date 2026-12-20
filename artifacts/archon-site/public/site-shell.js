@@ -4,6 +4,125 @@
   const manifestUrl = manifest instanceof HTMLLinkElement ? manifest.href : null;
   const themeRoot = document.documentElement;
 
+  function ensurePortalStyles() {
+    if (document.querySelector('link[data-portal-styles], link[href*="site-portal.css"]')) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = new URL("../site-portal.css", window.location.href).href;
+    link.dataset.portalStyles = "true";
+    document.head.append(link);
+  }
+
+  function enhanceStaticNavigation() {
+    if (document.querySelector(".archon-site")) return;
+    const header = document.querySelector("header.static-site-header, header.site-header");
+    if (!(header instanceof HTMLElement)) return;
+    const container = header.querySelector(".header-row") ?? header;
+    const nav = container.querySelector(
+      'nav[aria-label="Main navigation"], nav[aria-label="Archon sections"], nav.site-nav',
+    ) ?? [...container.querySelectorAll("nav")].find((candidate) =>
+      candidate.getAttribute("aria-label") !== "Footer navigation",
+    );
+    if (!(nav instanceof HTMLElement)) return;
+
+    const ensureLink = (label, path) => {
+      const expected = new URL(path, window.location.href);
+      if ([...nav.querySelectorAll("a[href]")].some((link) => new URL(link.href).pathname === expected.pathname)) return;
+      const link = document.createElement("a");
+      link.href = expected.pathname;
+      link.textContent = label;
+      nav.append(link);
+    };
+    ensureLink("Learn", "../learn/");
+    ensureLink("Support", "../support/");
+    const currentPath = new URL(window.location.href).pathname.replace(/\/?$/, "/");
+    for (const link of nav.querySelectorAll("a[href]")) {
+      const path = new URL(link.href).pathname.replace(/\/?$/, "/");
+      if (path === currentPath) link.setAttribute("aria-current", "page");
+      else if (link.getAttribute("aria-current") === "page") link.removeAttribute("aria-current");
+    }
+    for (const footerNav of document.querySelectorAll('footer nav[aria-label*="Footer"], footer nav.footer-links')) {
+      const ensureFooterLink = (label, path) => {
+        const expected = new URL(path, window.location.href);
+        if ([...footerNav.querySelectorAll("a[href]")].some((link) => new URL(link.href).pathname === expected.pathname)) return;
+        const link = document.createElement("a");
+        link.href = expected.pathname;
+        link.textContent = label;
+        footerNav.append(link);
+      };
+      ensureFooterLink("Learn", "../learn/");
+      ensureFooterLink("Support", "../support/");
+    }
+
+    const search = nav.querySelector("details.site-search");
+    if (search instanceof HTMLElement) container.append(search);
+    const access =
+      container.querySelector(".static-accessibility-settings, #accessibility-controls, .accessibility-settings-group") ??
+      null;
+    if (access instanceof HTMLElement) access.classList.add("portal-static-accessibility");
+    const brand = container.querySelector(".static-wordmark, .site-brand, .brand-mark, .brand-group");
+    if (brand instanceof HTMLElement) brand.classList.add("portal-static-brand");
+
+    nav.id ||= "portal-static-navigation";
+    nav.classList.add("portal-static-nav");
+    container.classList.add("portal-header");
+    document.documentElement.dataset.mobileNav = "ready";
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "portal-menu-toggle";
+    button.setAttribute("aria-label", "Open main navigation menu");
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", nav.id);
+    const icon = document.createElement("span");
+    icon.className = "portal-menu-icon";
+    icon.setAttribute("aria-hidden", "true");
+    button.append(icon);
+    container.append(button);
+
+    const close = (restoreFocus = false) => {
+      nav.classList.remove("is-open");
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-label", "Open main navigation menu");
+      if (restoreFocus) button.focus();
+    };
+    const open = () => {
+      nav.classList.add("is-open");
+      button.setAttribute("aria-expanded", "true");
+      button.setAttribute("aria-label", "Close main navigation menu");
+      nav.querySelector("a[href]")?.focus();
+    };
+    button.addEventListener("click", () => {
+      nav.classList.contains("is-open") ? close() : open();
+    });
+    nav.addEventListener("click", (event) => {
+      if ((event.target instanceof Element) && event.target.closest("a[href]")) close();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (!nav.classList.contains("is-open")) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close(true);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const links = [...nav.querySelectorAll("a[href]")].filter((link) => link instanceof HTMLElement);
+      const first = links[0];
+      const last = links.at(-1);
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (window.matchMedia("(min-width: 768px)").matches) close();
+    });
+  }
+
   function readPreferences() {
     try {
       const stored = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
@@ -99,10 +218,14 @@
   }
 
   if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensurePortalStyles, { once: true });
+    document.addEventListener("DOMContentLoaded", enhanceStaticNavigation, { once: true });
     document.addEventListener("DOMContentLoaded", bindStaticThemeControls, { once: true });
     document.addEventListener("DOMContentLoaded", revealHashTarget, { once: true });
     document.addEventListener("DOMContentLoaded", () => window.setTimeout(registerWorker, 0), { once: true });
   } else {
+    ensurePortalStyles();
+    enhanceStaticNavigation();
     bindStaticThemeControls();
     revealHashTarget();
     window.setTimeout(registerWorker, 0);

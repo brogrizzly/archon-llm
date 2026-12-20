@@ -7,10 +7,11 @@ import { renderLearnJourneyStatic } from "./render-learn-journey-static.mjs";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const root = path.resolve(siteDir, "../..");
-const [journeySource, explainerSource, template, css] = await Promise.all([
+const [journeySource, explainerSource, learnPage, homePage, css] = await Promise.all([
   readFile(path.join(siteDir, "src/content/learn-journey-copy.json"), "utf8"),
   readFile(path.join(siteDir, "src/components/project-explainer-copy.ts"), "utf8"),
-  readFile(path.join(siteDir, "scripts/landing-page-template.html"), "utf8"),
+  readFile(path.join(siteDir, "public/learn/index.html"), "utf8"),
+  readFile(path.join(siteDir, "index.html"), "utf8"),
   readFile(path.join(siteDir, "src/components/learn-journey.css"), "utf8"),
 ]);
 const content = JSON.parse(journeySource);
@@ -129,17 +130,20 @@ assert.match(rendered, /2,000,000,000 parameters: FP32 8 GB, FP16 4 GB, INT8 2 G
 assert.match(rendered, /not a universal verifier/);
 assert.match(rendered, /static-term-triangle-doctrine/);
 assert.match(rendered, /<details class="static-level">/);
-assert.match(template, /<!-- ARCHON_LEARN_JOURNEY_STATIC -->/);
-assert.match(template, /A language model you can inspect\./);
-assert.match(template, /<a href="\/" aria-current="page">Home<\/a>/);
-assert.match(template, /<details class="static-accessibility-settings">[\s\S]*?<summary class="access-link" aria-label="Aa Access/);
-assert.match(template, /<fieldset class="site-theme-toggle" data-static-theme-toggle hidden>/);
-const staticMainNavigation = template.match(/<nav aria-label="Main navigation">([\s\S]*?)<\/nav>/)?.[1] ?? "";
-assert.equal((staticMainNavigation.match(/aria-current="page"/g) ?? []).length, 1);
-assert.match(template, /pink moth at its tip/);
-assert.match(template, /ARCHON_RESEARCH_QUESTION/);
-assert.match(template, /ARCHON_RESEARCH_HYPOTHESIS/);
-assert.match(template, /Historical evidence · 4 December 2026/);
+assert.match(learnPage, /id="learn-journey"/);
+assert.match(learnPage, /id="journey-discover"/);
+assert.match(learnPage, /id="journey-understand"/);
+assert.match(learnPage, /id="journey-experiment"/);
+assert.match(learnPage, /id="journey-inspect"/);
+assert.match(learnPage, /id="journey-launch"/);
+assert.match(learnPage, /Can a bunch of little AIs working together do the job of one big AI/);
+assert.match(learnPage, /id="learn-glossary" class="static-panel">/);
+assert.doesNotMatch(learnPage, /id="learn-glossary"[^>]*\sopen(?:\s|>)/);
+assert.match(learnPage, /<summary id="static-glossary-title">Glossary<\/summary>/);
+assert.match(learnPage, /href="\.\.\/math\/#g4lo-math"/);
+assert.match(homePage, /Five-step learning journey/);
+assert.match(homePage, /Try the 3–4–5 example/);
+assert.match(homePage, /Two tests, two different jobs/);
 assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 assert.match(css, /min-height: 48px/);
 

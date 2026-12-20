@@ -82,6 +82,7 @@ export function EfficiencyCalculator() {
 
   return (
     <section
+      id="efficiency-calculator"
       className="rounded-lg border border-morgan-line bg-[#0b0e11] p-5 text-[#f4f4f4] sm:p-6"
       aria-labelledby="efficiency-calculator-title"
       data-testid="efficiency-calculator"

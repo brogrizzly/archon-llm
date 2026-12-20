@@ -3,8 +3,6 @@ import { execFileSync } from "node:child_process";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
-import { renderLearnJourneyStatic } from "./render-learn-journey-static.mjs";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const workspaceRoot = path.resolve(siteDir, "../..");
@@ -12,16 +10,10 @@ const outputDir = path.join(siteDir, "dist", "public");
 const serviceWorkerPath = path.join(outputDir, "service-worker.js");
 const manifestPath = path.join(outputDir, "precache-manifest.json");
 const buildInfoPath = path.join(outputDir, "build-info.json");
-const landingTemplatePath = path.join(
-  siteDir,
-  "scripts",
-  "landing-page-template.html",
-);
 const publicModelDownloads = new Set([
   "models/archon-bpe-reference-f32.safetensors",
   "models/archon-bpe-experimental-int8-rowwise.safetensors",
 ]);
-const configuredBasePath = (process.env.BASE_PATH ?? "/").replace(/\/+$/, "");
 
 const packageInfo = JSON.parse(
   await readFile(path.join(siteDir, "package.json"), "utf8"),
@@ -129,8 +121,11 @@ if (
   !allFiles.includes("evidence/index.html") ||
   !allFiles.includes("labs/index.html") ||
   !allFiles.includes("math/index.html") ||
+  !allFiles.includes("learn/index.html") ||
+  !allFiles.includes("support/index.html") ||
   !allFiles.includes("legal/index.html") ||
   !allFiles.includes("site-theme.css") ||
+  !allFiles.includes("site-portal.css") ||
   !allFiles.includes("manifest.webmanifest") ||
   !allFiles.includes("apple-touch-icon.png")
 ) {
@@ -140,118 +135,15 @@ if (!allFiles.some((file) => /^assets\/(?:offline-inference-worker|public-bpe-co
   throw new Error("The local inference worker is missing from the production build.");
 }
 
-const html = await readFile(path.join(outputDir, "index.html"), "utf8");
-const moduleScriptStart = html.indexOf('<script type="module"');
-const rootOpenStart = html.indexOf('<div id="root">');
-const rootContentStart = rootOpenStart < 0 ? -1 : rootOpenStart + '<div id="root">'.length;
-const bodyEnd = html.indexOf("</body>");
-const rootCloseStart =
-  bodyEnd < 0 ? -1 : html.lastIndexOf("</div>", bodyEnd);
-if (
-  rootContentStart < 0 ||
-  rootCloseStart < rootContentStart ||
-  moduleScriptStart < 0
-) {
-  throw new Error("The built homepage root and module entry point could not be located.");
-}
-let landingTemplate = await readFile(landingTemplatePath, "utf8");
-if (configuredBasePath) {
-  landingTemplate = landingTemplate.replace(
-    /\b(href|src|action|poster)="\/(?!\/)([^"]*)"/g,
-    (_, attribute, urlPath) => `${attribute}="${configuredBasePath}/${urlPath}"`,
-  );
-}
-const journeyCopyByLocale = JSON.parse(
-  await readFile(path.join(siteDir, "src/content/learn-journey-copy.json"), "utf8"),
-);
-const staticResearchCopy = journeyCopyByLocale["en-GB"].copy;
-const escapeHtml = (value) =>
-  String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-for (const [marker, value] of [
-  ["<!-- ARCHON_RESEARCH_QUESTION -->", staticResearchCopy.researchQuestion],
-  ["<!-- ARCHON_RESEARCH_HYPOTHESIS_LABEL -->", staticResearchCopy.researchHypothesisLabel],
-  ["<!-- ARCHON_RESEARCH_HYPOTHESIS -->", staticResearchCopy.researchHypothesis],
-]) {
-  if (landingTemplate.split(marker).length !== 2) {
-    throw new Error(`Static homepage must contain exactly one ${marker} marker.`);
-  }
-  landingTemplate = landingTemplate.replace(marker, escapeHtml(value));
-}
-const explainerCopySource = await readFile(
-  path.join(siteDir, "src/components/project-explainer-copy.ts"),
-  "utf8",
-);
-const compiledExplainerCopy = ts.transpile(explainerCopySource, {
-  module: ts.ModuleKind.CommonJS,
-  target: ts.ScriptTarget.ES2022,
-});
-const loadedExplainerCopy = { exports: {} };
-new Function("exports", "require", "module", compiledExplainerCopy)(
-  loadedExplainerCopy.exports,
-  () => {
-    throw new Error("Static glossary copy must not load runtime dependencies.");
-  },
-  loadedExplainerCopy,
-);
-const baseGlossary = loadedExplainerCopy.exports
-  .getProjectExplainerCopy("en-GB")
-  .glossary;
-const baseGlossaryIds = [
-  "model",
-  "training",
-  "prompt",
-  "inference",
-  "checkpoint",
-  "seed",
-  "held-out-test-pair",
-  "validation-set",
-  "token",
-  "utf-8-byte",
-  "eos",
-  "archon",
-  "archon-llm",
-  "anchor",
-  "mathcore",
-  "proofgate",
-  "ledger",
-  "g4lo",
-  "morgan",
-  "independent-quantized-model",
-  "blt",
-];
-if (baseGlossary.length !== baseGlossaryIds.length) {
-  throw new Error("Static homepage and interactive glossary term counts do not match.");
-}
-const staticGlossary = [
-  ...baseGlossary.map((entry, index) => ({
-    id: baseGlossaryIds[index],
-    ...entry,
-  })),
-  ...journeyCopyByLocale["en-GB"].extraGlossary,
-];
-const journeyMarker = "<!-- ARCHON_LEARN_JOURNEY_STATIC -->";
-if (landingTemplate.split(journeyMarker).length !== 2) {
-  throw new Error("Static homepage must contain exactly one learning journey marker.");
-}
-landingTemplate = landingTemplate.replace(
-  journeyMarker,
-  renderLearnJourneyStatic(journeyCopyByLocale["en-GB"], staticGlossary),
-);
-const landingDocument = `${html.slice(0, rootContentStart)}\n${landingTemplate}\n${html.slice(rootCloseStart)}`;
-if (!landingDocument.includes("</body>")) {
-  throw new Error("The built homepage body could not be located for local search enhancement.");
-}
-const enhancedLandingDocument = landingDocument.replace(
-  "</body>",
-  '  <script src="site-search.js" defer></script>\n</body>',
-);
-await writeFile(path.join(outputDir, "index.html"), enhancedLandingDocument, "utf8");
 const homepageHtml = await readFile(path.join(outputDir, "index.html"), "utf8");
+if (
+  !homepageHtml.includes('id="why-be-excited-about-archon"') ||
+  !homepageHtml.includes('id="two-tests-two-jobs"') ||
+  !homepageHtml.includes('id="use-archon"') ||
+  !homepageHtml.includes("site-search.js")
+) {
+  throw new Error("The built compact homepage is missing required no-JavaScript content or local search.");
+}
 const builtStyles = homepageHtml.match(/<link[^>]+rel="stylesheet"[^>]*>/g) ?? [];
 const builtScripts = homepageHtml.match(/<script[^>]+type="module"[^>]*><\/script>/g) ?? [];
 if (builtScripts.length === 0) {
@@ -306,6 +198,8 @@ const coreReaderFiles = [
   "evidence/index.html",
   "labs/index.html",
   "math/index.html",
+  "learn/index.html",
+  "support/index.html",
   "manifest.webmanifest",
   "apple-touch-icon.png",
   "favicon.svg",
@@ -315,6 +209,7 @@ const coreReaderFiles = [
   "site-search-index.json",
   "site-shell.js",
   "site-theme.css",
+  "site-portal.css",
   "legal/index.html",
   "models/archon-bpe-manifest.json",
   "assets/runway-msc-bigfoot-decal-144.webp",

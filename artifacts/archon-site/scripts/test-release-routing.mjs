@@ -57,7 +57,7 @@ try {
   }
   assert.ok(ready, `release server did not start: ${stderr}`);
 
-  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse, labsResponse, labsReloadResponse, legalResponse, faviconResponse, mascotResponse, currentSourceManifestResponse] =
+  const [homeResponse, mathResponse, mathFileResponse, researchResponse, evidenceResponse, labsResponse, labsReloadResponse, legalResponse, learnResponse, supportResponse, faviconResponse, mascotResponse, currentSourceManifestResponse] =
     await Promise.all([
       fetch(`${base}/`),
       fetch(`${base}/math/`),
@@ -67,6 +67,8 @@ try {
       fetch(`${base}/labs/`),
       fetch(`${base}/labs/`),
       fetch(`${base}/legal/`),
+      fetch(`${base}/learn/`),
+      fetch(`${base}/support/`),
       fetch(`${base}/favicon.svg`),
       fetch(`${base}/assets/runway-msc-bigfoot-decal-144.webp`),
       fetch(`${base}/evidence/data/2026-12-20-amc-current-source-manifest.v1.json`),
@@ -79,6 +81,8 @@ try {
   assert.equal(labsResponse.status, 200);
   assert.equal(labsReloadResponse.status, 200, "A direct reload of the Device Lab route must return the static page.");
   assert.equal(legalResponse.status, 200, "The legal and privacy disclosure must have a static route.");
+  assert.equal(learnResponse.status, 200, "The dedicated plain-language learning route must serve a static reader.");
+  assert.equal(supportResponse.status, 200, "The sponsorship page must serve a static no-JavaScript reader.");
   const legalNoSlashResponse = await fetch(`${base}/legal`);
   assert.equal(legalNoSlashResponse.status, 200, "The disclosure must also resolve without a trailing slash.");
   assert.equal(faviconResponse.status, 200, "Math guide favicon must resolve on a direct request.");
@@ -107,13 +111,15 @@ try {
   assert.match(homeHtml, /property="og:image:height" content="680"/);
   assert.match(homeHtml, /name="twitter:image" content="https:\/\/archon-llm\.replit\.app\/assets\/runway-msc-bigfoot-social\.webp"/);
   assert.notEqual(homeHtml, await mathResponse.clone().text());
-  const [mathHtml, researchHtml, evidenceHtml, labsHtml, labsReloadHtml, legalHtml] = await Promise.all([
+  const [mathHtml, researchHtml, evidenceHtml, labsHtml, labsReloadHtml, legalHtml, learnHtml, supportHtml] = await Promise.all([
     mathResponse.text(),
     researchResponse.text(),
     evidenceResponse.text(),
     labsResponse.text(),
     labsReloadResponse.text(),
     legalResponse.text(),
+    learnResponse.text(),
+    supportResponse.text(),
   ]);
   assert.match(mathHtml, /Battery is Truth — Resource Budget/);
   assert.match(mathHtml, /rel="icon" type="image\/svg\+xml" href="\.\.\/favicon\.svg"/);
@@ -128,24 +134,26 @@ try {
   assert.match(evidenceHtml, /<h1[^>]*>Research &amp; testing<\/h1>/);
   assert.equal((evidenceHtml.match(/id="round-0[1-7]"/g) ?? []).length, 7);
   const whyIndex = homeHtml.indexOf('id="why-be-excited-about-archon"');
-  const journeyNavIndex = homeHtml.indexOf('class="static-journey-nav"');
+  const journeyNavIndex = homeHtml.indexOf('class="portal-journey-nav"');
   const twoTestsIndex = homeHtml.indexOf('id="two-tests-two-jobs"');
-  const evidenceIndex = homeHtml.indexOf('id="static-evidence"');
-  const journeyNavEnd = homeHtml.indexOf("</nav>", journeyNavIndex);
+  const localDemoIndex = homeHtml.indexOf('id="use-archon"');
+  const journeyNavEnd = homeHtml.indexOf("</section>", journeyNavIndex);
   const journeyNavHtml = homeHtml.slice(journeyNavIndex, journeyNavEnd);
   assert.ok(
-    whyIndex >= 0 && whyIndex < journeyNavIndex && journeyNavIndex < twoTestsIndex,
-    "The no-JavaScript journey follows the research framing and precedes the two-tests explanation.",
+    whyIndex >= 0 && whyIndex < journeyNavIndex && journeyNavIndex < twoTestsIndex && twoTestsIndex < localDemoIndex,
+    "The no-JavaScript journey, example, and two-test explanation follow Why Archon and precede the local demo.",
   );
   assert.equal(
     (journeyNavHtml.match(/<li>/g) ?? []).length,
     5,
     "The no-JavaScript journey keeps all five steps.",
   );
-  assert.ok(
-    evidenceIndex > twoTestsIndex && journeyNavHtml.includes('href="#learn-inspect"'),
-    "The five-step journey keeps its Inspect destination before the later full evidence section.",
-  );
+  assert.ok(journeyNavHtml.includes('href="learn/#journey-inspect"'), "The Inspect step must link to the Learn route.");
+  assert.match(supportHtml, /id="support-the-project"/);
+  assert.match(supportHtml, /<table>/);
+  assert.match(supportHtml, /Research sponsorship supports research and validation, not an equity solicitation/);
+  assert.match(learnHtml, /id="learn-glossary"/);
+  assert.match(learnHtml, /Discover, Understand, One Triangle, Inspect, Experiment/);
   assert.match(labsHtml, /54,096-parameter/);
   assert.match(labsHtml, /Offline model bench/);
   assert.match(labsHtml, /Dynamic Patching · experimental V0\.1/);

@@ -83,27 +83,27 @@ const routeMetadata = {
     title: 'Archon — A language model you can inspect',
     description: 'Archon is an open-source edge AI prototype exploring quantized local inference, inspectable mathematics, and resource limits.',
   },
-  '/evidence/': {
+  '/evidence': {
     title: 'Archon Research & testing',
     description: 'Dated Archon research evidence, methods, downloadable artifacts, and explicit limits.',
   },
-  '/research/': {
+  '/research': {
     title: 'Archon research roadmap',
     description: 'Archon’s seven research rounds, evidence rules, and open architecture questions.',
   },
-  '/labs/': {
+  '/labs': {
     title: 'Archon Device Lab',
     description: 'Manual, bounded Archon model experiments, reproducible CPU references, and iPhone setup notes.',
   },
-  '/learn/': {
+  '/learn': {
     title: 'Learn Archon',
     description: 'A plain-language guide to Archon, model proposals, evidence, mathematics, and human authority.',
   },
-  '/math/': {
+  '/math': {
     title: 'Archon math and evidence guide',
     description: 'Mathematical definitions, worked examples, and bounded interactive calculators for Archon research.',
   },
-  '/support/': {
+  '/support': {
     title: 'Support Archon research',
     description: 'Research sponsorship and technical partnership context for Archon’s proposed model-agnostic architecture.',
   },
@@ -113,12 +113,14 @@ function normalizeRoutePath(pathname: string) {
   const basePath = new URL(import.meta.env.BASE_URL, window.location.origin).pathname;
   const prefix = basePath.endsWith('/') ? basePath : `${basePath}/`;
   if (pathname === basePath || pathname === prefix) return '/';
-  return pathname.startsWith(prefix) ? `/${pathname.slice(prefix.length)}` : pathname;
+  const routePath = pathname.startsWith(prefix) ? `/${pathname.slice(prefix.length)}` : pathname;
+  return routePath.length > 1 ? routePath.replace(/\/+$/, '') : routePath;
 }
 
 function setPageMetadata(pathname: string) {
   const route = routeMetadata[pathname as keyof typeof routeMetadata] ?? routeMetadata['/'];
-  const canonical = new URL(pathname, productionOrigin).href;
+  const canonicalPath = pathname !== "/" && !pathname.endsWith("/") ? `${pathname}/` : pathname;
+  const canonical = new URL(canonicalPath, productionOrigin).href;
   document.title = route.title;
 
   const setMeta = (selector: string, key: string, value: string) => {
@@ -540,7 +542,7 @@ function Mark() {
   );
 }
 
-type MainPage = "home" | "learn" | "evidence" | "labs" | "math";
+type MainPage = "home" | "learn" | "evidence" | "labs" | "math" | "support";
 
 function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; sticky?: boolean }) {
   const { language } = useAccessibilityPreferences();
@@ -586,7 +588,7 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
       <a href={evidencePageUrl} aria-current={currentPageLabel === "evidence" ? "page" : undefined}>{routeText.evidence}</a>
       <a href={labsPageUrl} aria-current={currentPageLabel === "labs" ? "page" : undefined}>{routeText.labs}</a>
       <a href={mathReferenceUrl} aria-current={currentPageLabel === "math" ? "page" : undefined}>{routeText.math}</a>
-      <a href={supportPageUrl}>{routeText.support}</a>
+      <a href={supportPageUrl} aria-current={currentPageLabel === "support" ? "page" : undefined}>{routeText.support}</a>
     </>
   );
 
@@ -641,7 +643,7 @@ function RouteFooter({ currentPage }: { currentPage: MainPage }) {
         <a className="footer-link min-h-11" href={evidencePageUrl} aria-current={currentPage === "evidence" ? "page" : undefined}>{text.evidence}</a>
         <a className="footer-link min-h-11" href={labsPageUrl} aria-current={currentPage === "labs" ? "page" : undefined}>{text.labs}</a>
         <a className="footer-link min-h-11" href={mathReferenceUrl} aria-current={currentPage === "math" ? "page" : undefined}>{text.math}</a>
-        <a className="footer-link min-h-11" href={supportPageUrl}>{text.support}</a>
+        <a className="footer-link min-h-11" href={supportPageUrl} aria-current={currentPage === "support" ? "page" : undefined}>{text.support}</a>
         <a className="footer-link min-h-11" href={`${import.meta.env.BASE_URL}legal/`}>Research &amp; privacy limits</a>
       </nav>
     </footer>
@@ -668,10 +670,96 @@ function LearnPage() {
         <LearnJourney
           {...learnContent}
           language={language}
-          links={{ lab: `${labsPageUrl}#device-study`, math: mathReferenceUrl, evidence: evidencePageUrl }}
+          links={{ lab: `${labsPageUrl}#device-study`, math: mathReferenceUrl, evidence: evidencePageUrl, demo: `${import.meta.env.BASE_URL}#use-archon` }}
         />
       </main>
       <RouteFooter currentPage="learn" />
+    </div>
+  );
+}
+
+function SupportPage() {
+  const { language } = useAccessibilityPreferences();
+  const routeText = siteRouteCopy[language];
+  return (
+    <div className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
+      <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{routeText.skip}</a>
+      <RouteHeader currentPage="support" />
+      <main id="main" tabIndex={-1} className="static-reader portal-support">
+        <header className="portal-page-intro">
+          <p className="font-code text-[13px] uppercase tracking-[.14em]">Research sponsorship · strategic technical partnerships</p>
+          <h1>Support the Project</h1>
+          <p>Archon is research in progress. This page invites support for research and validation, not investment or equity. No checkout, payment flow, funding target, or contact channel is offered here. This site does not process or accept payments.</p>
+          <p>The detailed sponsorship copy is currently in English. Shared navigation and accessibility controls can change language; this does not claim that every detailed page is translated.</p>
+        </header>
+        <section id="support-the-project" aria-labelledby="complementing-intelligence-title">
+          <h2 id="complementing-intelligence-title">Complementing Intelligence, Not Competing With It</h2>
+          <p>Archon's thesis does not depend on outperforming established open-weight models like Qwen or Llama. Instead, it treats those models as interchangeable proposal layers—shifting the proposition from competing with foundation-model labs to building complementary infrastructure that makes their outputs usable and accountable.</p>
+          <p>A quantized language model paired with a JSON schema validator can enforce syntax, but structural validity alone does not establish mathematical correctness, execution authority, resource efficiency, or reproducibility. Archon investigates the deterministic infrastructure around probabilistic models:</p>
+          <ul>
+            <li><strong>Deterministic validation (MathCore):</strong> Mathematical verification of proposed outputs before execution.</li>
+            <li><strong>Explicit human authority (ProofGate):</strong> Clear boundaries separating model proposals from authorized actions.</li>
+            <li><strong>Replayable evidence (Ledger):</strong> Append-only, independently auditable execution records.</li>
+            <li><strong>Resource-aware execution:</strong> Bounded compute and energy budgets for consumer hardware.</li>
+            <li><strong>Modular skill cartridges:</strong> Specialized capabilities that swap in without retraining the base model.</li>
+            <li><strong>Offline-first deployment:</strong> Local inference without cloud dependence.</li>
+          </ul>
+          <ul aria-label="Evidence status qualifications">
+            <li>Schema validation checks structure; it does not establish that a claim is true.</li>
+            <li>MathCore checks specified contracts, not arbitrary truth.</li>
+            <li>Ledger audit and replay depend on the implemented storage and verification.</li>
+            <li>Local compute still consumes energy; resource budgets require measurements.</li>
+            <li>Cartridges and external integrations remain research targets unless verified.</li>
+            <li>A browser label does not authenticate human authority; offline behavior is not a claim about every route or integration.</li>
+          </ul>
+          <p>Within this architecture, existing open-weight models are potential participants rather than competitors. Archon's experimental model provides a controlled testbed for studying these principles at the architecture and learning levels, while G4LO and Anchor explore their application at the runtime and governance levels.</p>
+          <p>The opportunity is not necessarily owning the largest model—it is building the verification and execution infrastructure that makes intelligence from multiple providers more reliable, auditable, and deployable. We welcome research sponsorship and strategic partnerships to investigate, validate, and develop these possibilities.</p>
+          <p>We also welcome technical partnerships for focused research and validation.</p>
+        </section>
+        <section id="model-agnostic-architecture-title" aria-labelledby="architecture-title">
+          <h2 id="architecture-title">Proposed Model-Agnostic Architecture</h2>
+          <p><strong>Status:</strong> Proposed research architecture, not a claim of completed third-party integrations.</p>
+          <div className="table-scroll support-architecture-scroll" role="region" aria-label="Proposed architecture table; scroll horizontally if needed" tabIndex={0}>
+            <table>
+              <caption>Proposed layers, roles, and components or targets</caption>
+              <thead><tr><th scope="col">Layer</th><th scope="col">Role</th><th scope="col">Components / Targets</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Model Layer</th><td>Probabilistic proposal generation</td><td>Open-weight models (Qwen, Llama), Archon experimental models</td></tr>
+                <tr><th scope="row">Governance &amp; Runtime Layer</th><td>Validation, authority, and accounting</td><td>G4LO, Anchor, MathCore, ProofGate, Ledger, resource budgets</td></tr>
+                <tr><th scope="row">Application Layer</th><td>Local execution environments</td><td>Edge apps, agentic systems, interactive simulations, offline workflows</td></tr>
+              </tbody>
+            </table>
+            <p>Scroll horizontally to view all three architecture columns.</p>
+          </div>
+          <ul>
+            <li>JSON schema validation is structural; it does not establish that a claim is true.</li>
+            <li>Ledger audit and replay depend on persistent records and tested implementation.</li>
+            <li>Resource and energy budgets require defined hardware inputs and actual measurements.</li>
+            <li>External integrations and modular cartridges are research targets unless verified in a tested integration.</li>
+          </ul>
+        </section>
+        <section id="support-project-wedge-title" aria-labelledby="wedge-title">
+          <h2 id="wedge-title">Where the Wedge Exists</h2>
+          <p>If external models can integrate cleanly into this governance layer, every improvement in upstream open-weight intelligence strengthens the ecosystem rather than obsoleting it.</p>
+          <p>Any durable moat would come from validated mathematical contracts, reusable runtime integrations, accumulated experimental evidence, and developer adoption—not from owning a standalone schema validator or a single open-source model. Those advantages remain research hypotheses until benchmarked against existing agentic harnesses and validation frameworks.</p>
+          <p><strong>Don't compete with the intelligence layer. Build the infrastructure that makes intelligence accountable, deployable, and more valuable.</strong></p>
+          <p>Research sponsorship supports research and validation, not an equity solicitation. This is a technical-partnership invitation, not an investment opportunity. This site does not process or accept payments.</p>
+        </section>
+        <section id="support-portfolio-audit-card" aria-labelledby="support-evidence-title">
+          <h2 id="support-evidence-title">Engineering evidence, not a commercial thesis</h2>
+          <p>The 17 December 2026 portfolio test-count audit reports selected isolated test-suite executions. These counts are supporting engineering evidence only; they do not establish unique coverage, model accuracy, or commercial readiness.</p>
+          <nav className="support-project-links" aria-label="Read supporting research">
+            <a href={`${evidencePageUrl}#portfolio-test-count-audit`}>Read the portfolio audit</a>
+            <a href={`${evidencePageUrl}#december-20-public-portal-consolidation`}>Read the latest dated checkpoint</a>
+            <a href={mathReferenceUrl}>Inspect the math guide</a>
+            <a href={`${labsPageUrl}#benchmark-lab`}>Open the Device Lab</a>
+          </nav>
+        </section>
+        <aside className="portal-support-contact-note" role="note">
+          <p><strong>Contact:</strong> No contact details are supplied on this page. Use only channels published in a verified project source; no address or payment link is invented here.</p>
+        </aside>
+      </main>
+      <RouteFooter currentPage="support" />
     </div>
   );
 }
@@ -2460,17 +2548,17 @@ function AppContent() {
     "amdahl-explorer",
     "efficiency-calculator-title",
   ]);
-  const legacyEvidenceHashes = new Set([
-    "current-home-research",
-    "current-home-research-detail",
-    "current-home-research-title",
-    "current-inference-profile-title",
-    "december-16-host-drift-summary",
-    "research-infographic-placement",
-    "hybrid-seed-infographic",
-    "consolidation-checkpoint-2026-12-15",
-    "static-evidence",
-  ]);
+  const legacyEvidenceDestinations: Record<string, string> = {
+    "current-home-research": `${evidencePageUrl}#december-20-runtime-overhead`,
+    "current-home-research-detail": `${evidencePageUrl}#december-20-runtime-overhead`,
+    "current-home-research-title": `${evidencePageUrl}#december-20-runtime-overhead`,
+    "current-inference-profile-title": `${evidencePageUrl}#current-inference-profile-title`,
+    "december-16-host-drift-summary": `${evidencePageUrl}#december-16-correctness-audit`,
+    "research-infographic-placement": `${evidencePageUrl}#research-infographic-placement`,
+    "hybrid-seed-infographic": `${evidencePageUrl}#hybrid-seed-infographic`,
+    "consolidation-checkpoint-2026-12-15": `${evidencePageUrl}#consolidation-checkpoint-2026-12-15`,
+    "static-evidence": `${evidencePageUrl}#static-evidence`,
+  };
   const legacyLearnHash =
     currentHash === "plain-language" || currentHash.startsWith("journey-");
   const legacyDestination =
@@ -2482,8 +2570,8 @@ function AppContent() {
           ? `${supportPageUrl}#${currentHash}`
           : legacyMathHashes.has(currentHash)
             ? `${mathReferenceUrl}#${currentHash}`
-            : legacyEvidenceHashes.has(currentHash)
-              ? `${evidencePageUrl}#${currentHash === "static-evidence" ? "historical-baseline" : "december-20-runtime-overhead"}`
+          : legacyEvidenceDestinations[currentHash]
+            ? legacyEvidenceDestinations[currentHash]
               : currentHash === "research"
                 ? evidencePageUrl
                 : currentHash === "morgan-field-notes"
@@ -2502,6 +2590,7 @@ function AppContent() {
   }
   if (isResearchPage) return <ResearchPage />;
   if (currentPath === "/learn") return <LearnPage />;
+  if (currentPath === "/support") return <SupportPage />;
   if (currentPath === "/math") {
     return (
       <div className="portal-math-tools">
@@ -2537,9 +2626,14 @@ function AppContent() {
         <main id="main" tabIndex={-1}>
           <section className="portal-home-hero mx-auto max-w-[1120px] px-5 py-8 md:px-12 md:py-12" aria-labelledby="hero-title" data-testid="home-hero">
             <p className="home-kicker font-code"><span aria-hidden="true" />{text.badge}</p>
-            <h1 id="hero-title" className="hero-title">{learnContent.copy.tagline}</h1>
+            <h1 id="hero-title" className="hero-title">A language model you can inspect.</h1>
             <p className="home-positioning" data-testid="home-positioning">{presentation.positioning}</p>
             <p className="home-subtitle" data-testid="home-subtitle">{presentation.subtitle}</p>
+            <div className="portal-home-status" aria-label="Latest research status" data-testid="home-latest-status">
+              <p className="font-code text-[13px] uppercase tracking-[.14em]">Latest checkpoint · 20 December 2026</p>
+              <p className="mt-1 text-sm leading-5">Runtime-overhead work remains synthetic; AMC-001-OF-001 is proposed and unapproved. No candidate training or evaluation has run.</p>
+              <a className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${evidencePageUrl}#december-20-public-portal-consolidation`}>Read the dated checkpoint</a>
+            </div>
             <nav className="portal-home-actions" aria-label="Primary actions">
               <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>Try local demo</a>
               <a className="portal-secondary-action" href={`${evidencePageUrl}#december-20-runtime-overhead`}>Read evidence</a>
@@ -2563,18 +2657,15 @@ function AppContent() {
             </header>
             <div className="why-archon-cards mt-5">
               <article className="why-archon-card" data-testid="why-archon-card-flight-recorder">
-                <p className="why-archon-number">01</p>
-                <h3>AI With a Flight Recorder</h3>
+                <h3>01 — AI With a Flight Recorder</h3>
                 <p>Imagine an offline AI assistant whose decisions can be inspected, replayed and challenged. From field inspections to remote research, Archon aims to make AI accountable rather than mysterious.</p>
               </article>
               <article className="why-archon-card" data-testid="why-archon-card-ownership">
-                <p className="why-archon-number">02</p>
-                <h3>Intelligence You Can Own</h3>
+                <h3>02 — Intelligence You Can Own</h3>
                 <p>Imagine downloading specialized AI cartridges like classic video games. A magical companion, mathematics tutor or accessibility assistant that runs locally, respects defined rules and requires no per-token cloud fees.</p>
               </article>
               <article className="why-archon-card" data-testid="why-archon-card-bytes">
-                <p className="why-archon-number">03</p>
-                <h3>Intelligence Without a Tokenizer Tax</h3>
+                <h3>03 — Intelligence Without a Tokenizer Tax</h3>
                 <p>Imagine AI that reads languages, mathematics, code and structured data directly as bytes, dynamically allocating computational resources according to information complexity rather than a fixed vocabulary.</p>
               </article>
             </div>
@@ -2590,10 +2681,10 @@ function AppContent() {
             </div>
             <ul className="why-archon-caveats mt-3" aria-label="Important research caveats">
               <li>Bit-exact replay across hardware is unproven.</li>
-              <li>Local computation still consumes energy.</li>
+              <li>Local compute still consumes energy.</li>
               <li>UTF-8 byte lengths differ by script.</li>
               <li>Critical applications require independent validation.</li>
-              <li>We do not claim cloud systems structurally cannot implement similar features.</li>
+              <li>No claim is made that cloud systems structurally cannot implement similar features.</li>
             </ul>
             <nav className="why-archon-links mt-4 flex flex-wrap gap-3" aria-label="Explore Archon research">
               <a href={learnPageUrl}>Start the plain-language guide</a>
@@ -2601,6 +2692,17 @@ function AppContent() {
               <a href={`${labsPageUrl}#benchmark-lab`}>Open the model and benchmark labs</a>
               <a href={mathReferenceUrl}>Inspect the math guide</a>
             </nav>
+          </section>
+
+          <section id="learn-journey" className="portal-journey-nav mx-auto max-w-[1120px] px-5 py-3 md:px-12" aria-label="Five-step learning journey">
+            <ol>
+              <li><a href={`${learnPageUrl}#journey-discover`}>Discover</a></li>
+              <li><a href={`${learnPageUrl}#journey-understand`}>Understand</a></li>
+              <li><a href={`${learnPageUrl}#journey-experiment`}>One Triangle</a></li>
+              <li><a href={`${learnPageUrl}#journey-inspect`}>Inspect</a></li>
+              <li><a href={`${learnPageUrl}#journey-launch`}>Experiment</a></li>
+            </ol>
+            <a className="portal-journey-example" href={`${mathReferenceUrl}#g4lo-math`}>Try the 3–4–5 example</a>
           </section>
 
           <section id="two-tests-two-jobs" className="mx-auto my-4 max-w-[1120px] scroll-mt-8 px-5 md:px-12" aria-labelledby="two-tests-two-jobs-title">
@@ -2612,15 +2714,6 @@ function AppContent() {
                 <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#use-archon" onClick={focusTextDemo}>Try the local text generator</a>
                 <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${mathReferenceUrl}#g4lo-math`}>Try the 3–4–5 example</a>
               </nav>
-            </div>
-          </section>
-
-          <section className="portal-home-status mx-auto my-4 max-w-[1120px] px-5 md:px-12" aria-labelledby="latest-status-title" data-testid="home-latest-status">
-            <div className="border border-morgan-cyan/60 bg-morgan-panel p-4 sm:p-5">
-              <p className="font-code text-[13px] uppercase tracking-[.14em] text-morgan-yellow">Latest checkpoint · 20 December 2026</p>
-              <h2 id="latest-status-title" className="mt-1 text-xl font-bold">Portal consolidation is in review.</h2>
-              <p className="mt-2 leading-6 text-morgan-muted">The runtime-overhead work remains synthetic; AMC-001-OF-001 is proposed and unapproved. No candidate training or evaluation has run.</p>
-              <a className="mt-2 inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#december-20-public-portal-consolidation`}>Read the dated checkpoint</a>
             </div>
           </section>
 
@@ -2638,7 +2731,7 @@ function AppContent() {
               )}
             </div>
             <p className="mt-3 text-sm leading-6 text-morgan-muted" data-testid="offline-shell-readiness">
-              Offline shell: {offlineShellReadiness.label}. Model files are separate, user-triggered downloads and are not automatically cached.
+              Offline shell: {offlineShellReadiness}. Model files are separate, user-triggered downloads and are not automatically cached.
             </p>
           </section>
         </main>
@@ -2776,7 +2869,7 @@ function AppContent() {
         <LearnJourney
           {...learnContent}
           language={language}
-          links={{ lab: `${labsPageUrl}#device-study`, math: mathReferenceUrl, evidence: evidencePageUrl }}
+          links={{ lab: `${labsPageUrl}#device-study`, math: mathReferenceUrl, evidence: evidencePageUrl, demo: "#use-archon" }}
           onLaunchDemo={focusTextDemo}
         />
         <HomeG4loCalculatorGate />

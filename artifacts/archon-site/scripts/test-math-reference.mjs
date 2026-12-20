@@ -82,7 +82,11 @@ assert.match(html, /id="dynamic-ragged-tensors-title">Dynamic-length ragged tens
 const glossaryEntries = [...glossary.matchAll(/^- \*\*(.+?):\*\* (.+)$/gm)].map(
   ([, term, definition]) => ({ term, definition }),
 );
-const htmlGlossaryEntries = [...html.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map(
+const glossaryStart = html.indexOf('<section id="glossary"');
+const glossaryEnd = html.indexOf("</section>", glossaryStart);
+assert.ok(glossaryStart >= 0 && glossaryEnd > glossaryStart, "The canonical glossary section must remain present.");
+const glossarySection = html.slice(glossaryStart, glossaryEnd);
+const htmlGlossaryEntries = [...glossarySection.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map(
   ([, term, definition]) => ({ term, definition }),
 );
 assert.ok(glossaryEntries.length >= 18, "Canonical glossary should include the required core terms.");
