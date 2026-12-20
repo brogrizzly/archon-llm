@@ -110,7 +110,8 @@ try {
   ]);
   assert.match(mathHtml, /Battery is Truth — Resource Budget/);
   assert.match(mathHtml, /rel="icon" type="image\/svg\+xml" href="\.\.\/favicon\.svg"/);
-  assert.match(mathHtml, /href="#accessibility-controls">Aa Access/);
+  assert.match(mathHtml, /<details class="static-accessibility-settings">[\s\S]*?<summary class="access-link" aria-label="Aa Access/);
+  assert.match(mathHtml, /id="accessibility-controls"/, "The existing full accessibility-controls anchor must remain available.");
   assert.match(researchHtml, /Seven research rounds/);
   assert.match(evidenceHtml, /Seven research rounds/);
   assert.notEqual(researchHtml, evidenceHtml, "Research and Evidence must remain distinct static routes.");

@@ -139,6 +139,7 @@
         <summary>All dated checkpoints · newest first</summary>
         <nav aria-label="Dated checkpoints, newest first">
           <ol class="grid">
+            <li><a href="#day-mode-accessibility-2026-12-20">20 December · day-mode contrast and settings</a></li>
             <li><a href="#december-19-research-and-testing">19 December · Quantum Needle research checkpoint</a></li>
             <li><a href="#archon-micro-correctness-tuning-2026-12-19">19 December · Archon Micro correctness proposal</a></li>
             <li><a href="#site-theme-disclosure-2026-12-19">19 December · theme and disclosure accessibility</a></li>
@@ -160,6 +161,25 @@
           </ol>
         </nav>
       </details>
+      <section id="day-mode-accessibility-2026-12-20" class="panel" aria-labelledby="day-mode-accessibility-title">
+        <p class="kicker">20 December 2026 · accessibility correction · workspace only</p>
+        <h2 id="day-mode-accessibility-title">Day-mode text and settings placement</h2>
+        <p>The Light / Day and Dark / Low-glare choices now sit inside the existing Aa Access settings on the homepage and static route headers. The day accent changed to dark gold <code>#4d4310</code> on off-white <code>#f2f0e8</code>; its computed WCAG contrast ratio is 8.66:1. Local preference, system preference, low-glare mode, and the static no-JavaScript system-theme fallback remain in place.</p>
+        <p>Verification: the site test suite passed, including 69 theme/accessibility assertions; typecheck, build, and offline-package integrity passed. The PWA browser run passed its four-route JavaScript/no-JavaScript layout checks at 390px and 1440px and theme interaction checks, then failed later on an unrelated model-demo assertion that expected exactly 16 generated tokens when generation stopped at 8. No prompt or generated text is retained here. <a href="../#accessibility-settings">Open Aa Access on the homepage</a>. The dated source record is <code>docs/research/2026-12-20-day-mode-accessibility-correction.md</code>; source hash manifest SHA-256: <code>8e7ea5ccb8cf16ac393abb4c6a6fab62849a4645f182f1a615b7d327c3273786</code>.</p>
+        <details class="panel">
+          <summary>Show contrast calculation, changed paths, and detailed test results</summary>
+          <p>For sRGB relative luminance values <code>L(#4d4310) = 0.056295</code> and <code>L(#f2f0e8) = 0.870236</code>, <code>CR = (0.870236 + 0.05) / (0.056295 + 0.05) = 8.66:1</code>. This is a color-contrast calculation, not a model or device measurement. The preference input remains the existing theme value; the output remains the existing theme CSS variables and persisted accessibility preference.</p>
+          <p>Changed source paths: <code>src/components/accessibility-settings.tsx</code>, <code>src/index.css</code>, <code>public/site-theme.css</code>, the static landing template, and static Evidence, Labs, Math, and Legal headers. Regression coverage remains in the existing accessibility, no-JavaScript, release-route, and PWA browser tests. Exact source hashes are in <code>docs/research/artifacts/2026-12-20-day-mode-accessibility-manifest.json</code>.</p>
+          <ul>
+            <li><code>pnpm --filter @workspace/archon-site run test</code> — passed, including 69 theme/accessibility assertions.</li>
+            <li><code>pnpm --filter @workspace/archon-site run typecheck</code> — passed.</li>
+            <li><code>PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build</code> — passed.</li>
+            <li><code>pnpm --filter @workspace/archon-site run package:offline</code> — ZIP integrity passed.</li>
+            <li><code>pnpm --filter @workspace/archon-site run test:pwa</code> — four routes passed JavaScript and no-JavaScript layout checks at 390px and 1440px; theme selection checks passed. The later suite step failed because its unrelated model-demo assertion expected exactly 16 generated tokens but observed early EOS at 8.</li>
+          </ul>
+        </details>
+        <p>Review-branch HEAD at test time: <code>d4636e85c97bad2173c1f5853b75535c6b8563f3</code>; build identity: <code>d4636e85c97b-dirty</code>. This workspace correction was not pushed, merged, or published. Physical iPhone review remains untested.</p>
+      </section>
       <section id="december-19-research-and-testing" class="panel" aria-labelledby="quantum-needle-title">
         <p class="kicker">19 December 2026 · active research and testing checkpoint</p>
         <h2 id="quantum-needle-title">Quantum Needle of Edge AI</h2>

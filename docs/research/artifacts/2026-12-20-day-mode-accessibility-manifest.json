@@ -1,0 +1,23 @@
+{
+  "schema": "archon-source-hash-manifest-v1",
+  "date": "2026-12-20",
+  "purpose": "Day-mode contrast and Accessible settings placement correction",
+  "files": {
+    "artifacts/archon-site/src/components/accessibility-settings.tsx": "f36b0c451b33617c3595c9ae7427f43bb3c4be9c83d6b0294bdf7efc4cc430a7",
+    "artifacts/archon-site/src/index.css": "a27eb0149ad3f0167850fd908ff78ccf9458fc0a3b0f4409ba19dd3301aa9105",
+    "artifacts/archon-site/public/site-theme.css": "da0ebfc90e13ad284489ffabce3e7a2cc32736cb39a73a46bf452856b94b54df",
+    "artifacts/archon-site/scripts/landing-page-template.html": "9c013b5377258daae4ac738510a89b9643b13587936c1528e6245337dfcd4af4",
+    "artifacts/archon-site/public/labs/index.html": "0bf5e6f2a39ca34a49ea566da1f1b9eb69e810416b75eae14be916db1f8e7589",
+    "artifacts/archon-site/public/math/index.html": "a1f20583cc5057897ceed4e3d28160084fe12df4eb076abb66f563dac26bd9ef",
+    "artifacts/archon-site/public/legal/index.html": "c05d5da933ae893bc0332d1ea9fe9f10ab62fdd4c08e28c80c8af84d0264a6b7",
+    "artifacts/archon-site/scripts/test-theme-accessibility.mjs": "eb5935bc1d42cc0aedcd9793a6b5e8557586a473fcf05cc1738203bedffb55de",
+    "artifacts/archon-site/scripts/test-learn-journey.mjs": "510ca01c76bf90e6c4e4cb5cbf0aa91fcbaa1edd4d5967d05d44c2345f4e5391",
+    "artifacts/archon-site/scripts/test-pwa-preview.mjs": "ef2a357315c6abfb25332fe43b924ab58ad043001d54fc02cddfebaa314f8b86",
+    "artifacts/archon-site/scripts/test-release-routing.mjs": "b9a03673f735d240f1b4f3af6ad195187faa796053a45579143a0d700c9f334b",
+    "artifacts/archon-site/scripts/test-release-static.mjs": "b63c59fe9d47a5dfd5989ae2a49c2284057a965e2255d9f91308e3c95dd837b7"
+  },
+  "notes": [
+    "The Evidence page is excluded to avoid a self-referential hash.",
+    "The markdown report is excluded; its contents identify this manifest and its externally calculated SHA-256."
+  ]
+}

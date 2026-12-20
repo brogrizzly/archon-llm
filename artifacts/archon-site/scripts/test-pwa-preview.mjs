@@ -2198,6 +2198,11 @@ try {
     () => jsLegalPage.evaluate(`document.querySelector('[data-static-theme-toggle]')?.hidden === false`),
     "static route theme toggle enabled",
   );
+  await jsLegalPage.evaluate(`document.querySelector('.static-accessibility-settings > summary').click()`);
+  await waitFor(
+    () => jsLegalPage.evaluate(`document.querySelector('.static-accessibility-settings')?.open === true`),
+    "theme choices opened from Aa Access settings",
+  );
   await jsLegalPage.evaluate(`document.querySelector('[data-static-theme-toggle] input[value="day"]').click()`);
   await waitFor(
     () => jsLegalPage.evaluate(`document.documentElement.dataset.theme === 'day'`),
@@ -3456,6 +3461,7 @@ try {
     mathOptions: [...document.querySelectorAll('#site-math-display option')].map((option) => option.value),
     themeNames: [...document.querySelectorAll('[data-testid="site-theme-toggle"] label span')].map((label) => label.textContent.trim()),
     themeTargetHeights: [...document.querySelectorAll('[data-testid="site-theme-toggle"] label')].map((label) => Math.round(label.getBoundingClientRect().height)),
+    themeInsideSettings: document.querySelector('[data-testid="site-theme-toggle"]')?.closest('.accessibility-settings') !== null,
     savedPreferences: localStorage.getItem('archon-accessibility-preferences-v1')
   })`);
   assert.equal(accessibilityControls.languageCount, 7);
@@ -3463,6 +3469,7 @@ try {
   assert.ok(accessibilityControls.mathOptions.includes("words"));
   assert.deepEqual(accessibilityControls.themeNames, ["Light / Day", "Dark / Low-glare"]);
   assert.ok(accessibilityControls.themeTargetHeights.every((height) => height >= 44));
+  assert.equal(accessibilityControls.themeInsideSettings, true, "Theme controls must be inside Aa Access settings.");
   const originalPreferences = accessibilityControls.savedPreferences;
   const systemPreferenceRecord = (() => {
     try {
