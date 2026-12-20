@@ -1,0 +1,136 @@
+{
+  "schema": "archon.december-20-consolidation-manifest.v2",
+  "recorded_at_utc": "2026-12-20T16:14:51Z",
+  "self_hash_omitted": true,
+  "source": {
+    "branch": "review/dec19-research-testing-work",
+    "implementation_commit": "b825be0fc6995dd1545b89c39a1d69e38b3bba9f",
+    "tested_site_build_identity": "b825be0fc699-clean",
+    "tested_site_build_at_utc": "2026-12-20T16:13:58.301Z",
+    "site_build_info_sha256": "a64628a5bfb3b2ac497d6257a89b7d7f1f49140ccd06c971959167db39ec7685",
+    "site_artifact_manifest_sha256": "cb83216db5d3ac8f8fa06639d231df425f26fdd776b9d560a6b182e01bf7e639"
+  },
+  "verification": {
+    "focused_python_tests": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 ./.pythonlibs/bin/python -m unittest archon.tests.test_micro_training_runner archon.tests.test_micro_overfit_review archon.tests.test_resource_accounting archon.tests.test_supervisor_portability_and_math -v",
+      "passed": 37,
+      "failed": 0
+    },
+    "root_build": {
+      "command": "PORT=8081 BASE_PATH=/__mockup pnpm run build",
+      "source_commit": "5933c21c211f830691a00b54e8da832036c108f1",
+      "working_tree_dirty": true,
+      "python_tests_passed": 201,
+      "python_tests_failed": 0,
+      "anchor_typescript_tests_passed": 21,
+      "inference_typescript_tests_passed": 130,
+      "result": "passed"
+    },
+    "site_commands": [
+      "pnpm --filter @workspace/archon-site run test",
+      "pnpm --filter @workspace/archon-site run typecheck",
+      "PORT=8081 BASE_PATH=/ pnpm --filter @workspace/archon-site run build",
+      "pnpm --filter @workspace/archon-site run test:release-routing",
+      "pnpm --filter @workspace/archon-site run package:offline"
+    ],
+    "site_test_scripts_passed": 15,
+    "release_routing": "passed",
+    "offline_package": {
+      "files": 29,
+      "bytes": 6869748,
+      "sha256": "28ff93b16998181ba3351255e52ec5e68302f3e0a67637b62fb887057e66b752",
+      "physical_iphone_installation": "not_tested"
+    },
+    "amc_candidate_optimizer_steps": 0,
+    "amc_candidate_generation_calls": 0,
+    "amc_candidate_scores": 0,
+    "heldout_test_used": false
+  },
+  "files": {
+    "report": {
+      "path": "docs/research/2026-12-20-consolidation-update.md",
+      "bytes": 11733,
+      "sha256": "ac147580ed3a0c3727fb18a2ff172e76396ac8409a93a3a255c39b01b1e2d908"
+    },
+    "current_source_manifest": {
+      "path": "docs/research/artifacts/2026-12-20-amc-001/current-source-manifest.v1.json",
+      "bytes": 924,
+      "sha256": "6316b8a35576009e162b5637e0751b5b0427b68aeb44f7459a9d023d29002bc4"
+    },
+    "public_current_source_manifest": {
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-20-amc-current-source-manifest.v1.json",
+      "bytes": 924,
+      "sha256": "6316b8a35576009e162b5637e0751b5b0427b68aeb44f7459a9d023d29002bc4"
+    },
+    "current_micro_correctness_source": {
+      "path": "archon/micro_correctness.py",
+      "bytes": 9311,
+      "sha256": "efd056609fffc84609b94bb5cdd33792bfaa8962ed261ca0ef1f2cb98ee892e9"
+    },
+    "public_runtime_overhead_data": {
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-20-framework-overhead.json",
+      "bytes": 15205,
+      "sha256": "67df0b1a07d16076f34b4457357d302aeeaa0e1bf61d31aec98371651de18698"
+    },
+    "public_synthetic_math_data": {
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-20-synthetic-math-equivalence.json",
+      "bytes": 1920,
+      "sha256": "9bbf227fcbac7da777d114ee83b9c6f1c0dec2be6fbe884b2093dff90cd8e5a0"
+    },
+    "evidence_page_no_javascript": {
+      "path": "artifacts/archon-site/public/evidence/index.html",
+      "bytes": 143107,
+      "sha256": "e778ff3de9bce931c0fa2ed96756df556a5a9d6e73fd688272c8b20b170ff582"
+    },
+    "evidence_component": {
+      "path": "artifacts/archon-site/src/components/runtime-overhead-checkpoint.tsx",
+      "bytes": 11409,
+      "sha256": "b045a49e473b939c5e1220beda3a27b64f6a32baebc35ac0f6aeb03387f7fe00"
+    },
+    "runtime_evidence_test": {
+      "path": "artifacts/archon-site/scripts/test-runtime-overhead-checkpoint.mjs",
+      "bytes": 8987,
+      "sha256": "5728e0440c26d12b470492d774a02ff7a4c8d0ef9d05775783bfe392c1c97c81"
+    },
+    "routing_evidence_test": {
+      "path": "artifacts/archon-site/scripts/test-release-routing.mjs",
+      "bytes": 14090,
+      "sha256": "5fe49973cf00b25f54048069c54cbbc0ac09694ec8af8a7e028855e037c339d9"
+    },
+    "build_info": {
+      "path": "artifacts/archon-site/dist/public/build-info.json",
+      "bytes": 768,
+      "sha256": "a64628a5bfb3b2ac497d6257a89b7d7f1f49140ccd06c971959167db39ec7685"
+    },
+    "built_artifact_manifest": {
+      "path": "artifacts/archon-site/dist/public/artifact-manifest.json",
+      "bytes": 11204,
+      "sha256": "cb83216db5d3ac8f8fa06639d231df425f26fdd776b9d560a6b182e01bf7e639"
+    },
+    "immutable_december_19_amc_manifest": {
+      "path": "docs/research/artifacts/2026-12-19-amc-001/sha256-manifest.json",
+      "bytes": 2425,
+      "sha256": "1232684387ee3d7cac1cbd8c5938ebfc3a0077403a137a3d5ad155f58bd32e2f"
+    },
+    "immutable_december_16_show_work_manifest": {
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-16-show-your-work-manifest.json",
+      "bytes": 6300,
+      "sha256": "a7a05c01d96c4e80553092432e56aeff0f5c50024caa35f079b0d5657d3195f7"
+    },
+    "immutable_december_16_int8_audit": {
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-16-int8-drift-audit.json",
+      "bytes": 308137,
+      "sha256": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05"
+    },
+    "immutable_eleven_seed_results": {
+      "path": "artifacts/archon-site/public/evidence/data/2026-12-13-eleven-seed-validation-results.json",
+      "bytes": 52043,
+      "sha256": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4"
+    }
+  },
+  "reference_only": {
+    "supervisor_source_commit": "0235830a19854c449ff25c91013191ca77d60688",
+    "reported_local_synthetic_tests": "16/16; not rerun in this consolidation",
+    "historical_environment_test_result": "9/16; seven child startup failures, not OOM"
+  }
+}
