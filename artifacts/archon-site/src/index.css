@@ -1583,7 +1583,7 @@ html[data-text-size="large"] .archon-site :where(button, a, input, select, texta
 /* Day and low-glare modes share the existing accessibility preference owner. */
 html[data-theme="day"] {
   color-scheme: light;
-  --color-morgan-cyan: #075e68;
+  --color-morgan-cyan: #004b59;
   --morgan-page: #f2f0e8;
   --morgan-panel: #faf8f1;
   --morgan-ink: #242a27;
@@ -1605,7 +1605,7 @@ html[data-theme="day"] .archon-site {
   --c64-black: #f2f0e8;
   --c64-white: #242a27;
   --c64-red: #873c35;
-  --c64-cyan: #075e68;
+  --c64-cyan: #004b59;
   --c64-purple: #654274;
   --c64-green: #426d36;
   --c64-blue: #e3e0ee;
@@ -1812,7 +1812,7 @@ html[data-theme="low-glare"][data-high-contrast="high"] .archon-site {
     --morgan-line: #aeb4ad;
     --c64-black: #f2f0e8;
     --c64-white: #242a27;
-    --c64-cyan: #075e68;
+    --c64-cyan: #004b59;
     --c64-blue: #e3e0ee;
     --c64-yellow: #4d4310;
     color-scheme: light;

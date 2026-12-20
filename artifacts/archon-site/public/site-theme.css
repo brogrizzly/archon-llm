@@ -16,17 +16,17 @@ html[data-theme="day"] {
   --reader-ink: #242a27;
   --reader-muted: #4b534f;
   --reader-line: #aeb4ad;
-  --reader-link: #075e68;
+  --reader-link: #004b59;
   --reader-focus: #4d4310;
   --black: #f2f0e8;
   --panel: #faf8f1;
   --cream: #242a27;
   --muted: #4b534f;
-  --teal: #075e68;
+  --teal: #004b59;
   --coral: #873c35;
   --lime: #4d4310;
   --line: #aeb4ad;
-  --link: #075e68;
+  --link: #004b59;
 }
 
 html[data-theme="low-glare"] {
@@ -41,17 +41,17 @@ html[data-theme="low-glare"] {
     --reader-ink: #242a27;
     --reader-muted: #4b534f;
     --reader-line: #aeb4ad;
-    --reader-link: #075e68;
+    --reader-link: #004b59;
     --reader-focus: #4d4310;
     --black: #f2f0e8;
     --panel: #faf8f1;
     --cream: #242a27;
     --muted: #4b534f;
-    --teal: #075e68;
+    --teal: #004b59;
     --coral: #873c35;
     --lime: #4d4310;
     --line: #aeb4ad;
-    --link: #075e68;
+    --link: #004b59;
   }
 
   html:not([data-theme]) body {

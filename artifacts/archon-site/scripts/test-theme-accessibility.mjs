@@ -44,7 +44,9 @@ for (const localeText of ["Claro / día", "Clair / jour", "ライト / 昼", "�
 }
 
 check(reactCss.includes("--morgan-page: #f2f0e8"), "Day mode must use a neutral off-white surface.");
-check(reactCss.includes("--color-morgan-cyan: #075e68"), "Day mode must override the legacy pastel link utility with an accessible teal.");
+check(reactCss.includes("--color-morgan-cyan: #004b59"), "Day mode must override the legacy pastel link utility with a darker, high-contrast teal.");
+check(reactCss.includes("--c64-cyan: #004b59"), "Day mode C64 turquoise text must use the darker accessible teal.");
+check(staticCss.includes("--reader-link: #004b59") && staticCss.includes("--teal: #004b59"), "Static day-mode links and teal labels must use the same darker accessible teal.");
 check(reactCss.includes("--c64-yellow: #4d4310"), "Day accent text must use a stronger dark-gold foreground.");
 check(reactCss.includes("html[data-theme=\"low-glare\"]"), "Dark low-glare mode must remain available.");
 check(reactCss.includes('html[data-theme="day"][data-high-contrast="high"]'), "High contrast must override the day palette.");
@@ -95,7 +97,7 @@ function contrastRatio(foreground, background) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 check(contrastRatio("#242a27", "#f2f0e8") >= 7, "Day body text must have strong contrast on off-white.");
-check(contrastRatio("#075e68", "#f2f0e8") >= 6, "Day links must remain readable on off-white.");
+check(contrastRatio("#004b59", "#f2f0e8") >= 8, "Day turquoise text must have strong contrast on off-white.");
 check(contrastRatio("#4d4310", "#f2f0e8") >= 8, "Day gold accent text must have stronger contrast on off-white.");
 check(contrastRatio("#f3ecd7", "#09272b") >= 7, "Low-glare body text must remain strongly readable.");
 
