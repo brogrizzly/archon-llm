@@ -120,9 +120,24 @@ try {
   assert.match(researchHtml, /<h1[^>]*>Research &amp; testing<\/h1>/);
   assert.match(evidenceHtml, /<h1[^>]*>Research &amp; testing<\/h1>/);
   assert.equal((evidenceHtml.match(/id="round-0[1-7]"/g) ?? []).length, 7);
+  const whyIndex = homeHtml.indexOf('id="why-be-excited-about-archon"');
+  const journeyNavIndex = homeHtml.indexOf('class="static-journey-nav"');
+  const twoTestsIndex = homeHtml.indexOf('id="two-tests-two-jobs"');
+  const evidenceIndex = homeHtml.indexOf('id="static-evidence"');
+  const journeyNavEnd = homeHtml.indexOf("</nav>", journeyNavIndex);
+  const journeyNavHtml = homeHtml.slice(journeyNavIndex, journeyNavEnd);
   assert.ok(
-    homeHtml.indexOf('id="static-evidence"') < homeHtml.indexOf('class="static-journey-nav"'),
-    "Static homepage must place current evidence above launch navigation.",
+    whyIndex >= 0 && whyIndex < journeyNavIndex && journeyNavIndex < twoTestsIndex,
+    "The no-JavaScript journey follows the research framing and precedes the two-tests explanation.",
+  );
+  assert.equal(
+    (journeyNavHtml.match(/<li>/g) ?? []).length,
+    5,
+    "The no-JavaScript journey keeps all five steps.",
+  );
+  assert.ok(
+    evidenceIndex > twoTestsIndex && journeyNavHtml.includes('href="#static-evidence"'),
+    "The early journey links to the complete historical evidence section later in the reading order.",
   );
   assert.match(labsHtml, /54,096-parameter/);
   assert.match(labsHtml, /Offline model bench/);

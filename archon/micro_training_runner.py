@@ -39,6 +39,9 @@ from .tokenizer import ByteBPE, TextCodec, Utf8ByteCodec
 REPO_ROOT = ROOT
 REGISTRATION = ROOT / "archon/configs/amc-001-draft.json"
 ARTIFACTS = ROOT / "docs/research/artifacts/2026-12-19-amc-001"
+CURRENT_SOURCE_MANIFEST = (
+    ROOT / "docs/research/artifacts/2026-12-20-amc-001/current-source-manifest.v1.json"
+)
 RUNS_ROOT = ROOT / "archon/runs/amc-001"
 MAX_STEPS_PER_RUN = 500
 MAX_CAMPAIGN_STEPS = 12_000
@@ -121,11 +124,45 @@ def validate_registration(registration: dict[str, Any]) -> None:
 
 
 def verify_frozen_artifacts() -> dict[str, Any]:
-    """Verify committed synthetic splits and their existing external manifest."""
+    """Verify frozen data plus the separately versioned current source snapshot."""
     manifest_path = ARTIFACTS / "sha256-manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest_bytes = manifest_path.read_bytes()
+    manifest = json.loads(manifest_bytes)
+    current_source_manifest_bytes = CURRENT_SOURCE_MANIFEST.read_bytes()
+    current_source_manifest = json.loads(current_source_manifest_bytes)
+    current_source_path = "archon/micro_correctness.py"
+    historical_entries = [
+        entry for entry in manifest.get("files", [])
+        if entry.get("path") == current_source_path
+    ]
+    historical_source = current_source_manifest.get("historical_source")
+    current_source_entries = current_source_manifest.get("files")
+    if (
+        current_source_manifest.get("schema")
+        != "archon.amc-001.current-source-manifest.v1"
+        or current_source_manifest.get("experiment_id") != "AMC-001"
+        or current_source_manifest.get("historical_manifest_path")
+        != manifest_path.relative_to(REPO_ROOT).as_posix()
+        or current_source_manifest.get("historical_manifest_sha256")
+        != sha256(manifest_bytes)
+        or len(historical_entries) != 1
+        or historical_source != historical_entries[0]
+        or not isinstance(current_source_entries, list)
+        or len(current_source_entries) != 1
+        or current_source_entries[0].get("path") != current_source_path
+        or not re.fullmatch(
+            r"[0-9a-f]{40}",
+            str(current_source_manifest.get("source_revision", "")),
+        )
+    ):
+        raise ValueError("The versioned AMC current-source manifest is invalid.")
+
     failures: list[str] = []
     for entry in manifest["files"]:
+        # Keep the Dec 19 hash as an immutable historical snapshot. The Dec 20
+        # source refactor is verified against its own explicitly linked manifest.
+        if entry["path"] == current_source_path:
+            continue
         path = REPO_ROOT / entry["path"]
         if (
             not path.is_file()
@@ -135,6 +172,20 @@ def verify_frozen_artifacts() -> dict[str, Any]:
             failures.append(entry["path"])
     if failures:
         raise ValueError(f"Frozen AMC-001 artifact hash mismatch: {failures}")
+
+    current_source_failures: list[str] = []
+    for entry in current_source_entries:
+        path = REPO_ROOT / entry["path"]
+        if (
+            not path.is_file()
+            or path.stat().st_size != entry["bytes"]
+            or sha256(path.read_bytes()) != entry["sha256"]
+        ):
+            current_source_failures.append(entry["path"])
+    if current_source_failures:
+        raise ValueError(
+            f"Versioned AMC current-source hash mismatch: {current_source_failures}"
+        )
 
     generated = build_splits()
     split_hashes: dict[str, str] = {}
@@ -150,6 +201,13 @@ def verify_frozen_artifacts() -> dict[str, Any]:
         "manifest_path": manifest_path.relative_to(REPO_ROOT).as_posix(),
         "manifest_base_commit": manifest["base_commit"],
         "manifest_files_verified": len(manifest["files"]),
+        "historical_source_sha256": historical_source["sha256"],
+        "current_source_manifest_path": CURRENT_SOURCE_MANIFEST.relative_to(
+            REPO_ROOT
+        ).as_posix(),
+        "current_source_manifest_sha256": sha256(current_source_manifest_bytes),
+        "current_source_revision": current_source_manifest["source_revision"],
+        "current_source_files_verified": len(current_source_entries),
         "split_counts": {name: len(rows) for name, rows in generated.items()},
         "split_sha256": split_hashes,
         "heldout_test_used": False,

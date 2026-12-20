@@ -27,6 +27,7 @@ from archon.micro_training_runner import (
     stop_reason,
     validate_draft,
     validation_report,
+    verify_frozen_artifacts,
 )
 from archon.tokenizer import Utf8ByteCodec
 
@@ -154,6 +155,48 @@ class MicroTrainingRunnerTests(unittest.TestCase):
         self.assertEqual(report["inference_calls"], 0)
         self.assertFalse(report["heldout_test_used"])
         self.assertFalse(report["final_holdout_accessed"])
+
+    def test_current_source_manifest_versions_refactor_without_rewriting_history(self) -> None:
+        repo_root = ROOT.parent
+        historical = json.loads(
+            (
+                repo_root
+                / "docs/research/artifacts/2026-12-19-amc-001/sha256-manifest.json"
+            )
+            .read_text(encoding="utf-8")
+        )
+        current = json.loads(
+            (
+                repo_root
+                / "docs/research/artifacts/2026-12-20-amc-001/current-source-manifest.v1.json"
+            ).read_text(encoding="utf-8")
+        )
+        historical_source = next(
+            entry for entry in historical["files"]
+            if entry["path"] == "archon/micro_correctness.py"
+        )
+        current_source = next(
+            entry for entry in current["files"]
+            if entry["path"] == "archon/micro_correctness.py"
+        )
+
+        self.assertEqual(
+            historical_source["sha256"],
+            "ba4bf5748271db162a1a3b849389455cd8cc73aac5ee4c928a469b22e905c51f",
+        )
+        self.assertEqual(current["historical_source"], historical_source)
+        self.assertEqual(
+            current["source_revision"],
+            "dc03cfdd0361c6cddee38fa99e1168bf637fa4de",
+        )
+        self.assertEqual(
+            current_source["sha256"],
+            "efd056609fffc84609b94bb5cdd33792bfaa8962ed261ca0ef1f2cb98ee892e9",
+        )
+        report = verify_frozen_artifacts()
+        self.assertEqual(report["manifest_files_verified"], len(historical["files"]))
+        self.assertEqual(report["current_source_files_verified"], 1)
+        self.assertEqual(report["historical_source_sha256"], historical_source["sha256"])
 
     def test_draft_rejects_changed_cohorts_and_budget(self) -> None:
         for key, value in (

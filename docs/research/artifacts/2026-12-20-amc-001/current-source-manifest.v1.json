@@ -1,0 +1,21 @@
+{
+  "schema": "archon.amc-001.current-source-manifest.v1",
+  "experiment_id": "AMC-001",
+  "recorded_at_utc": "2026-12-20T16:01:56Z",
+  "historical_manifest_path": "docs/research/artifacts/2026-12-19-amc-001/sha256-manifest.json",
+  "historical_manifest_sha256": "1232684387ee3d7cac1cbd8c5938ebfc3a0077403a137a3d5ad155f58bd32e2f",
+  "historical_source": {
+    "bytes": 9169,
+    "path": "archon/micro_correctness.py",
+    "sha256": "ba4bf5748271db162a1a3b849389455cd8cc73aac5ee4c928a469b22e905c51f"
+  },
+  "source_revision": "dc03cfdd0361c6cddee38fa99e1168bf637fa4de",
+  "change_summary": "The Dec 20 refactor extracts build_overfit_split so the isolated 16-row overfit path can load its frozen data without materializing development splits.",
+  "files": [
+    {
+      "bytes": 9311,
+      "path": "archon/micro_correctness.py",
+      "sha256": "efd056609fffc84609b94bb5cdd33792bfaa8962ed261ca0ef1f2cb98ee892e9"
+    }
+  ]
+}
