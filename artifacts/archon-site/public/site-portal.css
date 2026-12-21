@@ -254,7 +254,8 @@ textarea:focus-visible {
 }
 
 .portal-header .brand-mascot,
-.static-site-header .brand-mascot {
+.static-site-header .brand-mascot,
+.site-header:not(.portal-header) .brand-mascot {
   display: block;
   width: clamp(2rem, 5vw, 4rem);
   height: auto;
@@ -696,14 +697,16 @@ textarea:focus-visible {
   color: var(--portal-link);
 }
 
-.static-site-header .static-brand-group {
+.static-site-header .static-brand-group,
+.site-header:not(.portal-header) .static-brand-group {
   display: inline-flex;
   min-width: 0;
   align-items: center;
   gap: 0.4rem;
 }
 
-.static-site-header .static-brand-group > a {
+.static-site-header .static-brand-group > a,
+.site-header:not(.portal-header) .static-brand-group > a {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -711,7 +714,8 @@ textarea:focus-visible {
   text-decoration: none;
 }
 
-.static-site-header .static-mark {
+.static-site-header .static-mark,
+.site-header:not(.portal-header) .static-mark {
   display: grid;
   width: 44px;
   height: 44px;
@@ -724,7 +728,11 @@ textarea:focus-visible {
   font: 800 1.25rem/1 monospace;
 }
 
-.static-site-header .static-wordmark {
+.static-site-header .static-wordmark,
+.site-header:not(.portal-header) .static-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   color: var(--portal-ink) !important;
   font: 800 1.1rem/1 system-ui, sans-serif;
   letter-spacing: -0.04em;
@@ -914,7 +922,8 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
   .portal-header .portal-static-brand .brand-wordmark { font-size: 1rem; }
   .portal-header .brand-mascot,
   .portal-header .portal-static-brand .brand-mascot,
-  .static-site-header .brand-mascot {
+  .static-site-header .brand-mascot,
+  .site-header:not(.portal-header) .brand-mascot {
     display: block;
     width: clamp(2.5rem, 10vw, 3rem);
     max-height: 1.75rem;

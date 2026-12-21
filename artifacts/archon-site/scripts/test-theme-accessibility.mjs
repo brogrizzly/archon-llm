@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relativePath) => readFile(path.join(siteDir, relativePath), "utf8");
-const [preferences, app, int4, reactCss, staticCss, portalCss, searchCss, shell, entry, home, evidence, labs, math, legal, manifestWriter, appInjector, benchmarkLab, backpropToy] =
+const [preferences, app, int4, reactCss, staticCss, portalCss, searchCss, shell, entry, home, evidence, labs, math, legal, manifestWriter, appInjector, benchmarkLab, backpropToy, learnPage, supportPage] =
   await Promise.all([
     read("src/components/accessibility-settings.tsx"),
     read("src/App.tsx"),
@@ -25,6 +25,8 @@ const [preferences, app, int4, reactCss, staticCss, portalCss, searchCss, shell,
     read("scripts/inject-portal-app.mjs"),
     read("src/components/benchmark-lab.tsx"),
     read("src/components/backprop-governance-toy.tsx"),
+    read("public/learn/index.html"),
+    read("public/support/index.html"),
   ]);
 
 let checks = 0;
@@ -70,6 +72,9 @@ check(entry.includes('class="static-brand-group"') && entry.includes('class="sta
 check(shell.includes(".static-brand-group, .static-wordmark") && portalCss.includes(".static-site-header .static-mark") && portalCss.includes(".static-site-header .static-wordmark"), "Static mobile navigation must enhance the complete brand group and style both the square mark and wordmark.");
 check(entry.includes('class="brand-mascot" src="assets/runway-msc-bigfoot-decal-144.webp"') && app.includes('className="brand-mascot h-auto max-h-11 w-10 shrink-0 object-contain sm:w-16" src={runwayBigfootDecal}'), "The root fallback and React header must both retain the existing MSC Bigfoot decal.");
 check(portalCss.includes(".portal-header .brand-mascot") && portalCss.includes("width: clamp(2.5rem, 10vw, 3rem)") && !portalCss.includes(".portal-header .portal-static-brand .brand-mascot { display: none; }"), "The shared header must keep the Bigfoot decal visible at mobile widths.");
+for (const [route, page] of [["Learn", learnPage], ["Support", supportPage], ["Legal", legal]]) {
+  check(page.includes('class="static-mark"') && page.includes('class="brand-mascot"') && page.includes('aria-label="Open Archon local chat"'), `${route} no-JavaScript header must preserve both existing brand marks.`);
+}
 check(staticCss.includes(".static-accessibility-settings[open] > .site-theme-toggle"), "Static theme controls must open inside Accessible settings.");
 check(staticCss.includes('html[data-theme="day"] .equation-region') && staticCss.includes("background: var(--reader-panel)"), "Day mode must keep static Math equation text on a light surface.");
 check(staticCss.includes('html[data-theme="red-relief"]') && staticCss.includes("--reader-page: #211719"), "Static readers must reuse the red-relief palette.");

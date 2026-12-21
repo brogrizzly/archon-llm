@@ -10,6 +10,7 @@
     "serve": "node server.mjs",
     "test": "node scripts/test-micro-correctness-proposal.mjs && node scripts/test-quantum-needle-checkpoint.mjs && node scripts/test-runtime-overhead-checkpoint.mjs && node scripts/test-theme-accessibility.mjs && node scripts/test-math-reference.mjs && node scripts/test-project-explainer-copy.mjs && node scripts/test-learn-journey.mjs && node scripts/test-site-route-copy.mjs && node scripts/test-chat-ledger.mjs && node scripts/test-day27-mobile-bridge.mjs && node scripts/test-benchmark-export.mjs && node scripts/test-device-study-record.mjs && node scripts/test-ragged-cpu-benchmark.mjs && node scripts/test-amdahl-law.mjs && node scripts/test-release-static.mjs",
     "test:ragged-browser": "node scripts/test-ragged-browser.mjs",
+    "test:header-branding": "node scripts/test-mobile-header-branding.mjs",
     "test:webgpu-browser": "node scripts/test-webgpu-forward-browser.mjs",
     "test:release-routing": "node scripts/test-release-routing.mjs",
     "test:pwa": "node scripts/test-pwa-preview.mjs",
