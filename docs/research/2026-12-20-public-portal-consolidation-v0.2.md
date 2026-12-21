@@ -142,19 +142,19 @@ remains available through the navigation and browser Find.
 | `pnpm --filter @workspace/archon-site run test` (via root build) | Passed. Theme/accessibility 123 assertions; AMC proposal 34; Day 27 bridge 68; benchmark JSON 17. Quantum Needle, runtime overhead, math, learning, route copy, chat ledger, device study, ragged CPU, Amdahl, and static release checks passed. |
 | `PORT=8081 BASE_PATH=/__mockup pnpm run build` | Passed: root tests, typecheck, and workspace builds. Counted test executions: Anchor core 21 passed; inference 130 passed; Python unit tests 201 passed; 352 total across these three suites, no failures or skips. Candidate validation also passed and is a validation check, not a test count. |
 | `pnpm --filter @workspace/archon-site run test:release-routing` | Passed after the final preview build: route reload, cache manifest, build info, manifest MIME, model bytes and hashes, and missing-model checks. |
-| `pnpm --filter @workspace/archon-site run test:pwa` | Failed before completing its checks on preview identity `0ba6f7e664bf-dirty`: timed out waiting for the pre-consolidation `[data-testid="journey-stage-navigation"]` homepage selector. The current home uses the five-step Learn links; the test driver still expects the former homepage navigation. This was not counted as a passing suite. |
+| `pnpm --filter @workspace/archon-site run test:pwa` | Failed before completing its checks on preview identity `01a8b25a331d-clean`: timed out waiting for the pre-consolidation `[data-testid="journey-stage-navigation"]` homepage selector. The current home uses the five-step Learn links; the test driver still expects the former homepage navigation. This was not counted as a passing suite. |
 | `git diff --check` | Passed. |
 | `(cd artifacts/archon-site/public/evidence/data && sha256sum -c 2026-12-20-public-portal-consolidation-v0.2.sha256)` | Passed for the dated JSON record. |
 
-The application-code build and full root verification passed on
+The application-code build and focused theme checks passed on
 `0b0a7391d807fc5ef41a2fc770cb8c9ee50afb4f`, identity
-`0b0a7391d807-clean`. The root build also passed on
-`0ba6f7e664bf077d1bc235ca438fc443c98dddc0`, identity
-`0ba6f7e664bf-clean`, after the earlier public-record update. The latest
-evidence-only metadata corrections were checked with JSON parsing, SHA-256
-verification, and release-routing tests; the managed preview rebuilt them at
-`0ba6f7e664bf-dirty`. The PWA preview suite remains a blocker for a green
-full-browser suite until its stale route expectations are reconciled.
+`0b0a7391d807-clean`. The full root build, typecheck, and workspace builds
+passed on final verification commit `01a8b25a331d713ffe65469bcf7cb6a8321a14e6`,
+identity `01a8b25a331d-clean`. The managed preview packaged the final public JSON
+at `0ba6f7e664bf-dirty` while report/hash edits were uncommitted; the only
+working-tree changes were evidence metadata. The PWA preview suite remains a
+blocker for a green full-browser suite until its stale route expectations are
+reconciled.
 
 The root build also emitted a PyTorch warning because NumPy is not installed.
 The tests passed; no dependency was installed. This is unrelated to the portal
@@ -179,13 +179,12 @@ Key implementation paths:
 - `artifacts/archon-site/scripts/test-theme-accessibility.mjs` and
   `artifacts/archon-site/scripts/test-release-static.mjs` — regression checks.
 
-The final application-code verification build was
-`0b0a7391d807fc5ef41a2fc770cb8c9ee50afb4f`, build identity
-`0b0a7391d807-clean`. The subsequent public-record/report changes were followed
-by a passing root build at
-`0ba6f7e664bf077d1bc235ca438fc443c98dddc0`. This report and its latest hash
-updates are evidence-only; the final clean preview identity is available from
-the workspace `build-info.json` after the report commit.
+The final application-code changes are in
+`0b0a7391d807fc5ef41a2fc770cb8c9ee50afb4f`. Full root verification passed on
+`01a8b25a331d713ffe65469bcf7cb6a8321a14e6`, identity
+`01a8b25a331d-clean`. The subsequent report and external-manifest update is
+evidence-only; the workspace `build-info.json` carries the final post-commit
+preview identity.
 
 ## Evidence and limits
 
