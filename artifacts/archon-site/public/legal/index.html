@@ -13,14 +13,17 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png">
     <link rel="stylesheet" href="../site-theme.css">
     <link rel="stylesheet" href="../site-portal.css">
+    <link rel="stylesheet" href="../site-search.css">
     <script src="../site-shell.js"></script>
+    <script src="../site-search.js"></script>
     <style>
       * { box-sizing: border-box; }
       body { margin: 0; font: 1rem/1.65 system-ui, sans-serif; }
       .legal-page { width: min(100% - 2rem, 70rem); margin: 0 auto; padding: 1rem 0 3rem; }
       .legal-page a { text-underline-offset: .18em; }
-      .legal-page header, .legal-page footer, .legal-nav, .legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
-      .legal-page header, .legal-page footer { justify-content: space-between; border-block: 1px solid var(--reader-line); padding: .8rem 0; }
+      .legal-page header:not(.portal-header), .legal-page footer, .legal-nav, .legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+      .legal-page header:not(.portal-header), .legal-page footer { justify-content: space-between; border-block: 1px solid var(--reader-line); padding: .8rem 0; }
+      .legal-page header .brand-group > a { display: inline-flex; min-height: 44px; align-items: center; }
       .legal-nav a, .legal-links a { display: inline-flex; min-height: 44px; align-items: center; }
       .legal-page section { margin-top: 1rem; border: 1px solid var(--reader-line); background: var(--reader-panel); padding: clamp(1rem, 3vw, 1.5rem); }
       .legal-page h1 { font-size: clamp(2rem, 7vw, 3.4rem); line-height: 1.1; }
@@ -35,26 +38,42 @@
   <body class="static-route-page">
     <a class="skip-link" href="#main">Skip to main content</a>
     <main class="legal-page" id="main">
-      <header>
-        <a href="../" aria-label="Archon home"><strong>archon.</strong></a>
+        <header class="site-header">
+        <div class="brand-group"><a href="../" aria-label="Archon home"><strong>archon.</strong></a></div>
         <nav class="legal-nav" aria-label="Main navigation">
           <a href="../">Home</a>
+          <a href="../learn/">Learn</a>
           <a href="../evidence/">Research &amp; testing</a>
           <a href="../labs/">Device lab</a>
           <a href="../math/">Math guide</a>
-        </nav>
-        <div class="legal-header-tools">
-          <details class="static-accessibility-settings">
-            <summary class="access-link" aria-label="Aa Access · text, contrast, and math">Aa Access</summary>
-            <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
-              <legend>Color theme</legend>
-              <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
-              <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
-              <label><input type="radio" name="archon-color-theme" value="red-relief" aria-label="Red relief"><span>Red relief</span></label>
-            </fieldset>
-            <noscript><p class="static-theme-noscript">This static page follows your device color preference.</p></noscript>
+          <a href="../support/">Support</a>
+          <details class="site-search" data-site-search lang="en">
+            <summary aria-label="Search public site text">Search</summary>
+            <div class="site-search-content">
+              <form class="site-search-form" data-site-search-form role="search" hidden>
+                <label for="site-search-query">Search Home, Learn, Evidence, Labs, Math, and Support</label>
+                <div class="site-search-controls">
+                  <input id="site-search-query" type="search" name="q" minlength="2" maxlength="100" autocomplete="off" placeholder="Example: 395/528">
+                  <button type="submit">Search</button>
+                </div>
+                <p class="site-search-hint">Searches public page text in this browser only. No search terms are sent to a server.</p>
+                <p class="site-search-status" data-search-status role="status" aria-live="polite"></p>
+                <ol class="site-search-results" data-search-results></ol>
+              </form>
+              <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
+            </div>
           </details>
-        </div>
+        </nav>
+        <details class="static-accessibility-settings">
+          <summary class="access-link" aria-label="Aa Access · text, contrast, and math">Aa Access</summary>
+          <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
+            <legend>Color theme</legend>
+            <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
+            <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+            <label><input type="radio" name="archon-color-theme" value="red-relief" aria-label="Red relief"><span>Red relief</span></label>
+          </fieldset>
+          <noscript><p class="static-theme-noscript">This static page follows your device color preference.</p></noscript>
+        </details>
       </header>
       <p class="legal-tag">Research disclosure · updated 19 December 2026</p>
       <h1>Research scope, privacy, and license</h1>

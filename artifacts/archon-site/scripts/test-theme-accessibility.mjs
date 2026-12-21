@@ -118,6 +118,10 @@ check(int4.includes('id="int4-research-checkpoint"') && int4.includes("scroll-mt
 check(benchmarkLab.includes('className="inline-flex min-h-11 items-center font-code text-morgan-cyan underline underline-offset-4"'), "The standalone external artifact-manifest link must have a 44-pixel target.");
 check(home.includes('href="/legal/"'), "The static home footer must link to the disclosure.");
 check(evidence.includes('href="../legal/"') && labs.includes('href="../legal/"') && math.includes('href="../legal/"'), "Static route footers must link to the disclosure.");
+check(legal.includes('<header class="site-header">') && legal.includes('class="site-search" data-site-search'), "The legal route must use the shared responsive header and local site search.");
+for (const [route, content] of [["home", home], ["evidence", evidence], ["labs", labs], ["math", math], ["legal", legal]]) {
+  check(content.includes("Search Home, Learn, Evidence, Labs, Math, and Support"), `${route} search must name the six routes included in the local public index.`);
+}
 check(legal.includes("no zero-knowledge, zero-logging, no-tracking, or universal offline guarantee"), "The legal page must retain scoped privacy language.");
 check(legal.includes("If a visitor uses that route, the submitted prompt is sent to the server"), "The legal page must distinguish server and local inference paths.");
 check(manifestWriter.includes('"legal/index.html"') && manifestWriter.includes('"site-theme.css"'), "Offline packaging must include the disclosure and theme stylesheet.");
