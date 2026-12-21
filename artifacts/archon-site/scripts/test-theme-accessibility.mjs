@@ -62,6 +62,7 @@ check(reactCss.includes("min-height: 44px"), "Theme controls must meet the 44-pi
 check(reactCss.includes("box-sizing: border-box") && reactCss.includes("width: min(23rem, calc(100vw - 1rem))"), "The React accessibility panel must fit inside narrow viewports.");
 check(reactCss.includes("@media (prefers-reduced-motion: reduce)"), "Existing reduced-motion support must remain.");
 check(staticCss.includes("@media (prefers-color-scheme: light)"), "Static readers must honor system preference without JavaScript.");
+check(staticCss.includes("--reader-ink: #242a27") && home.includes(".static-reader .static-wordmark { color: var(--reader-ink, #f4f4f4);"), "The static home wordmark must use the dark day-mode theme foreground instead of white text.");
 check(staticCss.includes(".static-accessibility-settings[open] > .site-theme-toggle"), "Static theme controls must open inside Accessible settings.");
 check(staticCss.includes('html[data-theme="day"] .equation-region') && staticCss.includes("background: var(--reader-panel)"), "Day mode must keep static Math equation text on a light surface.");
 check(staticCss.includes('html[data-theme="red-relief"]') && staticCss.includes("--reader-page: #211719"), "Static readers must reuse the red-relief palette.");
