@@ -394,7 +394,7 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
                 {buildDate === "unavailable" ? "unavailable" : new Date(buildDate).toLocaleString()}
               </time>
               <span className="text-morgan-muted">Artifact hashes</span>
-              <a className="font-code text-morgan-cyan underline underline-offset-4" href={artifactManifestPath}>
+              <a className="inline-flex min-h-11 items-center font-code text-morgan-cyan underline underline-offset-4" href={artifactManifestPath}>
                 External manifest
               </a>
             </div>

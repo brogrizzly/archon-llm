@@ -94,6 +94,8 @@ check(math.includes('id="accessibility-controls" class="accessibility-controls"'
 check(portalCss.includes("font-size: 0.6rem") && portalCss.includes("white-space: nowrap"), "The mobile Search control must not wrap its label.");
 check(portalCss.includes("box-sizing: border-box") && portalCss.includes("calc(100vw - 1rem)"), "The mobile accessibility panel must stay inside the viewport.");
 check(portalCss.includes("grid-template-columns: minmax(0, 1fr) repeat(3, 44px)") && portalCss.includes("portal-menu-toggle { width: 44px; min-width: 44px; }"), "The narrowest header must keep all standalone controls at least 44 pixels wide.");
+check(portalCss.includes(".portal-header .brand-mark > a:first-child { width: 44px; min-width: 44px;") && portalCss.includes(".portal-header .portal-static-brand > a:first-child { width: 44px; min-width: 44px;"), "React and static Archon marks must remain 44-pixel touch targets at narrow widths.");
+check(portalCss.includes(".portal-header .portal-static-brand > a {\n  display: inline-flex;\n  min-height: 44px;"), "Static home-brand links must have a 44-pixel hit area.");
 check(portalCss.includes("position: fixed") && portalCss.includes("calc(100vw - 1rem)"), "Static accessibility settings must stay within the mobile viewport.");
 check(portalCss.includes('html[data-theme="red-relief"]') && portalCss.includes("--portal-page: #211719"), "Static portal headers and cards must share the red-relief palette.");
 check(portalCss.includes("--portal-font-sans: system-ui") && portalCss.includes("--portal-body-size: 1.0625rem"), "The shared portal typography must use native fonts and at least 17px body text.");
@@ -111,8 +113,9 @@ check(backpropToy.includes('className="min-h-11 w-full min-w-0 max-w-full border
 
 check(app.includes("Research &amp; privacy limits"), "The React footer must link to the disclosure.");
 check(app.includes('event.key === "Escape"') && app.includes("menuButtonRef.current?.focus()"), "Escape must close the React navigation and restore focus.");
-check(!app.includes('<li id="int4-research-checkpoint"') && app.includes('href="#int4-research-checkpoint"'), "The INT4 evidence index must reuse its single detailed checkpoint target.");
+check(!app.includes('<li id="int4-research-checkpoint"') && app.includes('href={`${labsPageUrl}#int4-research-checkpoint`}'), "The INT4 evidence index must link to its single detailed Labs checkpoint target.");
 check(int4.includes('id="int4-research-checkpoint"') && int4.includes("scroll-mt-24"), "The INT4 target must expose its anchor with a visible-header scroll offset.");
+check(benchmarkLab.includes('className="inline-flex min-h-11 items-center font-code text-morgan-cyan underline underline-offset-4"'), "The standalone external artifact-manifest link must have a 44-pixel target.");
 check(home.includes('href="/legal/"'), "The static home footer must link to the disclosure.");
 check(evidence.includes('href="../legal/"') && labs.includes('href="../legal/"') && math.includes('href="../legal/"'), "Static route footers must link to the disclosure.");
 check(legal.includes("no zero-knowledge, zero-logging, no-tracking, or universal offline guarantee"), "The legal page must retain scoped privacy language.");
