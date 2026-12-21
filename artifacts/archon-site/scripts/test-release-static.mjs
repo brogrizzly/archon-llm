@@ -168,6 +168,10 @@ assert.match(homepageHtml, /id="two-tests-two-jobs"/);
 assert.match(homepageHtml, /id="use-archon"/);
 assert.match(homepageHtml, /href="support\/#support-the-project"/);
 assert.match(homepageHtml, /<noscript>[\s\S]*local generator requires JavaScript/);
+assert.match(appSource, /id="december-20-public-portal-consolidation-v0-2"/);
+assert.match(appSource, /href="#december-20-public-portal-consolidation-v0-2"/);
+assert.match(evidence, /id="december-20-public-portal-consolidation-v0-2"/);
+assert.match(evidence, /2026-12-20-public-portal-consolidation-v0\.2\.sha256/);
 for (const [label, html] of [
   ["static Evidence route", evidence],
   ["static Research route", research],

@@ -881,6 +881,73 @@ function ResearchPage() {
             {text.evidenceLanguageScope}
           </p>
         </section>
+        <section
+          id="december-20-public-portal-consolidation-v0-2"
+          className="mx-auto mb-5 max-w-[1120px] scroll-mt-24 px-5 md:px-12"
+          aria-labelledby="december-20-public-portal-consolidation-v0-2-title"
+          data-testid="december-20-public-portal-consolidation-v0-2"
+        >
+          <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-6">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+              20 December 2026 · mobile-first public portal consolidation v0.2
+            </p>
+            <h2 id="december-20-public-portal-consolidation-v0-2-title" className="mt-2 text-xl font-bold sm:text-2xl">
+              The research portal now fits its evidence to the visitor’s screen and reading needs
+            </h2>
+            <p className="mt-3 max-w-4xl leading-7 text-morgan-muted">
+              At 390 CSS pixels wide, the measured homepage height changed from
+              28,681 to 4,385 pixels (84.7% lower). At 1,280 CSS pixels it
+              changed from 16,792 to 2,869 pixels (82.9% lower). These browser
+              layout measurements are not physical-phone measurements.
+            </p>
+            <p className="mt-2 max-w-4xl leading-7 text-morgan-muted">
+              The calculation is <code>(baseline − current) ÷ baseline × 100</code>.
+              For 390px: <code>(28,681 − 4,385) ÷ 28,681 × 100 = 84.7%</code>,
+              rounded to one decimal place. Other viewport heights and the
+              route-by-route results are in the verification record.
+            </p>
+            <p className="mt-2 max-w-4xl leading-7 text-morgan-muted">
+              The portal uses system fonts, larger mobile text, consistent route
+              navigation, safe wrapping, and the existing accessibility
+              preferences. Evidence, tools, learning material, and sponsorship
+              remain readable without JavaScript. Scientific history, benchmark
+              values, model behavior, and offline limits remain unchanged.
+            </p>
+            <p className="mt-2 max-w-4xl leading-7 text-morgan-muted">
+              No model training, inference evaluation, or held-out access
+              occurred. Physical iPhone behavior, battery, energy, and thermal
+              measurements remain unknown.
+            </p>
+            <details className="mt-4 border-t border-morgan-line pt-3">
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
+                Open verification data, limitations, and related routes
+              </summary>
+              <div className="pt-2 text-sm leading-6 text-morgan-muted">
+                <p>
+                  The verification record covers eight public routes at
+                  320, 375, 390, 430, 768, and 1,280 CSS pixels, plus 844 × 390
+                  landscape. It records JavaScript-disabled checks, theme
+                  preferences, offline-shell behavior, and the exact rendered
+                  measurements. It does not claim physical-device acceptance.
+                </p>
+                <p className="mt-2">
+                  <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}data/2026-12-20-public-portal-consolidation-v0.2.json`}>
+                    Read the public verification record
+                  </a>
+                  {" · "}
+                  <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}data/2026-12-20-public-portal-consolidation-v0.2.sha256`}>
+                    Check its SHA-256
+                  </a>
+                </p>
+                <p className="mt-2">
+                  Continue to <a className="text-morgan-cyan underline underline-offset-4" href={learnPageUrl}>Learn</a>,
+                  {" "}<a className="text-morgan-cyan underline underline-offset-4" href={mathReferenceUrl}>Math</a>,
+                  or <a className="text-morgan-cyan underline underline-offset-4" href={supportPageUrl}>Support the Project</a>.
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
         <RuntimeOverheadCheckpoint />
         <QuantumNeedleCheckpoint />
         <MicroCorrectnessProposal />
@@ -892,6 +959,7 @@ function ResearchPage() {
           <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-morgan-yellow">{text.latestCheckpoints}</h2>
             <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-20-public-portal-consolidation-v0-2">20 Dec · Public portal consolidation v0.2</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-20-runtime-overhead">20 Dec · Runtime overhead and synthetic accounting</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-19-research-and-testing">19 Dec · Quantum Needle research checkpoint</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#archon-micro-correctness-tuning-2026-12-19">19 Dec · Archon Micro correctness proposal</a></li>
@@ -907,6 +975,7 @@ function ResearchPage() {
                 {text.allCheckpoints}
               </summary>
               <ol className="grid gap-x-5 gap-y-1 pt-2 text-sm sm:grid-cols-2">
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-20-public-portal-consolidation-v0-2">20 Dec · Public portal consolidation v0.2</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-20-runtime-overhead">20 Dec · Runtime overhead and synthetic accounting</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-19-research-and-testing">19 Dec · Quantum Needle research checkpoint</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#archon-micro-correctness-tuning-2026-12-19">19 Dec · Archon Micro correctness proposal</a></li>
