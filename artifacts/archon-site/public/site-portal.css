@@ -255,7 +255,9 @@ textarea:focus-visible {
 
 .portal-header .brand-mascot,
 .static-site-header .brand-mascot,
-.site-header:not(.portal-header) .brand-mascot {
+.site-header:not(.portal-header) .brand-mascot,
+.static-route-page .brand-mascot,
+#route-reading > header .brand-mascot {
   display: block;
   width: clamp(2rem, 5vw, 4rem);
   height: auto;
@@ -715,7 +717,8 @@ textarea:focus-visible {
 }
 
 .static-site-header .static-mark,
-.site-header:not(.portal-header) .static-mark {
+.site-header:not(.portal-header) .static-mark,
+.portal-header .portal-static-brand .static-mark {
   display: grid;
   width: 44px;
   height: 44px;
@@ -923,7 +926,9 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
   .portal-header .brand-mascot,
   .portal-header .portal-static-brand .brand-mascot,
   .static-site-header .brand-mascot,
-  .site-header:not(.portal-header) .brand-mascot {
+  .site-header:not(.portal-header) .brand-mascot,
+  .static-route-page .brand-mascot,
+  #route-reading > header .brand-mascot {
     display: block;
     width: clamp(2.5rem, 10vw, 3rem);
     max-height: 1.75rem;

@@ -201,8 +201,9 @@ async function inspectRoute(pathname, javascript) {
   assert.ok(metrics.mark.width >= 40 && metrics.mark.height >= 40, `${pathname}: A must remain in a square mark.`);
   assert.ok(metrics.markLink.width >= 40 && metrics.markLink.height >= 40, `${pathname}: square mark link must remain tappable.`);
   assert.ok(metrics.logo.visible && metrics.logo.width >= 32, `${pathname}: MSC Bigfoot decal must load and remain visible.`);
+  assert.ok(metrics.logo.width <= 48, `${pathname}: mobile MSC decal must remain compact.`);
   assert.ok(metrics.documentWidth <= metrics.viewportWidth, `${pathname}: page must not overflow horizontally.`);
-  checks += 5;
+  checks += 6;
   console.log(
     `PASS ${javascript ? "JS" : "no-JS"} 390×844 ${pathname}: ` +
       `A ${metrics.mark.width}×${metrics.mark.height}, ` +
