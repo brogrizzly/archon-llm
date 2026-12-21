@@ -5,12 +5,14 @@ import { fileURLToPath } from "node:url";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relativePath) => readFile(path.join(siteDir, relativePath), "utf8");
-const [preferences, app, reactCss, staticCss, shell, entry, home, evidence, labs, math, legal, manifestWriter] =
+const [preferences, app, int4, reactCss, staticCss, portalCss, shell, entry, home, evidence, labs, math, legal, manifestWriter, appInjector, benchmarkLab, backpropToy] =
   await Promise.all([
     read("src/components/accessibility-settings.tsx"),
     read("src/App.tsx"),
+    read("src/components/int4-research-explainer.tsx"),
     read("src/index.css"),
     read("public/site-theme.css"),
+    read("public/site-portal.css"),
     read("public/site-shell.js"),
     read("index.html"),
     read("scripts/landing-page-template.html"),
@@ -19,6 +21,9 @@ const [preferences, app, reactCss, staticCss, shell, entry, home, evidence, labs
     read("public/math/index.html"),
     read("public/legal/index.html"),
     read("scripts/write-offline-manifest.mjs"),
+    read("scripts/inject-portal-app.mjs"),
+    read("src/components/benchmark-lab.tsx"),
+    read("src/components/backprop-governance-toy.tsx"),
   ]);
 
 let checks = 0;
@@ -32,14 +37,14 @@ check(preferences.includes('theme: "system" as ThemePreference'), "First visit m
 check(preferences.includes('window.matchMedia?.("(prefers-color-scheme: light)")'), "The preference owner must observe system color changes.");
 check(preferences.includes('root.dataset.theme = nextTheme'), "The preference owner must apply the selected theme.");
 check(preferences.includes('JSON.stringify({ language, mathDisplay, largeText, highContrast, theme })'), "Theme persistence must retain existing accessibility preferences.");
-check(preferences.includes('data-testid="theme-day"') && preferences.includes('data-testid="theme-low-glare"'), "Both visible theme options must be testable.");
+check(preferences.includes('data-testid="theme-day"') && preferences.includes('data-testid="theme-low-glare"') && preferences.includes('data-testid="theme-red-relief"'), "All three theme options must be testable.");
 const settingsPanelIndex = preferences.indexOf('className="accessibility-settings-panel"');
 const themeToggleIndex = preferences.indexOf('className="site-theme-toggle"');
 check(settingsPanelIndex >= 0 && themeToggleIndex > settingsPanelIndex, "React theme choices must be inside the Accessible settings panel.");
 check(preferences.includes('aria-label={text.day}') && preferences.includes('aria-label={text.lowGlare}'), "Theme options must have explicit accessible names.");
 check(preferences.includes('onClick={() => setTheme("day")}') && preferences.includes('onClick={() => setTheme("low-glare")}'), "Clicking the currently resolved system theme must persist an explicit choice.");
 check(preferences.includes('day: "Light / Day"') && preferences.includes('lowGlare: "Dark / Low-glare"'), "English controls must use the requested labels.");
-for (const localeText of ["Claro / día", "Clair / jour", "ライト / 昼", "밝게 / 주간", "Світла / день"]) {
+for (const localeText of ["Claro / día", "Clair / jour", "ライト / 昼", "밝게 / 주간", "Світла / день", "Modo rojo de alivio", "Mode rouge apaisant", "赤色軽減", "적색 완화", "Червоний режим"]) {
   check(preferences.includes(localeText), `Theme labels should be present for supported locale: ${localeText}`);
 }
 
@@ -49,22 +54,30 @@ check(reactCss.includes("--c64-cyan: #004b59"), "Day mode C64 turquoise text mus
 check(staticCss.includes("--reader-link: #004b59") && staticCss.includes("--teal: #004b59"), "Static day-mode links and teal labels must use the same darker accessible teal.");
 check(reactCss.includes("--c64-yellow: #4d4310"), "Day accent text must use a stronger dark-gold foreground.");
 check(reactCss.includes("html[data-theme=\"low-glare\"]"), "Dark low-glare mode must remain available.");
+check(reactCss.includes('html[data-theme="red-relief"] .archon-site') && reactCss.includes("--morgan-page: #211719"), "Red relief must use the shared React theme tokens.");
+check(reactCss.includes('html[data-theme="red-relief"][data-high-contrast="high"]'), "High contrast must also override red relief.");
 check(reactCss.includes('html[data-theme="day"][data-high-contrast="high"]'), "High contrast must override the day palette.");
 check(reactCss.includes('html[data-theme="low-glare"][data-high-contrast="high"]'), "High contrast must override the low-glare palette.");
 check(reactCss.includes("min-height: 44px"), "Theme controls must meet the 44-pixel touch target.");
+check(reactCss.includes("box-sizing: border-box") && reactCss.includes("width: min(23rem, calc(100vw - 1rem))"), "The React accessibility panel must fit inside narrow viewports.");
 check(reactCss.includes("@media (prefers-reduced-motion: reduce)"), "Existing reduced-motion support must remain.");
 check(staticCss.includes("@media (prefers-color-scheme: light)"), "Static readers must honor system preference without JavaScript.");
 check(staticCss.includes(".static-accessibility-settings[open] > .site-theme-toggle"), "Static theme controls must open inside Accessible settings.");
 check(staticCss.includes('html[data-theme="day"] .equation-region') && staticCss.includes("background: var(--reader-panel)"), "Day mode must keep static Math equation text on a light surface.");
+check(staticCss.includes('html[data-theme="red-relief"]') && staticCss.includes("--reader-page: #211719"), "Static readers must reuse the red-relief palette.");
 check(staticCss.includes('html[data-text-size="large"]'), "Static pages must reuse saved large-text preference.");
 check(shell.includes("window.localStorage.getItem(storageKey)"), "Static theme must read the shared preference key.");
 check(shell.includes("window.localStorage.setItem(storageKey"), "Static theme must persist with browser-storage fallback.");
 check(shell.includes("radio.addEventListener(\"click\", selectTheme)"), "Static readers must persist an explicit choice even when it matches the current system appearance.");
 check(shell.includes("data-static-theme-toggle"), "Static/offline pages must expose the same toggle when JavaScript is available.");
+check(shell.includes('preference === "red-relief"') && shell.includes('radio.value !== "red-relief"'), "Static/offline theme selection must persist red relief.");
+check(shell.includes("input.checked = input.value === theme"), "Static radio state must reflect the persisted theme.");
+check(shell.includes('main#route-reading > header') && shell.includes(".brand-link"), "Evidence and Device Lab reader headers must receive the shared mobile controls.");
 
 for (const [route, content] of [["home", home], ["evidence", evidence], ["labs", labs], ["math", math], ["legal", legal]]) {
   check(content.includes('name="archon-color-theme" value="day"'), `${route} must offer Light / Day.`);
   check(content.includes('name="archon-color-theme" value="low-glare"'), `${route} must offer Dark / Low-glare.`);
+  check(content.includes('name="archon-color-theme" value="red-relief"'), `${route} must offer Red relief.`);
   const settings = content.indexOf('<details class="static-accessibility-settings">');
   const fieldset = content.indexOf('class="site-theme-toggle" data-static-theme-toggle', settings);
   const closeSettings = content.indexOf("</details>", settings);
@@ -76,9 +89,30 @@ for (const [route, content] of [["home", home], ["evidence", evidence], ["labs",
 }
 check(entry.includes('href="site-theme.css"'), "The no-JavaScript home shell must load the shared theme stylesheet.");
 check(math.includes("border: 1px solid var(--teal); background: var(--panel)"), "Static Math equation regions must follow the day and low-glare surface tokens.");
+check((math.match(/<summary[^>]*Aa Access/g) ?? []).length === 1, "Math must expose a single Aa Access control.");
+check(math.includes('id="accessibility-controls" class="accessibility-controls"'), "Math controls must live within the shared Aa settings.");
+check(portalCss.includes("font-size: 0.6rem") && portalCss.includes("white-space: nowrap"), "The mobile Search control must not wrap its label.");
+check(portalCss.includes("box-sizing: border-box") && portalCss.includes("calc(100vw - 1rem)"), "The mobile accessibility panel must stay inside the viewport.");
+check(portalCss.includes("grid-template-columns: minmax(0, 1fr) repeat(3, 44px)") && portalCss.includes("portal-menu-toggle { width: 44px; min-width: 44px; }"), "The narrowest header must keep all standalone controls at least 44 pixels wide.");
+check(portalCss.includes("position: fixed") && portalCss.includes("calc(100vw - 1rem)"), "Static accessibility settings must stay within the mobile viewport.");
+check(portalCss.includes('html[data-theme="red-relief"]') && portalCss.includes("--portal-page: #211719"), "Static portal headers and cards must share the red-relief palette.");
+check(portalCss.includes("--portal-font-sans: system-ui") && portalCss.includes("--portal-body-size: 1.0625rem"), "The shared portal typography must use native fonts and at least 17px body text.");
+check(portalCss.includes("--portal-meta-size: 0.875rem") && portalCss.includes("--portal-prose-width: 68ch"), "Portal metadata and reading measure must follow the accessible type scale.");
+check(portalCss.includes("@media (orientation: landscape)") && portalCss.includes("max-height: 500px"), "Short landscape screens must use the compact navigation layout.");
+check(portalCss.includes(".portal-math-tools > .mx-auto.grid") && portalCss.includes("grid-template-columns: minmax(0, 1fr)"), "Responsive Math tools must not expand the mobile layout from intrinsic width.");
 check(manifestWriter.includes("data-shared-site-theme"), "The static Math guide must inline the shared theme without adding an external stylesheet dependency.");
+check(manifestWriter.includes('href="../site-portal.css"') && manifestWriter.includes("filter((tag) => /href="), "Nested static routes must load the shared header styles after the hashed app CSS.");
+check(appInjector.includes("data-shared-site-portal") && appInjector.includes("public\", \"site-portal.css"), "App-enhanced static routes must inline the shared header styles after their bundle CSS.");
+check(evidence.includes('href="../site-portal.css"') && labs.includes('href="../site-portal.css"') && !math.includes('href="../site-portal.css"') && legal.includes('href="../site-portal.css"'), "Static Math must remain self-contained while other reader routes load the shared portal styles.");
+check(math.includes("#main :is(p, li, a, code) { overflow-wrap: anywhere; }"), "Math prose must wrap long identifiers without expanding the reader viewport.");
+check(benchmarkLab.includes("flex min-w-0 shrink flex-wrap items-center justify-end gap-2"), "The Device Lab status controls must wrap within narrow screens.");
+check(backpropToy.includes("grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2"), "The Backpropagation Lab governance controls must use a shrink-safe mobile grid.");
+check(backpropToy.includes('className="min-h-11 w-full min-w-0 max-w-full border border-morgan-line bg-morgan-panel px-3 text-base"'), "The governance numeric input must fit its mobile label and grid track.");
 
 check(app.includes("Research &amp; privacy limits"), "The React footer must link to the disclosure.");
+check(app.includes('event.key === "Escape"') && app.includes("menuButtonRef.current?.focus()"), "Escape must close the React navigation and restore focus.");
+check(!app.includes('<li id="int4-research-checkpoint"') && app.includes('href="#int4-research-checkpoint"'), "The INT4 evidence index must reuse its single detailed checkpoint target.");
+check(int4.includes('id="int4-research-checkpoint"') && int4.includes("scroll-mt-24"), "The INT4 target must expose its anchor with a visible-header scroll offset.");
 check(home.includes('href="/legal/"'), "The static home footer must link to the disclosure.");
 check(evidence.includes('href="../legal/"') && labs.includes('href="../legal/"') && math.includes('href="../legal/"'), "Static route footers must link to the disclosure.");
 check(legal.includes("no zero-knowledge, zero-logging, no-tracking, or universal offline guarantee"), "The legal page must retain scoped privacy language.");
@@ -100,5 +134,7 @@ check(contrastRatio("#242a27", "#f2f0e8") >= 7, "Day body text must have strong 
 check(contrastRatio("#004b59", "#f2f0e8") >= 8, "Day turquoise text must have strong contrast on off-white.");
 check(contrastRatio("#4d4310", "#f2f0e8") >= 8, "Day gold accent text must have stronger contrast on off-white.");
 check(contrastRatio("#f3ecd7", "#09272b") >= 7, "Low-glare body text must remain strongly readable.");
+check(contrastRatio("#f3e9e3", "#211719") >= 7, "Red-relief body text must remain strongly readable.");
+check(contrastRatio("#ffc0ad", "#211719") >= 7, "Red-relief links must remain strongly readable.");
 
 console.log(`Theme/accessibility regression checks passed: ${checks} assertions.`);

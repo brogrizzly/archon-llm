@@ -1300,6 +1300,17 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   z-index: 40;
   max-height: min(70dvh, 36rem);
 }
+@media (max-width: 767px) {
+  .accessibility-settings-panel {
+    position: fixed;
+    top: max(4.5rem, calc(env(safe-area-inset-top) + 3.5rem));
+    right: 0.5rem;
+    left: auto;
+    box-sizing: border-box;
+    width: min(23rem, calc(100vw - 1rem));
+    max-height: min(82dvh, 44rem);
+  }
+}
 .archon-site main > section#plain-language > div,
 .archon-site main > section#approach > div,
 .archon-site main > section#offline-model-lab > div,
@@ -1706,6 +1717,52 @@ html[data-theme="low-glare"] {
   color-scheme: dark;
 }
 
+html[data-theme="red-relief"] {
+  color-scheme: dark;
+  --color-morgan-cyan: #ffc0ad;
+  --morgan-page: #211719;
+  --morgan-panel: #2c2022;
+  --morgan-ink: #f3e9e3;
+  --morgan-muted: #d9c9c3;
+  --morgan-line: #715b5f;
+  --background: 345 18% 10%;
+  --foreground: 20 28% 92%;
+  --border: 350 13% 40%;
+  --input: 350 13% 40%;
+  --ring: 12 80% 82%;
+}
+
+html[data-theme="red-relief"] .archon-site {
+  --morgan-page: #211719;
+  --morgan-panel: #2c2022;
+  --morgan-ink: #f3e9e3;
+  --morgan-muted: #d9c9c3;
+  --morgan-line: #715b5f;
+  --c64-black: #211719;
+  --c64-white: #f3e9e3;
+  --c64-red: #ffb8a9;
+  --c64-cyan: #ffc0ad;
+  --c64-purple: #d7b8dc;
+  --c64-green: #c2d0ad;
+  --c64-blue: #353246;
+  --c64-yellow: #f6d88c;
+  --c64-orange: #d9a082;
+  --c64-brown: #9a7466;
+  --c64-light-red: #ffb8a9;
+  --c64-dark-grey: #715b5f;
+  --c64-grey: #b9a6a2;
+  --c64-light-green: #c2d0ad;
+  --c64-light-blue: #d1c7e2;
+  --c64-light-grey: #d9c9c3;
+  color-scheme: dark;
+  background-color: var(--morgan-page);
+  color: var(--morgan-ink);
+}
+
+html[data-theme="red-relief"] .archon-site :where(a, .site-header-research-nav a) {
+  color: #ffc0ad;
+}
+
 html[data-theme="low-glare"][data-high-contrast="high"] {
   --morgan-page: #000000;
   --morgan-panel: #050505;
@@ -1730,6 +1787,34 @@ html[data-theme="low-glare"][data-high-contrast="high"] .archon-site {
   --c64-light-grey: #ffffff;
 }
 
+html[data-theme="red-relief"][data-high-contrast="high"] {
+  color-scheme: dark;
+  --morgan-page: #000000;
+  --morgan-panel: #050505;
+  --morgan-ink: #ffffff;
+  --morgan-muted: #ffffff;
+  --morgan-line: #ffffff;
+}
+
+html[data-theme="red-relief"][data-high-contrast="high"] .archon-site {
+  --morgan-page: #000000;
+  --morgan-panel: #050505;
+  --morgan-ink: #ffffff;
+  --morgan-muted: #ffffff;
+  --morgan-line: #ffffff;
+  --c64-black: #000000;
+  --c64-white: #ffffff;
+  --c64-red: #ffb3a8;
+  --c64-cyan: #ffb3a8;
+  --c64-purple: #f0c9ff;
+  --c64-green: #d9ffb5;
+  --c64-blue: #17214f;
+  --c64-yellow: #ffff00;
+  --c64-orange: #ffd0a8;
+  --c64-dark-grey: #ffffff;
+  --c64-light-grey: #ffffff;
+}
+
 .accessibility-settings-group {
   display: flex;
   flex-wrap: wrap;
@@ -1741,7 +1826,7 @@ html[data-theme="low-glare"][data-high-contrast="high"] .archon-site {
 
 .site-theme-toggle {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 0.2rem;
   min-width: 0;
   margin: 0;
@@ -1751,6 +1836,7 @@ html[data-theme="low-glare"][data-high-contrast="high"] .archon-site {
 
 .site-theme-toggle label {
   display: inline-flex;
+  flex: 1 1 8rem;
   min-height: 44px;
   align-items: center;
   gap: 0.3rem;
@@ -1762,7 +1848,7 @@ html[data-theme="low-glare"][data-high-contrast="high"] .archon-site {
   font-size: 0.875rem;
   font-weight: 650;
   line-height: 1.15;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .site-theme-toggle label.is-selected {

@@ -41,7 +41,9 @@ export function AmdahlExplorer() {
         <legend className="sr-only">Hypothetical Amdahl law assumptions</legend>
         <label className="grid gap-2 text-sm font-semibold">
           <span className="flex items-baseline justify-between gap-3">
-            <span>Runtime fraction optimized</span>
+            <span id="amdahl-runtime-fraction-label">
+              Runtime fraction optimized
+            </span>
             <output
               className="font-mono text-[#fff28a]"
               data-testid="amdahl-runtime-fraction-value"
@@ -54,6 +56,7 @@ export function AmdahlExplorer() {
             min="0"
             max="100"
             step="1"
+            aria-labelledby="amdahl-runtime-fraction-label"
             value={runtimePercent}
             onChange={(event) =>
               setRuntimePercent(Number(event.currentTarget.value))
@@ -70,7 +73,7 @@ export function AmdahlExplorer() {
 
         <label className="grid gap-2 text-sm font-semibold">
           <span className="flex items-baseline justify-between gap-3">
-            <span>Kernel speedup</span>
+            <span id="amdahl-kernel-speedup-label">Kernel speedup</span>
             <output
               className="font-mono text-[#fff28a]"
               data-testid="amdahl-kernel-speedup-value"
@@ -83,6 +86,7 @@ export function AmdahlExplorer() {
             min="1"
             max="20"
             step="0.5"
+            aria-labelledby="amdahl-kernel-speedup-label"
             value={kernelSpeedup}
             onChange={(event) =>
               setKernelSpeedup(Number(event.currentTarget.value))

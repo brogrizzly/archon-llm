@@ -15,7 +15,9 @@
 
   function enhanceStaticNavigation() {
     if (document.querySelector(".archon-site")) return;
-    const header = document.querySelector("header.static-site-header, header.site-header");
+    const header =
+      document.querySelector("header.static-site-header, header.site-header") ??
+      document.querySelector("main#route-reading > header");
     if (!(header instanceof HTMLElement)) return;
     const container = header.querySelector(".header-row") ?? header;
     const nav = container.querySelector(
@@ -60,7 +62,9 @@
       container.querySelector(".static-accessibility-settings, #accessibility-controls, .accessibility-settings-group") ??
       null;
     if (access instanceof HTMLElement) access.classList.add("portal-static-accessibility");
-    const brand = container.querySelector(".static-wordmark, .site-brand, .brand-mark, .brand-group");
+    const brand =
+      container.querySelector(".static-wordmark, .site-brand, .brand-mark, .brand-group, .brand-link") ??
+      container.querySelector('a[aria-label="Archon home"]')?.parentElement;
     if (brand instanceof HTMLElement) brand.classList.add("portal-static-brand");
 
     nav.id ||= "portal-static-navigation";
@@ -136,20 +140,27 @@
     const systemPrefersDay = window.matchMedia?.("(prefers-color-scheme: light)").matches ?? false;
     const theme = preference === "day" || (preference === "system" && systemPrefersDay)
       ? "day"
-      : "low-glare";
+      : preference === "red-relief"
+        ? "red-relief"
+        : "low-glare";
     themeRoot.dataset.theme = theme;
     themeRoot.dataset.themePreference = preference;
     themeRoot.style.colorScheme = theme === "day" ? "light" : "dark";
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.setAttribute("content", theme === "day" ? "#f2f0e8" : "#0b0e11");
+    if (themeColor) {
+      themeColor.setAttribute("content", theme === "day" ? "#f2f0e8" : theme === "red-relief" ? "#211719" : "#0b0e11");
+    }
     document.querySelectorAll("[data-static-theme-toggle] label").forEach((label) => {
       const input = label.querySelector('input[name="archon-color-theme"]');
+      if (input instanceof HTMLInputElement) input.checked = input.value === theme;
       label.classList.toggle("is-selected", input instanceof HTMLInputElement && input.value === theme);
     });
   }
 
   const initialPreferences = readPreferences();
-  const initialTheme = initialPreferences.theme === "day" || initialPreferences.theme === "low-glare"
+  const initialTheme = initialPreferences.theme === "day" ||
+    initialPreferences.theme === "low-glare" ||
+    initialPreferences.theme === "red-relief"
     ? initialPreferences.theme
     : "system";
   themeRoot.dataset.textSize = initialPreferences.largeText === true ? "large" : "standard";
@@ -159,7 +170,9 @@
   const colorScheme = window.matchMedia?.("(prefers-color-scheme: light)");
   colorScheme?.addEventListener("change", () => {
     const preference = readPreferences().theme;
-    if (preference !== "day" && preference !== "low-glare") applyTheme("system");
+    if (preference !== "day" && preference !== "low-glare" && preference !== "red-relief") {
+      applyTheme("system");
+    }
   });
 
   function bindStaticThemeControls() {
@@ -170,7 +183,7 @@
         if (!(radio instanceof HTMLInputElement)) return;
         radio.checked = radio.value === themeRoot.dataset.theme;
         const selectTheme = () => {
-          if (radio.value !== "day" && radio.value !== "low-glare") return;
+          if (radio.value !== "day" && radio.value !== "low-glare" && radio.value !== "red-relief") return;
           const current = readPreferences();
           if (current.theme === radio.value) return;
           const next = { ...current, theme: radio.value };

@@ -46,6 +46,7 @@
       h3 { margin: 0 0 0.45rem; color: var(--lime); font-size: 1.05rem; }
       h4 { margin: 1.4rem 0 0.35rem; color: var(--teal); font-size: 1rem; }
       p { margin: 0.5rem 0 0; }
+      #main :is(p, li, a, code) { overflow-wrap: anywhere; }
       ul, ol { padding-inline-start: 1.35rem; }
       li + li { margin-top: 0.4rem; }
       code, pre, .eyebrow { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
@@ -276,6 +277,7 @@
             <legend>Color theme</legend>
             <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
             <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
+            <label><input type="radio" name="archon-color-theme" value="red-relief" aria-label="Red relief"><span>Red relief</span></label>
           </fieldset>
           <div id="accessibility-controls" class="accessibility-controls">
           <form id="math-accessibility-form">
@@ -1076,7 +1078,7 @@ w = min(1, N_eff / N_req) × V</pre>
           mathDisplay: saved.mathDisplay === "equation" ? "equation" : "words",
           largeText: saved.largeText === true,
           highContrast: saved.highContrast === true,
-          theme: saved.theme === "day" || saved.theme === "low-glare" ? saved.theme : "system",
+          theme: saved.theme === "day" || saved.theme === "low-glare" || saved.theme === "red-relief" ? saved.theme : "system",
         };
         const languageScope = {
           "en-US": "Some navigation and page summaries change language. Detailed mathematical explanations are being translated; their English source remains available.",
@@ -1091,12 +1093,12 @@ w = min(1, N_eff / N_req) × V</pre>
           const resolvedTheme = preferences.theme === "day" || (
             preferences.theme === "system" &&
             (window.matchMedia?.("(prefers-color-scheme: light)").matches ?? false)
-          ) ? "day" : "low-glare";
+          ) ? "day" : preferences.theme === "red-relief" ? "red-relief" : "low-glare";
           root.dataset.theme = resolvedTheme;
           root.dataset.themePreference = preferences.theme;
           root.style.colorScheme = resolvedTheme === "day" ? "light" : "dark";
           const themeColor = document.querySelector('meta[name="theme-color"]');
-          if (themeColor) themeColor.content = resolvedTheme === "day" ? "#f2f0e8" : "#0b0e11";
+          if (themeColor) themeColor.content = resolvedTheme === "day" ? "#f2f0e8" : resolvedTheme === "red-relief" ? "#211719" : "#0b0e11";
           root.lang = preferences.language;
           root.dataset.textSize = preferences.largeText ? "large" : "standard";
           root.dataset.highContrast = preferences.highContrast ? "high" : "standard";
@@ -1137,7 +1139,7 @@ w = min(1, N_eff / N_req) × V</pre>
         document.querySelectorAll('input[name="archon-color-theme"]').forEach((radio) => {
           if (!(radio instanceof HTMLInputElement)) return;
           radio.addEventListener("change", () => {
-            if (radio.value !== "day" && radio.value !== "low-glare") return;
+            if (radio.value !== "day" && radio.value !== "low-glare" && radio.value !== "red-relief") return;
             preferences.theme = radio.value;
             persist();
           });

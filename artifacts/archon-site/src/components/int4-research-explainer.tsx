@@ -21,7 +21,7 @@ export function Int4ResearchExplainer() {
     <section
       id="int4-research-checkpoint"
       tabIndex={-1}
-      className="mx-auto max-w-[1120px] px-5 pb-8 md:px-12"
+      className="mx-auto max-w-[1120px] scroll-mt-24 px-5 pb-8 md:px-12"
       aria-labelledby="int4-research-title"
       data-testid="int4-research-explainer"
     >

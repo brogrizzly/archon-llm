@@ -428,14 +428,14 @@ export function BenchmarkLab(props: BenchmarkLabProps): ReactElement {
 
         <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,.72fr)]">
           <div className="min-w-0 border-b border-morgan-line p-5 sm:p-8 lg:border-b-0 lg:border-r">
-            <div className="flex items-start justify-between gap-4">
-              <div>
+              <div className="flex min-w-0 items-start justify-between gap-4">
+                <div className="min-w-0">
                 <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">
                   01 / Configure
                 </p>
                 <h3 className="mt-2 font-editorial text-3xl">Choose a run</h3>
               </div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <div className="flex min-w-0 shrink flex-wrap items-center justify-end gap-2">
                 <span className="border border-morgan-line px-3 py-1 font-code text-xs text-morgan-muted" data-testid="benchmark-model-status">
                   {modelReady ? "MODEL READY" : "MODEL NOT READY"}
                 </span>

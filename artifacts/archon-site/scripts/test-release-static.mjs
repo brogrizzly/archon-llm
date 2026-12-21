@@ -245,7 +245,9 @@ const checkpointDays = [...checkpointIndex.matchAll(/>(\d{1,2}) December ·/g)].
 assert.ok(checkpointDays.length >= 10, "The checkpoint index must include the dated history.");
 assert.deepEqual(checkpointDays, [...checkpointDays].sort((left, right) => right - left), "Dated checkpoint links must be newest-first.");
 assert.match(landing, /href="\/evidence\/#ablation-engine-2026-12-14"/);
-assert.match(homepageHtml, /href="evidence\/#december-20-public-portal-consolidation"/);
+assert.match(homepageHtml, /href="evidence\/#december-20-public-portal-consolidation-v0-2"/);
+assert.match(evidence, /id="december-20-public-portal-consolidation"/, "The original December 20 checkpoint anchor must remain available.");
+assert.match(evidence, /id="december-20-public-portal-consolidation-v0-2"/, "The newer mobile-first checkpoint must have a stable anchor.");
 assert.match(landing, /H001–H005 remain untested/);
 assert.doesNotMatch(homepageHtml, /H001–H005 remain untested/);
 assert.ok(

@@ -144,22 +144,24 @@ if (
 ) {
   throw new Error("The built compact homepage is missing required no-JavaScript content or local search.");
 }
-const builtStyles = homepageHtml.match(/<link[^>]+rel="stylesheet"[^>]*>/g) ?? [];
+const builtStyles = (homepageHtml.match(/<link[^>]+rel="stylesheet"[^>]*>/g) ?? [])
+  .filter((tag) => /href="[^"]*\/assets\/[^"]+\.css"/.test(tag));
 const builtScripts = homepageHtml.match(/<script[^>]+type="module"[^>]*><\/script>/g) ?? [];
 if (builtScripts.length === 0) {
   throw new Error("The built application entry point is missing.");
 }
-const builtAppAssets = [
-  ...builtStyles.filter((tag) => !/href="[^"]*site-theme\.css"/.test(tag)),
-  ...builtScripts,
-].join("\n    ");
+const builtAppAssets = [...builtStyles, ...builtScripts].join("\n    ");
 for (const route of ["research", "evidence", "labs"]) {
   const routePath = path.join(outputDir, route, "index.html");
-  const routeHtml = await readFile(routePath, "utf8");
+  let routeHtml = await readFile(routePath, "utf8");
   if (!routeHtml.includes("<!-- ARCHON_BUILD_ASSETS -->")) {
     throw new Error(`The static ${route} page is missing its build asset marker.`);
   }
-  const routeAssets = `${builtAppAssets}\n    <link rel="stylesheet" href="../site-search.css">\n    <script src="../site-shell.js" defer></script>\n    <script src="../site-search.js" defer></script>`;
+  routeHtml = routeHtml.replace(/<link\b[^>]*href="(?:\.\.\/)?site-portal\.css"[^>]*>\s*/g, "");
+  const searchStyles = routeHtml.includes('href="../site-search.css"')
+    ? ""
+    : '\n    <link rel="stylesheet" href="../site-search.css">';
+  const routeAssets = `${builtAppAssets}\n    <link rel="stylesheet" href="../site-portal.css">${searchStyles}\n    <script src="../site-shell.js" defer></script>\n    <script src="../site-search.js" defer></script>`;
   await writeFile(routePath, routeHtml.replace("<!-- ARCHON_BUILD_ASSETS -->", routeAssets), "utf8");
 }
 const mathRoutePath = path.join(outputDir, "math", "index.html");

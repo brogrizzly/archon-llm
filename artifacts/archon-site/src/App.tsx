@@ -750,7 +750,7 @@ function SupportPage() {
           <p>The 17 December 2026 portfolio test-count audit reports selected isolated test-suite executions. These counts are supporting engineering evidence only; they do not establish unique coverage, model accuracy, or commercial readiness.</p>
           <nav className="support-project-links" aria-label="Read supporting research">
             <a href={`${evidencePageUrl}#portfolio-test-count-audit`}>Read the portfolio audit</a>
-            <a href={`${evidencePageUrl}#december-20-public-portal-consolidation`}>Read the latest dated checkpoint</a>
+              <a href={`${evidencePageUrl}#december-20-public-portal-consolidation-v0-2`}>Read the latest dated checkpoint</a>
             <a href={mathReferenceUrl}>Inspect the math guide</a>
             <a href={`${labsPageUrl}#benchmark-lab`}>Open the Device Lab</a>
           </nav>
@@ -921,7 +921,11 @@ function ResearchPage() {
                 <li id="december-12-ragged-cpu-reference"><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#ragged-bench`}>12 Dec · Ragged CPU reference</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#offline-phone-slice-01">8 Dec · One Triangle phone slice</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#direct-utf8-postmortem">8 Dec · Direct UTF-8 evidence</a></li>
-                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#int4-research-checkpoint">8 Dec · INT4 storage hypothesis</a></li>
+                <li>
+                  <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#int4-research-checkpoint">
+                    8 Dec · INT4 storage hypothesis
+                  </a>
+                </li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-7-completeness">7 Dec · Traceability checklist</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-6-release-audit">6 Dec · Historical release audit</a></li>
                 <li id="historical-baseline"><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#historical-baseline`}>4 Dec · BPE host baseline</a></li>
@@ -2632,7 +2636,7 @@ function AppContent() {
             <div className="portal-home-status" aria-label="Latest research status" data-testid="home-latest-status">
               <p className="font-code text-[13px] uppercase tracking-[.14em]">Latest checkpoint · 20 December 2026</p>
               <p className="mt-1 text-sm leading-5">Runtime-overhead work remains synthetic; AMC-001-OF-001 is proposed and unapproved. No candidate training or evaluation has run.</p>
-              <a className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${evidencePageUrl}#december-20-public-portal-consolidation`}>Read the dated checkpoint</a>
+              <a className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${evidencePageUrl}#december-20-public-portal-consolidation-v0-2`}>Read the dated checkpoint</a>
             </div>
             <nav className="portal-home-actions" aria-label="Primary actions">
               <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>Try local demo</a>

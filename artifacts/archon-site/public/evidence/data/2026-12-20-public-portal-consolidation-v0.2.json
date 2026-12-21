@@ -1,0 +1,86 @@
+{
+  "schema": "archon-public-portal-consolidation-v0.2",
+  "reportDate": "2026-12-20",
+  "reportTimezone": "America/Los_Angeles",
+  "liveBaseline": {
+    "identity": "86a2403c4609-clean",
+    "commitSha": "86a2403c46092923e526bc86679ea5ba92257749"
+  },
+  "workspace": {
+    "branch": "feature/public-portal-consolidation-v0.1",
+    "changeBaseSha": "86a2403c46092923e526bc86679ea5ba92257749",
+    "mainShaAtReview": "33e4df396aa73e5eb991d49d9dd937788b76f1c9",
+    "pr8ShaAtReview": "86a2403c46092923e526bc86679ea5ba92257749"
+  },
+  "routes": [
+    "/",
+    "/evidence/",
+    "/labs/",
+    "/learn/",
+    "/math/",
+    "/support/",
+    "/legal/"
+  ],
+  "viewportWidthsCssPx": [
+    320,
+    375,
+    390,
+    430,
+    768,
+    1280
+  ],
+  "homepageDocumentHeightCssPx": {
+    "before": {
+      "320": 35970,
+      "375": 29833,
+      "390": 28681,
+      "430": null,
+      "768": null,
+      "1280": 16792
+    },
+    "after": {
+      "320": 5237,
+      "375": 4543,
+      "390": 4385,
+      "430": 4175,
+      "768": 3338,
+      "1280": 2869
+    },
+    "reductionPercent": {
+      "320": 85.4,
+      "375": 84.8,
+      "390": 84.7,
+      "430": null,
+      "768": null,
+      "1280": 82.9
+    },
+    "method": "document.documentElement.scrollHeight in headless Chromium at the listed CSS viewport widths"
+  },
+  "accessibility": {
+    "themes": [
+      "system preference",
+      "Light / Day",
+      "Dark / Low-glare",
+      "Red relief",
+      "high contrast"
+    ],
+    "minimumStandaloneControlCssPx": 44,
+    "additionalPreferencesPreserved": [
+      "large text",
+      "reduced motion",
+      "language",
+      "math display"
+    ]
+  },
+  "researchAndRuntime": {
+    "historicalEvidenceChanged": false,
+    "modelBehaviorChanged": false,
+    "trainingSteps": 0,
+    "heldoutAccessed": false,
+    "modelInferenceEvaluationCalls": 0,
+    "physicalDeviceTests": null,
+    "batteryEnergyThermalMeasurements": null,
+    "deploymentPerformed": false
+  },
+  "interpretation": "Presentation and browser-layout evidence only. It is not a physical iPhone result, model result, battery or energy measurement, or deployment verification."
+}

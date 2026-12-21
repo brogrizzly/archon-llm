@@ -190,8 +190,8 @@ export function BackpropGovernanceToy() {
         </dl>
       </section>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <section className="border border-morgan-line p-3" aria-labelledby="stage03-authorization-heading">
+      <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
+        <section className="min-w-0 border border-morgan-line p-3" aria-labelledby="stage03-authorization-heading">
           <h4 id="stage03-authorization-heading" className="font-semibold">1 · Authorize this local toy session</h4>
           <label className="mt-3 flex min-h-11 items-center gap-3 text-sm">
             <input
@@ -238,9 +238,9 @@ export function BackpropGovernanceToy() {
           </button>
         </section>
 
-        <section className="border border-morgan-line p-3" aria-labelledby="stage03-proposal-heading">
+        <section className="min-w-0 border border-morgan-line p-3" aria-labelledby="stage03-proposal-heading">
           <h4 id="stage03-proposal-heading" className="font-semibold">2 · Propose one bounded update</h4>
-          <label className="mt-3 grid gap-2 text-sm font-semibold" htmlFor="stage03-eta">
+          <label className="mt-3 grid min-w-0 gap-2 text-sm font-semibold" htmlFor="stage03-eta">
             Learning rate η
             <input
               id="stage03-eta"
@@ -249,7 +249,7 @@ export function BackpropGovernanceToy() {
               step="any"
               value={etaText}
               onChange={(event) => setEtaText(event.currentTarget.value)}
-              className="min-h-11 border border-morgan-line bg-morgan-panel px-3 text-base"
+              className="min-h-11 w-full min-w-0 max-w-full border border-morgan-line bg-morgan-panel px-3 text-base"
               data-testid="input-stage03-eta"
             />
           </label>

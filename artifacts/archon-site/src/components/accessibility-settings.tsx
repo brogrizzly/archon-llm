@@ -9,8 +9,8 @@ import {
 
 export type SiteLanguage = "en-US" | "en-GB" | "es" | "fr" | "ja" | "ko" | "uk";
 export type MathDisplay = "equation" | "words";
-export type ThemePreference = "system" | "day" | "low-glare";
-export type ResolvedTheme = "day" | "low-glare";
+export type ThemePreference = "system" | "day" | "low-glare" | "red-relief";
+export type ResolvedTheme = "day" | "low-glare" | "red-relief";
 
 type Preferences = {
   language: SiteLanguage;
@@ -36,6 +36,7 @@ type LanguageLabels = {
   theme: string;
   day: string;
   lowGlare: string;
+  redRelief: string;
   language: string;
   math: string;
   equation: string;
@@ -57,6 +58,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     theme: "Color theme",
     day: "Light / Day",
     lowGlare: "Dark / Low-glare",
+    redRelief: "Red relief",
     language: "Language",
     math: "Math display",
     equation: "Equation and description",
@@ -79,6 +81,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     theme: "Color theme",
     day: "Light / Day",
     lowGlare: "Dark / Low-glare",
+    redRelief: "Red relief",
     language: "Language",
     math: "Math display",
     equation: "Equation and description",
@@ -101,6 +104,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     theme: "Tema de color",
     day: "Claro / día",
     lowGlare: "Oscuro / menos brillo",
+    redRelief: "Modo rojo de alivio",
     language: "Idioma",
     math: "Formato matemático",
     equation: "Ecuación y descripción",
@@ -123,6 +127,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     theme: "Thème de couleur",
     day: "Clair / jour",
     lowGlare: "Sombre / faible luminosité",
+    redRelief: "Mode rouge apaisant",
     language: "Langue",
     math: "Affichage des maths",
     equation: "Équation et description",
@@ -145,6 +150,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     theme: "配色",
     day: "ライト / 昼",
     lowGlare: "ダーク / 低グレア",
+    redRelief: "赤色軽減",
     language: "言語",
     math: "数式の表示",
     equation: "数式と説明",
@@ -167,6 +173,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     theme: "색상 테마",
     day: "밝게 / 주간",
     lowGlare: "어둡게 / 눈부심 완화",
+    redRelief: "적색 완화",
     language: "언어",
     math: "수식 표시",
     equation: "수식과 설명",
@@ -189,6 +196,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     theme: "Колірна тема",
     day: "Світла / день",
     lowGlare: "Темна / менше відблисків",
+    redRelief: "Червоний режим",
     language: "Мова",
     math: "Відображення математики",
     equation: "Рівняння й опис",
@@ -241,7 +249,7 @@ function readSavedPreferences(): {
       largeText: saved.largeText === true,
       highContrast: saved.highContrast === true,
       theme:
-        saved.theme === "day" || saved.theme === "low-glare"
+        saved.theme === "day" || saved.theme === "low-glare" || saved.theme === "red-relief"
           ? saved.theme
           : "system",
     };
@@ -258,7 +266,7 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
   const [highContrast, setHighContrast] = useState(saved.highContrast);
   const [theme, setTheme] = useState<ThemePreference>(saved.theme);
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
-    saved.theme === "day" || saved.theme === "low-glare"
+    saved.theme === "day" || saved.theme === "low-glare" || saved.theme === "red-relief"
       ? saved.theme
       : window.matchMedia?.("(prefers-color-scheme: light)").matches
         ? "day"
@@ -269,17 +277,19 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     const media = window.matchMedia?.("(prefers-color-scheme: light)");
     const applyTheme = () => {
-      const nextTheme: ResolvedTheme =
-        theme === "system"
-          ? media?.matches
-            ? "day"
-            : "low-glare"
-          : theme;
+      const nextTheme: ResolvedTheme = theme === "system"
+        ? media?.matches
+          ? "day"
+          : "low-glare"
+        : theme;
       root.dataset.theme = nextTheme;
       root.dataset.themePreference = theme;
       root.style.colorScheme = nextTheme === "day" ? "light" : "dark";
       const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-      themeColor?.setAttribute("content", nextTheme === "day" ? "#f2f0e8" : "#0b0e11");
+      themeColor?.setAttribute(
+        "content",
+        nextTheme === "day" ? "#f2f0e8" : nextTheme === "red-relief" ? "#211719" : "#0b0e11",
+      );
       setResolvedTheme(nextTheme);
     };
     root.lang = language;
@@ -398,10 +408,7 @@ export function AccessibilitySettings() {
         <span aria-hidden="true">Aa</span>
         <span>{text.short}</span>
       </summary>
-      <div
-        className="accessibility-settings-panel"
-        aria-label={text.title}
-      >
+      <div className="accessibility-settings-panel" aria-label={text.title}>
         <h2 className="font-semibold">{text.title}</h2>
         <fieldset className="site-theme-toggle" aria-label={text.theme} data-testid="site-theme-toggle">
           <legend>{text.theme}</legend>
@@ -430,6 +437,19 @@ export function AccessibilitySettings() {
               data-testid="theme-low-glare"
             />
             <span>{text.lowGlare}</span>
+          </label>
+          <label className={resolvedTheme === "red-relief" ? "is-selected" : ""}>
+            <input
+              type="radio"
+              name="archon-color-theme"
+              value="red-relief"
+              checked={resolvedTheme === "red-relief"}
+              onChange={() => setTheme("red-relief")}
+              onClick={() => setTheme("red-relief")}
+              aria-label={text.redRelief}
+              data-testid="theme-red-relief"
+            />
+            <span>{text.redRelief}</span>
           </label>
         </fieldset>
         <label className="accessibility-field" htmlFor="site-language">
