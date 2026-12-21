@@ -1063,13 +1063,13 @@ footer { border-top: 1px solid var(--c64-light-blue); }
 }
 .why-archon-disclaimer {
   margin-top: 1.25rem;
-  border: 2px solid var(--c64-yellow);
-  background: #172018;
+  border: 2px solid var(--morgan-line);
+  background: var(--morgan-panel);
   padding: 1rem;
-  color: var(--c64-white);
+  color: var(--morgan-ink);
   line-height: 1.65;
 }
-.why-archon-disclaimer strong { color: var(--c64-light-green); }
+.why-archon-disclaimer strong { color: var(--c64-yellow); }
 .why-archon-caveats {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1411,7 +1411,8 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgb(11 14 17 / .97);
+  background: var(--morgan-page);
+  color: var(--morgan-ink);
   border-bottom: 1px solid var(--morgan-line);
 }
 
@@ -1431,17 +1432,17 @@ footer { border-top: 1px solid var(--c64-light-blue); }
 }
 
 .archon-site .labs-section-nav a[aria-current="location"] {
-  border-color: var(--c64-yellow);
-  background: #29265b;
-  color: #f1f0e8;
+  border-color: var(--morgan-line);
+  background: var(--morgan-panel);
+  color: var(--morgan-ink);
   font-weight: 700;
 }
 
 .archon-site .labs-section-nav a:focus-visible,
 .archon-site .site-header-research-nav a:focus-visible {
-  outline: 3px solid #d6e68c;
+  outline: 3px solid var(--c64-yellow);
   outline-offset: 3px;
-  box-shadow: 0 0 0 2px #0b0e11;
+  box-shadow: 0 0 0 2px var(--morgan-page);
 }
 
 .archon-site .labs-site-header + main {
@@ -1560,7 +1561,7 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   border-block: 1px solid var(--morgan-line);
-  background: #0b0e11;
+  background: var(--morgan-page);
   padding: .5rem;
   scrollbar-width: thin;
 }
@@ -1660,7 +1661,7 @@ html[data-theme="day"] .archon-site :where(.accessibility-settings-panel, .site-
 }
 
 html[data-theme="day"] .archon-site nav[aria-label="Device Lab sections"] {
-  background: #f2f0e8;
+  background: var(--morgan-page);
 }
 
 html[data-theme="day"] .archon-site .benchmark-lab label:has(input[type="radio"]:checked),

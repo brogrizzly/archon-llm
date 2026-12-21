@@ -89,6 +89,38 @@ await writeFile(
   "utf8",
 );
 
+const htmlEscape = (value) =>
+  String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+async function addFooterBuildIdentity(directory = outputDir, relativeDirectory = "") {
+  const entries = await readdir(directory, { withFileTypes: true });
+  for (const entry of entries) {
+    const relativePath = path.posix.join(relativeDirectory, entry.name);
+    const absolutePath = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      await addFooterBuildIdentity(absolutePath, relativePath);
+      continue;
+    }
+    if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
+    let html = await readFile(absolutePath, "utf8");
+    if (!/<footer\b/i.test(html) || html.includes('data-build-identity="generated"')) continue;
+    const metadataHref =
+      path.posix.relative(path.posix.dirname(relativePath), "build-info.json") || "build-info.json";
+    const identityText = htmlEscape(buildInfo.identity);
+    const commitText = htmlEscape(buildInfo.commitSha);
+    const timestampText = htmlEscape(buildInfo.builtAt);
+    const buildLabel =
+      buildInfo.commitSha === "unavailable"
+        ? `Build identity unavailable · <a href="${metadataHref}">Open generated build metadata</a>`
+        : `Source/build: <a href="${metadataHref}" aria-label="Open build metadata for source commit ${commitText}"><code>${commitText}</code></a> · <span>${identityText}</span> · <time datetime="${timestampText}">${timestampText}</time>`;
+    const markup = `<p class="portal-build-identity" data-build-identity="generated">${buildLabel}</p>`;
+    html = html.replace(/<\/footer>/i, `${markup}</footer>`);
+    await writeFile(absolutePath, html, "utf8");
+  }
+}
+
+await addFooterBuildIdentity();
+
 async function listFiles(directory, prefix = "") {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];

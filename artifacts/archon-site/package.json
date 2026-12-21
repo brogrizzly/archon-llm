@@ -13,6 +13,7 @@
     "test:header-branding": "node scripts/test-mobile-header-branding.mjs",
     "test:webgpu-browser": "node scripts/test-webgpu-forward-browser.mjs",
     "test:release-routing": "node scripts/test-release-routing.mjs",
+    "test:theme-browser": "node scripts/test-theme-contrast-browser.mjs",
     "test:pwa": "node scripts/test-pwa-preview.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

@@ -110,6 +110,49 @@ body {
   line-height: var(--portal-leading);
 }
 
+footer.portal-site-footer {
+  display: block;
+  border-top: 1px solid var(--portal-line);
+  background: var(--portal-page);
+  color: var(--portal-ink);
+}
+
+.portal-site-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+}
+
+.portal-site-footer-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--portal-link);
+}
+
+.portal-build-identity {
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--portal-muted);
+  font-family: var(--portal-font-mono);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.portal-build-identity a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--portal-link);
+  text-underline-offset: 0.18em;
+}
+
+.portal-build-identity code {
+  overflow-wrap: anywhere;
+}
+
 :where(.portal-home, .portal-learn, .portal-support, .portal-math-tools, .static-reader, #route-reading, .legal-page) :where(p, li, dd) {
   max-width: min(var(--portal-prose-width), 100%);
   font-size: max(var(--portal-body-size), 1em);
@@ -251,6 +294,51 @@ textarea:focus-visible {
 .portal-header .brand-wordmark {
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+.portal-static-brand > a:first-child {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+.portal-static-brand .static-mark,
+.legal-page .static-mark {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
+  place-items: center;
+  background: #6c55cc;
+  color: #ffffff;
+  font: 800 1.3rem/1 var(--portal-font-mono);
+  text-decoration: none;
+}
+
+.portal-static-brand .static-wordmark,
+.legal-page .static-wordmark {
+  color: var(--portal-ink);
+  text-decoration: none;
+}
+
+.legal-page .access-link,
+.legal-page .static-accessibility-settings > summary {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--portal-line);
+  background: var(--portal-panel);
+  color: var(--portal-link);
+  text-decoration: none;
+}
+
+.legal-page .static-accessibility-settings > summary {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.65rem;
+  cursor: pointer;
 }
 
 .portal-header .brand-mascot,
@@ -618,6 +706,20 @@ textarea:focus-visible {
   text-underline-offset: 0.18em;
 }
 
+.runtime-note {
+  border-color: var(--portal-line);
+  border-left-color: var(--portal-accent);
+  background: var(--portal-panel);
+  color: var(--portal-ink);
+}
+
+html :is(#route-reading, .static-reader) .runtime-note {
+  border-color: var(--portal-line);
+  border-left-color: var(--portal-accent);
+  background: var(--portal-panel);
+  color: var(--portal-ink);
+}
+
 .portal-home-status,
 .portal-local-demo,
 .portal-page-intro {
@@ -687,6 +789,33 @@ textarea:focus-visible {
   color: var(--portal-ink);
 }
 
+html[data-theme] body {
+  background-color: var(--portal-page);
+  color: var(--portal-ink);
+}
+
+html[data-theme] #route-reading {
+  color: var(--portal-ink);
+}
+
+html[data-theme] #route-reading :where(p, li, dd, figcaption) {
+  color: var(--portal-muted);
+}
+
+html[data-theme] #route-reading :where(h1, h2, h3, h4, strong, th, dt, summary) {
+  color: var(--portal-ink);
+}
+
+html[data-theme] #route-reading :where(.panel, details, blockquote) {
+  border-color: var(--portal-line);
+  background-color: var(--portal-panel);
+  color: var(--portal-ink);
+}
+
+html[data-theme] #route-reading a {
+  color: var(--portal-link);
+}
+
 .static-site-header,
 .site-header:not(.portal-header) {
   border-bottom: 1px solid var(--portal-line);
@@ -697,6 +826,46 @@ textarea:focus-visible {
 .static-site-header a,
 .site-header:not(.portal-header) a {
   color: var(--portal-link);
+}
+
+html .static-site-header nav a,
+html .site-header:not(.portal-header) nav a {
+  border-color: var(--portal-line) !important;
+  color: var(--portal-link) !important;
+}
+
+html .static-site-header nav a[aria-current="page"],
+html .site-header:not(.portal-header) nav a[aria-current="page"] {
+  border-color: var(--portal-line) !important;
+  background: var(--portal-panel) !important;
+  color: var(--portal-ink) !important;
+}
+
+html .static-site-header .brand-square,
+html .site-header:not(.portal-header) .brand-square {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+
+html #route-reading > header > div > a[aria-label*="Open Archon"] > strong {
+  width: 44px !important;
+  height: 44px !important;
+  flex: 0 0 44px;
+}
+
+html #route-reading > header > div > a[aria-label="Archon home"] span {
+  color: var(--portal-ink) !important;
+}
+
+html #route-reading > header nav[aria-label="Archon sections"] a {
+  border-color: var(--portal-line) !important;
+  color: var(--portal-link) !important;
+}
+
+html #route-reading > header nav[aria-label="Archon sections"] a[aria-current="page"] {
+  background: var(--portal-panel) !important;
+  color: var(--portal-ink) !important;
 }
 
 .static-site-header .static-brand-group,
@@ -878,6 +1047,21 @@ textarea:focus-visible {
   min-height: 44px;
   align-items: center;
   color: var(--portal-link);
+}
+
+.portal-static-footer {
+  background: var(--portal-page);
+  color: var(--portal-ink);
+}
+
+html :is(.portal-static-footer, .route-footer, .static-footer) nav a[aria-current="page"] {
+  border-color: var(--portal-line) !important;
+  background: var(--portal-panel);
+  color: var(--portal-link) !important;
+}
+
+html :is(.route-footer, .static-footer) nav a {
+  color: var(--portal-link) !important;
 }
 
 html[data-text-size="large"] :where(.portal-support, .portal-learn, .portal-home) {

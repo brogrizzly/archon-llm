@@ -630,13 +630,71 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
   );
 }
 
+type FooterBuildMetadata = {
+  commitSha: string;
+  identity: string;
+  builtAt: string;
+};
+
+function FooterBuildIdentity() {
+  const buildInfoUrl = `${import.meta.env.BASE_URL}build-info.json`;
+  const [build, setBuild] = useState<FooterBuildMetadata | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch(buildInfoUrl, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return (await response.json()) as Partial<FooterBuildMetadata>;
+      })
+      .then((metadata) => {
+        if (
+          metadata &&
+          typeof metadata.commitSha === "string" &&
+          /^[a-f0-9]{40}$/.test(metadata.commitSha) &&
+          typeof metadata.identity === "string" &&
+          typeof metadata.builtAt === "string"
+        ) {
+          setBuild({
+            commitSha: metadata.commitSha,
+            identity: metadata.identity,
+            builtAt: metadata.builtAt,
+          });
+        }
+      })
+      .catch(() => {
+        // The linked build-info document remains available when fetch is offline.
+      });
+    return () => controller.abort();
+  }, [buildInfoUrl]);
+
+  return (
+    <p className="portal-build-identity" data-testid="footer-build-identity">
+      Source/build:{" "}
+      {build ? (
+        <>
+          <a href={buildInfoUrl} aria-label={`Build ${build.identity}, source commit ${build.commitSha}`}>
+            <code>{build.commitSha}</code>
+          </a>
+          {" · "}
+          <span>{build.identity}</span>
+          {" · "}
+          <time dateTime={build.builtAt}>{build.builtAt}</time>
+        </>
+      ) : (
+        <a href={buildInfoUrl}>Open generated build metadata</a>
+      )}
+    </p>
+  );
+}
+
 function RouteFooter({ currentPage }: { currentPage: MainPage }) {
   const { language } = useAccessibilityPreferences();
   const text = siteRouteCopy[language];
   return (
-    <footer className="bg-morgan-blue text-morgan-ink" lang={language}>
+    <footer className="portal-site-footer" lang={language}>
       <nav
-        className="mx-auto flex max-w-[1440px] flex-wrap gap-x-6 gap-y-2 px-5 py-7 md:px-12 lg:px-[7.4%]"
+        className="portal-site-footer-nav mx-auto flex max-w-[1440px] flex-wrap gap-x-6 gap-y-2 px-5 py-7 md:px-12 lg:px-[7.4%]"
         aria-label={text.footerNavigation}
       >
         <a className="footer-link min-h-11" href={import.meta.env.BASE_URL} aria-current={currentPage === "home" ? "page" : undefined}>{text.home}</a>
@@ -647,6 +705,7 @@ function RouteFooter({ currentPage }: { currentPage: MainPage }) {
         <a className="footer-link min-h-11" href={supportPageUrl} aria-current={currentPage === "support" ? "page" : undefined}>{text.support}</a>
         <a className="footer-link min-h-11" href={`${import.meta.env.BASE_URL}legal/`}>Research &amp; privacy limits</a>
       </nav>
+      <FooterBuildIdentity />
     </footer>
   );
 }

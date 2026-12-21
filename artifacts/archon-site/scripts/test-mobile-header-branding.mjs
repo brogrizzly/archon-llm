@@ -198,8 +198,8 @@ async function inspectRoute(pathname, javascript) {
   );
   assert.ok(metrics, `${pathname}: both brand marks must exist in the header.`);
   assert.equal(metrics.markText, "A", `${pathname}: square mark must contain A.`);
-  assert.ok(metrics.mark.width >= 40 && metrics.mark.height >= 40, `${pathname}: A must remain in a square mark.`);
-  assert.ok(metrics.markLink.width >= 40 && metrics.markLink.height >= 40, `${pathname}: square mark link must remain tappable.`);
+  assert.ok(metrics.mark.width >= 44 && metrics.mark.height >= 44, `${pathname}: A mark must meet the 44×44 CSS-pixel touch target.`);
+  assert.ok(metrics.markLink.width >= 44 && metrics.markLink.height >= 44, `${pathname}: square mark link must meet the 44px touch target.`);
   assert.ok(metrics.logo.visible && metrics.logo.width >= 32, `${pathname}: MSC Bigfoot decal must load and remain visible.`);
   assert.ok(metrics.logo.width <= 48, `${pathname}: mobile MSC decal must remain compact.`);
   assert.ok(metrics.documentWidth <= metrics.viewportWidth, `${pathname}: page must not overflow horizontally.`);

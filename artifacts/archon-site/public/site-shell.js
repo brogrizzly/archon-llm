@@ -15,6 +15,9 @@
 
   function enhanceStaticNavigation() {
     if (document.querySelector(".archon-site")) return;
+    document.querySelectorAll("footer").forEach((footer) => {
+      footer.classList.add("portal-static-footer");
+    });
     const header =
       document.querySelector("header.static-site-header, header.site-header") ??
       document.querySelector("main#route-reading > header");

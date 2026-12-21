@@ -140,6 +140,21 @@ check(legal.includes("If a visitor uses that route, the submitted prompt is sent
 check(manifestWriter.includes('"legal/index.html"') && manifestWriter.includes('"site-theme.css"'), "Offline packaging must include the disclosure and theme stylesheet.");
 check(/grid-template-columns: minmax\(0, 12rem\)/.test(reactCss) && /grid-template-columns: minmax\(0, 12rem\)/.test(home), "Tuna art must remain a compact supplementary illustration.");
 check(!app.includes("Preview prompts are not stored or logged"), "The homepage must not make the unscoped prompt-storage claim.");
+check(reactCss.includes("background: var(--morgan-panel)") && reactCss.includes("color: var(--morgan-ink)"), "The React homepage disclaimer must use its theme surface and text tokens.");
+check(reactCss.includes(".why-archon-disclaimer strong { color: var(--c64-yellow); }"), "The React disclaimer emphasis must use the theme-aware accent.");
+check(home.includes("background: var(--portal-panel)") && home.includes("color: var(--portal-ink)"), "The no-JavaScript homepage disclaimer must use shared portal theme tokens.");
+check(home.includes(".static-reader .why-archon-disclaimer strong { color: var(--portal-accent); }"), "The no-JavaScript disclaimer emphasis must use the shared theme accent.");
+check(reactCss.includes(".archon-site .labs-site-header") && reactCss.includes("background: var(--morgan-page)") && reactCss.includes("color: var(--morgan-ink)"), "The Device Lab sticky header must use readable theme-aware foreground and background tokens.");
+check(reactCss.includes("background: var(--morgan-panel)") && reactCss.includes("color: var(--morgan-ink)") && reactCss.includes(".labs-section-nav a[aria-current=\"location\"]"), "The active Device Lab section link must remain readable in each theme.");
+check(portalCss.includes(".runtime-note") && portalCss.includes("background: var(--portal-panel)") && portalCss.includes("color: var(--portal-ink)"), "Static evidence and lab notices must use shared readable surface tokens.");
+check(portalCss.includes(".legal-page .static-mark") && portalCss.includes(".legal-page .static-wordmark") && portalCss.includes(".legal-page .access-link"), "The legal header brand mark, wordmark, and Aa Access control must use shared portal styling.");
+check(shell.includes('footer.classList.add("portal-static-footer")'), "Static route footers must receive the shared footer treatment.");
+check(app.includes("function FooterBuildIdentity()") && app.includes("metadata.commitSha") && app.includes("^[a-f0-9]{40}$"), "React footers must display only a full SHA received from generated build metadata.");
+check(app.includes('<footer className="portal-site-footer"') && app.includes("<FooterBuildIdentity />"), "React route footers must expose the generated source/build identity.");
+check(manifestWriter.includes("await addFooterBuildIdentity()") && manifestWriter.includes("buildInfo.commitSha") && manifestWriter.includes('data-build-identity="generated"'), "Static/no-JavaScript footers must receive build identity from the generated build manifest.");
+for (const [route, content] of [["home", entry], ["home reader", home], ["evidence", evidence], ["labs", labs], ["math", math], ["legal", legal], ["learn", learnPage], ["support", supportPage]]) {
+  check(!/<h[2-4]\b[^>]*>\s*<\/h[2-4]>/i.test(content), `${route} must not contain empty section headings.`);
+}
 
 function luminance(hex) {
   const channels = hex.match(/[a-f\d]{2}/gi).map((channel) => parseInt(channel, 16) / 255);
@@ -156,5 +171,18 @@ check(contrastRatio("#4d4310", "#f2f0e8") >= 8, "Day gold accent text must have 
 check(contrastRatio("#f3ecd7", "#09272b") >= 7, "Low-glare body text must remain strongly readable.");
 check(contrastRatio("#f3e9e3", "#211719") >= 7, "Red-relief body text must remain strongly readable.");
 check(contrastRatio("#ffc0ad", "#211719") >= 7, "Red-relief links must remain strongly readable.");
+const themeContrastCases = [
+  ["day", "#202724", "#faf8f1", "#004b59", "#42542b"],
+  ["day high contrast", "#000000", "#ffffff", "#003c47", "#42542b"],
+  ["low-glare", "#f1f0e8", "#121a1e", "#8adce5", "#b8c76f"],
+  ["low-glare high contrast", "#ffffff", "#050505", "#a8f5ff", "#b8c76f"],
+  ["red relief", "#f3e9e3", "#2c2022", "#ffc0ad", "#d28b78"],
+  ["red relief high contrast", "#ffffff", "#050505", "#ffb3a8", "#d28b78"],
+];
+for (const [themeName, foreground, panel, link, accent] of themeContrastCases) {
+  check(contrastRatio(foreground, panel) >= 4.5, `${themeName} body text must meet WCAG AA contrast.`);
+  check(contrastRatio(link, panel) >= 4.5, `${themeName} links must meet WCAG AA contrast.`);
+  check(contrastRatio(accent, panel) >= 4.5, `${themeName} emphasized text must meet WCAG AA contrast.`);
+}
 
 console.log(`Theme/accessibility regression checks passed: ${checks} assertions.`);
