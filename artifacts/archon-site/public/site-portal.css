@@ -17,6 +17,21 @@
   --portal-prose-width: 68ch;
 }
 
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) {
+    color-scheme: light;
+    --portal-page: #f2f0e8;
+    --portal-panel: #faf8f1;
+    --portal-ink: #202724;
+    --portal-muted: #414a46;
+    --portal-line: #727a75;
+    --portal-link: #004b59;
+    --portal-focus: #473f00;
+    --portal-accent: #42542b;
+    --portal-danger: #8b2924;
+  }
+}
+
 html[data-theme="day"] {
   --portal-page: #f2f0e8;
   --portal-panel: #faf8f1;

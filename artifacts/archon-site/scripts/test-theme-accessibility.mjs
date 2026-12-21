@@ -54,6 +54,7 @@ check(reactCss.includes("--c64-cyan: #004b59"), "Day mode C64 turquoise text mus
 check(staticCss.includes("--reader-link: #004b59") && staticCss.includes("--teal: #004b59"), "Static day-mode links and teal labels must use the same darker accessible teal.");
 check(reactCss.includes("--c64-yellow: #4d4310"), "Day accent text must use a stronger dark-gold foreground.");
 check(reactCss.includes("html[data-theme=\"low-glare\"]"), "Dark low-glare mode must remain available.");
+check(portalCss.includes("@media (prefers-color-scheme: light)") && portalCss.includes("html:not([data-theme])") && portalCss.includes("--portal-page: #f2f0e8") && portalCss.includes("--portal-ink: #202724") && portalCss.includes("--portal-link: #004b59"), "No-JavaScript first visits must resolve the shared portal tokens to readable Day colors when the system requests light.");
 check(reactCss.includes('html[data-theme="red-relief"] .archon-site') && reactCss.includes("--morgan-page: #211719"), "Red relief must use the shared React theme tokens.");
 check(reactCss.includes('html[data-theme="red-relief"][data-high-contrast="high"]'), "High contrast must also override red relief.");
 check(reactCss.includes('html[data-theme="day"][data-high-contrast="high"]'), "High contrast must override the day palette.");
