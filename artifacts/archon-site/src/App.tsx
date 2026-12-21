@@ -535,9 +535,9 @@ function Mark() {
       >
         <span className="brand-monogram grid h-10 w-10 place-items-center font-code text-[15px]">A</span>
       </a>
-      <a href={`${import.meta.env.BASE_URL}`} className="brand-home-link inline-flex items-center gap-3" aria-label={homeLabel} data-testid="link-archon-home">
-        <span className="brand-wordmark text-[17px] font-semibold tracking-[-.04em]">Archon<span className="text-morgan-yellow">.</span></span>
-        <img className="brand-mascot" src={runwayBigfootDecal} width="144" height="88" alt="" aria-hidden="true" />
+      <a href={`${import.meta.env.BASE_URL}`} className="brand-home-link inline-flex shrink-0 items-center gap-3 whitespace-nowrap" aria-label={homeLabel} data-testid="link-archon-home">
+        <span className="brand-wordmark shrink-0 whitespace-nowrap text-[17px] font-semibold tracking-[-.04em]">Archon<span className="text-morgan-yellow">.</span></span>
+        <img className="brand-mascot h-auto max-h-11 w-10 shrink-0 object-contain sm:w-16" src={runwayBigfootDecal} width="144" height="88" alt="" aria-hidden="true" />
       </a>
     </div>
   );
