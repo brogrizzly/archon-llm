@@ -2,7 +2,7 @@
 
 **Report date:** 20 December 2026, America/Los_Angeles  
 **Browser matrix:** 2026-12-21 01:37 UTC (20 December, 17:37 Pacific)
-**Final code verification:** 2026-12-21 12:53 UTC
+**Final code verification:** 2026-12-21 UTC
 **Status:** isolated review branch; not merged, deployed, or published
 
 ## Summary
@@ -117,7 +117,9 @@ Evidence link target, not page layout.
   221.57 kB gzip and warned that the chunk exceeds 500 kB. Its generated local
   search index contains 1,340 records and is 427,205 bytes. The managed preview
   build reported 758.64 kB / 221.50 kB and a 415,145-byte index. The offline
-  exercise package was 1,569,764 bytes (29 files; ZIP integrity passed). A
+  exercise package built from the final public JSON was 1,569,761 bytes
+  (29 files; ZIP integrity passed), SHA-256
+  `da877c0502aaaf147175b5abb91124ce3fa4b673ffb3db4b6b1bc1008b7273f0`. A
   before/after network-transfer comparison and render-performance measurement
   were not captured; bundle sizes do not measure actual device transfer cost.
 - The referenced SVG favicon returned HTTP 200, as did the Apple touch icon and
@@ -140,15 +142,18 @@ remains available through the navigation and browser Find.
 | `pnpm --filter @workspace/archon-site run test` (via root build) | Passed. Theme/accessibility 123 assertions; AMC proposal 34; Day 27 bridge 68; benchmark JSON 17. Quantum Needle, runtime overhead, math, learning, route copy, chat ledger, device study, ragged CPU, Amdahl, and static release checks passed. |
 | `PORT=8081 BASE_PATH=/__mockup pnpm run build` | Passed: root tests, typecheck, and workspace builds. Counted test executions: Anchor core 21 passed; inference 130 passed; Python unit tests 201 passed; 352 total across these three suites, no failures or skips. Candidate validation also passed and is a validation check, not a test count. |
 | `pnpm --filter @workspace/archon-site run test:release-routing` | Passed after the final preview build: route reload, cache manifest, build info, manifest MIME, model bytes and hashes, and missing-model checks. |
-| `pnpm --filter @workspace/archon-site run test:pwa` | Failed before completing its checks: timed out waiting for the pre-consolidation `[data-testid="journey-stage-navigation"]` homepage selector. The current home uses the five-step Learn links; the test driver still expects the former homepage navigation. This was not counted as a passing suite. |
+| `pnpm --filter @workspace/archon-site run test:pwa` | Failed before completing its checks on preview identity `0ba6f7e664bf-dirty`: timed out waiting for the pre-consolidation `[data-testid="journey-stage-navigation"]` homepage selector. The current home uses the five-step Learn links; the test driver still expects the former homepage navigation. This was not counted as a passing suite. |
 | `git diff --check` | Passed. |
 | `(cd artifacts/archon-site/public/evidence/data && sha256sum -c 2026-12-20-public-portal-consolidation-v0.2.sha256)` | Passed for the dated JSON record. |
 
-The root build and typecheck passed on application-code commit
-`0b0a7391d807fc5ef41a2fc770cb8c9ee50afb4f`, build identity
-`0b0a7391d807-clean`. The managed preview later built the same application code
-at `64570fe3ba048e1f131ea69b01079ca9f4aa4169`, identity
-`64570fe3ba04-clean`. The PWA preview suite remains a blocker for a green
+The application-code build and full root verification passed on
+`0b0a7391d807fc5ef41a2fc770cb8c9ee50afb4f`, identity
+`0b0a7391d807-clean`. The root build also passed on
+`0ba6f7e664bf077d1bc235ca438fc443c98dddc0`, identity
+`0ba6f7e664bf-clean`, after the earlier public-record update. The latest
+evidence-only metadata corrections were checked with JSON parsing, SHA-256
+verification, and release-routing tests; the managed preview rebuilt them at
+`0ba6f7e664bf-dirty`. The PWA preview suite remains a blocker for a green
 full-browser suite until its stale route expectations are reconciled.
 
 The root build also emitted a PyTorch warning because NumPy is not installed.
@@ -176,9 +181,11 @@ Key implementation paths:
 
 The final application-code verification build was
 `0b0a7391d807fc5ef41a2fc770cb8c9ee50afb4f`, build identity
-`0b0a7391d807-clean`. The later screenshot and report/JSON/hash-manifest commits
-are evidence-only additions. The final preview identity after those additions
-is available from the workspace `build-info.json`.
+`0b0a7391d807-clean`. The subsequent public-record/report changes were followed
+by a passing root build at
+`0ba6f7e664bf077d1bc235ca438fc443c98dddc0`. This report and its latest hash
+updates are evidence-only; the final clean preview identity is available from
+the workspace `build-info.json` after the report commit.
 
 ## Evidence and limits
 
