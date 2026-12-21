@@ -75,7 +75,8 @@
       "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-1280.jpg",
       "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-390-day.jpg",
       "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-390-red-relief.jpg",
-      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-legal-390.jpg"
+      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-legal-390.jpg",
+      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-390-day-nojs.png"
     ]
   },
   "accessibility": {
@@ -105,9 +106,10 @@
     "deploymentPerformed": false
   },
   "verification": {
-    "executedAtUtc": "2026-12-21T01:37:39.105Z",
-    "testedCodeCommit": "88883d74c513557a27ebae34a13bc21e0aa14b12",
-    "testedBuildIdentity": "88883d74c513-clean",
+    "executedAtUtc": "2026-12-21T12:53:01.634Z",
+    "testedCodeCommit": "0b0a7391d807fc5ef41a2fc770cb8c9ee50afb4f",
+    "testedBuildIdentity": "0b0a7391d807-clean",
+    "previewBuildIdentity": "64570fe3ba04-clean",
     "rootBuildCommand": "PORT=8081 BASE_PATH=/__mockup pnpm run build",
     "rootBuild": {
       "status": "passed",
@@ -133,13 +135,15 @@
     "siteRegressionCommand": "pnpm --filter @workspace/archon-site run test",
     "siteRegression": {
       "status": "passed",
-      "themeAccessibilityAssertions": 120,
+      "themeAccessibilityAssertions": 123,
       "microProposalAssertions": 34,
       "day27BridgeAssertions": 68,
       "benchmarkJsonAssertions": 17,
       "otherChecks": "Quantum Needle, runtime overhead, math, learning, route copy, chat ledger, device study, ragged CPU, Amdahl, and static release checks passed"
     },
     "browserMatrix": {
+      "fullMatrixBuildIdentity": "88883d74c513-clean",
+      "followUpCodeBuildIdentity": "0b0a7391d807-clean",
       "routeCount": 8,
       "routeViewportViews": 48,
       "landscapeViews": 8,
@@ -175,6 +179,19 @@
         "lowGlareForeground": "rgb(241, 240, 232)",
         "redReliefBackground": "rgb(33, 23, 25)",
         "redReliefForeground": "rgb(243, 233, 227)"
+      },
+      "noJavaScriptSystemLight": {
+        "javascriptEnabled": false,
+        "systemColorScheme": "light",
+        "themeAttribute": null,
+        "wordmarkForeground": "rgb(0, 75, 89)",
+        "headerBackground": "rgb(242, 240, 232)",
+        "bodyBackground": "rgb(242, 240, 232)",
+        "wordmarkContrastRatio": 8.56,
+        "searchBackground": "rgb(250, 248, 241)",
+        "searchText": "rgb(66, 84, 43)",
+        "searchContrastRatio": 7.8,
+        "headerNote": "Static navigation links remain visible and wrap across multiple rows without JavaScript."
       }
     },
     "releaseRoutingCommand": "pnpm --filter @workspace/archon-site run test:release-routing",
@@ -183,8 +200,24 @@
       "mainJavaScript": "759.07 kB raw; 221.57 kB gzip",
       "searchIndexRecords": 1340,
       "searchIndexBytes": 427205,
+      "previewWorkflowMainJavaScript": "758.64 kB raw; 221.50 kB gzip",
+      "previewWorkflowSearchIndexBytes": 415145,
       "beforePayloadComparison": null,
-      "wireTransferComparison": null
+      "wireTransferComparison": null,
+      "renderingPerformance": null
+    },
+    "offlinePackage": {
+      "bytes": 1569764,
+      "sha256": "29bbf9e156a3628ab9ad1416e99290b90b87b3c990972505abbbf8b2404e6add",
+      "fileCount": 29,
+      "zipIntegrity": "passed",
+      "physicalIphoneInstallation": null
+    },
+    "assetProbe": {
+      "faviconSvg": "200 image/svg+xml",
+      "appleTouchIcon": "200 image/png",
+      "manifest": "200 application/manifest+json",
+      "faviconIco": "404 text/plain; charset=utf-8; the page references the SVG favicon"
     },
     "pwaPreviewCommand": "pnpm --filter @workspace/archon-site run test:pwa",
     "pwaPreview": {

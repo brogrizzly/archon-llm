@@ -1,7 +1,8 @@
 # Public Portal Consolidation v0.2 — Verification Record
 
 **Report date:** 20 December 2026, America/Los_Angeles  
-**Browser run:** 2026-12-21 01:37 UTC (20 December, 17:37 Pacific)  
+**Browser matrix:** 2026-12-21 01:37 UTC (20 December, 17:37 Pacific)
+**Final code verification:** 2026-12-21 12:53 UTC
 **Status:** isolated review branch; not merged, deployed, or published
 
 ## Summary
@@ -19,6 +20,14 @@ research-introduction section, learning links, and local demo. The Learn, Math,
 Evidence, Research, Support, Labs, and Legal material remains available on its
 existing routes. The Legal route now uses the same responsive navigation and
 public-site search as the other routes. Existing deep-link aliases remain.
+
+Follow-up theme checks found that a first visit with JavaScript disabled could
+mix the light reader surface with dark-only portal and search tokens. The shared
+portal now resolves its palette from the system light preference when no saved
+theme exists, and public Search uses the same shared tokens. The 390 × 844
+no-JavaScript light-mode check measured 8.56:1 contrast for the wordmark and
+7.80:1 for the Search label. These are targeted color-pair checks, not an
+exhaustive contrast audit.
 
 ## Problem and hypothesis
 
@@ -64,9 +73,12 @@ view, are in
 
 ## Browser and accessibility results
 
-The final headless Chromium run used the local built preview and checked the
-eight public routes (`/`, `/evidence/`, `/labs/`, `/learn/`, `/math/`,
-`/research/`, `/support/`, `/legal/`):
+The full headless Chromium layout matrix was captured at application build
+`88883d74c513-clean` and checked the eight public routes (`/`, `/evidence/`,
+`/labs/`, `/learn/`, `/math/`, `/research/`, `/support/`, `/legal/`). The final
+code build `0b0a7391d807-clean` received focused no-JavaScript Day-mode and
+route follow-up; subsequent changes corrected theme/search tokens and an
+Evidence link target, not page layout.
 
 - 48 route/viewport views across widths 320, 375, 390, 430, 768, and 1,280 CSS
   pixels; no horizontal overflow, duplicate IDs, empty headings, missing
@@ -94,13 +106,26 @@ eight public routes (`/`, `/evidence/`, `/labs/`, `/learn/`, `/math/`,
 - The source contrast assertions measure at least 7:1 for selected body and
   link color pairs across Day, Low-glare, and Red Relief. This is a targeted
   palette check, not an exhaustive pixel-level audit of every route and state.
-- The production build reported the main JavaScript chunk at 759.07 kB raw /
-  221.57 kB gzip and warned that the chunk exceeds 500 kB. The generated local
-  search index contains 1,340 records and is 427,205 bytes. A before/after
-  network-transfer comparison was not captured; these build values are not
-  measurements of actual device transfer cost.
+- A separate no-JavaScript 390 × 844 run with system light preference left
+  `data-theme` unset and rendered the header and body at `rgb(242, 240, 232)`.
+  The wordmark was `rgb(0, 75, 89)` (8.56:1); the Search panel was
+  `rgb(250, 248, 241)` with `rgb(66, 84, 43)` label text (7.80:1). The
+  corresponding screenshot is `after-home-390-day-nojs.png`. Without
+  JavaScript, static navigation links remain available but wrap across rows;
+  the compact hamburger drawer requires the browser script.
+- The root build reported the main JavaScript chunk at 759.07 kB raw /
+  221.57 kB gzip and warned that the chunk exceeds 500 kB. Its generated local
+  search index contains 1,340 records and is 427,205 bytes. The managed preview
+  build reported 758.64 kB / 221.50 kB and a 415,145-byte index. The offline
+  exercise package was 1,569,764 bytes (29 files; ZIP integrity passed). A
+  before/after network-transfer comparison and render-performance measurement
+  were not captured; bundle sizes do not measure actual device transfer cost.
+- The referenced SVG favicon returned HTTP 200, as did the Apple touch icon and
+  web manifest. A direct `/favicon.ico` request returned 404; the page links to
+  `favicon.svg`, so this is an unreferenced browser fallback rather than the
+  declared icon failing.
 - Browser matrix did not run a screen reader, VoiceOver, or a physical iPhone.
-  The 120-assertion source regression covers preference preservation and
+  The 123-assertion source regression covers preference preservation and
   accessible controls; it is not a substitute for assistive-technology testing.
 
 The existing no-JavaScript static shell and browser-local search remain in place.
@@ -112,18 +137,19 @@ remains available through the navigation and browser Find.
 
 | Command | Result |
 | --- | --- |
-| `pnpm --filter @workspace/archon-site run test` | Passed. Theme/accessibility 120 assertions; AMC proposal 34; Day 27 bridge 68; benchmark JSON 17. Quantum Needle, runtime overhead, math, learning, route copy, chat ledger, device study, ragged CPU, Amdahl, and static release checks passed. |
+| `pnpm --filter @workspace/archon-site run test` (via root build) | Passed. Theme/accessibility 123 assertions; AMC proposal 34; Day 27 bridge 68; benchmark JSON 17. Quantum Needle, runtime overhead, math, learning, route copy, chat ledger, device study, ragged CPU, Amdahl, and static release checks passed. |
 | `PORT=8081 BASE_PATH=/__mockup pnpm run build` | Passed: root tests, typecheck, and workspace builds. Counted test executions: Anchor core 21 passed; inference 130 passed; Python unit tests 201 passed; 352 total across these three suites, no failures or skips. Candidate validation also passed and is a validation check, not a test count. |
-| `pnpm --filter @workspace/archon-site run test:release-routing` | Passed: route reload, cache manifest, build info, manifest MIME, model bytes and hashes, and missing-model checks. |
+| `pnpm --filter @workspace/archon-site run test:release-routing` | Passed after the final preview build: route reload, cache manifest, build info, manifest MIME, model bytes and hashes, and missing-model checks. |
 | `pnpm --filter @workspace/archon-site run test:pwa` | Failed before completing its checks: timed out waiting for the pre-consolidation `[data-testid="journey-stage-navigation"]` homepage selector. The current home uses the five-step Learn links; the test driver still expects the former homepage navigation. This was not counted as a passing suite. |
 | `git diff --check` | Passed. |
 | `(cd artifacts/archon-site/public/evidence/data && sha256sum -c 2026-12-20-public-portal-consolidation-v0.2.sha256)` | Passed for the dated JSON record. |
 
-The site regression script was run after the final navigation and link changes.
-The root build ran after the application and public-route changes; the final
-report and its hash manifest are evidence-only additions. The PWA preview suite
-remains a blocker for a green full-browser suite until its stale route
-expectations are reconciled.
+The root build and typecheck passed on application-code commit
+`0b0a7391d807fc5ef41a2fc770cb8c9ee50afb4f`, build identity
+`0b0a7391d807-clean`. The managed preview later built the same application code
+at `64570fe3ba048e1f131ea69b01079ca9f4aa4169`, identity
+`64570fe3ba04-clean`. The PWA preview suite remains a blocker for a green
+full-browser suite until its stale route expectations are reconciled.
 
 The root build also emitted a PyTorch warning because NumPy is not installed.
 The tests passed; no dependency was installed. This is unrelated to the portal
@@ -148,11 +174,11 @@ Key implementation paths:
 - `artifacts/archon-site/scripts/test-theme-accessibility.mjs` and
   `artifacts/archon-site/scripts/test-release-static.mjs` — regression checks.
 
-The final source-code build before this report was
-`88883d74c513557a27ebae34a13bc21e0aa14b12`, with build identity
-`88883d74c513-clean`. The report, public JSON additions, and final manifest are
-documentation/evidence changes; the final post-commit build identity is
-available from the workspace `build-info.json`.
+The final application-code verification build was
+`0b0a7391d807fc5ef41a2fc770cb8c9ee50afb4f`, build identity
+`0b0a7391d807-clean`. The later screenshot and report/JSON/hash-manifest commits
+are evidence-only additions. The final preview identity after those additions
+is available from the workspace `build-info.json`.
 
 ## Evidence and limits
 
