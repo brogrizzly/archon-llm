@@ -991,7 +991,7 @@ function ResearchPage() {
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#offline-phone-slice-01">8 Dec · One Triangle phone slice</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#direct-utf8-postmortem">8 Dec · Direct UTF-8 evidence</a></li>
                 <li>
-                  <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#int4-research-checkpoint`}>
+                  <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#int4-research-checkpoint">
                     8 Dec · INT4 storage hypothesis
                   </a>
                 </li>

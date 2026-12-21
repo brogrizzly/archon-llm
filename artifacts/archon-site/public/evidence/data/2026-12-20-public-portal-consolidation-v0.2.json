@@ -57,6 +57,27 @@
     },
     "method": "document.documentElement.scrollHeight in headless Chromium at the listed CSS viewport widths"
   },
+  "screenshotEvidence": {
+    "baseline": [
+      "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-320.jpg",
+      "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-375.jpg",
+      "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-390.jpg",
+      "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-430.jpg",
+      "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-768.jpg",
+      "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-1280.jpg"
+    ],
+    "after": [
+      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-320.jpg",
+      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-375.jpg",
+      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-390.jpg",
+      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-430.jpg",
+      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-768.jpg",
+      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-1280.jpg",
+      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-390-day.jpg",
+      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-390-red-relief.jpg",
+      "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-legal-390.jpg"
+    ]
+  },
   "accessibility": {
     "themes": [
       "system preference",
@@ -82,6 +103,98 @@
     "physicalDeviceTests": null,
     "batteryEnergyThermalMeasurements": null,
     "deploymentPerformed": false
+  },
+  "verification": {
+    "executedAtUtc": "2026-12-21T01:37:39.105Z",
+    "testedCodeCommit": "88883d74c513557a27ebae34a13bc21e0aa14b12",
+    "testedBuildIdentity": "88883d74c513-clean",
+    "rootBuildCommand": "PORT=8081 BASE_PATH=/__mockup pnpm run build",
+    "rootBuild": {
+      "status": "passed",
+      "anchorCoreTests": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "inferenceTests": {
+        "passed": 130,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pythonUnitTests": {
+        "passed": 201,
+        "failed": 0,
+        "skipped": 0
+      },
+      "candidateValidator": "passed; validation check, not counted as a test",
+      "typecheck": "passed",
+      "workspaceBuilds": "passed"
+    },
+    "siteRegressionCommand": "pnpm --filter @workspace/archon-site run test",
+    "siteRegression": {
+      "status": "passed",
+      "themeAccessibilityAssertions": 120,
+      "microProposalAssertions": 34,
+      "day27BridgeAssertions": 68,
+      "benchmarkJsonAssertions": 17,
+      "otherChecks": "Quantum Needle, runtime overhead, math, learning, route copy, chat ledger, device study, ragged CPU, Amdahl, and static release checks passed"
+    },
+    "browserMatrix": {
+      "routeCount": 8,
+      "routeViewportViews": 48,
+      "landscapeViews": 8,
+      "noJavaScriptViews": 16,
+      "viewportWidthsCssPx": [
+        320,
+        375,
+        390,
+        430,
+        768,
+        1280
+      ],
+      "horizontalOverflow": 0,
+      "duplicateIds": 0,
+      "emptyHeadings": 0,
+      "missingInternalHashes": 0,
+      "unlabeledNumericOrRangeInputs": 0,
+      "standaloneHeaderControlsBelow44CssPx": 0,
+      "deepLink": "Visible at 52 CSS pixels below the viewport top",
+      "mobileMenu": "Opened with focus moved into the drawer; Escape closed it and restored focus",
+      "publicSearch": {
+        "testedRoute": "/legal/",
+        "query": "395/528",
+        "matchingResults": 7,
+        "resultLinks": "Same-origin Evidence and Labs deep links",
+        "searchTermsSentToServer": false,
+        "sameSearchWorkedOffline": true
+      },
+      "themeComputedColors": {
+        "dayBackground": "rgb(242, 240, 232)",
+        "dayForeground": "rgb(36, 42, 39)",
+        "lowGlareBackground": "rgb(11, 14, 17)",
+        "lowGlareForeground": "rgb(241, 240, 232)",
+        "redReliefBackground": "rgb(33, 23, 25)",
+        "redReliefForeground": "rgb(243, 233, 227)"
+      }
+    },
+    "releaseRoutingCommand": "pnpm --filter @workspace/archon-site run test:release-routing",
+    "releaseRouting": "passed: route reload, cache manifest, build info, manifest MIME, model bytes and hashes, and missing-model checks",
+    "buildAssets": {
+      "mainJavaScript": "759.07 kB raw; 221.57 kB gzip",
+      "searchIndexRecords": 1340,
+      "searchIndexBytes": 427205,
+      "beforePayloadComparison": null,
+      "wireTransferComparison": null
+    },
+    "pwaPreviewCommand": "pnpm --filter @workspace/archon-site run test:pwa",
+    "pwaPreview": {
+      "status": "failed",
+      "failure": "Timed out waiting for initial static guide and homepage navigation; the driver still requires the removed [data-testid=\"journey-stage-navigation\"] selector"
+    },
+    "unmeasured": [
+      "Before homepage heights at 430 and 768 CSS pixels are null although baseline screenshots exist.",
+      "Physical iPhone Safari, VoiceOver, battery, energy, and thermal behavior were not tested."
+    ]
   },
   "interpretation": "Presentation and browser-layout evidence only. It is not a physical iPhone result, model result, battery or energy measurement, or deployment verification."
 }

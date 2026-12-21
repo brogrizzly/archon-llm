@@ -1,0 +1,170 @@
+# Public Portal Consolidation v0.2 — Verification Record
+
+**Report date:** 20 December 2026, America/Los_Angeles  
+**Browser run:** 2026-12-21 01:37 UTC (20 December, 17:37 Pacific)  
+**Status:** isolated review branch; not merged, deployed, or published
+
+## Summary
+
+This presentation-only pass consolidates the existing Archon site without
+changing model behavior, historical research evidence, or the offline model
+download flow. The work began from the verified live source commit
+`86a2403c46092923e526bc86679ea5ba92257749` on
+`feature/public-portal-consolidation-v0.1`. GitHub `main` and PR #8 were not
+modified.
+
+The home page retained its exact H1, “A language model you can inspect.” It now
+places the latest research status and primary actions first, followed by the
+research-introduction section, learning links, and local demo. The Learn, Math,
+Evidence, Research, Support, Labs, and Legal material remains available on its
+existing routes. The Legal route now uses the same responsive navigation and
+public-site search as the other routes. Existing deep-link aliases remain.
+
+## Problem and hypothesis
+
+The portal mixed orientation, research history, learning material, calculators,
+and sponsorship content in one long page. The hypothesis was that moving
+existing material into established routes and applying shared responsive
+navigation would reduce the home page’s document height while keeping evidence,
+tools, and disclosures reachable with JavaScript enabled or disabled.
+
+This was a presentation hypothesis. It made no claim about model quality,
+scientific progress, battery life, energy efficiency, or commercial readiness.
+
+## Measured home-page height
+
+The measurement is `document.documentElement.scrollHeight`, in CSS pixels, at
+the specified Chromium viewport width. The percentage is:
+
+`(baseline height − current height) ÷ baseline height × 100`
+
+At 390 CSS pixels, the worked calculation is:
+
+`(28,681 − 4,385) ÷ 28,681 × 100 = 84.7%`
+
+At 1,280 CSS pixels:
+
+`(16,792 − 2,869) ÷ 16,792 × 100 = 82.9%`
+
+| Viewport width | Baseline height | Current height | Reduction |
+| ---: | ---: | ---: | ---: |
+| 320 CSS px | 35,970 CSS px | 5,262 CSS px | 85.4% |
+| 375 CSS px | 29,833 CSS px | 4,543 CSS px | 84.8% |
+| 390 CSS px | 28,681 CSS px | 4,385 CSS px | 84.7% |
+| 430 CSS px | null | 4,175 CSS px | null |
+| 768 CSS px | null | 3,310 CSS px | null |
+| 1,280 CSS px | 16,792 CSS px | 2,869 CSS px | 82.9% |
+
+The 430px and 768px baseline heights remain null; they were not measured. Baseline
+home screenshots at 320, 375, 390, 430, 768, and 1,280px are retained under
+`docs/research/artifacts/2026-12-20-public-portal-consolidation/`. Final home
+screenshots at those six widths and Day/Red Relief themes, plus a 390px Legal
+view, are in
+`docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/`.
+
+## Browser and accessibility results
+
+The final headless Chromium run used the local built preview and checked the
+eight public routes (`/`, `/evidence/`, `/labs/`, `/learn/`, `/math/`,
+`/research/`, `/support/`, `/legal/`):
+
+- 48 route/viewport views across widths 320, 375, 390, 430, 768, and 1,280 CSS
+  pixels; no horizontal overflow, duplicate IDs, empty headings, missing
+  internal hash targets, unlabeled numeric/range inputs, or standalone header
+  controls smaller than 44×44 CSS pixels.
+- Eight 844×390 landscape views; no horizontal overflow.
+- Sixteen no-JavaScript views (all eight routes at 390 and 1,280px); all retained
+  readable content without horizontal overflow.
+- The mobile menu opened with focus moved into the drawer. Escape closed it and
+  restored focus to the opener.
+- A direct Evidence deep link mounted and remained visible below the sticky
+  header. The final run measured its target top at 52 CSS pixels.
+- On Legal, the shared public-search control opened and returned seven
+  same-origin Evidence/Labs results for `395/528`. Source inspection shows the
+  browser fetches the public index and performs matching client-side; this was
+  not a full host/network-retention audit.
+- After the app shell controlled the test tab, an offline reload of Legal
+  rendered the page and the same search returned seven results. The offline
+  check used a fresh Chromium profile; it did not load model weights or run
+  inference.
+- System preference resolved to Low-glare in the test profile. Computed colors
+  were Day `rgb(242, 240, 232)` / foreground `rgb(36, 42, 39)`, Low-glare
+  `rgb(11, 14, 17)` / foreground `rgb(241, 240, 232)`, and Red Relief
+  `rgb(33, 23, 25)` / foreground `rgb(243, 233, 227)`.
+- The source contrast assertions measure at least 7:1 for selected body and
+  link color pairs across Day, Low-glare, and Red Relief. This is a targeted
+  palette check, not an exhaustive pixel-level audit of every route and state.
+- The production build reported the main JavaScript chunk at 759.07 kB raw /
+  221.57 kB gzip and warned that the chunk exceeds 500 kB. The generated local
+  search index contains 1,340 records and is 427,205 bytes. A before/after
+  network-transfer comparison was not captured; these build values are not
+  measurements of actual device transfer cost.
+- Browser matrix did not run a screen reader, VoiceOver, or a physical iPhone.
+  The 120-assertion source regression covers preference preservation and
+  accessible controls; it is not a substitute for assistive-technology testing.
+
+The existing no-JavaScript static shell and browser-local search remain in place.
+The Legal page search label now matches the six routes actually indexed: Home,
+Learn, Evidence, Labs, Math, and Support. Research and Legal content itself
+remains available through the navigation and browser Find.
+
+## Exact verification commands and results
+
+| Command | Result |
+| --- | --- |
+| `pnpm --filter @workspace/archon-site run test` | Passed. Theme/accessibility 120 assertions; AMC proposal 34; Day 27 bridge 68; benchmark JSON 17. Quantum Needle, runtime overhead, math, learning, route copy, chat ledger, device study, ragged CPU, Amdahl, and static release checks passed. |
+| `PORT=8081 BASE_PATH=/__mockup pnpm run build` | Passed: root tests, typecheck, and workspace builds. Counted test executions: Anchor core 21 passed; inference 130 passed; Python unit tests 201 passed; 352 total across these three suites, no failures or skips. Candidate validation also passed and is a validation check, not a test count. |
+| `pnpm --filter @workspace/archon-site run test:release-routing` | Passed: route reload, cache manifest, build info, manifest MIME, model bytes and hashes, and missing-model checks. |
+| `pnpm --filter @workspace/archon-site run test:pwa` | Failed before completing its checks: timed out waiting for the pre-consolidation `[data-testid="journey-stage-navigation"]` homepage selector. The current home uses the five-step Learn links; the test driver still expects the former homepage navigation. This was not counted as a passing suite. |
+| `git diff --check` | Passed. |
+| `(cd artifacts/archon-site/public/evidence/data && sha256sum -c 2026-12-20-public-portal-consolidation-v0.2.sha256)` | Passed for the dated JSON record. |
+
+The site regression script was run after the final navigation and link changes.
+The root build ran after the application and public-route changes; the final
+report and its hash manifest are evidence-only additions. The PWA preview suite
+remains a blocker for a green full-browser suite until its stale route
+expectations are reconciled.
+
+The root build also emitted a PyTorch warning because NumPy is not installed.
+The tests passed; no dependency was installed. This is unrelated to the portal
+changes but is retained here rather than silently omitted.
+
+## Source and build identity
+
+Key implementation paths:
+
+- `artifacts/archon-site/src/App.tsx` — React home and Evidence content.
+- `artifacts/archon-site/public/site-portal.css` and
+  `artifacts/archon-site/public/site-theme.css` — shared responsive and theme
+  presentation.
+- `artifacts/archon-site/public/site-shell.js` and
+  `artifacts/archon-site/public/site-search.css` / `.js` — static-route shell
+  and search.
+- `artifacts/archon-site/public/legal/index.html` — static Legal route and
+  shared navigation/search.
+- `artifacts/archon-site/scripts/generate-site-search-index.mjs` and
+  `artifacts/archon-site/scripts/write-offline-manifest.mjs` — public search and
+  offline-shell generation.
+- `artifacts/archon-site/scripts/test-theme-accessibility.mjs` and
+  `artifacts/archon-site/scripts/test-release-static.mjs` — regression checks.
+
+The final source-code build before this report was
+`88883d74c513557a27ebae34a13bc21e0aa14b12`, with build identity
+`88883d74c513-clean`. The report, public JSON additions, and final manifest are
+documentation/evidence changes; the final post-commit build identity is
+available from the workspace `build-info.json`.
+
+## Evidence and limits
+
+The structured record and its JSON SHA-256 sidecar are served under
+`artifacts/archon-site/public/evidence/data/`. The external artifact manifest
+`docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2.sha256`
+lists the report, JSON, rendered browser audit, and retained screenshots; it
+does not hash itself. Historical model artifacts and their recorded hashes were
+not edited by this presentation pass.
+
+No training, optimizer updates, model inference evaluation, held-out access,
+weight changes, merge, deployment, or publish occurred. Browser layout
+measurements do not establish physical-device performance. Battery percentage
+is not energy, and energy, thermal behavior, physical iPhone Safari, and
+VoiceOver remain unmeasured.

@@ -113,7 +113,7 @@ check(backpropToy.includes('className="min-h-11 w-full min-w-0 max-w-full border
 
 check(app.includes("Research &amp; privacy limits"), "The React footer must link to the disclosure.");
 check(app.includes('event.key === "Escape"') && app.includes("menuButtonRef.current?.focus()"), "Escape must close the React navigation and restore focus.");
-check(!app.includes('<li id="int4-research-checkpoint"') && app.includes('href={`${labsPageUrl}#int4-research-checkpoint`}'), "The INT4 evidence index must link to its single detailed Labs checkpoint target.");
+check(!app.includes('<li id="int4-research-checkpoint"') && app.includes('href="#int4-research-checkpoint"') && app.includes("<Int4ResearchExplainer />"), "The INT4 evidence index must link to its single detailed same-route checkpoint target.");
 check(int4.includes('id="int4-research-checkpoint"') && int4.includes("scroll-mt-24"), "The INT4 target must expose its anchor with a visible-header scroll offset.");
 check(benchmarkLab.includes('className="inline-flex min-h-11 items-center font-code text-morgan-cyan underline underline-offset-4"'), "The standalone external artifact-manifest link must have a 44-pixel target.");
 check(home.includes('href="/legal/"'), "The static home footer must link to the disclosure.");
