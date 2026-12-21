@@ -537,6 +537,7 @@ function Mark() {
       </a>
       <a href={`${import.meta.env.BASE_URL}`} className="brand-home-link inline-flex items-center gap-3" aria-label={homeLabel} data-testid="link-archon-home">
         <span className="brand-wordmark text-[17px] font-semibold tracking-[-.04em]">Archon<span className="text-morgan-yellow">.</span></span>
+        <img className="brand-mascot" src={runwayBigfootDecal} width="144" height="88" alt="" aria-hidden="true" />
       </a>
     </div>
   );

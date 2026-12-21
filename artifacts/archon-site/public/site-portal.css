@@ -242,8 +242,25 @@ textarea:focus-visible {
 
 .portal-header .brand-home-link {
   min-height: 44px;
+  flex: 0 0 auto;
   color: var(--portal-ink);
   text-decoration: none;
+  white-space: nowrap;
+}
+
+.portal-header .brand-wordmark {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.portal-header .brand-mascot,
+.static-site-header .brand-mascot {
+  display: block;
+  width: clamp(2rem, 5vw, 4rem);
+  height: auto;
+  max-height: 2.75rem;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .portal-header .brand-monogram {
@@ -885,6 +902,7 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
 
   .portal-header .brand-mark { gap: 0.25rem; }
   .portal-header .brand-mark > a:first-child { width: 44px; min-width: 44px; min-height: 44px; flex-shrink: 0; }
+  .portal-header .brand-home-link { gap: 0.25rem; }
   .portal-header .brand-wordmark { font-size: 1rem; }
   .portal-header .portal-static-brand { gap: 0.25rem; }
   .portal-header .portal-static-brand {
@@ -894,7 +912,17 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
   }
   .portal-header .portal-static-brand > a:first-child { width: 44px; min-width: 44px; min-height: 44px; flex-shrink: 0; }
   .portal-header .portal-static-brand .brand-wordmark { font-size: 1rem; }
-  .portal-header .portal-static-brand .brand-mascot { display: none; }
+  .portal-header .brand-mascot,
+  .portal-header .portal-static-brand .brand-mascot,
+  .static-site-header .brand-mascot {
+    display: block;
+    width: clamp(2.5rem, 10vw, 3rem);
+    max-height: 1.75rem;
+  }
+  .portal-header .portal-static-brand > a[aria-label="Archon home"],
+  .portal-header .portal-static-brand > a[aria-label="archon. home"] {
+    gap: 0.25rem;
+  }
   .portal-header .portal-desktop-nav { display: none; }
   .portal-header .portal-static-nav { display: none; }
   html[data-mobile-nav="ready"] .portal-header .portal-static-nav {
@@ -1054,7 +1082,12 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
   }
   .portal-header .portal-static-brand > a:first-child { width: 44px; min-width: 44px; min-height: 44px; flex-shrink: 0; }
   .portal-header .portal-static-brand .brand-square { width: 44px; height: 44px; }
-  .portal-header .portal-static-brand .brand-mascot { display: none; }
+  .portal-header .brand-mascot,
+  .portal-header .portal-static-brand .brand-mascot {
+    display: block;
+    width: 2.5rem;
+    max-height: 1.75rem;
+  }
   .portal-menu-toggle {
     grid-area: menu;
     display: inline-flex;
