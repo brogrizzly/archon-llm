@@ -63,7 +63,7 @@
       null;
     if (access instanceof HTMLElement) access.classList.add("portal-static-accessibility");
     const brand =
-      container.querySelector(".static-wordmark, .site-brand, .brand-mark, .brand-group, .brand-link") ??
+      container.querySelector(".static-brand-group, .static-wordmark, .site-brand, .brand-mark, .brand-group, .brand-link") ??
       container.querySelector('a[aria-label="Archon home"]')?.parentElement;
     if (brand instanceof HTMLElement) brand.classList.add("portal-static-brand");
 

@@ -66,6 +66,8 @@ check(reactCss.includes("box-sizing: border-box") && reactCss.includes("width: m
 check(reactCss.includes("@media (prefers-reduced-motion: reduce)"), "Existing reduced-motion support must remain.");
 check(staticCss.includes("@media (prefers-color-scheme: light)"), "Static readers must honor system preference without JavaScript.");
 check(staticCss.includes("--reader-ink: #242a27") && home.includes(".static-reader .static-wordmark { color: var(--reader-ink, #f4f4f4);"), "The static home wordmark must use the dark day-mode theme foreground instead of white text.");
+check(entry.includes('class="static-brand-group"') && entry.includes('class="static-mark"') && entry.includes('aria-label="Open Archon local chat"'), "The root mobile fallback must retain the branded A-in-a-square chat mark.");
+check(shell.includes(".static-brand-group, .static-wordmark") && portalCss.includes(".static-site-header .static-mark") && portalCss.includes(".static-site-header .static-wordmark"), "Static mobile navigation must enhance the complete brand group and style both the square mark and wordmark.");
 check(staticCss.includes(".static-accessibility-settings[open] > .site-theme-toggle"), "Static theme controls must open inside Accessible settings.");
 check(staticCss.includes('html[data-theme="day"] .equation-region') && staticCss.includes("background: var(--reader-panel)"), "Day mode must keep static Math equation text on a light surface.");
 check(staticCss.includes('html[data-theme="red-relief"]') && staticCss.includes("--reader-page: #211719"), "Static readers must reuse the red-relief palette.");
