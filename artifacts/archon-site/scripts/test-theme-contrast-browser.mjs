@@ -259,6 +259,19 @@ try {
         return false;
       }
     }, `${routeName} route load`);
+    const buildIdentity = await waitFor(
+      () => evaluate(`(() => {
+        const footer = document.querySelector("footer");
+        const identity = footer?.querySelector('[data-build-identity="generated"], [data-testid="footer-build-identity"]');
+        const sha = identity?.querySelector("code")?.textContent.trim();
+        const link = identity?.querySelector('a[href*="build-info.json"]');
+        return sha && /^[a-f0-9]{40}$/.test(sha) && link
+          ? {sha, metadataPath: new URL(link.href).pathname}
+          : null;
+      })()`),
+      `${routeName} footer full source/build identity`,
+    );
+    assert.ok(buildIdentity.metadataPath.endsWith("/build-info.json"), `${routeName}: footer metadata link must resolve to build-info.json`);
     await sleep(120);
     if (routeName === "home") {
       await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
@@ -322,6 +335,17 @@ try {
         return false;
       }
     }, `${routeName} no-JavaScript route load`);
+    const noJsBuildIdentity = await evaluate(`(() => {
+      const footer = document.querySelector("footer");
+      const identity = footer?.querySelector('[data-build-identity="generated"]');
+      const sha = identity?.querySelector("code")?.textContent.trim();
+      const link = identity?.querySelector('a[href*="build-info.json"]');
+      return sha && /^[a-f0-9]{40}$/.test(sha) && link
+        ? {sha, metadataPath: new URL(link.href).pathname}
+        : null;
+    })()`);
+    assert.ok(noJsBuildIdentity, `${routeName} no-JavaScript: static footer must expose full build metadata.`);
+    assert.ok(noJsBuildIdentity.metadataPath.endsWith("/build-info.json"), `${routeName} no-JavaScript: metadata link must resolve to build-info.json`);
     for (const [theme, contrast] of themeModes) {
       await setTheme(theme, contrast, false);
       const scan = await evaluate(inspectThemeExpression);
