@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relativePath) => readFile(path.join(siteDir, relativePath), "utf8");
-const [preferences, app, int4, reactCss, staticCss, portalCss, shell, entry, home, evidence, labs, math, legal, manifestWriter, appInjector, benchmarkLab, backpropToy] =
+const [preferences, app, int4, reactCss, staticCss, portalCss, searchCss, shell, entry, home, evidence, labs, math, legal, manifestWriter, appInjector, benchmarkLab, backpropToy] =
   await Promise.all([
     read("src/components/accessibility-settings.tsx"),
     read("src/App.tsx"),
@@ -13,6 +13,7 @@ const [preferences, app, int4, reactCss, staticCss, portalCss, shell, entry, hom
     read("src/index.css"),
     read("public/site-theme.css"),
     read("public/site-portal.css"),
+    read("public/site-search.css"),
     read("public/site-shell.js"),
     read("index.html"),
     read("scripts/landing-page-template.html"),
@@ -55,6 +56,7 @@ check(staticCss.includes("--reader-link: #004b59") && staticCss.includes("--teal
 check(reactCss.includes("--c64-yellow: #4d4310"), "Day accent text must use a stronger dark-gold foreground.");
 check(reactCss.includes("html[data-theme=\"low-glare\"]"), "Dark low-glare mode must remain available.");
 check(portalCss.includes("@media (prefers-color-scheme: light)") && portalCss.includes("html:not([data-theme])") && portalCss.includes("--portal-page: #f2f0e8") && portalCss.includes("--portal-ink: #202724") && portalCss.includes("--portal-link: #004b59"), "No-JavaScript first visits must resolve the shared portal tokens to readable Day colors when the system requests light.");
+check(searchCss.includes("var(--portal-panel, var(--reader-panel") && searchCss.includes("var(--portal-ink, var(--reader-ink") && searchCss.includes("var(--portal-link, var(--reader-link"), "Search panels and results must follow the shared theme tokens instead of retaining a fixed dark palette.");
 check(reactCss.includes('html[data-theme="red-relief"] .archon-site') && reactCss.includes("--morgan-page: #211719"), "Red relief must use the shared React theme tokens.");
 check(reactCss.includes('html[data-theme="red-relief"][data-high-contrast="high"]'), "High contrast must also override red relief.");
 check(reactCss.includes('html[data-theme="day"][data-high-contrast="high"]'), "High contrast must override the day palette.");
