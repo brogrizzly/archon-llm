@@ -611,13 +611,13 @@ try {
       onlinePage.evaluate(
         `document.readyState === 'complete' &&
          Boolean(document.querySelector('#hero-title')) &&
-         Boolean(document.querySelector('[data-testid="journey-stage-navigation"]'))`,
+         Boolean(document.querySelector('.portal-home-actions a[href="#use-archon"]'))`,
       ),
-    "initial static guide and homepage navigation",
+    "initial homepage and local-demo action",
   );
   await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"]'))`),
-    "home-page G4LO 3–4–5 introduction",
+    () => onlinePage.evaluate(`Boolean(document.querySelector('.portal-journey-example'))`),
+    "home-page 3–4–5 math-guide link",
   );
   const initialLoadMetrics = await waitFor(
     () => onlinePage.evaluate(`(() => {
@@ -630,15 +630,15 @@ try {
         loadEventMs: navigation?.loadEventEnd ?? null,
         appReadyMs: appReady?.startTime ?? null,
         title: document.querySelector('#hero-title')?.textContent?.trim(),
-        navReady: Boolean(document.querySelector('[data-testid="journey-stage-navigation"]')),
-        evidenceBeforeDestinations: (() => {
-          const evidence = document.querySelector('[data-testid="home-evidence-status"]');
-          const journey = document.querySelector('[data-testid="journey-stage-navigation"]');
-          return Boolean(evidence && journey && journey.compareDocumentPosition(evidence) & Node.DOCUMENT_POSITION_FOLLOWING);
+        navReady: Boolean(document.querySelector('.portal-journey-nav[aria-label="Five-step learning journey"]')),
+        statusBeforeActions: (() => {
+          const status = document.querySelector('[data-testid="home-latest-status"]');
+          const actions = document.querySelector('.portal-home-actions');
+          return Boolean(status && actions && status.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING);
         })(),
          researchAims: (() => {
            const section = document.querySelector('#why-be-excited-about-archon');
-           const detailed = document.querySelector('#current-home-research');
+           const detailed = document.querySelector('#two-tests-two-jobs');
            const cards = [...(section?.querySelectorAll('.why-archon-card') ?? [])];
            const grid = section?.querySelector('.why-archon-cards');
            return {
@@ -653,8 +653,12 @@ try {
            };
          })(),
         lazyHostedLoaded: Boolean(document.querySelector('#public-demo')),
-        homeGeometryLoaded: Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]')),
-        homeGeometryPlaceholder: Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"]')),
+         homeGeometryLoaded: Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]')),
+         homeGeometryPlaceholder: Boolean(document.querySelector('.portal-journey-example')),
+         homeGeometryLink: (() => {
+           const link = document.querySelector('.portal-journey-example');
+           return link ? new URL(link.href).pathname + new URL(link.href).hash : null;
+         })(),
         benchmarkLoaded: Boolean(document.querySelector('#benchmark-lab')),
       };
     })()`),
@@ -683,13 +687,14 @@ try {
   const initialJsResources = initialResources.filter((item) => item.type === "Script");
   const initialJsTransfer = initialJsResources.reduce((total, item) => total + item.transferBytes, 0);
   assert.equal(initialLoadMetrics.lazyHostedLoaded, false, "Hosted demo must not load on first view.");
-  assert.equal(initialLoadMetrics.navReady, true, "The guided journey should be available on first view.");
-  assert.equal(initialLoadMetrics.evidenceBeforeDestinations, true, "The guided journey should precede detailed historical evidence.");
+  assert.equal(initialLoadMetrics.navReady, true, "The five-step learning journey should be available on first view.");
+  assert.equal(initialLoadMetrics.statusBeforeActions, true, "The latest research status should precede the primary homepage actions.");
   assert.equal(initialLoadMetrics.researchAims.present, true, "The homepage research aims section should render.");
   assert.equal(initialLoadMetrics.researchAims.beforeDetailedEvidence, true, "The research aims section should precede detailed evidence.");
   assert.equal(initialLoadMetrics.researchAims.cardCount, 3);
   assert.deepEqual(initialLoadMetrics.researchAims.linkHrefs, [
-    "/evidence/#current-research-plan",
+    "/learn/",
+    "/evidence/#december-20-runtime-overhead",
     "/labs/#benchmark-lab",
     "/math/",
   ]);
@@ -697,7 +702,8 @@ try {
   assert.equal(initialLoadMetrics.researchAims.columns, 1, "The phone layout should stack all three research cards.");
   assert.ok(initialLoadMetrics.researchAims.pageWidth <= initialLoadMetrics.researchAims.viewportWidth);
   assert.equal(initialLoadMetrics.homeGeometryLoaded, false, "The interactive calculator should wait until the reader reaches it.");
-  assert.equal(initialLoadMetrics.homeGeometryPlaceholder, true, "A static 3–4–5 explanation should remain visible before the calculator loads.");
+  assert.equal(initialLoadMetrics.homeGeometryPlaceholder, true, "The 3–4–5 example should remain available through its math-guide link.");
+  assert.equal(initialLoadMetrics.homeGeometryLink, "/math/#g4lo-math", "The 3–4–5 link should open the existing Math example.");
   assert.equal(initialLoadMetrics.benchmarkLoaded, false, "Heavy local benchmark code must stay out of the home page.");
 
   const { page: researchAimsDesktopPage, targetId: researchAimsDesktopTarget } = await newPage({
