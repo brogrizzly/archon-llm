@@ -1,0 +1,174 @@
+{
+  "checkpoint_id": "2026-12-21-mobile-header-branding",
+  "report_date_utc": "2026-12-21",
+  "status": "verified in the Replit workspace; not pushed, merged, or deployed",
+  "branch": "feature/public-portal-consolidation-v0.1",
+  "implementation_source_commit": "55755e02d366fd6c730db6c003b450415b1dc46d",
+  "implementation_build_identity_at_browser_test": "55755e02d366-dirty",
+  "current_build_identity_url": "../build-info.json",
+  "original_problem": "The root fallback omitted the A-in-a-square mark; shared mobile CSS hid the existing MSC Bigfoot decal; the React header imported but did not render the decal.",
+  "hypothesis": "Rendering the existing A mark, Archon wordmark, and existing MSC Bigfoot decal together at compact responsive sizes will preserve recognizable header branding without clipping or horizontal overflow.",
+  "acceptance": {
+    "a_mark_minimum_css_px": [40, 40],
+    "interactive_a_link_minimum_css_px": [40, 40],
+    "root_react_a_mark_css_px": [44, 44],
+    "mobile_bigfoot_width_range_css_px": [32, 48],
+    "horizontal_overflow_css_px_maximum": 0
+  },
+  "equations": {
+    "horizontal_overflow_css_px": "document.documentElement.scrollWidth - window.innerWidth",
+    "pass_condition": "horizontal_overflow_css_px <= 0"
+  },
+  "worked_example": {
+    "viewport_css_px": [390, 844],
+    "a_mark_css_px": [44, 44],
+    "msc_bigfoot_decal_css_px": [40, 23],
+    "horizontal_overflow_css_px": 0
+  },
+  "input_output_units": {
+    "input": "browser viewport width and height in CSS pixels",
+    "output": "DOM element bounding rectangles and document overflow in CSS pixels",
+    "model_tensors_or_mathcore_outputs": null
+  },
+  "measurements": [
+    {
+      "mode": "javascript",
+      "route": "/",
+      "viewport_css_px": [320, 740],
+      "a_mark_css_px": [44, 44],
+      "msc_bigfoot_decal_css_px": [40, 23],
+      "horizontal_overflow_css_px": 0
+    },
+    {
+      "mode": "javascript",
+      "route": "/",
+      "viewport_css_px": [390, 844],
+      "a_mark_css_px": [44, 44],
+      "msc_bigfoot_decal_css_px": [40, 23],
+      "horizontal_overflow_css_px": 0
+    },
+    {
+      "mode": "javascript",
+      "route": "/",
+      "viewport_css_px": [844, 390],
+      "a_mark_css_px": [44, 44],
+      "msc_bigfoot_decal_css_px": [40, 23],
+      "horizontal_overflow_css_px": -15
+    },
+    {
+      "mode": "javascript",
+      "route": "/",
+      "viewport_css_px": [1280, 900],
+      "a_mark_css_px": [44, 44],
+      "msc_bigfoot_decal_css_px": [64, 36],
+      "horizontal_overflow_css_px": -15
+    },
+    {
+      "mode": "no-javascript",
+      "route": "/",
+      "viewport_css_px": [320, 740],
+      "a_mark_css_px": [44, 44],
+      "msc_bigfoot_decal_css_px": [40, 23],
+      "horizontal_overflow_css_px": 0
+    },
+    {
+      "mode": "no-javascript",
+      "route": "/",
+      "viewport_css_px": [390, 844],
+      "a_mark_css_px": [44, 44],
+      "msc_bigfoot_decal_css_px": [40, 23],
+      "horizontal_overflow_css_px": 0
+    }
+  ],
+  "additional_route_matrix_at_390x844": [
+    { "route": "/learn/", "mode": "javascript", "a_mark_css_px": [44, 44], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 },
+    { "route": "/learn/", "mode": "no-javascript", "a_mark_css_px": [44, 44], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 },
+    { "route": "/evidence/", "mode": "javascript", "a_mark_css_px": [44, 44], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 },
+    { "route": "/evidence/", "mode": "no-javascript", "a_mark_css_px": [40, 40], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 },
+    { "route": "/labs/", "mode": "javascript", "a_mark_css_px": [44, 44], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 },
+    { "route": "/labs/", "mode": "no-javascript", "a_mark_css_px": [40, 40], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 },
+    { "route": "/math/", "mode": "javascript", "a_mark_css_px": [44, 44], "msc_bigfoot_width_css_px": 42, "horizontal_overflow_css_px": 0 },
+    { "route": "/math/", "mode": "no-javascript", "a_mark_css_px": [41.9375, 41.9375], "msc_bigfoot_width_css_px": 42, "horizontal_overflow_css_px": 0 },
+    { "route": "/support/", "mode": "javascript", "a_mark_css_px": [44, 44], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 },
+    { "route": "/support/", "mode": "no-javascript", "a_mark_css_px": [44, 44], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 },
+    { "route": "/research/", "mode": "javascript", "a_mark_css_px": [44, 44], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 },
+    { "route": "/research/", "mode": "no-javascript", "a_mark_css_px": [40, 40], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 },
+    { "route": "/legal/", "mode": "javascript", "a_mark_css_px": [44, 44], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 },
+    { "route": "/legal/", "mode": "no-javascript", "a_mark_css_px": [44, 44], "msc_bigfoot_width_css_px": 40, "horizontal_overflow_css_px": 0 }
+  ],
+  "tests": [
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:header-branding",
+      "status": "passed",
+      "passed_assertions": 124,
+      "failed_assertions": 0,
+      "responsive_states": 20
+    },
+    {
+      "command": "node artifacts/archon-site/scripts/test-theme-accessibility.mjs",
+      "status": "passed",
+      "passed_assertions": 130,
+      "failed_assertions": 0
+    },
+    {
+      "command": "node artifacts/archon-site/scripts/test-release-static.mjs",
+      "status": "passed",
+      "assertion_count": null,
+      "count_note": "The script reports pass/fail without an assertion count."
+    },
+    {
+      "command": "PORT=8081 BASE_PATH=/__mockup pnpm run build",
+      "status": "passed",
+      "python_unittest_cases": 201,
+      "typecheck": "passed",
+      "workspace_builds": "passed",
+      "warnings": ["Vite reported the existing main JavaScript chunk above its 500 kB advisory threshold."]
+    }
+  ],
+  "failures_and_corrections": [
+    "An initial visual check exposed wordmark wrapping when the decal was restored; the wordmark was constrained to one line and the browser test now checks that condition.",
+    "The first all-route browser pass exposed missing A-mark styling on the JavaScript-enhanced Legal header; shared styles were corrected and the final 124 assertions passed."
+  ],
+  "reference_paths": [
+    "artifacts/archon-site/src/App.tsx",
+    "artifacts/archon-site/src/assets/brand/runway-msc-bigfoot-decal-144.webp",
+    "artifacts/archon-site/scripts/landing-page-template.html"
+  ],
+  "changed_paths": [
+    "artifacts/archon-site/index.html",
+    "artifacts/archon-site/src/App.tsx",
+    "artifacts/archon-site/public/site-shell.js",
+    "artifacts/archon-site/public/site-portal.css",
+    "artifacts/archon-site/public/learn/index.html",
+    "artifacts/archon-site/public/support/index.html",
+    "artifacts/archon-site/public/legal/index.html",
+    "artifacts/archon-site/public/evidence/index.html",
+    "artifacts/archon-site/public/evidence/data/2026-12-21-mobile-header-branding.json",
+    "artifacts/archon-site/public/evidence/data/2026-12-21-mobile-header-branding-390.jpg",
+    "artifacts/archon-site/public/evidence/data/2026-12-21-mobile-header-branding-manifest.sha256",
+    "artifacts/archon-site/scripts/test-theme-accessibility.mjs",
+    "artifacts/archon-site/scripts/test-mobile-header-branding.mjs",
+    "artifacts/archon-site/package.json",
+    "docs/research/2026-12-21-mobile-header-branding.md",
+    "docs/research/artifacts/2026-12-21-mobile-header-branding/final-home-390.jpg",
+    "AGENTS.md",
+    "replit.md"
+  ],
+  "model_or_research_changes": false,
+  "training_or_model_evaluation_initiated": false,
+  "new_dependencies": false,
+  "historical_artifacts_modified": false,
+  "physical_measurements": {
+    "iphone_safari": null,
+    "voiceover": null,
+    "battery_energy": null,
+    "thermal": null
+  },
+  "screenshot": {
+    "workspace_path": "docs/research/artifacts/2026-12-21-mobile-header-branding/final-home-390.jpg",
+    "public_path": "artifacts/archon-site/public/evidence/data/2026-12-21-mobile-header-branding-390.jpg",
+    "sha256": "6d7e3b359fa3fecce2bd4bd19a3d2583aaa82582d04e77e3ef7307c28ae88dd2",
+    "dimensions_css_px": [390, 844]
+  },
+  "hash_manifest": "./2026-12-21-mobile-header-branding-manifest.sha256"
+}

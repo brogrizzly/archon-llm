@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 16 December 2026
+**Status:** Working draft; updated 21 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -46,6 +46,11 @@ the intended model-use context and deployment geography are not approved.
   cartridges, require matched controls, explicit acceptance tests, and
   provenance. See
   `docs/research/2026-12-16-show-your-work-standard.md`.
+The 21 December presentation-only header correction restores the square A mark
+and compact existing MSC Bigfoot decal across the responsive site headers. It
+passed 124 headless-browser assertions across 20 states plus the existing
+accessibility/static checks; this is not physical-iPhone validation. See
+`docs/research/2026-12-21-mobile-header-branding.md`.
 
 ## Scope and classification
 

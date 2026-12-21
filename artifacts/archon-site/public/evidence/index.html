@@ -144,6 +144,7 @@
         <summary>All dated checkpoints · newest first</summary>
         <nav aria-label="Dated checkpoints, newest first">
           <ol class="grid">
+            <li><a href="#mobile-header-branding-2026-12-21">21 December · A-square and MSC Bigfoot header branding</a></li>
             <li><a href="#december-20-public-portal-consolidation-v0-2">20 December · mobile-first portal consolidation v0.2</a></li>
             <li><a href="#december-20-public-portal-consolidation">20 December · public portal consolidation</a></li>
             <li><a href="#december-20-runtime-overhead">20 December · runtime overhead and synthetic accounting</a></li>
@@ -169,6 +170,47 @@
           </ol>
         </nav>
       </details>
+      <section id="mobile-header-branding-2026-12-21" class="panel" aria-labelledby="mobile-header-branding-title" data-testid="mobile-header-branding">
+        <p class="kicker">21 December 2026 · presentation-only header correction · workspace review</p>
+        <h2 id="mobile-header-branding-title">The A-square mark and MSC Bigfoot decal now stay visible in compact headers</h2>
+        <p>The mobile header keeps the square A mark, Archon wordmark, and existing Morgan Software Company Bigfoot decal together. The decal is compact rather than a full-screen graphic. Home and shared route headers retain the branding in JavaScript and no-JavaScript views.</p>
+        <p>Headless Chromium checked 20 viewport states across Home, Learn, Evidence, Device Lab, Math, Support, Research, and Legal. The A mark stayed square, the existing decal loaded, and no page had horizontal overflow in those checks. These are browser-layout results, not physical-iPhone validation.</p>
+        <figure class="panel">
+          <a href="./data/2026-12-21-mobile-header-branding-390.jpg">
+            <img src="./data/2026-12-21-mobile-header-branding-390.jpg" width="390" height="844" loading="lazy" decoding="async" alt="Mobile Archon header showing the A inside a square, the Archon wordmark, and a small MSC Bigfoot decal beside Search, accessibility, and menu controls.">
+          </a>
+          <figcaption>Workspace preview at 390 × 844 CSS pixels. The decal remains a small header mark.</figcaption>
+        </figure>
+        <details>
+          <summary>Show the measurements, test commands, and implementation limits</summary>
+          <div>
+            <p>The acceptance equation is <code>horizontalOverflowPx = documentElement.scrollWidth − window.innerWidth</code>; a result ≤ 0 passes. In the 390 × 844 example, overflow was 0 px, the interactive A mark was 44 × 44 px, and the Bigfoot decal was 40 × 23 px. Inputs and outputs are CSS viewport and element dimensions; no model tensor or mathematical answer was involved.</p>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Responsive header branding measurements">
+              <table>
+                <caption>Measured header geometry · CSS pixels · browser preview only</caption>
+                <thead><tr><th scope="col">Mode and viewport</th><th scope="col">A mark</th><th scope="col">MSC decal</th><th scope="col">Horizontal overflow</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">JavaScript · 320 × 740</th><td>44 × 44</td><td>40 × 23</td><td>0</td></tr>
+                  <tr><th scope="row">JavaScript · 390 × 844</th><td>44 × 44</td><td>40 × 23</td><td>0</td></tr>
+                  <tr><th scope="row">JavaScript · 844 × 390 landscape</th><td>44 × 44</td><td>40 × 23</td><td>−15</td></tr>
+                  <tr><th scope="row">JavaScript · 1280 × 900</th><td>44 × 44</td><td>64 × 36</td><td>−15</td></tr>
+                  <tr><th scope="row">No JavaScript · 320 × 740</th><td>44 × 44</td><td>40 × 23</td><td>0</td></tr>
+                  <tr><th scope="row">No JavaScript · 390 × 844</th><td>44 × 44</td><td>40 × 23</td><td>0</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>All seven additional routes were checked at 390 × 844 with JavaScript on and off. Every route retained both marks and had 0 px horizontal overflow. Static legacy A boxes measured 40–42 px; the links remained at least 40 px in the browser check. The root and React interactive A link measured 44 × 44 px.</p>
+            <ul>
+              <li><code>pnpm --filter @workspace/archon-site run test:header-branding</code> — passed 124 assertions across 20 responsive states.</li>
+              <li><code>node artifacts/archon-site/scripts/test-theme-accessibility.mjs</code> — passed 130 assertions.</li>
+              <li><code>node artifacts/archon-site/scripts/test-release-static.mjs</code> — passed; the script reports pass/fail without an assertion count.</li>
+              <li><code>PORT=8081 BASE_PATH=/__mockup pnpm run build</code> — passed the root tests, typecheck, and workspace builds, including 201 Python unit tests.</li>
+            </ul>
+            <p>The source reference was the existing React A mark and <code>runway-msc-bigfoot-decal-144.webp</code> asset. The fix restores the mark in root/Learn/Support/Legal static fallbacks, renders the decal in the React header, and stops shared mobile CSS from hiding the decal. No model code, weights, research data, or routes changed.</p>
+            <p>Open the <a href="./data/2026-12-21-mobile-header-branding.json">structured checkpoint record</a>, <a href="./data/2026-12-21-mobile-header-branding-manifest.sha256">external SHA-256 manifest</a>, or <a href="../build-info.json">current workspace build identity</a>. Physical iPhone Safari, VoiceOver, battery, energy, and thermal behavior remain unmeasured.</p>
+          </div>
+        </details>
+      </section>
       <section id="december-20-public-portal-consolidation-v0-2" class="panel" aria-labelledby="december-20-public-portal-consolidation-v0-2-title" data-testid="december-20-public-portal-consolidation-v0-2">
         <p class="kicker">20 December 2026 Pacific Time · mobile-first public portal consolidation v0.2</p>
         <h2 id="december-20-public-portal-consolidation-v0-2-title">The research portal now fits its evidence to the visitor’s screen and reading needs</h2>

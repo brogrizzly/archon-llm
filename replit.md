@@ -75,6 +75,8 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/research/2026-12-19-research-and-testing.md` — December 19 Quantum
   Needle scope, isolated AMC-001 and hybrid proposals, original manifest, and
   frozen synthetic split references
+- `docs/research/2026-12-21-mobile-header-branding.md` — responsive A-square and
+  MSC Bigfoot header correction, browser measurements, and verification limits
 - `archon/micro_training_runner.py` — fail-closed CPU AMC-001 candidate runner;
   default registration remains draft and the public model is unchanged
 - `docs/engineering/2026-12-19-research-and-testing-implementation.md` — dated
