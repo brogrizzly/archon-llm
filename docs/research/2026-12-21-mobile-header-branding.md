@@ -3,7 +3,7 @@
 **Report date:** 21 December 2026 UTC  
 **Status:** verified in the Archon workspace; not pushed, merged, or deployed  
 **Implementation source commit:** `55755e02d366fd6c730db6c003b450415b1dc46d`  
-**Build identity during final browser verification:** `9090f2910515-dirty`
+**Build identity during final browser verification:** `b3369079eea0-clean`
 **Final Evidence-page build identity:** read `/build-info.json` after the final restart; the report does not embed its own commit or hash.
 
 ## Problem and hypothesis
@@ -89,4 +89,4 @@ Physical iPhone Safari, VoiceOver, battery use, energy, and thermal behavior rem
 
 The screenshot `docs/research/artifacts/2026-12-21-mobile-header-branding/final-home-390.jpg` is a 390 × 844 workspace preview capture. Its SHA-256 is `6d7e3b359fa3fecce2bd4bd19a3d2583aaa82582d04e77e3ef7307c28ae88dd2`. A copy is linked from the public Evidence route. The full source and artifact hash list is `artifacts/archon-site/public/evidence/data/2026-12-21-mobile-header-branding-manifest.sha256`; the manifest does not hash itself.
 
-The final root build temporarily reordered the generated `artifacts/mockup-sandbox/src/.generated/mockup-components.ts` registry. I restored that file to its tracked version because the change was outside this request. The workspace is clean; the test-time build identity retains the dirty flag recorded while that generated diff existed. The work remains on `feature/public-portal-consolidation-v0.1`; it was not pushed, merged, deployed, or published. Read `/build-info.json` for the current preview identity after the final restart.
+The root build at `9090f2910515-dirty` temporarily reordered the generated `artifacts/mockup-sandbox/src/.generated/mockup-components.ts` registry. I restored that file to its tracked version because it was outside this request. The final managed website rebuild and browser checks then passed at `b3369079eea0-clean`, with a clean working tree. The work remains on `feature/public-portal-consolidation-v0.1`; it was not pushed, merged, deployed, or published. Read `/build-info.json` after the report-only commit restart for the current preview identity.

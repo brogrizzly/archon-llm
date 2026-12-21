@@ -4,9 +4,10 @@
   "status": "verified in the Replit workspace; not pushed, merged, or deployed",
   "branch": "feature/public-portal-consolidation-v0.1",
   "implementation_source_commit": "55755e02d366fd6c730db6c003b450415b1dc46d",
-  "implementation_build_identity_at_browser_test": "9090f2910515-dirty",
+  "implementation_build_identity_at_browser_test": "b3369079eea0-clean",
+  "root_build_identity": "9090f2910515-dirty",
   "current_build_identity_url": "../../build-info.json",
-  "build_metadata_note": "The workspace build temporarily reordered the generated mockup component registry. That unrelated generated diff was restored to its tracked version after verification; git status is clean. Build metadata records the transient build-time dirty state.",
+  "build_metadata_note": "The root build temporarily reordered the generated mockup component registry; that unrelated diff was restored to its tracked version. The final managed website rebuild and browser checks were clean at b3369079eea0-clean.",
   "original_problem": "The root fallback omitted the A-in-a-square mark; shared mobile CSS hid the existing MSC Bigfoot decal; the React header imported but did not render the decal.",
   "hypothesis": "Rendering the existing A mark, Archon wordmark, and existing MSC Bigfoot decal together at compact responsive sizes will preserve recognizable header branding without clipping or horizontal overflow.",
   "acceptance": {
