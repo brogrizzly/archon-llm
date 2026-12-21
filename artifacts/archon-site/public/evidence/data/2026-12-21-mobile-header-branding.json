@@ -4,8 +4,9 @@
   "status": "verified in the Replit workspace; not pushed, merged, or deployed",
   "branch": "feature/public-portal-consolidation-v0.1",
   "implementation_source_commit": "55755e02d366fd6c730db6c003b450415b1dc46d",
-  "implementation_build_identity_at_browser_test": "55755e02d366-dirty",
-  "current_build_identity_url": "../build-info.json",
+  "implementation_build_identity_at_browser_test": "9090f2910515-dirty",
+  "current_build_identity_url": "../../build-info.json",
+  "build_metadata_note": "The workspace build temporarily reordered the generated mockup component registry. That unrelated generated diff was restored to its tracked version after verification; git status is clean. Build metadata records the transient build-time dirty state.",
   "original_problem": "The root fallback omitted the A-in-a-square mark; shared mobile CSS hid the existing MSC Bigfoot decal; the React header imported but did not render the decal.",
   "hypothesis": "Rendering the existing A mark, Archon wordmark, and existing MSC Bigfoot decal together at compact responsive sizes will preserve recognizable header branding without clipping or horizontal overflow.",
   "acceptance": {
@@ -113,6 +114,13 @@
     {
       "command": "node artifacts/archon-site/scripts/test-release-static.mjs",
       "status": "passed",
+      "assertion_count": null,
+      "count_note": "The script reports pass/fail without an assertion count."
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:release-routing",
+      "status": "passed",
+      "result": "Route reload, cache manifest, build info, manifest MIME, exact model bytes and hashes, and missing-model checks passed.",
       "assertion_count": null,
       "count_note": "The script reports pass/fail without an assertion count."
     },
