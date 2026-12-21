@@ -632,7 +632,7 @@ try {
         title: document.querySelector('#hero-title')?.textContent?.trim(),
         navReady: Boolean(document.querySelector('.portal-journey-nav[aria-label="Five-step learning journey"]')),
         statusBeforeActions: (() => {
-          const status = document.querySelector('[data-testid="home-latest-status"]');
+          const status = document.querySelector('.portal-home-status');
           const actions = document.querySelector('.portal-home-actions');
           return Boolean(status && actions && status.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING);
         })(),
@@ -771,27 +771,31 @@ try {
     "direct homepage efficiency section anchor",
   );
   await waitFor(
-    () => efficiencyAnchorPage.evaluate(`location.hash === '#efficiency-of-intelligence' && Boolean(document.querySelector('#efficiency-of-intelligence'))`),
-    "homepage efficiency section anchor target",
+    () => efficiencyAnchorPage.evaluate(`location.pathname === '/math/' && location.hash === '#efficiency-of-intelligence' && Boolean(document.querySelector('.portal-math-tools #efficiency-of-intelligence [data-testid="efficiency-calculator"]'))`),
+    "legacy homepage efficiency link opens its Math route",
   );
   const desktopEfficiencyLayout = await efficiencyAnchorPage.evaluate(`(() => {
-    const grid = document.querySelector('[data-testid="efficiency-tracks"]');
-    const cards = [...(grid?.querySelectorAll('[data-testid^="card-efficiency-"]') ?? [])];
+    const grid = document.querySelector('.portal-math-tools #efficiency-of-intelligence');
+    const cards = [
+      grid?.querySelector('[data-testid="efficiency-calculator"]'),
+      grid?.querySelector('[data-testid="amdahl-explorer"]'),
+    ].filter(Boolean);
     return {
-      columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+      path: location.pathname,
+      columns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : null,
       cardWidths: cards.map((card) => card.getBoundingClientRect().width),
       pageWidth: document.documentElement.scrollWidth,
       viewportWidth: window.innerWidth,
     };
   })()`);
-  assert.equal(desktopEfficiencyLayout.columns, 2);
+  assert.equal(desktopEfficiencyLayout.path, "/math/");
+  assert.equal(desktopEfficiencyLayout.columns, 1);
   assert.equal(desktopEfficiencyLayout.cardWidths.length, 2);
   assert.ok(Math.abs(desktopEfficiencyLayout.cardWidths[0] - desktopEfficiencyLayout.cardWidths[1]) < 1);
   assert.ok(desktopEfficiencyLayout.pageWidth <= desktopEfficiencyLayout.viewportWidth);
-  await browser.send("Target.closeTarget", { targetId: efficiencyAnchorTarget });
-  efficiencyAnchorPage.close();
-  const efficiencyCalculatorAudit = await onlinePage.evaluate(`(async () => {
-    const section = document.querySelector('#efficiency-of-intelligence');
+  const efficiencyCalculatorAudit = await efficiencyAnchorPage.evaluate(`(async () => {
+    const section = document.querySelector('[data-testid="efficiency-calculator"]');
+    const mathTools = document.querySelector('.portal-math-tools');
     const input = (id) => section?.querySelector('[data-testid="' + id + '"]');
     const output = (id) => section?.querySelector('[data-testid="' + id + '"]')?.textContent?.trim();
     const setValue = (element, value) => {
@@ -818,6 +822,13 @@ try {
     const memoryInput = input('input-efficiency-peak-memory');
     const energyInput = input('input-efficiency-measured-joules');
     const answerInput = input('input-efficiency-correct-answers');
+    const requiredInputs = [answerInput, timeInput, memoryInput, energyInput];
+    const inputTypes = requiredInputs.map((element) =>
+      element instanceof HTMLInputElement ? element.type : null
+    );
+    if (inputTypes.some((type) => type === null)) {
+      return { section: Boolean(section), inputTypes };
+    }
     const initial = {
       time: output('metric-time-efficiency'),
       memory: output('metric-memory-efficiency'),
@@ -844,14 +855,14 @@ try {
     setValue(timeInput, '0');
     await waitForRender();
     const zeroTime = output('metric-time-efficiency');
-    const learningCard = section?.querySelector('[data-testid="card-efficiency-learning"]');
-    const bodyText = learningCard?.querySelector('p');
+    const bodyText = section?.querySelector('p');
     const bodyStyle = bodyText ? getComputedStyle(bodyText) : null;
-    const cardStyle = learningCard ? getComputedStyle(learningCard) : null;
+    const cardStyle = section ? getComputedStyle(section) : null;
     return {
       section: Boolean(section),
-      language: section?.getAttribute('lang'),
-      trackCards: section?.querySelectorAll('[data-testid^="card-efficiency-"]').length ?? 0,
+      language: document.documentElement.lang,
+      trackCards: mathTools?.querySelectorAll('[data-testid="efficiency-calculator"], [data-testid="amdahl-explorer"]').length ?? 0,
+      inputTypes,
       calculatorLabels: [answerInput, timeInput, memoryInput, energyInput].map((element) =>
         element?.labels?.length ?? 0
       ),
@@ -871,8 +882,9 @@ try {
     };
   })()`);
   assert.equal(efficiencyCalculatorAudit.section, true);
-  assert.equal(efficiencyCalculatorAudit.language, "en");
+  assert.equal(efficiencyCalculatorAudit.language, "en-US");
   assert.equal(efficiencyCalculatorAudit.trackCards, 2);
+  assert.deepEqual(efficiencyCalculatorAudit.inputTypes, ["number", "number", "number", "number"]);
   assert.deepEqual(efficiencyCalculatorAudit.calculatorLabels, [1, 1, 1, 1]);
   assert.deepEqual(efficiencyCalculatorAudit.initial, {
     time: "N/A",
@@ -892,7 +904,7 @@ try {
   assert.ok(efficiencyCalculatorAudit.pageWidth <= efficiencyCalculatorAudit.viewportWidth);
   assert.ok(efficiencyCalculatorAudit.bodyWidth <= efficiencyCalculatorAudit.viewportWidth);
 
-  const amdahlExplorerAudit = await onlinePage.evaluate(`(async () => {
+  const amdahlExplorerAudit = await efficiencyAnchorPage.evaluate(`(async () => {
     const section = document.querySelector('[data-testid="amdahl-explorer"]');
     const input = (id) => section?.querySelector('[data-testid="' + id + '"]');
     const output = (id) => section?.querySelector('[data-testid="' + id + '"]')?.textContent?.trim();
@@ -961,9 +973,18 @@ try {
   });
   assert.equal(amdahlExplorerAudit.disclaimer, true);
   assert.ok(amdahlExplorerAudit.pageWidth <= amdahlExplorerAudit.viewportWidth);
+  await browser.send("Target.closeTarget", { targetId: efficiencyAnchorTarget });
+  efficiencyAnchorPage.close();
 
-  await clickElement(onlinePage, '[data-testid="button-journey-glossary"]');
-  const glossaryOpenAudit = await onlinePage.evaluate(`({
+  const { page: learnJourneyPage, targetId: learnJourneyTarget } = await newPage({
+    url: new URL("/learn/", baseUrl).href,
+  });
+  await waitFor(
+    () => learnJourneyPage.evaluate(`location.pathname === '/learn/' && Boolean(document.querySelector('[data-testid="button-journey-glossary"]'))`),
+    "interactive learning journey route",
+  );
+  await clickElement(learnJourneyPage, '[data-testid="button-journey-glossary"]');
+  const glossaryOpenAudit = await learnJourneyPage.evaluate(`({
     expanded: document.querySelector('[data-testid="button-journey-glossary"]')?.getAttribute('aria-expanded'),
     terms: document.querySelectorAll('#lj-glossary dt').length,
     visible: !document.querySelector('#lj-glossary')?.hidden,
@@ -971,18 +992,18 @@ try {
   assert.equal(glossaryOpenAudit.expanded, "true");
   assert.equal(glossaryOpenAudit.terms, 28);
   assert.equal(glossaryOpenAudit.visible, true);
-  await clickElement(onlinePage, '.lj-glossary-links a[href="#lj-term-model"]');
+  await clickElement(learnJourneyPage, '.lj-glossary-links a[href="#lj-term-model"]');
   await waitFor(
-    () => onlinePage.evaluate(`document.activeElement?.id === 'lj-term-model'`),
+    () => learnJourneyPage.evaluate(`document.activeElement?.id === 'lj-term-model'`),
     "lesson glossary links open and focus the requested term",
   );
-  await setSelectValue(onlinePage, '[data-testid="select-journey-reading-level"]', "technical");
-  await clickElement(onlinePage, '[data-testid="journey-stage-understand"]');
+  await setSelectValue(learnJourneyPage, '[data-testid="select-journey-reading-level"]', "technical");
+  await clickElement(learnJourneyPage, '[data-testid="journey-stage-understand"]');
   await waitFor(
-    () => onlinePage.evaluate(`document.querySelector('[data-testid="journey-stage-understand"]')?.getAttribute('aria-current') === 'step'`),
+    () => learnJourneyPage.evaluate(`document.querySelector('[data-testid="journey-stage-understand"]')?.getAttribute('aria-current') === 'step'`),
     "Understand stage selection",
   );
-  const understandStageAudit = await onlinePage.evaluate(`({
+  const understandStageAudit = await learnJourneyPage.evaluate(`({
     current: document.querySelector('[data-testid="journey-stage-understand"]')?.getAttribute('aria-current'),
     hash: location.hash,
     level: document.querySelector('[data-testid="select-journey-reading-level"]')?.value,
@@ -992,22 +1013,22 @@ try {
   assert.equal(understandStageAudit.hash, "#journey-understand");
   assert.equal(understandStageAudit.level, "technical");
   assert.match(understandStageAudit.explanation, /UTF-8 is a byte encoding/);
-  await onlinePage.evaluate("history.back()");
+  await learnJourneyPage.evaluate("history.back()");
   await waitFor(
-    () => onlinePage.evaluate(`location.hash === '' && document.querySelector('[data-testid="journey-stage-discover"]')?.getAttribute('aria-current') === 'step'`),
+    () => learnJourneyPage.evaluate(`location.hash === '' && document.querySelector('[data-testid="journey-stage-discover"]')?.getAttribute('aria-current') === 'step'`),
     "journey back navigation restores the previous stage",
   );
-  await onlinePage.evaluate("history.forward()");
+  await learnJourneyPage.evaluate("history.forward()");
   await waitFor(
-    () => onlinePage.evaluate(`location.hash === '#journey-understand' && document.querySelector('[data-testid="journey-stage-understand"]')?.getAttribute('aria-current') === 'step'`),
+    () => learnJourneyPage.evaluate(`location.hash === '#journey-understand' && document.querySelector('[data-testid="journey-stage-understand"]')?.getAttribute('aria-current') === 'step'`),
     "journey forward navigation restores the selected stage",
   );
-  await clickElement(onlinePage, '[data-testid="journey-stage-experiment"]');
+  await clickElement(learnJourneyPage, '[data-testid="journey-stage-experiment"]');
   await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-stage-experiment"]')?.getAttribute('aria-current') === 'step' && document.querySelector('#lj-triangle-fixture-heading'))`),
+    () => learnJourneyPage.evaluate(`Boolean(document.querySelector('[data-testid="journey-stage-experiment"]')?.getAttribute('aria-current') === 'step' && document.querySelector('#lj-triangle-fixture-heading'))`),
     "One Triangle worked fixture",
   );
-  const triangleStageAudit = await onlinePage.evaluate(`(() => ({
+  const triangleStageAudit = await learnJourneyPage.evaluate(`(() => ({
     heading: document.querySelector('#lj-triangle-fixture-heading')?.textContent,
     points: document.querySelector('.lj-triangle-fixture, .lj-experiment-stack code')?.textContent,
     labLink: document.querySelector('.lj-lesson-links a[href*="offline-phone-slice-01"]')?.getAttribute('href'),
@@ -1024,40 +1045,44 @@ try {
   assert.equal(triangleStageAudit.duplicateFormula, false);
   assert.equal(triangleStageAudit.probabilityExampleHidden, true);
   assert.ok(
-    await onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
+    await learnJourneyPage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
     "Technical reading mode must expose the strict JSON contract.",
   );
-  await setSelectValue(onlinePage, '[data-testid="select-journey-reading-level"]', "intermediate");
+  await setSelectValue(learnJourneyPage, '[data-testid="select-journey-reading-level"]', "intermediate");
   await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-intermediate-activity"]'))`),
+    () => learnJourneyPage.evaluate(`Boolean(document.querySelector('[data-testid="journey-intermediate-activity"]'))`),
     "intermediate reading mode calculation trace",
   );
   assert.equal(
-    await onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
+    await learnJourneyPage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
     false,
   );
-  await setSelectValue(onlinePage, '[data-testid="select-journey-reading-level"]', "beginner");
+  await setSelectValue(learnJourneyPage, '[data-testid="select-journey-reading-level"]', "beginner");
   await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-beginner-activity"]'))`),
+    () => learnJourneyPage.evaluate(`Boolean(document.querySelector('[data-testid="journey-beginner-activity"]'))`),
     "beginner reading mode guided glossary action",
   );
-  await clickElement(onlinePage, '[data-testid="journey-beginner-activity"] button');
+  await clickElement(learnJourneyPage, '[data-testid="journey-beginner-activity"] button');
   assert.equal(
-    await onlinePage.evaluate(`!document.querySelector('#lj-glossary')?.hidden`),
+    await learnJourneyPage.evaluate(`!document.querySelector('#lj-glossary')?.hidden`),
     true,
     "Beginner reading mode must open the linked glossary entry.",
   );
-  await setSelectValue(onlinePage, '[data-testid="select-journey-reading-level"]', "technical");
+  await setSelectValue(learnJourneyPage, '[data-testid="select-journey-reading-level"]', "technical");
+  const technicalRestoreAudit = await learnJourneyPage.evaluate(`(() => ({
+    level: document.querySelector('.learn-journey')?.getAttribute('data-reading-level'),
+    stage: document.querySelector('[data-testid^="journey-stage-"][aria-current="step"]')?.getAttribute('data-testid'),
+    activityVisible: Boolean(document.querySelector('[data-testid="journey-technical-activity"]')),
+  }))()`);
+  assert.equal(technicalRestoreAudit.level, "technical");
+  assert.equal(technicalRestoreAudit.stage, "journey-stage-experiment");
+  assert.equal(technicalRestoreAudit.activityVisible, true);
+  await clickElement(learnJourneyPage, '[data-testid="journey-stage-launch"]');
   await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
-    "technical reading mode restored",
-  );
-  await clickElement(onlinePage, '[data-testid="journey-stage-launch"]');
-  await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('.lj-word-demo') && document.querySelector('.lj-weight-demo'))`),
+    () => learnJourneyPage.evaluate(`Boolean(document.querySelector('.lj-word-demo') && document.querySelector('.lj-weight-demo'))`),
     "Experiment controls",
   );
-  const launchStageAudit = await onlinePage.evaluate(`(() => {
+  const launchStageAudit = await learnJourneyPage.evaluate(`(() => {
     const field = document.querySelector('.lj-number-field input');
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
     setter.call(field, '2000000000');
@@ -1071,29 +1096,29 @@ try {
   assert.equal(launchStageAudit.visible, true);
   assert.deepEqual(launchStageAudit.choices, ["mat 55%", "floor 25%", "chair 15%", "moon 5%"]);
   assert.deepEqual(launchStageAudit.storage, ["8 GB", "4 GB", "2 GB", "1 GB"]);
-  await clickElement(onlinePage, '.lj-choice');
+  await clickElement(learnJourneyPage, '.lj-choice');
   assert.equal(
-    await onlinePage.evaluate(`document.querySelector('.lj-choice')?.getAttribute('aria-pressed')`),
+    await learnJourneyPage.evaluate(`document.querySelector('.lj-choice')?.getAttribute('aria-pressed')`),
     "true",
   );
-  await clickElement(onlinePage, '[data-testid="journey-stage-inspect"]');
+  await clickElement(learnJourneyPage, '[data-testid="journey-stage-inspect"]');
   await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('.lj-doctrine-demo'))`),
+    () => learnJourneyPage.evaluate(`Boolean(document.querySelector('.lj-doctrine-demo'))`),
     "Inspect simulation",
   );
-  const doctrineAudit = await onlinePage.evaluate(`({
+  const doctrineAudit = await learnJourneyPage.evaluate(`({
     roles: document.querySelectorAll('.lj-doctrine-node').length,
     disclaimer: document.querySelector('.lj-doctrine-demo .lj-disclaimer')?.textContent,
   })`);
   assert.equal(doctrineAudit.roles, 4);
   assert.match(doctrineAudit.disclaimer, /not an authori[sz]ation system/);
-  await clickElement(onlinePage, '[data-testid="journey-stage-experiment"]');
+  await clickElement(learnJourneyPage, '[data-testid="journey-stage-experiment"]');
   await waitFor(
-    () => onlinePage.evaluate(`document.querySelector('[data-testid="journey-stage-experiment"]')?.getAttribute('aria-current') === 'step'`),
+    () => learnJourneyPage.evaluate(`document.querySelector('[data-testid="journey-stage-experiment"]')?.getAttribute('aria-current') === 'step'`),
     "Experiment stage before persistence reload",
   );
-  await reloadAndWaitForLoad(onlinePage, "persisted learning stage and reading level");
-  const restoredJourneyAudit = await onlinePage.evaluate(`({
+  await reloadAndWaitForLoad(learnJourneyPage, "persisted learning stage and reading level");
+  const restoredJourneyAudit = await learnJourneyPage.evaluate(`({
     current: document.querySelector('[data-testid="journey-stage-experiment"]')?.getAttribute('aria-current'),
     level: document.querySelector('[data-testid="select-journey-reading-level"]')?.value,
     glossaryOpen: !document.querySelector('#lj-glossary')?.hidden,
@@ -1101,11 +1126,11 @@ try {
   assert.equal(restoredJourneyAudit.current, "step");
   assert.equal(restoredJourneyAudit.level, "technical");
   assert.equal(restoredJourneyAudit.glossaryOpen, true);
-  await onlinePage.evaluate(`localStorage.setItem('archon-learn-journey-v1', JSON.stringify({
+  await learnJourneyPage.evaluate(`localStorage.setItem('archon-learn-journey-v1', JSON.stringify({
     stage: 'discover', readingLevel: 'beginner', glossaryOpen: false
   })); history.replaceState({}, '', location.pathname + location.search)`);
-  await reloadAndWaitForLoad(onlinePage, "reset learning journey for remaining checks");
-  const resetJourneyAudit = await onlinePage.evaluate(`({
+  await reloadAndWaitForLoad(learnJourneyPage, "reset learning journey for remaining checks");
+  const resetJourneyAudit = await learnJourneyPage.evaluate(`({
     current: document.querySelector('[data-testid="journey-stage-discover"]')?.getAttribute('aria-current'),
     level: document.querySelector('[data-testid="select-journey-reading-level"]')?.value,
     glossaryOpen: !document.querySelector('#lj-glossary')?.hidden,
@@ -1113,20 +1138,25 @@ try {
   assert.equal(resetJourneyAudit.current, "step");
   assert.equal(resetJourneyAudit.level, "beginner");
   assert.equal(resetJourneyAudit.glossaryOpen, false);
+  await browser.send("Target.closeTarget", { targetId: learnJourneyTarget });
+  learnJourneyPage.close();
 
+  const { page: mathPage, targetId: mathTarget } = await newPage({
+    url: new URL("/math/#g4lo-math", baseUrl).href,
+  });
   await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"], [data-testid="home-g4lo-calculator"]'))`),
-    "G4LO lazy-load gate after homepage reload",
+    () => mathPage.evaluate(`location.pathname === '/math/' && Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"], [data-testid="home-g4lo-calculator"]'))`),
+    "G4LO math-route lazy-load gate",
   );
-  await onlinePage.evaluate(`(() => {
+  await mathPage.evaluate(`(() => {
     const target = document.querySelector('[data-testid="home-g4lo-placeholder"], [data-testid="home-g4lo-calculator"]');
     target.scrollIntoView({ block: 'center' });
   })()`);
   await waitFor(
-    () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]'))`),
-    "user-scrolled G4LO calculator",
+    () => mathPage.evaluate(`Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]'))`),
+    "user-scrolled G4LO math calculator",
   );
-  const homeFixtureDefault = await onlinePage.evaluate(`({
+  const homeFixtureDefault = await mathPage.evaluate(`({
     denominator: document.querySelector('[data-testid="home-g4lo-denominator"]')?.textContent?.trim(),
     x: document.querySelector('[data-testid="home-g4lo-x"]')?.value,
     y: document.querySelector('[data-testid="home-g4lo-y"]')?.value,
@@ -1134,7 +1164,7 @@ try {
   assert.equal(homeFixtureDefault.denominator, "5");
   assert.equal(homeFixtureDefault.x, "3");
   assert.equal(homeFixtureDefault.y, "4");
-  await onlinePage.evaluate(`(() => {
+  await mathPage.evaluate(`(() => {
     const setValue = (selector, value) => {
       const input = document.querySelector(selector);
       const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
@@ -1145,14 +1175,14 @@ try {
     setValue('[data-testid="home-g4lo-y"]', '0');
   })()`);
   await waitFor(
-    () => onlinePage.evaluate(`document.querySelector('[data-testid="home-g4lo-denominator"]')?.textContent?.trim() === '0'`),
-    "zero-displacement no-op result on the homepage",
+    () => mathPage.evaluate(`document.querySelector('[data-testid="home-g4lo-denominator"]')?.textContent?.trim() === '0'`),
+    "zero-displacement no-op result on the Math route",
   );
   assert.match(
-    await onlinePage.evaluate(`document.querySelector('[data-testid="home-g4lo-result"]')?.innerText || ''`),
+    await mathPage.evaluate(`document.querySelector('[data-testid="home-g4lo-result"]')?.innerText || ''`),
     /no-op/i,
   );
-  await onlinePage.evaluate(`(() => {
+  await mathPage.evaluate(`(() => {
     const setValue = (selector, value) => {
       const input = document.querySelector(selector);
       const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
@@ -1162,9 +1192,11 @@ try {
     setValue('[data-testid="home-g4lo-x"]', '3');
     setValue('[data-testid="home-g4lo-y"]', '4');
   })()`);
+  await browser.send("Target.closeTarget", { targetId: mathTarget });
+  mathPage.close();
 
   const researchNavigation = await onlinePage.evaluate(`(() => {
-    const link = document.querySelector('[data-testid="link-header-research-testing"]');
+    const link = document.querySelector('header nav a[href="/evidence/"]');
     return {
       label: link?.textContent?.trim(),
       href: link?.getAttribute('href'),
@@ -1175,7 +1207,7 @@ try {
   assert.equal(researchNavigation.href, "/evidence/");
   assert.equal(researchNavigation.sectionBeforeActivation, false);
   assert.equal(researchNavigation.roundCount, 0);
-  await onlinePage.evaluate(`document.querySelector('[data-testid="link-header-research-testing"]').click()`);
+  await onlinePage.evaluate(`document.querySelector('header nav a[href="/evidence/"]').click()`);
   await waitFor(
     () => onlinePage.evaluate(`location.pathname === '/evidence/' && Boolean(document.querySelector('[data-testid="research-testing-section"]'))`),
     "research/testing route navigation",
@@ -1322,6 +1354,15 @@ try {
   directRoadmapPage.close();
   await navigateAndWaitForLoad(onlinePage, baseUrl, "return from research to homepage");
 
+  await navigateAndWaitForLoad(
+    onlinePage,
+    new URL("/learn/", baseUrl).href,
+    "open Learn for the launch-stage demo action",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`location.pathname === '/learn/' && Boolean(document.querySelector('[data-testid="journey-stage-launch"]'))`),
+    "learning journey launch stage",
+  );
   await clickElement(onlinePage, '[data-testid="journey-stage-launch"]');
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="button-journey-launch-demo"]'))`),
@@ -1347,8 +1388,8 @@ try {
   }
   await navigateAndWaitForLoad(
     onlinePage,
-    new URL("/evidence/#g4lo-math", baseUrl).href,
-    "direct evidence lab navigation",
+    new URL("/labs/#g4lo-math", baseUrl).href,
+    "direct Device Lab exercise navigation",
   );
   await waitFor(
     () =>
@@ -1779,9 +1820,9 @@ try {
     "no-JavaScript homepage document load",
   );
   const staticHomeAudit = await staticHomePage.evaluate(`(() => {
-    const main = document.querySelector('main#static-reading');
+    const main = document.querySelector('main#main');
+    const header = document.querySelector('header.static-site-header');
     const text = main?.textContent || '';
-    const terms = ['Model', 'Training', 'Prompt', 'Inference', 'Checkpoint', 'Seed', 'Held-out test pair', 'Token', 'UTF-8 byte', 'EOS', 'Archon', 'Anchor'];
     const rgb = (value) => value.match(/[\\d.]+/g)?.map(Number).slice(0, 3) ?? [];
     const luminance = (value) => {
       const [r, g, b] = rgb(value).map((component) => component / 255).map((channel) =>
@@ -1793,113 +1834,85 @@ try {
       const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
       return (values[0] + .05) / (values[1] + .05);
     };
-    const currentPageLink = main?.querySelector('header nav a[aria-current="page"]');
+    const currentPageLink = header?.querySelector('nav.site-nav a[aria-current="page"]');
     const currentPageStyle = currentPageLink ? getComputedStyle(currentPageLink) : null;
+    const journey = main?.querySelector('.portal-journey-nav');
+    const twoTests = main?.querySelector('#two-tests-two-jobs');
+    const routePath = (selector) => {
+      const link = document.querySelector(selector);
+      return link ? new URL(link.href, location.href).pathname : null;
+    };
     return {
       title: document.title,
       scriptExecutionDisabled: true,
       mainLandmark: Boolean(main),
-       skipLink: Boolean(document.querySelector('a.static-skip-link[href="#static-reading"]')),
-      brandImageLoaded: (main?.querySelector('img.static-mascot')?.naturalWidth ?? 0) > 0,
-      journeyBeforeHistoricalEvidence: (() => {
-        const evidence = main?.querySelector('#static-evidence');
-        const journey = main?.querySelector('.static-journey-nav');
-        return Boolean(evidence && journey && journey.compareDocumentPosition(evidence) & Node.DOCUMENT_POSITION_FOLLOWING);
-      })(),
-      headerNavigationCount: main?.querySelectorAll('header nav a').length ?? 0,
-       currentPageCount: main?.querySelectorAll('header nav a[aria-current="page"]').length ?? 0,
-       currentPageLabel: currentPageLink?.textContent?.trim(),
-       currentPageContrast: currentPageStyle && contrast(currentPageStyle.color, currentPageStyle.backgroundColor),
+      skipLink: Boolean(document.querySelector('a.static-skip-link[href="#main"]')),
+      brandImageLoaded: (header?.querySelector('img.brand-mascot')?.naturalWidth ?? 0) > 0,
+      brandMonogram: header?.querySelector('.static-mark')?.textContent?.trim(),
+      journeyBeforeTwoTests: Boolean(journey && twoTests && journey.compareDocumentPosition(twoTests) & Node.DOCUMENT_POSITION_FOLLOWING),
+      headerNavigationCount: header?.querySelectorAll('nav.site-nav > a').length ?? 0,
+      currentPageCount: header?.querySelectorAll('nav.site-nav a[aria-current="page"]').length ?? 0,
+      currentPageLabel: currentPageLink?.textContent?.trim(),
+      currentPageContrast: currentPageStyle && contrast(currentPageStyle.color, currentPageStyle.backgroundColor),
       headline: main?.querySelector('h1')?.textContent?.trim(),
-       journeySection: main?.querySelector('.static-journey-nav')?.innerText?.trim(),
-      researchQuestionVisible: text.includes('Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?'),
-        researchHypothesisVisible: text.includes('Small models running on personal devices may share intelligence to finish a task using less electricity overall.') &&
-        text.includes('coordinating models could use more energy'),
-      glossaryTerms: terms.filter((term) => text.includes(term)),
-      glossaryCount: main?.querySelectorAll('#static-glossary dt').length ?? 0,
-      stageCount: main?.querySelectorAll('.static-journey-nav a').length ?? 0,
-        mathHref: main?.querySelector('a[href="/math/"]')?.getAttribute('href'),
-      readmeHref: main?.querySelector('a[href*="/README.md"]')?.getAttribute('href'),
-      worksCitedHref: main?.querySelector('a[href*="works-cited.md"]')?.getAttribute('href'),
-       evidenceVisible: text.includes('71.8% smaller') && text.includes('counted, not trained'),
-      hostAgreementVisible: text.includes('19/20*') && text.includes('PyTorch CPU') && text.includes('not correctness or phone performance'),
-      pilotEvidenceVisible: text.includes('54,096-parameter direct UTF-8 count pilot') &&
-        text.includes('5/10, 2/10, and 3/10'),
-        currentLimitsVisible: text.includes('Physical iPhone performance, battery and thermal behavior have not been verified') && text.includes('floating-point computation'),
-       positioningVisible: text.includes('An open-source edge AI prototype exploring quantized local inference.') &&
+      journeySection: journey?.innerText?.trim(),
+      stageLabels: [...(journey?.querySelectorAll('ol a') ?? [])].map((link) => link.textContent?.trim()),
+      stageCount: journey?.querySelectorAll('ol a').length ?? 0,
+      latestStatusVisible: Boolean(main?.querySelector('.portal-home-status')?.textContent?.includes('20 DECEMBER 2026')) &&
+        text.includes('AMC-001-OF-001 is proposed and unapproved') &&
+        text.includes('No candidate training or evaluation has run.'),
+      primaryActions: [...(main?.querySelectorAll('.portal-home-hero .portal-home-actions a') ?? [])]
+        .map((link) => link.textContent?.trim()),
+      positioningVisible: text.includes('An open-source edge AI prototype exploring quantized local inference.') &&
          text.includes('Small enough to run. Open enough to verify. Rigorous enough to test.'),
-       industryApplicationsVisible: Boolean(main?.querySelector('a[href="/research/#industry-applications"]')),
-        resourceBudgetVisible: Boolean(main?.querySelector('a[href="/math/#resource-budget"]')),
-      optionalDirectionsVisible: text.includes('Research & testing, Device Lab and the browser-local demo remain in English'),
-        researchRoadmapVisible: Boolean(main?.querySelector('a[href="/evidence/#research-testing"]')),
-      languageRoundVisible: text.includes('English (UK), English (US), Spanish, French, Japanese, Korean and Ukrainian'),
-       auditAndHashesVisible: text.includes('December 6 audit history') &&
-         text.includes('776f966ce7dc') && text.includes('4ba92bd'),
-       efficiencySectionVisible: Boolean(main?.querySelector('#efficiency-of-intelligence[lang="en"]')),
-       efficiencyTracksVisible: main?.querySelectorAll('#efficiency-of-intelligence article').length === 2,
-       seed55EvidenceVisible: text.includes('7/10 complete pairs') &&
-         text.includes('a5d9871aac556ab37415780fcda6a6f027d6fc474b7aa06075a187fc517fa93a') &&
-         text.includes('71b5e0fa9ec2033fec2bd4b0688b6ebeeac243c0d69767b0fbe592573b0d50c4'),
-       validationScopeVisible: text.includes('395/528 exact answers') &&
-         text.includes('132/264 complete pairs') && text.includes('heldout_test_used=false'),
-       computationEvidenceVisible: text.includes('256,296 bytes') &&
-         text.includes('526,336 bytes') && text.includes('15/15') && text.includes('7/7'),
-       backendLimitsVisible: text.includes('no compiled ragged SIMD kernel') &&
-         text.includes('no real device adapter or ragged kernel'),
-       calculatorFormulasVisible: text.includes('Correct answers per measured joule') &&
-         text.includes('missing or zero denominator is N/A'),
-       governanceAndOfflineGoalsVisible: text.includes('trusted human must authorize') &&
-         text.includes('no silent cloud fallback') &&
-         text.includes('Physical iPhone/Safari, VoiceOver'),
+      twoTestsVisible: Boolean(twoTests?.textContent?.includes('Two tests, two different jobs.')) &&
+        twoTests.textContent.includes('Neither establishes general model capability.'),
+      noJsDemoLimitVisible: Boolean(main?.querySelector('#use-archon noscript')?.textContent?.includes('requires JavaScript')),
+      learnRoute: routePath('a[href="learn/"]'),
+      evidenceRoute: routePath('a[aria-label="Research and testing roadmap"]'),
+      labsRoute: routePath('a[href="labs/"]'),
+      mathRoute: routePath('a[href="math/"]'),
+      supportRoute: routePath('a[href="support/"]'),
+      legalRoute: routePath('footer a[href="legal/"]'),
+      searchNoJsNotice: document.body.textContent.includes('Search needs JavaScript'),
+      evidenceLinkLabel: header?.querySelector('nav.site-nav a[aria-label="Research and testing roadmap"]')?.textContent?.trim(),
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
       bodyWidth: document.body.scrollWidth,
     };
   })()`);
+  assert.match(staticHomeAudit.title, /Archon/);
   assert.equal(staticHomeAudit.mainLandmark, true);
   assert.equal(staticHomeAudit.skipLink, true);
   assert.equal(staticHomeAudit.brandImageLoaded, true);
-  assert.equal(staticHomeAudit.journeyBeforeHistoricalEvidence, true, "The guided journey should precede detailed historical evidence.");
-  assert.ok(staticHomeAudit.headerNavigationCount >= 3);
+  assert.equal(staticHomeAudit.brandMonogram, "A");
+  assert.equal(staticHomeAudit.journeyBeforeTwoTests, true, "The guided journey should precede the two-test explanation.");
+  assert.equal(staticHomeAudit.headerNavigationCount, 6);
   assert.equal(staticHomeAudit.currentPageCount, 1);
   assert.equal(staticHomeAudit.currentPageLabel, "Home");
   assert.ok(staticHomeAudit.currentPageContrast >= 4.5);
   assert.equal(staticHomeAudit.headline, "A language model you can inspect.");
-  assert.ok(staticHomeAudit.journeySection.includes("Discover"));
-  assert.ok(staticHomeAudit.journeySection.includes("Understand"));
-  assert.ok(staticHomeAudit.journeySection.includes("Experiment"));
-  assert.ok(staticHomeAudit.journeySection.includes("Inspect"));
-  assert.ok(staticHomeAudit.journeySection.includes("Experiment"));
-  assert.equal(staticHomeAudit.glossaryTerms.length, 12);
-  assert.equal(staticHomeAudit.researchQuestionVisible, true);
-  assert.equal(staticHomeAudit.researchHypothesisVisible, true);
-  assert.equal(staticHomeAudit.glossaryCount, 28);
+  for (const label of ["Discover", "Understand", "One Triangle", "Inspect", "Experiment"]) {
+    assert.ok(staticHomeAudit.stageLabels.includes(label), `The homepage journey must link to ${label}.`);
+  }
   assert.equal(staticHomeAudit.stageCount, 5);
-  assert.equal(staticHomeAudit.mathHref, "/math/");
-  assert.ok(staticHomeAudit.readmeHref);
-  assert.ok(staticHomeAudit.worksCitedHref);
-  assert.equal(staticHomeAudit.evidenceVisible, true);
-  assert.equal(staticHomeAudit.hostAgreementVisible, true);
-  assert.equal(staticHomeAudit.pilotEvidenceVisible, true);
-  assert.equal(staticHomeAudit.currentLimitsVisible, true);
+  assert.deepEqual(staticHomeAudit.primaryActions, ["Try local demo", "Read evidence"]);
+  assert.equal(staticHomeAudit.latestStatusVisible, true);
   assert.equal(staticHomeAudit.positioningVisible, true);
-  assert.equal(staticHomeAudit.industryApplicationsVisible, true);
-  assert.equal(staticHomeAudit.resourceBudgetVisible, true);
-  assert.equal(staticHomeAudit.optionalDirectionsVisible, true);
-  assert.equal(staticHomeAudit.researchRoadmapVisible, true);
-  assert.equal(staticHomeAudit.languageRoundVisible, true);
-  assert.equal(staticHomeAudit.auditAndHashesVisible, true);
-  assert.equal(staticHomeAudit.efficiencySectionVisible, true);
-  assert.equal(staticHomeAudit.efficiencyTracksVisible, true);
-  assert.equal(staticHomeAudit.seed55EvidenceVisible, true);
-  assert.equal(staticHomeAudit.validationScopeVisible, true);
-  assert.equal(staticHomeAudit.computationEvidenceVisible, true);
-  assert.equal(staticHomeAudit.backendLimitsVisible, true);
-  assert.equal(staticHomeAudit.calculatorFormulasVisible, true);
-  assert.equal(staticHomeAudit.governanceAndOfflineGoalsVisible, true);
+  assert.equal(staticHomeAudit.twoTestsVisible, true);
+  assert.equal(staticHomeAudit.noJsDemoLimitVisible, true);
+  assert.equal(staticHomeAudit.learnRoute, "/learn/");
+  assert.equal(staticHomeAudit.evidenceRoute, "/evidence/");
+  assert.equal(staticHomeAudit.labsRoute, "/labs/");
+  assert.equal(staticHomeAudit.mathRoute, "/math/");
+  assert.equal(staticHomeAudit.supportRoute, "/support/");
+  assert.equal(staticHomeAudit.legalRoute, "/legal/");
+  assert.equal(staticHomeAudit.searchNoJsNotice, true);
+  assert.equal(staticHomeAudit.evidenceLinkLabel, "Research & testing");
   await staticHomePage.evaluate(`document.querySelector('a[aria-label="Research and testing roadmap"]')?.focus()`);
   const researchLinkFocused = await staticHomePage.evaluate(
-    `document.activeElement?.getAttribute('href') === '/evidence/'`,
+    `document.activeElement?.matches('a[aria-label="Research and testing roadmap"]') &&
+     new URL(document.activeElement.href, location.href).pathname === '/evidence/'`,
   );
   staticHomeAudit.researchLinkKeyboardAccessible = researchLinkFocused;
   assert.equal(staticHomeAudit.researchLinkKeyboardAccessible, true);
@@ -1907,6 +1920,58 @@ try {
   assert.ok(staticHomeAudit.bodyWidth <= 375);
   await browser.send("Target.closeTarget", { targetId: staticHomeTarget });
   staticHomePage.close();
+
+  const { page: staticLearnPage, targetId: staticLearnTarget } = await newPage({
+    disableJavaScript: true,
+    width: 375,
+  });
+  await navigateAndWaitForLoad(
+    staticLearnPage,
+    new URL("/learn/", baseUrl).href,
+    "no-JavaScript Learn route",
+  );
+  const staticLearnAudit = await staticLearnPage.evaluate(`(() => {
+    const main = document.querySelector('main#main');
+    const text = main?.textContent || '';
+    const terms = ['Model', 'Training', 'Prompt', 'Inference', 'Checkpoint', 'Seed', 'Held-out test pair', 'Token', 'UTF-8 byte', 'EOS', 'Archon', 'Anchor'];
+    const journey = main?.querySelector('.static-journey-nav');
+    return {
+      main: Boolean(main),
+      title: document.title,
+      heading: main?.querySelector('h1')?.textContent?.trim(),
+      journeyHeading: main?.querySelector('#static-learn-title')?.textContent?.trim(),
+      researchQuestionVisible: text.includes('Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?'),
+      researchHypothesisVisible: text.includes('Small models running on personal devices may share intelligence to finish a task using less electricity overall.') &&
+        text.includes('coordinating models could use more energy'),
+      glossaryTerms: terms.filter((term) => text.includes(term)),
+      glossaryCount: main?.querySelectorAll('.static-glossary dt').length ?? 0,
+      stageCount: journey?.querySelectorAll('a').length ?? 0,
+      keyboardGlossaryLink: Boolean(main?.querySelector('a[href="#static-term-model"]')),
+      noJavaScriptNotice: text.includes('interactive reading-level controls are unavailable'),
+      pageWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+    };
+  })()`);
+  assert.equal(staticLearnAudit.main, true);
+  assert.equal(staticLearnAudit.heading, "Learn Archon");
+  assert.match(staticLearnAudit.journeyHeading, /Discover, Understand, One Triangle, Inspect, Experiment/);
+  assert.equal(staticLearnAudit.researchQuestionVisible, true);
+  assert.equal(staticLearnAudit.researchHypothesisVisible, true);
+  assert.equal(staticLearnAudit.glossaryTerms.length, 12);
+  assert.equal(staticLearnAudit.glossaryCount, 28);
+  assert.equal(staticLearnAudit.stageCount, 5);
+  assert.equal(staticLearnAudit.keyboardGlossaryLink, true);
+  assert.equal(staticLearnAudit.noJavaScriptNotice, true);
+  assert.ok(staticLearnAudit.pageWidth <= 375);
+  assert.ok(staticLearnAudit.bodyWidth <= 375);
+  await navigateAndWaitForLoad(
+    staticLearnPage,
+    new URL("/learn/?pwa-check=1#journey-experiment", baseUrl).href,
+    "no-JavaScript direct One Triangle lesson",
+  );
+  assert.equal(await staticLearnPage.evaluate(`location.hash === '#journey-experiment' && Boolean(document.querySelector('#journey-experiment'))`), true);
+  await browser.send("Target.closeTarget", { targetId: staticLearnTarget });
+  staticLearnPage.close();
 
   const { page: staticSliceLabPage, targetId: staticSliceLabTarget } = await newPage({
     disableJavaScript: true,
@@ -2231,8 +2296,15 @@ try {
       path: "/",
       key: "home",
       heading: "A language model you can inspect.",
-      required: ["Current research update · 16 December 2026", "Current model drift and research checkpoint", "77/100 complete F32 and INT8-stored token sequences matched", "0/100 for both variants", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Why Be Excited About Archon?", "AI With a Flight Recorder", "Intelligence You Can Own", "Intelligence Without a Tokenizer Tax", "Support the Project", "Complementing Intelligence, Not Competing With It", "Cross-repository test-count audit", "1,923 of 1,925 executed cases passed", "99.90%", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
-      noJavaScriptRequired: ["Current research update · 16 December 2026", "Current model drift and research checkpoint", "77/100 complete F32 and INT8-stored token sequences matched", "0/100 for both variants", "does not call a ragged segment reducer", "Amdahl explorer uses hypothetical assumptions only", "Why Be Excited About Archon?", "AI With a Flight Recorder", "Intelligence You Can Own", "Intelligence Without a Tokenizer Tax", "Support the Project", "Complementing Intelligence, Not Competing With It", "Cross-repository test-count audit", "1,923 of 1,925 executed cases passed", "99.90%", "Track A · Learning", "Track B · Computation", "Historical evidence", "71.8% smaller", "19/20*", "Discover", "Understand", "One Triangle", "Inspect", "Experiment"],
+      required: ["Why Be Excited About Archon?", "LATEST CHECKPOINT", "20 DECEMBER 2026", "Runtime-overhead work remains synthetic", "AMC-001-OF-001 is proposed and unapproved", "No candidate training or evaluation has run.", "Try local demo", "Read evidence", "Two tests, two different jobs.", "Neither establishes general model capability.", "Discover", "Understand", "One Triangle", "Inspect", "Experiment", "Battery percentage is not joules"],
+      noJavaScriptRequired: ["Why Be Excited About Archon?", "RESEARCH AIMS", "LATEST CHECKPOINT", "20 DECEMBER 2026", "Runtime-overhead work remains synthetic", "AMC-001-OF-001 is proposed and unapproved", "No candidate training or evaluation has run.", "Try local demo", "Read evidence", "Two tests, two different jobs.", "Neither establishes general model capability.", "Discover", "Understand", "One Triangle", "Inspect", "Experiment", "Battery percentage is not joules"],
+    },
+    {
+      path: "/learn/",
+      key: "learn",
+      heading: "Learn Archon",
+      required: ["Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?", "coordinating models could use more energy", "Discover, Understand, One Triangle, Inspect, Experiment", "A language model predicts likely text; likely does not mean true.", "Glossary"],
+      noJavaScriptRequired: ["Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?", "coordinating models could use more energy", "Discover, Understand, One Triangle, Inspect, Experiment", "A language model predicts likely text; likely does not mean true.", "Glossary"],
     },
     {
       path: "/evidence/",
@@ -2252,7 +2324,22 @@ try {
       path: "/math/",
       key: "math",
       heading: "Archon math and evidence",
-      required: ["Battery is Truth", "B=(E,M,T,S,H)", "Anchor", "Dynamic-length ragged tensors (proposed reference)", "256,296 bytes", "526,336 bytes"],
+      required: ["Battery is Truth", "B=(E,M,T,S,H)", "Anchor", "Dynamic-length ragged tensors (proposed reference)", "256,296 bytes", "526,336 bytes", "Correct answers per measured joule", "missing or zero denominator is N/A", "Works Cited", "Project README"],
+      noJavaScriptRequired: ["Battery is Truth", "B=(E,M,T,S,H)", "Anchor", "Dynamic-length ragged tensors (proposed reference)", "256,296 bytes", "526,336 bytes", "Correct answers per measured joule", "missing or zero denominator is N/A", "Works Cited", "Project README"],
+    },
+    {
+      path: "/support/",
+      key: "support",
+      heading: "Support the Project",
+      required: ["Complementing Intelligence, Not Competing With It", "Proposed Model-Agnostic Architecture", "Proposed research architecture", "Where the Wedge Exists", "equity solicitation", "No checkout, payment flow", "17 December 2026 portfolio test-count audit", "unique coverage", "model accuracy"],
+      noJavaScriptRequired: ["Complementing Intelligence, Not Competing With It", "Proposed Model-Agnostic Architecture", "Proposed research architecture", "Where the Wedge Exists", "equity solicitation", "No checkout, payment flow", "17 December 2026 portfolio test-count audit", "unique coverage", "model accuracy"],
+    },
+    {
+      path: "/legal/",
+      key: "legal",
+      heading: "Research scope, privacy, and license",
+      required: ["experimental, curiosity-driven research", "not certified safety systems", "Browser and server data boundaries", "Research and device limits", "License and legal scope", "not legal advice"],
+      noJavaScriptRequired: ["experimental, curiosity-driven research", "not certified safety systems", "Browser and server data boundaries", "Research and device limits", "License and legal scope", "not legal advice"],
     },
   ];
   const routeVisualAudits = [];
@@ -2264,11 +2351,26 @@ try {
         width,
         height,
       });
+      if (javascriptEnabled) {
+        await navigateAndWaitForLoad(page, baseUrl, "initialize route audit language");
+        await page.evaluate(`(() => {
+          const key = 'archon-accessibility-preferences-v1';
+          let preferences = {};
+          try {
+            preferences = JSON.parse(localStorage.getItem(key) || '{}');
+          } catch {}
+          localStorage.setItem(key, JSON.stringify({ ...preferences, language: 'en-US' }));
+        })()`);
+      }
       for (const spec of routeVisualSpecs) {
         console.log(`Checking ${spec.path} at ${width}px with ${javascriptEnabled ? "JavaScript" : "JavaScript disabled"}.`);
+        const routeUrl = new URL(spec.path, baseUrl);
+        if (javascriptEnabled && spec.path === "/learn/") {
+          routeUrl.hash = "journey-discover";
+        }
         await navigateAndWaitForLoad(
           page,
-          new URL(spec.path, baseUrl).href,
+          routeUrl.href,
           `${spec.path} ${width}px ${javascriptEnabled ? "JavaScript" : "no-JavaScript"} visual audit`,
         );
         const requiredContent = javascriptEnabled
@@ -2372,19 +2474,20 @@ try {
           () => page.evaluate(`(() => {
             const main = document.querySelector('main');
             const header = document.querySelector('header');
-            const headerNav = header?.querySelector('nav[aria-label="Archon sections"], nav.site-header-research-nav');
+            const headerNav = header?.querySelector('nav.site-header-research-nav, nav.site-nav, nav[aria-label="Main navigation"]');
             const headerLinks = [...(headerNav?.querySelectorAll('a') ?? [])];
-            const access = [...(header?.querySelectorAll('summary, a, button') ?? [])]
-              .find((element) => element.innerText?.replace(/\\s+/g, ' ').trim() === 'Aa Access');
+            const access = header?.querySelector('[data-testid="button-accessibility-settings"], .static-accessibility-settings summary');
             const activeLink = headerNav?.querySelector('a[aria-current="page"]');
-            const brandGroup = header?.querySelector('.brand-mark, .brand-group');
-            const wordmark = header?.querySelector('.brand-wordmark');
+            const brandGroup = header?.querySelector('.brand-mark, .brand-group, .static-brand-group');
+            const wordmark = header?.querySelector('.brand-wordmark, .static-wordmark');
             const mascot = [...(header?.querySelectorAll('img') ?? [])]
               .find((image) => image.src.includes('bigfoot'));
             const headings = main ? [...main.querySelectorAll('h1,h2,h3')] : [];
             const firstHeading = headings[0];
-            const journey = document.querySelector('[data-testid="journey-stage-navigation"], .static-journey-nav');
-            const homeEvidence = document.querySelector('[data-testid="home-evidence-status"], #static-evidence');
+            const journey = document.querySelector('[data-testid="journey-stage-navigation"], .static-journey-nav, .portal-journey-nav');
+            const homeEvidence = document.querySelector('[data-testid="home-evidence-status"], #static-evidence, .portal-home-status');
+            const routeNavigations = [...(header?.querySelectorAll('nav') ?? [])];
+            const currentByNavigation = routeNavigations.map((nav) => nav.querySelectorAll('a[aria-current="page"]').length);
             return {
               title: firstHeading?.textContent?.trim() ?? '',
               headingLevel: firstHeading?.tagName ?? '',
@@ -2393,12 +2496,16 @@ try {
               bodyWidth: document.body.scrollWidth,
               viewportWidth: window.innerWidth,
                hasSkipLink: Boolean(document.querySelector('a[href="#main"], a[href="#route-reading"], a[href="#static-reading"], a[href="#static-title"]')),
-               currentPageCount: document.querySelectorAll('header nav a[aria-current="page"]').length,
+               currentPageCount: currentByNavigation.reduce((total, count) => total + count, 0),
+               currentPageNavigationValid: currentByNavigation.length > 0 && currentByNavigation.every((count) => count === 1),
               headerNavigationCount: headerLinks.length,
               headerNavigationLabels: headerLinks.map((link) => link.textContent.trim()),
-              accessLabel: access?.innerText?.replace(/\\s+/g, ' ').trim() ?? '',
+               accessLabel: [...(access?.querySelectorAll('span') ?? [])]
+                 .map((span) => span.textContent?.trim())
+                 .filter(Boolean)
+                 .join(' ') || access?.textContent?.replace(/\\s+/g, ' ').trim() || '',
               accessOutsideNavigation: Boolean(access && !headerNav?.contains(access)),
-              headerBrand: Boolean(brandGroup && wordmark?.textContent?.trim() === 'archon.'),
+               headerBrand: Boolean(brandGroup && wordmark?.textContent?.trim().toLocaleLowerCase() === 'archon.'),
               headerMascotLoaded: Boolean(mascot && mascot.naturalWidth > 0),
               activeBorderColor: activeLink ? getComputedStyle(activeLink).borderTopColor : '',
               headerGeometry: (() => {
@@ -2415,8 +2522,8 @@ try {
                   accessRight: accessRect?.right ?? null,
                 };
               })(),
-              journeyBeforeHistoricalEvidence: homeEvidence && journey
-                ? Boolean(journey.compareDocumentPosition(homeEvidence) & Node.DOCUMENT_POSITION_FOLLOWING)
+               journeyAfterLatestStatus: homeEvidence && journey
+                 ? Boolean(homeEvidence.compareDocumentPosition(journey) & Node.DOCUMENT_POSITION_FOLLOWING)
                 : true,
               navigation: [...document.querySelectorAll('header nav a')].map((link) => ({
                 href: new URL(link.getAttribute('href'), location.href).pathname,
@@ -2434,17 +2541,21 @@ try {
           `${spec.path} ${width}px visible content`,
         );
         audit.consoleErrors = collectConsoleErrors(page);
-        assert.equal(audit.title, spec.heading, `${spec.path} must preserve its canonical first heading.`);
+        assert.equal(
+          audit.title,
+          javascriptEnabled ? spec.heading : (spec.noJavaScriptHeading ?? spec.heading),
+          `${spec.path} must preserve its canonical first heading.`,
+        );
         assert.equal(audit.headingLevel, "H1", `${spec.path} must begin with an H1.`);
         assert.equal(audit.h1Count, 1, `${spec.path} must have one page-level H1.`);
         assert.equal(audit.hasSkipLink, true, `${spec.path} must provide a skip link.`);
-        assert.equal(audit.currentPageCount, 1, `${spec.path} must visibly and semantically mark exactly one current top-level route.`);
+        assert.equal(audit.currentPageNavigationValid, true, `${spec.path} must mark exactly one current route in each navigation list.`);
         if (javascriptEnabled) {
-          assert.equal(audit.headerNavigationCount, 4, `${spec.path} must show the same four route links.`);
-          assert.deepEqual(audit.headerNavigationLabels, ["Home", "Research & testing", "Device lab", "Math guide"]);
+          assert.equal(audit.headerNavigationCount, 6, `${spec.path} must show the six shared route links.`);
+          assert.deepEqual(audit.headerNavigationLabels, ["Home", "Learn", "Research & testing", "Device lab", "Math guide", "Support"]);
           assert.equal(audit.accessLabel, "Aa Access", `${spec.path} must keep Aa Access visible.`);
-          assert.equal(audit.accessOutsideNavigation, true, `${spec.path} must keep Aa Access separate from the four route links.`);
-          assert.equal(audit.headerBrand, true, `${spec.path} must show the A mark and archon. wordmark.`);
+          assert.equal(audit.accessOutsideNavigation, true, `${spec.path} must keep Aa Access separate from the route links.`);
+          assert.equal(audit.headerBrand, true, `${spec.path} must show the A mark and Archon. wordmark.`);
           assert.equal(audit.headerMascotLoaded, true, `${spec.path} must load the Morgan Bigfoot/MSC artwork.`);
           assert.match(audit.activeBorderColor, /^rgb\(/, `${spec.path} active route must use a visible theme-aware border.`);
           assert.deepEqual(audit.consoleErrors, [], `${spec.path} must not emit browser console errors.`);
@@ -2463,12 +2574,12 @@ try {
         assert.ok(audit.navigation.some((link) => link.href === "/math/"), `${spec.path} needs a math guide link.`);
         assert.ok(audit.pageWidth <= width + 1, `${spec.path} document overflow at ${width}px: ${JSON.stringify(audit)}`);
         assert.ok(audit.bodyWidth <= width + 1, `${spec.path} body overflow at ${width}px: ${JSON.stringify(audit)}`);
-        if (spec.path === "/") assert.equal(audit.journeyBeforeHistoricalEvidence, true);
+        if (spec.path === "/") assert.equal(audit.journeyAfterLatestStatus, true);
         const searchableText = audit.text.toLocaleLowerCase();
         for (const requiredText of requiredContent) {
           assert.ok(searchableText.includes(requiredText.toLocaleLowerCase()), `${spec.path} is missing ${requiredText} (${javascriptEnabled ? "JS" : "no JS"}).`);
         }
-        if (spec.path === "/" && width === 390) {
+        if (spec.path === "/support/" && width === 390) {
           const supportAuditMobile = await page.evaluate(`(() => {
             const card = document.querySelector('#support-portfolio-audit-card');
             card?.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -2479,8 +2590,8 @@ try {
               width: rect?.width ?? null,
               viewportWidth: window.innerWidth,
               documentWidth: document.documentElement.scrollWidth,
-              linkHref: link?.getAttribute('href') ?? null,
-              hasSummary: card?.innerText?.includes('1,923 of 1,925 executed cases passed') ?? false,
+              linkHref: link ? new URL(link.href, location.href).pathname + new URL(link.href, location.href).hash : null,
+              hasSummary: card?.innerText?.includes('do not measure unique coverage or model accuracy') ?? false,
             };
           })()`);
           assert.equal(supportAuditMobile.present, true);
@@ -2502,7 +2613,7 @@ try {
           bodyWidth: audit.bodyWidth,
           hasSkipLink: audit.hasSkipLink,
           currentPageCount: audit.currentPageCount,
-          homeEvidenceOrder: audit.homeEvidenceOrder,
+          journeyAfterLatestStatus: audit.journeyAfterLatestStatus,
         });
       }
       await browser.send("Target.closeTarget", { targetId });
@@ -3146,8 +3257,8 @@ try {
   await waitFor(
     () =>
       onlinePage.evaluate(
-        `Boolean(document.querySelector('[data-testid="header-mascot"]')?.complete &&
-                 document.querySelector('[data-testid="header-mascot"]')?.naturalWidth > 0)`,
+        `Boolean(document.querySelector('header .brand-mascot')?.complete &&
+                 document.querySelector('header .brand-mascot')?.naturalWidth > 0)`,
       ),
     "MSC Bigfoot decal loaded from the local project asset",
   );
@@ -3159,14 +3270,16 @@ try {
 
   const readingPath = await onlinePage.evaluate(`(() => {
     const access = document.querySelector('[data-testid="button-accessibility-settings"]').getBoundingClientRect();
-    const headerMascot = document.querySelector('[data-testid="header-mascot"]');
+    const headerMascot = document.querySelector('header .brand-mascot');
     const links = [...document.querySelectorAll('.site-header-research-nav a')].map((link) => ({
       label: link.textContent?.trim(),
-      href: link.getAttribute("href"),
+      href: new URL(link.href, location.href).pathname,
     }));
-    const journeyStages = [...document.querySelectorAll('[data-testid="journey-stage-navigation"] button')]
-      .map((button) => button.innerText.trim());
-    const sourceLinks = [...document.querySelectorAll("#research a")].map((link) => link.href);
+    const journeyStages = [...document.querySelectorAll('.portal-journey-nav a')]
+      .map((link) => link.innerText.trim());
+    const sourceLinks = [...document.querySelectorAll('header a, footer a')].map((link) => link.href);
+    const menu = document.querySelector('[data-testid="portal-menu-toggle"]');
+    const menuRect = menu?.getBoundingClientRect();
     return {
       headline: document.querySelector("#hero-title")?.textContent?.trim(),
       positioning: document.querySelector("[data-testid='home-positioning']")?.textContent?.trim(),
@@ -3175,14 +3288,16 @@ try {
       researchHypothesis: document.querySelector("[data-testid='home-research-hypothesis']")?.textContent?.trim(),
       links,
       researchRoute: links.some((link) => link.href === "/evidence/"),
-      evidenceRoute: links.some((link) => link.href === "/labs/"),
+      labsRoute: links.some((link) => link.href === "/labs/"),
       mathRoute: links.some((link) => link.href === "/math/"),
+      learnRoute: links.some((link) => link.href === "/learn/"),
+      supportRoute: links.some((link) => link.href === "/support/"),
       journeyStages,
       researchSeparated: !document.querySelector("#research-testing") &&
         !document.querySelector("#industry-applications"),
       benchmarkSeparated: !document.querySelector("#benchmark-lab") &&
-        Boolean(document.querySelector("#g4lo-math")),
-      documentationPresent: Boolean(document.querySelector("#research")),
+        !document.querySelector('[data-testid="home-g4lo-calculator"]'),
+      documentationOnHome: Boolean(document.querySelector("#research")),
       workCitedLink: sourceLinks.some((href) => href.endsWith("/docs/works-cited.md")),
       noPrivateRepositoryLink: !sourceLinks.some((href) => href.includes("github.com/brogrizzly/4lo/")),
       headerMascot: {
@@ -3198,38 +3313,40 @@ try {
       accessTarget: access.width >= 44 && access.height >= 44,
       duplicateDestinationCards: Boolean(document.querySelector("#home-destinations")),
       noLaunchMenu: !document.querySelector('[data-testid="button-launch-menu"]'),
-      noSeparateHamburger: !document.querySelector('[data-testid="button-menu"]'),
+      menuButtonPresent: Boolean(menu),
+      menuButtonTouchTarget: Boolean(menuRect && menuRect.width >= 44 && menuRect.height >= 44),
       bigfootBeforeFooter: (() => {
-        const artwork = document.querySelector("#morgan-field-notes");
-        const footer = document.querySelector("#top footer");
-        return Boolean(artwork && footer && artwork.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const footer = document.querySelector("footer");
+        return Boolean(headerMascot && footer && headerMascot.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING);
       })(),
     };
   })()`);
   assert.equal(readingPath.headline, "A language model you can inspect.");
   assert.equal(readingPath.positioning, "An open-source edge AI prototype exploring quantized local inference.");
   assert.equal(readingPath.subtitle, "Small enough to run. Open enough to verify. Rigorous enough to test.");
-  assert.equal(readingPath.researchQuestion, "Can a bunch of little AIs working together do the job of one big AI without burning as much electricity?");
-  assert.match(readingPath.researchHypothesis, /personal devices may share intelligence/);
-  assert.match(readingPath.researchHypothesis, /not proved|not proven/i);
-  assert.equal(readingPath.links.length, 4);
+  assert.equal(readingPath.researchQuestion, undefined);
+  assert.equal(readingPath.researchHypothesis, undefined);
+  assert.equal(readingPath.links.length, 6);
   assert.equal(readingPath.journeyStages.length, 5);
   assert.equal(readingPath.researchRoute, true);
-  assert.equal(readingPath.evidenceRoute, true);
+  assert.equal(readingPath.labsRoute, true);
   assert.equal(readingPath.mathRoute, true);
+  assert.equal(readingPath.learnRoute, true);
+  assert.equal(readingPath.supportRoute, true);
   assert.equal(readingPath.researchSeparated, true);
   assert.equal(readingPath.benchmarkSeparated, true);
-  assert.equal(readingPath.documentationPresent, true);
-  assert.equal(readingPath.workCitedLink, true);
+  assert.equal(readingPath.documentationOnHome, false);
+  assert.equal(readingPath.workCitedLink, false);
   assert.equal(readingPath.noPrivateRepositoryLink, true);
   assert.equal(readingPath.headerMascot.loaded, true);
   assert.match(readingPath.headerMascot.source, /runway-msc-bigfoot-decal-144/);
   assert.equal(readingPath.brandMark.monogram, "A");
-  assert.equal(readingPath.brandMark.wordmark, "archon.");
+  assert.equal(readingPath.brandMark.wordmark?.toLowerCase(), "archon.");
   assert.equal(readingPath.brandMark.chatHref, "/labs/#archon-chat");
   assert.equal(readingPath.brandMark.homeHref, "/");
   assert.equal(readingPath.noLaunchMenu, true);
-  assert.equal(readingPath.noSeparateHamburger, true);
+  assert.equal(readingPath.menuButtonPresent, true);
+  assert.equal(readingPath.menuButtonTouchTarget, true);
   assert.equal(readingPath.accessTarget, true);
   assert.equal(readingPath.duplicateDestinationCards, false);
   assert.equal(readingPath.bigfootBeforeFooter, true);
@@ -3249,13 +3366,18 @@ try {
       headerTop: document.querySelector('.site-header')?.getBoundingClientRect().top,
       headerSafeTopPadding: getComputedStyle(document.querySelector('.site-header')).paddingTop,
       navigationLinks: document.querySelectorAll('.site-header-research-nav a').length,
-      learningSteps: document.querySelectorAll('[data-testid="journey-stage-navigation"] button').length,
+      journeyLinks: document.querySelectorAll('.portal-journey-nav a').length,
+      interactiveLearningSteps: document.querySelectorAll('[data-testid="journey-stage-navigation"] button').length,
+      menuWidth: document.querySelector('[data-testid="portal-menu-toggle"]')?.getBoundingClientRect().width ?? 0,
+      menuHeight: document.querySelector('[data-testid="portal-menu-toggle"]')?.getBoundingClientRect().height ?? 0,
       viewportMeta: document.querySelector('meta[name="viewport"]')?.content || '',
     }))()`);
     assert.ok(audit.documentWidth <= width, `Homepage overflows at ${width}px: ${JSON.stringify(audit)}`);
     assert.ok(audit.bodyWidth <= width, `Homepage body overflows at ${width}px: ${JSON.stringify(audit)}`);
-    assert.equal(audit.navigationLinks, 4);
-    assert.equal(audit.learningSteps, 5);
+    assert.equal(audit.navigationLinks, 6);
+    assert.equal(audit.journeyLinks, 5);
+    assert.equal(audit.interactiveLearningSteps, 0);
+    assert.ok(audit.menuWidth >= 44 && audit.menuHeight >= 44);
     assert.match(audit.viewportMeta, /viewport-fit=cover/);
     assert.ok(
       Number.parseFloat(audit.headerSafeTopPadding) >= 7,
@@ -3321,6 +3443,15 @@ try {
   });
 
   await browser.send("Target.activateTarget", { targetId: onlineTarget });
+  await navigateAndWaitForLoad(
+    onlinePage,
+    new URL("/learn/", baseUrl).href,
+    "open Learn before browser-local demo navigation",
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`location.pathname === '/learn/' && Boolean(document.querySelector('[data-testid="journey-stage-launch"]'))`),
+    "Launch stage in Learn",
+  );
   await clickElement(onlinePage, '[data-testid="journey-stage-launch"]');
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('[data-testid="button-journey-launch-demo"]'))`),
@@ -3590,8 +3721,13 @@ try {
     language.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
   await waitFor(
-    () => onlinePage.evaluate(`document.querySelector('#hero-title')?.textContent?.trim() === 'Un modelo de lenguaje que puedes inspeccionar.'`),
-    "translated learning entry",
+    () => onlinePage.evaluate(`document.querySelector('.site-header-research-nav a[aria-current="page"]')?.textContent?.trim() === 'Inicio'`),
+    "Spanish homepage navigation label",
+  );
+  await navigateAndWaitForLoad(
+    onlinePage,
+    new URL("/learn/", baseUrl).href,
+    "open translated Learn route",
   );
   assert.equal(
     await onlinePage.evaluate(`document.querySelector('[data-testid="journey-stage-discover"] .lj-step-label')?.textContent?.trim()`),
@@ -3599,8 +3735,8 @@ try {
   );
   await reloadAndWaitForLoad(onlinePage, "persisted Spanish language preference");
   assert.equal(
-    await onlinePage.evaluate(`document.querySelector('#hero-title')?.textContent?.trim()`),
-    "Un modelo de lenguaje que puedes inspeccionar.",
+    await onlinePage.evaluate(`document.querySelector('[data-testid="journey-stage-discover"] .lj-step-label')?.textContent?.trim()`),
+    "Descubrir",
   );
   await onlinePage.evaluate(`(() => {
     const control = document.querySelector('[data-testid="button-accessibility-settings"]');
@@ -3610,7 +3746,7 @@ try {
     language.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
   await waitFor(
-    () => onlinePage.evaluate(`document.querySelector('#hero-title')?.textContent?.trim() === 'A language model you can inspect.'`),
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="journey-stage-discover"] .lj-step-label')?.textContent?.trim() === 'Discover'`),
     "restore English after translation check",
   );
   await onlinePage.evaluate(`document.querySelector('[data-testid="button-accessibility-settings"]').focus()`);
@@ -3623,8 +3759,8 @@ try {
 
   await navigateAndWaitForLoad(
     onlinePage,
-    new URL("/evidence/#g4lo-math", baseUrl).href,
-    "open interactive G4LO math exercise",
+    new URL("/labs/#g4lo-math", baseUrl).href,
+    "open interactive G4LO Device Lab exercise",
   );
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('#g4lo-math'))`),
@@ -3791,7 +3927,11 @@ try {
   assert.ok(installInstructions.steps.join(" ").includes("Add to Home Screen"));
   await press(onlinePage, "Enter");
 
-  await navigateAndWaitForLoad(onlinePage, baseUrl, "return to home launch menu");
+  await navigateAndWaitForLoad(
+    onlinePage,
+    new URL("/learn/", baseUrl).href,
+    "return to Learn journey controls",
+  );
   const axTree = await onlinePage.send("Accessibility.getFullAXTree");
   const journeyControlNames = axTree.nodes
     .filter((node) => node.role?.value === "button" || node.role?.value === "link")
@@ -3818,7 +3958,11 @@ try {
     () => onlinePage.evaluate(`location.hash === '#use-archon' && document.activeElement?.id === 'use-archon'`),
     "keyboard-selected browser-local demo action loaded and focused the text demo",
   );
-  await navigateAndWaitForLoad(onlinePage, baseUrl, "return to homepage for Device Lab journey link");
+  await navigateAndWaitForLoad(
+    onlinePage,
+    new URL("/learn/", baseUrl).href,
+    "return to Learn for Device Lab journey link",
+  );
   await clickElement(onlinePage, '[data-testid="journey-stage-launch"]');
   await waitFor(
     () => onlinePage.evaluate(`Boolean(document.querySelector('.lj-launch-actions a[href="/labs/#device-study"]'))`),
@@ -4929,7 +5073,7 @@ try {
   onlinePage.close();
 
   const { page: backgroundPage, targetId: backgroundTarget } = await newPage({
-    url: new URL("/evidence/#g4lo-math", baseUrl).href,
+    url: new URL("/labs/#g4lo-math", baseUrl).href,
   });
   await waitFor(
     () =>
@@ -5184,7 +5328,7 @@ try {
   backgroundPage.close();
 
   const { page: offlinePage, targetId: offlineTarget } = await newPage({
-    url: new URL("/evidence/#g4lo-math", baseUrl).href,
+    url: new URL("/labs/#g4lo-math", baseUrl).href,
     offline: true,
   });
   await waitFor(

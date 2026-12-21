@@ -2735,7 +2735,10 @@ function AppContent() {
           </p>
         </section>
         <HomeG4loCalculatorGate />
-        <div className="mx-auto grid max-w-[1120px] gap-5 px-5 pb-8 md:px-12">
+        <div
+          id="efficiency-of-intelligence"
+          className="mx-auto grid max-w-[1120px] gap-5 px-5 pb-8 md:px-12"
+        >
           <EfficiencyCalculator />
           <AmdahlExplorer />
         </div>
