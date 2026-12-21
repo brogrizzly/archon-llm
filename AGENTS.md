@@ -51,6 +51,15 @@ and compact existing MSC Bigfoot decal across the responsive site headers. It
 passed 124 headless-browser assertions across 20 states plus the existing
 accessibility/static checks; this is not physical-iPhone validation. See
 `docs/research/2026-12-21-mobile-header-branding.md`.
+The 21 December v0.2.1 pass fixes sampled theme contrast and shared route
+navigation, keeps the full homepage caveats while removing a duplicate status
+kicker, and exposes generated source/build identity in footers. Its browser
+checks passed 1,938 sampled text-pair comparisons, 56 responsive overflow
+states, 96 empty-heading checks, 48 no-JavaScript theme states, and 16 mobile
+hit-area checks. The existing PWA test driver stopped at a removed homepage
+selector before offline checks; do not push, merge, or publish this work until
+that verification gate is resolved. See
+`docs/research/2026-12-21-accessibility-design-system-v0.2.1.md`.
 
 ## Scope and classification
 

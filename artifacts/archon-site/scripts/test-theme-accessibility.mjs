@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relativePath) => readFile(path.join(siteDir, relativePath), "utf8");
-const [preferences, app, int4, reactCss, staticCss, portalCss, searchCss, shell, entry, home, evidence, labs, math, legal, manifestWriter, appInjector, benchmarkLab, backpropToy, learnPage, supportPage] =
+const [preferences, app, int4, reactCss, staticCss, portalCss, searchCss, shell, entry, home, evidence, labs, math, legal, manifestWriter, appInjector, benchmarkLab, backpropToy, learnPage, supportPage, researchAlias] =
   await Promise.all([
     read("src/components/accessibility-settings.tsx"),
     read("src/App.tsx"),
@@ -27,6 +27,7 @@ const [preferences, app, int4, reactCss, staticCss, portalCss, searchCss, shell,
     read("src/components/backprop-governance-toy.tsx"),
     read("public/learn/index.html"),
     read("public/support/index.html"),
+    read("public/research/index.html"),
   ]);
 
 let checks = 0;
@@ -72,6 +73,8 @@ check(entry.includes('class="static-brand-group"') && entry.includes('class="sta
 check(shell.includes(".static-brand-group, .static-wordmark") && portalCss.includes(".static-site-header .static-mark") && portalCss.includes(".static-site-header .static-wordmark"), "Static mobile navigation must enhance the complete brand group and style both the square mark and wordmark.");
 check(entry.includes('class="brand-mascot" src="assets/runway-msc-bigfoot-decal-144.webp"') && app.includes('className="brand-mascot h-auto max-h-11 w-10 shrink-0 object-contain sm:w-16" src={runwayBigfootDecal}'), "The root fallback and React header must both retain the existing MSC Bigfoot decal.");
 check(portalCss.includes(".portal-header .brand-mascot") && portalCss.includes("width: clamp(2.5rem, 10vw, 3rem)") && !portalCss.includes(".portal-header .portal-static-brand .brand-mascot { display: none; }"), "The shared header must keep the Bigfoot decal visible at mobile widths.");
+check(portalCss.includes("html[data-theme] #route-reading") && portalCss.includes("html #route-reading > header nav[aria-label=\"Archon sections\"] a"), "The legacy Research route alias must use shared theme tokens for its content and navigation.");
+check(researchAlias.includes('<footer class="route-footer">') && researchAlias.includes('href="../evidence/"') && researchAlias.includes('href="../legal/"'), "The legacy Research route must retain a no-JavaScript shared footer with Evidence and legal links.");
 for (const [route, page] of [["Learn", learnPage], ["Support", supportPage], ["Legal", legal]]) {
   check(page.includes('class="static-mark"') && page.includes('class="brand-mascot"') && page.includes('aria-label="Open Archon local chat"'), `${route} no-JavaScript header must preserve both existing brand marks.`);
 }
@@ -132,6 +135,7 @@ check(benchmarkLab.includes('className="inline-flex min-h-11 items-center font-c
 check(home.includes('href="/legal/"'), "The static home footer must link to the disclosure.");
 check(evidence.includes('href="../legal/"') && labs.includes('href="../legal/"') && math.includes('href="../legal/"'), "Static route footers must link to the disclosure.");
 check(legal.includes('<header class="site-header">') && legal.includes('class="site-search" data-site-search'), "The legal route must use the shared responsive header and local site search.");
+check(legal.includes('<a href="./" aria-current="page">Research &amp; privacy limits</a>'), "The legal route must expose its current route through the shared active navigation pattern.");
 for (const [route, content] of [["home", home], ["evidence", evidence], ["labs", labs], ["math", math], ["legal", legal]]) {
   check(content.includes("Search Home, Learn, Evidence, Labs, Math, and Support"), `${route} search must name the six routes included in the local public index.`);
 }
@@ -144,6 +148,8 @@ check(reactCss.includes("background: var(--morgan-panel)") && reactCss.includes(
 check(reactCss.includes(".why-archon-disclaimer strong { color: var(--c64-yellow); }"), "The React disclaimer emphasis must use the theme-aware accent.");
 check(home.includes("background: var(--portal-panel)") && home.includes("color: var(--portal-ink)"), "The no-JavaScript homepage disclaimer must use shared portal theme tokens.");
 check(home.includes(".static-reader .why-archon-disclaimer strong { color: var(--portal-accent); }"), "The no-JavaScript disclaimer emphasis must use the shared theme accent.");
+check(!app.includes("Research aims · not production claims") && !home.includes("Research aims · not production claims"), "The duplicate homepage research-status kicker must be consolidated into the adjacent full disclaimer.");
+check(app.includes("These are research objectives under active investigation, not established production capabilities.") && home.includes("These are research objectives under active investigation, not established production capabilities."), "The full homepage research caveat must remain in JavaScript and no-JavaScript versions.");
 check(reactCss.includes(".archon-site .labs-site-header") && reactCss.includes("background: var(--morgan-page)") && reactCss.includes("color: var(--morgan-ink)"), "The Device Lab sticky header must use readable theme-aware foreground and background tokens.");
 check(reactCss.includes("background: var(--morgan-panel)") && reactCss.includes("color: var(--morgan-ink)") && reactCss.includes(".labs-section-nav a[aria-current=\"location\"]"), "The active Device Lab section link must remain readable in each theme.");
 check(portalCss.includes(".runtime-note") && portalCss.includes("background: var(--portal-panel)") && portalCss.includes("color: var(--portal-ink)"), "Static evidence and lab notices must use shared readable surface tokens.");
@@ -152,7 +158,7 @@ check(shell.includes('footer.classList.add("portal-static-footer")'), "Static ro
 check(app.includes("function FooterBuildIdentity()") && app.includes("metadata.commitSha") && app.includes("^[a-f0-9]{40}$"), "React footers must display only a full SHA received from generated build metadata.");
 check(app.includes('<footer className="portal-site-footer"') && app.includes("<FooterBuildIdentity />"), "React route footers must expose the generated source/build identity.");
 check(manifestWriter.includes("await addFooterBuildIdentity()") && manifestWriter.includes("buildInfo.commitSha") && manifestWriter.includes('data-build-identity="generated"'), "Static/no-JavaScript footers must receive build identity from the generated build manifest.");
-for (const [route, content] of [["home", entry], ["home reader", home], ["evidence", evidence], ["labs", labs], ["math", math], ["legal", legal], ["learn", learnPage], ["support", supportPage]]) {
+for (const [route, content] of [["home", entry], ["home reader", home], ["evidence", evidence], ["labs", labs], ["math", math], ["legal", legal], ["learn", learnPage], ["support", supportPage], ["research alias", researchAlias]]) {
   check(!/<h[2-4]\b[^>]*>\s*<\/h[2-4]>/i.test(content), `${route} must not contain empty section headings.`);
 }
 

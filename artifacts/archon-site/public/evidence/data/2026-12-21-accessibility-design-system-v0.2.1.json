@@ -1,0 +1,183 @@
+{
+  "recordId": "archon-accessibility-design-system-2026-12-21-v0.2.1",
+  "date": "2026-12-21",
+  "classification": "presentation-only accessibility and shared design-system verification",
+  "sourceControl": {
+    "remote": "brogrizzly/archon-llm",
+    "branch": "feature/public-portal-consolidation-v0.1",
+    "baselineHeadAtStart": "3d053a7a264089562aae206b37080ebecfadd64c",
+    "headAtVerification": "c26499a69b69d6e70cc8fd2e7edf1e3781b9fc0f",
+    "workingTreeDirty": true,
+    "remoteMainAtLastFetch": "33e4df396aa73e5eb991d49d9dd937788b76f1c9",
+    "remoteFeatureAtLastFetch": "0d1a1ed04fd612439970cdb78c55822bbfc73787",
+    "aheadBehind": {
+      "featureAgainstRemoteFeature": {
+        "ahead": 12,
+        "behind": 0
+      },
+      "featureAgainstRemoteMain": {
+        "ahead": 53,
+        "behind": 0
+      }
+    },
+    "liveBuildAtStart": "779e5598b7b7-clean",
+    "liveDeploymentChanged": false
+  },
+  "verifiedBuild": {
+    "identity": "c26499a69b69-dirty",
+    "commitSha": "c26499a69b69d6e70cc8fd2e7edf1e3781b9fc0f",
+    "workingTreeDirty": true,
+    "metadataPath": "/build-info.json"
+  },
+  "routes": [
+    "/",
+    "/learn/",
+    "/evidence/",
+    "/research/",
+    "/labs/",
+    "/math/",
+    "/support/",
+    "/legal/"
+  ],
+  "themes": [
+    "day",
+    "low-glare",
+    "red-relief"
+  ],
+  "contrastSettings": [
+    "standard",
+    "high"
+  ],
+  "measurements": {
+    "contrastTextPairsPassed": 1938,
+    "contrastThreshold": "4.5:1",
+    "viewportOverflowChecksPassed": 56,
+    "viewportCasesCssPixels": [
+      "320x740",
+      "375x812",
+      "390x844",
+      "430x932",
+      "768x1024",
+      "1280x900",
+      "844x390 landscape"
+    ],
+    "emptyHeadingChecksPassed": 96,
+    "noJavaScriptThemeRouteStatesPassed": 48,
+    "mobileAccessAndFooterLearnHitAreaChecksPassed": 16,
+    "directDeepLinkChecksPassed": 2,
+    "keyboardAndThemePreferenceChecksPassed": 6,
+    "homepagePrimaryActionVisibleAt390x844": true,
+    "homepageResearchDisclaimerCount": 1,
+    "headerBrandingAssertionsPassed": 124,
+    "headerBrandingViewportStates": 20,
+    "staticThemeAccessibilityAssertionsPassed": 174,
+    "homeDocumentHeightCssPixels": {
+      "390": 4404,
+      "1280": 2902
+    }
+  },
+  "commands": [
+    {
+      "command": "node artifacts/archon-site/scripts/test-theme-accessibility.mjs",
+      "status": "passed",
+      "result": "174 assertions"
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:theme-browser",
+      "status": "passed",
+      "result": "1938 text-pair checks; 56 viewport checks; 96 empty-heading checks; 48 no-JavaScript theme-route states; 16 mobile hit-area checks; 6 keyboard/theme preference checks"
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:header-branding",
+      "status": "passed",
+      "result": "124 assertions across 20 browser states"
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run typecheck",
+      "status": "passed",
+      "result": "TypeScript completed without reported errors"
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:release-routing",
+      "status": "passed",
+      "result": "Routes, reloads, cache manifest, build-info, manifest MIME, exact model bytes/hashes, and missing-model handling"
+    },
+    {
+      "command": "PORT=8081 BASE_PATH=/__mockup pnpm run build",
+      "status": "passed",
+      "result": "Root tests, typecheck, and workspace package builds passed; Python unittest reported 201 tests in 11.451 seconds; site static build completed. The main JavaScript bundle warning was 759.99 kB."
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:pwa",
+      "status": "failed-before-offline-checks",
+      "result": "Timed out waiting for removed selector journey-stage-navigation; no PWA offline/relaunch checks completed"
+    }
+  ],
+  "rootTestSuites": {
+    "anchorCore": {
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "archonInference": {
+      "tests": 130,
+      "passed": 130,
+      "failed": 0,
+      "skipped": 0
+    },
+    "archonPythonUnittest": {
+      "tests": 201,
+      "passed": 201,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "screenshots": [
+    {
+      "path": "docs/research/artifacts/2026-12-21-accessibility-v0.2.1/home-390.jpg",
+      "sha256": "ec18f2eb3e489b07b22348c4d3f12306c85998a99ff351689df7dee6c0be225d"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-21-accessibility-v0.2.1/home-1280.jpg",
+      "sha256": "3823caf611e0926157563916f05e590a82d20d5e5b4560579f24c114aa0e293f"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-21-accessibility-v0.2.1/labs-390.jpg",
+      "sha256": "041b30a918ee69ba7405a38c0698239b7a34cbdb1f530c991a142f093f8a4ff2"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-21-accessibility-v0.2.1/legal-390.jpg",
+      "sha256": "93c99db07f6a5ae571a95959d36637410d5fb2869b82fe1290684da9ec89a056"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-21-accessibility-v0.2.1/evidence-390.jpg",
+      "sha256": "ecaca950169468b306084a11e8d232f4ab2374f7b0cb21657e55237d80151c23"
+    }
+  ],
+  "modelResearchExecution": {
+    "standaloneCandidateTrainingRuns": 0,
+    "standaloneModelEvaluationRuns": 0,
+    "existingRegressionSuitesIncludedSyntheticInferenceAndTrainingTests": true,
+    "modelFilesChanged": false
+  },
+  "physicalMeasurements": {
+    "iphoneSafari": null,
+    "voiceOver": null,
+    "battery": null,
+    "energyJoules": null,
+    "thermal": null
+  },
+  "release": {
+    "push": false,
+    "merge": false,
+    "deployment": false,
+    "reason": "The existing PWA suite failed before offline checks; no release or production claim is justified."
+  },
+  "limitations": [
+    "Contrast sampling covers selected rendered text and foreground/background combinations, not every pixel or a full WCAG audit.",
+    "Viewport dimensions are headless Chromium emulation, not physical iPhone or VoiceOver testing.",
+    "Offline service-worker behavior was not revalidated because the PWA test driver stopped at a stale selector.",
+    "Production was not rechecked after the task; the listed live build is the last known identity at task start."
+  ]
+}

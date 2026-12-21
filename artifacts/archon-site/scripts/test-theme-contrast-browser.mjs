@@ -21,7 +21,7 @@ const chrome = spawn(
     `--user-data-dir=${profile}`,
     "about:blank",
   ],
-  { stdio: ["ignore", "ignore", "pipe"] },
+  { stdio: ["ignore", "ignore", "pipe"], detached: process.platform !== "win32" },
 );
 
 let chromeStderr = "";
@@ -151,6 +151,8 @@ try {
   let contrastPairs = 0;
   let viewportChecks = 0;
   let emptyHeadingChecks = 0;
+let mobileTargetChecks = 0;
+const homeHeightMeasurements = {};
   const observed = [];
 
   const inspectThemeExpression = `(() => {
@@ -234,7 +236,7 @@ try {
     const emptyHeadings = [...document.querySelectorAll("h2, h3, h4")].filter((heading) => !heading.textContent.trim()).length;
     const width = document.documentElement.clientWidth;
     const scrollWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
-    const accessControl = document.querySelector("header .accessibility-settings-trigger, header summary.access-link, .legal-page .access-link");
+    const accessControl = document.querySelector("header .accessibility-settings-trigger, header summary.access-link, header a[href*='accessibility-controls'], .legal-page .access-link");
     const accessRect = accessControl?.getBoundingClientRect();
     const skip = document.activeElement?.matches(".static-skip-link, a.sr-only[href='#main']") ? document.activeElement : null;
     const skipRect = skip?.getBoundingClientRect();
@@ -248,6 +250,16 @@ try {
       skipVisible: Boolean(skipRect && skipStyle && skipRect.width > 0 && skipRect.height > 0 && skipRect.top >= 0 && skipStyle.visibility === "visible"),
     };
   })()`;
+const mobileHitTargetExpression = `(() => {
+  const access = document.querySelector("header .accessibility-settings-trigger, header summary.access-link, header a[href*='accessibility-controls'], .legal-page .access-link");
+  const learn = [...document.querySelectorAll("footer a[href]")].find((link) => new URL(link.href).pathname.endsWith("/learn/"));
+  const size = (element) => {
+    if (!element) return null;
+    const rect = element.getBoundingClientRect();
+    return [Number(rect.width.toFixed(1)), Number(rect.height.toFixed(1))];
+  };
+  return {access:size(access), learn:size(learn)};
+})()`;
 
   for (const [routePath, routeName] of routes) {
     await setViewport(1280, 900);
@@ -259,6 +271,14 @@ try {
         return false;
       }
     }, `${routeName} route load`);
+    const expectedPath = new URL(routePath, `${previewUrl}/`).pathname.replace(/\/?$/, "/");
+    const activeRoutePath = routeName === "research alias" ? `${previewUrl.replace(/^https?:\/\/[^/]+/, "")}/evidence/` : expectedPath;
+    const activePaths = await evaluate(`[...document.querySelectorAll('header nav a[aria-current="page"]')].map((link) => new URL(link.href).pathname.replace(/\\/?$/, "/"))`);
+    assert.ok(activePaths.length > 0 && activePaths.every((activePath) => activePath === activeRoutePath), `${routeName}: shared navigation must mark only the current route active.`);
+    if (routeName === "home") {
+      const disclaimerCount = await evaluate(`document.querySelectorAll(".why-archon-disclaimer").length`);
+      assert.equal(disclaimerCount, 1, "The homepage must keep one consolidated research disclaimer.");
+    }
     const buildIdentity = await waitFor(
       () => evaluate(`(() => {
         const footer = document.querySelector("footer");
@@ -302,16 +322,30 @@ try {
     for (const [width, height, label] of viewportCases) {
       await setViewport(width, height);
       await sleep(25);
-      const dimensions = await evaluate(`({width:document.documentElement.clientWidth, scrollWidth:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)})`);
+      const dimensions = await evaluate(`({width:document.documentElement.clientWidth, scrollWidth:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth), scrollHeight:document.documentElement.scrollHeight})`);
       assert.ok(
         dimensions.scrollWidth <= dimensions.width + 1,
         `${routeName} / ${label}: horizontal overflow ${dimensions.scrollWidth}px > ${dimensions.width}px`,
       );
       viewportChecks += 1;
+      if (routeName === "home" && (width === 390 || width === 1280)) homeHeightMeasurements[`${width}px`] = dimensions.scrollHeight;
+      if (width === 390) {
+        const targets = await evaluate(mobileHitTargetExpression);
+        assert.ok(targets.access && targets.access[0] >= 44 && targets.access[1] >= 44, `${routeName} / ${label}: Aa Access hit area must be at least 44×44 CSS px.`);
+        assert.ok(targets.learn && targets.learn[0] >= 44 && targets.learn[1] >= 44, `${routeName} / ${label}: footer Learn link must be at least 44×44 CSS px; measured ${JSON.stringify(targets.learn)}.`);
+        mobileTargetChecks += 1;
+      }
     }
 
     if (routeName === "home") {
       await setViewport(390, 844);
+      const primaryActionVisible = await evaluate(`(() => {
+        const action = document.querySelector('.portal-home-actions a[href="#use-archon"]');
+        if (!action) return false;
+        const rect = action.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight;
+      })()`);
+      assert.equal(primaryActionVisible, true, "The primary local-demo action must remain visible in the first 390×844 viewport.");
       const demoResult = await evaluate(`(() => {
         const link = document.querySelector('.portal-home-actions a[href*="use-archon"], a[href="#use-archon"]');
         const target = document.getElementById("use-archon");
@@ -335,6 +369,13 @@ try {
         return false;
       }
     }, `${routeName} no-JavaScript route load`);
+    const noJsTargets = await evaluate(mobileHitTargetExpression);
+    assert.ok(noJsTargets.access && noJsTargets.access[0] >= 44 && noJsTargets.access[1] >= 44, `${routeName} no-JavaScript: Aa Access hit area must be at least 44×44 CSS px.`);
+    assert.ok(noJsTargets.learn && noJsTargets.learn[0] >= 44 && noJsTargets.learn[1] >= 44, `${routeName} no-JavaScript: footer Learn link must be at least 44×44 CSS px; measured ${JSON.stringify(noJsTargets.learn)}.`);
+    mobileTargetChecks += 1;
+    const noJsExpectedPath = new URL(routePath, `${previewUrl}/`).pathname.replace(/\/?$/, "/");
+    const noJsActivePaths = await evaluate(`[...document.querySelectorAll('header nav a[aria-current="page"]')].map((link) => new URL(link.href).pathname.replace(/\\/?$/, "/"))`);
+    assert.ok(noJsActivePaths.length > 0 && noJsActivePaths.every((activePath) => activePath === noJsExpectedPath), `${routeName} no-JavaScript: navigation must mark the current route active.`);
     const noJsBuildIdentity = await evaluate(`(() => {
       const footer = document.querySelector("footer");
       const identity = footer?.querySelector('[data-build-identity="generated"]');
@@ -358,15 +399,105 @@ try {
       noJavaScriptChecks += 1;
     }
   }
+
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await setViewport(390, 844);
+  await send("Page.navigate", { url: `${previewUrl}/evidence/#accessibility-design-system-2026-12-21` });
+  await waitFor(async () => {
+    try {
+      return await evaluate(`(() => {
+        const target = document.getElementById("accessibility-design-system-2026-12-21");
+        const top = target?.getBoundingClientRect().top;
+        return target && window.location.hash.includes("accessibility-design-system-2026-12-21") && top >= -100 && top <= 200;
+      })()`);
+    } catch {
+      return false;
+    }
+  }, "no-JavaScript dated-evidence deep link");
+  const noJsDeepLink = await evaluate(`Boolean(document.getElementById("accessibility-design-system-2026-12-21"))`);
+  assert.equal(noJsDeepLink, true, "The dated Evidence deep link must scroll to the target without JavaScript.");
   await send("Emulation.setScriptExecutionDisabled", { value: false });
+  await send("Page.navigate", { url: `${previewUrl}/evidence/#accessibility-design-system-2026-12-21` });
+  await waitFor(async () => {
+    try {
+      return await evaluate(`(() => {
+        const target = document.getElementById("accessibility-design-system-2026-12-21");
+        const top = target?.getBoundingClientRect().top;
+        return target && window.location.hash.includes("accessibility-design-system-2026-12-21") && top >= -100 && top <= 200;
+      })()`);
+    } catch {
+      return false;
+    }
+  }, "JavaScript dated-evidence deep link");
+  const jsDeepLink = await evaluate(`Boolean(document.getElementById("accessibility-design-system-2026-12-21"))`);
+  assert.equal(jsDeepLink, true, "The dated Evidence deep link must scroll to the target with JavaScript.");
+  await send("Emulation.setEmulatedMedia", { features: [] });
+
+  await setViewport(390, 844);
+  await send("Page.navigate", { url: `${previewUrl}/` });
+  await waitFor(async () => {
+    try {
+      return await evaluate("document.readyState === 'complete' && Boolean(document.querySelector('[data-testid=\"portal-menu-toggle\"]'))");
+    } catch {
+      return false;
+    }
+  }, "interactive homepage keyboard navigation");
+  await evaluate(`document.querySelector('[data-testid="portal-menu-toggle"]').click()`);
+  await sleep(50);
+  const menuOpened = await evaluate(`document.querySelector('[data-testid="portal-menu-toggle"]').getAttribute("aria-expanded") === "true"`);
+  assert.equal(menuOpened, true, "Mobile menu button must open the navigation drawer.");
+  await sleep(50);
+  const drawerReceivedFocus = await evaluate(`(() => {
+    const drawer = document.getElementById("portal-mobile-nav");
+    return !drawer.hidden && drawer.contains(document.activeElement);
+  })()`);
+  assert.equal(drawerReceivedFocus, true, "Opening the mobile menu must move focus into the drawer.");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  const menuRestoredFocus = await evaluate(`(() => {
+    const button = document.querySelector('[data-testid="portal-menu-toggle"]');
+    return button.getAttribute("aria-expanded") === "false" && document.activeElement === button;
+  })()`);
+  assert.equal(menuRestoredFocus, true, "Escape must close the mobile menu and restore focus to its trigger.");
+
+  const settingsOpened = await evaluate(`(() => {
+    const details = document.getElementById("accessibility-settings");
+    details.querySelector("summary").click();
+    return details.open && details.querySelectorAll('input[type="radio"][name="archon-color-theme"]').length === 3;
+  })()`);
+  assert.equal(settingsOpened, true, "Accessible settings must expose all three theme choices.");
+  await evaluate(`document.querySelector('[data-testid="theme-day"]').click()`);
+  await evaluate(`document.querySelector('[data-testid="theme-day"]').focus()`);
+  await sleep(50);
+  const dayPreference = await evaluate(`(() => {
+    const preferences = JSON.parse(localStorage.getItem("archon-accessibility-preferences-v1") || "{}");
+    return document.documentElement.dataset.theme === "day" && preferences.theme === "day";
+  })()`);
+  assert.equal(dayPreference, true, "The Day theme control must update the existing preference and persist it.");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await sleep(50);
+  const settingsRestoredFocus = await evaluate(`(() => {
+    const details = document.getElementById("accessibility-settings");
+    const summary = details.querySelector("summary");
+    return !details.open && document.activeElement === summary;
+  })()`);
+  assert.equal(settingsRestoredFocus, true, "Escape must close Accessible settings and restore focus to Aa Access.");
 
   console.log(
-    `Theme contrast/browser checks passed: ${contrastPairs} WCAG AA text pairs, ${viewportChecks} route/viewport overflow checks, ${emptyHeadingChecks} route/theme empty-heading checks, ${noJavaScriptChecks} no-JavaScript theme-route states.`,
+    `Theme contrast/browser checks passed: ${contrastPairs} WCAG AA text pairs, ${viewportChecks} route/viewport overflow checks, ${emptyHeadingChecks} route/theme empty-heading checks, ${noJavaScriptChecks} no-JavaScript theme-route states, ${mobileTargetChecks} mobile Aa/footer hit-area checks, 2 direct deep-link checks, 6 keyboard/theme preference checks; homepage height ${JSON.stringify(homeHeightMeasurements)}.`,
   );
   console.log(JSON.stringify(observed));
 } finally {
   socket?.close();
+  if (process.platform !== "win32" && chrome.pid) {
+    try {
+      process.kill(-chrome.pid, "SIGTERM");
+    } catch {
+      // The browser process group may already have exited.
+    }
+  }
   chrome.kill("SIGTERM");
   await new Promise((resolve) => chrome.once("exit", resolve)).catch(() => {});
-  await rm(profile, { recursive: true, force: true });
+  await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 }

@@ -126,6 +126,7 @@ footer.portal-site-footer {
 
 .portal-site-footer-nav a {
   display: inline-flex;
+  min-width: 44px;
   min-height: 44px;
   align-items: center;
   color: var(--portal-link);
@@ -1042,8 +1043,10 @@ html #route-reading > header nav[aria-label="Archon sections"] a[aria-current="p
 
 .portal-route-links a,
 .portal-static-footer a,
-.portal-static-footer summary {
+.portal-static-footer summary,
+.legal-page footer a {
   display: inline-flex;
+  min-width: 44px;
   min-height: 44px;
   align-items: center;
   color: var(--portal-link);

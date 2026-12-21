@@ -2781,7 +2781,6 @@ function AppContent() {
             data-testid="why-be-excited-about-archon"
           >
             <header className="why-archon-heading">
-              <p className="font-code text-[13px] uppercase tracking-[.16em]">Research aims · not production claims</p>
               <h2 id="why-archon-title" className="mt-2 font-editorial text-3xl sm:text-4xl">Why Be Excited About Archon?</h2>
               <p className="mt-4 max-w-3xl text-lg leading-7">
                 What if AI belonged to you, worked offline, respected your battery,
@@ -2915,9 +2914,6 @@ function AppContent() {
           data-testid="why-be-excited-about-archon"
         >
           <header className="why-archon-heading">
-            <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">
-              Research aims · not production claims
-            </p>
             <h2 id="why-archon-title" className="mt-2 font-editorial text-3xl sm:text-4xl">
               Why Be Excited About Archon?
             </h2>
