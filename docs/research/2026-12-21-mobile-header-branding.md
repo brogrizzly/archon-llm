@@ -72,6 +72,7 @@ These measurements describe headless Chromium layout only. They do not establish
 - `node artifacts/archon-site/scripts/test-theme-accessibility.mjs` — **passed: 130 assertions**.
 - `node artifacts/archon-site/scripts/test-release-static.mjs` — **passed**; the script does not report an assertion count.
 - `PORT=8081 BASE_PATH=/__mockup pnpm run build` — **passed**. The root run included **201 Python unit tests**, typechecking, and workspace builds. No aggregate total across separate package suites is claimed.
+- `pnpm --filter @workspace/archon-site run test:pwa` — **failed before its offline checks**. The existing driver timed out waiting for the removed `[data-testid="journey-stage-navigation"]` selector. The same stale-selector failure is recorded in the 20 December portal checkpoint; this run did not verify PWA/offline behavior.
 
 The build emitted the Vite advisory that the main JavaScript chunk exceeds its 500 kB threshold. The build still passed.
 

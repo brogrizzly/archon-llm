@@ -123,6 +123,13 @@
       "typecheck": "passed",
       "workspace_builds": "passed",
       "warnings": ["Vite reported the existing main JavaScript chunk above its 500 kB advisory threshold."]
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:pwa",
+      "status": "failed_before_offline_checks",
+      "failure": "Timed out waiting for initial static guide and homepage navigation; the existing driver still requires the removed [data-testid=\"journey-stage-navigation\"] selector.",
+      "classification": "Known stale test-driver selector, also recorded in the 2026-12-20 portal checkpoint.",
+      "offline_behavior_verified": false
     }
   ],
   "failures_and_corrections": [
