@@ -20,7 +20,7 @@
       body { margin: 0; }
       [id] { scroll-margin-top: 1rem; }
       main { max-width: 72rem; margin: auto; padding: max(1rem, env(safe-area-inset-top)) 1rem max(3rem, env(safe-area-inset-bottom)); }
-      a { color: #a8f5ff; text-underline-offset: .18em; }
+      a { color: var(--reader-link); text-underline-offset: .18em; }
       a:focus-visible, summary:focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
       .skip-link { position: absolute; z-index: 5; inset: 0 auto auto 0; transform: translateY(-150%); padding: .75rem 1rem; background: #ffd85a; color: #080808; }
       .skip-link:focus { transform: translateY(0); }
@@ -126,6 +126,7 @@
       <nav class="panel" aria-label="Latest dated evidence">
         <strong>Latest evidence · newest first</strong>
         <ol class="grid">
+          <li><a href="#portal-readability-stabilization-2026-12-22">22 December · Evidence readability and responsive verification</a></li>
           <li><a href="#accessibility-design-system-2026-12-21">21 December · shared accessibility and theme corrections</a></li>
           <li><a href="#december-20-public-portal-consolidation-v0-2">20 December · mobile-first portal consolidation v0.2</a></li>
           <li><a href="#december-20-public-portal-consolidation">20 December · public portal consolidation</a></li>
@@ -145,6 +146,7 @@
         <summary>All dated checkpoints · newest first</summary>
         <nav aria-label="Dated checkpoints, newest first">
           <ol class="grid">
+            <li><a href="#portal-readability-stabilization-2026-12-22">22 December · Evidence readability and responsive verification</a></li>
             <li><a href="#accessibility-design-system-2026-12-21">21 December · shared accessibility and theme corrections</a></li>
             <li><a href="#mobile-header-branding-2026-12-21">21 December · A-square and MSC Bigfoot header branding</a></li>
             <li><a href="#december-20-public-portal-consolidation-v0-2">20 December · mobile-first portal consolidation v0.2</a></li>
@@ -172,6 +174,17 @@
           </ol>
         </nav>
       </details>
+      <details class="panel checkpoint-archive">
+        <summary><h2>Open all dated checkpoints, methods, and source records</h2></summary>
+        <div class="checkpoint-archive-content">
+      <section id="portal-readability-stabilization-2026-12-22" class="panel" aria-labelledby="portal-readability-stabilization-title">
+        <p class="kicker">22 December 2026 · workspace preview</p>
+        <h2 id="portal-readability-stabilization-title">Evidence-link contrast and responsive verification</h2>
+        <p>Expanded Evidence links now follow the existing theme palette. The headless Chromium audit sampled 2,070 rendered color pairs across eight routes and six theme/contrast combinations; all met WCAG AA, with a 6.95:1 lowest sampled ratio. The expanded Evidence links measured at least 9.19:1 in the tested themes.</p>
+        <p>The responsive checks passed 72 route/viewport overflow states, 96 empty-heading checks, 48 no-JavaScript route/theme states, six direct deep links, eight keyboard menu cycles, and both Labs skip-link paths.</p>
+        <p><a href="./data/2026-12-22-portal-readability-stabilization.html">Read the full verification record</a> · <a href="./data/2026-12-22-portal-readability-stabilization.sha256">Verify its SHA-256 manifest</a></p>
+        <p>Preview only: no model demo, training, network weight download, push, or publication ran. Physical iPhone, VoiceOver, actual browser zoom, and offline cold-start checks remain unverified.</p>
+      </section>
       <section id="accessibility-design-system-2026-12-21" class="panel" aria-labelledby="accessibility-design-system-title" data-testid="accessibility-design-system-checkpoint">
         <p class="kicker">21 December 2026 · v0.2.1 · workspace preview</p>
         <h2 id="accessibility-design-system-title">Shared theme, navigation, and contrast corrections</h2>
@@ -1156,6 +1169,8 @@
         </div>
         <p>Full per-request status, test evidence, preserved historical results, and explicit missing items are in the <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/december-7-master-traceability.md">master December 7 traceability checklist</a>. The mathematical derivations and fixtures are in the <a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/archon-backpropagation-stages-01-07-v0.1.md">Stage 01–07 research protocol</a>.</p>
       </section>
+        </div>
+      </details>
     </main>
     <footer class="route-footer">
       <nav aria-label="Footer navigation">

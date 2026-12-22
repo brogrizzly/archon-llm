@@ -404,10 +404,11 @@ export function AccessibilitySettings({ portalRoot = null }: { portalRoot?: HTML
       ref={panelRef}
       id="accessibility-settings-panel"
       className="accessibility-settings-panel"
-      aria-label={text.title}
+      aria-labelledby="accessibility-settings-title"
+      role="group"
       hidden={!settingsOpen}
     >
-      <h2 className="font-semibold">{text.title}</h2>
+      <p id="accessibility-settings-title" className="font-semibold">{text.title}</p>
       <fieldset className="site-theme-toggle" aria-label={text.theme} data-testid="site-theme-toggle">
         <legend>{text.theme}</legend>
         <label className={resolvedTheme === "day" ? "is-selected" : ""}>

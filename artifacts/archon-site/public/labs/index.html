@@ -87,7 +87,7 @@
           <noscript><p class="static-theme-noscript">This static page follows your device color preference.</p></noscript>
         </details>
       </header>
-      <main id="route-reading" class="static-main">
+      <main id="route-reading" class="static-main" tabindex="-1">
         <p class="eyebrow">Device lab · English</p>
         <h1 data-route-copy="labs.pageTitle">Offline model bench.</h1>
         <p class="lead" data-route-copy="labs.lead">Historical measurements are labeled by date and environment. Browser checks are not physical iPhone acceptance.</p>
@@ -114,6 +114,9 @@
         </nav>
         <p><a href="https://github.com/brogrizzly/archon-llm/blob/main/docs/research/december-7-master-traceability.md">Read the December 7 traceability checklist</a></p>
 
+        <details class="static-panel checkpoint-archive">
+          <summary><h2>Open device records, baselines, and experiments</h2></summary>
+          <div class="checkpoint-archive-content">
         <section id="device-study" class="static-panel" aria-labelledby="device-study-title" data-testid="device-study-static">
           <p class="eyebrow">Current device research · no physical measurements recorded</p>
           <h2 id="device-study-title">D001 iPhone evidence notebook</h2>
@@ -385,6 +388,8 @@
             <li>Missing device readings stay unknown; they are never simulated.</li>
           </ul>
         </section>
+          </div>
+        </details>
       </main>
       <footer class="route-footer">
         <nav aria-label="Footer navigation">

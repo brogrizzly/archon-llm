@@ -1107,14 +1107,33 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   .why-archon-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .support-project-section {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
   border: 1px solid var(--morgan-line);
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--c64-purple) 12%, transparent), transparent 54%),
     var(--morgan-panel);
 }
+.support-project-subsection {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.support-project-subsection h3 {
+  max-width: 100%;
+  margin-block: 0 0.8rem;
+  font-size: clamp(1.25rem, 1.05rem + 1vw, 1.6rem);
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
 .support-project-subsection > p,
 .support-project-sponsorship-note {
   max-width: 72ch;
+  margin-block: 0.9rem;
   color: var(--morgan-muted);
   line-height: 1.7;
 }
@@ -1565,6 +1584,19 @@ footer { border-top: 1px solid var(--c64-light-blue); }
   background: var(--morgan-page);
   padding: .5rem;
   scrollbar-width: thin;
+}
+
+.archon-site {
+  --color-morgan-cyan: var(--c64-cyan);
+}
+
+.archon-site label:has(input[type="checkbox"]),
+.archon-site label:has(input[type="radio"]) {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .archon-site :where(#offline-model-lab, #ragged-bench, #webgpu-forward-lab, #benchmark-lab, #dynamic-patching, #backpropagation-lab, #offline-phone-slice-01, #iphone-install-guide, #device-study, #training-history) {

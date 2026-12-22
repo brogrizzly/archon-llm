@@ -164,6 +164,12 @@ body { color: var(--reader-ink); }
   color: var(--reader-link);
 }
 
+.static-reader a,
+#route-reading a,
+.legal-page a {
+  color: var(--reader-link) !important;
+}
+
 .static-reader :focus-visible,
 #route-reading :focus-visible,
 .route-footer :focus-visible,

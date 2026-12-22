@@ -25,6 +25,10 @@ const chrome = spawn(
 );
 
 let chromeStderr = "";
+let currentRouteName = "browser setup";
+const browserErrors = [];
+const failedRequests = [];
+const unexpectedModelRequests = [];
 chrome.stderr.setEncoding("utf8");
 chrome.stderr.on("data", (chunk) => {
   chromeStderr += chunk;
@@ -69,6 +73,45 @@ try {
   });
   socket.addEventListener("message", (event) => {
     const message = JSON.parse(String(event.data));
+    if (message.method === "Runtime.exceptionThrown") {
+      browserErrors.push({
+        route: currentRouteName,
+        kind: "exception",
+        message: message.params.exceptionDetails?.exception?.description ??
+          message.params.exceptionDetails?.text ??
+          "Unspecified JavaScript exception",
+      });
+    } else if (message.method === "Log.entryAdded" && message.params.entry?.level === "error") {
+      browserErrors.push({
+        route: currentRouteName,
+        kind: "console",
+        message: message.params.entry.text,
+      });
+    } else if (message.method === "Network.loadingFailed") {
+      failedRequests.push({
+        route: currentRouteName,
+        url: message.params.request?.url,
+        error: message.params.errorText,
+      });
+    } else if (
+      message.method === "Network.responseReceived" &&
+      message.params.response?.status >= 400
+    ) {
+      failedRequests.push({
+        route: currentRouteName,
+        url: message.params.response.url,
+        status: message.params.response.status,
+      });
+    }
+    if (
+      message.method === "Network.requestWillBeSent" &&
+      /(?:\.safetensors|\.pt|\.pth|\/api\/archon\/demo)/i.test(message.params.request?.url ?? "")
+    ) {
+      unexpectedModelRequests.push({
+        route: currentRouteName,
+        url: message.params.request.url,
+      });
+    }
     const resolver = pending.get(message.id);
     if (!resolver) return;
     pending.delete(message.id);
@@ -120,6 +163,10 @@ try {
       deviceScaleFactor: 1,
       mobile: width < 768,
     });
+  await send("Page.enable");
+  await send("Runtime.enable");
+  await send("Log.enable");
+  await send("Network.enable");
 
   const routes = [
     ["/", "home"],
@@ -144,15 +191,23 @@ try {
     [375, 812, "375 portrait"],
     [390, 844, "390 portrait"],
     [430, 932, "430 portrait"],
+    [640, 900, "640 CSS px (1280px at 200% zoom equivalent)"],
     [768, 900, "768 wide"],
     [1280, 900, "1280 desktop"],
+    [1280, 937, "1280 × 937 desktop"],
     [844, 390, "844 landscape"],
   ];
   let contrastPairs = 0;
   let viewportChecks = 0;
   let emptyHeadingChecks = 0;
-let mobileTargetChecks = 0;
-const homeHeightMeasurements = {};
+  let mobileTargetChecks = 0;
+  let checkboxRadioLabelChecks = 0;
+  let mobileMenuCycles = 0;
+  let labsSkipLinkChecks = 0;
+  let minimumContrast = null;
+  let minimumEvidenceLinkContrast = null;
+  const homeHeightMeasurements = {};
+  const longPageHeightMeasurements = {};
   const observed = [];
 
   const inspectThemeExpression = `(() => {
@@ -233,11 +288,28 @@ const homeHeightMeasurements = {};
     add("legal A mark", legalMark);
     add("legal wordmark", document.querySelector(".legal-page .static-wordmark"));
     add("legal accessibility control", document.querySelector(".legal-page .access-link"));
+    const evidenceVerification = [...document.querySelectorAll("details")].find((details) =>
+      details.querySelector("summary")?.textContent.toLowerCase().includes("verification data"),
+    );
+    for (const [index, link] of [...(evidenceVerification?.querySelectorAll("a[href]") ?? [])].entries()) {
+      add("evidence verification link " + index, link);
+    }
     const emptyHeadings = [...document.querySelectorAll("h2, h3, h4")].filter((heading) => !heading.textContent.trim()).length;
     const width = document.documentElement.clientWidth;
     const scrollWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
     const accessControl = document.querySelector("header .accessibility-settings-trigger, header summary.access-link, header a[href*='accessibility-controls'], .legal-page .access-link");
     const accessRect = accessControl?.getBoundingClientRect();
+    const controlTargets = [...document.querySelectorAll('input[type="checkbox"], input[type="radio"]')]
+      .flatMap((input) => [...(input.labels ?? [])])
+      .filter((label) => label.getClientRects().length)
+      .map((label) => {
+        const rect = label.getBoundingClientRect();
+        return {
+          text: label.textContent.trim().slice(0, 80),
+          width: Number(rect.width.toFixed(1)),
+          height: Number(rect.height.toFixed(1)),
+        };
+      });
     const skip = document.activeElement?.matches(".static-skip-link, a.sr-only[href='#main']") ? document.activeElement : null;
     const skipRect = skip?.getBoundingClientRect();
     const skipStyle = skip ? getComputedStyle(skip) : null;
@@ -247,6 +319,7 @@ const homeHeightMeasurements = {};
       width,
       scrollWidth,
       accessSize: accessRect ? [Number(accessRect.width.toFixed(1)), Number(accessRect.height.toFixed(1))] : null,
+      controlTargets,
       skipVisible: Boolean(skipRect && skipStyle && skipRect.width > 0 && skipRect.height > 0 && skipRect.top >= 0 && skipStyle.visibility === "visible"),
     };
   })()`;
@@ -260,8 +333,37 @@ const mobileHitTargetExpression = `(() => {
   };
   return {access:size(access), learn:size(learn)};
 })()`;
+const headerLayoutExpression = `(() => {
+  const header = document.querySelector("header");
+  const container = header?.matches(".portal-header")
+    ? header
+    : header?.querySelector(".portal-header") ?? header;
+  const nav = container?.querySelector("nav.portal-desktop-nav, nav.portal-static-nav, nav.site-header-research-nav, nav.site-nav");
+  const search = container?.querySelector(":scope > details.site-search");
+  const access = container?.querySelector(":scope > .accessibility-settings-group, :scope > details.static-accessibility-settings, :scope > #accessibility-controls");
+  const brand = container?.querySelector(":scope > .brand-mark, :scope > .portal-static-brand, :scope > .brand-group");
+  const childIndex = (element) => element ? [...container.children].indexOf(element) : -1;
+  const linkTops = [...(nav?.querySelectorAll("a[href]") ?? [])]
+    .map((link) => Number(link.getBoundingClientRect().top.toFixed(1)));
+  const firstHeading = document.querySelector("h1, h2, h3, h4");
+  const settingsInHeadingOutline = [...document.querySelectorAll("h1, h2, h3, h4")]
+    .some((heading) => heading.textContent.trim() === "Display and language");
+  return {
+    navLinks: [...(nav?.querySelectorAll("a[href]") ?? [])].map((link) => link.textContent.trim()),
+    currentCount: nav?.querySelectorAll('a[aria-current="page"]').length ?? 0,
+    searchCount: container?.querySelectorAll(":scope > details.site-search").length ?? 0,
+    accessCount: container?.querySelectorAll(":scope > .accessibility-settings-group, :scope > .portal-static-accessibility").length ?? 0,
+    menuCount: container?.querySelectorAll(":scope > button.portal-menu-toggle").length ?? 0,
+    order: { brand: childIndex(brand), nav: childIndex(nav), search: childIndex(search), access: childIndex(access) },
+    rowTops: [...new Set(linkTops)],
+    firstHeading: firstHeading?.tagName ?? null,
+    settingsInHeadingOutline,
+    skipCount: document.querySelectorAll('a[href="#main"].sr-only, a.skip-link[href="#route-reading"], a.static-skip-link[href="#main"]').length,
+  };
+})()`;
 
   for (const [routePath, routeName] of routes) {
+    currentRouteName = routeName;
     await setViewport(1280, 900);
     await send("Page.navigate", { url: `${previewUrl}${routePath}` });
     await waitFor(async () => {
@@ -275,9 +377,95 @@ const mobileHitTargetExpression = `(() => {
     const activeRoutePath = routeName === "research alias" ? `${previewUrl.replace(/^https?:\/\/[^/]+/, "")}/evidence/` : expectedPath;
     const activePaths = await evaluate(`[...document.querySelectorAll('header nav a[aria-current="page"]')].map((link) => new URL(link.href).pathname.replace(/\\/?$/, "/"))`);
     assert.ok(activePaths.length > 0 && activePaths.every((activePath) => activePath === activeRoutePath), `${routeName}: shared navigation must mark only the current route active.`);
+    const headerLayout = await evaluate(headerLayoutExpression);
+    assert.equal(headerLayout.navLinks.length, 7, `${routeName}: shared header must expose all seven public routes.`);
+    assert.equal(headerLayout.currentCount, 1, `${routeName}: exactly one route must be marked current.`);
+    assert.equal(headerLayout.searchCount, 1, `${routeName}: the shared header must contain one Search control.`);
+    assert.equal(headerLayout.accessCount, 1, `${routeName}: the shared header must contain one Aa Access control.`);
+    assert.equal(headerLayout.menuCount, 1, `${routeName}: the shared header must contain one mobile menu control.`);
+    assert.equal(headerLayout.firstHeading, "H1", `${routeName}: the main page title must come before secondary headings.`);
+    assert.equal(headerLayout.settingsInHeadingOutline, false, `${routeName}: Display and language must not precede the main title in heading navigation.`);
+    assert.ok(
+      headerLayout.order.brand >= 0 &&
+        headerLayout.order.brand < headerLayout.order.nav &&
+        headerLayout.order.nav < headerLayout.order.search &&
+        headerLayout.order.search < headerLayout.order.access,
+      `${routeName}: header order must be branding, navigation, Search, then Aa Access; got ${JSON.stringify(headerLayout.order)}.`,
+    );
+    assert.ok(
+      headerLayout.rowTops.length <= 1,
+      `${routeName}: 1280px navigation must stay on one row; link tops were ${JSON.stringify(headerLayout.rowTops)}.`,
+    );
+    if (routeName === "labs") {
+      assert.equal(headerLayout.skipCount, 1, "Labs must expose exactly one main-content skip link.");
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+      const labsSkipFocus = await evaluate(`(() => {
+        const link = document.activeElement;
+        if (!link?.matches('a[href="#main"], a[href="#route-reading"]')) return null;
+        const rect = link.getBoundingClientRect();
+        return { href: link.getAttribute("href"), visible: rect.width > 0 && rect.height > 0 && rect.top >= 0 };
+      })()`);
+      assert.ok(labsSkipFocus?.visible, `Labs skip link must be keyboard-visible; got ${JSON.stringify(labsSkipFocus)}.`);
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+      await waitFor(
+        () => evaluate(`Boolean(document.getElementById(location.hash.slice(1)))`),
+        "Labs keyboard skip target",
+      );
+      const targetFocused = await evaluate(`document.activeElement === document.getElementById(location.hash.slice(1))`);
+      assert.equal(targetFocused, true, "Activating the Labs skip link must move focus to main content.");
+      labsSkipLinkChecks += 1;
+    }
+    if (routeName === "evidence") {
+      const evidenceLinks = await evaluate(`(() => {
+        const summary = [...document.querySelectorAll("summary")].find((item) =>
+          item.textContent.toLowerCase().includes("verification data"),
+        );
+        if (!summary) return false;
+        const details = summary.closest("details");
+        details.open = true;
+        return details.querySelectorAll("a[href]").length >= 3;
+      })()`);
+      assert.equal(evidenceLinks, true, "Expanded Evidence verification links must remain present for contrast checks.");
+    }
     if (routeName === "home") {
       const disclaimerCount = await evaluate(`document.querySelectorAll(".why-archon-disclaimer").length`);
       assert.equal(disclaimerCount, 1, "The homepage must keep one consolidated research disclaimer.");
+    }
+    if (routeName === "support") {
+      await evaluate(`document.documentElement.dataset.textSize = "large"`);
+      await sleep(80);
+      const supportTitleBounds = await evaluate(`(() => {
+        const title = document.querySelector("#support-the-project #complementing-intelligence-title");
+        const card = title?.closest(".support-project-section") ?? title?.closest("#support-the-project");
+        if (!title || !card) return null;
+        const titleRect = title.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
+        return {
+          title: title.textContent.trim(),
+          titleWidth: title.clientWidth,
+          titleScrollWidth: title.scrollWidth,
+          titleLeft: titleRect.left,
+          titleRight: titleRect.right,
+          cardLeft: cardRect.left,
+          cardRight: cardRect.right,
+          titleHeight: title.clientHeight,
+          titleScrollHeight: title.scrollHeight,
+          titleOverflowY: getComputedStyle(title).overflowY,
+          cardOverflowX: getComputedStyle(card).overflowX,
+        };
+      })()`);
+      assert.ok(supportTitleBounds, `${routeName}: Support card heading must be present at enlarged text.`);
+      assert.ok(
+        supportTitleBounds.titleScrollWidth <= supportTitleBounds.titleWidth + 1 &&
+          supportTitleBounds.titleLeft >= supportTitleBounds.cardLeft - 1 &&
+          supportTitleBounds.titleRight <= supportTitleBounds.cardRight + 1 &&
+          !["hidden", "clip"].includes(supportTitleBounds.titleOverflowY) &&
+          !["hidden", "clip"].includes(supportTitleBounds.cardOverflowX),
+        `${routeName}: Support heading clipped or overflowed at enlarged text: ${JSON.stringify(supportTitleBounds)}.`,
+      );
+      await evaluate(`document.documentElement.dataset.textSize = "standard"`);
     }
     const buildIdentity = await waitFor(
       () => evaluate(`(() => {
@@ -292,6 +480,11 @@ const mobileHitTargetExpression = `(() => {
       `${routeName} footer full source/build identity`,
     );
     assert.ok(buildIdentity.metadataPath.endsWith("/build-info.json"), `${routeName}: footer metadata link must resolve to build-info.json`);
+    if (["evidence", "labs", "math"].includes(routeName)) {
+      const routeHeight = await evaluate("document.documentElement.scrollHeight");
+      longPageHeightMeasurements[`${routeName} at 1280 × 900`] = routeHeight;
+      assert.ok(routeHeight < 5000, `${routeName}: initial desktop document height ${routeHeight}px must stay below 5000px.`);
+    }
     await sleep(120);
     if (routeName === "home") {
       await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
@@ -303,7 +496,22 @@ const mobileHitTargetExpression = `(() => {
       await sleep(35);
       const scan = await evaluate(inspectThemeExpression);
       const pairs = scan.pairs;
+      if (routeName === "evidence") {
+        const evidencePairs = pairs.filter((pair) => pair.label.startsWith("evidence verification link "));
+        assert.ok(
+          evidencePairs.length >= 3,
+          `${theme}/${contrast}: expanded Evidence links must be included in actual-background contrast checks.`,
+        );
+        for (const pair of evidencePairs) {
+          if (!minimumEvidenceLinkContrast || pair.ratio < minimumEvidenceLinkContrast.ratio) {
+            minimumEvidenceLinkContrast = { route: routeName, theme, contrast, ...pair };
+          }
+        }
+      }
       for (const pair of pairs) {
+        if (!minimumContrast || pair.ratio < minimumContrast.ratio) {
+          minimumContrast = { route: routeName, theme, contrast, ...pair };
+        }
         assert.ok(pair.ratio >= 4.5, `${routeName} / ${theme} / contrast=${contrast}: ${pair.label} ${pair.ratio}:1 (${pair.foreground} on ${pair.background})`);
         contrastPairs += 1;
       }
@@ -329,11 +537,23 @@ const mobileHitTargetExpression = `(() => {
       );
       viewportChecks += 1;
       if (routeName === "home" && (width === 390 || width === 1280)) homeHeightMeasurements[`${width}px`] = dimensions.scrollHeight;
+      if (["evidence", "labs", "math"].includes(routeName) && width === 1280 && height === 937) {
+        longPageHeightMeasurements[`${routeName} at 1280 × 937`] = dimensions.scrollHeight;
+        assert.ok(dimensions.scrollHeight < 5000, `${routeName}: initial desktop document height ${dimensions.scrollHeight}px must stay below 5000px.`);
+      }
       if (width === 390) {
         const targets = await evaluate(mobileHitTargetExpression);
         assert.ok(targets.access && targets.access[0] >= 44 && targets.access[1] >= 44, `${routeName} / ${label}: Aa Access hit area must be at least 44×44 CSS px.`);
         assert.ok(targets.learn && targets.learn[0] >= 44 && targets.learn[1] >= 44, `${routeName} / ${label}: footer Learn link must be at least 44×44 CSS px; measured ${JSON.stringify(targets.learn)}.`);
         mobileTargetChecks += 1;
+        const controlLabels = await evaluate(inspectThemeExpression);
+        for (const target of controlLabels.controlTargets) {
+          assert.ok(
+            target.width >= 44 && target.height >= 44,
+            `${routeName} / ${label}: checkbox/radio label target "${target.text}" is ${target.width}×${target.height}px.`,
+          );
+          checkboxRadioLabelChecks += 1;
+        }
       }
     }
 
@@ -355,6 +575,33 @@ const mobileHitTargetExpression = `(() => {
       })()`);
       assert.equal(demoResult, true, "Homepage local-demo action must still resolve to its existing target.");
     }
+    await setViewport(390, 844);
+    const mobileMenuButtonExists = await evaluate(`(() => {
+      const button = document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle');
+      if (!button) return false;
+      button.click();
+      return true;
+    })()`);
+    assert.equal(mobileMenuButtonExists, true, `${routeName}: mobile menu trigger must exist.`);
+    await waitFor(
+      () => evaluate(`document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle')?.getAttribute("aria-expanded") === "true"`),
+      `${routeName} mobile menu open`,
+    );
+    await sleep(80);
+    const mobileMenuFocus = await evaluate(`(() => {
+      const button = document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle');
+      const nav = document.getElementById("portal-mobile-nav") ?? document.getElementById("portal-static-navigation");
+      return Boolean(button && nav && nav.contains(document.activeElement) && document.activeElement instanceof HTMLAnchorElement);
+    })()`);
+    assert.equal(mobileMenuFocus, true, `${routeName}: opening the mobile menu must move keyboard focus into navigation.`);
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    const mobileMenuRestored = await evaluate(`(() => {
+      const button = document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle');
+      return button?.getAttribute("aria-expanded") === "false" && document.activeElement === button;
+    })()`);
+    assert.equal(mobileMenuRestored, true, `${routeName}: Escape must close the mobile menu and restore focus.`);
+    mobileMenuCycles += 1;
   }
 
   let noJavaScriptChecks = 0;
@@ -369,6 +616,28 @@ const mobileHitTargetExpression = `(() => {
         return false;
       }
     }, `${routeName} no-JavaScript route load`);
+    if (routeName === "labs") {
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+      const staticSkipFocused = await evaluate(`document.activeElement?.matches('a.skip-link[href="#route-reading"]') === true`);
+      assert.equal(staticSkipFocused, true, "No-JavaScript Labs must expose its skip link first to keyboard users.");
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+      await waitFor(
+        () => evaluate(`location.hash === "#route-reading" && document.activeElement === document.getElementById("route-reading")`),
+        "No-JavaScript Labs keyboard skip target focus",
+      );
+      labsSkipLinkChecks += 1;
+    }
+    if (routeName === "evidence") {
+      await evaluate(`(() => {
+        const summary = [...document.querySelectorAll("summary")].find((item) =>
+          item.textContent.toLowerCase().includes("verification data"),
+        );
+        if (summary) summary.closest("details").open = true;
+        return Boolean(summary);
+      })()`);
+    }
     const noJsTargets = await evaluate(mobileHitTargetExpression);
     assert.ok(noJsTargets.access && noJsTargets.access[0] >= 44 && noJsTargets.access[1] >= 44, `${routeName} no-JavaScript: Aa Access hit area must be at least 44×44 CSS px.`);
     assert.ok(noJsTargets.learn && noJsTargets.learn[0] >= 44 && noJsTargets.learn[1] >= 44, `${routeName} no-JavaScript: footer Learn link must be at least 44×44 CSS px; measured ${JSON.stringify(noJsTargets.learn)}.`);
@@ -390,13 +659,36 @@ const mobileHitTargetExpression = `(() => {
     for (const [theme, contrast] of themeModes) {
       await setTheme(theme, contrast, false);
       const scan = await evaluate(inspectThemeExpression);
+      if (routeName === "evidence") {
+        assert.ok(
+          scan.pairs.filter((pair) => pair.label.startsWith("evidence verification link ")).length >= 3,
+          `No-JavaScript ${theme}/${contrast}: expanded Evidence links must be contrast-checked.`,
+        );
+      }
       for (const pair of scan.pairs) {
+        if (!minimumContrast || pair.ratio < minimumContrast.ratio) {
+          minimumContrast = { route: `${routeName} no-JavaScript`, theme, contrast, ...pair };
+        }
         assert.ok(pair.ratio >= 4.5, `${routeName} no-JavaScript / ${theme} / contrast=${contrast}: ${pair.label} ${pair.ratio}:1 (${pair.foreground} on ${pair.background}); ${pair.text}; ${pair.element}`);
         contrastPairs += 1;
+      }
+      if (routeName === "evidence") {
+        for (const pair of scan.pairs.filter((item) => item.label.startsWith("evidence verification link "))) {
+          if (!minimumEvidenceLinkContrast || pair.ratio < minimumEvidenceLinkContrast.ratio) {
+            minimumEvidenceLinkContrast = { route: `${routeName} no-JavaScript`, theme, contrast, ...pair };
+          }
+        }
       }
       assert.equal(scan.emptyHeadings, 0, `${routeName} no-JavaScript / ${theme}: no empty H2-H4 headings`);
       emptyHeadingChecks += 1;
       noJavaScriptChecks += 1;
+    }
+    if (["evidence", "labs", "math"].includes(routeName)) {
+      await setViewport(1280, 937);
+      const height = await evaluate("document.documentElement.scrollHeight");
+      longPageHeightMeasurements[`${routeName} no-JavaScript at 1280 × 937`] = height;
+      assert.ok(height < 5000, `${routeName} no-JavaScript: initial desktop height ${height}px must stay below 5000px.`);
+      await setViewport(390, 844);
     }
   }
 
@@ -416,6 +708,20 @@ const mobileHitTargetExpression = `(() => {
   }, "no-JavaScript dated-evidence deep link");
   const noJsDeepLink = await evaluate(`Boolean(document.getElementById("accessibility-design-system-2026-12-21"))`);
   assert.equal(noJsDeepLink, true, "The dated Evidence deep link must scroll to the target without JavaScript.");
+  for (const [routePath, targetId, routeName] of [
+    ["/labs/#device-study", "device-study", "Labs"],
+    ["/math/#energy", "energy", "Math"],
+  ]) {
+    await send("Page.navigate", { url: `${previewUrl}${routePath}` });
+    await waitFor(
+      () => evaluate(`(() => {
+        const target = document.getElementById(${JSON.stringify(targetId)});
+        const details = target?.closest("details");
+        return Boolean(target && details?.open && target.getBoundingClientRect().top >= -100);
+      })()`),
+      `${routeName} no-JavaScript deep link disclosure`,
+    );
+  }
   await send("Emulation.setScriptExecutionDisabled", { value: false });
   await send("Page.navigate", { url: `${previewUrl}/evidence/#accessibility-design-system-2026-12-21` });
   await waitFor(async () => {
@@ -431,6 +737,24 @@ const mobileHitTargetExpression = `(() => {
   }, "JavaScript dated-evidence deep link");
   const jsDeepLink = await evaluate(`Boolean(document.getElementById("accessibility-design-system-2026-12-21"))`);
   assert.equal(jsDeepLink, true, "The dated Evidence deep link must scroll to the target with JavaScript.");
+  for (const [routePath, targetId, routeName] of [
+    ["/labs/#benchmark-lab", "benchmark-lab", "Labs"],
+    ["/math/#energy", "energy", "Math"],
+  ]) {
+    await send("Page.navigate", { url: `${previewUrl}${routePath}` });
+    await waitFor(
+      () => evaluate(`(() => {
+        const target = document.getElementById(${JSON.stringify(targetId)});
+        if (!target) return false;
+        const ancestors = [];
+        for (let node = target; node instanceof Element; node = node.parentElement) {
+          if (node instanceof HTMLDetailsElement) ancestors.push(node);
+        }
+        return ancestors.length > 0 && ancestors.every((details) => details.open);
+      })()`),
+      `${routeName} JavaScript deep link disclosure`,
+    );
+  }
   await send("Emulation.setEmulatedMedia", { features: [] });
 
   await setViewport(390, 844);
@@ -493,8 +817,76 @@ const mobileHitTargetExpression = `(() => {
   })()`);
   assert.equal(settingsRestoredFocus, true, "Escape must close Accessible settings and restore focus to Aa Access.");
 
+  currentRouteName = "Evidence theme persistence";
+  await setViewport(1280, 937);
+  await send("Page.navigate", { url: `${previewUrl}/evidence/` });
+  await waitFor(
+    () => evaluate(`Boolean(document.querySelector(".archon-site") && document.querySelector('[data-testid="theme-day"]'))`),
+    "Evidence theme persistence route",
+  );
+  const selectStoredTheme = async (theme) => {
+    const selected = await evaluate(`(() => {
+      const details = document.getElementById("accessibility-settings");
+      if (!details) return false;
+      if (!details.open) details.querySelector("summary").click();
+      const input = document.querySelector('[data-testid="theme-${theme}"]');
+      if (!input) return false;
+      input.click();
+      return true;
+    })()`);
+    assert.equal(selected, true, `${theme}: Accessible settings must select the requested theme.`);
+    const expectedTheme = theme === "day" ? "day" : "low-glare";
+    await waitFor(
+      () => evaluate(`document.documentElement.dataset.theme === ${JSON.stringify(expectedTheme)}`),
+      `${theme} theme preference application`,
+    );
+  };
+  const checkStoredEvidenceLink = async (expectedTheme) => {
+    const theme = await evaluate(`document.documentElement.dataset.theme`);
+    assert.equal(theme, expectedTheme, `Reload must preserve the ${expectedTheme} preference.`);
+    const opened = await evaluate(`(() => {
+      const summary = [...document.querySelectorAll("summary")].find((item) =>
+        item.textContent.includes("Open verification data, limitations, and related routes"),
+      );
+      if (!summary) return false;
+      summary.closest("details").open = true;
+      return true;
+    })()`);
+    assert.equal(opened, true, "Expanded Evidence verification disclosure must be present.");
+    const scan = await evaluate(inspectThemeExpression);
+    const link = scan.pairs.find((pair) => pair.label === "evidence verification link 0");
+    assert.ok(link, `${expectedTheme}: expanded verification link must be visible.`);
+    assert.ok(
+      link.ratio >= 4.5,
+      `${expectedTheme}: expanded verification link contrast is ${link.ratio}:1 (${link.foreground} on ${link.background}).`,
+    );
+    return { theme: expectedTheme, ratio: link.ratio, foreground: link.foreground, background: link.background };
+  };
+  await selectStoredTheme("low-glare");
+  await send("Page.reload");
+  await waitFor(
+    () => evaluate(`document.documentElement.dataset.theme === "low-glare" && Boolean(document.querySelector(".archon-site"))`),
+    "low-glare reload",
+  );
+  const lowGlareEvidenceLink = await checkStoredEvidenceLink("low-glare");
+  await selectStoredTheme("day");
+  await send("Page.reload");
+  await waitFor(
+    () => evaluate(`document.documentElement.dataset.theme === "day" && Boolean(document.querySelector(".archon-site"))`),
+    "day reload",
+  );
+  const dayEvidenceLink = await checkStoredEvidenceLink("day");
+  observed.push({
+    route: "expanded Evidence link after stored theme reload",
+    lowGlare: lowGlareEvidenceLink,
+    day: dayEvidenceLink,
+  });
+
+  assert.deepEqual(unexpectedModelRequests, [], `Browser layout tests must not download model weights or invoke inference endpoints: ${JSON.stringify(unexpectedModelRequests)}.`);
+  assert.deepEqual(failedRequests, [], `Browser layout tests encountered failed HTTP/network requests: ${JSON.stringify(failedRequests)}.`);
+  assert.deepEqual(browserErrors, [], `Browser layout tests encountered JavaScript/console errors: ${JSON.stringify(browserErrors)}.`);
   console.log(
-    `Theme contrast/browser checks passed: ${contrastPairs} WCAG AA text pairs, ${viewportChecks} route/viewport overflow checks, ${emptyHeadingChecks} route/theme empty-heading checks, ${noJavaScriptChecks} no-JavaScript theme-route states, ${mobileTargetChecks} mobile Aa/footer hit-area checks, 2 direct deep-link checks, 6 keyboard/theme preference checks; homepage height ${JSON.stringify(homeHeightMeasurements)}.`,
+    `Theme contrast/browser checks passed: ${contrastPairs} WCAG AA text pairs, ${viewportChecks} route/viewport overflow checks, ${emptyHeadingChecks} route/theme empty-heading checks, ${noJavaScriptChecks} no-JavaScript theme-route states, ${mobileTargetChecks} mobile Aa/footer hit-area checks, ${checkboxRadioLabelChecks} checkbox/radio label targets, 6 direct deep-link/disclosure checks, ${mobileMenuCycles} mobile-menu keyboard cycles, ${labsSkipLinkChecks} Labs skip-link activations, and persisted theme switching; minimum sampled contrast ${JSON.stringify(minimumContrast)}, minimum expanded Evidence-link contrast ${JSON.stringify(minimumEvidenceLinkContrast)}; homepage height ${JSON.stringify(homeHeightMeasurements)}; long-page heights ${JSON.stringify(longPageHeightMeasurements)}.`,
   );
   console.log(JSON.stringify(observed));
 } finally {

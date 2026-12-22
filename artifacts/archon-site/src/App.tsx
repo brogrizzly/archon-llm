@@ -591,6 +591,7 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
       <a href={labsPageUrl} aria-current={currentPageLabel === "labs" ? "page" : undefined}>{routeText.labs}</a>
       <a href={mathReferenceUrl} aria-current={currentPageLabel === "math" ? "page" : undefined}>{routeText.math}</a>
       <a href={supportPageUrl} aria-current={currentPageLabel === "support" ? "page" : undefined}>{routeText.support}</a>
+      <a href={`${import.meta.env.BASE_URL}legal/`}>{routeText.legal}</a>
     </>
   );
 
@@ -1010,9 +1011,16 @@ function ResearchPage() {
             </details>
           </div>
         </section>
-        <RuntimeOverheadCheckpoint />
-        <QuantumNeedleCheckpoint />
-        <MicroCorrectnessProposal />
+        <details className="portal-section-disclosure mx-auto max-w-[1120px] px-5 md:px-12">
+          <summary>
+            <h2>20 December runtime, 19 December research, and correctness records</h2>
+          </summary>
+          <div className="px-4 pb-4 sm:px-6">
+            <RuntimeOverheadCheckpoint />
+            <QuantumNeedleCheckpoint />
+            <MicroCorrectnessProposal />
+          </div>
+        </details>
         <nav
           className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12"
           aria-label="Dated evidence index, newest first"
@@ -1021,6 +1029,7 @@ function ResearchPage() {
           <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-morgan-yellow">{text.latestCheckpoints}</h2>
             <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portal-readability-stabilization-2026-12-22">22 Dec · Evidence readability and responsive verification</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-20-public-portal-consolidation-v0-2">20 Dec · Public portal consolidation v0.2</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-20-runtime-overhead">20 Dec · Runtime overhead and synthetic accounting</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-19-research-and-testing">19 Dec · Quantum Needle research checkpoint</a></li>
@@ -1037,6 +1046,7 @@ function ResearchPage() {
                 {text.allCheckpoints}
               </summary>
               <ol className="grid gap-x-5 gap-y-1 pt-2 text-sm sm:grid-cols-2">
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portal-readability-stabilization-2026-12-22">22 Dec · Evidence readability and responsive verification</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-20-public-portal-consolidation-v0-2">20 Dec · Public portal consolidation v0.2</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-20-runtime-overhead">20 Dec · Runtime overhead and synthetic accounting</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-19-research-and-testing">19 Dec · Quantum Needle research checkpoint</a></li>
@@ -1064,6 +1074,79 @@ function ResearchPage() {
             </details>
           </div>
         </nav>
+        <details
+          className="portal-section-disclosure mx-auto max-w-[1120px] px-5 md:px-12"
+        >
+          <summary>
+            <h2>Earlier dated checkpoints, source records, and research methods</h2>
+          </summary>
+          <div className="px-4 pb-4 sm:px-6">
+        <section
+          id="portal-readability-stabilization-2026-12-22"
+          className="mx-auto mb-5 max-w-[1120px] scroll-mt-24 border border-morgan-line bg-morgan-panel px-5 py-4 md:px-12"
+          aria-labelledby="portal-readability-stabilization-title"
+        >
+          <p className="font-code text-xs text-morgan-yellow">22 December 2026 · workspace preview</p>
+          <h2 id="portal-readability-stabilization-title" className="mt-2 text-2xl font-bold">
+            Evidence-link contrast and responsive verification
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-morgan-muted">
+            Expanded Evidence links now follow the existing theme palette. The headless Chromium audit sampled 2,070 rendered color pairs across eight routes and six theme/contrast combinations; all met WCAG AA, with a 6.95:1 lowest sampled ratio. The expanded Evidence links measured at least 9.19:1 in the tested themes.
+          </p>
+          <p className="mt-2 text-sm leading-6 text-morgan-muted">
+            The responsive checks passed 72 route/viewport overflow states, 96 empty-heading checks, 48 no-JavaScript route/theme states, six direct deep links, eight keyboard menu cycles, and both Labs skip-link paths. The full report lists viewports, page heights, commands, build identity, and limits.
+          </p>
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}data/2026-12-22-portal-readability-stabilization.html`}>Read the full verification record</a>
+            <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}data/2026-12-22-portal-readability-stabilization.sha256`}>Verify its SHA-256 manifest</a>
+          </p>
+          <p className="mt-2 text-xs leading-5 text-morgan-muted">
+            Preview only: no model demo, training, network weight download, push, or publication ran. Physical iPhone, VoiceOver, actual browser zoom, and offline cold-start checks remain unverified.
+          </p>
+        </section>
+        <section
+          id="accessibility-design-system-2026-12-21"
+          className="mx-auto mb-5 max-w-[1120px] scroll-mt-24 border border-morgan-line bg-morgan-panel px-5 py-4 md:px-12"
+          aria-labelledby="accessibility-design-system-title"
+        >
+          <p className="font-code text-xs text-morgan-yellow">21 December 2026 · v0.2.1 · workspace preview</p>
+          <h2 id="accessibility-design-system-title" className="mt-2 text-2xl font-bold">
+            Shared theme, navigation, and contrast corrections
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-morgan-muted">
+            The homepage disclaimer and Device Lab section navigation use theme-aware colors. Public routes share active navigation, static footer links, accessible settings, and generated build identity. The repeated homepage status kicker was removed; the fuller research caveat and its specific limitations remain.
+          </p>
+          <p className="mt-3 text-sm leading-6 text-morgan-muted">
+            In a headless browser, 1,938 sampled text/color pairs met the WCAG AA 4.5:1 threshold across Light / Day, Dark / Low-glare, and Red relief, with standard and high-contrast preferences. These are sampled computed-color checks, not a full-page certification. Browser checks covered eight routes, 56 viewport states with no overflow above the 1 CSS-pixel rounding tolerance, no-JavaScript reading, active-route labels, mobile hit areas, and keyboard focus. Physical iPhone and VoiceOver testing were not performed.
+          </p>
+          <details className="mt-3 border-t border-morgan-line pt-3">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
+              Show exact tests, build identity, screenshots, and limits
+            </summary>
+            <div className="pt-2 text-sm leading-6 text-morgan-muted">
+              <ul className="list-disc space-y-2 pl-6">
+                <li>1938 sampled contrast pairs across eight public route paths, including the legacy <code>/research/</code> alias. Every sampled pair passed 4.5:1 in all three themes and both contrast settings.</li>
+                <li>56 route/viewport checks across 320, 375, 390, 430, 768, and 1280 CSS-pixel widths plus 844 × 390 landscape; no overflow above the 1 CSS-pixel rounding tolerance.</li>
+                <li>Homepage document height measured 4,404 CSS px at 390 × 844 and 2,902 CSS px at 1280 × 900. The previous checkpoint recorded 4,385 and 2,869 px on a different build, so this is not treated as a controlled before/after comparison.</li>
+                <li>96 empty-heading checks, 48 no-JavaScript theme-route states, 16 mobile Aa Access/footer Learn hit-area checks, and six menu/theme keyboard-preference checks passed.</li>
+                <li>The new dated Evidence checkpoint deep link scrolled to its target with JavaScript enabled and disabled under reduced-motion settings.</li>
+                <li>The generated footer exposes the full source commit SHA and a link to current build metadata. It reads generated build information; it does not hard-code a source SHA.</li>
+                <li>Four final-preview screenshots and their SHA-256 values are listed in the structured record and external manifest.</li>
+                <li><code>pnpm --filter @workspace/archon-site run test:pwa</code> did not reach offline checks: its existing driver timed out waiting for the removed <code>journey-stage-navigation</code> selector. PWA/offline behavior remains unverified by that suite.</li>
+              </ul>
+              <p className="mt-3">
+                <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}data/2026-12-21-accessibility-design-system-v0.2.1.json`}>Open structured verification data</a>
+                {" · "}
+                <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}data/2026-12-21-accessibility-design-system-v0.2.1.sha256`}>Verify the evidence SHA-256 manifest</a>
+                {" · "}
+                <a className="text-morgan-cyan underline underline-offset-4" href={`${import.meta.env.BASE_URL}build-info.json`}>Read current generated build identity</a>
+              </p>
+              <p className="mt-2">
+                No model, inference, training, benchmark values, privacy behavior, or offline implementation changed. No push, merge, or deployment occurred because the PWA suite did not pass. The browser preview is not the public production site.
+              </p>
+            </div>
+          </details>
+        </section>
         <details
           id="portal-production-polish-2026-12-18"
           className="mx-auto mb-5 max-w-[1120px] scroll-mt-24 border border-morgan-line bg-morgan-panel px-5 py-3 md:px-12"
@@ -2283,6 +2366,8 @@ function ResearchPage() {
           <ResearchRounds language={language} />
           <IndustryApplications />
         </Suspense>
+          </div>
+        </details>
         <nav className="mx-auto flex max-w-[1120px] flex-wrap gap-3 px-5 py-8 md:px-12" aria-label="Continue to labs and math">
           <a className="button-primary inline-flex min-h-12 items-center border border-morgan-yellow px-4 py-3 font-semibold text-morgan-yellow" href={labsPageUrl}>
             Open Device Lab
@@ -2372,6 +2457,11 @@ function LabsPage({
           </p>
           <LabsSectionNavigation />
         </section>
+        <details className="portal-section-disclosure mx-auto max-w-[1120px] px-5 md:px-12">
+          <summary>
+            <h2>Device research notebook, model baselines, and experiments</h2>
+          </summary>
+          <div className="px-4 pb-4 sm:px-6">
         <section
           id="device-study"
           tabIndex={-1}
@@ -2524,6 +2614,8 @@ function LabsPage({
           />
         </Suspense>
         <div ref={setIphoneGuideContainer} data-testid="iphone-install-guide-container" />
+          </div>
+        </details>
         <nav className="mx-auto flex max-w-[1120px] flex-wrap gap-3 px-5 py-8 md:px-12" aria-label="Continue reading">
           <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={evidencePageUrl}>Research &amp; testing</a>
           <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={mathReferenceUrl}>Static math guide</a>

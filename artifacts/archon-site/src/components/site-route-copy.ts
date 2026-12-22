@@ -10,6 +10,7 @@ export type SiteRouteCopy = {
   labs: string;
   math: string;
   support: string;
+  legal: string;
   search: string;
   searchLabel: string;
   searchButton: string;
@@ -40,6 +41,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labs: "Device lab",
     math: "Math guide",
     support: "Support",
+    legal: "Legal",
     search: "Search",
     searchLabel: "Search Home, Learn, Evidence, Labs, Math, and Support",
     searchButton: "Search",
@@ -68,6 +70,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labs: "Device lab",
     math: "Math guide",
     support: "Support",
+    legal: "Legal",
     search: "Search",
     searchLabel: "Search Home, Learn, Evidence, Labs, Math, and Support",
     searchButton: "Search",
@@ -96,6 +99,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labs: "Laboratorio de dispositivos",
     math: "Guía de matemáticas",
     support: "Apoyar",
+    legal: "Legal",
     search: "Buscar",
     searchLabel: "Buscar en Inicio, Aprender, Evidencia, Laboratorio, Matemáticas y Apoyo",
     searchButton: "Buscar",
@@ -124,6 +128,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labs: "Laboratoire d’appareils",
     math: "Guide de maths",
     support: "Soutenir",
+    legal: "Mentions légales",
     search: "Rechercher",
     searchLabel: "Rechercher dans Accueil, Apprendre, Recherche, Laboratoire, Maths et Soutien",
     searchButton: "Rechercher",
@@ -152,6 +157,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labs: "デバイス実験室",
     math: "数学ガイド",
     support: "支援",
+    legal: "法的情報",
     search: "検索",
     searchLabel: "ホーム、学ぶ、エビデンス、実験室、数学、支援を検索",
     searchButton: "検索",
@@ -180,6 +186,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labs: "기기 실험실",
     math: "수학 안내서",
     support: "후원 안내",
+    legal: "법률",
     search: "검색",
     searchLabel: "홈, 배우기, 증거, 실험실, 수학, 후원 안내 검색",
     searchButton: "검색",
@@ -208,6 +215,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     labs: "Лабораторія пристроїв",
     math: "Математичний довідник",
     support: "Підтримка",
+    legal: "Правова інформація",
     search: "Пошук",
     searchLabel: "Шукати на головній, навчанні, доказах, лабораторії, математиці та підтримці",
     searchButton: "Пошук",

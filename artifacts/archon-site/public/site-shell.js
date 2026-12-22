@@ -32,14 +32,29 @@
 
     const ensureLink = (label, path) => {
       const expected = new URL(path, window.location.href);
-      if ([...nav.querySelectorAll("a[href]")].some((link) => new URL(link.href).pathname === expected.pathname)) return;
+      const existing = [...nav.querySelectorAll("a[href]")].find(
+        (link) => new URL(link.href).pathname === expected.pathname,
+      );
+      if (existing) {
+        existing.textContent = label;
+        return;
+      }
       const link = document.createElement("a");
       link.href = expected.pathname;
       link.textContent = label;
       nav.append(link);
     };
-    ensureLink("Learn", "../learn/");
-    ensureLink("Support", "../support/");
+    const routeLinks = [
+      ["Home", "../"],
+      ["Learn", "../learn/"],
+      ["Research & testing", "../evidence/"],
+      ["Device lab", "../labs/"],
+      ["Math guide", "../math/"],
+      ["Support", "../support/"],
+      ["Legal", "../legal/"],
+    ];
+    for (const [label, path] of routeLinks) ensureLink(label, path);
+    nav.setAttribute("aria-label", "Main navigation");
     const currentPath = new URL(window.location.href).pathname.replace(/\/?$/, "/");
     for (const link of nav.querySelectorAll("a[href]")) {
       const path = new URL(link.href).pathname.replace(/\/?$/, "/");
@@ -57,14 +72,18 @@
       };
       ensureFooterLink("Learn", "../learn/");
       ensureFooterLink("Support", "../support/");
+      ensureFooterLink("Legal", "../legal/");
     }
 
     const search = nav.querySelector("details.site-search");
-    if (search instanceof HTMLElement) container.append(search);
     const access =
       container.querySelector(".static-accessibility-settings, #accessibility-controls, .accessibility-settings-group") ??
       null;
     if (access instanceof HTMLElement) access.classList.add("portal-static-accessibility");
+    if (search instanceof HTMLElement) {
+      if (access instanceof HTMLElement) container.insertBefore(search, access);
+      else container.append(search);
+    }
     const brand =
       container.querySelector(".static-brand-group, .static-wordmark, .site-brand, .brand-mark, .brand-group, .brand-link") ??
       container.querySelector('a[aria-label="Archon home"]')?.parentElement;
@@ -128,6 +147,31 @@
     window.addEventListener("resize", () => {
       if (window.matchMedia("(min-width: 768px)").matches) close();
     });
+  }
+
+  function enhanceLongStaticPageDisclosure() {
+    const pathname = new URL(window.location.href).pathname.replace(/\/?$/, "/");
+    if (!["/math/"].includes(pathname)) return;
+    const main = document.querySelector("main#main:not(.archon-site main)");
+    if (!(main instanceof HTMLElement) || main.closest(".archon-site")) return;
+
+    const keepOpen = new Set(["energy", "math-tools"]);
+    for (const section of [...main.children].filter(
+      (child) => child instanceof HTMLElement && child.tagName === "SECTION",
+    )) {
+      if (section.id === "math-tools") continue;
+      const heading = section.querySelector(":scope > h2, :scope > header > h2");
+      if (!(heading instanceof HTMLHeadingElement)) continue;
+
+      const disclosure = document.createElement("details");
+      disclosure.className = "portal-section-disclosure";
+      disclosure.dataset.progressiveDisclosure = "true";
+      disclosure.open = keepOpen.has(section.id);
+      const summary = document.createElement("summary");
+      summary.append(heading);
+      section.before(disclosure);
+      disclosure.append(summary, section);
+    }
   }
 
   function readPreferences() {
@@ -236,12 +280,14 @@
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", ensurePortalStyles, { once: true });
     document.addEventListener("DOMContentLoaded", enhanceStaticNavigation, { once: true });
+    document.addEventListener("DOMContentLoaded", enhanceLongStaticPageDisclosure, { once: true });
     document.addEventListener("DOMContentLoaded", bindStaticThemeControls, { once: true });
     document.addEventListener("DOMContentLoaded", revealHashTarget, { once: true });
     document.addEventListener("DOMContentLoaded", () => window.setTimeout(registerWorker, 0), { once: true });
   } else {
     ensurePortalStyles();
     enhanceStaticNavigation();
+    enhanceLongStaticPageDisclosure();
     bindStaticThemeControls();
     revealHashTarget();
     window.setTimeout(registerWorker, 0);

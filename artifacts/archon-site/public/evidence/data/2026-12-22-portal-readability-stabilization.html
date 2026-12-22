@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Portal readability verification · Archon</title>
+    <link rel="stylesheet" href="../../site-theme.css">
+    <style>
+      :root {
+        --reader-page: #f2f0e8;
+        --reader-panel: #faf8f1;
+        --reader-ink: #242a27;
+        --reader-muted: #4b534f;
+        --reader-line: #aeb4ad;
+        --reader-link: #004b59;
+        --reader-focus: #4d4310;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --reader-page: #09272b;
+          --reader-panel: #10363b;
+          --reader-ink: #f3ecd7;
+          --reader-muted: #c0c8c6;
+          --reader-line: #36565a;
+          --reader-link: #79d5cf;
+          --reader-focus: #d1dc72;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--reader-page);
+        color: var(--reader-ink);
+        font: 1rem/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      a { color: var(--reader-link); text-underline-offset: .18em; }
+      a:focus-visible { outline: 3px solid var(--reader-focus); outline-offset: 3px; }
+      .skip-link {
+        position: absolute; left: -10000px; top: .5rem;
+        padding: .5rem .75rem; background: var(--reader-panel); color: var(--reader-ink);
+      }
+      .skip-link:focus { left: .5rem; z-index: 2; }
+      main { width: min(100% - 2rem, 72rem); margin: 0 auto; padding: 2rem 0 4rem; }
+      nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: 1.5rem; }
+      nav a { min-height: 44px; display: inline-flex; align-items: center; }
+      header, section { border: 1px solid var(--reader-line); background: var(--reader-panel); padding: 1rem; margin: 1rem 0; }
+      h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.15; }
+      h2 { font-size: clamp(1.25rem, 3vw, 1.75rem); line-height: 1.25; }
+      h3 { font-size: 1.1rem; }
+      .muted { color: var(--reader-muted); }
+      .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .75rem; }
+      .results > div { border: 1px solid var(--reader-line); padding: .75rem; }
+      dt { font-weight: 700; }
+      dd { margin: .2rem 0 0; color: var(--reader-muted); }
+      code, pre { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+      pre { overflow-wrap: anywhere; white-space: pre-wrap; border: 1px solid var(--reader-line); padding: .75rem; background: var(--reader-page); }
+      ul { padding-left: 1.4rem; }
+      @media (max-width: 30rem) { main { width: min(100% - 1rem, 72rem); padding-top: 1rem; } header, section { padding: .8rem; } }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to report</a>
+    <main id="main" tabindex="-1">
+      <nav aria-label="Site navigation">
+        <a href="../../">Home</a>
+        <a href="../../evidence/">Evidence</a>
+        <a href="../../labs/">Device Lab</a>
+        <a href="../../math/">Math guide</a>
+      </nav>
+      <header>
+        <p class="muted">22 December 2026 · workspace preview</p>
+        <h1>Public portal readability stabilization</h1>
+        <p>This dated record covers the Evidence-link contrast and responsive presentation corrections. It is not a production release or a model evaluation.</p>
+        <p><strong>Source revision:</strong> <code>26fc600385f57da51ea5e3318b73187e9e81a875</code> (working tree dirty; the changes are uncommitted).</p>
+      </header>
+
+      <section aria-labelledby="defect">
+        <h2 id="defect">Defect and method</h2>
+        <p>The Evidence and legacy Research static pages used a hard-coded cyan anchor color that overrode the existing theme-aware link styles. The reported pre-fix measurements were 1.15:1 on cream and 1.06:1 on lavender. The fix reuses the established <code>--reader-link</code> theme token.</p>
+        <p>The unitless WCAG contrast ratio is <code>(Lmax + 0.05) / (Lmin + 0.05)</code>, where relative luminance <code>L</code> is normalized to 0–1. Browser checks sampled rendered text and background colors; they do not certify every possible page state.</p>
+      </section>
+
+      <section aria-labelledby="results">
+        <h2 id="results">Measured browser results</h2>
+        <p>Headless Chromium checked Home, Learn, Evidence, the Research alias, Labs, Math, Support, and Legal in Day, Low-glare, and Red relief with standard and high contrast.</p>
+        <dl class="results">
+          <div><dt>Contrast samples</dt><dd>2,070 passed; each measured at least 4.5:1. Lowest sample: 6.95:1 on the Support page kicker in Day / standard.</dd></div>
+          <div><dt>Expanded Evidence links</dt><dd>Minimum 9.19:1 in Day / standard; 10.26:1 in Low-glare / standard. The persisted theme was reloaded before rescanning.</dd></div>
+          <div><dt>Responsive layout</dt><dd>72 route/viewport overflow checks passed across nine viewport states.</dd></div>
+          <div><dt>Reading structure</dt><dd>96 empty-heading checks and 48 no-JavaScript route/theme states passed.</dd></div>
+          <div><dt>Touch targets</dt><dd>16 mobile Aa Access/footer Learn checks passed; 33 checkbox/radio labels measured at least 44 × 44 CSS px.</dd></div>
+          <div><dt>Keyboard and anchors</dt><dd>Eight menu cycles, two Labs skip-link activations, and six direct deep-link/disclosure checks passed.</dd></div>
+          <div><dt>Browser errors and requests</dt><dd>Zero console exceptions, failed HTTP requests, model endpoint requests, or model-weight requests in the layout checks.</dd></div>
+        </dl>
+        <p>The viewport matrix was 320 × 800, 375 × 812, 390 × 844, 430 × 932, 640 × 900 (200%-zoom-equivalent reflow width, not actual browser zoom), 768 × 900, 1280 × 900, 1280 × 937, and 844 × 390 landscape.</p>
+        <p>Home measured 2,902 CSS px tall at 1280 × 900 and 4,406 px at 390 × 844. At 1280 × 900, Evidence was 2,172 px, Labs 900 px, and Math 4,602 px. Static/no-JavaScript Evidence, Labs, and Math at 1280 × 937 were 2,055 px, 937 px, and 2,736 px. Native disclosures keep archived sections and stable anchors available while shortening initial scroll.</p>
+      </section>
+
+      <section aria-labelledby="commands">
+        <h2 id="commands">Commands and results</h2>
+        <ul>
+          <li><code>pnpm --filter @workspace/archon-site run test</code> — all 15 site checks passed, including 174 theme/accessibility assertions.</li>
+          <li><code>pnpm --filter @workspace/archon-site run typecheck</code> — passed.</li>
+          <li><code>PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build</code> — passed. Existing Vite large-chunk and missing-NumPy warnings remain; no dependency was installed.</li>
+          <li><code>ARCHON_PREVIEW_URL=http://127.0.0.1:22435 pnpm --filter @workspace/archon-site run test:theme-browser</code> — passed with the measurements above.</li>
+          <li><code>node --check artifacts/archon-site/public/site-shell.js</code>, <code>node --check artifacts/archon-site/scripts/test-theme-contrast-browser.mjs</code>, and <code>git diff --check</code> — passed.</li>
+        </ul>
+        <p>The existing public bundles were materialized from local workspace data during the site build. Their SHA-256 values were unchanged: F32 <code>755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69</code>; INT8-stored <code>675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd</code>.</p>
+      </section>
+
+      <section aria-labelledby="limits">
+        <h2 id="limits">Limits and preserved scope</h2>
+        <p>The website changes preserve route content, research values, model behavior, and the existing theme/accessibility preferences. The report is workspace preview content; no commit, push, deployment, or publication occurred.</p>
+        <p>No model training, prompted model inference, or network weight download occurred. Root unit/contract suites did include 130 inference-library tests, and are not model-accuracy evidence. The website demo was not run. Offline cold start and service-worker behavior were not tested. The 640 CSS-pixel viewport is a reflow proxy, not actual browser zoom. Physical iPhone, VoiceOver, Safari, and other assistive-technology testing were not performed. No screenshots were captured.</p>
+        <p>The generated build metadata reports source commit <code>26fc600385f57da51ea5e3318b73187e9e81a875</code>, dirty working tree, identity <code>26fc600385f5-dirty</code>. The managed site workflow could not bind port 22435 because it was already in use; verification used the already-running local server. An initial direct build without <code>PORT</code> failed; the explicit build command above passed.</p>
+        <p><a href="./2026-12-22-portal-readability-stabilization.md">Open the source Markdown record</a> · <a href="./2026-12-22-portal-readability-stabilization.sha256">Verify the SHA-256 manifest</a> · <a href="../../build-info.json">Open generated build identity</a></p>
+      </section>
+    </main>
+  </body>
+</html>
