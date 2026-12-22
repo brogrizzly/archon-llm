@@ -167,6 +167,11 @@ assert.match(homepageHtml, /id="learn-journey"/);
 assert.match(homepageHtml, /id="two-tests-two-jobs"/);
 assert.match(homepageHtml, /id="use-archon"/);
 assert.match(homepageHtml, /href="support\/#support-the-project"/);
+assert.match(homepageHtml, /RESEARCH UPDATE · 22 DECEMBER 2026/);
+assert.match(homepageHtml, /Joules per correct answer = \(total joules − baseline joules\) ÷ tasks solved correctly\./);
+assert.match(homepageHtml, /href="math\/#efficiency-standard"/);
+assert.match(appSource, /Research update · 22 December 2026/);
+assert.match(appSource, /#efficiency-standard/);
 assert.match(homepageHtml, /<noscript>[\s\S]*local generator requires JavaScript/);
 assert.match(appSource, /id="december-20-public-portal-consolidation-v0-2"/);
 assert.match(appSource, /href="#december-20-public-portal-consolidation-v0-2"/);
@@ -653,9 +658,24 @@ for (const required of [
     "Amdahl’s law explorer",
     "No Archon runtime fraction or kernel speedup has been measured",
     "not a measured Archon result",
+    'href="#efficiency-standard"',
+    'id="efficiency-standard"',
+    "Archon Efficiency Standard v0.1 · Proposed test",
+    "Energy gain (%) = 100 × (1 − Archon joules per correct answer ÷ reference joules per correct answer).",
+    "Synthetic example—not a device measurement.",
+    "Electricity cost per correct answer = wall joules per correct answer ÷ 3,600,000 × price per kWh.",
+    "Illustrative synthetic example:",
+    "US$0.15 per kWh",
+    "This example is not a measured Archon cost.",
+    "experimental INT8 file was 71.8% smaller by stored file size",
 ]) {
   assert.ok(math.includes(required), `Static Math route: missing moved calculator reference ${required}`);
 }
+assert.equal(
+  [...math.matchAll(/\bid="efficiency-standard"/g)].length,
+  1,
+  "The proposed efficiency-standard anchor must be unique.",
+);
 for (const [label, html] of [
   ["static Evidence route", evidence],
 ]) {

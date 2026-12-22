@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 21 December 2026
+**Status:** Working draft; updated 22 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -60,6 +60,13 @@ hit-area checks. The existing PWA test driver stopped at a removed homepage
 selector before offline checks; do not push, merge, or publish this work until
 that verification gate is resolved. See
 `docs/research/2026-12-21-accessibility-design-system-v0.2.1.md`.
+The 22 December “Battery is truth” update adds a proposed energy-per-correct-
+answer test to the homepage and Math guide. It labels worked calculations as
+hypothetical and keeps physical iPhone energy, thermal behavior, and savings
+unknown. No training or interactive/browser inference occurred; the required
+root suite still exercised its existing bounded synthetic demo-generation test.
+See
+`docs/research/2026-12-22-battery-is-truth-efficiency-standard.md`.
 
 ## Scope and classification
 

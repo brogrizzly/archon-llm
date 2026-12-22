@@ -79,6 +79,9 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
   MSC Bigfoot header correction, browser measurements, and verification limits
 - `docs/research/2026-12-21-accessibility-design-system-v0.2.1.md` — shared theme,
   navigation, contrast checks, generated footer identity, and release blockers
+- `docs/research/2026-12-22-battery-is-truth-efficiency-standard.md` — proposed
+  joules-per-correct-answer method, hypothetical examples, build identity, and
+  verification limits
 - `archon/micro_training_runner.py` — fail-closed CPU AMC-001 candidate runner;
   default registration remains draft and the public model is unchanged
 - `docs/engineering/2026-12-19-research-and-testing-implementation.md` — dated

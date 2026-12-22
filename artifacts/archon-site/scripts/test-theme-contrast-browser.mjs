@@ -432,6 +432,16 @@ const headerLayoutExpression = `(() => {
     if (routeName === "home") {
       const disclaimerCount = await evaluate(`document.querySelectorAll(".why-archon-disclaimer").length`);
       assert.equal(disclaimerCount, 1, "The homepage must keep one consolidated research disclaimer.");
+      const batteryUpdate = await evaluate(`(() => {
+        const status = document.querySelector('[data-testid="home-latest-status"]');
+        const link = status?.querySelector('a[href*="#efficiency-standard"]');
+        return Boolean(
+          status?.textContent.includes("Research update · 22 December 2026") &&
+          status.textContent.includes("Joules per correct answer") &&
+          link?.textContent.includes("electricity cost"),
+        );
+      })()`);
+      assert.equal(batteryUpdate, true, "The homepage must show the dated Battery is truth update and link to the worked efficiency examples.");
     }
     if (routeName === "support") {
       await evaluate(`document.documentElement.dataset.textSize = "large"`);
@@ -711,13 +721,19 @@ const headerLayoutExpression = `(() => {
   for (const [routePath, targetId, routeName] of [
     ["/labs/#device-study", "device-study", "Labs"],
     ["/math/#energy", "energy", "Math"],
+    ["/math/#efficiency-standard", "efficiency-standard", "Math efficiency standard"],
   ]) {
     await send("Page.navigate", { url: `${previewUrl}${routePath}` });
     await waitFor(
       () => evaluate(`(() => {
         const target = document.getElementById(${JSON.stringify(targetId)});
         const details = target?.closest("details");
-        return Boolean(target && details?.open && target.getBoundingClientRect().top >= -100);
+        return Boolean(
+          target &&
+          details?.open &&
+          target.getBoundingClientRect().top >= -100 &&
+          document.documentElement.scrollWidth <= window.innerWidth
+        );
       })()`),
       `${routeName} no-JavaScript deep link disclosure`,
     );
@@ -740,6 +756,7 @@ const headerLayoutExpression = `(() => {
   for (const [routePath, targetId, routeName] of [
     ["/labs/#benchmark-lab", "benchmark-lab", "Labs"],
     ["/math/#energy", "energy", "Math"],
+    ["/math/#efficiency-standard", "efficiency-standard", "Math efficiency standard"],
   ]) {
     await send("Page.navigate", { url: `${previewUrl}${routePath}` });
     await waitFor(
@@ -750,7 +767,9 @@ const headerLayoutExpression = `(() => {
         for (let node = target; node instanceof Element; node = node.parentElement) {
           if (node instanceof HTMLDetailsElement) ancestors.push(node);
         }
-        return ancestors.length > 0 && ancestors.every((details) => details.open);
+        return ancestors.length > 0 &&
+          ancestors.every((details) => details.open) &&
+          document.documentElement.scrollWidth <= window.innerWidth;
       })()`),
       `${routeName} JavaScript deep link disclosure`,
     );
@@ -886,7 +905,7 @@ const headerLayoutExpression = `(() => {
   assert.deepEqual(failedRequests, [], `Browser layout tests encountered failed HTTP/network requests: ${JSON.stringify(failedRequests)}.`);
   assert.deepEqual(browserErrors, [], `Browser layout tests encountered JavaScript/console errors: ${JSON.stringify(browserErrors)}.`);
   console.log(
-    `Theme contrast/browser checks passed: ${contrastPairs} WCAG AA text pairs, ${viewportChecks} route/viewport overflow checks, ${emptyHeadingChecks} route/theme empty-heading checks, ${noJavaScriptChecks} no-JavaScript theme-route states, ${mobileTargetChecks} mobile Aa/footer hit-area checks, ${checkboxRadioLabelChecks} checkbox/radio label targets, 6 direct deep-link/disclosure checks, ${mobileMenuCycles} mobile-menu keyboard cycles, ${labsSkipLinkChecks} Labs skip-link activations, and persisted theme switching; minimum sampled contrast ${JSON.stringify(minimumContrast)}, minimum expanded Evidence-link contrast ${JSON.stringify(minimumEvidenceLinkContrast)}; homepage height ${JSON.stringify(homeHeightMeasurements)}; long-page heights ${JSON.stringify(longPageHeightMeasurements)}.`,
+    `Theme contrast/browser checks passed: ${contrastPairs} WCAG AA text pairs, ${viewportChecks} route/viewport overflow checks, ${emptyHeadingChecks} route/theme empty-heading checks, ${noJavaScriptChecks} no-JavaScript theme-route states, ${mobileTargetChecks} mobile Aa/footer hit-area checks, ${checkboxRadioLabelChecks} checkbox/radio label targets, 8 direct deep-link/disclosure checks, ${mobileMenuCycles} mobile-menu keyboard cycles, ${labsSkipLinkChecks} Labs skip-link activations, and persisted theme switching; minimum sampled contrast ${JSON.stringify(minimumContrast)}, minimum expanded Evidence-link contrast ${JSON.stringify(minimumEvidenceLinkContrast)}; homepage height ${JSON.stringify(homeHeightMeasurements)}; long-page heights ${JSON.stringify(longPageHeightMeasurements)}.`,
   );
   console.log(JSON.stringify(observed));
 } finally {

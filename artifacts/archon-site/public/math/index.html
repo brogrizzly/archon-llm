@@ -336,6 +336,7 @@
             <li><a href="#state-example">Worked state example</a></li>
             <li><a href="#correlation-model">Proposed correlation model</a></li>
             <li><a href="#resource-budget">Battery is truth — resource budget</a></li>
+            <li><a href="#efficiency-standard">Energy per correct answer</a></li>
             <li><a href="#glossary">Glossary</a></li>
             <li><a href="#ledger">Evidence ledger</a></li>
           </ul>
@@ -924,6 +925,45 @@ w = min(1, N_eff / N_req) × V</pre>
         </div>
       </section>
 <!-- END GENERATED MATH CARD: resource-budget -->
+
+      <section id="efficiency-standard" class="math-card" aria-labelledby="efficiency-standard-title" tabindex="-1">
+        <header>
+          <p class="eyebrow">11A / Battery is truth · 22 December 2026</p>
+          <h2 id="efficiency-standard-title">How much energy buys a correct answer?</h2>
+          <span class="status-tag">Archon Efficiency Standard v0.1 · Proposed test</span>
+          <p>This is a proposed research method, not a validated or external standard. Imagine two phones solving the same ten problems. One uses less energy but gets more answers wrong. First set the accuracy you require. Then compare the energy each qualifying system spends per correct answer, counting every retry.</p>
+        </header>
+        <div class="part">
+          <h3>Count the work, including retries</h3>
+          <p><strong>Joules per correct answer = (total joules − baseline joules) ÷ correctly solved tasks.</strong></p>
+          <p>Measure the device doing the work. Repeat for the same duration with the same screen, music and background activity but no task running. Subtract that baseline to estimate the extra energy used by the task. Count each solved task once, even if it took three tries.</p>
+          <p><strong>Energy gain (%) = 100 × (1 − Archon joules per correct answer ÷ reference joules per correct answer).</strong></p>
+          <p>A positive result means Archon used less energy per correct answer. A negative result means it used more. Compare only when both systems meet the pre-set quality threshold; if measurement uncertainty obscures the difference, report the comparison as inconclusive.</p>
+          <details>
+            <summary>Show the math for two imaginary phones</summary>
+            <p><strong>Synthetic example—not a device measurement.</strong> Both phones must solve at least eight of ten tasks. Each has a matched 20 J baseline.</p>
+            <ul>
+              <li>Reference solves ten: (120 − 20) ÷ 10 = <strong>10 J per correct answer</strong>.</li>
+              <li>Archon solves eight: (108 − 20) ÷ 8 = <strong>11 J per correct answer</strong>.</li>
+              <li>Gain = 100 × (1 − 11 ÷ 10) = <strong>−10%</strong>. Archon used fewer joules overall but spent 10% more per correct answer.</li>
+            </ul>
+            <p>If either system misses the accuracy requirement, report that failure. With zero correct answers the ratio is undefined. If the reference cost is zero or the difference is within measurement noise, report the comparison as inconclusive.</p>
+          </details>
+          <details>
+            <summary>How to run a fair test</summary>
+            <p>Fix the unseen tasks, scoring rules, retry limits and quality threshold before testing. Compare deterministic MathCore alone, Archon F32, native INT8 when available, Archon with MathCore validation, and a comparable cloud service where each can do the task.</p>
+            <p>Repeat on the same phone under quiet, everyday and heavy loads. Record brightness, audio, starting temperature, model version, settings and whether loading is included. Repeat across devices and seeds. Report accuracy, elapsed seconds per correct answer, peak memory, battery drain, sustained slowdown and variation across runs.</p>
+            <p>Keep the measurement boundary consistent. A phone meter misses the cloud server. Without comparable network and server measurements, label the result phone-only. Publish the protocol, raw readings, uncertainty and failures so others can repeat the test.</p>
+          </details>
+          <details>
+            <summary>How do joules translate into dollars?</summary>
+            <p><strong>Electricity cost per correct answer = wall joules per correct answer ÷ 3,600,000 × price per kWh.</strong></p>
+            <p><strong>Illustrative synthetic example:</strong> if one million correct answers each use 36 J at the wall, that is 10 kWh. At an assumed US$0.15 per kWh, the electricity costs US$1.50. This example is not a measured Archon cost. Battery readings alone omit charging losses.</p>
+            <p>For total cost, divide all relevant spending by correctly solved tasks. Include device wear, distribution, operation and paid cloud requests or retries. An API bill includes more than electricity. Comparing that bill with phone charging costs cannot establish energy savings.</p>
+          </details>
+          <p><strong>What we know today.</strong> The experimental INT8 file was 71.8% smaller by stored file size. The browser converts its weights back to F32 for computation. Runtime memory savings, physical iPhone energy gains and commercial savings remain unknown. Keep measured, estimated and synthetic values separate. Record missing readings as unknown. Neither elapsed time nor battery percentage measures joules on its own.</p>
+        </div>
+      </section>
 
       <section id="glossary" class="glossary-card" aria-labelledby="glossary-title">
         <p class="eyebrow">Quick definitions</p>
