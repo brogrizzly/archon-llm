@@ -1094,7 +1094,8 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
     grid-template-columns: minmax(0, 1fr) 44px 44px 44px;
     grid-template-areas: "brand search access menu";
     gap: 0.3rem;
-    padding-block: 0.35rem !important;
+    padding-top: max(8px, env(safe-area-inset-top)) !important;
+    padding-bottom: 0.35rem !important;
     background: var(--portal-page);
   }
 
@@ -1271,7 +1272,8 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
     grid-template-columns: minmax(0, 1fr) 44px 44px 44px;
     grid-template-areas: "brand search access menu";
     gap: 0.3rem;
-    padding-block: 0.35rem !important;
+    padding-top: max(8px, env(safe-area-inset-top)) !important;
+    padding-bottom: 0.35rem !important;
   }
   .portal-header .portal-desktop-nav { display: none; }
   .portal-header .portal-static-nav { display: none; }

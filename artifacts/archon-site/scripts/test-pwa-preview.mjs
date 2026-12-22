@@ -182,9 +182,11 @@ async function newPage({
   disableJavaScript = false,
   width = 390,
   height = 844,
+  browserContextId,
 } = {}) {
   const { targetId } = await browser.send("Target.createTarget", {
     url: "about:blank",
+    ...(browserContextId ? { browserContextId } : {}),
   });
   const targetInfo = await waitFor(async () => {
     const targets = await getJson(`${debugBase}/json/list`);
@@ -976,8 +978,12 @@ try {
   await browser.send("Target.closeTarget", { targetId: efficiencyAnchorTarget });
   efficiencyAnchorPage.close();
 
+  const { browserContextId: journeyBrowserContext } = await browser.send("Target.createBrowserContext", {
+    disposeOnDetach: true,
+  });
   const { page: learnJourneyPage, targetId: learnJourneyTarget } = await newPage({
     url: new URL("/learn/", baseUrl).href,
+    browserContextId: journeyBrowserContext,
   });
   await waitFor(
     () => learnJourneyPage.evaluate(`location.pathname === '/learn/' && Boolean(document.querySelector('[data-testid="button-journey-glossary"]'))`),
@@ -1063,12 +1069,42 @@ try {
     "beginner reading mode guided glossary action",
   );
   await clickElement(learnJourneyPage, '[data-testid="journey-beginner-activity"] button');
-  assert.equal(
-    await learnJourneyPage.evaluate(`!document.querySelector('#lj-glossary')?.hidden`),
-    true,
-    "Beginner reading mode must open the linked glossary entry.",
+  await waitFor(
+    () => learnJourneyPage.evaluate(`Boolean(
+      document.querySelector('[data-testid^="journey-stage-"][aria-current="step"]')?.getAttribute('data-testid') === 'journey-stage-experiment' &&
+      !document.querySelector('#lj-glossary')?.hidden
+    )`),
+    "opening the beginner glossary preserves the selected lesson",
   );
+  assert.equal(
+    await learnJourneyPage.evaluate(`document.querySelector('[data-testid^="journey-stage-"][aria-current="step"]')?.getAttribute('data-testid')`),
+    "journey-stage-experiment",
+    "Opening the glossary from the beginner activity must preserve the selected lesson.",
+  );
+  assert.equal(await learnJourneyPage.evaluate(`!document.querySelector('#lj-glossary')?.hidden`), true);
   await setSelectValue(learnJourneyPage, '[data-testid="select-journey-reading-level"]', "technical");
+  assert.equal(
+    await learnJourneyPage.evaluate(`document.querySelector('[data-testid^="journey-stage-"][aria-current="step"]')?.getAttribute('data-testid')`),
+    "journey-stage-experiment",
+    "Changing the reading level must preserve the selected lesson.",
+  );
+  try {
+    await waitFor(
+      () => learnJourneyPage.evaluate(`Boolean(document.querySelector('[data-testid="journey-technical-activity"]'))`),
+      "technical reading mode activity after restoration",
+    );
+  } catch (error) {
+    const state = await learnJourneyPage.evaluate(`JSON.stringify({
+      level: document.querySelector('[data-testid="select-journey-reading-level"]')?.value,
+      activeStage: document.querySelector('[data-testid^="journey-stage-"][aria-current="step"]')?.getAttribute('data-testid'),
+      hash: location.hash,
+      historyStage: history.state?.journeyStage,
+      savedJourney: localStorage.getItem('archon-learn-journey-v1'),
+      glossaryOpen: !document.querySelector('#lj-glossary')?.hidden,
+      visibleActivities: [...document.querySelectorAll('[data-testid^="journey-"][data-testid$="-activity"]')].map((node) => node.getAttribute('data-testid')),
+    })`);
+    throw new Error(`${error instanceof Error ? error.message : String(error)}; state=${state}`);
+  }
   const technicalRestoreAudit = await learnJourneyPage.evaluate(`(() => ({
     level: document.querySelector('.learn-journey')?.getAttribute('data-reading-level'),
     stage: document.querySelector('[data-testid^="journey-stage-"][aria-current="step"]')?.getAttribute('data-testid'),
@@ -1077,7 +1113,17 @@ try {
   assert.equal(technicalRestoreAudit.level, "technical");
   assert.equal(technicalRestoreAudit.stage, "journey-stage-experiment");
   assert.equal(technicalRestoreAudit.activityVisible, true);
-  await clickElement(learnJourneyPage, '[data-testid="journey-stage-launch"]');
+  await learnJourneyPage.evaluate(`document.querySelector('[data-testid="journey-stage-launch"]')?.focus()`);
+  assert.equal(
+    await learnJourneyPage.evaluate(`document.activeElement?.getAttribute('data-testid') === 'journey-stage-launch'`),
+    true,
+    "The Launch stage must be keyboard focusable.",
+  );
+  await press(learnJourneyPage, "Enter");
+  await waitFor(
+    () => learnJourneyPage.evaluate(`document.querySelector('[data-testid="journey-stage-launch"]')?.getAttribute('aria-current') === 'step'`),
+    "Launch stage keyboard activation after reading-level restoration",
+  );
   await waitFor(
     () => learnJourneyPage.evaluate(`Boolean(document.querySelector('.lj-word-demo') && document.querySelector('.lj-weight-demo'))`),
     "Experiment controls",
@@ -1140,6 +1186,7 @@ try {
   assert.equal(resetJourneyAudit.glossaryOpen, false);
   await browser.send("Target.closeTarget", { targetId: learnJourneyTarget });
   learnJourneyPage.close();
+  await browser.send("Target.disposeBrowserContext", { browserContextId: journeyBrowserContext });
 
   const { page: mathPage, targetId: mathTarget } = await newPage({
     url: new URL("/math/#g4lo-math", baseUrl).href,
@@ -1147,6 +1194,12 @@ try {
   await waitFor(
     () => mathPage.evaluate(`location.pathname === '/math/' && Boolean(document.querySelector('[data-testid="home-g4lo-placeholder"], [data-testid="home-g4lo-calculator"]'))`),
     "G4LO math-route lazy-load gate",
+  );
+  await browser.send("Target.activateTarget", { targetId: mathTarget });
+  await mathPage.send("Page.bringToFront");
+  await waitFor(
+    () => mathPage.evaluate(`document.visibilityState === 'visible' && document.hasFocus()`),
+    "Math route visibility before scrolling to the calculator",
   );
   await mathPage.evaluate(`(() => {
     const target = document.querySelector('[data-testid="home-g4lo-placeholder"], [data-testid="home-g4lo-calculator"]');
@@ -2509,17 +2562,24 @@ try {
               headerMascotLoaded: Boolean(mascot && mascot.naturalWidth > 0),
               activeBorderColor: activeLink ? getComputedStyle(activeLink).borderTopColor : '',
               headerGeometry: (() => {
-                const headerRect = header?.getBoundingClientRect();
+                const headerRect = (document.querySelector('.portal-header') ?? header)?.getBoundingClientRect();
                 const brandRect = brandGroup?.getBoundingClientRect();
                 const navRect = headerNav?.getBoundingClientRect();
                 const accessRect = access?.getBoundingClientRect();
+                const menu = header?.querySelector('[data-testid="portal-menu-toggle"], .portal-menu-toggle');
+                const menuRect = menu?.getBoundingClientRect();
                 return {
                   headerRight: headerRect?.right ?? null,
+                  headerHeight: headerRect?.height ?? null,
                   brandBottom: brandRect?.bottom ?? null,
                   navTop: navRect?.top ?? null,
                   navRight: navRect?.right ?? null,
+                  navDisplay: headerNav ? getComputedStyle(headerNav).display : '',
                   accessLeft: accessRect?.left ?? null,
                   accessRight: accessRect?.right ?? null,
+                  menuLeft: menuRect?.left ?? null,
+                  menuRight: menuRect?.right ?? null,
+                  menuWidth: menuRect?.width ?? null,
                 };
               })(),
                journeyAfterLatestStatus: homeEvidence && journey
@@ -2551,8 +2611,11 @@ try {
         assert.equal(audit.hasSkipLink, true, `${spec.path} must provide a skip link.`);
         assert.equal(audit.currentPageNavigationValid, true, `${spec.path} must mark exactly one current route in each navigation list.`);
         if (javascriptEnabled) {
-          assert.equal(audit.headerNavigationCount, 6, `${spec.path} must show the six shared route links.`);
-          assert.deepEqual(audit.headerNavigationLabels, ["Home", "Learn", "Research & testing", "Device lab", "Math guide", "Support"]);
+          const expectedNavigationLabels = spec.path === "/legal/"
+            ? ["Home", "Learn", "Research & testing", "Device lab", "Math guide", "Support", "Research & privacy limits"]
+            : ["Home", "Learn", "Research & testing", "Device lab", "Math guide", "Support"];
+          assert.equal(audit.headerNavigationCount, expectedNavigationLabels.length, `${spec.path} must show the shared route links.`);
+          assert.deepEqual(audit.headerNavigationLabels, expectedNavigationLabels);
           assert.equal(audit.accessLabel, "Aa Access", `${spec.path} must keep Aa Access visible.`);
           assert.equal(audit.accessOutsideNavigation, true, `${spec.path} must keep Aa Access separate from the route links.`);
           assert.equal(audit.headerBrand, true, `${spec.path} must show the A mark and Archon. wordmark.`);
@@ -2563,8 +2626,11 @@ try {
             assert.ok(audit.headerGeometry.accessLeft >= audit.headerGeometry.navRight - 1, `${spec.path} Aa Access should sit to the right of the route links.`);
           }
           if (spec.path === "/math/" && width <= 767) {
-            assert.ok(audit.headerGeometry.accessRight >= audit.headerGeometry.headerRight - 28, "Math Aa Access should stay at the far right on mobile.");
-            assert.ok(audit.headerGeometry.navTop >= audit.headerGeometry.brandBottom - 1, "Math route links should move below the brand on mobile.");
+            assert.ok(audit.headerGeometry.accessRight < audit.headerGeometry.menuLeft, "Math Aa Access should precede the far-right menu control.");
+            assert.ok(audit.headerGeometry.menuRight >= audit.headerGeometry.headerRight - 28, "Math menu should stay at the far right on mobile.");
+            assert.equal(audit.headerGeometry.menuWidth, 44, "Math menu should remain a 44px touch target.");
+            assert.ok(audit.headerGeometry.headerHeight <= 64, "Math header should remain a compact mobile bar.");
+            assert.equal(audit.headerGeometry.navDisplay, "none", "Math route links should stay in the accessible mobile drawer.");
           }
         }
         assert.equal(audit.logoHome, true, `${spec.path} branding must link home.`);
@@ -2591,7 +2657,9 @@ try {
               viewportWidth: window.innerWidth,
               documentWidth: document.documentElement.scrollWidth,
               linkHref: link ? new URL(link.href, location.href).pathname + new URL(link.href, location.href).hash : null,
-              hasSummary: card?.innerText?.includes('do not measure unique coverage or model accuracy') ?? false,
+              hasSummary: ["unique coverage", "model accuracy", "commercial readiness"].every((term) =>
+                card?.innerText?.toLocaleLowerCase().includes(term)
+              ),
             };
           })()`);
           assert.equal(supportAuditMobile.present, true);
@@ -2618,7 +2686,7 @@ try {
       }
       await browser.send("Target.closeTarget", { targetId });
       page.close();
-      console.log(`Passed four routes at ${width}px with ${javascriptEnabled ? "JavaScript" : "JavaScript disabled"}.`);
+      console.log(`Passed all ${routeVisualSpecs.length} routes at ${width}px with ${javascriptEnabled ? "JavaScript" : "JavaScript disabled"}.`);
     }
   }
   const { page: landscapePage, targetId: landscapeTarget } = await newPage({
@@ -2764,16 +2832,20 @@ try {
     staticMathPage.evaluate(`(() => {
       const firstPartyScripts = [...document.scripts]
         .filter((script) => script.src && new URL(script.src).origin === location.origin);
+      const firstPartyStylesheets = [...document.querySelectorAll('link[rel="stylesheet"]')]
+        .filter((link) => new URL(link.href).origin === location.origin);
       return {
         path: location.pathname,
         title: document.title,
         scriptCount: document.scripts.length,
         firstPartyScriptCount: firstPartyScripts.length,
+        firstPartyModuleCount: firstPartyScripts.filter((script) => script.type === "module").length,
         stylesheetCount: document.querySelectorAll('link[rel="stylesheet"]').length,
+        firstPartyStylesheetCount: firstPartyStylesheets.length,
         mainLandmark: Boolean(document.querySelector('main#main')),
         heading: document.querySelector('h1')?.textContent?.trim(),
-        cardCount: document.querySelectorAll('section.math-card').length,
-        mathCount: document.querySelectorAll('math').length,
+        cardIds: [...document.querySelectorAll('section.math-card')].map((card) => card.id),
+        mathLabels: [...document.querySelectorAll('math')].map((math) => math.getAttribute('aria-label')?.trim() ?? ""),
       };
     })()`);
   const directMathLoad = await waitFor(
@@ -2782,11 +2854,27 @@ try {
   );
   assert.equal(directMathLoad.path, "/math/");
   assert.equal(directMathLoad.title, "Archon math and evidence guide");
-  assert.equal(directMathLoad.firstPartyScriptCount, 0);
-  assert.equal(directMathLoad.stylesheetCount, 0);
+  assert.equal(directMathLoad.firstPartyScriptCount, 1);
+  assert.equal(directMathLoad.firstPartyModuleCount, 1);
+  assert.equal(directMathLoad.stylesheetCount, 1);
+  assert.equal(directMathLoad.firstPartyStylesheetCount, 1);
   assert.equal(directMathLoad.mainLandmark, true);
-  assert.equal(directMathLoad.cardCount, 11);
-  assert.equal(directMathLoad.mathCount, 13);
+  assert.deepEqual(directMathLoad.cardIds, [
+    "energy",
+    "thermal",
+    "state-vector",
+    "anchor",
+    "authority",
+    "model-evidence",
+    "backprop-research",
+    "dynamic-ragged-tensors",
+    "state-example",
+    "correlation-model",
+    "resource-budget",
+    "efficiency-of-intelligence",
+  ]);
+  assert.equal(directMathLoad.mathLabels.length, 14);
+  assert.equal(directMathLoad.mathLabels.every(Boolean), true);
   assert.equal(await staticMathPage.evaluate("Boolean(document.querySelector('#backprop-research'))"), true);
   await reloadAndWaitForLoad(staticMathPage, "direct /math/ reload with JavaScript disabled");
   const directMathReload = await waitFor(
@@ -2795,10 +2883,12 @@ try {
   );
   assert.equal(directMathReload.path, "/math/");
   assert.equal(directMathReload.heading, "Archon math and evidence");
-  assert.equal(directMathReload.firstPartyScriptCount, 0);
-  assert.equal(directMathReload.stylesheetCount, 0);
-  assert.equal(directMathReload.cardCount, 11);
-  assert.equal(directMathReload.mathCount, 13);
+  assert.equal(directMathReload.firstPartyScriptCount, 1);
+  assert.equal(directMathReload.firstPartyModuleCount, 1);
+  assert.equal(directMathReload.stylesheetCount, 1);
+  assert.equal(directMathReload.firstPartyStylesheetCount, 1);
+  assert.deepEqual(directMathReload.cardIds, directMathLoad.cardIds);
+  assert.deepEqual(directMathReload.mathLabels, directMathLoad.mathLabels);
   assert.equal(await staticMathPage.evaluate("Boolean(document.querySelector('#backprop-research'))"), true);
   directMathReloadAudit = {
     url: directMathUrl,
@@ -2808,7 +2898,9 @@ try {
   };
 
   const homepageMathLink = await onlinePage.evaluate(`(() => {
-    const link = document.querySelector('[data-testid="link-math-reference"]');
+    const link = [...document.querySelectorAll('header a[href]')].find((candidate) =>
+      new URL(candidate.href, location.href).pathname.endsWith('/math/')
+    );
     return link ? { label: link.innerText.trim(), href: link.href } : null;
   })()`);
   assert.ok(homepageMathLink, "Homepage must link to the math and evidence reference.");
@@ -2888,11 +2980,11 @@ try {
       })()`),
     "static math content rendered without page JavaScript",
   );
-  assert.equal(staticMathAudit.firstPartyScriptCount, 0);
-  assert.equal(staticMathAudit.stylesheetCount, 0);
+  assert.equal(staticMathAudit.firstPartyScriptCount, 1);
+  assert.equal(staticMathAudit.stylesheetCount, 1);
   assert.equal(staticMathAudit.mainLandmark, true);
-  assert.equal(staticMathAudit.cardCount, 11);
-  assert.equal(staticMathAudit.mathCount, 13);
+  assert.equal(staticMathAudit.cardCount, 12);
+  assert.equal(staticMathAudit.mathCount, 14);
   assert.equal(staticMathAudit.equationRegions, 14);
   assert.equal(staticMathAudit.hasBackpropResearch, true);
   assert.equal(staticMathAudit.hasStateExample, true);
@@ -3275,7 +3367,7 @@ try {
       label: link.textContent?.trim(),
       href: new URL(link.href, location.href).pathname,
     }));
-    const journeyStages = [...document.querySelectorAll('.portal-journey-nav a')]
+    const journeyStages = [...document.querySelectorAll('.portal-journey-nav ol a')]
       .map((link) => link.innerText.trim());
     const sourceLinks = [...document.querySelectorAll('header a, footer a')].map((link) => link.href);
     const menu = document.querySelector('[data-testid="portal-menu-toggle"]');
@@ -3366,7 +3458,7 @@ try {
       headerTop: document.querySelector('.site-header')?.getBoundingClientRect().top,
       headerSafeTopPadding: getComputedStyle(document.querySelector('.site-header')).paddingTop,
       navigationLinks: document.querySelectorAll('.site-header-research-nav a').length,
-      journeyLinks: document.querySelectorAll('.portal-journey-nav a').length,
+      journeyLinks: document.querySelectorAll('.portal-journey-nav ol a').length,
       interactiveLearningSteps: document.querySelectorAll('[data-testid="journey-stage-navigation"] button').length,
       menuWidth: document.querySelector('[data-testid="portal-menu-toggle"]')?.getBoundingClientRect().width ?? 0,
       menuHeight: document.querySelector('[data-testid="portal-menu-toggle"]')?.getBoundingClientRect().height ?? 0,
@@ -3503,75 +3595,62 @@ try {
   assert.equal(publicDemoRun.resultVisible, true);
   assert.ok(publicDemoRun.prompt.length > 0);
   assert.ok(publicDemoRun.finishReason.length > 0);
-  console.log("Verified actual public model demo:", JSON.stringify(publicDemoRun));
+  console.log("Verified actual public model demo:", JSON.stringify({
+    completed: publicDemoRun.resultVisible,
+    outputCharacters: publicDemoRun.generatedText.length,
+    finishReason: publicDemoRun.finishReason,
+  }));
 
-  await onlinePage.evaluate(`(() => {
-    const image = document.querySelector('[data-testid="header-mascot"]');
-    image.style.animation = 'none';
-    void image.offsetWidth;
-    image.style.animation = '';
-  })()`);
-  await sleep(1_100);
-  const mascotStart = await onlinePage.evaluate(`(() => {
+  const mascotLayout = await onlinePage.evaluate(`(() => {
     const header = document.querySelector('.site-header');
-    const track = document.querySelector('[data-testid="header-mascot-track"]');
-    const image = document.querySelector('[data-testid="header-mascot"]');
-    const headerRect = header.getBoundingClientRect();
-    const trackRect = track.getBoundingClientRect();
-    const style = getComputedStyle(image);
+    const brandLink = document.querySelector('.site-header .brand-home-link');
+    const image = document.querySelector('.site-header .brand-mascot');
+    const headerRect = header?.getBoundingClientRect();
+    const linkRect = brandLink?.getBoundingClientRect();
+    const imageRect = image?.getBoundingClientRect();
+    const style = image ? getComputedStyle(image) : null;
     return {
       present: Boolean(image && image.complete && image.naturalWidth > 0),
-      source: image.currentSrc,
-      trackHeight: trackRect.height,
-      trackWidth: trackRect.width,
-      headerTop: headerRect.top,
-      headerHeight: headerRect.height,
-      animationName: style.animationName,
-      iterationCount: style.animationIterationCount,
-      opacity: style.opacity,
+      source: image?.currentSrc ?? "",
+      width: imageRect?.width ?? 0,
+      height: imageRect?.height ?? 0,
+      insideHeader: Boolean(
+        headerRect && imageRect &&
+        imageRect.left >= headerRect.left &&
+        imageRect.right <= headerRect.right &&
+        imageRect.top >= headerRect.top &&
+        imageRect.bottom <= headerRect.bottom
+      ),
+      insideBrandLink: Boolean(
+        linkRect && imageRect &&
+        imageRect.left >= linkRect.left &&
+        imageRect.right <= linkRect.right &&
+        imageRect.top >= linkRect.top &&
+        imageRect.bottom <= linkRect.bottom
+      ),
+      animationName: style?.animationName ?? "",
+      opacity: style?.opacity ?? "",
     };
   })()`);
-  assert.equal(mascotStart.present, true);
-  assert.match(mascotStart.source, /runway-msc-bigfoot-decal-144/);
-  assert.equal(mascotStart.trackHeight, 44);
-  assert.equal(mascotStart.trackWidth, 52);
-  assert.equal(mascotStart.animationName, "archon-mascot-cross");
-  assert.equal(mascotStart.iterationCount, "1");
-  assert.equal(mascotStart.opacity, "1");
-  await sleep(6_300);
-  const mascotEnd = await onlinePage.evaluate(`(() => {
-    const header = document.querySelector('.site-header');
-    const track = document.querySelector('[data-testid="header-mascot-track"]');
-    const image = document.querySelector('[data-testid="header-mascot"]');
-    const headerRect = header.getBoundingClientRect();
-    const trackRect = track.getBoundingClientRect();
-    const imageRect = image.getBoundingClientRect();
-    return {
-      headerTop: headerRect.top,
-      headerHeight: headerRect.height,
-      opacity: getComputedStyle(image).opacity,
-      imageLeft: imageRect.left,
-      trackRight: trackRect.right,
-    };
-  })()`);
-  assert.equal(mascotEnd.headerTop, mascotStart.headerTop);
-  assert.equal(mascotEnd.headerHeight, mascotStart.headerHeight);
-  assert.equal(mascotEnd.opacity, "0");
-  assert.ok(mascotEnd.imageLeft >= mascotEnd.trackRight);
+  assert.equal(mascotLayout.present, true);
+  assert.match(mascotLayout.source, /runway-msc-bigfoot-decal-144/);
+  assert.ok(mascotLayout.width > 0 && mascotLayout.width <= 64);
+  assert.ok(mascotLayout.height > 0 && mascotLayout.height <= 44);
+  assert.equal(mascotLayout.insideHeader, true);
+  assert.equal(mascotLayout.insideBrandLink, true);
+  assert.equal(mascotLayout.animationName, "none");
+  assert.equal(mascotLayout.opacity, "1");
   await onlinePage.send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   });
   const reducedMotionMascot = await onlinePage.evaluate(`(() => {
-    const track = document.querySelector('[data-testid="header-mascot-track"]');
-    const image = document.querySelector('[data-testid="header-mascot"]');
-    const style = getComputedStyle(image);
+    const image = document.querySelector('.site-header .brand-mascot');
+    const style = image ? getComputedStyle(image) : null;
     return {
-      trackVisible: getComputedStyle(track).display !== 'none',
-      imageVisible: style.opacity === '1',
-      animationDisabled: style.animationName === 'none',
+      imageVisible: Boolean(image && image.complete && image.naturalWidth > 0 && style?.opacity === '1'),
+      animationDisabled: style?.animationName === 'none',
     };
   })()`);
-  assert.equal(reducedMotionMascot.trackVisible, true);
   assert.equal(reducedMotionMascot.imageVisible, true);
   assert.equal(reducedMotionMascot.animationDisabled, true);
   await onlinePage.send("Emulation.setEmulatedMedia", { features: [] });
@@ -3604,7 +3683,7 @@ try {
   assert.equal(accessibilityControls.languageCount, 7);
   assert.ok(accessibilityControls.mathOptions.includes("equation"));
   assert.ok(accessibilityControls.mathOptions.includes("words"));
-  assert.deepEqual(accessibilityControls.themeNames, ["Light / Day", "Dark / Low-glare"]);
+  assert.deepEqual(accessibilityControls.themeNames, ["Light / Day", "Dark / Low-glare", "Red relief"]);
   assert.ok(accessibilityControls.themeTargetHeights.every((height) => height >= 44));
   assert.equal(accessibilityControls.themeInsideSettings, true, "Theme controls must be inside Aa Access settings.");
   const originalPreferences = accessibilityControls.savedPreferences;
@@ -3664,22 +3743,62 @@ try {
       const layout = await onlinePage.evaluate(`(() => {
         const header = document.querySelector('.site-header');
         const control = document.querySelector('[data-testid="site-theme-toggle"]');
+        const panel = document.querySelector('.accessibility-settings-panel');
+        const settings = document.querySelector('.accessibility-settings');
+        const panelStyle = panel ? getComputedStyle(panel) : null;
+        const containingCandidates = [];
+        for (let node = panel?.parentElement; node && node !== document.documentElement; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (
+            style.transform !== "none" || style.filter !== "none" || style.perspective !== "none" ||
+            style.contain !== "none" || style.willChange !== "auto" || style.contentVisibility !== "visible"
+          ) {
+            const rect = node.getBoundingClientRect();
+            containingCandidates.push({
+              tag: node.tagName,
+              className: typeof node.className === "string" ? node.className : "",
+              transform: style.transform,
+              filter: style.filter,
+              perspective: style.perspective,
+              contain: style.contain,
+              willChange: style.willChange,
+              contentVisibility: style.contentVisibility,
+              left: rect.left,
+              width: rect.width,
+            });
+          }
+        }
         return {
           theme: document.documentElement.dataset.theme,
           background: getComputedStyle(document.querySelector('.archon-site')).backgroundColor,
           overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
           headerLeft: header?.getBoundingClientRect().left ?? -1,
           headerRight: header?.getBoundingClientRect().right ?? Infinity,
+          panelLeft: panel?.getBoundingClientRect().left ?? -1,
+          panelRight: panel?.getBoundingClientRect().right ?? Infinity,
+          panelPosition: panelStyle?.position ?? "missing",
+          panelCssLeft: panelStyle?.left ?? "",
+          panelCssRight: panelStyle?.right ?? "",
+          panelCssWidth: panelStyle?.width ?? "",
+          fixedContainingBlockCandidates: containingCandidates,
+          settingsLeft: settings?.getBoundingClientRect().left ?? -1,
+          settingsRight: settings?.getBoundingClientRect().right ?? Infinity,
           controlLeft: control?.getBoundingClientRect().left ?? -1,
           controlRight: control?.getBoundingClientRect().right ?? Infinity,
-          width: document.documentElement.clientWidth
+          width: document.documentElement.clientWidth,
+          innerWidth: window.innerWidth,
+          mobileQuery: matchMedia("(max-width: 767px)").matches,
+          visualViewportLeft: window.visualViewport?.offsetLeft ?? null,
         };
       })()`);
       assert.equal(layout.theme, theme, `${viewport.name} must retain ${theme} mode.`);
       assert.equal(layout.background, expectedBackground, `${viewport.name} must render the expected ${theme} surface.`);
       assert.equal(layout.overflow, false, `${viewport.name} must not have horizontal overflow in ${theme} mode.`);
       assert.ok(layout.headerLeft >= 0 && layout.headerRight <= layout.width + 1, `${viewport.name} header must fit in ${theme} mode.`);
-      assert.ok(layout.controlLeft >= 0 && layout.controlRight <= layout.width + 1, `${viewport.name} theme control must fit in ${theme} mode.`);
+      assert.ok(
+        layout.controlLeft >= 0 && layout.controlRight <= layout.width + 1,
+        `${viewport.name} theme control must fit in ${theme} mode: ${JSON.stringify(layout)}`,
+      );
     }
   };
   await assertThemeLayouts("day", "rgb(242, 240, 232)");

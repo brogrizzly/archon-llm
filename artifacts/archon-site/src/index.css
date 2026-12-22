@@ -1362,7 +1362,7 @@ footer { border-top: 1px solid var(--c64-light-blue); }
 
 @media (max-width: 767px) {
   .site-header {
-    padding-top: max(.45rem, env(safe-area-inset-top));
+    padding-top: max(8px, env(safe-area-inset-top));
     padding-bottom: .45rem;
   }
   .site-header-research-nav {
@@ -1878,6 +1878,25 @@ html[data-theme="red-relief"][data-high-contrast="high"] .archon-site {
     gap: 0.22rem;
     padding-inline: 0.36rem;
     font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (min-width: 768px) and (max-width: 950px) {
+  .accessibility-settings-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: auto;
+    right: max(8px, env(safe-area-inset-right));
+    width: min(23rem, calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
+
+  .site-theme-toggle {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .site-theme-toggle label {
+    min-width: 0;
   }
 }
 

@@ -387,7 +387,7 @@ export function AccessibilitySettings() {
     <details
       ref={detailsRef}
       id="accessibility-settings"
-      className="accessibility-settings relative"
+      className="accessibility-settings"
       onKeyDown={(event) => {
         if (event.key === "Escape" && detailsRef.current?.open) {
           event.preventDefault();
