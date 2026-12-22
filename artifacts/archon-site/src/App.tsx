@@ -1101,7 +1101,7 @@ function ResearchPage() {
             <a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}data/2026-12-22-portal-readability-stabilization.sha256`}>Verify its SHA-256 manifest</a>
           </p>
           <p className="mt-2 text-xs leading-5 text-morgan-muted">
-            Preview only: no model demo, training, network weight download, push, or publication ran. Physical iPhone, VoiceOver, actual browser zoom, and offline cold-start checks remain unverified.
+            Preview only: no AMC training, website model demo, or network weight download ran; no push or publication occurred. Physical iPhone, VoiceOver, actual browser zoom, and offline cold-start checks remain unverified.
           </p>
         </section>
         <section
