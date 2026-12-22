@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 
 export type SiteLanguage = "en-US" | "en-GB" | "es" | "fr" | "ja" | "ko" | "uk";
 export type MathDisplay = "equation" | "words";
@@ -337,8 +338,10 @@ export function useAccessibilityPreferences() {
   return value;
 }
 
-export function AccessibilitySettings() {
+export function AccessibilitySettings({ portalRoot = null }: { portalRoot?: HTMLElement | null }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const {
     language,
     mathDisplay,
@@ -353,21 +356,35 @@ export function AccessibilitySettings() {
     setTheme,
   } = useAccessibilityPreferences();
   const text = labels[language];
+  const closeSettings = () => {
+    setSettingsOpen(false);
+    detailsRef.current?.querySelector("summary")?.focus();
+  };
   useEffect(() => {
     const closeOutside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !detailsRef.current?.contains(event.target)) {
-        detailsRef.current?.removeAttribute("open");
-      }
+      if (!(event.target instanceof Node)) return;
+      if (detailsRef.current?.contains(event.target) || panelRef.current?.contains(event.target)) return;
+      setSettingsOpen(false);
     };
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
 
   useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !settingsOpen) return;
+      event.preventDefault();
+      closeSettings();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [settingsOpen]);
+
+  useEffect(() => {
     let focusFrame = 0;
     const openFromHash = () => {
       if (window.location.hash === "#accessibility-settings") {
-        detailsRef.current?.setAttribute("open", "");
+        setSettingsOpen(true);
         window.cancelAnimationFrame(focusFrame);
         focusFrame = window.requestAnimationFrame(() => {
           detailsRef.current?.querySelector("summary")?.focus();
@@ -382,130 +399,137 @@ export function AccessibilitySettings() {
     };
   }, []);
 
+  const panel = (
+    <div
+      ref={panelRef}
+      id="accessibility-settings-panel"
+      className="accessibility-settings-panel"
+      aria-label={text.title}
+      hidden={!settingsOpen}
+    >
+      <h2 className="font-semibold">{text.title}</h2>
+      <fieldset className="site-theme-toggle" aria-label={text.theme} data-testid="site-theme-toggle">
+        <legend>{text.theme}</legend>
+        <label className={resolvedTheme === "day" ? "is-selected" : ""}>
+          <input
+            type="radio"
+            name="archon-color-theme"
+            value="day"
+            checked={resolvedTheme === "day"}
+            onChange={() => setTheme("day")}
+            onClick={() => setTheme("day")}
+            aria-label={text.day}
+            data-testid="theme-day"
+          />
+          <span>{text.day}</span>
+        </label>
+        <label className={resolvedTheme === "low-glare" ? "is-selected" : ""}>
+          <input
+            type="radio"
+            name="archon-color-theme"
+            value="low-glare"
+            checked={resolvedTheme === "low-glare"}
+            onChange={() => setTheme("low-glare")}
+            onClick={() => setTheme("low-glare")}
+            aria-label={text.lowGlare}
+            data-testid="theme-low-glare"
+          />
+          <span>{text.lowGlare}</span>
+        </label>
+        <label className={resolvedTheme === "red-relief" ? "is-selected" : ""}>
+          <input
+            type="radio"
+            name="archon-color-theme"
+            value="red-relief"
+            checked={resolvedTheme === "red-relief"}
+            onChange={() => setTheme("red-relief")}
+            onClick={() => setTheme("red-relief")}
+            aria-label={text.redRelief}
+            data-testid="theme-red-relief"
+          />
+          <span>{text.redRelief}</span>
+        </label>
+      </fieldset>
+      <label className="accessibility-field" htmlFor="site-language">
+        <span>{text.language}</span>
+        <select
+          id="site-language"
+          value={language}
+          onChange={(event) => setLanguage(event.currentTarget.value as SiteLanguage)}
+        >
+          <option value="en-US" lang="en-US">English (US)</option>
+          <option value="en-GB" lang="en-GB">English (UK · metric)</option>
+          <option value="es" lang="es">Español</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="ja" lang="ja">日本語</option>
+          <option value="ko" lang="ko">한국어</option>
+          <option value="uk" lang="uk">Українська</option>
+        </select>
+      </label>
+      <label className="accessibility-field" htmlFor="site-math-display">
+        <span>{text.math}</span>
+        <select
+          id="site-math-display"
+          value={mathDisplay}
+          onChange={(event) => setMathDisplay(event.currentTarget.value as MathDisplay)}
+        >
+          <option value="equation">{text.equation}</option>
+          <option value="words">{text.words}</option>
+        </select>
+      </label>
+      <label className="accessibility-field" htmlFor="site-text-size">
+        <span>{text.textSize}</span>
+        <select
+          id="site-text-size"
+          value={largeText ? "large" : "standard"}
+          onChange={(event) => setLargeText(event.currentTarget.value === "large")}
+        >
+          <option value="standard">{text.standard}</option>
+          <option value="large">{text.large}</option>
+        </select>
+      </label>
+      <label className="accessibility-checkbox" htmlFor="site-high-contrast">
+        <input
+          id="site-high-contrast"
+          type="checkbox"
+          checked={highContrast}
+          onChange={(event) => setHighContrast(event.currentTarget.checked)}
+        />
+        <span>{text.contrast}</span>
+      </label>
+      <div className="accessibility-help">
+        <p>{text.screenReader}</p>
+        <p>{text.deaf}</p>
+        <p>{text.scope}</p>
+      </div>
+    </div>
+  );
+
   return (
     <div className="accessibility-settings-group">
-    <details
-      ref={detailsRef}
-      id="accessibility-settings"
-      className="accessibility-settings"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && detailsRef.current?.open) {
-          event.preventDefault();
-          detailsRef.current.open = false;
-          detailsRef.current.querySelector("summary")?.focus();
-        }
-      }}
-    >
-      <summary
-        className="accessibility-settings-trigger"
-        aria-label={
-          language === "en-US" || language === "en-GB"
-            ? "Aa Access · text, contrast, and math"
-            : `${text.short} — ${text.open}`
-        }
-        data-testid="button-accessibility-settings"
+      <details
+        ref={detailsRef}
+        id="accessibility-settings"
+        className="accessibility-settings"
+        open={settingsOpen}
+        onToggle={(event) => setSettingsOpen(event.currentTarget.open)}
       >
-        <span aria-hidden="true">Aa</span>
-        <span>{text.short}</span>
-      </summary>
-      <div className="accessibility-settings-panel" aria-label={text.title}>
-        <h2 className="font-semibold">{text.title}</h2>
-        <fieldset className="site-theme-toggle" aria-label={text.theme} data-testid="site-theme-toggle">
-          <legend>{text.theme}</legend>
-          <label className={resolvedTheme === "day" ? "is-selected" : ""}>
-            <input
-              type="radio"
-              name="archon-color-theme"
-              value="day"
-              checked={resolvedTheme === "day"}
-              onChange={() => setTheme("day")}
-              onClick={() => setTheme("day")}
-              aria-label={text.day}
-              data-testid="theme-day"
-            />
-            <span>{text.day}</span>
-          </label>
-          <label className={resolvedTheme === "low-glare" ? "is-selected" : ""}>
-            <input
-              type="radio"
-              name="archon-color-theme"
-              value="low-glare"
-              checked={resolvedTheme === "low-glare"}
-              onChange={() => setTheme("low-glare")}
-              onClick={() => setTheme("low-glare")}
-              aria-label={text.lowGlare}
-              data-testid="theme-low-glare"
-            />
-            <span>{text.lowGlare}</span>
-          </label>
-          <label className={resolvedTheme === "red-relief" ? "is-selected" : ""}>
-            <input
-              type="radio"
-              name="archon-color-theme"
-              value="red-relief"
-              checked={resolvedTheme === "red-relief"}
-              onChange={() => setTheme("red-relief")}
-              onClick={() => setTheme("red-relief")}
-              aria-label={text.redRelief}
-              data-testid="theme-red-relief"
-            />
-            <span>{text.redRelief}</span>
-          </label>
-        </fieldset>
-        <label className="accessibility-field" htmlFor="site-language">
-          <span>{text.language}</span>
-          <select
-            id="site-language"
-            value={language}
-            onChange={(event) => setLanguage(event.currentTarget.value as SiteLanguage)}
-          >
-            <option value="en-US" lang="en-US">English (US)</option>
-            <option value="en-GB" lang="en-GB">English (UK · metric)</option>
-            <option value="es" lang="es">Español</option>
-            <option value="fr" lang="fr">Français</option>
-            <option value="ja" lang="ja">日本語</option>
-            <option value="ko" lang="ko">한국어</option>
-            <option value="uk" lang="uk">Українська</option>
-          </select>
-        </label>
-        <label className="accessibility-field" htmlFor="site-math-display">
-          <span>{text.math}</span>
-          <select
-            id="site-math-display"
-            value={mathDisplay}
-            onChange={(event) => setMathDisplay(event.currentTarget.value as MathDisplay)}
-          >
-            <option value="equation">{text.equation}</option>
-            <option value="words">{text.words}</option>
-          </select>
-        </label>
-        <label className="accessibility-field" htmlFor="site-text-size">
-          <span>{text.textSize}</span>
-          <select
-            id="site-text-size"
-            value={largeText ? "large" : "standard"}
-            onChange={(event) => setLargeText(event.currentTarget.value === "large")}
-          >
-            <option value="standard">{text.standard}</option>
-            <option value="large">{text.large}</option>
-          </select>
-        </label>
-        <label className="accessibility-checkbox" htmlFor="site-high-contrast">
-          <input
-            id="site-high-contrast"
-            type="checkbox"
-            checked={highContrast}
-            onChange={(event) => setHighContrast(event.currentTarget.checked)}
-          />
-          <span>{text.contrast}</span>
-        </label>
-        <div className="accessibility-help">
-          <p>{text.screenReader}</p>
-          <p>{text.deaf}</p>
-          <p>{text.scope}</p>
-        </div>
-      </div>
-    </details>
+        <summary
+          className="accessibility-settings-trigger"
+          aria-label={
+            language === "en-US" || language === "en-GB"
+              ? "Aa Access · text, contrast, and math"
+              : `${text.short} — ${text.open}`
+          }
+          aria-controls="accessibility-settings-panel"
+          aria-expanded={settingsOpen}
+          data-testid="button-accessibility-settings"
+        >
+          <span aria-hidden="true">Aa</span>
+          <span>{text.short}</span>
+        </summary>
+      </details>
+      {portalRoot ? createPortal(panel, portalRoot) : panel}
     </div>
   );
 }

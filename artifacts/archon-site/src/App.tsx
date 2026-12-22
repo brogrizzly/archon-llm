@@ -550,6 +550,7 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
   const routeText = siteRouteCopy[language];
   const currentPageLabel = currentPage;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accessibilityPortalRoot, setAccessibilityPortalRoot] = useState<HTMLDivElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
 
@@ -600,7 +601,8 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
         {links}
       </nav>
       <SiteSearch />
-      <AccessibilitySettings />
+      <AccessibilitySettings portalRoot={accessibilityPortalRoot} />
+      <div className="portal-accessibility-overlay-root" ref={setAccessibilityPortalRoot} />
       <button
         ref={menuButtonRef}
         className="portal-menu-toggle"
@@ -2581,6 +2583,7 @@ function AppContent() {
     typeof window !== "undefined" &&
     ["#public-demo", "#evidence-pilot"].includes(window.location.hash),
   );
+  const [legacyAccessibilityPortalRoot, setLegacyAccessibilityPortalRoot] = useState<HTMLDivElement | null>(null);
   const localDemoSentinel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     performance.mark("archon-app-ready");
@@ -2887,8 +2890,9 @@ function AppContent() {
           <SiteSearch />
         </nav>
         <div className="order-2 ml-auto flex shrink-0 items-center gap-2">
-          <AccessibilitySettings />
+          <AccessibilitySettings portalRoot={legacyAccessibilityPortalRoot} />
         </div>
+        <div className="portal-accessibility-overlay-root" ref={setLegacyAccessibilityPortalRoot} />
       </header>
 
       <main id="main" tabIndex={-1}>

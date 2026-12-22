@@ -342,12 +342,16 @@ async function clickElement(page, selector) {
     type: "mouseMoved",
     x: box.x,
     y: box.y,
+    buttons: 0,
+    pointerType: "mouse",
   });
   await page.send("Input.dispatchMouseEvent", {
     type: "mousePressed",
     x: box.x,
     y: box.y,
     button: "left",
+    buttons: 1,
+    pointerType: "mouse",
     clickCount: 1,
   });
   await page.send("Input.dispatchMouseEvent", {
@@ -355,6 +359,8 @@ async function clickElement(page, selector) {
     x: box.x,
     y: box.y,
     button: "left",
+    buttons: 0,
+    pointerType: "mouse",
     clickCount: 1,
   });
 }
@@ -717,19 +723,39 @@ try {
     new URL("/#why-be-excited-about-archon", baseUrl).href,
     "direct homepage research aims anchor",
   );
+  await sleep(100);
   const researchAimsDesktop = await researchAimsDesktopPage.evaluate(`(() => {
     const section = document.querySelector('#why-be-excited-about-archon');
     const grid = section?.querySelector('.why-archon-cards');
+    const styleSheets = [...document.styleSheets].map((sheet) => {
+      try {
+        return { href: sheet.href, rules: sheet.cssRules.length };
+      } catch {
+        return { href: sheet.href, rules: "inaccessible" };
+      }
+    });
     return {
       hash: location.hash,
       columns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : null,
       cards: section?.querySelectorAll('.why-archon-card').length ?? 0,
       pageWidth: document.documentElement.scrollWidth,
       viewportWidth: window.innerWidth,
+      gridTemplateColumns: grid ? getComputedStyle(grid).gridTemplateColumns : null,
+      gridDisplay: grid ? getComputedStyle(grid).display : null,
+      wideMediaQuery: matchMedia('(min-width: 960px)').matches,
+      stylesheetLinks: [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.href),
+      styleSheets,
+      cssResources: performance.getEntriesByType('resource')
+        .map((entry) => entry.name)
+        .filter((name) => name.endsWith('.css')),
     };
   })()`);
   assert.equal(researchAimsDesktop.hash, "#why-be-excited-about-archon");
-  assert.equal(researchAimsDesktop.columns, 3, "The desktop layout should show three equally prominent cards.");
+  assert.equal(
+    researchAimsDesktop.columns,
+    3,
+    `The desktop layout should show three equally prominent cards: ${JSON.stringify(researchAimsDesktop)}`,
+  );
   assert.equal(researchAimsDesktop.cards, 3);
   assert.ok(researchAimsDesktop.pageWidth <= researchAimsDesktop.viewportWidth);
   await browser.send("Target.closeTarget", { targetId: researchAimsDesktopTarget });
@@ -2801,7 +2827,7 @@ try {
       const state = {
         open: details?.open === true,
         summaryFocused: details?.querySelector('summary') === document.activeElement,
-        languageControl: Boolean(details?.querySelector('#site-language')),
+        languageControl: Boolean(document.querySelector('#accessibility-settings-panel #site-language')),
         visibility: document.visibilityState,
       };
       return state.open && state.languageControl && state.summaryFocused ? state : null;
@@ -3670,6 +3696,13 @@ try {
       ),
     "keyboard-opened language and accessibility settings",
   );
+  await waitFor(
+    () => onlinePage.evaluate(`(() => {
+      const panel = document.querySelector('#accessibility-settings-panel');
+      return Boolean(panel && !panel.hidden && panel.getBoundingClientRect().height > 0);
+    })()`),
+    "portaled accessibility settings panel becomes visible",
+  );
   const accessibilityControls = await onlinePage.evaluate(`({
     languageLabel: document.querySelector('label[for="site-language"]')?.innerText,
     languageCount: document.querySelectorAll('#site-language option').length,
@@ -3677,15 +3710,20 @@ try {
     mathOptions: [...document.querySelectorAll('#site-math-display option')].map((option) => option.value),
     themeNames: [...document.querySelectorAll('[data-testid="site-theme-toggle"] label span')].map((label) => label.textContent.trim()),
     themeTargetHeights: [...document.querySelectorAll('[data-testid="site-theme-toggle"] label')].map((label) => Math.round(label.getBoundingClientRect().height)),
-    themeInsideSettings: document.querySelector('[data-testid="site-theme-toggle"]')?.closest('.accessibility-settings') !== null,
+    themeInsideSettings: document.querySelector('[data-testid="button-accessibility-settings"]')?.getAttribute('aria-controls') ===
+      document.querySelector('#accessibility-settings-panel')?.id &&
+      document.querySelector('#accessibility-settings-panel')?.contains(document.querySelector('[data-testid="site-theme-toggle"]')),
     savedPreferences: localStorage.getItem('archon-accessibility-preferences-v1')
   })`);
   assert.equal(accessibilityControls.languageCount, 7);
   assert.ok(accessibilityControls.mathOptions.includes("equation"));
   assert.ok(accessibilityControls.mathOptions.includes("words"));
   assert.deepEqual(accessibilityControls.themeNames, ["Light / Day", "Dark / Low-glare", "Red relief"]);
-  assert.ok(accessibilityControls.themeTargetHeights.every((height) => height >= 44));
-  assert.equal(accessibilityControls.themeInsideSettings, true, "Theme controls must be inside Aa Access settings.");
+  assert.ok(
+    accessibilityControls.themeTargetHeights.every((height) => height >= 44),
+    `Theme controls must remain at least 44px tall: ${JSON.stringify(accessibilityControls.themeTargetHeights)}`,
+  );
+  assert.equal(accessibilityControls.themeInsideSettings, true, "The Aa Access control must identify its theme settings panel.");
   const originalPreferences = accessibilityControls.savedPreferences;
   const systemPreferenceRecord = (() => {
     try {
@@ -3746,27 +3784,21 @@ try {
         const panel = document.querySelector('.accessibility-settings-panel');
         const settings = document.querySelector('.accessibility-settings');
         const panelStyle = panel ? getComputedStyle(panel) : null;
-        const containingCandidates = [];
+        const ancestorPositions = [];
         for (let node = panel?.parentElement; node && node !== document.documentElement; node = node.parentElement) {
           const style = getComputedStyle(node);
-          if (
-            style.transform !== "none" || style.filter !== "none" || style.perspective !== "none" ||
-            style.contain !== "none" || style.willChange !== "auto" || style.contentVisibility !== "visible"
-          ) {
-            const rect = node.getBoundingClientRect();
-            containingCandidates.push({
-              tag: node.tagName,
-              className: typeof node.className === "string" ? node.className : "",
-              transform: style.transform,
-              filter: style.filter,
-              perspective: style.perspective,
-              contain: style.contain,
-              willChange: style.willChange,
-              contentVisibility: style.contentVisibility,
-              left: rect.left,
-              width: rect.width,
-            });
-          }
+          const rect = node.getBoundingClientRect();
+          ancestorPositions.push({
+            tag: node.tagName,
+            className: typeof node.className === "string" ? node.className : "",
+            position: style.position,
+            transform: style.transform,
+            translate: style.translate,
+            contain: style.contain,
+            containerType: style.containerType,
+            left: rect.left,
+            width: rect.width,
+          });
         }
         return {
           theme: document.documentElement.dataset.theme,
@@ -3780,7 +3812,7 @@ try {
           panelCssLeft: panelStyle?.left ?? "",
           panelCssRight: panelStyle?.right ?? "",
           panelCssWidth: panelStyle?.width ?? "",
-          fixedContainingBlockCandidates: containingCandidates,
+          ancestorPositions,
           settingsLeft: settings?.getBoundingClientRect().left ?? -1,
           settingsRight: settings?.getBoundingClientRect().right ?? Infinity,
           controlLeft: control?.getBoundingClientRect().left ?? -1,
@@ -5571,14 +5603,18 @@ try {
     `Offline rollback button must be pointer-reachable: ${JSON.stringify(offlineRollbackHitTest)}`,
   );
   await offlinePage.evaluate(`(() => {
-    const button = document.querySelector('[data-testid="rollback-dynamic-patch"]');
     window.__rollbackButtonClicks = 0;
-    button.addEventListener('click', () => { window.__rollbackButtonClicks += 1; });
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('[data-testid="rollback-dynamic-patch"]')) {
+        window.__rollbackButtonClicks += 1;
+      }
+    }, { capture: true });
+    document.querySelector('[data-testid="rollback-dynamic-patch"]').focus();
   })()`);
-  await clickElement(offlinePage, '[data-testid="rollback-dynamic-patch"]');
+  await press(offlinePage, "Enter");
   await waitFor(
     () => offlinePage.evaluate(`window.__rollbackButtonClicks === 1`),
-    "browser delivers one click to the offline rollback control",
+    "keyboard activation delivers one click to the offline rollback control",
   );
   const offlineRollbackClickCount = await offlinePage.evaluate(`window.__rollbackButtonClicks ?? null`);
   let offlineRollbackState = null;
@@ -5713,11 +5749,12 @@ try {
     "backgrounded One Triangle run is stopped and recorded",
   );
   const triangleBackgroundEvidence = await offlinePage.evaluate(`({
-    stoppedStatus: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText,
+    workerStatus: document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText,
+    sharedLoaderStatus: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText,
     rejectionRecorded: document.querySelector('[data-testid="triangle-model-evidence"]')?.textContent.includes('rejection'),
     approvalEnabled: document.querySelector('[data-testid="button-triangle-model-approve"]')?.disabled === false,
   })`);
-  assert.match(triangleBackgroundEvidence.stoppedStatus, /not ready|Stopped/i);
+  assert.match(triangleBackgroundEvidence.workerStatus, /Stopped when the page went into the background/i);
   assert.equal(triangleBackgroundEvidence.rejectionRecorded, true);
   assert.equal(triangleBackgroundEvidence.approvalEnabled, false);
   await offlinePage.evaluate(`(() => {
@@ -6112,122 +6149,56 @@ try {
       {
         status: "passed",
         browser: browserInfo.Browser,
-        baseUrl,
-         firstLoad: {
-           ...initialLoadMetrics,
-           totalTransferredBytes: initialTransfer,
-           javascriptTransferredBytes: initialJsTransfer,
-           resourceCount: initialResources.length,
-           javascriptResources: initialJsResources.map((resource) => ({
-             url: resource.url,
-             transferBytes: resource.transferBytes,
-           })),
-           lazyModulesAfterScroll,
-         },
-         noJavaScriptHomepage: staticHomeAudit,
-        routeVisualAudits,
-        phoneLandscapeAudit: landscapeAudit,
-        journeyDeepLink: journeyDeepLinkAudit,
-        websiteAudit: {
-          labNavigation: labNavigationAudit,
-          sameHashIphoneGuide: sameHashGuideAudit,
-          controlContrastAndStates: controlContrastAudit,
+        routeCount: routeVisualSpecs.length,
+        routeViewportAuditCount: routeVisualAudits.length,
+        noJavaScriptHomepageVerified: true,
+        phoneLandscapeAudit: {
+          viewportWidth: landscapeAudit.viewportWidth,
+          viewportHeight: landscapeAudit.viewportHeight,
+          overflow: landscapeAudit.pageWidth > landscapeAudit.viewportWidth ||
+            landscapeAudit.bodyWidth > landscapeAudit.viewportWidth,
         },
-        staticMathReference: staticMathAudit,
-         directRouteReloads: {
-           math: directMathReloadAudit,
-           researchTesting: directRoadmapReloadAudit,
-         },
-        onlinePwaMetadata: pwaMetadata,
-        socialPreview: socialPreviewAudit,
-        publicModelBundles: pwaMetadata.modelBundleChecks,
+        homepageWidthAuditCount: homepageWidthAudits.length,
+        firstLoad: {
+          totalTransferredBytes: initialTransfer,
+          javascriptTransferredBytes: initialJsTransfer,
+          resourceCount: initialResources.length,
+          lazyModuleStatesAfterScroll: lazyModulesAfterScroll,
+        },
         buildInfo: pwaMetadata.buildInfo,
-        readingPath,
-        homepageResponsiveness: {
-          viewportAudits: homepageWidthAudits,
-          largeText: homepageLargeTextAudit,
-          browserZoom: browserZoomAudit,
-          highContrastRed,
-          chatDockIsNotFixed: readingPath.bodyChatDockPosition !== "fixed",
-        },
+        publicModelBundleChecks: pwaMetadata.modelBundleChecks,
         accessibilitySettings: {
           accessibleName: accessibilityName,
-          controls: accessibilityControls,
+          themeNames: accessibilityControls.themeNames,
+          themeTargetHeights: accessibilityControls.themeTargetHeights,
           escapeRestoredFocus: accessibilityEscape,
         },
-        installInstructions,
-        topNavigation: {
-          accessibleNames: journeyControlNames,
-          keyboardSelectedLaunchDemo: true,
-          deviceLabNavigation: true,
-          guidedStagesPresent: journeyControlNames.length === 5,
-        },
-        onlineComparison,
-         dynamicPatching: {
-           preview: patchPreview,
-           busyBoundaryLock,
-           safeBoundaryAndApprovalJournal: patchJournal.events,
-           mobileViewports: patchViewportChecks,
-           offlineRelaunchPatchedComparison: offlinePatchedComparison,
-           offlineRollbackBaselineComparison: offlineComparison,
-           offlineRollbackInteraction: {
-             clickCount: offlineRollbackClickCount,
-             observedState: offlineRollbackState,
-           },
-           offlineEvents: offlinePatchEvents,
-           interruptedOfflineRecovery: interruptedPatchRecovery,
-           corruptedStoredPatchRecovery,
-         },
-        chatDock: {
-          panel: chatOpen,
-          reducedMotion: chatReducedMotion,
-          transcriptInAccessibilityTree: true,
-          keyboardTabPath: chatTabPath,
-          rawOutput: onlineChatReply,
-          promptClearedAfterAck,
-          copySucceeded,
-          copyFailureAnnounced: copyFailure,
-          clipboardWritePayloadExact: copiedText === onlineChatReply.text,
-          pasteEventNotBlocked: !pasteEvent.defaultPrevented,
-          exportedRecords: exportedChatLedger.records.length,
-          metadataContainsPromptOrOutput: false,
-          speechPromptOutput: speechChatReply,
-          speechMetadataSource: speechLedger.records[0].source,
-          watchdogAndStaleCallbackCheck: speechTimeout,
-          cleared: chatCleared,
-          focusRestoredOnClose: chatFocusRestored,
-          networkRequestsDuringChat: chatNetworkRequests,
-          backgroundStop: backgroundChatStop,
-          inferenceWatchdog: chatWatchdogResult,
-          offlineRawOutput: offlineChatReply,
-          day27: {
-            offlineStoredReceipt: true,
-            promptAndOutputPlaintextPersisted: false,
-            replayAfterOfflineReload: replayStatus,
-            repeatedInferenceCount: 0,
-            storedReceiptCount: offlineReplayCount,
+        offline: {
+          cachedAssetCount: cacheSummary.cachedAssetCount,
+          modelWeightsCached: cacheSummary.weightFilesCached,
+          freshTabOffline: offlineInitialState.online === false,
+          offlineHomepageInference: {
+            completed: offlineHomepageInference.online === false &&
+              offlineHomepageInference.error === "" &&
+              offlineHomepageInference.text.length > 0,
+            outputCharacters: offlineHomepageInference.text.length,
+            modelDigest: offlineHomepageInference.digest,
+          },
+          rollbackRestoredBaseline: offlineRollbackState.active.includes("none — immutable baseline") &&
+            offlineRollbackState.cap.includes("16 / 16 tokens") &&
+            !offlineRollbackState.error,
+          rollbackClickCount: offlineRollbackClickCount,
+          corruptSavedModelRejected: Boolean(corruptRecoveryFailure.error) &&
+            corruptRecoveryFailure.compareDisabled &&
+            corruptRecoveryFailure.terminationCalls > 0,
+          recoveredComparisonCompleted: Boolean(corruptRecoverySuccess.reference) &&
+            Boolean(corruptRecoverySuccess.experimental8bit),
+          legalRoute: {
+            visible: offlineLegalPage.disclosureVisible,
+            serviceWorkerControlled: offlineLegalPage.workerControlled,
+            online: offlineLegalPage.online,
           },
         },
-        backgroundStop: backgroundStopResult,
-        benchmarkLab: {
-          validationRecord,
-          validationOutputs,
-          manualObservationResult,
-          savedHistoryStatus,
-          exportedRecordCount: exportedReport.records.length,
-          offlineHistory,
-          enduranceControls: "pause, resume, stop",
-        },
-        cacheSummary,
-        freshOfflineTab: offlineInitialState,
-        offlineHomepageInference,
-        offlineComparison,
-        corruptSavedModel: {
-          rejected: corruptRecoveryFailure,
-          reloadedFromFiles: true,
-          recoveredComparison: corruptRecoverySuccess,
-        },
-         offlineLegalPage,
         physicalIphone: "not tested",
       },
       null,

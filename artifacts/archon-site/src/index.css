@@ -383,6 +383,7 @@ html[data-high-contrast="high"] {
   color: var(--morgan-ink);
   box-shadow: 0 12px 28px rgb(0 0 0 / 0.45);
 }
+.accessibility-settings-panel[hidden] { display: none; }
 
 .accessibility-field {
   display: grid;
@@ -1823,6 +1824,10 @@ html[data-theme="red-relief"][data-high-contrast="high"] .archon-site {
   justify-content: flex-end;
   gap: 0.5rem;
   min-width: 0;
+}
+
+.portal-accessibility-overlay-root {
+  display: contents;
 }
 
 .site-theme-toggle {

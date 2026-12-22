@@ -463,9 +463,18 @@ const mobileHitTargetExpression = `(() => {
   const settingsOpened = await evaluate(`(() => {
     const details = document.getElementById("accessibility-settings");
     details.querySelector("summary").click();
-    return details.open && details.querySelectorAll('input[type="radio"][name="archon-color-theme"]').length === 3;
+    return details.open &&
+      document.querySelectorAll('#accessibility-settings-panel input[type="radio"][name="archon-color-theme"]').length === 3;
   })()`);
   assert.equal(settingsOpened, true, "Accessible settings must expose all three theme choices.");
+  const settingsPanelVisible = await waitFor(
+    () => evaluate(`(() => {
+      const panel = document.querySelector("#accessibility-settings-panel");
+      return Boolean(panel && !panel.hidden && panel.getBoundingClientRect().height > 0);
+    })()`),
+    "visible Accessible settings panel",
+  );
+  assert.equal(settingsPanelVisible, true);
   await evaluate(`document.querySelector('[data-testid="theme-day"]').click()`);
   await evaluate(`document.querySelector('[data-testid="theme-day"]').focus()`);
   await sleep(50);
