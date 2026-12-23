@@ -931,7 +931,7 @@ w = min(1, N_eff / N_req) × V</pre>
           <p class="eyebrow">11A / Battery is truth · 22 December 2026</p>
           <h2 id="efficiency-standard-title">How much energy buys a correct answer?</h2>
           <span class="status-tag">Archon Efficiency Standard v0.1 · Proposed test</span>
-          <p>This is a proposed research method, not a validated or external standard. Imagine two phones solving the same ten problems. One uses less energy but gets more answers wrong. First set the accuracy you require. Then compare the energy each qualifying system spends per correct answer, counting every retry.</p>
+          <p>This is a proposed research method, not a validated or external standard. Imagine two phones solving the same ten problems. One uses less energy but gets more answers wrong. Which would you choose? First set the accuracy you require. Then compare the energy each qualifying system spends per correct answer, including every failed attempt.</p>
         </header>
         <div class="part">
           <h3>Count the work, including retries</h3>
@@ -951,7 +951,7 @@ w = min(1, N_eff / N_req) × V</pre>
           </details>
           <details>
             <summary>How to run a fair test</summary>
-            <p>Fix the unseen tasks, scoring rules, retry limits and quality threshold before testing. Compare deterministic MathCore alone, Archon F32, native INT8 when available, Archon with MathCore validation, and a comparable cloud service where each can do the task.</p>
+            <p>Test whether Archon reduces joules per correct answer at the required quality. Fix the unseen tasks, scoring rules, retry limits and quality threshold before testing. Compare deterministic MathCore alone, Archon F32, native INT8 when available, Archon with MathCore validation, and a comparable cloud service where each can do the task.</p>
             <p>Repeat on the same phone under quiet, everyday and heavy loads. Record brightness, audio, starting temperature, model version, settings and whether loading is included. Repeat across devices and seeds. Report accuracy, elapsed seconds per correct answer, peak memory, battery drain, sustained slowdown and variation across runs.</p>
             <p>Keep the measurement boundary consistent. A phone meter misses the cloud server. Without comparable network and server measurements, label the result phone-only. Publish the protocol, raw readings, uncertainty and failures so others can repeat the test.</p>
           </details>

@@ -2868,10 +2868,10 @@ function AppContent() {
             <p className="home-subtitle" data-testid="home-subtitle">{presentation.subtitle}</p>
             <div className="portal-home-status" aria-label="Latest research status" data-testid="home-latest-status">
               <p className="font-code text-[13px] uppercase tracking-[.14em]">Research update · 22 December 2026</p>
-              <p className="mt-1 text-sm leading-5"><strong>Battery is truth.</strong> Our proposed efficiency test counts every retry. Physical iPhone energy use and savings remain unknown.</p>
+              <p className="mt-1 text-sm leading-5"><strong>Battery is truth.</strong> Our proposed efficiency test counts every retry. Physical iPhone energy use and savings are still unknown.</p>
               <p className="mt-2 text-sm leading-5">Joules per correct answer = (total joules − baseline joules) ÷ tasks solved correctly.</p>
               <a className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${mathReferenceUrl}#efficiency-standard`}>See the energy, efficiency gain and electricity cost formulas with examples</a>
-              <p className="font-code text-[13px] uppercase tracking-[.14em]">Latest checkpoint · 20 December 2026</p>
+              <p className="mt-3 font-code text-[13px] uppercase tracking-[.14em]">Latest checkpoint · 20 December 2026</p>
               <p className="mt-1 text-sm leading-5">Runtime-overhead work remains synthetic; AMC-001-OF-001 is proposed and unapproved. No candidate training or evaluation has run.</p>
               <a className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${evidencePageUrl}#december-20-public-portal-consolidation-v0-2`}>Read the dated checkpoint</a>
             </div>
