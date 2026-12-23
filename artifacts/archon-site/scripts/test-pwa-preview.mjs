@@ -1291,6 +1291,20 @@ try {
     () => onlinePage.evaluate(`location.pathname === '/evidence/' && Boolean(document.querySelector('[data-testid="research-testing-section"]'))`),
     "research/testing route navigation",
   );
+  await onlinePage.evaluate(`(() => {
+    const section = document.querySelector('[data-testid="direct-utf8-postmortem"]');
+    const disclosures = [];
+    for (let ancestor = section?.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      if (ancestor instanceof HTMLDetailsElement) disclosures.push(ancestor);
+    }
+    for (const disclosure of disclosures.reverse()) {
+      if (!disclosure.open) disclosure.querySelector(':scope > summary')?.click();
+    }
+  })()`);
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="direct-utf8-postmortem"]')?.innerText.includes('No causal explanation has been established')`),
+    "expanded UTF-8 evidence disclosure",
+  );
   const utf8Postmortem = await onlinePage.evaluate(`(() => {
     const section = document.querySelector('[data-testid="direct-utf8-postmortem"]');
     return {
@@ -1573,7 +1587,13 @@ try {
   assert.equal(labNavigationAudit.headerPosition, "sticky");
   assert.equal(labNavigationAudit.navPosition, "sticky");
   assert.ok(Math.abs(labNavigationAudit.measuredHeader - labNavigationAudit.actualHeader) <= 1);
-  assert.ok(labNavigationAudit.phoneGuideWidth >= labNavigationAudit.mainWidth - 2);
+  assert.ok(
+    labNavigationAudit.phoneGuideWidth >= labNavigationAudit.mainWidth - 2,
+    `The iPhone setup portal should fill the main width: ${JSON.stringify({
+      phoneGuideWidth: labNavigationAudit.phoneGuideWidth,
+      mainWidth: labNavigationAudit.mainWidth,
+    })}`,
+  );
   assert.equal(labNavigationAudit.phoneGuideInsideGrid, false);
   assert.equal(labNavigationAudit.deviceStudyRecorder, true);
   assert.equal(labNavigationAudit.trainingHistory, true);
@@ -2186,6 +2206,10 @@ try {
   );
   const staticEvidenceAudit = await staticEvidencePage.evaluate(`(() => {
     const main = document.querySelector('main#route-reading');
+    const checkpointArchive = main?.querySelector('.checkpoint-archive');
+    if (checkpointArchive && !checkpointArchive.open) {
+      checkpointArchive.querySelector(':scope > summary')?.click();
+    }
     const proposal = document.querySelector('#archon-micro-correctness-tuning-2026-12-19');
     const proposalDetails = proposal?.querySelector('details');
     if (proposalDetails) proposalDetails.open = true;
@@ -2265,6 +2289,10 @@ try {
   );
   const staticLabsAudit = await staticLabsPage.evaluate(`(() => {
     const main = document.querySelector('main#route-reading');
+    const checkpointArchive = main?.querySelector('.checkpoint-archive');
+    if (checkpointArchive && !checkpointArchive.open) {
+      checkpointArchive.querySelector(':scope > summary')?.click();
+    }
     const text = main?.innerText || '';
     return {
       caveat: text.includes('Runtime: Dequantized F32 compute · Not native INT8'),
@@ -2476,6 +2504,45 @@ try {
           );
         }
         if (spec.path === "/evidence/") {
+          const portfolioAncestorCount = await page.evaluate(`(() => {
+            const target = document.querySelector('#portfolio-test-count-details');
+            const ancestors = [];
+            for (let node = target?.parentElement; node; node = node.parentElement) {
+              if (node instanceof HTMLDetailsElement) ancestors.unshift(node);
+            }
+            return ancestors.length;
+          })()`);
+          for (let index = 0; index < portfolioAncestorCount; index += 1) {
+            const parentSummaryFocus = await page.evaluate(`(() => {
+              const target = document.querySelector('#portfolio-test-count-details');
+              const ancestors = [];
+              for (let node = target?.parentElement; node; node = node.parentElement) {
+                if (node instanceof HTMLDetailsElement) ancestors.unshift(node);
+              }
+              const ancestor = ancestors[${index}];
+              const summary = ancestor?.querySelector(':scope > summary');
+              summary?.focus();
+              return { focused: document.activeElement === summary, open: ancestor?.open ?? false };
+            })()`);
+            assert.equal(
+              parentSummaryFocus.focused,
+              true,
+              `${spec.path} disclosure ancestor ${index + 1} must be keyboard focusable.`,
+            );
+            await press(page, "Enter");
+            assert.equal(
+              await page.evaluate(`(() => {
+                const target = document.querySelector('#portfolio-test-count-details');
+                const ancestors = [];
+                for (let node = target?.parentElement; node; node = node.parentElement) {
+                  if (node instanceof HTMLDetailsElement) ancestors.unshift(node);
+                }
+                return ancestors[${index}]?.open ?? false;
+              })()`),
+              true,
+              `${spec.path} disclosure ancestor ${index + 1} must open with keyboard input.`,
+            );
+          }
           const portfolioDisclosure = await page.evaluate(`(() => {
             const section = document.querySelector('#portfolio-test-count-audit');
             const details = document.querySelector('#portfolio-test-count-details');
@@ -2501,12 +2568,26 @@ try {
           assert.equal(portfolioDisclosure.privateLinks, 0);
           assert.ok(portfolioDisclosure.sectionWidth <= portfolioDisclosure.viewportWidth + 1);
           assert.ok(portfolioDisclosure.documentWidth <= portfolioDisclosure.viewportWidth + 1);
-          const portfolioSummaryFocused = await page.evaluate(`(() => {
+          const portfolioSummaryFocusAudit = await page.evaluate(`(() => {
             const summary = document.querySelector('#portfolio-test-count-details summary');
             summary?.focus();
-            return document.activeElement === summary;
+            const rect = summary?.getBoundingClientRect();
+            const hiddenDetails = [...(summary?.parentElement?.parentElement?.closest('details') ? [summary.parentElement.parentElement.closest('details')] : [])]
+              .map((details) => ({ open: details.open, rect: details.getBoundingClientRect().toJSON() }));
+            return {
+              focused: document.activeElement === summary,
+              connected: Boolean(summary?.isConnected),
+              display: summary ? getComputedStyle(summary).display : null,
+              visibility: summary ? getComputedStyle(summary).visibility : null,
+              rect: rect?.toJSON() ?? null,
+              hiddenDetails,
+            };
           })()`);
-          assert.equal(portfolioSummaryFocused, true);
+          assert.equal(
+            portfolioSummaryFocusAudit.focused,
+            true,
+            `${spec.path} portfolio disclosure summary must be keyboard focusable: ${JSON.stringify(portfolioSummaryFocusAudit)}`,
+          );
           await press(page, "Enter");
           assert.equal(
             await page.evaluate(`document.querySelector('#portfolio-test-count-details')?.open ?? false`),
@@ -2637,9 +2718,15 @@ try {
         assert.equal(audit.hasSkipLink, true, `${spec.path} must provide a skip link.`);
         assert.equal(audit.currentPageNavigationValid, true, `${spec.path} must mark exactly one current route in each navigation list.`);
         if (javascriptEnabled) {
-          const expectedNavigationLabels = spec.path === "/legal/"
-            ? ["Home", "Learn", "Research & testing", "Device lab", "Math guide", "Support", "Research & privacy limits"]
-            : ["Home", "Learn", "Research & testing", "Device lab", "Math guide", "Support"];
+          const expectedNavigationLabels = [
+            "Home",
+            "Learn",
+            "Research & testing",
+            "Device lab",
+            "Math guide",
+            "Support",
+            "Legal",
+          ];
           assert.equal(audit.headerNavigationCount, expectedNavigationLabels.length, `${spec.path} must show the shared route links.`);
           assert.deepEqual(audit.headerNavigationLabels, expectedNavigationLabels);
           assert.equal(audit.accessLabel, "Aa Access", `${spec.path} must keep Aa Access visible.`);
@@ -2869,9 +2956,11 @@ try {
         stylesheetCount: document.querySelectorAll('link[rel="stylesheet"]').length,
         firstPartyStylesheetCount: firstPartyStylesheets.length,
         mainLandmark: Boolean(document.querySelector('main#main')),
+        checkpointArchiveInitiallyCollapsed: document.querySelector('.checkpoint-archive')?.open === false,
         heading: document.querySelector('h1')?.textContent?.trim(),
         cardIds: [...document.querySelectorAll('section.math-card')].map((card) => card.id),
         mathLabels: [...document.querySelectorAll('math')].map((math) => math.getAttribute('aria-label')?.trim() ?? ""),
+        efficiencyText: document.querySelector('#efficiency-standard')?.textContent ?? '',
       };
     })()`);
   const directMathLoad = await waitFor(
@@ -2885,6 +2974,7 @@ try {
   assert.equal(directMathLoad.stylesheetCount, 1);
   assert.equal(directMathLoad.firstPartyStylesheetCount, 1);
   assert.equal(directMathLoad.mainLandmark, true);
+  assert.equal(directMathLoad.checkpointArchiveInitiallyCollapsed, true);
   assert.deepEqual(directMathLoad.cardIds, [
     "energy",
     "thermal",
@@ -2897,8 +2987,14 @@ try {
     "state-example",
     "correlation-model",
     "resource-budget",
+    "efficiency-standard",
     "efficiency-of-intelligence",
   ]);
+  assert.ok(directMathLoad.efficiencyText.includes("Joules per correct answer"));
+  assert.ok(directMathLoad.efficiencyText.includes("Energy gain (%)"));
+  assert.ok(directMathLoad.efficiencyText.includes("Electricity cost per correct answer"));
+  assert.ok(directMathLoad.efficiencyText.includes("Synthetic example—not a device measurement."));
+  assert.ok(directMathLoad.efficiencyText.includes("US$1.50"));
   assert.equal(directMathLoad.mathLabels.length, 14);
   assert.equal(directMathLoad.mathLabels.every(Boolean), true);
   assert.equal(await staticMathPage.evaluate("Boolean(document.querySelector('#backprop-research'))"), true);
@@ -2915,7 +3011,33 @@ try {
   assert.equal(directMathReload.firstPartyStylesheetCount, 1);
   assert.deepEqual(directMathReload.cardIds, directMathLoad.cardIds);
   assert.deepEqual(directMathReload.mathLabels, directMathLoad.mathLabels);
+  assert.equal(directMathReload.efficiencyText, directMathLoad.efficiencyText);
   assert.equal(await staticMathPage.evaluate("Boolean(document.querySelector('#backprop-research'))"), true);
+  await staticMathPage.send("Page.navigate", {
+    url: new URL("/math/#efficiency-standard", baseUrl).href,
+  });
+  await waitFor(
+    () => staticMathPage.evaluate(`location.hash === "#efficiency-standard"`),
+    "no-JavaScript Math hash navigation to the efficiency standard",
+  );
+  const efficiencyAnchorAudit = await staticMathPage.evaluate(`(() => {
+    const card = document.querySelector('#efficiency-standard');
+    return {
+      hash: location.hash,
+      visible: Boolean(card && card.getBoundingClientRect().height > 0),
+      title: card?.querySelector('h2')?.textContent?.trim() ?? '',
+      text: card?.textContent ?? '',
+    };
+  })()`);
+  assert.equal(efficiencyAnchorAudit.hash, "#efficiency-standard");
+  assert.equal(efficiencyAnchorAudit.visible, true);
+  assert.equal(efficiencyAnchorAudit.title, "How much energy buys a correct answer?");
+  assert.equal(
+    await staticMathPage.evaluate(`document.querySelector('#efficiency-standard')?.closest('details')?.open ?? false`),
+    true,
+    "A no-JavaScript direct link must open the collapsed Math archive.",
+  );
+  assert.ok(efficiencyAnchorAudit.text.includes("Synthetic example—not a device measurement."));
   directMathReloadAudit = {
     url: directMathUrl,
     directNavigation: directMathLoad,
@@ -2945,6 +3067,8 @@ try {
     () =>
       staticMathPage.evaluate(`(() => {
         if (document.readyState !== 'complete') return null;
+        const checkpointArchive = document.querySelector('.checkpoint-archive');
+        if (checkpointArchive && !checkpointArchive.open) checkpointArchive.open = true;
         return {
           title: document.title,
           path: location.pathname,
@@ -2960,6 +3084,7 @@ try {
           hasStateExample: Boolean(document.querySelector('#state-example')),
           hasCorrelationProposal: Boolean(document.querySelector('#correlation-model')),
           hasResourceBudget: Boolean(document.querySelector('#resource-budget')),
+          hasEfficiencyStandard: Boolean(document.querySelector('#efficiency-standard')),
           hasBackpropResearch: Boolean(document.querySelector('#backprop-research')),
           hasResourceBudgetEquation: document.querySelector('#resource-budget')?.innerText.includes('B = (E, M, T, S, H)') ?? false,
           hasResourceBudgetUnknownHandling: document.querySelector('#resource-budget')?.innerText.includes('unknown, not zero or an estimate') ?? false,
@@ -2975,6 +3100,18 @@ try {
           has2Point5Wh: document.body.innerText.includes('2.5 Wh'),
           hasUnknownFormulaTerms: /Π/.test(document.body.innerText) &&
             /numerator(?:'s)? meaning/.test(document.body.innerText),
+          efficiencyJoulesFormula: document.querySelector('#efficiency-standard')?.innerText.includes(
+            'Joules per correct answer = (total joules − baseline joules) ÷ correctly solved tasks.'
+          ) ?? false,
+          efficiencyGainFormula: document.querySelector('#efficiency-standard')?.innerText.includes(
+            'Energy gain (%) = 100 × (1 − Archon joules per correct answer ÷ reference joules per correct answer).'
+          ) ?? false,
+          efficiencyCostFormula: document.querySelector('#efficiency-standard')?.textContent.includes(
+            'Electricity cost per correct answer = wall joules per correct answer ÷ 3,600,000 × price per kWh.'
+          ) ?? false,
+          efficiencyHypotheticalExample: document.querySelector('#efficiency-standard')?.textContent.includes(
+            'if one million correct answers each use 36 J at the wall, that is 10 kWh. At an assumed US$0.15 per kWh, the electricity costs US$1.50.'
+          ) ?? false,
           equationContrast: (() => {
             const rgb = (value) => value.match(/[\\d.]+/g)?.map(Number).slice(0, 3) ?? [];
             const luminance = (value) => {
@@ -3009,13 +3146,14 @@ try {
   assert.equal(staticMathAudit.firstPartyScriptCount, 1);
   assert.equal(staticMathAudit.stylesheetCount, 1);
   assert.equal(staticMathAudit.mainLandmark, true);
-  assert.equal(staticMathAudit.cardCount, 12);
+  assert.equal(staticMathAudit.cardCount, 13);
   assert.equal(staticMathAudit.mathCount, 14);
   assert.equal(staticMathAudit.equationRegions, 14);
   assert.equal(staticMathAudit.hasBackpropResearch, true);
   assert.equal(staticMathAudit.hasStateExample, true);
   assert.equal(staticMathAudit.hasCorrelationProposal, true);
   assert.equal(staticMathAudit.hasResourceBudget, true);
+  assert.equal(staticMathAudit.hasEfficiencyStandard, true);
   assert.equal(staticMathAudit.hasResourceBudgetEquation, true);
   assert.equal(staticMathAudit.hasResourceBudgetUnknownHandling, true);
   assert.equal(staticMathAudit.hasResourceBudgetThermalProxy, true);
@@ -3028,6 +3166,35 @@ try {
   assert.equal(staticMathAudit.hasEvidenceLedger, true);
   assert.equal(staticMathAudit.has2Point5Wh, true);
   assert.equal(staticMathAudit.hasUnknownFormulaTerms, true);
+  assert.equal(staticMathAudit.efficiencyJoulesFormula, true);
+  assert.equal(staticMathAudit.efficiencyGainFormula, true);
+  assert.equal(staticMathAudit.efficiencyCostFormula, true);
+  assert.equal(staticMathAudit.efficiencyHypotheticalExample, true);
+  const electricityExampleDisclosure = await staticMathPage.evaluate(`(() => {
+    const details = [...(document.querySelector('#efficiency-standard')?.querySelectorAll('details') ?? [])];
+    const target = details[2];
+    const summary = target?.querySelector('summary');
+    summary?.focus();
+    return {
+      found: Boolean(target),
+      focused: document.activeElement === summary,
+      openBefore: target?.open ?? false,
+    };
+  })()`);
+  assert.equal(electricityExampleDisclosure.found, true);
+  assert.equal(electricityExampleDisclosure.focused, true);
+  assert.equal(electricityExampleDisclosure.openBefore, false);
+  await press(staticMathPage, "Enter");
+  const openedElectricityExample = await staticMathPage.evaluate(`(() => {
+    const details = [...(document.querySelector('#efficiency-standard')?.querySelectorAll('details') ?? [])];
+    return {
+      open: details[2]?.open ?? false,
+      text: details[2]?.innerText ?? '',
+    };
+  })()`);
+  assert.equal(openedElectricityExample.open, true);
+  assert.ok(openedElectricityExample.text.includes("Electricity cost per correct answer"));
+  assert.ok(openedElectricityExample.text.includes("US$1.50"));
   assert.ok(
     Object.values(staticMathAudit.equationContrast).every((ratio) => ratio >= 4.5),
     `Math variable/text contrast must meet WCAG AA; measured ${JSON.stringify(staticMathAudit.equationContrast)}`,
@@ -3444,7 +3611,15 @@ try {
   assert.equal(readingPath.subtitle, "Small enough to run. Open enough to verify. Rigorous enough to test.");
   assert.equal(readingPath.researchQuestion, undefined);
   assert.equal(readingPath.researchHypothesis, undefined);
-  assert.equal(readingPath.links.length, 6);
+  assert.deepEqual(readingPath.links.map((link) => link.label), [
+    "Home",
+    "Learn",
+    "Research & testing",
+    "Device lab",
+    "Math guide",
+    "Support",
+    "Legal",
+  ]);
   assert.equal(readingPath.journeyStages.length, 5);
   assert.equal(readingPath.researchRoute, true);
   assert.equal(readingPath.labsRoute, true);
@@ -3483,7 +3658,8 @@ try {
       bodyWidth: document.body.scrollWidth,
       headerTop: document.querySelector('.site-header')?.getBoundingClientRect().top,
       headerSafeTopPadding: getComputedStyle(document.querySelector('.site-header')).paddingTop,
-      navigationLinks: document.querySelectorAll('.site-header-research-nav a').length,
+      navigationLabels: [...document.querySelectorAll('.site-header-research-nav a')]
+        .map((link) => link.textContent?.trim() ?? ''),
       journeyLinks: document.querySelectorAll('.portal-journey-nav ol a').length,
       interactiveLearningSteps: document.querySelectorAll('[data-testid="journey-stage-navigation"] button').length,
       menuWidth: document.querySelector('[data-testid="portal-menu-toggle"]')?.getBoundingClientRect().width ?? 0,
@@ -3492,7 +3668,15 @@ try {
     }))()`);
     assert.ok(audit.documentWidth <= width, `Homepage overflows at ${width}px: ${JSON.stringify(audit)}`);
     assert.ok(audit.bodyWidth <= width, `Homepage body overflows at ${width}px: ${JSON.stringify(audit)}`);
-    assert.equal(audit.navigationLinks, 6);
+    assert.deepEqual(audit.navigationLabels, [
+      "Home",
+      "Learn",
+      "Research & testing",
+      "Device lab",
+      "Math guide",
+      "Support",
+      "Legal",
+    ]);
     assert.equal(audit.journeyLinks, 5);
     assert.equal(audit.interactiveLearningSteps, 0);
     assert.ok(audit.menuWidth >= 44 && audit.menuHeight >= 44);
@@ -5685,7 +5869,15 @@ try {
   await offlinePage.evaluate(`(() => {
     window.__triangleOriginalPostMessage = Worker.prototype.postMessage;
     window.__triangleRequestHeld = false;
+    window.__triangleWorkerMessages = [];
+    window.__triangleRunClickCount = 0;
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('[data-testid="button-triangle-run"]')) {
+        window.__triangleRunClickCount += 1;
+      }
+    }, { capture: true });
     Worker.prototype.postMessage = function(message, ...transfer) {
+      window.__triangleWorkerMessages.push(message?.type ?? typeof message);
       if (message?.type === 'triangle-compare') {
         window.__triangleRequestHeld = true;
         return;
@@ -5693,12 +5885,29 @@ try {
       return window.__triangleOriginalPostMessage.call(this, message, ...transfer);
     };
   })()`);
-  await clickElement(offlinePage, '[data-testid="button-triangle-run"]');
-  await waitFor(
-    () => offlinePage.evaluate(`window.__triangleRequestHeld === true && Boolean(document.querySelector('[data-testid="button-triangle-model-cancel"]'))`),
-    "One Triangle cancellation control while local request is pending",
-  );
-  await clickElement(offlinePage, '[data-testid="button-triangle-model-cancel"]');
+  await offlinePage.evaluate(`document.querySelector('[data-testid="button-triangle-run"]')?.focus()`);
+  await press(offlinePage, "Enter");
+  try {
+    await waitFor(
+      () => offlinePage.evaluate(`window.__triangleRequestHeld === true && Boolean(document.querySelector('[data-testid="button-triangle-model-cancel"]'))`),
+      "One Triangle cancellation control while local request is pending",
+    );
+  } catch (error) {
+    const observed = await offlinePage.evaluate(`({
+      held: window.__triangleRequestHeld,
+      workerMessages: window.__triangleWorkerMessages,
+      clickCount: window.__triangleRunClickCount,
+      runButton: document.querySelector('[data-testid="button-triangle-run"]')?.textContent?.trim(),
+      runDisabled: document.querySelector('[data-testid="button-triangle-run"]')?.disabled,
+      cancelPresent: Boolean(document.querySelector('[data-testid="button-triangle-model-cancel"]')),
+      modeSelected: document.querySelector('[data-testid="radio-triangle-mode-actual-local"]')?.checked,
+      status: document.querySelector('[data-testid="status-triangle-model"]')?.textContent?.trim(),
+      error: document.querySelector('[data-testid="error-triangle-run"]')?.textContent?.trim(),
+    })`);
+    throw new Error(`${error instanceof Error ? error.message : String(error)}; observed=${JSON.stringify(observed)}`);
+  }
+  await offlinePage.evaluate(`document.querySelector('[data-testid="button-triangle-model-cancel"]')?.focus()`);
+  await press(offlinePage, "Enter");
   await waitFor(
     () => offlinePage.evaluate(`document.querySelector('[data-testid="triangle-model-evidence"]')?.textContent.includes('rejection')`),
     "cancelled One Triangle attempt is retained as a failure event",
@@ -5735,7 +5944,8 @@ try {
       return window.__triangleOriginalPostMessage.call(this, message, ...transfer);
     };
   })()`);
-  await clickElement(offlinePage, '[data-testid="button-triangle-run"]');
+  await offlinePage.evaluate(`document.querySelector('[data-testid="button-triangle-run"]')?.focus()`);
+  await press(offlinePage, "Enter");
   await waitFor(
     () => offlinePage.evaluate(`window.__triangleRequestHeld === true`),
     "One Triangle worker request pending before simulated background event",
@@ -5767,7 +5977,8 @@ try {
     }
   })()`);
   await loadSavedAndCompare(offlinePage);
-  await clickElement(offlinePage, '[data-testid="button-triangle-run"]');
+  await offlinePage.evaluate(`document.querySelector('[data-testid="button-triangle-run"]')?.focus()`);
+  await press(offlinePage, "Enter");
   await waitFor(
     () => offlinePage.evaluate(`(() => {
       const status = document.querySelector('[data-testid="status-triangle-model"]')?.textContent ?? '';
@@ -6144,6 +6355,32 @@ try {
   assert.equal(offlineLegalPage.online, false);
   assert.ok(offlineLegalPage.width <= offlineLegalPage.viewportWidth + 1);
 
+  const mathEfficiencyUrl = new URL("/math/#efficiency-standard", baseUrl).href;
+  const { page: mathEfficiencyPage, targetId: mathEfficiencyTarget } = await newPage({
+    url: mathEfficiencyUrl,
+    width: 390,
+  });
+  await waitFor(
+    () => mathEfficiencyPage.evaluate(`document.readyState === "complete" &&
+      location.hash === "#efficiency-standard" &&
+      Boolean(document.querySelector("#efficiency-standard"))`),
+    "JavaScript Math page loaded directly at the efficiency-standard anchor",
+  );
+  const mathEfficiencyDeepLinkAudit = await waitFor(
+    () => mathEfficiencyPage.evaluate(`(() => {
+      const card = document.querySelector('#efficiency-standard');
+      const disclosure = card?.closest('details');
+      return card && disclosure?.open && document.activeElement === card
+        ? { hash: location.hash, title: card.querySelector('h2')?.textContent?.trim() ?? '' }
+        : null;
+    })()`),
+    "Math efficiency-standard deep link opens and focuses the collapsed section",
+  );
+  assert.equal(mathEfficiencyDeepLinkAudit.hash, "#efficiency-standard");
+  assert.equal(mathEfficiencyDeepLinkAudit.title, "How much energy buys a correct answer?");
+  await browser.send("Target.closeTarget", { targetId: mathEfficiencyTarget });
+  mathEfficiencyPage.close();
+
   console.log(
     JSON.stringify(
       {
@@ -6166,6 +6403,7 @@ try {
           lazyModuleStatesAfterScroll: lazyModulesAfterScroll,
         },
         buildInfo: pwaMetadata.buildInfo,
+        mathEfficiencyDeepLink: mathEfficiencyDeepLinkAudit,
         publicModelBundleChecks: pwaMetadata.modelBundleChecks,
         accessibilitySettings: {
           accessibleName: accessibilityName,

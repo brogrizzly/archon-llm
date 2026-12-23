@@ -2457,11 +2457,12 @@ function LabsPage({
           </p>
           <LabsSectionNavigation />
         </section>
-        <details className="portal-section-disclosure mx-auto max-w-[1120px] px-5 md:px-12">
-          <summary>
+        <details className="portal-section-disclosure mx-auto w-full max-w-none">
+          <summary className="mx-auto max-w-[1120px] px-5 md:px-12">
             <h2>Device research notebook, model baselines, and experiments</h2>
           </summary>
-          <div className="px-4 pb-4 sm:px-6">
+          <div className="mx-auto w-full max-w-[1120px] px-5 md:px-12">
+            <div className="px-4 pb-4 sm:px-6">
         <section
           id="device-study"
           tabIndex={-1}
@@ -2613,8 +2614,13 @@ function LabsPage({
             modelReady={sharedModelStatus?.startsWith("Public BPE file pair verified and loaded") ?? false}
           />
         </Suspense>
-        <div ref={setIphoneGuideContainer} data-testid="iphone-install-guide-container" />
+            </div>
           </div>
+          <div
+            ref={setIphoneGuideContainer}
+            className="w-full"
+            data-testid="iphone-install-guide-container"
+          />
         </details>
         <nav className="mx-auto flex max-w-[1120px] flex-wrap gap-3 px-5 py-8 md:px-12" aria-label="Continue reading">
           <a className="inline-flex min-h-12 items-center border border-morgan-line px-4 py-3 font-semibold" href={evidencePageUrl}>Research &amp; testing</a>
@@ -2860,10 +2866,6 @@ function AppContent() {
             <h1 id="hero-title" className="hero-title">A language model you can inspect.</h1>
             <p className="home-positioning" data-testid="home-positioning">{presentation.positioning}</p>
             <p className="home-subtitle" data-testid="home-subtitle">{presentation.subtitle}</p>
-            <nav className="portal-home-actions" aria-label="Primary actions">
-              <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>Try local demo</a>
-              <a className="portal-secondary-action" href={`${evidencePageUrl}#december-20-runtime-overhead`}>Read evidence</a>
-            </nav>
             <div className="portal-home-status" aria-label="Latest research status" data-testid="home-latest-status">
               <p className="font-code text-[13px] uppercase tracking-[.14em]">Research update · 22 December 2026</p>
               <p className="mt-1 text-sm leading-5"><strong>Battery is truth.</strong> Our proposed efficiency test counts every retry. Physical iPhone energy use and savings remain unknown.</p>
@@ -2873,6 +2875,10 @@ function AppContent() {
               <p className="mt-1 text-sm leading-5">Runtime-overhead work remains synthetic; AMC-001-OF-001 is proposed and unapproved. No candidate training or evaluation has run.</p>
               <a className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${evidencePageUrl}#december-20-public-portal-consolidation-v0-2`}>Read the dated checkpoint</a>
             </div>
+            <nav className="portal-home-actions" aria-label="Primary actions">
+              <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>Try local demo</a>
+              <a className="portal-secondary-action" href={`${evidencePageUrl}#december-20-runtime-overhead`}>Read evidence</a>
+            </nav>
           </section>
 
           <section
