@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import routeCopy from "@/content/release-route-copy.json";
 import { useAccessibilityPreferences, type SiteLanguage } from "./accessibility-settings";
+import { EfficiencyLabPanel } from "./efficiency-lab-panel";
 import { getG4loCopy } from "./g4lo-copy";
 import { getPwaInstallCopy } from "./pwa-install-copy";
 import { FixtureEquation } from "./fixture-equation";
@@ -63,6 +64,19 @@ import type {
   TriangleModelRuntime,
   TriangleRuntimeComparison,
 } from "@/lib/triangle-model-runtime";
+import {
+  EFFICIENCY_LAB_CONFIG,
+  createEfficiencySchedule,
+  createUnrunEfficiencyObservation,
+  summarizeEfficiencyPairs,
+  type EfficiencyLabRecord,
+  type EfficiencyModel,
+  type EfficiencyObservation,
+  type EfficiencyPairResult,
+  type EfficiencyRunStatus,
+  type EfficiencyWarmupResult,
+  type EfficiencyWorkerResult,
+} from "@/lib/efficiency-lab-contract";
 
 type BundleRecord = PublicBpeBundleExpectation & {
   readonly file: string;
@@ -238,6 +252,30 @@ type WorkerMessage =
       readonly contextTokenLimits: { readonly reference: number; readonly quantized: number };
     }
   | { readonly type: "triangle-error"; readonly requestId: string; readonly message: string }
+  | {
+      readonly type: "efficiency-progress";
+      readonly requestId: string;
+      readonly pairIndex: number;
+      readonly observation: EfficiencyPairResult["reference"];
+      readonly rawCompletionAgreement?: boolean | null;
+      readonly pairElapsedMs?: number | null;
+    }
+  | {
+      readonly type: "efficiency-warmup-progress";
+      readonly requestId: string;
+      readonly warmupIndex: number;
+      readonly observation: EfficiencyObservation;
+    }
+  | {
+      readonly type: "efficiency-complete";
+      readonly requestId: string;
+      readonly result: EfficiencyWorkerResult;
+    }
+  | {
+      readonly type: "efficiency-error";
+      readonly requestId: string;
+      readonly category: "model_unavailable" | "invalid_request";
+    }
   | {
       readonly type: "chat-result";
       readonly requestId: string;
@@ -618,6 +656,13 @@ export function G4loQuantizedExercise({
   }, [onModelStatusChange, status, workerReady]);
   const [error, setError] = useState<string | null>(null);
   const [comparison, setComparison] = useState<Comparison | null>(null);
+  const [efficiencyRunning, setEfficiencyRunning] = useState(false);
+  const [efficiencyCancelling, setEfficiencyCancelling] = useState(false);
+  const [efficiencyProgress, setEfficiencyProgress] =
+    useState<EfficiencyPairResult[] | null>(null);
+  const [efficiencyRecord, setEfficiencyRecord] =
+    useState<EfficiencyLabRecord | null>(null);
+  const [efficiencyError, setEfficiencyError] = useState<string | null>(null);
   const [savedBundles, setSavedBundles] = useState<PublicBpeStorageStatus[]>([]);
   const [keepModelsOnDevice, setKeepModelsOnDevice] = useState(false);
   const [storageBusy, setStorageBusy] = useState(false);
@@ -723,6 +768,17 @@ export function G4loQuantizedExercise({
     resolve: (result: TriangleRuntimeComparison) => void;
     reject: (error: Error) => void;
     timeoutHandle: number;
+  } | null>(null);
+  const activeEfficiencyRunRef = useRef<{
+    requestId: string;
+    startedAt: number;
+    startedAtIso: string;
+    timeoutHandle: number;
+    cancelWatchdog: number | null;
+    progress: EfficiencyPairResult[];
+    warmups: EfficiencyWarmupResult[];
+    referenceWarmupMs: number[];
+    quantizedWarmupMs: number[];
   } | null>(null);
   const verifiedRuntimeIdentityRef = useRef<Day27RuntimeIdentity | null>(null);
   const day27BridgeRef = useRef<Day27MobilePromptBridge | null>(null);
@@ -1134,6 +1190,10 @@ export function G4loQuantizedExercise({
   useEffect(() => {
     const stopWhenHidden = () => {
       if (document.visibilityState !== "hidden") return;
+      if (activeEfficiencyRunRef.current) {
+        interruptEfficiencyRun("hidden");
+        return;
+      }
       rejectPendingTriangleRequest("Triangle inference stopped because the page went into the background.");
       chatSubmissionGenerationRef.current += 1;
       if (speechRecognitionRef.current) {
@@ -1170,6 +1230,14 @@ export function G4loQuantizedExercise({
     return () => {
       document.removeEventListener("visibilitychange", stopWhenHidden);
       rejectPendingTriangleRequest("The shared model runner was unloaded.");
+      const activeEfficiency = activeEfficiencyRunRef.current;
+      if (activeEfficiency) {
+        window.clearTimeout(activeEfficiency.timeoutHandle);
+        if (activeEfficiency.cancelWatchdog !== null) {
+          window.clearTimeout(activeEfficiency.cancelWatchdog);
+        }
+        activeEfficiencyRunRef.current = null;
+      }
       workerRef.current?.terminate();
       workerRef.current = null;
     };
@@ -1370,6 +1438,337 @@ export function G4loQuantizedExercise({
     }
   }, [copy.filesChanged, quantizedFile, referenceFile]);
 
+  function createEfficiencyProgressPlan(): EfficiencyPairResult[] {
+    return createEfficiencySchedule().measuredPairs.map((planned) => ({
+      ...planned,
+      reference: createUnrunEfficiencyObservation(
+        "reference",
+        planned.caseId,
+        "measured",
+        planned.trial,
+      ),
+      quantized: createUnrunEfficiencyObservation(
+        "quantized",
+        planned.caseId,
+        "measured",
+        planned.trial,
+      ),
+      rawCompletionAgreement: null,
+      pairElapsedMs: null,
+    }));
+  }
+
+  function createEfficiencyWarmupPlan(): EfficiencyWarmupResult[] {
+    return createEfficiencySchedule().warmups.map((planned) => ({
+      ...planned,
+      observations: planned.order.map((model) =>
+        createUnrunEfficiencyObservation(
+          model,
+          planned.caseId,
+          "warmup",
+          null,
+          "cancelled",
+        ),
+      ),
+    }));
+  }
+
+  function updateEfficiencyProgress(message: Extract<WorkerMessage, { type: "efficiency-progress" }>) {
+    const active = activeEfficiencyRunRef.current;
+    if (!active || active.requestId !== message.requestId) return;
+    const previous = active.progress[message.pairIndex];
+    if (!previous) return;
+    const updatedPair: EfficiencyPairResult = {
+      ...previous,
+      [message.observation.model]: message.observation,
+      ...(Object.hasOwn(message, "rawCompletionAgreement")
+        ? { rawCompletionAgreement: message.rawCompletionAgreement ?? null }
+        : {}),
+      ...(Object.hasOwn(message, "pairElapsedMs")
+        ? { pairElapsedMs: message.pairElapsedMs ?? null }
+        : {}),
+    };
+    const progress = [...active.progress];
+    progress[message.pairIndex] = updatedPair;
+    active.progress = progress;
+    setEfficiencyProgress(progress);
+  }
+
+  function updateEfficiencyWarmupProgress(
+    message: Extract<WorkerMessage, { type: "efficiency-warmup-progress" }>,
+  ) {
+    const active = activeEfficiencyRunRef.current;
+    if (!active || active.requestId !== message.requestId) return;
+    const previous = active.warmups[message.warmupIndex];
+    if (!previous) return;
+    const observationIndex = previous.order.indexOf(message.observation.model);
+    if (observationIndex < 0) return;
+    const observations = [...previous.observations];
+    observations[observationIndex] = message.observation;
+    const warmups = [...active.warmups];
+    warmups[message.warmupIndex] = { ...previous, observations };
+    active.warmups = warmups;
+    if (message.observation.elapsedMs !== null) {
+      if (message.observation.model === "reference") {
+        active.referenceWarmupMs.push(message.observation.elapsedMs);
+      } else {
+        active.quantizedWarmupMs.push(message.observation.elapsedMs);
+      }
+    }
+  }
+
+  function buildEfficiencyRecord(
+    result: EfficiencyWorkerResult,
+    active: NonNullable<typeof activeEfficiencyRunRef.current>,
+  ): EfficiencyLabRecord {
+    if (!manifest) {
+      throw new Error("The verified model manifest is unavailable for this run.");
+    }
+    const userAgent = navigator.userAgent;
+    const browserMatch = userAgent.match(
+      /(?:Firefox|Chrome|Chromium|Edg|Version)\/(\d+)/,
+    );
+    const browserFamily: EfficiencyLabRecord["runtime"]["browserFamily"] =
+      /Firefox\//.test(userAgent)
+        ? "Firefox"
+        : /Chrome\/|Chromium\/|Edg\//.test(userAgent)
+          ? "Chromium"
+          : /Safari\//.test(userAgent)
+            ? "Safari"
+            : "Other";
+    const schedule = createEfficiencySchedule();
+    const loadProfiles = bundleLoadProfilesRef.current;
+    return {
+      schema: EFFICIENCY_LAB_CONFIG.resultSchema,
+      protocolId: EFFICIENCY_LAB_CONFIG.id,
+      runStatus: result.status,
+      startedAt: active.startedAtIso,
+      completedAt: new Date().toISOString(),
+      build: {
+        version: buildInfo.version === "unavailable" ? null : buildInfo.version,
+        commit: buildInfo.commit === "unavailable" ? null : buildInfo.commit,
+        identity: buildInfo.identity === "unavailable" ? null : buildInfo.identity,
+      },
+      fixture: {
+        id: EFFICIENCY_LAB_CONFIG.fixtureId,
+        sha256: EFFICIENCY_LAB_CONFIG.fixtureSha256,
+        caseIds: EFFICIENCY_LAB_CONFIG.caseIds,
+      },
+      model: {
+        parameterCount: manifest.parameter_count,
+        seed: manifest.seed,
+        sourceCheckpointSha256: manifest.source_checkpoint_sha256,
+        tokenizerSha256: manifest.tokenizer_sha256,
+        reference: {
+          sha256: manifest.files.reference.sha256,
+          storedBytes: manifest.files.reference.bytes,
+        },
+        quantizedStored: {
+          sha256: manifest.files.quantized.sha256,
+          storedBytes: manifest.files.quantized.bytes,
+          computation: "dequantized-floating-point",
+        },
+      },
+      settings: {
+        outputTokenCap: EFFICIENCY_LAB_CONFIG.maxGeneratedTokens,
+        decoding: EFFICIENCY_LAB_CONFIG.decoding,
+        randomSeed: null,
+        warmupPairs: EFFICIENCY_LAB_CONFIG.warmupPairs,
+        measuredPairs: EFFICIENCY_LAB_CONFIG.measuredPairs,
+        trialsPerCase: EFFICIENCY_LAB_CONFIG.trialsPerCase,
+        maxDurationMs: EFFICIENCY_LAB_CONFIG.maxDurationMs,
+        exactAnswerPolicy: EFFICIENCY_LAB_CONFIG.exactAnswerPolicy,
+        warmupOrder: schedule.warmups,
+        trialOrder: schedule.measuredPairs,
+      },
+      runtime: {
+        browserFamily,
+        browserMajorVersion: browserMatch ? Number(browserMatch[1]) : null,
+        backend: "shared-public-bpe-module-worker",
+        inferenceNetworkFallback: false,
+      },
+      offline: {
+        navigatorOnlineHint: navigator.onLine,
+        serviceWorkerControllerPresent: Boolean(
+          navigator.serviceWorker?.controller,
+        ),
+        relaunchInferenceTestedByThisRun: false,
+        note: "This run's connectivity hint is not offline validation.",
+      },
+      timings: {
+        modelLoadVerificationMs: {
+          reference: loadProfiles?.reference.totalMs ?? null,
+          quantized: loadProfiles?.quantized.totalMs ?? null,
+        },
+        workerInitializationMs: workerInitializationMsRef.current,
+        inferenceRoundTripMs: Math.max(0, performance.now() - active.startedAt),
+        referenceGeneration: result.referenceSummary.generationMs,
+        quantizedGeneration: result.quantizedSummary.generationMs,
+      },
+      results: result,
+      energyJoules: null,
+      correctnessPerJoule: null,
+      privacy: {
+        promptsIncluded: false,
+        expectedAnswersIncluded: false,
+        rawOutputsIncluded: false,
+        persistence: "none",
+        export: "explicit-human-action",
+      },
+    };
+  }
+
+  function finishEfficiencyRun(result: EfficiencyWorkerResult) {
+    const active = activeEfficiencyRunRef.current;
+    if (!active) return;
+    window.clearTimeout(active.timeoutHandle);
+    if (active.cancelWatchdog !== null) {
+      window.clearTimeout(active.cancelWatchdog);
+    }
+    try {
+      setEfficiencyRecord(buildEfficiencyRecord(result, active));
+      setEfficiencyProgress([...result.pairs]);
+      setEfficiencyError(null);
+      setStatus(
+        `Efficiency Lab ${result.status}; ${result.referenceSummary.exactCorrect}/${result.referenceSummary.planned} F32 and ${result.quantizedSummary.exactCorrect}/${result.quantizedSummary.planned} INT8-stored exact complete answers.`,
+      );
+    } catch (cause) {
+      setEfficiencyError(
+        cause instanceof Error
+          ? cause.message
+          : "The metadata-only Efficiency Lab result could not be assembled.",
+      );
+    }
+    activeEfficiencyRunRef.current = null;
+    setEfficiencyRunning(false);
+    setEfficiencyCancelling(false);
+    setBusy(false);
+  }
+
+  function interruptEfficiencyRun(
+    reason: "hidden" | "time_limit" | "user",
+  ) {
+    const active = activeEfficiencyRunRef.current;
+    if (!active) return;
+    workerRef.current?.terminate();
+    workerRef.current = null;
+    verifiedRuntimeIdentityRef.current = null;
+    setWorkerReady(false);
+    const result = summarizeEfficiencyPairs(
+      active.progress,
+      "cancelled",
+      Math.max(0, performance.now() - active.startedAt),
+      active.warmups,
+      active.referenceWarmupMs,
+      active.quantizedWarmupMs,
+      active.progress.flatMap((pair) =>
+        pair.reference.elapsedMs === null ? [] : [pair.reference.elapsedMs],
+      ),
+      active.progress.flatMap((pair) =>
+        pair.quantized.elapsedMs === null ? [] : [pair.quantized.elapsedMs],
+      ),
+      reason,
+    );
+    finishEfficiencyRun(result);
+    setStatus(
+      reason === "hidden"
+        ? "Efficiency Lab stopped because the page moved into the background. Reload the verified model pair before another run."
+        : reason === "time_limit"
+          ? "Efficiency Lab reached its 120-second cap and stopped. Reload the verified model pair before another run."
+          : "Efficiency Lab stopped after cancellation. Reload the verified model pair before another run.",
+    );
+  }
+
+  function runEfficiencyLab() {
+    if (
+      !workerReady ||
+      !manifest ||
+      !workerRef.current ||
+      busyRef.current ||
+      benchmarkRunningRef.current ||
+      efficiencyRunning
+    ) {
+      return;
+    }
+    const schedule = createEfficiencySchedule();
+    const requestId = crypto.randomUUID();
+    const startedAt = performance.now();
+    const active = {
+      requestId,
+      startedAt,
+      startedAtIso: new Date().toISOString(),
+      timeoutHandle: 0,
+      cancelWatchdog: null as number | null,
+      progress: createEfficiencyProgressPlan(),
+      warmups: createEfficiencyWarmupPlan(),
+      referenceWarmupMs: [] as number[],
+      quantizedWarmupMs: [] as number[],
+    };
+    active.timeoutHandle = window.setTimeout(
+      () => interruptEfficiencyRun("time_limit"),
+      EFFICIENCY_LAB_CONFIG.maxDurationMs,
+    );
+    activeEfficiencyRunRef.current = active;
+    setEfficiencyProgress([...active.progress]);
+    setEfficiencyRecord(null);
+    setEfficiencyError(null);
+    setEfficiencyCancelling(false);
+    setEfficiencyRunning(true);
+    setBusy(true);
+    setStatus("Starting the fixed, bounded Efficiency Lab protocol…");
+    try {
+      workerRef.current.postMessage({ type: "efficiency-run", requestId });
+    } catch {
+      const failure = summarizeEfficiencyPairs(
+        active.progress,
+        "failed",
+        0,
+        active.warmups,
+        [],
+        [],
+        [],
+        [],
+        null,
+      );
+      setEfficiencyError("The shared worker did not accept the Efficiency Lab request.");
+      finishEfficiencyRun(failure);
+    }
+  }
+
+  function cancelEfficiencyLab() {
+    const active = activeEfficiencyRunRef.current;
+    const worker = workerRef.current;
+    if (!active || !worker) return;
+    setEfficiencyCancelling(true);
+    try {
+      worker.postMessage({
+        type: "efficiency-cancel",
+        requestId: active.requestId,
+        reason: "user",
+      });
+      active.cancelWatchdog = window.setTimeout(
+        () => interruptEfficiencyRun("user"),
+        1_000,
+      );
+    } catch {
+      interruptEfficiencyRun("user");
+    }
+  }
+
+  useEffect(() => {
+    const stopEfficiencyWhenHidden = () => {
+      if (
+        document.visibilityState === "hidden" &&
+        activeEfficiencyRunRef.current
+      ) {
+        interruptEfficiencyRun("hidden");
+      }
+    };
+    document.addEventListener("visibilitychange", stopEfficiencyWhenHidden);
+    return () =>
+      document.removeEventListener("visibilitychange", stopEfficiencyWhenHidden);
+  }, []);
+
   const createWorker = (
     saveAfterVerification: {
       readonly reference: ArrayBuffer;
@@ -1482,6 +1881,34 @@ export function G4loQuantizedExercise({
         setError(message.message);
         setStatus("The local triangle comparison was rejected; no candidate can be approved.");
         pending.reject(new Error(message.message));
+      } else if (message.type === "efficiency-warmup-progress") {
+        updateEfficiencyWarmupProgress(message);
+      } else if (message.type === "efficiency-progress") {
+        updateEfficiencyProgress(message);
+      } else if (message.type === "efficiency-complete") {
+        const active = activeEfficiencyRunRef.current;
+        if (!active || active.requestId !== message.requestId) return;
+        finishEfficiencyRun(message.result);
+      } else if (message.type === "efficiency-error") {
+        const active = activeEfficiencyRunRef.current;
+        if (!active || active.requestId !== message.requestId) return;
+        const failed = summarizeEfficiencyPairs(
+          active.progress,
+          "failed",
+          Math.max(0, performance.now() - active.startedAt),
+          active.warmups,
+          active.referenceWarmupMs,
+          active.quantizedWarmupMs,
+          [],
+          [],
+          null,
+        );
+        finishEfficiencyRun(failed);
+        setEfficiencyError(
+          message.category === "model_unavailable"
+            ? "The shared worker no longer has both verified model bundles loaded."
+            : "The worker rejected the Efficiency Lab request metadata.",
+        );
       } else if (message.type === "comparison") {
         setComparison({
           reference: {
@@ -1716,6 +2143,22 @@ export function G4loQuantizedExercise({
             : "Benchmark stopped between local inference runs.",
         );
       } else {
+        const activeEfficiency = activeEfficiencyRunRef.current;
+        if (activeEfficiency) {
+          const failed = summarizeEfficiencyPairs(
+            activeEfficiency.progress,
+            "failed",
+            Math.max(0, performance.now() - activeEfficiency.startedAt),
+            activeEfficiency.warmups,
+            activeEfficiency.referenceWarmupMs,
+            activeEfficiency.quantizedWarmupMs,
+            [],
+            [],
+            null,
+          );
+          finishEfficiencyRun(failed);
+          setEfficiencyError(message.message);
+        }
         rejectPendingTriangleRequest(message.message);
         if (activeChatRef.current) {
           finishActiveChat(
@@ -1738,6 +2181,22 @@ export function G4loQuantizedExercise({
     };
     worker.onerror = () => {
       if (workerRef.current !== worker) return;
+      const activeEfficiency = activeEfficiencyRunRef.current;
+      if (activeEfficiency) {
+        const failed = summarizeEfficiencyPairs(
+          activeEfficiency.progress,
+          "failed",
+          Math.max(0, performance.now() - activeEfficiency.startedAt),
+          activeEfficiency.warmups,
+          activeEfficiency.referenceWarmupMs,
+          activeEfficiency.quantizedWarmupMs,
+          [],
+          [],
+          null,
+        );
+        finishEfficiencyRun(failed);
+        setEfficiencyError(copy.unexpectedWorker);
+      }
       rejectPendingTriangleRequest(copy.unexpectedWorker);
       worker.terminate();
       workerRef.current = null;

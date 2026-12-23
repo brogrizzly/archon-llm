@@ -7,6 +7,23 @@ import {
   type PublicBpeBundleExpectation,
   type PublicBpeBundleLoadProfile,
 } from "@workspace/archon-inference/browser";
+import {
+  EFFICIENCY_LAB_CONFIG,
+  createEfficiencySchedule,
+  createUnrunEfficiencyObservation,
+  rawCompletionsMatch,
+  scoreEfficiencyCompletion,
+  scoreEfficiencyFailure,
+  summarizeEfficiencyPairs,
+  type EfficiencyCaseId,
+  type EfficiencyModel,
+  type EfficiencyObservation,
+  type EfficiencyPairResult,
+  type EfficiencyRunStatus,
+  type EfficiencyWarmupResult,
+  type EfficiencyWorkerResult,
+} from "../lib/efficiency-lab-contract";
+import { EFFICIENCY_LAB_CASES } from "./efficiency-lab-fixture";
 
 type WorkerRequest =
   | {
@@ -22,6 +39,12 @@ type WorkerRequest =
       requestId: string;
       prompt: string;
       maxGeneratedTokens: number;
+    }
+  | { type: "efficiency-run"; requestId: string }
+  | {
+      type: "efficiency-cancel";
+      requestId: string;
+      reason: "user" | "hidden";
     }
   | {
       type: "chat";
@@ -105,6 +128,30 @@ type WorkerResponse =
     }
   | { type: "triangle-error"; requestId: string; message: string }
   | {
+      type: "efficiency-progress";
+      requestId: string;
+      pairIndex: number;
+      observation: EfficiencyObservation;
+      rawCompletionAgreement?: boolean | null;
+      pairElapsedMs?: number | null;
+    }
+  | {
+      type: "efficiency-warmup-progress";
+      requestId: string;
+      warmupIndex: number;
+      observation: EfficiencyObservation;
+    }
+  | {
+      type: "efficiency-complete";
+      requestId: string;
+      result: EfficiencyWorkerResult;
+    }
+  | {
+      type: "efficiency-error";
+      requestId: string;
+      category: "model_unavailable" | "invalid_request";
+    }
+  | {
       type: "chat-result";
       requestId: string;
       text: string | null;
@@ -161,6 +208,8 @@ let models: { reference: ArchonBrowserModel; quantized: ArchonBrowserModel } | n
 let busy = false;
 let benchmarkPaused = false;
 let benchmarkStopped = false;
+let activeEfficiencyRequestId: string | null = null;
+let efficiencyCancelReason: "user" | "hidden" | "time_limit" | null = null;
 
 function yieldToWorkerMessages(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
@@ -191,11 +240,275 @@ function runTimedGeneration(
   };
 }
 
+function createEfficiencyPair(plan: ReturnType<typeof createEfficiencySchedule>["measuredPairs"][number]): EfficiencyPairResult {
+  return {
+    ...plan,
+    reference: createUnrunEfficiencyObservation(
+      "reference",
+      plan.caseId,
+      "measured",
+      plan.trial,
+    ),
+    quantized: createUnrunEfficiencyObservation(
+      "quantized",
+      plan.caseId,
+      "measured",
+      plan.trial,
+    ),
+    rawCompletionAgreement: null,
+    pairElapsedMs: null,
+  };
+}
+
+function createWarmupObservation(
+  model: EfficiencyModel,
+  caseId: EfficiencyCaseId,
+  status: EfficiencyObservation["status"],
+  elapsedMs: number | null,
+  finishReason: EfficiencyObservation["finishReason"],
+): EfficiencyObservation {
+  return {
+    model,
+    caseId,
+    family: EFFICIENCY_LAB_CASES.find((item) => item.id === caseId)!.family,
+    phase: "warmup",
+    trial: null,
+    status,
+    elapsedMs,
+    finishReason,
+    formatValid: null,
+    terminated: finishReason === "eos",
+    correct: null,
+  };
+}
+
+async function runEfficiencyExperiment(requestId: string): Promise<void> {
+  if (!models) {
+    workerScope.postMessage({
+      type: "efficiency-error",
+      requestId,
+      category: "model_unavailable",
+    });
+    return;
+  }
+  if (
+    typeof requestId !== "string" ||
+    requestId.length < 1 ||
+    requestId.length > 128
+  ) {
+    workerScope.postMessage({
+      type: "efficiency-error",
+      requestId: "",
+      category: "invalid_request",
+    });
+    return;
+  }
+
+  activeEfficiencyRequestId = requestId;
+  efficiencyCancelReason = null;
+  const startedAt = performance.now();
+  const schedule = createEfficiencySchedule();
+  const pairResults = schedule.measuredPairs.map(createEfficiencyPair);
+  const warmupResults: EfficiencyWarmupResult[] = schedule.warmups.map(
+    (warmup) => ({
+      ...warmup,
+      observations: warmup.order.map((variant) =>
+        createUnrunEfficiencyObservation(
+          variant,
+          warmup.caseId,
+          "warmup",
+          null,
+          "cancelled",
+        ),
+      ),
+    }),
+  );
+  const referenceWarmupMs: number[] = [];
+  const quantizedWarmupMs: number[] = [];
+  const referenceGenerationMs: number[] = [];
+  const quantizedGenerationMs: number[] = [];
+
+  const shouldStop = () => {
+    if (efficiencyCancelReason) return true;
+    if (performance.now() - startedAt >= EFFICIENCY_LAB_CONFIG.maxDurationMs) {
+      efficiencyCancelReason = "time_limit";
+      return true;
+    }
+    return false;
+  };
+
+  for (const warmup of schedule.warmups) {
+    const fixture = EFFICIENCY_LAB_CASES.find((item) => item.id === warmup.caseId);
+    if (!fixture) {
+      efficiencyCancelReason = "time_limit";
+      break;
+    }
+    const observations = [...warmupResults[warmup.warmupIndex].observations];
+    for (let orderIndex = 0; orderIndex < warmup.order.length; orderIndex += 1) {
+      const variant = warmup.order[orderIndex];
+      if (shouldStop()) break;
+      const model = variant === "reference" ? models.reference : models.quantized;
+      try {
+        const run = runTimedGeneration(
+          model,
+          fixture.prompt,
+          EFFICIENCY_LAB_CONFIG.maxGeneratedTokens,
+        );
+        const observation = createWarmupObservation(
+          variant,
+          warmup.caseId,
+          run.output.finishReason === "eos" ? "complete" : "partial",
+          run.durationMs,
+          run.output.finishReason,
+        );
+        observations[orderIndex] = observation;
+        if (variant === "reference") referenceWarmupMs.push(run.durationMs);
+        else quantizedWarmupMs.push(run.durationMs);
+      } catch {
+        observations[orderIndex] = createWarmupObservation(
+          variant,
+          warmup.caseId,
+          "error",
+          null,
+          "error",
+        );
+      }
+      workerScope.postMessage({
+        type: "efficiency-warmup-progress",
+        requestId,
+        warmupIndex: warmup.warmupIndex,
+        observation: observations[orderIndex],
+      });
+      await yieldToWorkerMessages();
+    }
+    warmupResults[warmup.warmupIndex] = { ...warmup, observations };
+    if (shouldStop()) break;
+  }
+
+  for (const plan of schedule.measuredPairs) {
+    if (shouldStop()) break;
+    const fixture = EFFICIENCY_LAB_CASES.find((item) => item.id === plan.caseId);
+    if (!fixture) {
+      efficiencyCancelReason = "time_limit";
+      break;
+    }
+    const pairStartedAt = performance.now();
+    const rawCompletions: Partial<
+      Record<EfficiencyModel, { text: string | null; finishReason: string }>
+    > = {};
+    for (const variant of plan.order) {
+      if (shouldStop()) break;
+      const model = variant === "reference" ? models.reference : models.quantized;
+      let observation: EfficiencyObservation;
+      try {
+        const run = runTimedGeneration(
+          model,
+          fixture.prompt,
+          EFFICIENCY_LAB_CONFIG.maxGeneratedTokens,
+        );
+        rawCompletions[variant] = {
+          text: run.output.text,
+          finishReason: run.output.finishReason,
+        };
+        observation = scoreEfficiencyCompletion(
+          run.output.text,
+          run.output.finishReason,
+          fixture.expectedAnswer,
+          run.durationMs,
+          variant,
+          plan.caseId,
+          plan.trial,
+        );
+        if (variant === "reference") referenceGenerationMs.push(run.durationMs);
+        else quantizedGenerationMs.push(run.durationMs);
+      } catch {
+        observation = scoreEfficiencyFailure(
+          variant,
+          plan.caseId,
+          plan.trial,
+          "error",
+        );
+        rawCompletions[variant] = {
+          text: null,
+          finishReason: "error",
+        };
+      }
+      pairResults[plan.pairIndex] = {
+        ...pairResults[plan.pairIndex],
+        [variant]: observation,
+      };
+      workerScope.postMessage({
+        type: "efficiency-progress",
+        requestId,
+        pairIndex: plan.pairIndex,
+        observation,
+      });
+      await yieldToWorkerMessages();
+    }
+    const referenceRaw = rawCompletions.reference;
+    const quantizedRaw = rawCompletions.quantized;
+    const bothProducedRawCompletion =
+      referenceRaw !== undefined &&
+      quantizedRaw !== undefined &&
+      referenceRaw.text !== null &&
+      quantizedRaw.text !== null &&
+      pairResults[plan.pairIndex].reference.status !== "error" &&
+      pairResults[plan.pairIndex].quantized.status !== "error";
+    const pairElapsedMs = performance.now() - pairStartedAt;
+    pairResults[plan.pairIndex] = {
+      ...pairResults[plan.pairIndex],
+      rawCompletionAgreement: bothProducedRawCompletion
+        ? rawCompletionsMatch(referenceRaw, quantizedRaw)
+        : null,
+      pairElapsedMs,
+    };
+    workerScope.postMessage({
+      type: "efficiency-progress",
+      requestId,
+      pairIndex: plan.pairIndex,
+      observation:
+        pairResults[plan.pairIndex].order[1] === "reference"
+          ? pairResults[plan.pairIndex].reference
+          : pairResults[plan.pairIndex].quantized,
+      rawCompletionAgreement: pairResults[plan.pairIndex].rawCompletionAgreement,
+      pairElapsedMs,
+    });
+    if (shouldStop()) break;
+  }
+
+  const runStatus: EfficiencyRunStatus =
+    efficiencyCancelReason === null ? "complete" : "cancelled";
+  const result = summarizeEfficiencyPairs(
+    pairResults,
+    runStatus,
+    performance.now() - startedAt,
+    warmupResults,
+    referenceWarmupMs,
+    quantizedWarmupMs,
+    referenceGenerationMs,
+    quantizedGenerationMs,
+    efficiencyCancelReason,
+  );
+  workerScope.postMessage({
+    type: "efficiency-complete",
+    requestId,
+    result,
+  });
+  activeEfficiencyRequestId = null;
+  efficiencyCancelReason = null;
+}
+
 workerScope.onmessage = async (event) => {
   if (event.data.type === "benchmark-control") {
     if (event.data.action === "pause") benchmarkPaused = true;
     if (event.data.action === "resume") benchmarkPaused = false;
     if (event.data.action === "stop") benchmarkStopped = true;
+    return;
+  }
+  if (event.data.type === "efficiency-cancel") {
+    if (activeEfficiencyRequestId === event.data.requestId) {
+      efficiencyCancelReason = event.data.reason;
+    }
     return;
   }
 
@@ -239,6 +552,11 @@ workerScope.onmessage = async (event) => {
         referenceLoadProfile,
         quantizedLoadProfile,
       });
+      return;
+    }
+
+    if (event.data.type === "efficiency-run") {
+      await runEfficiencyExperiment(event.data.requestId);
       return;
     }
 
