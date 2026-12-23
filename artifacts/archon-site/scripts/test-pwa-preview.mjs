@@ -2563,7 +2563,7 @@ try {
               .find((image) => image.src.includes('bigfoot'));
             const headings = main ? [...main.querySelectorAll('h1,h2,h3')] : [];
             const firstHeading = headings[0];
-            const journey = document.querySelector('[data-testid="journey-stage-navigation"], .static-journey-nav, .portal-journey-nav');
+            const journey = document.querySelector('nav.lj-steps[aria-label], .static-journey-nav, .portal-journey-nav');
             const homeEvidence = document.querySelector('[data-testid="home-evidence-status"], #static-evidence, .portal-home-status');
             const routeNavigations = [...(header?.querySelectorAll('nav') ?? [])];
             const currentByNavigation = routeNavigations.map((nav) => nav.querySelectorAll('a[aria-current="page"]').length);
