@@ -31,18 +31,19 @@
   <body>
     <div id="root">
       <a class="static-skip-link" href="#main">Skip to main content</a>
-      <header class="static-site-header" lang="en-US">
+      <header class="static-site-header portal-header" lang="en-US">
         <div class="static-brand-group">
           <a href="labs/#archon-chat" aria-label="Open Archon local chat"><span class="static-mark" aria-hidden="true">A</span></a>
           <a class="static-wordmark" href="./" aria-label="Archon home">Archon.<img class="brand-mascot" src="assets/runway-msc-bigfoot-decal-144.webp" width="144" height="88" alt="" aria-hidden="true"></a>
         </div>
-        <nav class="site-nav" aria-label="Main navigation">
+        <nav class="site-nav portal-static-nav" aria-label="Main navigation">
           <a href="./" aria-current="page">Home</a>
           <a href="learn/">Learn</a>
           <a href="evidence/" aria-label="Research and testing roadmap">Research &amp; testing</a>
           <a href="labs/">Device lab</a>
           <a href="math/">Math guide</a>
           <a href="support/">Support</a>
+          <a href="legal/">Legal</a>
           <details class="site-search" data-site-search lang="en">
             <summary aria-label="Search public Archon pages">Search</summary>
             <div class="site-search-content">
@@ -80,8 +81,11 @@
           <div class="portal-home-status" aria-label="Latest research status">
             <p class="home-kicker">RESEARCH UPDATE · 22 DECEMBER 2026</p>
             <p><strong>Battery is truth.</strong> Our proposed efficiency test counts every retry. Physical iPhone energy use and savings remain unknown.</p>
-            <p>Joules per correct answer = (total joules − baseline joules) ÷ tasks solved correctly.</p>
-            <a href="math/#efficiency-standard">See the energy, efficiency gain and electricity cost formulas with examples</a>
+            <details open>
+              <summary>Joules per correct answer · formula and examples</summary>
+              <p>Joules per correct answer = (total joules − baseline joules) ÷ tasks solved correctly.</p>
+              <a href="math/#efficiency-standard">See the energy, efficiency gain and electricity cost formulas with examples</a>
+            </details>
             <p class="home-kicker">LATEST CHECKPOINT · 20 DECEMBER 2026</p>
             <p>Runtime-overhead work remains synthetic; AMC-001-OF-001 is proposed and unapproved. No candidate training or evaluation has run.</p>
             <a href="evidence/#december-20-public-portal-consolidation-v0-2">Read the dated checkpoint</a>
@@ -188,7 +192,7 @@
         <a href="./" aria-current="page">Home</a><a href="learn/">Learn</a>
         <a href="evidence/">Research &amp; testing</a><a href="labs/">Device lab</a>
         <a href="math/">Math guide</a><a href="support/">Support</a>
-        <a href="legal/">Research &amp; privacy limits</a>
+          <a href="legal/">Legal</a>
       </footer>
     </div>
     <script type="module" src="/src/main.tsx"></script>

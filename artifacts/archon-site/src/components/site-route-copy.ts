@@ -21,6 +21,7 @@ export type SiteRouteCopy = {
   evidenceSubtitle: string;
   evidenceIntro: string;
   evidenceLanguageScope: string;
+  supportLanguageScope: string;
   latestCheckpoints: string;
   allCheckpoints: string;
   labsEyebrow: string;
@@ -52,6 +53,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     evidenceSubtitle: "Keep the result beside the limit.",
     evidenceIntro: "Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.",
     evidenceLanguageScope: "The site navigation, page introductions, and selected research summaries are translated. Detailed research records and interactive lab controls are still being translated; their original English remains available.",
+    supportLanguageScope: "Detailed content on this page is currently in English; navigation and accessibility controls can still change language.",
     latestCheckpoints: "Latest checkpoints · newest first",
     allCheckpoints: "All dated checkpoints · newest first",
     labsEyebrow: "Device Lab / offline model bench",
@@ -81,6 +83,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     evidenceSubtitle: "Keep the result beside the limit.",
     evidenceIntro: "Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.",
     evidenceLanguageScope: "The site navigation, page introductions, and selected research summaries are translated. Detailed research records and interactive lab controls are still being translated; their original English remains available.",
+    supportLanguageScope: "Detailed content on this page is currently in English; navigation and accessibility controls can still change language.",
     latestCheckpoints: "Latest checkpoints · newest first",
     allCheckpoints: "All dated checkpoints · newest first",
     labsEyebrow: "Device Lab / offline model bench",
@@ -110,6 +113,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     evidenceSubtitle: "Presenta el resultado junto con sus límites.",
     evidenceIntro: "Siete rondas de investigación registran qué se debe probar, qué ocurrió y qué sigue siendo desconocido. Cada ronda permanece abierta hasta que puedan revisarse el método, los resultados, los fallos y la evidencia.",
     evidenceLanguageScope: "La navegación, las introducciones y algunos resúmenes de investigación están traducidos. Los registros detallados y los controles interactivos del laboratorio siguen en traducción; el original en inglés permanece disponible.",
+    supportLanguageScope: "El contenido detallado de esta página está actualmente en inglés; la navegación y las opciones de accesibilidad sí pueden cambiar de idioma.",
     latestCheckpoints: "Últimos registros · primero el más reciente",
     allCheckpoints: "Todos los registros fechados · primero el más reciente",
     labsEyebrow: "Laboratorio de dispositivos / banco de modelos sin conexión",
@@ -139,6 +143,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     evidenceSubtitle: "Présenter le résultat avec ses limites.",
     evidenceIntro: "Sept cycles de recherche suivent les tests à mener, les résultats et les inconnues. Un cycle reste ouvert jusqu’à ce que sa méthode, ses résultats, ses échecs et ses preuves puissent être examinés.",
     evidenceLanguageScope: "La navigation, les introductions et certains résumés de recherche sont traduits. Les dossiers détaillés et les commandes interactives du laboratoire sont encore en cours de traduction ; leur version anglaise reste disponible.",
+    supportLanguageScope: "Le contenu détaillé de cette page est actuellement en anglais ; la navigation et les options d’accessibilité peuvent changer de langue.",
     latestCheckpoints: "Derniers points de contrôle · du plus récent au plus ancien",
     allCheckpoints: "Tous les points datés · du plus récent au plus ancien",
     labsEyebrow: "Laboratoire d’appareils / banc de modèles hors ligne",
@@ -168,6 +173,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     evidenceSubtitle: "結果と限界を並べて示します。",
     evidenceIntro: "7つの研究ラウンドで、検証項目、結果、未解決事項を記録します。方法、結果、失敗、エビデンスを確認できるまで、各ラウンドは未完了のままです。",
     evidenceLanguageScope: "ナビゲーション、ページ冒頭、一部の研究概要を翻訳しています。詳細な研究記録と実験室の操作項目は翻訳作業中です。元の英語も引き続き利用できます。",
+    supportLanguageScope: "このページの詳細は現在英語で提供されています。ナビゲーションとアクセシビリティ設定は言語を変更できます。",
     latestCheckpoints: "最新のチェックポイント · 新しい順",
     allCheckpoints: "日付付きチェックポイント · 新しい順",
     labsEyebrow: "デバイス実験室 / オフラインモデルベンチ",
@@ -197,6 +203,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     evidenceSubtitle: "결과와 한계를 함께 제시합니다.",
     evidenceIntro: "일곱 연구 라운드에서 시험할 내용, 결과, 아직 모르는 점을 기록합니다. 방법, 결과, 실패, 증거를 검토할 수 있을 때까지 각 라운드는 열린 상태로 유지됩니다.",
     evidenceLanguageScope: "탐색 메뉴, 페이지 소개, 일부 연구 요약을 번역했습니다. 자세한 연구 기록과 실험실 조작 항목은 번역 중이며 원래 영어도 계속 제공됩니다.",
+    supportLanguageScope: "이 페이지의 자세한 내용은 현재 영어로 제공됩니다. 탐색 메뉴와 접근성 설정은 언어를 변경할 수 있습니다.",
     latestCheckpoints: "최신 체크포인트 · 최신순",
     allCheckpoints: "날짜별 체크포인트 · 최신순",
     labsEyebrow: "기기 실험실 / 오프라인 모델 벤치",
@@ -226,6 +233,7 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     evidenceSubtitle: "Показуйте результат разом з обмеженнями.",
     evidenceIntro: "Сім етапів досліджень відстежують, що потрібно перевірити, що сталося і що досі невідомо. Етап залишається відкритим, доки можна переглянути метод, результати, помилки й докази.",
     evidenceLanguageScope: "Навігацію, вступи до сторінок і вибрані підсумки досліджень перекладено. Детальні записи й інтерактивні елементи лабораторії ще перекладаються; оригінал англійською залишається доступним.",
+    supportLanguageScope: "Докладний вміст цієї сторінки наразі подано англійською; навігацію та налаштування доступності можна перемкнути.",
     latestCheckpoints: "Останні контрольні точки · від найновішої",
     allCheckpoints: "Усі датовані контрольні точки · від найновішої",
     labsEyebrow: "Лабораторія пристроїв / автономний стенд моделей",

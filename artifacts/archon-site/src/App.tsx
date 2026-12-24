@@ -706,7 +706,7 @@ function RouteFooter({ currentPage }: { currentPage: MainPage }) {
         <a className="footer-link min-h-11" href={labsPageUrl} aria-current={currentPage === "labs" ? "page" : undefined}>{text.labs}</a>
         <a className="footer-link min-h-11" href={mathReferenceUrl} aria-current={currentPage === "math" ? "page" : undefined}>{text.math}</a>
         <a className="footer-link min-h-11" href={supportPageUrl} aria-current={currentPage === "support" ? "page" : undefined}>{text.support}</a>
-        <a className="footer-link min-h-11" href={`${import.meta.env.BASE_URL}legal/`}>Research &amp; privacy limits</a>
+        <a className="footer-link min-h-11" href={`${import.meta.env.BASE_URL}legal/`}>{text.legal}</a>
       </nav>
       <FooterBuildIdentity />
     </footer>
@@ -725,7 +725,7 @@ function LearnPage() {
       <main id="main" tabIndex={-1} className="portal-learn-page">
         <header className="portal-page-intro mx-auto max-w-[1120px] px-5 py-8 md:px-12">
           <p className="font-code text-[13px] uppercase tracking-[.14em] text-morgan-yellow">Plain language · choose a reading level</p>
-          <h1 className="mt-2 font-editorial text-4xl leading-tight sm:text-5xl">Learn Archon</h1>
+          <h1 className="portal-page-title mt-2 font-editorial">Learn Archon</h1>
           <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">
             A guided path through the ideas and evidence behind Archon. New visitors start with the beginner explanation; your reading-level choice is saved in this browser.
           </p>
@@ -751,9 +751,11 @@ function SupportPage() {
       <main id="main" tabIndex={-1} className="static-reader portal-support">
         <header className="portal-page-intro">
           <p className="font-code text-[13px] uppercase tracking-[.14em]">Research sponsorship · strategic technical partnerships</p>
-          <h1>Support the Project</h1>
+          <h1 className="portal-page-title">Support the Project</h1>
           <p>Archon is research in progress. This page invites support for research and validation, not investment or equity. No checkout, payment flow, funding target, or contact channel is offered here. This site does not process or accept payments.</p>
-          <p>The detailed sponsorship copy is currently in English. Shared navigation and accessibility controls can change language; this does not claim that every detailed page is translated.</p>
+          {language !== "en-US" && language !== "en-GB" ? (
+            <p lang={language}>{routeText.supportLanguageScope}</p>
+          ) : null}
         </header>
         <section id="support-the-project" aria-labelledby="complementing-intelligence-title">
           <h2 id="complementing-intelligence-title">Complementing Intelligence, Not Competing With It</h2>
@@ -933,17 +935,19 @@ function ResearchPage() {
       <main id="main" tabIndex={-1} lang="en">
         <section lang={language} className="mx-auto max-w-[1120px] px-5 pb-5 pt-6 md:px-12" aria-labelledby="research-page-title">
           <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">{text.evidenceEyebrow}</p>
-          <h1 id="research-page-title" className="mt-2 max-w-[20ch] text-3xl font-bold leading-tight tracking-[-.035em] sm:text-4xl">
+          <h1 id="research-page-title" className="portal-page-title mt-2 max-w-[20ch]">
             {text.evidenceTitle}
           </h1>
           <p className="mt-2 text-xl font-semibold text-morgan-cyan">{text.evidenceSubtitle}</p>
           <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">{text.evidenceIntro}</p>
         </section>
-        <section lang={language} className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12" aria-label={text.evidenceLanguageScope}>
-          <p className="border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted">
-            {text.evidenceLanguageScope}
-          </p>
-        </section>
+        {language !== "en-US" && language !== "en-GB" ? (
+          <section lang={language} className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12" aria-label={text.evidenceLanguageScope}>
+            <p className="border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted">
+              {text.evidenceLanguageScope}
+            </p>
+          </section>
+        ) : null}
         <section
           id="december-20-public-portal-consolidation-v0-2"
           className="mx-auto mb-5 max-w-[1120px] scroll-mt-24 px-5 md:px-12"
@@ -2448,7 +2452,7 @@ function LabsPage({
       <main id="main" tabIndex={-1} lang="en">
         <section lang={language} className="mx-auto max-w-[1120px] px-5 py-8 md:px-12" aria-labelledby="evidence-page-title">
           <p className="font-code text-xs uppercase tracking-[.16em] text-morgan-yellow">{routeText.labsEyebrow}</p>
-          <h1 id="evidence-page-title" className="mt-2 text-3xl font-bold leading-tight tracking-[-.035em] sm:text-4xl">
+          <h1 id="evidence-page-title" className="portal-page-title mt-2">
             {routeText.labsTitle}
           </h1>
           <p className="mt-3 max-w-3xl text-base leading-7 text-morgan-muted">{routeText.labsLead}</p>
@@ -2457,12 +2461,12 @@ function LabsPage({
           </p>
           <LabsSectionNavigation />
         </section>
-        <details className="portal-section-disclosure mx-auto w-full max-w-none">
-          <summary className="mx-auto max-w-[1120px] px-5 md:px-12">
+        <details className="portal-section-disclosure portal-labs-notebook mx-auto w-full max-w-[1120px]">
+          <summary className="min-h-11 px-5 py-3 md:px-12">
             <h2>Device research notebook, model baselines, and experiments</h2>
           </summary>
-          <div className="mx-auto w-full max-w-[1120px] px-5 md:px-12">
-            <div className="px-4 pb-4 sm:px-6">
+          <div className="w-full">
+            <div>
         <section
           id="device-study"
           tabIndex={-1}
@@ -2740,6 +2744,12 @@ function AppContent() {
   const currentPath = normalizeRoutePath(window.location.pathname);
   const currentHash = window.location.hash.slice(1);
   useEffect(() => {
+    if (!document.querySelector("#root .archon-site")) return;
+    document.querySelectorAll<HTMLElement>("body > a.skip-link, body > a.static-skip-link").forEach((link) => {
+      if (!link.closest("#root")) link.remove();
+    });
+  }, []);
+  useEffect(() => {
     setPageMetadata(normalizeRoutePath(window.location.pathname));
   }, []);
   const researchHashes = new Set([
@@ -2869,8 +2879,11 @@ function AppContent() {
             <div className="portal-home-status" aria-label="Latest research status" data-testid="home-latest-status">
               <p className="font-code text-[13px] uppercase tracking-[.14em]">Research update · 22 December 2026</p>
               <p className="mt-1 text-sm leading-5"><strong>Battery is truth.</strong> Our proposed efficiency test counts every retry. Physical iPhone energy use and savings are still unknown.</p>
-              <p className="mt-2 text-sm leading-5">Joules per correct answer = (total joules − baseline joules) ÷ tasks solved correctly.</p>
-              <a className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${mathReferenceUrl}#efficiency-standard`}>See the energy, efficiency gain and electricity cost formulas with examples</a>
+              <details data-testid="home-efficiency-details">
+                <summary>Joules per correct answer · formula and examples</summary>
+                <p className="text-sm leading-5">Joules per correct answer = (total joules − baseline joules) ÷ tasks solved correctly.</p>
+                <a className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${mathReferenceUrl}#efficiency-standard`}>See the energy, efficiency gain and electricity cost formulas with examples</a>
+              </details>
               <p className="mt-3 font-code text-[13px] uppercase tracking-[.14em]">Latest checkpoint · 20 December 2026</p>
               <p className="mt-1 text-sm leading-5">Runtime-overhead work remains synthetic; AMC-001-OF-001 is proposed and unapproved. No candidate training or evaluation has run.</p>
               <a className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${evidencePageUrl}#december-20-public-portal-consolidation-v0-2`}>Read the dated checkpoint</a>
@@ -4130,7 +4143,7 @@ function AppContent() {
               <a className="footer-link" href={evidencePageUrl}>Research &amp; testing</a>
               <a className="footer-link" href={labsPageUrl}>Device lab</a>
               <a className="footer-link" href={mathReferenceUrl}>Math guide</a>
-              <a className="footer-link" href={`${import.meta.env.BASE_URL}legal/`}>Research &amp; privacy limits</a>
+              <a className="footer-link" href={`${import.meta.env.BASE_URL}legal/`}>Legal</a>
             </nav>
           </div>
           <details className="border-b border-morgan-line py-3">

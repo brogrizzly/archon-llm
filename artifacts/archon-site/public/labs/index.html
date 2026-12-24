@@ -44,21 +44,24 @@
   <body class="static-route-page">
     <a class="skip-link" href="#route-reading">Skip to main content</a>
     <div id="root">
-      <header class="static-site-header">
-        <div class="brand-link">
+      <header class="static-site-header portal-header">
+        <div class="brand-link portal-static-brand">
           <a href="./#archon-chat" aria-label="Open Archon chat using the local model">
             <span class="brand-square" aria-hidden="true">A</span>
           </a>
           <a href="../" aria-label="Archon home">
-            <span>archon.</span>
+            <span class="static-wordmark">Archon.</span>
             <img class="brand-mascot" src="../assets/runway-msc-bigfoot-decal-144.webp" alt="" aria-hidden="true" width="144" height="88">
           </a>
         </div>
-        <nav aria-label="Main navigation">
+        <nav class="portal-static-nav" aria-label="Main navigation">
           <a href="../">Home</a>
+          <a href="../learn/">Learn</a>
           <a href="../evidence/">Research &amp; testing</a>
           <a href="./" aria-current="page">Device lab</a>
           <a href="../math/">Math guide</a>
+          <a href="../support/">Support</a>
+          <a href="../legal/">Legal</a>
           <details class="site-search" data-site-search lang="en">
             <summary aria-label="Search public site text">Search</summary>
             <div class="site-search-content">
@@ -89,7 +92,7 @@
       </header>
       <main id="route-reading" class="static-main" tabindex="-1">
         <p class="eyebrow">Device lab · English</p>
-        <h1 data-route-copy="labs.pageTitle">Offline model bench.</h1>
+        <h1 class="portal-page-title" data-route-copy="labs.pageTitle">Offline model bench.</h1>
         <p class="lead" data-route-copy="labs.lead">Historical measurements are labeled by date and environment. Browser checks are not physical iPhone acceptance.</p>
         <p class="runtime-note" data-route-copy="labs.runtimePublicBpe">Runtime: Dequantized F32 compute · Not native INT8. 71.8% is file-size reduction only; 19/20 is host-side agreement, not accuracy.</p>
         <p class="lead">The lab is manual. Choose a model, verify its files, then start a bounded run yourself. It does not silently download or switch to a remote model.</p>
@@ -439,7 +442,7 @@
           <a href="./" aria-current="page">Device lab</a>
           <a href="../math/">Math guide</a>
           <a href="../support/">Support</a>
-          <a href="../legal/">Research &amp; privacy limits</a>
+          <a href="../legal/">Legal</a>
         </nav>
       </footer>
     </div>

@@ -1324,10 +1324,22 @@ try {
     "The Launch stage must be keyboard focusable.",
   );
   await press(learnJourneyPage, "Enter");
-  await waitFor(
-    () => learnJourneyPage.evaluate(`document.querySelector('[data-testid="journey-stage-launch"]')?.getAttribute('aria-current') === 'step'`),
-    "Launch stage keyboard activation after reading-level restoration",
-  );
+  try {
+    await waitFor(
+      () => learnJourneyPage.evaluate(`document.querySelector('[data-testid="journey-stage-launch"]')?.getAttribute('aria-current') === 'step'`),
+      "Launch stage keyboard activation after reading-level restoration",
+    );
+  } catch (error) {
+    const state = await learnJourneyPage.evaluate(`JSON.stringify({
+      activeElement: document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName,
+      stage: document.querySelector('[data-testid="journey-stage-launch"]')?.getAttribute('aria-current'),
+      hash: location.hash,
+      historyStage: history.state?.journeyStage,
+      level: document.querySelector('[data-testid="select-journey-reading-level"]')?.value,
+      activeStage: document.querySelector('[data-testid^="journey-stage-"][aria-current="step"]')?.getAttribute('data-testid'),
+    })`);
+    throw new Error(`${error instanceof Error ? error.message : String(error)}; keyboard state=${state}`);
+  }
   await waitFor(
     () => learnJourneyPage.evaluate(`Boolean(document.querySelector('.lj-word-demo') && document.querySelector('.lj-weight-demo'))`),
     "Experiment controls",
@@ -1564,8 +1576,8 @@ try {
   const routeRoadmap = await onlinePage.evaluate(`({
     roundCount: document.querySelectorAll('[data-testid^="research-round-"]').length,
     hasIndustryResearch: Boolean(document.querySelector('#industry-applications')),
-    languageScope: document.body.innerText.includes('The site navigation, page introductions, and selected research summaries are translated.') &&
-      document.body.innerText.includes('Detailed research records and interactive lab controls are still being translated; their original English remains available.'),
+    englishLanguageScopeSuppressed: !document.body.innerText.includes('The site navigation, page introductions, and selected research summaries are translated.') &&
+      !document.body.innerText.includes('Detailed research records and interactive lab controls are still being translated; their original English remains available.'),
     microProposal: (() => {
       const section = document.querySelector('#archon-micro-correctness-tuning-2026-12-19');
       const tables = [...(section?.querySelectorAll('table') ?? [])];
@@ -1583,7 +1595,7 @@ try {
   })`);
   assert.equal(routeRoadmap.roundCount, 7);
   assert.equal(routeRoadmap.hasIndustryResearch, true);
-  assert.equal(routeRoadmap.languageScope, true);
+  assert.equal(routeRoadmap.englishLanguageScopeSuppressed, true);
   assert.equal(routeRoadmap.microProposal, true);
   assert.equal(routeRoadmap.hasThreeSeedFailures, true);
   assert.equal(routeRoadmap.hasExpandedBpeAgreement, true);
@@ -2155,6 +2167,7 @@ try {
       labsRoute: routePath('a[href="labs/"]'),
       mathRoute: routePath('a[href="math/"]'),
       supportRoute: routePath('a[href="support/"]'),
+      legalNav: header?.querySelector('nav a[href="legal/"]')?.textContent?.trim(),
       legalRoute: routePath('footer a[href="legal/"]'),
       searchNoJsNotice: document.body.textContent.includes('Search needs JavaScript'),
       evidenceLinkLabel: header?.querySelector('nav.site-nav a[aria-label="Research and testing roadmap"]')?.textContent?.trim(),
@@ -2169,7 +2182,8 @@ try {
   assert.equal(staticHomeAudit.brandImageLoaded, true);
   assert.equal(staticHomeAudit.brandMonogram, "A");
   assert.equal(staticHomeAudit.journeyBeforeTwoTests, true, "The guided journey should precede the two-test explanation.");
-  assert.equal(staticHomeAudit.headerNavigationCount, 6);
+  assert.equal(staticHomeAudit.headerNavigationCount, 7);
+  assert.equal(staticHomeAudit.legalNav, "Legal");
   assert.equal(staticHomeAudit.currentPageCount, 1);
   assert.equal(staticHomeAudit.currentPageLabel, "Home");
   assert.ok(staticHomeAudit.currentPageContrast >= 4.5);
@@ -3172,7 +3186,9 @@ try {
     "resource-budget",
     "efficiency-standard",
     "efficiency-of-intelligence",
+    "project-documents",
   ]);
+  assert.ok(directMathLoad.cardIds.includes("project-documents"), "Project documents and source notes must remain reachable from the main Math guide.");
   assert.ok(directMathLoad.efficiencyText.includes("Joules per correct answer"));
   assert.ok(directMathLoad.efficiencyText.includes("Energy gain (%)"));
   assert.ok(directMathLoad.efficiencyText.includes("Electricity cost per correct answer"));
@@ -3269,6 +3285,7 @@ try {
           hasResourceBudget: Boolean(document.querySelector('#resource-budget')),
           hasEfficiencyStandard: Boolean(document.querySelector('#efficiency-standard')),
           hasBackpropResearch: Boolean(document.querySelector('#backprop-research')),
+          hasProjectDocuments: Boolean(document.querySelector('main#main #project-documents')),
           hasResourceBudgetEquation: document.querySelector('#resource-budget')?.innerText.includes('B = (E, M, T, S, H)') ?? false,
           hasResourceBudgetUnknownHandling: document.querySelector('#resource-budget')?.innerText.includes('unknown, not zero or an estimate') ?? false,
           hasResourceBudgetThermalProxy: document.querySelector('#resource-budget')?.innerText.includes('Temperature rise is a separately labeled thermal proxy') ?? false,
@@ -3329,10 +3346,11 @@ try {
   assert.equal(staticMathAudit.firstPartyScriptCount, 1);
   assert.equal(staticMathAudit.stylesheetCount, 1);
   assert.equal(staticMathAudit.mainLandmark, true);
-  assert.equal(staticMathAudit.cardCount, 13);
+  assert.equal(staticMathAudit.cardCount, 14);
   assert.equal(staticMathAudit.mathCount, 14);
   assert.equal(staticMathAudit.equationRegions, 14);
   assert.equal(staticMathAudit.hasBackpropResearch, true);
+  assert.equal(staticMathAudit.hasProjectDocuments, true);
   assert.equal(staticMathAudit.hasStateExample, true);
   assert.equal(staticMathAudit.hasCorrelationProposal, true);
   assert.equal(staticMathAudit.hasResourceBudget, true);

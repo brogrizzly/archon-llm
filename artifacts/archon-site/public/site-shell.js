@@ -64,7 +64,13 @@
     for (const footerNav of document.querySelectorAll('footer nav[aria-label*="Footer"], footer nav.footer-links')) {
       const ensureFooterLink = (label, path) => {
         const expected = new URL(path, window.location.href);
-        if ([...footerNav.querySelectorAll("a[href]")].some((link) => new URL(link.href).pathname === expected.pathname)) return;
+        const existing = [...footerNav.querySelectorAll("a[href]")].find(
+          (link) => new URL(link.href).pathname === expected.pathname,
+        );
+        if (existing) {
+          existing.textContent = label;
+          return;
+        }
         const link = document.createElement("a");
         link.href = expected.pathname;
         link.textContent = label;
@@ -145,7 +151,7 @@
       }
     });
     window.addEventListener("resize", () => {
-      if (window.matchMedia("(min-width: 768px)").matches) close();
+      if (window.matchMedia("(min-width: 1024px)").matches) close();
     });
   }
 
@@ -155,7 +161,22 @@
     const main = document.querySelector("main#main:not(.archon-site main)");
     if (!(main instanceof HTMLElement) || main.closest(".archon-site")) return;
 
-    const keepOpen = new Set(["energy", "math-tools"]);
+    const keepOpen = new Set(["energy", "math-tools", "project-documents"]);
+    const openTargetDisclosure = () => {
+      const targetId = decodeURIComponent(window.location.hash.slice(1));
+      if (!targetId) return;
+      const target = document.getElementById(targetId);
+      target?.closest("details.portal-section-disclosure")?.setAttribute("open", "");
+    };
+    const mathToolsDisclosure = main.querySelector("#math-tools-disclosure");
+    const syncMathToolsDisclosure = () => {
+      if (!(mathToolsDisclosure instanceof HTMLDetailsElement)) return;
+      const targetId = decodeURIComponent(window.location.hash.slice(1));
+      const target = targetId ? document.getElementById(targetId) : null;
+      mathToolsDisclosure.open = Boolean(target && mathToolsDisclosure.contains(target));
+    };
+    window.addEventListener("hashchange", openTargetDisclosure);
+    window.addEventListener("hashchange", syncMathToolsDisclosure);
     for (const section of [...main.children].filter(
       (child) => child instanceof HTMLElement && child.tagName === "SECTION",
     )) {
@@ -166,12 +187,16 @@
       const disclosure = document.createElement("details");
       disclosure.className = "portal-section-disclosure";
       disclosure.dataset.progressiveDisclosure = "true";
-      disclosure.open = keepOpen.has(section.id);
+      disclosure.open = keepOpen.has(section.id) || Boolean(
+        window.location.hash && section.contains(document.getElementById(decodeURIComponent(window.location.hash.slice(1)))),
+      );
       const summary = document.createElement("summary");
       summary.append(heading);
       section.before(disclosure);
       disclosure.append(summary, section);
     }
+    openTargetDisclosure();
+    syncMathToolsDisclosure();
   }
 
   function readPreferences() {

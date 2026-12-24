@@ -156,6 +156,18 @@ try {
       value: contrast,
     });
   };
+  const setSavedLanguage = async (language) => {
+    await evaluate(`(() => {
+      const key = "archon-accessibility-preferences-v1";
+      const current = JSON.parse(localStorage.getItem(key) || "{}");
+      localStorage.setItem(key, JSON.stringify({ ...current, language: ${JSON.stringify(language)} }));
+    })()`);
+    await send("Page.reload", { ignoreCache: true });
+    await waitFor(
+      () => evaluate(`document.readyState === "complete" && Boolean(document.querySelector("#root .archon-site"))`),
+      `${currentRouteName} language preference reload`,
+    );
+  };
   const setViewport = (width, height) =>
     send("Emulation.setDeviceMetricsOverride", {
       width,
@@ -348,8 +360,15 @@ const headerLayoutExpression = `(() => {
   const firstHeading = document.querySelector("h1, h2, h3, h4");
   const settingsInHeadingOutline = [...document.querySelectorAll("h1, h2, h3, h4")]
     .some((heading) => heading.textContent.trim() === "Display and language");
+  const mark = container?.querySelector(".brand-monogram, .static-mark, .brand-square");
+  const markStyle = mark ? getComputedStyle(mark) : null;
   return {
     navLinks: [...(nav?.querySelectorAll("a[href]") ?? [])].map((link) => link.textContent.trim()),
+    navWidth: nav?.clientWidth ?? 0,
+    navScrollWidth: nav?.scrollWidth ?? 0,
+    brandText: container?.querySelector(".portal-static-brand, .brand-mark, .brand-group")?.textContent.trim() ?? "",
+    markBackground: markStyle?.backgroundColor ?? null,
+    markBorder: markStyle?.borderColor ?? null,
     currentCount: nav?.querySelectorAll('a[aria-current="page"]').length ?? 0,
     searchCount: container?.querySelectorAll(":scope > details.site-search").length ?? 0,
     accessCount: container?.querySelectorAll(":scope > .accessibility-settings-group, :scope > .portal-static-accessibility").length ?? 0,
@@ -368,7 +387,14 @@ const headerLayoutExpression = `(() => {
     await send("Page.navigate", { url: `${previewUrl}${routePath}` });
     await waitFor(async () => {
       try {
-        return await evaluate("document.readyState === 'complete' && Boolean(document.body)");
+        return await evaluate(`(() => {
+          if (document.readyState !== "complete" || !document.body) return false;
+          if (["home", "learn", "evidence", "research alias", "labs", "support"].includes(${JSON.stringify(routeName)})) {
+            return Boolean(document.querySelector("#root .archon-site"));
+          }
+          if (${JSON.stringify(routeName)} === "math") return Boolean(document.querySelector("#root .portal-math-tools"));
+          return Boolean(document.querySelector("main.legal-page h1"));
+        })()`);
       } catch {
         return false;
       }
@@ -379,6 +405,22 @@ const headerLayoutExpression = `(() => {
     assert.ok(activePaths.length > 0 && activePaths.every((activePath) => activePath === activeRoutePath), `${routeName}: shared navigation must mark only the current route active.`);
     const headerLayout = await evaluate(headerLayoutExpression);
     assert.equal(headerLayout.navLinks.length, 7, `${routeName}: shared header must expose all seven public routes.`);
+    assert.deepEqual(
+      headerLayout.navLinks,
+      ["Home", "Learn", "Research & testing", "Device lab", "Math guide", "Support", "Legal"],
+      `${routeName}: English route navigation labels and order must match.`,
+    );
+    assert.ok(headerLayout.brandText.includes("Archon"), `${routeName}: the shared brand must use Archon casing.`);
+    assert.ok(
+      headerLayout.markBackground !== "rgb(108, 85, 204)" &&
+        headerLayout.markBorder !== null &&
+        headerLayout.markBorder !== "rgba(0, 0, 0, 0)",
+      `${routeName}: the A square must use the neutral branded tile with a visible border.`,
+    );
+    assert.ok(
+      headerLayout.navScrollWidth <= headerLayout.navWidth + 1,
+      `${routeName}: header navigation clips at desktop: ${JSON.stringify({ width: headerLayout.navWidth, scrollWidth: headerLayout.navScrollWidth })}.`,
+    );
     assert.equal(headerLayout.currentCount, 1, `${routeName}: exactly one route must be marked current.`);
     assert.equal(headerLayout.searchCount, 1, `${routeName}: the shared header must contain one Search control.`);
     assert.equal(headerLayout.accessCount, 1, `${routeName}: the shared header must contain one Aa Access control.`);
@@ -416,7 +458,167 @@ const headerLayoutExpression = `(() => {
       const targetFocused = await evaluate(`document.activeElement === document.getElementById(location.hash.slice(1))`);
       assert.equal(targetFocused, true, "Activating the Labs skip link must move focus to main content.");
       labsSkipLinkChecks += 1;
+      const notebook = await evaluate(`(() => {
+        const details = document.querySelector("details.portal-labs-notebook");
+        const summary = details?.querySelector(":scope > summary");
+        if (!details || !summary) return null;
+        const bounds = details.getBoundingClientRect();
+        const summaryBounds = summary.getBoundingClientRect();
+        return {
+          detailsWidth: bounds.width,
+          detailsCenter: bounds.left + bounds.width / 2,
+          summaryCenter: summaryBounds.left + summaryBounds.width / 2,
+          summaryTextAlign: getComputedStyle(summary).textAlign,
+        };
+      })()`);
+      assert.ok(
+        notebook && notebook.detailsWidth <= 1122 &&
+          Math.abs(notebook.detailsCenter - notebook.summaryCenter) <= 1 &&
+          notebook.summaryTextAlign === "center",
+        `Labs: notebook disclosure bar must be centered to the content column: ${JSON.stringify(notebook)}.`,
+      );
     }
+    if (routeName === "home") {
+      const homeActions = await evaluate(`(() => {
+        const primary = [...document.querySelectorAll('.portal-home-actions[aria-label="Primary actions"] a[href]')];
+        const details = document.querySelector('[data-testid="home-efficiency-details"]');
+        const actionRects = primary.map((link) => {
+          const bounds = link.getBoundingClientRect();
+          return { top: bounds.top, bottom: bounds.bottom };
+        });
+        return {
+          actionCount: primary.length,
+          hasOrphanMathAction: primary.some((link) => new URL(link.href).pathname.endsWith("/math/")),
+          detailsOpen: details?.open ?? null,
+          actionRects,
+          viewportHeight: window.innerHeight,
+        };
+      })()`);
+      assert.equal(homeActions.actionCount, 2, "Home must keep exactly the two primary actions.");
+      assert.equal(homeActions.hasOrphanMathAction, false, "Home must not add a third orphan Math CTA.");
+      assert.equal(homeActions.detailsOpen, false, "The efficiency formula must stay available without pushing primary actions down.");
+      assert.ok(
+        homeActions.actionRects.every((rect) => rect.top >= 0 && rect.bottom <= homeActions.viewportHeight),
+        `Both Home primary actions must be visible in the initial desktop viewport: ${JSON.stringify(homeActions.actionRects)}.`,
+      );
+    }
+    if (routeName === "learn") {
+      const cleanLearnState = await evaluate(`(() => {
+        const level = document.querySelector('[data-testid="select-journey-reading-level"]');
+        const glossary = [...document.querySelectorAll('[data-testid="button-journey-glossary"]')];
+        const step = document.querySelector(".lj-progress-meta [aria-live]");
+        return {
+          level: level?.value ?? null,
+          glossaryCount: glossary.length,
+          glossaryExpanded: glossary[0]?.getAttribute("aria-expanded") ?? null,
+          step: step?.textContent.trim() ?? null,
+        };
+      })()`);
+      assert.equal(cleanLearnState.level, "beginner", `Learn clean visit must start at Beginner: ${JSON.stringify(cleanLearnState)}.`);
+      assert.equal(cleanLearnState.glossaryCount, 1, "Learn must have exactly one glossary toggle.");
+      assert.equal(cleanLearnState.glossaryExpanded, "false", "Learn glossary must start collapsed on a clean visit.");
+      assert.match(cleanLearnState.step ?? "", /1\s*(of|\/)\s*5/i, "Learn clean visit must start at step 1 of 5.");
+      await evaluate(`(() => {
+        const level = document.querySelector('[data-testid="select-journey-reading-level"]');
+        const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set;
+        if (!level || !setter) throw new Error("Learn reading-level control is unavailable.");
+        setter.call(level, "technical");
+        level.dispatchEvent(new Event("change", { bubbles: true }));
+        document.querySelector('[data-testid="button-journey-glossary"]')?.click();
+      })()`);
+      await waitFor(
+        () => evaluate(`document.querySelector('[data-testid="button-journey-glossary"]')?.getAttribute("aria-expanded") === "true"`),
+        "saved Learn accessibility preferences",
+      );
+      await send("Page.reload", { ignoreCache: true });
+      await waitFor(
+        () => evaluate(`document.readyState === "complete" && document.querySelector('[data-testid="select-journey-reading-level"]')?.value === "technical" && document.querySelector('[data-testid="button-journey-glossary"]')?.getAttribute("aria-expanded") === "true"`),
+        "Learn saved preferences after reload",
+      );
+      await send("Page.navigate", { url: `${previewUrl}/learn/#lj-term-tokenization` });
+      await waitFor(
+        () => evaluate(`Boolean(
+          document.querySelector('#lj-glossary:not([hidden]) #lj-term-tokenization') &&
+          document.querySelector('[data-testid="button-journey-glossary"]')?.getAttribute("aria-expanded") === "true"
+        )`),
+        "Learn direct glossary deep link",
+      );
+    }
+    if (routeName === "evidence") {
+      assert.equal(headerLayout.skipCount, 1, "Evidence must expose exactly one main-content skip link.");
+      const englishScopeNotice = await evaluate(`document.querySelector("main")?.innerText.includes("The site navigation, page introductions, and selected research summaries are translated.") ?? false`);
+      assert.equal(englishScopeNotice, false, "Evidence must not show its English translation-scope notice in English.");
+      await setSavedLanguage("ja");
+      assert.equal(
+        await evaluate(`Boolean(document.querySelector('main section[lang="ja"][aria-label]')?.innerText.trim())`),
+        true,
+        "Evidence must retain its translated-scope notice for Japanese readers.",
+      );
+      await setViewport(390, 844);
+      assert.ok(
+        await evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1`),
+        "Evidence Japanese scope notice must wrap without mobile overflow.",
+      );
+      await setViewport(1280, 900);
+      await setSavedLanguage("en-US");
+    }
+    if (routeName === "support") {
+      const supportCard = await evaluate(`(() => {
+        const card = document.querySelector("#support-the-project");
+        const title = card?.querySelector("h2");
+        const titleStyle = title ? getComputedStyle(title) : null;
+        const cardStyle = card ? getComputedStyle(card) : null;
+        return {
+          titleSize: titleStyle ? Number.parseFloat(titleStyle.fontSize) : 0,
+          paddingTop: cardStyle ? Number.parseFloat(cardStyle.paddingTop) : 0,
+          paddingLeft: cardStyle ? Number.parseFloat(cardStyle.paddingLeft) : 0,
+          notice: document.querySelector("main")?.innerText.includes("Detailed content on this page is currently in English") ?? false,
+        };
+      })()`);
+      assert.ok(supportCard.titleSize >= 24, `Support project heading must use heading typography: ${JSON.stringify(supportCard)}.`);
+      assert.ok(supportCard.paddingTop >= 16 && supportCard.paddingLeft >= 16, `Support project card needs comfortable padding: ${JSON.stringify(supportCard)}.`);
+      assert.equal(supportCard.notice, false, "Support must not show its English translation-scope notice in English.");
+      await setSavedLanguage("ja");
+      assert.equal(
+        await evaluate(`Boolean(document.querySelector('main p[lang="ja"]')?.innerText.includes("詳細"))`),
+        true,
+        "Support must retain a Japanese scope notice for non-English readers.",
+      );
+      await setViewport(390, 844);
+      assert.ok(
+        await evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1`),
+        "Support Japanese scope notice must wrap without mobile overflow.",
+      );
+      await setViewport(1280, 900);
+      await setSavedLanguage("en-US");
+    }
+    if (routeName === "math") {
+      const mathStructure = await evaluate(`(() => {
+        const main = document.querySelector("main#main");
+        const footer = document.querySelector("footer");
+        const tools = document.querySelector("#math-tools");
+        return {
+          footerAfterMain: Boolean(main && footer && main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING),
+          toolsInsideMain: Boolean(main && tools && main.contains(tools)),
+          energyLinkCount: [...document.querySelectorAll('a[href="#energy"]')].length,
+          legalLinkCount: [...document.querySelectorAll('header nav a[href*="/legal/"]')].length,
+        };
+      })()`);
+      assert.equal(mathStructure.footerAfterMain, true, "Math footer must follow all main content and interactive tools in DOM order.");
+      assert.equal(mathStructure.toolsInsideMain, true, "Math calculators must remain inside main content.");
+      assert.ok(mathStructure.energyLinkCount > 0, "Math must retain a working Energy jump link.");
+      assert.equal(mathStructure.legalLinkCount, 1, "Math must have exactly one Legal header link.");
+    }
+    const footerAlignment = await evaluate(`(() => {
+      const identity = document.querySelector('footer [data-build-identity="generated"], footer [data-testid="footer-build-identity"]');
+      if (!identity) return null;
+      const rect = identity.getBoundingClientRect();
+      return { center: rect.left + rect.width / 2, viewportCenter: document.documentElement.clientWidth / 2, width: rect.width };
+    })()`);
+    assert.ok(
+      footerAlignment && Math.abs(footerAlignment.center - footerAlignment.viewportCenter) <= 1,
+      `${routeName}: generated source/build identity must be centered: ${JSON.stringify(footerAlignment)}.`,
+    );
     if (routeName === "evidence") {
       const evidenceLinks = await evaluate(`(() => {
         const summary = [...document.querySelectorAll("summary")].find((item) =>
@@ -564,6 +766,17 @@ const headerLayoutExpression = `(() => {
           );
           checkboxRadioLabelChecks += 1;
         }
+        if (routeName === "home") {
+          const primaryActionRects = await evaluate(`([...document.querySelectorAll('.portal-home-actions[aria-label="Primary actions"] a[href]')].map((link) => {
+            const rect = link.getBoundingClientRect();
+            return { top: rect.top, bottom: rect.bottom };
+          }))`);
+          assert.equal(primaryActionRects.length, 2, "Home mobile must keep exactly two primary actions.");
+          assert.ok(
+            primaryActionRects.every((rect) => rect.top >= 0 && rect.bottom <= 844),
+            `Both Home primary actions must be visible at 390×844 CSS px: ${JSON.stringify(primaryActionRects)}.`,
+          );
+        }
       }
     }
 
@@ -655,6 +868,34 @@ const headerLayoutExpression = `(() => {
     const noJsExpectedPath = new URL(routePath, `${previewUrl}/`).pathname.replace(/\/?$/, "/");
     const noJsActivePaths = await evaluate(`[...document.querySelectorAll('header nav a[aria-current="page"]')].map((link) => new URL(link.href).pathname.replace(/\\/?$/, "/"))`);
     assert.ok(noJsActivePaths.length > 0 && noJsActivePaths.every((activePath) => activePath === noJsExpectedPath), `${routeName} no-JavaScript: navigation must mark the current route active.`);
+    const noJsHeader = await evaluate(`(() => {
+      const header = document.querySelector("header");
+      const container = header?.matches(".portal-header") ? header : header?.querySelector(".portal-header") ?? header;
+      const nav = container?.querySelector("nav.portal-static-nav, nav.site-nav, nav.legal-nav");
+      const search = container?.querySelector("details.site-search");
+      const access = container?.querySelector("details.static-accessibility-settings");
+      const mark = container?.querySelector(".static-mark, .brand-square, .brand-monogram");
+      const wordmark = container?.querySelector(".static-wordmark, .brand-wordmark");
+      return {
+        links: [...(nav?.querySelectorAll("a[href]") ?? [])].map((link) => link.textContent.trim()),
+        currentCount: nav?.querySelectorAll('a[aria-current="page"]').length ?? 0,
+        searchCount: container?.querySelectorAll("details.site-search").length ?? 0,
+        accessCount: container?.querySelectorAll("details.static-accessibility-settings").length ?? 0,
+        mark: mark?.textContent.trim() ?? "",
+        wordmark: wordmark?.textContent.trim() ?? "",
+        searchBeforeAccess: Boolean(search && access && search.compareDocumentPosition(access) & Node.DOCUMENT_POSITION_FOLLOWING),
+      };
+    })()`);
+    if (routeName !== "research alias") {
+      assert.equal(noJsHeader.links.length, 7, `${routeName} no-JavaScript: static navigation must retain all seven routes.`);
+      assert.equal(noJsHeader.links.at(-1), "Legal", `${routeName} no-JavaScript: Legal must be the final shared route link.`);
+      assert.equal(noJsHeader.currentCount, 1, `${routeName} no-JavaScript: exactly one route must be active.`);
+      assert.equal(noJsHeader.searchCount, 1, `${routeName} no-JavaScript: Search must be available once.`);
+      assert.equal(noJsHeader.accessCount, 1, `${routeName} no-JavaScript: Aa Access must be available once.`);
+      assert.equal(noJsHeader.mark, "A", `${routeName} no-JavaScript: the square A mark must remain present.`);
+      assert.ok(noJsHeader.wordmark.includes("Archon"), `${routeName} no-JavaScript: brand casing must read Archon.`);
+      assert.equal(noJsHeader.searchBeforeAccess, true, `${routeName} no-JavaScript: Search must precede Aa Access.`);
+    }
     const noJsBuildIdentity = await evaluate(`(() => {
       const footer = document.querySelector("footer");
       const identity = footer?.querySelector('[data-build-identity="generated"]');
@@ -721,6 +962,7 @@ const headerLayoutExpression = `(() => {
   for (const [routePath, targetId, routeName] of [
     ["/labs/#device-study", "device-study", "Labs"],
     ["/math/#energy", "energy", "Math"],
+    ["/math/#math-tools", "math-tools", "Math interactive tools"],
     ["/math/#efficiency-standard", "efficiency-standard", "Math efficiency standard"],
   ]) {
     await send("Page.navigate", { url: `${previewUrl}${routePath}` });
@@ -756,6 +998,7 @@ const headerLayoutExpression = `(() => {
   for (const [routePath, targetId, routeName] of [
     ["/labs/#benchmark-lab", "benchmark-lab", "Labs"],
     ["/math/#energy", "energy", "Math"],
+    ["/math/#math-tools", "math-tools", "Math interactive tools"],
     ["/math/#efficiency-standard", "efficiency-standard", "Math efficiency standard"],
   ]) {
     await send("Page.navigate", { url: `${previewUrl}${routePath}` });

@@ -999,9 +999,10 @@ assert.match(math, /href="\.\.\/labs\/#archon-chat" aria-label="Open Archon chat
 assert.match(math, /rel="icon" type="image\/svg\+xml" href="\.\.\/favicon\.svg"/);
 assert.match(math, /<details class="static-accessibility-settings">[\s\S]*?<summary class="access-link" aria-label="Aa Access/);
 assert.match(math, /id="accessibility-controls"/, "The existing accessibility-controls deep link must remain available.");
-const mathHeaderNavigation = math.match(/<nav class="site-nav" aria-label="Archon sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
-assert.equal([...mathHeaderNavigation.matchAll(/<a\b/g)].length, 6, "Math must keep all six shared route links beside the brand.");
-assert.match(math, /class="site-nav"[\s\S]*?<a href="\.\/" aria-current="page">Math guide<\/a>/);
+const mathHeaderNavigation = math.match(/<nav class="site-nav portal-static-nav" aria-label="Main navigation">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+assert.equal([...mathHeaderNavigation.matchAll(/<a\b/g)].length, 7, "Math must keep all seven shared route links beside the brand.");
+assert.match(mathHeaderNavigation, /<a href="\.\.\/legal\/">Legal<\/a>/, "Math must expose the shared Legal link.");
+assert.match(math, /class="site-nav portal-static-nav"[\s\S]*?<a href="\.\/" aria-current="page">Math guide<\/a>/);
 assert.match(math, /<summary class="access-link" aria-label="Aa Access[^"]*">Aa Access<\/summary>/);
 assert.match(math, /<fieldset class="site-theme-toggle" data-static-theme-toggle hidden>/);
 assert.match(math, /\.site-nav a\[aria-current="page"\]\s*\{[^}]*border-color:\s*var\(--lime\)/);

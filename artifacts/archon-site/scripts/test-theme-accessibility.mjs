@@ -127,15 +127,15 @@ check(benchmarkLab.includes("flex min-w-0 shrink flex-wrap items-center justify-
 check(backpropToy.includes("grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2"), "The Backpropagation Lab governance controls must use a shrink-safe mobile grid.");
 check(backpropToy.includes('className="min-h-11 w-full min-w-0 max-w-full border border-morgan-line bg-morgan-panel px-3 text-base"'), "The governance numeric input must fit its mobile label and grid track.");
 
-check(app.includes("Research &amp; privacy limits"), "The React footer must link to the disclosure.");
+check(app.includes(">{text.legal}</a>"), "The React footer must use the shared Legal route label.");
 check(app.includes('event.key === "Escape"') && app.includes("menuButtonRef.current?.focus()"), "Escape must close the React navigation and restore focus.");
 check(!app.includes('<li id="int4-research-checkpoint"') && app.includes('href="#int4-research-checkpoint"') && app.includes("<Int4ResearchExplainer />"), "The INT4 evidence index must link to its single detailed same-route checkpoint target.");
 check(int4.includes('id="int4-research-checkpoint"') && int4.includes("scroll-mt-24"), "The INT4 target must expose its anchor with a visible-header scroll offset.");
 check(benchmarkLab.includes('className="inline-flex min-h-11 items-center font-code text-morgan-cyan underline underline-offset-4"'), "The standalone external artifact-manifest link must have a 44-pixel target.");
 check(home.includes('href="/legal/"'), "The static home footer must link to the disclosure.");
 check(evidence.includes('href="../legal/"') && labs.includes('href="../legal/"') && math.includes('href="../legal/"'), "Static route footers must link to the disclosure.");
-check(legal.includes('<header class="site-header">') && legal.includes('class="site-search" data-site-search'), "The legal route must use the shared responsive header and local site search.");
-check(legal.includes('<a href="./" aria-current="page">Research &amp; privacy limits</a>'), "The legal route must expose its current route through the shared active navigation pattern.");
+check(legal.includes('<header class="site-header portal-header">') && legal.includes('class="site-search" data-site-search'), "The legal route must use the shared responsive header and local site search.");
+check(legal.includes('<a href="./" aria-current="page">Legal</a>'), "The legal route must expose its current route through the shared active navigation pattern.");
 for (const [route, content] of [["home", home], ["evidence", evidence], ["labs", labs], ["math", math], ["legal", legal]]) {
   check(content.includes("Search Home, Learn, Evidence, Labs, Math, and Support"), `${route} search must name the six routes included in the local public index.`);
 }

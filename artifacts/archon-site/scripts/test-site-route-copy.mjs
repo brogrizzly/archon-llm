@@ -10,6 +10,8 @@ const requiredKeys = [
   "evidence",
   "labs",
   "math",
+  "support",
+  "legal",
   "search",
   "searchLabel",
   "searchButton",
@@ -20,6 +22,7 @@ const requiredKeys = [
   "evidenceSubtitle",
   "evidenceIntro",
   "evidenceLanguageScope",
+  "supportLanguageScope",
   "latestCheckpoints",
   "allCheckpoints",
   "labsEyebrow",
@@ -30,6 +33,7 @@ const requiredKeys = [
 ];
 
 assert.deepEqual(Object.keys(siteRouteCopy).sort(), [...languages].sort());
+assert.equal(siteRouteCopy["en-US"].legal, "Legal");
 for (const language of languages) {
   const copy = siteRouteCopy[language];
   for (const key of requiredKeys) {
