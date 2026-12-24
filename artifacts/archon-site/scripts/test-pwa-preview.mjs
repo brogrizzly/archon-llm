@@ -2619,7 +2619,7 @@ try {
         present: Boolean(review),
         slideSections: review?.querySelectorAll('.research-review-slide').length ?? 0,
         transcript: Boolean(review?.querySelector('#research-review-transcript')),
-        rightsNote: review?.innerText?.includes('Redistribution rights for its embedded artwork have not been independently verified') ?? false,
+        rightsNote: review?.innerText?.includes('The owner confirms they created the embedded presentation artwork and approves its release') ?? false,
         pdfFetched: reviewRequests.some((name) => name.endsWith('.pdf')),
         slideImagesFetched: reviewRequests.filter((name) => /slide-\\d+\\.webp(?:$|\\?)/.test(name)).length,
       },
