@@ -106,6 +106,7 @@
           <a href="#ragged-bench">Ragged vs. dense CPU</a>
           <a href="#webgpu-forward-lab">WebGPU forward test</a>
           <a href="#benchmark-lab">F32 and INT8 comparison</a>
+          <a href="#efficiency-lab-method">Efficiency Lab v0.1</a>
           <a href="#dynamic-patching">Dynamic Patching</a>
           <a href="#backpropagation-lab">Backpropagation lab</a>
           <a href="#offline-phone-slice-01">One Triangle</a>
@@ -182,16 +183,6 @@
           <p>When the interactive app is available, select both public files, check their pinned hashes, and press Compare. The downloadable offline exercise ZIP is a separate user-initiated download and must be opened and installed by the user.</p>
           <p><a href="../downloads/archon-offline-exercise.zip" download>Download the offline exercise ZIP</a>. Model files are not included in this app-shell archive and are not fetched automatically.</p>
           <p><a href="../evidence/#research-testing">Read the test rounds and historical evidence</a></p>
-        </section>
-
-        <section id="efficiency-lab-method" aria-labelledby="efficiency-lab-method-title">
-          <p class="eyebrow">Optional browser-local diagnostic · v0.1</p>
-          <h2 id="efficiency-lab-method-title">Archon Efficiency Lab</h2>
-          <p>This opt-in comparison uses five fixed public cases from the 16 December 2026 diagnostic fixture, with three paired trials for each case. It includes two opposite-order warm-up pairs, alternating measured model order, deterministic greedy decoding, a 16-token output cap, and a 120-second run limit.</p>
-          <p>It uses only the already verified shared F32 and INT8-stored public model bundles. It does not download weights automatically, change model behavior, call remote inference, or persist run data. The worker compares complete raw text exactly, requires EOS for correctness, performs no answer extraction, and reports output agreement separately from exact correctness.</p>
-          <p>Results include attempted/planned counts, numeric-format and EOS counts, partial/error/cancelled outcomes, per-family breakdown, measured model-load and inference timing, and an optional explicit metadata-only JSON export. Prompts, expected answers and raw output are excluded from the export.</p>
-          <p><strong>Offline readiness is not offline verification.</strong> This page reports no offline result by itself. The separate PWA regression test checks a network-disabled relaunch, loading saved verified bundles into a new worker, local inference, and corruption rejection.</p>
-          <p><strong>Energy remains unknown.</strong> Joules, battery change, thermal measurements, and correctness per joule are null until measured with suitable physical equipment. Runtime timing and file-size reduction do not establish energy savings. The no-JavaScript page preserves this method but cannot run the experiment.</p>
         </section>
 
         <section id="dynamic-patching" aria-labelledby="dynamic-patching-title">
@@ -400,6 +391,15 @@
         </section>
           </div>
         </details>
+        <section id="efficiency-lab-method" class="static-panel" aria-labelledby="efficiency-lab-method-title">
+          <p class="eyebrow">Optional browser-local diagnostic · v0.1</p>
+          <h2 id="efficiency-lab-method-title">Archon Efficiency Lab</h2>
+          <p>This opt-in comparison uses five fixed public cases from the 16 December 2026 diagnostic fixture, with three paired trials for each case. It includes two opposite-order warm-up pairs, alternating measured model order, deterministic greedy decoding, a 16-token output cap, and a 120-second run limit.</p>
+          <p>It uses only the already verified shared F32 and INT8-stored public model bundles. It does not download weights automatically, change model behavior, call remote inference, or persist run data. The worker compares raw text exactly, requires EOS for exact correctness, performs no answer extraction, and reports text agreement separately from correctness and EOS termination.</p>
+          <p>Results include attempted/planned counts, numeric-format and EOS counts, partial/error/cancelled outcomes, per-family breakdown, measured model-load and inference timing, and an optional explicit metadata-only JSON export. Prompts, expected answers and raw output are excluded from the export.</p>
+          <p><strong>Offline readiness is not offline verification.</strong> This page reports no offline result by itself. The separate PWA regression test checks a network-disabled relaunch, loading saved verified bundles into a new worker, local inference, and corruption rejection.</p>
+          <p><strong>Energy remains unknown.</strong> Joules, battery change, thermal measurements, and correctness per joule are null until measured with suitable physical equipment. Runtime timing and file-size reduction do not establish energy savings. The no-JavaScript page preserves this method but cannot run the experiment.</p>
+        </section>
       </main>
       <footer class="route-footer">
         <nav aria-label="Footer navigation">

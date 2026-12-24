@@ -1,16 +1,16 @@
 import { Download, Play, Square } from "lucide-react";
 import {
   EFFICIENCY_LAB_CONFIG,
-  type EfficiencyFamily,
   type EfficiencyLabRecord,
   type EfficiencyPairResult,
 } from "@/lib/efficiency-lab-contract";
-import {
-  createEfficiencyExport,
-} from "@/lib/efficiency-lab-contract";
+import { createEfficiencyExport } from "@/lib/efficiency-lab-contract";
 import type { PublicBpeBundleLoadProfile } from "@workspace/archon-inference/browser";
+import type { SiteLanguage } from "./accessibility-settings";
+import { getEfficiencyLabCopy } from "./efficiency-lab-copy";
 
 interface EfficiencyLabPanelProps {
+  readonly language: SiteLanguage;
   readonly workerReady: boolean;
   readonly otherJobActive: boolean;
   readonly running: boolean;
@@ -24,22 +24,39 @@ interface EfficiencyLabPanelProps {
   readonly onCancel: () => void;
 }
 
-const familyLabels: Record<EfficiencyFamily, string> = {
-  "g4lo-displacement": "G4LO displacement",
-  "short-count": "Short count",
-  multilingual: "Multilingual",
-  "utf8-and-punctuation": "UTF-8 and punctuation",
-  "variable-length": "Variable length",
-};
-
-function formatMs(value: number | null | undefined): string {
+function formatMs(
+  value: number | null | undefined,
+  language: SiteLanguage,
+  notMeasured: string,
+): string {
   return value === null || value === undefined || !Number.isFinite(value)
-    ? "Not measured"
-    : `${value.toFixed(2)} ms`;
+    ? notMeasured
+    : `${value.toLocaleString(language, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })} ms`;
 }
 
-function formatRate(value: number): string {
-  return `${(value * 100).toFixed(1)}%`;
+function formatPercent(value: number, language: SiteLanguage): string {
+  return new Intl.NumberFormat(language, {
+    style: "percent",
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+function formatRate(value: number | null, language: SiteLanguage, fallback: string) {
+  return value === null
+    ? fallback
+    : new Intl.NumberFormat(language, {
+        minimumFractionDigits: 3,
+        maximumFractionDigits: 3,
+      }).format(value);
+}
+
+function format(template: string, values: Record<string, string | number>) {
+  return template.replace(/\{([a-zA-Z]+)\}/g, (_match, key: string) =>
+    String(values[key] ?? ""),
+  );
 }
 
 function downloadRecord(record: EfficiencyLabRecord) {
@@ -59,8 +76,7 @@ function progressCounts(pairs: readonly EfficiencyPairResult[] | null) {
   return {
     started: all.filter(
       (pair) =>
-        pair.reference.status !== "not_run" ||
-        pair.quantized.status !== "not_run",
+        pair.reference.attempted || pair.quantized.attempted,
     ).length,
     referenceCorrect: all.filter((pair) => pair.reference.correct === true).length,
     quantizedCorrect: all.filter((pair) => pair.quantized.correct === true).length,
@@ -75,6 +91,7 @@ function progressCounts(pairs: readonly EfficiencyPairResult[] | null) {
 }
 
 export function EfficiencyLabPanel({
+  language,
   workerReady,
   otherJobActive,
   running,
@@ -87,6 +104,7 @@ export function EfficiencyLabPanel({
   onRun,
   onCancel,
 }: EfficiencyLabPanelProps) {
+  const copy = getEfficiencyLabCopy(language);
   const currentProgress = progressCounts(progress);
   const results = record?.results;
   const familyRows = results?.byFamily ?? [];
@@ -99,58 +117,54 @@ export function EfficiencyLabPanel({
       data-testid="efficiency-lab-panel"
     >
       <summary className="flex min-h-12 cursor-pointer items-center px-4 py-3 font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow sm:px-5">
-        Archon Efficiency Lab v0.1 · compare answers and runtime
+        {copy.title}
       </summary>
       <div className="space-y-5 border-t border-morgan-line px-4 py-4 sm:px-5">
         <div>
-          <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
-            Opt-in synthetic diagnostic · no energy measurement
+          <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-ink">
+            {copy.eyebrow}
           </p>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-morgan-muted">
-            This bounded comparison uses five public prompts from the fixed
-            16 December 2026 diagnostic fixture, with three paired trials per
-            prompt. It runs only after the existing F32 and INT8-stored files
-            are verified and loaded in the shared browser worker. INT8-stored
-            weights are dequantized for floating-point computation.
+            {copy.introBundles}
           </p>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-morgan-muted">
-            Generation receives only the fixed prompt. The worker scores its
-            raw complete output against the independent fixture answer; it does
-            not extract answers or call MathCore during inference. Answers and
-            raw output are never shown, saved, or included in the optional JSON
-            export.
+            {copy.introScoring}
           </p>
         </div>
 
         <dl className="grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
           <div className="border border-morgan-line p-3">
-            <dt className="font-semibold text-morgan-ink">Planned work</dt>
+            <dt className="font-semibold text-morgan-ink">{copy.plannedTitle}</dt>
             <dd className="mt-1 text-morgan-muted">
-              {EFFICIENCY_LAB_CONFIG.measuredPairs} measured pairs ·{" "}
-              {EFFICIENCY_LAB_CONFIG.trialsPerCase} repeats × 5 cases
+              {format(copy.planDetail, {
+                pairs: EFFICIENCY_LAB_CONFIG.measuredPairs,
+                trials: EFFICIENCY_LAB_CONFIG.trialsPerCase,
+              })}
             </dd>
           </div>
           <div className="border border-morgan-line p-3">
-            <dt className="font-semibold text-morgan-ink">Controls</dt>
+            <dt className="font-semibold text-morgan-ink">{copy.controlsTitle}</dt>
             <dd className="mt-1 text-morgan-muted">
-              Two opposite-order warm-up pairs · alternating measured order ·
-              greedy argmax · {EFFICIENCY_LAB_CONFIG.maxGeneratedTokens}-token cap
+              {format(copy.controlsDetail, {
+                tokens: EFFICIENCY_LAB_CONFIG.maxGeneratedTokens,
+              })}
             </dd>
           </div>
           <div className="border border-morgan-line p-3">
-            <dt className="font-semibold text-morgan-ink">Run limit</dt>
+            <dt className="font-semibold text-morgan-ink">{copy.runLimitTitle}</dt>
             <dd className="mt-1 text-morgan-muted">
-              {EFFICIENCY_LAB_CONFIG.maxDurationMs / 1_000} seconds per run;
-              page hiding stops the worker
+              {format(copy.runLimitDetail, {
+                seconds: EFFICIENCY_LAB_CONFIG.maxDurationMs / 1_000,
+              })}
             </dd>
           </div>
           <div className="border border-morgan-line p-3">
-            <dt className="font-semibold text-morgan-ink">Model files</dt>
+            <dt className="font-semibold text-morgan-ink">{copy.modelFilesTitle}</dt>
             <dd className="mt-1 break-all text-morgan-muted">
-              F32 {record?.model.reference.sha256.slice(0, 12) ?? "not loaded"} ·
+              F32 {record?.model.reference.sha256.slice(0, 12) ?? copy.modelNotLoaded} ·
               INT8-stored{" "}
               {record?.model.quantizedStored.sha256.slice(0, 12) ??
-                "not loaded"}
+                copy.modelNotLoaded}
             </dd>
           </div>
         </dl>
@@ -160,14 +174,10 @@ export function EfficiencyLabPanel({
           data-testid="efficiency-lab-readiness"
         >
           <p className="font-semibold text-morgan-ink">
-            {workerReady
-              ? "Both public model bundles are verified and loaded for this session."
-              : "Load the verified public F32 and INT8-stored bundles in the model panel above to enable this run."}
+            {workerReady ? copy.ready : copy.needLoad}
           </p>
           <p className="mt-1 text-morgan-muted">
-            Session readiness is not an offline test. This run records only the
-            browser connectivity hint and service-worker controller state; the
-            separate PWA regression test checks offline relaunch and inference.
+            {copy.offlineNote}
           </p>
         </div>
 
@@ -180,7 +190,7 @@ export function EfficiencyLabPanel({
             data-testid="button-efficiency-lab-run"
           >
             <Play size={16} aria-hidden="true" />
-            Run 15 paired trials
+            {copy.run}
           </button>
           {running ? (
             <button
@@ -191,7 +201,7 @@ export function EfficiencyLabPanel({
               data-testid="button-efficiency-lab-cancel"
             >
               <Square size={15} aria-hidden="true" />
-              {cancelling ? "Stopping…" : "Cancel run"}
+              {cancelling ? copy.stopping : copy.cancel}
             </button>
           ) : null}
           {record ? (
@@ -202,21 +212,28 @@ export function EfficiencyLabPanel({
               data-testid="button-efficiency-lab-export"
             >
               <Download size={16} aria-hidden="true" />
-              Export result JSON
+              {copy.export}
             </button>
           ) : null}
         </div>
 
         <p className="text-sm leading-6 text-morgan-muted" role="status" aria-live="polite" data-testid="efficiency-lab-status">
           {running
-            ? `Measured pairs started: ${currentProgress.started}/${EFFICIENCY_LAB_CONFIG.measuredPairs}. Exact answers so far: F32 ${currentProgress.referenceCorrect}/${EFFICIENCY_LAB_CONFIG.measuredPairs}; INT8-stored ${currentProgress.quantizedCorrect}/${EFFICIENCY_LAB_CONFIG.measuredPairs}.`
+            ? format(copy.runningStatus, {
+                started: currentProgress.started,
+                reference: currentProgress.referenceCorrect,
+                quantized: currentProgress.quantizedCorrect,
+              })
             : record
-              ? `Run ${record.runStatus}. Completed paired outputs: ${record.results.agreement.compared}/${EFFICIENCY_LAB_CONFIG.measuredPairs}.`
-              : "No efficiency run has been started. Nothing runs automatically."}
+              ? format(copy.finishedStatus, {
+                  status: copy.runStatuses[record.runStatus],
+                  compared: record.results.agreement.compared,
+                })
+              : copy.noRun}
         </p>
         {error ? (
           <p className="border border-morgan-yellow p-3 text-sm leading-6 text-morgan-ink" role="alert" data-testid="efficiency-lab-error">
-            {error}
+            {copy.error}
           </p>
         ) : null}
 
@@ -225,26 +242,28 @@ export function EfficiencyLabPanel({
             <div className="grid gap-3 sm:grid-cols-2">
               <section className="border border-morgan-line p-4" aria-labelledby="efficiency-f32-title">
                 <h3 id="efficiency-f32-title" className="font-semibold text-morgan-ink">
-                  F32 reference · model-only exact answers
+                  {copy.f32Title}
                 </h3>
                 <p className="mt-2 text-2xl font-semibold text-morgan-ink">
                   {referenceSummary.exactCorrect}/{referenceSummary.planned}
                 </p>
                 <p className="text-sm text-morgan-muted">
-                  {formatRate(referenceSummary.exactCorrectRate)} exact complete
-                  answers · attempted {referenceSummary.attempted}/{referenceSummary.planned}
+                  {formatPercent(referenceSummary.exactCorrectRate, language)}{" "}
+                  {copy.exactRate} · {copy.attempted}{" "}
+                  {referenceSummary.attempted}/{referenceSummary.planned}
                 </p>
               </section>
               <section className="border border-morgan-line p-4" aria-labelledby="efficiency-int8-title">
                 <h3 id="efficiency-int8-title" className="font-semibold text-morgan-ink">
-                  INT8-stored · dequantized floating-point compute
+                  {copy.quantizedTitle}
                 </h3>
                 <p className="mt-2 text-2xl font-semibold text-morgan-ink">
                   {quantizedSummary.exactCorrect}/{quantizedSummary.planned}
                 </p>
                 <p className="text-sm text-morgan-muted">
-                  {formatRate(quantizedSummary.exactCorrectRate)} exact complete
-                  answers · attempted {quantizedSummary.attempted}/{quantizedSummary.planned}
+                  {formatPercent(quantizedSummary.exactCorrectRate, language)}{" "}
+                  {copy.exactRate} · {copy.attempted}{" "}
+                  {quantizedSummary.attempted}/{quantizedSummary.planned}
                 </p>
               </section>
             </div>
@@ -252,52 +271,51 @@ export function EfficiencyLabPanel({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px] border-collapse text-left text-sm" data-testid="efficiency-lab-metrics">
                 <caption className="mb-2 text-left font-semibold text-morgan-ink">
-                  Counts use the full planned denominator of 15; cancelled and
-                  incomplete work is not removed.
+                  {copy.denominator}
                 </caption>
                 <thead>
                   <tr className="border-b border-morgan-line">
-                    <th className="p-2" scope="col">Measure</th>
+                    <th className="p-2" scope="col">{copy.measure}</th>
                     <th className="p-2" scope="col">F32</th>
                     <th className="p-2" scope="col">INT8-stored</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr className="border-b border-morgan-line">
-                    <th className="p-2" scope="row">Exact complete answers / planned</th>
+                    <th className="p-2" scope="row">{copy.exactCount}</th>
                     <td className="p-2">{referenceSummary.exactCorrect}/{referenceSummary.planned}</td>
                     <td className="p-2">{quantizedSummary.exactCorrect}/{quantizedSummary.planned}</td>
                   </tr>
                   <tr className="border-b border-morgan-line">
-                    <th className="p-2" scope="row">Valid integer format</th>
+                    <th className="p-2" scope="row">{copy.validFormat}</th>
                     <td className="p-2">{referenceSummary.validNumericFormat}/{referenceSummary.planned}</td>
                     <td className="p-2">{quantizedSummary.validNumericFormat}/{quantizedSummary.planned}</td>
                   </tr>
                   <tr className="border-b border-morgan-line">
-                    <th className="p-2" scope="row">EOS termination</th>
+                    <th className="p-2" scope="row">{copy.eos}</th>
                     <td className="p-2">{referenceSummary.terminatedWithEos}/{referenceSummary.planned}</td>
                     <td className="p-2">{quantizedSummary.terminatedWithEos}/{quantizedSummary.planned}</td>
                   </tr>
                   <tr className="border-b border-morgan-line">
-                    <th className="p-2" scope="row">Partial · errors · cancelled · not run</th>
+                    <th className="p-2" scope="row">{copy.incomplete}</th>
                     <td className="p-2">{referenceSummary.partial} · {referenceSummary.errors} · {referenceSummary.cancelled} · {referenceSummary.notRun}</td>
                     <td className="p-2">{quantizedSummary.partial} · {quantizedSummary.errors} · {quantizedSummary.cancelled} · {quantizedSummary.notRun}</td>
                   </tr>
                   <tr className="border-b border-morgan-line">
-                    <th className="p-2" scope="row">Generation time (median · range)</th>
-                    <td className="p-2">{formatMs(referenceSummary.generationMs.median)} · {formatMs(referenceSummary.generationMs.minimum)}–{formatMs(referenceSummary.generationMs.maximum)}</td>
-                    <td className="p-2">{formatMs(quantizedSummary.generationMs.median)} · {formatMs(quantizedSummary.generationMs.minimum)}–{formatMs(quantizedSummary.generationMs.maximum)}</td>
+                    <th className="p-2" scope="row">{copy.generationTime}</th>
+                    <td className="p-2">{formatMs(referenceSummary.generationMs.median, language, copy.notMeasured)} · {formatMs(referenceSummary.generationMs.minimum, language, copy.notMeasured)}–{formatMs(referenceSummary.generationMs.maximum, language, copy.notMeasured)}</td>
+                    <td className="p-2">{formatMs(quantizedSummary.generationMs.median, language, copy.notMeasured)} · {formatMs(quantizedSummary.generationMs.minimum, language, copy.notMeasured)}–{formatMs(quantizedSummary.generationMs.maximum, language, copy.notMeasured)}</td>
                   </tr>
                   <tr className="border-b border-morgan-line">
-                    <th className="p-2" scope="row">Correct complete answers / second</th>
-                    <td className="p-2">{referenceSummary.correctCompleteAnswersPerSecond?.toFixed(3) ?? "Not meaningful"}</td>
-                    <td className="p-2">{quantizedSummary.correctCompleteAnswersPerSecond?.toFixed(3) ?? "Not meaningful"}</td>
+                    <th className="p-2" scope="row">{copy.answersPerSecond}</th>
+                    <td className="p-2">{formatRate(referenceSummary.correctCompleteAnswersPerSecond, language, copy.notMeaningful)}</td>
+                    <td className="p-2">{formatRate(quantizedSummary.correctCompleteAnswersPerSecond, language, copy.notMeaningful)}</td>
                   </tr>
                   <tr>
-                    <th className="p-2" scope="row">Raw completion agreement</th>
+                    <th className="p-2" scope="row">{copy.agreement}</th>
                     <td className="p-2" colSpan={2}>
                       {results.agreement.matched}/{results.agreement.planned} planned pairs
-                      ({formatRate(results.agreement.rateOfPlannedPairs)}); compared{" "}
+                      ({formatPercent(results.agreement.rateOfPlannedPairs, language)}); compared{" "}
                       {results.agreement.compared}/{results.agreement.planned}
                     </td>
                   </tr>
@@ -308,21 +326,20 @@ export function EfficiencyLabPanel({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px] border-collapse text-left text-sm" data-testid="efficiency-lab-categories">
                 <caption className="mb-2 text-left font-semibold text-morgan-ink">
-                  Exact complete answers and raw completion agreement by fixed
-                  prompt family (three planned pairs each).
+                  {copy.categoriesCaption}
                 </caption>
                 <thead>
                   <tr className="border-b border-morgan-line">
-                    <th className="p-2" scope="col">Family</th>
-                    <th className="p-2" scope="col">F32 correct / 3</th>
-                    <th className="p-2" scope="col">INT8 correct / 3</th>
-                    <th className="p-2" scope="col">Agreement / 3</th>
+                    <th className="p-2" scope="col">{copy.familyHeader}</th>
+                    <th className="p-2" scope="col">{copy.referenceCorrect}</th>
+                    <th className="p-2" scope="col">{copy.quantizedCorrect}</th>
+                    <th className="p-2" scope="col">{copy.textAgreement}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {familyRows.map((row) => (
                     <tr className="border-b border-morgan-line" key={row.family}>
-                      <th className="p-2" scope="row">{familyLabels[row.family]}</th>
+                      <th className="p-2" scope="row">{copy.families[row.family]}</th>
                       <td className="p-2">{row.referenceCorrect}/{row.plannedPairs}</td>
                       <td className="p-2">{row.quantizedCorrect}/{row.plannedPairs}</td>
                       <td className="p-2">{row.rawAgreementMatched}/{row.plannedPairs}</td>
@@ -332,49 +349,49 @@ export function EfficiencyLabPanel({
               </table>
             </div>
 
-            <section className="grid gap-3 text-sm sm:grid-cols-2" aria-label="Timing provenance">
+            <section className="grid gap-3 text-sm sm:grid-cols-2" aria-label={copy.timingHeading}>
               <p className="border border-morgan-line p-3">
-                <strong className="text-morgan-ink">F32 verify/load:</strong>{" "}
+                <strong className="text-morgan-ink">{copy.referenceLoad}:</strong>{" "}
                 <span className="text-morgan-muted">
-                  {formatMs(record.timings.modelLoadVerificationMs.reference)}
+                  {formatMs(record?.timings.modelLoadVerificationMs.reference, language, copy.notMeasured)}
                 </span>
               </p>
               <p className="border border-morgan-line p-3">
-                <strong className="text-morgan-ink">INT8-stored verify/load:</strong>{" "}
+                <strong className="text-morgan-ink">{copy.quantizedLoad}:</strong>{" "}
                 <span className="text-morgan-muted">
-                  {formatMs(record.timings.modelLoadVerificationMs.quantized)}
+                  {formatMs(record?.timings.modelLoadVerificationMs.quantized, language, copy.notMeasured)}
                 </span>
               </p>
               <p className="border border-morgan-line p-3">
-                <strong className="text-morgan-ink">Worker initialization:</strong>{" "}
+                <strong className="text-morgan-ink">{copy.workerStart}:</strong>{" "}
                 <span className="text-morgan-muted">
-                  {formatMs(record.timings.workerInitializationMs)}
+                  {formatMs(record?.timings.workerInitializationMs, language, copy.notMeasured)}
                 </span>
               </p>
               <p className="border border-morgan-line p-3">
-                <strong className="text-morgan-ink">Inference round trip:</strong>{" "}
+                <strong className="text-morgan-ink">{copy.roundTrip}:</strong>{" "}
                 <span className="text-morgan-muted">
-                  {formatMs(record.timings.inferenceRoundTripMs)}
+                  {formatMs(record?.timings.inferenceRoundTripMs, language, copy.notMeasured)}
                 </span>
               </p>
             </section>
 
             <details className="border border-morgan-line p-3">
               <summary className="min-h-12 cursor-pointer py-2 font-semibold text-morgan-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
-                Per-case IDs, status, order, and timings
+                {copy.perCase}
               </summary>
               <div className="overflow-x-auto pt-3">
                 <table className="w-full min-w-[700px] border-collapse text-left text-sm">
                   <caption className="mb-2 text-left text-morgan-muted">
-                    No prompts, expected answers, or raw model text are included.
+                    {copy.perCaseCaption}
                   </caption>
                   <thead>
                     <tr className="border-b border-morgan-line">
-                      <th className="p-2" scope="col">Case / trial</th>
-                      <th className="p-2" scope="col">Order</th>
+                      <th className="p-2" scope="col">{copy.caseTrial}</th>
+                      <th className="p-2" scope="col">{copy.order}</th>
                       <th className="p-2" scope="col">F32</th>
                       <th className="p-2" scope="col">INT8-stored</th>
-                      <th className="p-2" scope="col">Agreement</th>
+                      <th className="p-2" scope="col">{copy.agreement}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -383,12 +400,12 @@ export function EfficiencyLabPanel({
                         <th className="p-2" scope="row">{pair.caseId} · {pair.trial}</th>
                         <td className="p-2">{pair.order.map((model) => model === "reference" ? "F32" : "INT8").join(" → ")}</td>
                         <td className="p-2">
-                          {pair.reference.status} · {pair.reference.correct === true ? "exact" : "not exact"} · {formatMs(pair.reference.elapsedMs)}
+                          {copy.observationStatuses[pair.reference.status]} · {pair.reference.correct === true ? copy.exact : copy.notAccepted} · {formatMs(pair.reference.elapsedMs, language, copy.notMeasured)}
                         </td>
                         <td className="p-2">
-                          {pair.quantized.status} · {pair.quantized.correct === true ? "exact" : "not exact"} · {formatMs(pair.quantized.elapsedMs)}
+                          {copy.observationStatuses[pair.quantized.status]} · {pair.quantized.correct === true ? copy.exact : copy.notAccepted} · {formatMs(pair.quantized.elapsedMs, language, copy.notMeasured)}
                         </td>
-                        <td className="p-2">{pair.rawCompletionAgreement === null ? "not compared" : pair.rawCompletionAgreement ? "match" : "different"}</td>
+                        <td className="p-2">{pair.rawCompletionAgreement === null ? copy.notCompared : pair.rawCompletionAgreement ? copy.matches : copy.differs}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -397,25 +414,20 @@ export function EfficiencyLabPanel({
             </details>
 
             <p className="text-sm leading-6 text-morgan-muted">
-              Total measured model-generation time is summarized with median
-              and range. Output agreement is not correctness. This synthetic
-              headless/browser result cannot establish whole-model efficiency,
-              device speed, native INT8 arithmetic, or energy savings.
+              {copy.interpretation}
             </p>
           </div>
         ) : null}
 
         <div className="grid gap-3 text-sm sm:grid-cols-2">
           <p className="border border-morgan-line p-3 text-morgan-muted">
-            Model verification/load profiles already recorded by the shared
-            worker: F32 {formatMs(referenceLoadProfile?.totalMs)} · INT8-stored{" "}
-            {formatMs(quantizedLoadProfile?.totalMs)}. These are separate from
-            inference timing.
+            {format(copy.loadProfile, {
+              reference: formatMs(referenceLoadProfile?.totalMs, language, copy.notMeasured),
+              quantized: formatMs(quantizedLoadProfile?.totalMs, language, copy.notMeasured),
+            })}
           </p>
           <p className="border border-morgan-line p-3 text-morgan-muted">
-            Energy (J), battery change, thermal state, and correctness per joule
-            are unknown and remain null. No battery-percentage conversion is
-            performed.
+            {copy.energyUnknown}
           </p>
         </div>
       </div>

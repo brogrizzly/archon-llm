@@ -274,6 +274,7 @@ function createWarmupObservation(
     phase: "warmup",
     trial: null,
     status,
+    attempted: true,
     elapsedMs,
     finishReason,
     formatValid: null,
@@ -348,6 +349,21 @@ async function runEfficiencyExperiment(requestId: string): Promise<void> {
       const variant = warmup.order[orderIndex];
       if (shouldStop()) break;
       const model = variant === "reference" ? models.reference : models.quantized;
+      observations[orderIndex] = {
+        ...createUnrunEfficiencyObservation(
+          variant,
+          warmup.caseId,
+          "warmup",
+          null,
+        ),
+        attempted: true,
+      };
+      workerScope.postMessage({
+        type: "efficiency-warmup-progress",
+        requestId,
+        warmupIndex: warmup.warmupIndex,
+        observation: observations[orderIndex],
+      });
       try {
         const run = runTimedGeneration(
           model,
@@ -399,6 +415,25 @@ async function runEfficiencyExperiment(requestId: string): Promise<void> {
     for (const variant of plan.order) {
       if (shouldStop()) break;
       const model = variant === "reference" ? models.reference : models.quantized;
+      const startedObservation = {
+        ...createUnrunEfficiencyObservation(
+          variant,
+          plan.caseId,
+          "measured",
+          plan.trial,
+        ),
+        attempted: true,
+      };
+      pairResults[plan.pairIndex] = {
+        ...pairResults[plan.pairIndex],
+        [variant]: startedObservation,
+      };
+      workerScope.postMessage({
+        type: "efficiency-progress",
+        requestId,
+        pairIndex: plan.pairIndex,
+        observation: startedObservation,
+      });
       let observation: EfficiencyObservation;
       try {
         const run = runTimedGeneration(

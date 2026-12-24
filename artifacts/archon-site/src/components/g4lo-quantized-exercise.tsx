@@ -70,10 +70,8 @@ import {
   createUnrunEfficiencyObservation,
   summarizeEfficiencyPairs,
   type EfficiencyLabRecord,
-  type EfficiencyModel,
   type EfficiencyObservation,
   type EfficiencyPairResult,
-  type EfficiencyRunStatus,
   type EfficiencyWarmupResult,
   type EfficiencyWorkerResult,
 } from "@/lib/efficiency-lab-contract";
@@ -1287,6 +1285,10 @@ export function G4loQuantizedExercise({
   };
 
   const stopWorker = (message = copy.stopped) => {
+    if (activeEfficiencyRunRef.current) {
+      interruptEfficiencyRun("user");
+      return;
+    }
     rejectPendingTriangleRequest(message);
     recordInterruptedBenchmark(message);
     finishActiveChat("stopped_user", "Generation stopped. The prompt remains in the input.");
@@ -1578,6 +1580,8 @@ export function G4loQuantizedExercise({
         trialsPerCase: EFFICIENCY_LAB_CONFIG.trialsPerCase,
         maxDurationMs: EFFICIENCY_LAB_CONFIG.maxDurationMs,
         exactAnswerPolicy: EFFICIENCY_LAB_CONFIG.exactAnswerPolicy,
+        completionAgreementPolicy:
+          EFFICIENCY_LAB_CONFIG.completionAgreementPolicy,
         warmupOrder: schedule.warmups,
         trialOrder: schedule.measuredPairs,
       },
@@ -1690,7 +1694,6 @@ export function G4loQuantizedExercise({
     ) {
       return;
     }
-    const schedule = createEfficiencySchedule();
     const requestId = crypto.randomUUID();
     const startedAt = performance.now();
     const active = {
@@ -3646,6 +3649,24 @@ export function G4loQuantizedExercise({
           startBrowserSpeech();
         }
       }}
+    />
+    <EfficiencyLabPanel
+      language={languageOverride ?? language}
+      workerReady={workerReady}
+      otherJobActive={
+        Boolean(busy && !efficiencyRunning) ||
+        Boolean(runtimeTransitionBusy) ||
+        benchmarkRunning
+      }
+      running={efficiencyRunning}
+      cancelling={efficiencyCancelling}
+      progress={efficiencyProgress}
+      record={efficiencyRecord}
+      error={efficiencyError}
+      referenceLoadProfile={bundleLoadProfilesRef.current?.reference ?? null}
+      quantizedLoadProfile={bundleLoadProfilesRef.current?.quantized ?? null}
+      onRun={runEfficiencyLab}
+      onCancel={cancelEfficiencyLab}
     />
     <BenchmarkLab
       buildVersion={buildInfo.identity}

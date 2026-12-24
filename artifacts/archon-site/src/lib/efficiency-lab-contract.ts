@@ -20,6 +20,7 @@ export const EFFICIENCY_LAB_CONFIG = {
   decoding: "deterministic-greedy-argmax",
   randomSeed: null,
   exactAnswerPolicy: "raw-complete-text-equality-no-normalization",
+  completionAgreementPolicy: "raw-text-equality-no-normalization",
 } as const;
 
 export const EFFICIENCY_FAMILY_BY_CASE_ID = {
@@ -50,6 +51,7 @@ export interface EfficiencyObservation {
   readonly phase: EfficiencyPhase;
   readonly trial: number | null;
   readonly status: EfficiencyStatus;
+  readonly attempted: boolean;
   readonly elapsedMs: number | null;
   readonly finishReason:
     | "eos"
@@ -190,6 +192,8 @@ export interface EfficiencyLabRecord {
     readonly trialsPerCase: typeof EFFICIENCY_LAB_CONFIG.trialsPerCase;
     readonly maxDurationMs: typeof EFFICIENCY_LAB_CONFIG.maxDurationMs;
     readonly exactAnswerPolicy: typeof EFFICIENCY_LAB_CONFIG.exactAnswerPolicy;
+  readonly completionAgreementPolicy:
+    typeof EFFICIENCY_LAB_CONFIG.completionAgreementPolicy;
     readonly warmupOrder: readonly EfficiencyWarmupPlan[];
     readonly trialOrder: readonly Pick<
       EfficiencyPairPlan,
@@ -273,6 +277,7 @@ export function createUnrunEfficiencyObservation(
     phase,
     trial,
     status,
+    attempted: false,
     elapsedMs: null,
     finishReason: null,
     formatValid: null,
@@ -299,6 +304,7 @@ export function scoreEfficiencyCompletion(
     phase: "measured",
     trial,
     status: finishReason === "eos" ? "complete" : "partial",
+    attempted: true,
     elapsedMs,
     finishReason,
     formatValid,
@@ -320,6 +326,7 @@ export function scoreEfficiencyFailure(
     phase: "measured",
     trial,
     status,
+    attempted: true,
     elapsedMs: null,
     finishReason: status === "error" ? "error" : null,
     formatValid: null,
@@ -332,7 +339,7 @@ export function rawCompletionsMatch(
   left: { readonly text: string | null; readonly finishReason: string },
   right: { readonly text: string | null; readonly finishReason: string },
 ): boolean {
-  return left.text === right.text && left.finishReason === right.finishReason;
+  return left.text === right.text;
 }
 
 function median(values: readonly number[]): number | null {
@@ -354,8 +361,7 @@ function summarizeVariant(
   );
   const exactCorrect = observations.filter((observation) => observation.correct === true).length;
   const attempted = observations.filter(
-    (observation) =>
-      observation.status !== "not_run" && observation.status !== "cancelled",
+    (observation) => observation.attempted,
   ).length;
   const generationTotal = durations.length
     ? durations.reduce((total, duration) => total + duration, 0)
@@ -380,7 +386,9 @@ function summarizeVariant(
       maximum: durations.length ? Math.max(...durations) : null,
     },
     correctCompleteAnswersPerSecond:
-      generationTotal !== null && generationTotal > 0
+      durations.length === EFFICIENCY_LAB_CONFIG.measuredPairs &&
+      generationTotal !== null &&
+      generationTotal > 0
         ? exactCorrect / (generationTotal / 1_000)
         : null,
   };
@@ -408,24 +416,25 @@ export function summarizeEfficiencyPairs(
       createUnrunEfficiencyObservation("quantized", planned.caseId, "measured", planned.trial);
     const interruptedReference =
       status !== "complete" && reference.status === "not_run"
-        ? { ...reference, status: "cancelled" as const, correct: false }
+        ? {
+            ...reference,
+            status: status === "failed" ? ("error" as const) : ("cancelled" as const),
+            correct: false,
+          }
         : reference;
     const interruptedQuantized =
       status !== "complete" && quantized.status === "not_run"
-        ? { ...quantized, status: "cancelled" as const, correct: false }
+        ? {
+            ...quantized,
+            status: status === "failed" ? ("error" as const) : ("cancelled" as const),
+            correct: false,
+          }
         : quantized;
-    const bothObserved =
-      interruptedReference.status !== "not_run" &&
-      interruptedReference.status !== "cancelled" &&
-      interruptedQuantized.status !== "not_run" &&
-      interruptedQuantized.status !== "cancelled";
     return {
       ...planned,
       reference: interruptedReference,
       quantized: interruptedQuantized,
-      rawCompletionAgreement: bothObserved
-        ? observed?.rawCompletionAgreement ?? false
-        : null,
+      rawCompletionAgreement: observed?.rawCompletionAgreement ?? null,
       pairElapsedMs: observed?.pairElapsedMs ?? null,
     };
   });
@@ -469,6 +478,44 @@ export function summarizeEfficiencyPairs(
 }
 
 export function createEfficiencyExport(record: EfficiencyLabRecord): string {
+  const safeObservation = (observation: EfficiencyObservation) => ({
+    model: observation.model,
+    caseId: observation.caseId,
+    family: observation.family,
+    phase: observation.phase,
+    trial: observation.trial,
+    status: observation.status,
+    attempted: observation.attempted,
+    elapsedMs: observation.elapsedMs,
+    finishReason: observation.finishReason,
+    formatValid: observation.formatValid,
+    terminated: observation.terminated,
+    correct: observation.correct,
+  });
+  const safeGenerationMs = (
+    generationMs: EfficiencyVariantSummary["generationMs"],
+  ) => ({
+    count: generationMs.count,
+    total: generationMs.total,
+    median: generationMs.median,
+    minimum: generationMs.minimum,
+    maximum: generationMs.maximum,
+  });
+  const safeVariantSummary = (summary: EfficiencyVariantSummary) => ({
+    planned: summary.planned,
+    attempted: summary.attempted,
+    exactCorrect: summary.exactCorrect,
+    exactCorrectRate: summary.exactCorrectRate,
+    complete: summary.complete,
+    validNumericFormat: summary.validNumericFormat,
+    terminatedWithEos: summary.terminatedWithEos,
+    partial: summary.partial,
+    errors: summary.errors,
+    cancelled: summary.cancelled,
+    notRun: summary.notRun,
+    generationMs: safeGenerationMs(summary.generationMs),
+    correctCompleteAnswersPerSecond: summary.correctCompleteAnswersPerSecond,
+  });
   const exportRecord: EfficiencyLabRecord = {
     schema: record.schema,
     protocolId: record.protocolId,
@@ -490,8 +537,15 @@ export function createEfficiencyExport(record: EfficiencyLabRecord): string {
       seed: record.model.seed,
       sourceCheckpointSha256: record.model.sourceCheckpointSha256,
       tokenizerSha256: record.model.tokenizerSha256,
-      reference: { ...record.model.reference },
-      quantizedStored: { ...record.model.quantizedStored },
+      reference: {
+        sha256: record.model.reference.sha256,
+        storedBytes: record.model.reference.storedBytes,
+      },
+      quantizedStored: {
+        sha256: record.model.quantizedStored.sha256,
+        storedBytes: record.model.quantizedStored.storedBytes,
+        computation: "dequantized-floating-point",
+      },
     },
     settings: {
       outputTokenCap: record.settings.outputTokenCap,
@@ -502,47 +556,85 @@ export function createEfficiencyExport(record: EfficiencyLabRecord): string {
       trialsPerCase: record.settings.trialsPerCase,
       maxDurationMs: record.settings.maxDurationMs,
       exactAnswerPolicy: record.settings.exactAnswerPolicy,
+      completionAgreementPolicy: record.settings.completionAgreementPolicy,
       warmupOrder: record.settings.warmupOrder.map((warmup) => ({
-        ...warmup,
+        warmupIndex: warmup.warmupIndex,
+        caseId: warmup.caseId,
         order: [...warmup.order] as [EfficiencyModel, EfficiencyModel],
       })),
       trialOrder: record.settings.trialOrder.map((pair) => ({
-        ...pair,
+        pairIndex: pair.pairIndex,
+        caseId: pair.caseId,
+        family: pair.family,
+        trial: pair.trial,
         order: [...pair.order] as [EfficiencyModel, EfficiencyModel],
       })),
     },
-    runtime: { ...record.runtime },
-    offline: { ...record.offline },
+    runtime: {
+      browserFamily: record.runtime.browserFamily,
+      browserMajorVersion: record.runtime.browserMajorVersion,
+      backend: "shared-public-bpe-module-worker",
+      inferenceNetworkFallback: false,
+    },
+    offline: {
+      navigatorOnlineHint: record.offline.navigatorOnlineHint,
+      serviceWorkerControllerPresent:
+        record.offline.serviceWorkerControllerPresent,
+      relaunchInferenceTestedByThisRun: false,
+      note: "This run's connectivity hint is not offline validation.",
+    },
     timings: {
       modelLoadVerificationMs: { ...record.timings.modelLoadVerificationMs },
       workerInitializationMs: record.timings.workerInitializationMs,
       inferenceRoundTripMs: record.timings.inferenceRoundTripMs,
-      referenceGeneration: { ...record.timings.referenceGeneration },
-      quantizedGeneration: { ...record.timings.quantizedGeneration },
+      referenceGeneration: safeGenerationMs(
+        record.timings.referenceGeneration,
+      ),
+      quantizedGeneration: safeGenerationMs(
+        record.timings.quantizedGeneration,
+      ),
     },
     results: {
       status: record.results.status,
       elapsedMs: record.results.elapsedMs,
       cancellationReason: record.results.cancellationReason,
       pairs: record.results.pairs.map((pair) => ({
-        ...pair,
+        pairIndex: pair.pairIndex,
+        caseId: pair.caseId,
+        family: pair.family,
+        trial: pair.trial,
         order: [...pair.order] as [EfficiencyModel, EfficiencyModel],
-        reference: { ...pair.reference },
-        quantized: { ...pair.quantized },
+        reference: safeObservation(pair.reference),
+        quantized: safeObservation(pair.quantized),
+        rawCompletionAgreement: pair.rawCompletionAgreement,
+        pairElapsedMs: pair.pairElapsedMs,
       })),
       warmups: record.results.warmups.map((warmup) => ({
-        ...warmup,
+        warmupIndex: warmup.warmupIndex,
+        caseId: warmup.caseId,
         order: [...warmup.order] as [EfficiencyModel, EfficiencyModel],
-        observations: warmup.observations.map((observation) => ({ ...observation })),
+        observations: warmup.observations.map(safeObservation),
       })),
       referenceWarmupMs: [...record.results.referenceWarmupMs],
       quantizedWarmupMs: [...record.results.quantizedWarmupMs],
       referenceGenerationMs: [...record.results.referenceGenerationMs],
       quantizedGenerationMs: [...record.results.quantizedGenerationMs],
-      referenceSummary: { ...record.results.referenceSummary },
-      quantizedSummary: { ...record.results.quantizedSummary },
-      agreement: { ...record.results.agreement },
-      byFamily: record.results.byFamily.map((family) => ({ ...family })),
+      referenceSummary: safeVariantSummary(record.results.referenceSummary),
+      quantizedSummary: safeVariantSummary(record.results.quantizedSummary),
+      agreement: {
+        matched: record.results.agreement.matched,
+        compared: record.results.agreement.compared,
+        planned: record.results.agreement.planned,
+        rateOfPlannedPairs: record.results.agreement.rateOfPlannedPairs,
+        rateAmongComparedPairs: record.results.agreement.rateAmongComparedPairs,
+      },
+      byFamily: record.results.byFamily.map((family) => ({
+        family: family.family,
+        plannedPairs: family.plannedPairs,
+        referenceCorrect: family.referenceCorrect,
+        quantizedCorrect: family.quantizedCorrect,
+        rawAgreementMatched: family.rawAgreementMatched,
+      })),
     },
     energyJoules: null,
     correctnessPerJoule: null,

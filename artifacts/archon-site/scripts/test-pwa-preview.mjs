@@ -523,6 +523,168 @@ async function loadSavedAndCompare(page) {
   return loadComparisonFromModels(page);
 }
 
+async function runOfflineEfficiencyLab(page) {
+  await page.evaluate(`(() => {
+    const panel = document.querySelector('[data-testid="efficiency-lab-panel"]');
+    if (!panel) throw new Error('Efficiency Lab panel is missing from the Device Lab.');
+    panel.open = true;
+  })()`);
+  await waitFor(
+    () =>
+      page.evaluate(
+        `!document.querySelector('[data-testid="button-efficiency-lab-run"]').disabled`,
+      ),
+    "Efficiency Lab ready after re-verifying saved F32 and INT8-stored weights",
+  );
+  const eventStart = page.events.length;
+  await page.evaluate(
+    `document.querySelector('[data-testid="button-efficiency-lab-run"]').focus()`,
+  );
+  await press(page, "Enter");
+  const result = await waitFor(
+    () =>
+      page.evaluate(`(() => {
+        const output = document.querySelector('[data-testid="efficiency-lab-results"]');
+        if (!output) return null;
+        return {
+          status: document.querySelector('[data-testid="efficiency-lab-status"]')?.innerText ?? '',
+          metrics: document.querySelector('[data-testid="efficiency-lab-metrics"]')?.innerText ?? '',
+          categories: document.querySelector('[data-testid="efficiency-lab-categories"]')?.innerText ?? '',
+          text: document.querySelector('[data-testid="efficiency-lab-panel"]')?.innerText ?? '',
+          online: navigator.onLine,
+          exportAvailable: !document.querySelector('[data-testid="button-efficiency-lab-export"]')?.disabled,
+          energyUnknown: document.querySelector('[data-testid="efficiency-lab-panel"]')?.innerText.includes('Energy (J), battery change, thermal measurements, and correctness per joule are unknown'),
+          promptOmitted: !document.querySelector('[data-testid="efficiency-lab-panel"]')?.innerText.includes('G4LO x=3,y=4,t=0,d=0,a=0,e=0'),
+          rawOutputOmitted: !document.querySelector('[data-testid="efficiency-lab-panel"]')?.innerText.includes('ed ed ed ed')
+        };
+      })()`),
+    "the fixed offline Efficiency Lab run completed or recorded all interrupted cases",
+    150_000,
+    500,
+  );
+  assert.equal(result.online, false);
+  assert.match(result.status, /Run (complete|cancelled|failed)/);
+  assert.match(result.metrics, /Exact complete answers \/ planned/);
+  assert.match(result.categories, /G4LO displacement/);
+  assert.equal(result.exportAvailable, true);
+  assert.equal(result.energyUnknown, true);
+  assert.equal(result.promptOmitted, true);
+  assert.equal(result.rawOutputOmitted, true);
+  const inferenceNetworkRequests = page.events
+    .slice(eventStart)
+    .filter(
+      (event) =>
+        event.method === "Network.requestWillBeSent" ||
+        event.method === "Network.loadingFailed",
+    )
+    .map((event) => ({
+      method: event.method,
+      url: event.params?.request?.url ?? event.params?.requestId ?? "unknown",
+    }));
+  assert.deepEqual(
+    inferenceNetworkRequests,
+    [],
+    "Efficiency Lab inference must not issue network requests while offline.",
+  );
+  return {
+    status: result.status,
+    metrics: result.metrics,
+    categories: result.categories,
+    online: result.online,
+    inferenceNetworkRequests,
+  };
+}
+
+async function stopEfficiencyWithMockedWorker(page, mode) {
+  await page.evaluate(`(() => {
+    const panel = document.querySelector('[data-testid="efficiency-lab-panel"]');
+    if (!panel) throw new Error('Efficiency Lab panel is missing.');
+    panel.open = true;
+    window.__efficiencyOriginalPostMessage = Worker.prototype.postMessage;
+    window.__efficiencyRunHeld = false;
+    Worker.prototype.postMessage = function(message, ...transfer) {
+      if (message?.type === 'efficiency-run') {
+        window.__efficiencyRunHeld = true;
+        return;
+      }
+      return window.__efficiencyOriginalPostMessage.call(this, message, ...transfer);
+    };
+  })()`);
+  await waitFor(
+    () =>
+      page.evaluate(
+        `!document.querySelector('[data-testid="button-efficiency-lab-run"]').disabled`,
+      ),
+    "Efficiency Lab mock cancellation precondition",
+  );
+  await page.evaluate(
+    `document.querySelector('[data-testid="button-efficiency-lab-run"]').focus()`,
+  );
+  await press(page, "Enter");
+  await waitFor(
+    () =>
+      page.evaluate(
+        `window.__efficiencyRunHeld &&
+         Boolean(document.querySelector('[data-testid="button-efficiency-lab-cancel"]'))`,
+      ),
+    "Efficiency Lab user-triggered request held before the mock stop",
+  );
+  if (mode === "user") {
+    await page.evaluate(
+      `document.querySelector('[data-testid="button-efficiency-lab-cancel"]').focus()`,
+    );
+    await press(page, "Enter");
+  } else {
+    await page.evaluate(`(() => {
+      window.__efficiencyVisibilityDescriptor =
+        Object.getOwnPropertyDescriptor(document, 'visibilityState');
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => 'hidden',
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    })()`);
+  }
+  const stopped = await waitFor(
+    () =>
+      page.evaluate(`(() => {
+        const results = document.querySelector('[data-testid="efficiency-lab-results"]');
+        const status = document.querySelector('[data-testid="efficiency-lab-status"]')?.innerText ?? '';
+        const metrics = document.querySelector('[data-testid="efficiency-lab-metrics"]')?.innerText ?? '';
+        return results && /Run cancelled/i.test(status)
+          ? { status, metrics, workerReady: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText ?? '' }
+          : null;
+      })()`),
+    `Efficiency Lab ${mode} stop retained the full cancelled denominator`,
+    10_000,
+    100,
+  );
+  assert.match(stopped.metrics, /0\s+·\s+0\s+·\s+15\s+·\s+0/);
+  const allScheduledCancelled = stopped.metrics.includes("0 · 0 · 15 · 0");
+  assert.equal(allScheduledCancelled, true);
+  if (mode === "hidden") {
+    await page.evaluate(`(() => {
+      if (window.__efficiencyVisibilityDescriptor) {
+        Object.defineProperty(document, 'visibilityState', window.__efficiencyVisibilityDescriptor);
+      } else {
+        delete document.visibilityState;
+      }
+      document.dispatchEvent(new Event('visibilitychange'));
+    })()`);
+  }
+  await page.evaluate(`Worker.prototype.postMessage = window.__efficiencyOriginalPostMessage`);
+  const noResume = await page.evaluate(
+    `document.querySelector('[data-testid="button-efficiency-lab-run"]')?.disabled === true`,
+  );
+  assert.equal(noResume, true, "Stopped work must not resume automatically.");
+  return {
+    mode,
+    status: stopped.status,
+    allScheduledCancelled,
+    noAutomaticResume: noResume,
+  };
+}
+
 async function openChat(page) {
   const launcher = await page.evaluate(`(() => {
     const button = document.querySelector('[data-testid="button-chat-open"]');
@@ -2424,8 +2586,8 @@ try {
       path: "/labs/",
       key: "labs",
       heading: "Offline model bench.",
-      required: ["D001 iPhone evidence notebook", "Training history", "Dequantized F32 compute", "Ragged vs. Dense CPU Reference Bench", "JS CPU reference only"],
-      noJavaScriptRequired: ["D001 iPhone evidence notebook", "Training history", "Dequantized F32 compute", "Ragged vs. Dense CPU Reference Bench", "not WASM SIMD", "54,096-parameter count pilot", "Backpropagation Lab", "One Triangle", "Independent reproduction is mandatory"],
+      required: ["D001 iPhone evidence notebook", "Training history", "Dequantized F32 compute", "Ragged vs. Dense CPU Reference Bench", "JS CPU reference only", "Archon Efficiency Lab"],
+      noJavaScriptRequired: ["D001 iPhone evidence notebook", "Training history", "Dequantized F32 compute", "Ragged vs. Dense CPU Reference Bench", "not WASM SIMD", "54,096-parameter count pilot", "Backpropagation Lab", "One Triangle", "Independent reproduction is mandatory", "Archon Efficiency Lab", "120-second run limit", "Energy remains unknown"],
     },
     {
       path: "/math/",
@@ -5926,6 +6088,7 @@ try {
   assert.equal(triangleCancelEvidence.approvalEnabled, false);
   await offlinePage.evaluate(`Worker.prototype.postMessage = window.__triangleOriginalPostMessage`);
   await loadSavedAndCompare(offlinePage);
+  const offlineEfficiencyLab = await runOfflineEfficiencyLab(offlinePage);
 
   await offlinePage.evaluate(`(() => {
     window.__triangleVisibilityDescriptor = Object.getOwnPropertyDescriptor(document, 'visibilityState');
@@ -6332,6 +6495,16 @@ try {
     events: document.querySelector('[data-testid="dynamic-patch-events"]')?.innerText || ''
   })`);
   assert.match(corruptedStoredPatchRecovery.events, /saved-patch-failed-integrity-or-compatibility/);
+  await loadSavedAndCompare(offlinePage);
+  const efficiencyUserCancellation = await stopEfficiencyWithMockedWorker(
+    offlinePage,
+    "user",
+  );
+  await loadSavedAndCompare(offlinePage);
+  const efficiencyBackgroundStop = await stopEfficiencyWithMockedWorker(
+    offlinePage,
+    "hidden",
+  );
   await offlinePage.send("Page.navigate", { url: new URL("/legal/", baseUrl).href });
   const offlineLegalPage = await waitFor(
     () => offlinePage.evaluate(`(() => {
@@ -6422,6 +6595,11 @@ try {
             outputCharacters: offlineHomepageInference.text.length,
             modelDigest: offlineHomepageInference.digest,
           },
+          efficiencyLab: offlineEfficiencyLab,
+          efficiencyInterruptions: [
+            efficiencyUserCancellation,
+            efficiencyBackgroundStop,
+          ],
           rollbackRestoredBaseline: offlineRollbackState.active.includes("none — immutable baseline") &&
             offlineRollbackState.cap.includes("16 / 16 tokens") &&
             !offlineRollbackState.error,

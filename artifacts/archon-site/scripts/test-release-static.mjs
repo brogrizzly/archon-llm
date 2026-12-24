@@ -885,18 +885,22 @@ assert.match(labs, /id="iphone-install-guide"/);
 assert.doesNotMatch(labs, /<script\b/i, "Static Lab explanation must read without JavaScript.");
 const labsSectionNav = labs.match(/<nav aria-label="Device Lab sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
 const labsSectionOrder = [...labsSectionNav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
-assert.deepEqual(labsSectionOrder.slice(0, 10), [
+assert.deepEqual(labsSectionOrder, [
   "device-study",
   "training-history",
   "offline-model-lab",
   "ragged-bench",
   "webgpu-forward-lab",
   "benchmark-lab",
+  "efficiency-lab-method",
   "dynamic-patching",
   "backpropagation-lab",
   "offline-phone-slice-01",
   "iphone-install-guide",
 ], "Static Lab navigation must match the requested section sequence.");
+for (const sectionId of labsSectionOrder) {
+  assert.match(labs, new RegExp(`id="${sectionId}"`), `Static Device Lab link target #${sectionId} exists.`);
+}
 const labsDomOrder = [
   "device-study",
   "training-history",
