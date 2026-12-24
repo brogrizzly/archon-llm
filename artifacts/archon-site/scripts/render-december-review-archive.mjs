@@ -208,7 +208,7 @@ try {
     },
     slides: generatedSlides,
     eagerPrecache: false,
-    redistributionRights: "not independently verified",
+    redistributionRights: "owner-confirmed authorship and release approval; not independently audited",
     physicalDeviceMeasurements: {
       energyJoules: null,
       iPhoneSafari: "not measured in this archive build",

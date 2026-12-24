@@ -27,7 +27,8 @@ assert.deepEqual([content.pageWidth, content.pageHeight], sourceManifest.page_si
 assert.ok(content.slides.every((slide, index) =>
   slide.number === index + 1 && slide.title && slide.alt && slide.summary && slide.qualification,
 ));
-assert.match(content.rightsNote, /rights.*not been independently verified/i);
+assert.match(content.rightsNote, /owner confirms they created the embedded presentation artwork and approves its release/i);
+assert.match(content.rightsNote, /not an independent provenance or legal review/i);
 assert.match(content.slides[0].qualification, /not the current website build/i);
 assert.match(content.slides[2].qualification, /71\.8%.*stored-file-size reduction only/i);
 assert.match(content.slides[2].qualification, /19\/20.*not an accuracy result/i);

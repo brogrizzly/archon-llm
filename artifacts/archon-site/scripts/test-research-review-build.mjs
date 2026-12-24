@@ -56,7 +56,7 @@ assert.match(archiveHtml, /aria-label="Static slide reader"/);
 assert.match(archiveHtml, /Download original PDF · 9\.55 MB/);
 assert.match(archiveHtml, /research-review-transcript/);
 assert.match(archiveHtml, /not a verbatim OCR transcript/);
-assert.match(archiveHtml, /rights for its embedded artwork have not been independently verified/);
+assert.match(archiveHtml, /owner confirms they created the embedded presentation artwork and approves its release/);
 assert.match(archiveHtml, /href="\.\/reviews\/2026-12\/Archon-LLM-Research-Review\.pdf" download=/);
 assert.equal((archiveHtml.match(/class="research-review-slide" id="research-review-slide-\d+"/g) ?? []).length, 8);
 assert.equal((archiveHtml.match(/loading="lazy"/g) ?? []).length, 1, "Only the visible cover is embedded; no-JavaScript slide files open only on explicit links.");
