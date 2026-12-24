@@ -175,6 +175,8 @@ try {
   const precache = await precacheResponse.json();
   assert.ok(["index.html", "research/index.html", "evidence/index.html", "labs/index.html", "math/index.html"]
     .every((route) => precache.files.includes(route)));
+  assert.ok(!precache.files.some((file) => file.includes("evidence/reviews/2026-12")),
+    "The full PDF and presentation images must not be added to the eager offline shell.");
   assert.ok(precache.files.includes("models/archon-bpe-manifest.json"));
   assert.ok(precache.files.includes("index.html"));
   assert.ok(precache.files.includes("evidence/index.html"));
@@ -184,6 +186,30 @@ try {
   assert.ok(!precache.files.some((file) =>
     /(?:g4lo-quantized-exercise|research-rounds|public-demo|industry-applications|offline-inference-worker|offline-pilot-experience|public-bpe-comparison-worker|textarea)/.test(file),
   ));
+
+  const archiveManifestResponse = await fetch(`${base}/evidence/reviews/2026-12/manifest.json`);
+  assert.equal(archiveManifestResponse.status, 200);
+  const archiveManifest = await archiveManifestResponse.json();
+  assert.equal(archiveManifest.source.sha256, "a34a90547e29a46488fe5d60ff1ef87523d28877b3a9f0e92adb70b24f5a8988");
+  assert.equal(archiveManifest.slides.length, 8);
+  const pdfResponse = await fetch(`${base}/evidence/reviews/2026-12/Archon-LLM-Research-Review.pdf`);
+  assert.equal(pdfResponse.status, 200);
+  assert.match(pdfResponse.headers.get("content-type") ?? "", /^application\/pdf(?:;|$)/);
+  const servedPdfBytes = Buffer.from(await pdfResponse.arrayBuffer());
+  const canonicalPdfBytes = await readFile(path.join(
+    workspaceRoot,
+    "docs/research/artifacts/2026-12-24-research-review/Archon LLM Research Review.pdf",
+  ));
+  assert.equal(servedPdfBytes.byteLength, 9_548_368);
+  assert.deepEqual(servedPdfBytes, canonicalPdfBytes, "HTTP PDF bytes must match the immutable archival source.");
+  assert.equal(createHash("sha256").update(servedPdfBytes).digest("hex"), archiveManifest.source.sha256);
+  const slideResponse = await fetch(`${base}/evidence/reviews/2026-12/slide-01.webp`);
+  assert.equal(slideResponse.status, 200);
+  assert.match(slideResponse.headers.get("content-type") ?? "", /image\/webp/);
+  assert.ok((await slideResponse.arrayBuffer()).byteLength > 0);
+  assert.ok(evidenceHtml.indexOf("24 December · December 2026 Research Review") <
+    evidenceHtml.indexOf("22 December · Evidence readability and responsive verification"),
+  "The visible Evidence archive index must be newest-first.");
 
   const manifestResponse = await fetch(`${base}/manifest.webmanifest`);
   assert.equal(manifestResponse.headers.get("content-type"), "application/manifest+json; charset=utf-8");

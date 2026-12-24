@@ -1317,11 +1317,22 @@ try {
   assert.equal(technicalRestoreAudit.level, "technical");
   assert.equal(technicalRestoreAudit.stage, "journey-stage-experiment");
   assert.equal(technicalRestoreAudit.activityVisible, true);
-  await learnJourneyPage.evaluate(`document.querySelector('[data-testid="journey-stage-launch"]')?.focus()`);
+  const launchFocusAudit = await learnJourneyPage.evaluate(`(() => {
+    const launch = document.querySelector('[data-testid="journey-stage-launch"]');
+    launch?.focus();
+    return {
+      exists: Boolean(launch),
+      tagName: launch?.tagName ?? null,
+      disabled: launch?.disabled ?? null,
+      connected: launch?.isConnected ?? false,
+      activeTestId: document.activeElement?.getAttribute('data-testid') ?? null,
+      activeTagName: document.activeElement?.tagName ?? null,
+    };
+  })()`);
   assert.equal(
-    await learnJourneyPage.evaluate(`document.activeElement?.getAttribute('data-testid') === 'journey-stage-launch'`),
-    true,
-    "The Launch stage must be keyboard focusable.",
+    launchFocusAudit.activeTestId,
+    "journey-stage-launch",
+    `The Launch stage must be keyboard focusable: ${JSON.stringify(launchFocusAudit)}`,
   );
   await press(learnJourneyPage, "Enter");
   try {
@@ -1481,11 +1492,113 @@ try {
   assert.equal(researchNavigation.href, "/evidence/");
   assert.equal(researchNavigation.sectionBeforeActivation, false);
   assert.equal(researchNavigation.roundCount, 0);
+  const evidenceNavigationEventStart = onlinePage.events.length;
   await onlinePage.evaluate(`document.querySelector('header nav a[href="/evidence/"]').click()`);
   await waitFor(
     () => onlinePage.evaluate(`location.pathname === '/evidence/' && Boolean(document.querySelector('[data-testid="research-testing-section"]'))`),
     "research/testing route navigation",
   );
+  const archiveInitialNetwork = onlinePage.events
+    .slice(evidenceNavigationEventStart)
+    .filter((event) => event.method === "Network.requestWillBeSent")
+    .map((event) => event.params?.request?.url ?? "")
+    .filter((url) => url.includes("/evidence/reviews/2026-12/"));
+  const archiveInitialState = await onlinePage.evaluate(`(() => {
+    const archive = document.querySelector('[data-testid="december-2026-research-review"]');
+    const viewer = archive?.querySelector('[data-testid="research-review-viewer"]');
+    const transcript = archive?.querySelector('[data-testid="research-review-transcript"]');
+    return {
+      archive: Boolean(archive),
+      viewerOpen: viewer?.open ?? null,
+      slideImageMounted: Boolean(archive?.querySelector('[data-testid="research-review-current-slide"]')),
+      transcriptOpen: transcript?.open ?? null,
+      download: archive?.querySelector('[data-testid="research-review-pdf-download"]')?.getAttribute('href') ?? null,
+    };
+  })()`);
+  assert.equal(archiveInitialState.archive, true);
+  assert.equal(archiveInitialState.viewerOpen, false, "The image viewer must be opt-in.");
+  assert.equal(archiveInitialState.slideImageMounted, false, "No slide image should load before a visitor opens the viewer.");
+  assert.equal(archiveInitialState.transcriptOpen, false);
+  assert.equal(archiveInitialState.download, "/evidence/reviews/2026-12/Archon-LLM-Research-Review.pdf");
+  assert.equal(archiveInitialNetwork.some((url) => url.endsWith(".pdf")), false, "The PDF must never download automatically.");
+  assert.equal(archiveInitialNetwork.some((url) => /\/slide-\d+\.webp(?:$|\?)/.test(url)), false, "Slide images must wait for a visitor action.");
+  await clickElement(onlinePage, '[data-testid="research-review-viewer"] > summary');
+  await waitFor(
+    () => onlinePage.evaluate(`(() => {
+      const details = document.querySelector('[data-testid="research-review-viewer"]');
+      const image = document.querySelector('[data-testid="research-review-current-slide"]');
+      return details?.open && image?.naturalWidth === 1344 && image?.src.endsWith('/slide-01.webp');
+    })()`),
+    "opt-in presentation viewer opening its first verified slide",
+  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="research-review-next"]')?.focus()`);
+  await press(onlinePage, "Enter");
+  const nextSlideState = await onlinePage.evaluate(`(() => {
+      const image = document.querySelector('[data-testid="research-review-current-slide"]');
+      const viewer = document.querySelector('[data-testid="research-review-viewer"]');
+      return {
+        src: image?.src ?? null,
+        width: image?.naturalWidth ?? null,
+        text: viewer?.innerText?.replace(/\\s+/g, ' ') ?? '',
+        selected: document.querySelector('[data-testid="research-review-slide-select"]')?.value ?? null,
+        viewerOpen: viewer?.open ?? false,
+      };
+    })()`);
+  assert.ok(
+    nextSlideState.src?.endsWith("/slide-02.webp") && nextSlideState.viewerOpen &&
+      nextSlideState.selected === "1" && nextSlideState.text.includes("Slide 2 of 8"),
+    `Next slide state did not update: ${JSON.stringify(nextSlideState)}`,
+  );
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="research-review-current-slide"]')?.naturalWidth === 1344`),
+    "next presentation slide image load",
+  );
+  await setSelectValue(onlinePage, '[data-testid="research-review-slide-select"]', "7");
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="research-review-current-slide"]')?.src.endsWith('/slide-08.webp') === true`),
+    "numbered slide selector",
+  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="research-review-previous"]')?.focus()`);
+  await press(onlinePage, "Enter");
+  await waitFor(
+    () => onlinePage.evaluate(`document.querySelector('[data-testid="research-review-current-slide"]')?.src.endsWith('/slide-07.webp') === true`),
+    "previous slide control",
+  );
+  await onlinePage.evaluate(`document.querySelector('[data-testid="research-review-transcript"] > summary')?.focus()`);
+  await press(onlinePage, "Enter");
+  const archiveTranscriptAudit = await onlinePage.evaluate(`(() => {
+    const archive = document.querySelector('[data-testid="december-2026-research-review"]');
+    const transcript = archive?.querySelector('[data-testid="research-review-transcript"]');
+    const entries = [...(transcript?.querySelectorAll('ol > li') ?? [])];
+    return {
+      open: transcript?.open ?? false,
+      entries: entries.length,
+      text: transcript?.innerText?.replace(/\\s+/g, ' ') ?? '',
+      sourceLinks: transcript?.querySelectorAll('nav[aria-label="Research review source records"] a').length ?? 0,
+    };
+  })()`);
+  assert.equal(archiveTranscriptAudit.open, true);
+  assert.equal(archiveTranscriptAudit.entries, 8);
+  assert.equal(archiveTranscriptAudit.sourceLinks, 4);
+  assert.match(archiveTranscriptAudit.text, /0\/100 exact complete answers/);
+  assert.match(archiveTranscriptAudit.text, /Physical iPhone energy, memory, and thermal measurements remain unknown/);
+  const { page: directReviewSlidePage, targetId: directReviewSlideTarget } = await newPage({
+    url: new URL("/evidence/#research-review-slide-3", baseUrl).href,
+  });
+  const directReviewSlide = await waitFor(
+    () => directReviewSlidePage.evaluate(`(() => {
+      const viewer = document.querySelector('[data-testid="research-review-viewer"]');
+      const image = document.querySelector('[data-testid="research-review-current-slide"]');
+      return location.hash === '#research-review-slide-3' && viewer?.open &&
+        image?.naturalWidth === 1344 && image?.src.endsWith('/slide-03.webp')
+        ? { hash: location.hash, src: image.src, open: viewer.open } : null;
+    })()`),
+    "direct link to a research review slide",
+  );
+  assert.equal(directReviewSlide.open, true);
+  assert.match(directReviewSlide.src, /slide-03\.webp$/);
+  await browser.send("Target.closeTarget", { targetId: directReviewSlideTarget });
+  directReviewSlidePage.close();
   await onlinePage.evaluate(`(() => {
     const section = document.querySelector('[data-testid="direct-utf8-postmortem"]');
     const disclosures = [];
@@ -1603,8 +1716,18 @@ try {
   assert.ok(routeRoadmap.testSourceLinks >= 4);
   const directRoadmapUrl = new URL("/#research-testing", baseUrl).href;
   const { page: directRoadmapPage, targetId: directRoadmapTarget } = await newPage({
-    url: directRoadmapUrl,
+    url: "about:blank",
   });
+  await directRoadmapPage.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
+  await browser.send("Target.activateTarget", { targetId: directRoadmapTarget });
+  await directRoadmapPage.send("Page.bringToFront");
+  await navigateAndWaitForLoad(
+    directRoadmapPage,
+    directRoadmapUrl,
+    "direct /#research-testing navigation with reduced motion",
+  );
   const readDirectRoadmapLanding = () =>
     directRoadmapPage.evaluate(`(() => {
       const section = document.querySelector('#research-testing');
@@ -1622,10 +1745,39 @@ try {
         sectionTop: Math.round(section.getBoundingClientRect().top),
       };
     })()`);
-  const directRoadmapLoad = await waitFor(
-    readDirectRoadmapLanding,
-    "direct /#research-testing navigation and focus",
-  );
+  let directRoadmapLoad;
+  try {
+    directRoadmapLoad = await waitFor(
+      readDirectRoadmapLanding,
+      "direct /#research-testing navigation and focus",
+    );
+  } catch (error) {
+    const finalState = await directRoadmapPage.evaluate(`(() => {
+      const section = document.querySelector('#research-testing');
+      const heading = document.querySelector('#research-rounds-title');
+      return {
+        href: location.href,
+        ready: document.readyState,
+        sectionPresent: Boolean(section),
+        activeElementId: document.activeElement?.id ?? null,
+        activeElementTag: document.activeElement?.tagName ?? null,
+        tabIndex: section?.tabIndex ?? null,
+        sectionTop: section?.getBoundingClientRect().top ?? null,
+        sectionHeight: section?.getBoundingClientRect().height ?? null,
+        offsetTop: section?.offsetTop ?? null,
+        offsetParent: section?.offsetParent?.tagName ?? null,
+        transform: section ? getComputedStyle(section).transform : null,
+        scrollMarginTop: section ? getComputedStyle(section).scrollMarginTop : null,
+        rootScrollPaddingTop: getComputedStyle(document.documentElement).scrollPaddingTop,
+        bodyScrollTop: document.body.scrollTop,
+        scrollingElement: document.scrollingElement?.tagName ?? null,
+        heading: heading?.textContent?.trim() ?? null,
+        scrollY,
+        scrollHeight: document.documentElement.scrollHeight,
+      };
+    })()`);
+    throw new Error(`${error instanceof Error ? error.message : String(error)}; final route state=${JSON.stringify(finalState)}`);
+  }
   await reloadAndWaitForLoad(directRoadmapPage, "direct /#research-testing reload");
   const directRoadmapReload = await waitFor(
     readDirectRoadmapLanding,
@@ -1633,6 +1785,11 @@ try {
   );
   assert.equal(directRoadmapLoad.sectionFocused, true);
   assert.equal(directRoadmapReload.sectionFocused, true);
+  assert.equal(
+    await directRoadmapPage.evaluate(`Boolean(document.querySelector('#public-demo'))`),
+    false,
+    "A deep link past the local demo must not load the demo only because the browser scrolled past its lazy sentinel.",
+  );
   directRoadmapReloadAudit = {
     url: directRoadmapUrl,
     directNavigation: directRoadmapLoad,
@@ -2415,6 +2572,10 @@ try {
     const tableRows = proposalTables.map((table) => table.querySelectorAll('tbody tr').length);
     const tableRegionsFit = [...(proposal?.querySelectorAll('.micro-proposal-table-region') ?? [])]
       .every((region) => region.scrollWidth <= region.clientWidth + 1);
+    const review = document.querySelector('#december-2026-research-review');
+    const reviewRequests = performance.getEntriesByType('resource')
+      .map((entry) => entry.name)
+      .filter((name) => name.includes('/evidence/reviews/2026-12/'));
     return {
       inertModuleReferences: document.querySelectorAll('script[type="module"]').length,
       sevenRounds: document.querySelectorAll('section[id^="round-"]').length === 7,
@@ -2454,6 +2615,14 @@ try {
       microTablesVisible: proposalTables.length === 4 &&
         proposalTables.every((table) => table.getBoundingClientRect().height > 0),
       microTableRegionsFit: tableRegionsFit,
+      researchReview: {
+        present: Boolean(review),
+        slideSections: review?.querySelectorAll('.research-review-slide').length ?? 0,
+        transcript: Boolean(review?.querySelector('#research-review-transcript')),
+        rightsNote: review?.innerText?.includes('Redistribution rights for its embedded artwork have not been independently verified') ?? false,
+        pdfFetched: reviewRequests.some((name) => name.endsWith('.pdf')),
+        slideImagesFetched: reviewRequests.filter((name) => /slide-\\d+\\.webp(?:$|\\?)/.test(name)).length,
+      },
       viewportWidth: window.innerWidth,
       pageWidth: document.documentElement.scrollWidth,
     };
@@ -2471,7 +2640,43 @@ try {
   assert.deepEqual(staticEvidenceAudit.microTableRows, [7, 5, 5, 5]);
   assert.equal(staticEvidenceAudit.microTablesVisible, true);
   assert.equal(staticEvidenceAudit.microTableRegionsFit, true);
+  assert.equal(staticEvidenceAudit.researchReview.present, true);
+  assert.equal(staticEvidenceAudit.researchReview.slideSections, 8);
+  assert.equal(staticEvidenceAudit.researchReview.transcript, true);
+  assert.equal(staticEvidenceAudit.researchReview.rightsNote, true);
+  assert.equal(staticEvidenceAudit.researchReview.pdfFetched, false, "A static reading visit must not fetch the original PDF automatically.");
+  assert.ok(staticEvidenceAudit.researchReview.slideImagesFetched < 8, "The no-JavaScript reader must lazy-load presentation pages.");
   assert.ok(staticEvidenceAudit.pageWidth <= 375);
+  await staticEvidencePage.evaluate(`document.querySelector('#research-review-viewer > summary')?.focus()`);
+  await press(staticEvidencePage, "Enter");
+  await staticEvidencePage.evaluate(`document.querySelector('#research-review-transcript > summary')?.focus()`);
+  await press(staticEvidencePage, "Enter");
+  const staticReviewOpened = await staticEvidencePage.evaluate(`(() => {
+    const archive = document.querySelector('#december-2026-research-review');
+    const transcript = archive?.querySelector('#research-review-transcript');
+    return {
+      viewerOpen: archive?.querySelector('#research-review-viewer')?.open ?? false,
+      transcriptOpen: transcript?.open ?? false,
+      transcriptSlides: transcript?.querySelectorAll('.research-review-transcript-slide').length ?? 0,
+      sourceLinks: transcript?.querySelectorAll('.research-review-source-list a').length ?? 0,
+      width: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
+    };
+  })()`);
+  assert.equal(staticReviewOpened.viewerOpen, true);
+  assert.equal(staticReviewOpened.transcriptOpen, true);
+  assert.equal(staticReviewOpened.transcriptSlides, 8);
+  assert.equal(staticReviewOpened.sourceLinks, 4);
+  assert.ok(staticReviewOpened.width <= staticReviewOpened.viewport + 1);
+  const staticSlideImage = await staticEvidencePage.evaluate(
+    `document.querySelector('#research-review-slide-1 a[href$="slide-01.webp"]')?.href ?? null`,
+  );
+  assert.ok(staticSlideImage, "No-JavaScript slide reader must expose an explicit full-size image link.");
+  await navigateAndWaitForLoad(staticEvidencePage, staticSlideImage, "explicit no-JavaScript slide image link");
+  await waitFor(
+    () => staticEvidencePage.evaluate(`document.querySelector('img')?.naturalWidth === 1344`),
+    "explicitly opened no-JavaScript slide image",
+  );
   await browser.send("Target.closeTarget", { targetId: staticEvidenceTarget });
   staticEvidencePage.close();
 
@@ -2635,15 +2840,15 @@ try {
       path: "/support/",
       key: "support",
       heading: "Support the Project",
-      required: ["Complementing Intelligence, Not Competing With It", "Proposed Model-Agnostic Architecture", "Proposed research architecture", "Where the Wedge Exists", "equity solicitation", "No checkout, payment flow", "17 December 2026 portfolio test-count audit", "unique coverage", "model accuracy"],
-      noJavaScriptRequired: ["Complementing Intelligence, Not Competing With It", "Proposed Model-Agnostic Architecture", "Proposed research architecture", "Where the Wedge Exists", "equity solicitation", "No checkout, payment flow", "17 December 2026 portfolio test-count audit", "unique coverage", "model accuracy"],
+      required: ["Complementing Intelligence, Not Competing With It", "Proposed Model-Agnostic Architecture", "Proposed research architecture", "Where the Wedge Exists", "equity solicitation", "No checkout, payment flow", "Founder’s Edition Hoodie", "Morgan Company Stickers", "Proposed price: $500", "Proposed price: $5", "Coming Soon", "Printify Pop-Up Store", "no merchandise checkout, cart, account, or payment processing", "17 December 2026 portfolio test-count audit", "unique coverage", "model accuracy"],
+      noJavaScriptRequired: ["Complementing Intelligence, Not Competing With It", "Proposed Model-Agnostic Architecture", "Proposed research architecture", "Where the Wedge Exists", "equity solicitation", "No checkout, payment flow", "Founder’s Edition Hoodie", "Morgan Company Stickers", "Proposed price: $500", "Proposed price: $5", "Coming Soon", "Printify Pop-Up Store", "no merchandise checkout, cart, account, or payment processing", "17 December 2026 portfolio test-count audit", "unique coverage", "model accuracy"],
     },
     {
       path: "/legal/",
       key: "legal",
       heading: "Research scope, privacy, and license",
-      required: ["experimental, curiosity-driven research", "not certified safety systems", "Browser and server data boundaries", "Research and device limits", "License and legal scope", "not legal advice"],
-      noJavaScriptRequired: ["experimental, curiosity-driven research", "not certified safety systems", "Browser and server data boundaries", "Research and device limits", "License and legal scope", "not legal advice"],
+      required: ["experimental, curiosity-driven research", "not certified safety systems", "Browser and server data boundaries", "Research and device limits", "Proposed merchandise and external fulfillment", "Printify Pop-Up Store is not configured or linked", "no merchandise checkout, cart, account, or payment processing", "License and legal scope", "not legal advice"],
+      noJavaScriptRequired: ["experimental, curiosity-driven research", "not certified safety systems", "Browser and server data boundaries", "Research and device limits", "Proposed merchandise and external fulfillment", "Printify Pop-Up Store is not configured or linked", "no merchandise checkout, cart, account, or payment processing", "License and legal scope", "not legal advice"],
     },
   ];
   const routeVisualAudits = [];
@@ -3861,8 +4066,10 @@ try {
       headerSafeTopPadding: getComputedStyle(document.querySelector('.site-header')).paddingTop,
       navigationLabels: [...document.querySelectorAll('.site-header-research-nav a')]
         .map((link) => link.textContent?.trim() ?? ''),
-      journeyLinks: document.querySelectorAll('.portal-journey-nav ol a').length,
-      interactiveLearningSteps: document.querySelectorAll('[data-testid="journey-stage-navigation"] button').length,
+      journeyLinks: [...document.querySelectorAll('.portal-journey-nav ol a')].map((link) => ({
+        label: link.textContent?.trim() ?? '',
+        href: new URL(link.href, location.href).pathname + new URL(link.href, location.href).hash,
+      })),
       menuWidth: document.querySelector('[data-testid="portal-menu-toggle"]')?.getBoundingClientRect().width ?? 0,
       menuHeight: document.querySelector('[data-testid="portal-menu-toggle"]')?.getBoundingClientRect().height ?? 0,
       viewportMeta: document.querySelector('meta[name="viewport"]')?.content || '',
@@ -3878,8 +4085,13 @@ try {
       "Support",
       "Legal",
     ]);
-    assert.equal(audit.journeyLinks, 5);
-    assert.equal(audit.interactiveLearningSteps, 0);
+    assert.deepEqual(audit.journeyLinks, [
+      { label: "Discover", href: "/learn/#journey-discover" },
+      { label: "Understand", href: "/learn/#journey-understand" },
+      { label: "One Triangle", href: "/learn/#journey-experiment" },
+      { label: "Inspect", href: "/learn/#journey-inspect" },
+      { label: "Experiment", href: "/learn/#journey-launch" },
+    ]);
     assert.ok(audit.menuWidth >= 44 && audit.menuHeight >= 44);
     assert.match(audit.viewportMeta, /viewport-fit=cover/);
     assert.ok(

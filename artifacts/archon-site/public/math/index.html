@@ -58,10 +58,7 @@
       }
       .skip-link:focus { transform: translateY(0); }
       .wrap { width: min(100% - 2rem, 74rem); margin-inline: auto; }
-      main#main.wrap {
-        width: calc(100% - 14.8vw) !important;
-        max-width: 74rem !important;
-      }
+      main#main.wrap { width: min(calc(100% - 2rem), 70rem); max-width: 70rem; }
       .site-header {
         border-bottom: 1px solid var(--line);
         padding-block-start: env(safe-area-inset-top);
@@ -203,15 +200,6 @@
       @media (min-width: 48rem) {
         .header-row { padding-inline: 3rem; padding-block: 1.25rem; }
       }
-      @media (min-width: 48rem) and (max-width: 63.999rem) {
-        main#main.wrap { width: calc(100% - 6rem) !important; }
-      }
-      @media (min-width: 40rem) and (max-width: 47.999rem) {
-        main#main.wrap { width: calc(100% - 2.5rem) !important; }
-      }
-      @media (min-width: 36.001rem) and (max-width: 39.999rem) {
-        main#main.wrap { width: calc(100% - 1.5rem) !important; }
-      }
       @media (min-width: 64rem) {
         .header-row { padding-inline: 7.4%; }
       }
@@ -227,7 +215,7 @@
       }
       @media (max-width: 36rem) {
         .wrap { width: min(100% - 1.25rem, 74rem); }
-        main#main.wrap { width: calc(100% - 2.75rem) !important; }
+        main#main.wrap { width: min(calc(100% - 1.25rem), 70rem); }
         dl { grid-template-columns: 1fr; }
         dt { padding-bottom: 0; border-bottom: 0; }
         dd { padding-top: 0.25rem; }
@@ -1095,7 +1083,7 @@ w = min(1, N_eff / N_req) × V</pre>
         <p>Equations and explanations remain available without JavaScript. Physical iPhone VoiceOver behavior is not verified by this browser preview.</p>
       </section>
     </main>
-    <footer class="footer" lang="en">
+    <footer class="footer portal-static-footer" lang="en">
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="../">Home</a>
         <a href="../learn/">Learn</a>
