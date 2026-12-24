@@ -778,6 +778,9 @@ export function G4loQuantizedExercise({
     referenceWarmupMs: number[];
     quantizedWarmupMs: number[];
   } | null>(null);
+  const interruptEfficiencyRunRef = useRef<
+    (reason: "hidden" | "time_limit" | "user") => void
+  >(() => undefined);
   const verifiedRuntimeIdentityRef = useRef<Day27RuntimeIdentity | null>(null);
   const day27BridgeRef = useRef<Day27MobilePromptBridge | null>(null);
   if (!day27BridgeRef.current) {
@@ -1189,7 +1192,7 @@ export function G4loQuantizedExercise({
     const stopWhenHidden = () => {
       if (document.visibilityState !== "hidden") return;
       if (activeEfficiencyRunRef.current) {
-        interruptEfficiencyRun("hidden");
+        interruptEfficiencyRunRef.current("hidden");
         return;
       }
       rejectPendingTriangleRequest("Triangle inference stopped because the page went into the background.");
@@ -1683,6 +1686,8 @@ export function G4loQuantizedExercise({
     );
   }
 
+  interruptEfficiencyRunRef.current = interruptEfficiencyRun;
+
   function runEfficiencyLab() {
     if (
       !workerReady ||
@@ -1764,7 +1769,7 @@ export function G4loQuantizedExercise({
         document.visibilityState === "hidden" &&
         activeEfficiencyRunRef.current
       ) {
-        interruptEfficiencyRun("hidden");
+        interruptEfficiencyRunRef.current("hidden");
       }
     };
     document.addEventListener("visibilitychange", stopEfficiencyWhenHidden);

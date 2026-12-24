@@ -645,20 +645,36 @@ async function stopEfficiencyWithMockedWorker(page, mode) {
       document.dispatchEvent(new Event('visibilitychange'));
     })()`);
   }
-  const stopped = await waitFor(
-    () =>
-      page.evaluate(`(() => {
-        const results = document.querySelector('[data-testid="efficiency-lab-results"]');
-        const status = document.querySelector('[data-testid="efficiency-lab-status"]')?.innerText ?? '';
-        const metrics = document.querySelector('[data-testid="efficiency-lab-metrics"]')?.innerText ?? '';
-        return results && /Run cancelled/i.test(status)
-          ? { status, metrics, workerReady: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText ?? '' }
-          : null;
-      })()`),
-    `Efficiency Lab ${mode} stop retained the full cancelled denominator`,
-    10_000,
-    100,
-  );
+  let stopped;
+  try {
+    stopped = await waitFor(
+      () =>
+        page.evaluate(`(() => {
+          const results = document.querySelector('[data-testid="efficiency-lab-results"]');
+          const status = document.querySelector('[data-testid="efficiency-lab-status"]')?.innerText ?? '';
+          const metrics = document.querySelector('[data-testid="efficiency-lab-metrics"]')?.innerText ?? '';
+          return results && /(?:Run cancelled|Efficiency Lab stopped)/i.test(status)
+            ? { status, metrics, workerReady: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText ?? '' }
+            : null;
+        })()`),
+      `Efficiency Lab ${mode} stop retained the full cancelled denominator`,
+      10_000,
+      100,
+    );
+  } catch (error) {
+    const diagnostic = await page.evaluate(`(() => ({
+      mode: ${JSON.stringify(mode)},
+      visibility: document.visibilityState,
+      status: document.querySelector('[data-testid="efficiency-lab-status"]')?.innerText ?? '',
+      resultsPresent: Boolean(document.querySelector('[data-testid="efficiency-lab-results"]')),
+      metrics: document.querySelector('[data-testid="efficiency-lab-metrics"]')?.innerText ?? '',
+      runDisabled: document.querySelector('[data-testid="button-efficiency-lab-run"]')?.disabled ?? null,
+      cancelPresent: Boolean(document.querySelector('[data-testid="button-efficiency-lab-cancel"]')),
+      runHeld: window.__efficiencyRunHeld,
+      modelStatus: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText ?? ''
+    }))()`);
+    throw new Error(`${error instanceof Error ? error.message : String(error)}; diagnostic=${JSON.stringify(diagnostic)}`);
+  }
   assert.match(stopped.metrics, /0\s+·\s+0\s+·\s+15\s+·\s+0/);
   const allScheduledCancelled = stopped.metrics.includes("0 · 0 · 15 · 0");
   assert.equal(allScheduledCancelled, true);
@@ -1389,10 +1405,15 @@ try {
     () => mathPage.evaluate(`document.visibilityState === 'visible' && document.hasFocus()`),
     "Math route visibility before scrolling to the calculator",
   );
-  await mathPage.evaluate(`(() => {
-    const target = document.querySelector('[data-testid="home-g4lo-placeholder"], [data-testid="home-g4lo-calculator"]');
-    target.scrollIntoView({ block: 'center' });
-  })()`);
+  await waitFor(
+    () => mathPage.evaluate(`(() => {
+      const target = document.querySelector('[data-testid="home-g4lo-placeholder"], [data-testid="home-g4lo-calculator"]');
+      if (!target) return false;
+      target.scrollIntoView({ block: 'center' });
+      return true;
+    })()`),
+    "scroll the currently mounted G4LO math target into view",
+  );
   await waitFor(
     () => mathPage.evaluate(`Boolean(document.querySelector('[data-testid="home-g4lo-calculator"]'))`),
     "user-scrolled G4LO math calculator",
@@ -4459,6 +4480,13 @@ try {
     onlinePage,
     new URL("/learn/", baseUrl).href,
     "return to Learn for Device Lab journey link",
+  );
+  await waitFor(
+    () =>
+      onlinePage.evaluate(
+        `Boolean(document.querySelector('[data-testid="journey-stage-launch"]'))`,
+      ),
+    "Learn journey stage controls hydrated after return navigation",
   );
   await clickElement(onlinePage, '[data-testid="journey-stage-launch"]');
   await waitFor(

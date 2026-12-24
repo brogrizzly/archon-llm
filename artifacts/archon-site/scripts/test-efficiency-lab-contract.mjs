@@ -462,6 +462,12 @@ const appSource = await readFile(
   "utf8",
 );
 assert.doesNotMatch(appSource, /efficiency-lab-fixture/);
+assert.match(appSource, /interruptEfficiencyRunRef\.current = interruptEfficiencyRun/);
+assert.equal(
+  (appSource.match(/interruptEfficiencyRunRef\.current\("hidden"\)/g) ?? []).length,
+  2,
+  "Both visibility handlers must dispatch cancellation through the latest render's callback.",
+);
 const runRequestSource = appSource.match(
   /function runEfficiencyLab\(\) \{[\s\S]*?\n  \}\n\n  function cancelEfficiencyLab/,
 );
