@@ -3005,6 +3005,25 @@ function AppContent() {
               </a>
             </div>
           </section>
+          <aside id="home-holiday-stamp" className="home-holiday-stamp" aria-label="Seasonal artwork">
+            <figure className="home-holiday-stamp-inner">
+              <figcaption className="home-holiday-stamp-caption">Happy holidays · Morgan</figcaption>
+              <picture className="home-holiday-stamp-frame">
+                <source
+                  media="(prefers-reduced-motion: no-preference)"
+                  srcSet={`${import.meta.env.BASE_URL}assets/christmas-bigfoot-holiday.gif`}
+                />
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/christmas-bigfoot-holiday-still.webp`}
+                  width="504"
+                  height="506"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Holiday illustration of Bigfoot in a Santa hat and red scarf carrying a lit Morgan Company surfboard."
+                />
+              </picture>
+            </figure>
+          </aside>
         </main>
         <RouteFooter currentPage="home" />
       </div>

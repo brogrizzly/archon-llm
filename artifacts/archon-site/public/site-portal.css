@@ -983,6 +983,48 @@ html :is(#route-reading, .static-reader) .runtime-note {
   height: auto;
 }
 
+.home-holiday-stamp {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.home-holiday-stamp-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  max-width: 100%;
+  margin: 0;
+}
+
+.home-holiday-stamp-caption {
+  margin: 0;
+  color: var(--portal-muted);
+  font-family: var(--portal-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.home-holiday-stamp-frame {
+  display: block;
+  flex: 0 0 auto;
+  overflow: hidden;
+  width: 5.5rem;
+  border: 1px solid var(--portal-line);
+  border-radius: var(--portal-radius);
+  background: var(--portal-panel);
+}
+
+.home-holiday-stamp-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .portal-math-tools {
   color: var(--portal-ink);
 }
@@ -1459,6 +1501,7 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
     justify-items: end;
   }
   .home-research-art-image-link { max-width: 18rem; }
+  .home-holiday-stamp-frame { width: 4.75rem; }
   .portal-home-hero { padding-block: 1.5rem !important; }
   .portal-home-hero .hero-title { font-size: clamp(2.15rem, 10vw, 3.1rem); }
   .portal-home-actions > a { flex: 1 1 9rem; }
