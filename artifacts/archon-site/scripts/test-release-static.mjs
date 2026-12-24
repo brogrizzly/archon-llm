@@ -883,6 +883,12 @@ assert.match(labs, /Runtime: Dequantized F32 compute · Not native INT8/);
 assert.match(labs, /54,096-parameter count pilot/);
 assert.match(labs, /id="iphone-install-guide"/);
 assert.doesNotMatch(labs, /<script\b/i, "Static Lab explanation must read without JavaScript.");
+assert.match(labs, /id="december-24-efficiency-lab-result"/);
+assert.match(labs, /Actual output from one automated offline preview run/);
+assert.match(labs, /0 \/ 15/);
+assert.match(labs, /20\.20 ms; 10\.50–29\.90 ms/);
+assert.match(labs, /29\.40 ms; 14\.80–46\.50 ms/);
+assert.match(labs, /no inference network requests/);
 const labsSectionNav = labs.match(/<nav aria-label="Device Lab sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
 const labsSectionOrder = [...labsSectionNav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
 assert.deepEqual(labsSectionOrder, [
@@ -892,11 +898,12 @@ assert.deepEqual(labsSectionOrder, [
   "ragged-bench",
   "webgpu-forward-lab",
   "benchmark-lab",
-  "efficiency-lab-method",
   "dynamic-patching",
   "backpropagation-lab",
   "offline-phone-slice-01",
   "iphone-install-guide",
+  "count-pilot",
+  "efficiency-lab-method",
 ], "Static Lab navigation must match the requested section sequence.");
 for (const sectionId of labsSectionOrder) {
   assert.match(labs, new RegExp(`id="${sectionId}"`), `Static Device Lab link target #${sectionId} exists.`);
@@ -912,6 +919,8 @@ const labsDomOrder = [
   "backpropagation-lab",
   "offline-phone-slice-01",
   "iphone-install-guide",
+  "count-pilot",
+  "efficiency-lab-method",
 ].map((id) => labs.indexOf(`id="${id}"`));
 assert.ok(
   labsDomOrder.every((position, index) => position >= 0 && (index === 0 || position > labsDomOrder[index - 1])),
