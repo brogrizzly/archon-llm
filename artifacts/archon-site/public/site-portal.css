@@ -874,6 +874,57 @@ html :is(#route-reading, .static-reader) .runtime-note {
   border-radius: var(--portal-radius);
 }
 
+.home-research-art {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.25rem 1.5rem;
+}
+
+.home-research-art-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+  align-items: center;
+  gap: 1rem;
+  max-width: 34rem;
+  margin-left: auto;
+}
+
+.home-research-art-caption {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--portal-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.home-research-art-caption span {
+  color: var(--portal-ink);
+  font-weight: 650;
+}
+
+.home-research-art-caption a {
+  color: var(--portal-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.home-research-art-image-link {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid var(--portal-line);
+  border-radius: var(--portal-radius);
+  background: var(--portal-panel);
+}
+
+.home-research-art-image-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .portal-math-tools {
   color: var(--portal-ink);
 }
@@ -1342,6 +1393,11 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
     padding: 0.75rem;
     box-shadow: 0 0.75rem 1.75rem rgb(0 0 0 / 32%);
   }
+  .home-research-art-inner {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: end;
+  }
+  .home-research-art-image-link { max-width: 18rem; }
   .portal-home-hero { padding-block: 1.5rem !important; }
   .portal-home-hero .hero-title { font-size: clamp(2.15rem, 10vw, 3.1rem); }
   .portal-home-actions > a { flex: 1 1 9rem; }

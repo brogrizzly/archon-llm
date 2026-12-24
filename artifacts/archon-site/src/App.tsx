@@ -2974,6 +2974,24 @@ function AppContent() {
               Offline shell: {offlineShellReadiness}. Model files are separate, user-triggered downloads and are not automatically cached.
             </p>
           </section>
+          <section id="home-research-art" className="home-research-art" aria-label="Research illustration">
+            <div className="home-research-art-inner">
+              <p className="home-research-art-caption">
+                <span>December 19 research snapshot</span>
+                <a href={`${evidencePageUrl}#december-19-research-and-testing`}>Read the dated checkpoint</a>
+              </p>
+              <a className="home-research-art-image-link" href={`${evidencePageUrl}#december-19-research-and-testing`}>
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/archon-december-research-snapshot.webp`}
+                  width="900"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Pixel-art Quantum Needle of Edge AI research infographic dated December 19, 2026, summarizing correctness-first research, proposed tiny-model experiments, and proposed scaling criteria."
+                />
+              </a>
+            </div>
+          </section>
         </main>
         <RouteFooter currentPage="home" />
       </div>

@@ -188,3 +188,33 @@ verified separately.
   `artifacts/archon-site/public/evidence/data/2026-12-16-int8-drift-audit.json`.
 - Machine-readable SHA-256 inventory:
   `docs/research/artifacts/2026-12-24-efficiency-lab-v0.1-manifest.json`.
+
+## Homepage artwork placement · 24 December 2026
+
+The owner supplied a Quantum Needle infographic and asked for it as a small
+supporting element near the bottom of the homepage, not as a hero image. The
+implementation adds a compact, right-aligned figure after the local demo and
+links it to the dated December 19 Evidence checkpoint. The no-JavaScript
+homepage contains the same figure and link. No model, training, score, or
+research claims were changed.
+
+The supplied 1536 × 1024 pixel PNG was converted to a 900 × 600 WebP for the
+page. The served asset is 181,534 bytes with SHA-256
+`fe8af7968e87ade85fe959e678efb96c7be6221e9ef070dd68ed2226e23b9b1a`.
+Its aspect ratio is retained, it lazy-loads, and its CSS width is capped at
+18rem on narrow screens. The asset remains separate from model-download and
+offline-weight handling.
+
+Source paths: `artifacts/archon-site/src/App.tsx`,
+`artifacts/archon-site/index.html`,
+`artifacts/archon-site/public/site-portal.css`,
+`artifacts/archon-site/public/assets/archon-december-research-snapshot.webp`,
+and `artifacts/archon-site/scripts/test-release-static.mjs`.
+The static regression checks bind both homepage renderings to the optimized
+asset and its hash. `pnpm --filter @workspace/archon-site run test`,
+`pnpm --filter @workspace/archon-site run typecheck`, and
+`PORT=8081 BASE_PATH=/__mockup pnpm run build` passed. The root build ran all
+201 Python tests successfully. Browser screenshots were taken at 390 × 844 and
+1280 × 900 CSS pixels; the full-page capture did not force the lazy image into
+view, so a direct hash-target capture is needed to visually confirm the image
+itself.

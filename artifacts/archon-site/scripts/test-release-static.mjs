@@ -99,6 +99,9 @@ const routeCopy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/release-route-copy.json"), "utf8"),
 );
 const homepageHtml = await readFile(path.join(siteDir, "index.html"), "utf8");
+const homeResearchArt = await readFile(
+  path.join(siteDir, "public/assets/archon-december-research-snapshot.webp"),
+);
 const infographicBytes = await readFile(
   path.join(siteDir, "public/assets/archon-llm-research-infographic.png"),
 );
@@ -172,6 +175,20 @@ assert.match(homepageHtml, /Joules per correct answer = \(total joules − basel
 assert.match(homepageHtml, /href="math\/#efficiency-standard"/);
 assert.match(appSource, /Research update · 22 December 2026/);
 assert.match(appSource, /#efficiency-standard/);
+assert.match(homepageHtml, /id="home-research-art" class="home-research-art"/);
+assert.match(homepageHtml, /assets\/archon-december-research-snapshot\.webp/);
+assert.match(appSource, /id="home-research-art" className="home-research-art"/);
+assert.match(appSource, /assets\/archon-december-research-snapshot\.webp/);
+assert.match(appSource, /December 19 research snapshot/);
+assert.match(homepageHtml, /evidence\/#december-19-research-and-testing/);
+assert.match(appSource, /#december-19-research-and-testing/);
+assert.equal(
+  createHash("sha256").update(homeResearchArt).digest("hex"),
+  "fe8af7968e87ade85fe959e678efb96c7be6221e9ef070dd68ed2226e23b9b1a",
+  "the homepage research snapshot must remain the optimized supplied artwork",
+);
+assert.equal(homeResearchArt.subarray(0, 4).toString("ascii"), "RIFF");
+assert.equal(homeResearchArt.subarray(8, 12).toString("ascii"), "WEBP");
 assert.match(homepageHtml, /<noscript>[\s\S]*local generator requires JavaScript/);
 assert.match(appSource, /id="december-20-public-portal-consolidation-v0-2"/);
 assert.match(appSource, /href="#december-20-public-portal-consolidation-v0-2"/);
