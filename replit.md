@@ -85,6 +85,9 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/research/2026-12-24-archon-efficiency-lab-v0.1.md` — browser-local
   F32/INT8-stored comparison protocol, offline PWA run, exact outcomes, artifact
   hashes, test commands, and physical-measurement limits
+- `docs/research/2026-12-24-public-portal-consolidation-review.md` — local-only
+  portal audit, route issue dispositions, exact browser/PWA checks, preserved
+  model/evidence hashes, screenshots, and remaining physical-device limits
 - `archon/micro_training_runner.py` — fail-closed CPU AMC-001 candidate runner;
   default registration remains draft and the public model is unchanged
 - `docs/engineering/2026-12-19-research-and-testing-implementation.md` — dated

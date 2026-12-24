@@ -76,6 +76,18 @@ behavior changed; energy, thermal behavior, and physical iPhone evidence remain
 unknown. The site/PWA checks and 201 Python tests passed in the recorded
 workspace build. This is a local review-branch checkpoint, not a deployment.
 See `docs/research/2026-12-24-archon-efficiency-lab-v0.1.md`.
+The 24 December public-portal review fixes Math header clipping and document
+order, Support card spacing, route-level brand and Legal-label drift, English
+translation notices, and static fallback consistency. Code checkpoint
+`1306faaa83af2e393a245389867f479d6e1b3126` passed the root suite (130
+Anchor-core tests and 201 Python tests), typecheck, root build, 2,100 sampled
+theme contrast pairs, and the 28-state PWA route matrix. The offline run kept
+model weights out of the service-worker cache and recorded 0/15 exact answers
+per bundle; agreement was 15/15 and is not correctness. Model/evidence hashes
+remain pinned, and this review was not pushed, merged, or deployed. Physical
+iPhone, Safari, VoiceOver, battery, energy, and thermal evidence remain
+unverified. See
+`docs/research/2026-12-24-public-portal-consolidation-review.md`.
 
 ## Scope and classification
 
