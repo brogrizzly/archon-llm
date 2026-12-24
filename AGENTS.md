@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 22 December 2026
+**Status:** Working draft; updated 24 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -67,6 +67,15 @@ unknown. No training or interactive/browser inference occurred; the required
 root suite still exercised its existing bounded synthetic demo-generation test.
 See
 `docs/research/2026-12-22-battery-is-truth-efficiency-standard.md`.
+The 24 December Efficiency Lab v0.1 is an opt-in browser-local paired comparison
+of five public diagnostic cases using the existing F32 and INT8-stored bundles.
+The latest 15-pair run scored 0/15 exact complete answers for each variant and
+15/15 raw-text agreement; the agreement is not correctness. The PWA run reported
+zero inference network requests while offline. No weights, training, or model
+behavior changed; energy, thermal behavior, and physical iPhone evidence remain
+unknown. The site/PWA checks and 201 Python tests passed in the recorded
+workspace build. This is a local review-branch checkpoint, not a deployment.
+See `docs/research/2026-12-24-archon-efficiency-lab-v0.1.md`.
 
 ## Scope and classification
 

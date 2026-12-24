@@ -1,0 +1,122 @@
+{
+  "schema": "archon-efficiency-lab-evidence-manifest-v1",
+  "recordedDate": "2026-12-24",
+  "selfHashOmitted": true,
+  "sourceBranch": "review/efficiency-lab-v0.1",
+  "applicationBuild": {
+    "identity": "03a6a6d07d77-clean",
+    "commit": "03a6a6d07d77c1a55b89715c61e984d2e0713396",
+    "builtAt": "2026-12-24T15:22:01.948Z",
+    "buildInfoPath": "artifacts/archon-site/dist/public/build-info.json",
+    "buildInfoSha256": "7a99596d9416db3adb2fac1a923f4c50bc529063233afadb7af409c35c6c331a",
+    "artifactManifestSha256": "70c2714d0af858a0ab296b9ba7651cb4cb0a6d9baf648e87a318789b5b10ec33"
+  },
+  "pwaRun": {
+    "testedBuild": "c93e9551090d",
+    "testedCommit": "c93e9551090dc675717221eba99eb357a5ecc9cf",
+    "browser": "Chrome/159.0.8154.58",
+    "trainingPerformed": false,
+    "optimizerSteps": 0,
+    "heldoutAccessed": false,
+    "inferenceNetworkRequests": [],
+    "navigatorOnline": false,
+    "efficiencyLab": {
+      "fixture": "2026-12-16-int8-drift-audit-five-case-subset",
+      "plannedPairs": 15,
+      "measuredGenerationsPerModel": 15,
+      "warmupPairsExcluded": 2,
+      "strictScoring": "full raw text equality plus EOS; no normalization or extraction",
+      "f32": {
+        "exactComplete": 0,
+        "validIntegerFormat": 0,
+        "eos": 3,
+        "partial": 12,
+        "errors": 0,
+        "cancelled": 0,
+        "notRun": 0,
+        "generationMedianMs": 17.8,
+        "generationRangeMs": [7.0, 23.6],
+        "correctCompletePerSecond": 0.0
+      },
+      "int8Stored": {
+        "exactComplete": 0,
+        "validIntegerFormat": 0,
+        "eos": 3,
+        "partial": 12,
+        "errors": 0,
+        "cancelled": 0,
+        "notRun": 0,
+        "generationMedianMs": 24.3,
+        "generationRangeMs": [9.6, 30.5],
+        "correctCompletePerSecond": 0.0
+      },
+      "rawTextAgreement": {
+        "equalPairs": 15,
+        "plannedPairs": 15,
+        "isCorrectness": false
+      },
+      "energyJoules": null,
+      "correctnessPerJoule": null,
+      "rawPromptsOrOutputsPersisted": false
+    },
+    "perCase": [
+      {"family": "G4LO displacement", "f32Exact": 0, "int8StoredExact": 0, "agreement": 3, "planned": 3},
+      {"family": "Short count", "f32Exact": 0, "int8StoredExact": 0, "agreement": 3, "planned": 3},
+      {"family": "Multilingual", "f32Exact": 0, "int8StoredExact": 0, "agreement": 3, "planned": 3},
+      {"family": "UTF-8 and punctuation", "f32Exact": 0, "int8StoredExact": 0, "agreement": 3, "planned": 3},
+      {"family": "Variable length", "f32Exact": 0, "int8StoredExact": 0, "agreement": 3, "planned": 3}
+    ],
+    "routeViewportStatesPassed": 28,
+    "routes": ["/", "/learn/", "/evidence/", "/labs/", "/math/", "/support/", "/legal/"],
+    "viewportWidthsCssPx": [390, 1440],
+    "landscapeViewportCssPx": [844, 390],
+    "landscapeHorizontalOverflow": false,
+    "offlineShellCachedAssetCount": 54,
+    "modelWeightsAutomaticallyCached": false,
+    "offlineHomepageInferenceCompleted": true,
+    "offlineCorruptModelRejected": true,
+    "syntheticCancelAndHiddenPageChecksRanModelInference": false,
+    "physicalIphoneTested": false
+  },
+  "commands": [
+    {"command": "pnpm --filter @workspace/archon-site run test", "result": "passed"},
+    {"command": "pnpm --filter @workspace/archon-site run typecheck", "result": "passed"},
+    {"command": "ARCHON_PREVIEW_URL=http://127.0.0.1:22435 pnpm --filter @workspace/archon-site run test:pwa", "result": "passed; 28 route/viewport states"},
+    {"command": "PORT=8081 BASE_PATH=/__mockup pnpm run build", "result": "passed; Python unittest 201 passed; candidate validator remained candidate-not-approved"},
+    {"command": "git diff --check", "result": "passed"}
+  ],
+  "warnings": [
+    "NumPy is unavailable in the Python environment; no install was attempted.",
+    "Frontend build reports an existing chunk larger than 500 kB."
+  ],
+  "sourceFiles": [
+    {"path": "artifacts/archon-site/src/lib/efficiency-lab-contract.ts", "bytes": 23020, "sha256": "7c9d52238084c2cda56bdee4c41fab522f0dd020a01ee547bdec019c5bc56f72"},
+    {"path": "artifacts/archon-site/src/workers/efficiency-lab-fixture.ts", "bytes": 1185, "sha256": "5869abbe2e77db3b89aebfac9aadd8b3c0e6d301309fe7a8674a6b36ec23033d"},
+    {"path": "artifacts/archon-site/src/workers/public-bpe-comparison-worker.ts", "bytes": 30939, "sha256": "2b991dcdeff0872f2a884798f1e7ac619a79aff63981ccb02c0000e52d6fee6c"},
+    {"path": "artifacts/archon-site/src/components/g4lo-quantized-exercise.tsx", "bytes": 144642, "sha256": "d5813dcc60039d8da023a4d6404cb36f6ed4d652e1c87877c8f71b9337f10f67"},
+    {"path": "artifacts/archon-site/src/components/efficiency-lab-panel.tsx", "bytes": 20647, "sha256": "2d114e3b1497700a2c4aad3a7d3945788a76eeecb6a0ccea6f4c953e2679c808"},
+    {"path": "artifacts/archon-site/src/components/efficiency-lab-copy.ts", "bytes": 41902, "sha256": "56d3d42ce0e9101567b0aa3af6ac78a1282d09a43b10816f415ef916082a9242"},
+    {"path": "artifacts/archon-site/public/labs/index.html", "bytes": 55412, "sha256": "7b0b8d918a5af8b5cec17b68f0a7d59715621e23363b69c90216f7e457704fb6"},
+    {"path": "artifacts/archon-site/scripts/test-efficiency-lab-contract.mjs", "bytes": 13314, "sha256": "24d5ceffa8ec5f15bdca7d44f6419f2191a2f49c46a5d1c41ce17681a221e96e"},
+    {"path": "artifacts/archon-site/scripts/test-release-static.mjs", "bytes": 61990, "sha256": "545dda2ad2ac5bd7cf8e1d60db54795be2100d688e6f0775f44aef6cd183d2a7"},
+    {"path": "artifacts/archon-site/scripts/test-pwa-preview.mjs", "bytes": 332476, "sha256": "7ce6f8ed436e07c29c4a05cd88df34a3f983a35f5368af5586cd9b1ed9678ded"},
+    {"path": "artifacts/archon-site/package.json", "bytes": 4276, "sha256": "e0efb6fc50f732833b48e74729290d48fbc7d4f09cecae03316e9a52fb056487"}
+  ],
+  "protectedInputs": [
+    {"path": "artifacts/archon-site/public/evidence/data/2026-12-16-int8-drift-audit.json", "bytes": 308137, "sha256": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05"},
+    {"path": "artifacts/archon-site/public/models/archon-bpe-reference-f32.safetensors", "bytes": 384120, "sha256": "755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69"},
+    {"path": "artifacts/archon-site/public/models/archon-bpe-experimental-int8-rowwise.safetensors", "bytes": 108472, "sha256": "675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd"},
+    {"path": "artifacts/archon-site/public/models/archon-bpe-manifest.json", "bytes": 1186, "sha256": "b6bc8dde8daf87f6f232bca9c6a62e057abfd88092af3f797ab3a7838ea4f8c1"},
+    {"path": "archon/checkpoints/pilot-smoke-test/inference.pt", "bytes": 387241, "sha256": "34284bbe7c879a88e3aedbf8da0b94b70411c2981dc7ceb05120df903f0dd593"},
+    {"path": "archon/checkpoints/pilot-smoke-test/tokenizer.json", "bytes": 2878, "sha256": "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137"}
+  ],
+  "report": {
+    "path": "docs/research/2026-12-24-archon-efficiency-lab-v0.1.md",
+    "sha256": "a23a987cc64848b13f71cfee54943321c789039459c93ea1f710fd99ed617fde"
+  },
+  "sync": {
+    "remoteMain": "d31daab32827157c02d93eac2abb0e23e35c2edd",
+    "remoteWrite": false,
+    "deploymentPerformed": false
+  }
+}
