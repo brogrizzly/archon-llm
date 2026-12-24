@@ -886,10 +886,12 @@ assert.doesNotMatch(labs, /<script\b/i, "Static Lab explanation must read withou
 assert.match(labs, /id="december-24-efficiency-lab-result"/);
 assert.match(labs, /Actual output from one automated offline preview run/);
 assert.match(labs, /0 \/ 15/);
-assert.match(labs, /17\.40 ms; 7\.90–36\.50 ms/);
-assert.match(labs, /21\.70 ms; 10\.10–39\.20 ms/);
+assert.match(labs, /run build c93e9551090d/);
+assert.match(labs, /17\.80 ms; 7\.00–23\.60 ms/);
+assert.match(labs, /24\.30 ms; 9\.60–30\.50 ms/);
+assert.match(labs, /0d34d1273152/);
 assert.match(labs, /1dfd67e9363a/);
-assert.match(labs, /Earlier separate completed preview run/);
+assert.match(labs, /Two earlier completed preview runs \(kept separate\)/);
 assert.match(labs, /no inference network requests/);
 const labsSectionNav = labs.match(/<nav aria-label="Device Lab sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
 const labsSectionOrder = [...labsSectionNav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);

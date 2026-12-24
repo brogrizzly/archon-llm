@@ -125,7 +125,7 @@
           <p><strong>Energy remains unknown.</strong> Joules, battery change, thermal measurements, and correctness per joule are null until measured with suitable physical equipment. Runtime timing and file-size reduction do not establish energy savings. The no-JavaScript page preserves this method but cannot run the experiment.</p>
         </section>
         <section id="december-24-efficiency-lab-result" class="static-panel" aria-labelledby="december-24-efficiency-lab-title">
-          <p class="eyebrow">24 December 2026 · automated workspace-preview result · headless Chromium 159 · run build 0d34d1273152</p>
+          <p class="eyebrow">24 December 2026 · automated workspace-preview result · headless Chromium 159 · run build c93e9551090d</p>
           <h2 id="december-24-efficiency-lab-title">Efficiency Lab: one bounded offline run</h2>
           <p>The PWA regression opened a fresh offline page, re-verified previously saved F32 and INT8-stored bundles, loaded a new browser worker, and invoked the visible Run control. The browser reported <code>navigator.onLine = false</code>; the test recorded no inference network requests. This is a single headless-browser run, not physical-device evidence.</p>
           <p>Protocol: five fixed public diagnostic cases × three paired measured trials = 15 planned outputs per model; two warm-up pairs were excluded from the measured denominator. Greedy decoding, 16-token cap, strict raw-completion scoring and EOS requirement were unchanged.</p>
@@ -138,7 +138,7 @@
                 <tr><th scope="row">Valid integer format</th><td>0 / 15</td><td>0 / 15</td></tr>
                 <tr><th scope="row">EOS-terminated outputs</th><td>3 / 15</td><td>3 / 15</td></tr>
                 <tr><th scope="row">Partial · errors · cancelled · not run</th><td>12 · 0 · 0 · 0</td><td>12 · 0 · 0 · 0</td></tr>
-                <tr><th scope="row">Median generation round-trip; range</th><td>17.40 ms; 7.90–36.50 ms</td><td>21.70 ms; 10.10–39.20 ms</td></tr>
+                <tr><th scope="row">Median generation round-trip; range</th><td>17.80 ms; 7.00–23.60 ms</td><td>24.30 ms; 9.60–30.50 ms</td></tr>
                 <tr><th scope="row">Correct complete answers per second</th><td>0.000</td><td>0.000</td></tr>
                 <tr><th scope="row">Raw text agreement</th><td colspan="2">15 / 15 paired outputs (100%); agreement is not correctness</td></tr>
               </tbody>
@@ -147,8 +147,9 @@
           <p>Each of the five prompt families scored 0 / 3 exact answers for both variants; all three outputs in each family agreed verbatim. Twelve outputs per model reached the 16-token cap without EOS and were counted as partial, not correct. The zero answer-rate result follows from zero exact answers in this finite run; it is not a throughput or quality claim.</p>
           <p>Generation round-trip timing was slower for INT8-stored in this one Chromium run. The result does not establish a general speed comparison. INT8-stored files are dequantized for floating-point computation, not native INT8 inference. Joules, correctness per joule, battery change, heat, and physical iPhone behavior remain unknown.</p>
           <details>
-            <summary>Earlier separate completed preview run</summary>
-            <p>Build <code>1dfd67e9363a</code> also completed 15 / 15 pairs offline: exact complete answers 0 / 15 for both variants, raw text agreement 15 / 15, and EOS termination 3 / 15 for each. Its generation medians/ranges were F32 20.20 ms (10.50–29.90 ms) and INT8-stored 29.40 ms (14.80–46.50 ms). Keep this as a separate run; values are not pooled.</p>
+            <summary>Two earlier completed preview runs (kept separate)</summary>
+            <p>Build <code>0d34d1273152</code> completed 15 / 15 pairs offline: both variants scored 0 / 15 exact answers, 3 / 15 EOS, 12 / 15 partial, and raw text agreement was 15 / 15. Medians/ranges: F32 17.40 ms (7.90–36.50 ms); INT8-stored 21.70 ms (10.10–39.20 ms).</p>
+            <p>Build <code>1dfd67e9363a</code> completed 15 / 15 pairs offline: both variants scored 0 / 15 exact answers, 3 / 15 EOS, and raw text agreement was 15 / 15. Medians/ranges: F32 20.20 ms (10.50–29.90 ms); INT8-stored 29.40 ms (14.80–46.50 ms). No measurements across runs are pooled.</p>
           </details>
           <p>Separate cancellation and hidden-page browser checks used a synthetic held-worker request; they verified that stop outcomes retain all 15 scheduled entries and do not resume automatically. Those mock checks did not run model inference. The runtime/export includes no prompts, expected answers, or raw outputs; export requires an explicit action and reports energy as null.</p>
         </section>
