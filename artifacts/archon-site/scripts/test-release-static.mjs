@@ -894,6 +894,7 @@ assert.match(labs, /no inference network requests/);
 const labsSectionNav = labs.match(/<nav aria-label="Device Lab sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
 const labsSectionOrder = [...labsSectionNav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
 assert.deepEqual(labsSectionOrder, [
+  "efficiency-lab-method",
   "device-study",
   "training-history",
   "offline-model-lab",
@@ -905,12 +906,12 @@ assert.deepEqual(labsSectionOrder, [
   "offline-phone-slice-01",
   "iphone-install-guide",
   "count-pilot",
-  "efficiency-lab-method",
 ], "Static Lab navigation must match the requested section sequence.");
 for (const sectionId of labsSectionOrder) {
   assert.match(labs, new RegExp(`id="${sectionId}"`), `Static Device Lab link target #${sectionId} exists.`);
 }
 const labsDomOrder = [
+  "efficiency-lab-method",
   "device-study",
   "training-history",
   "offline-model-lab",
@@ -922,7 +923,6 @@ const labsDomOrder = [
   "offline-phone-slice-01",
   "iphone-install-guide",
   "count-pilot",
-  "efficiency-lab-method",
 ].map((id) => labs.indexOf(`id="${id}"`));
 assert.ok(
   labsDomOrder.every((position, index) => position >= 0 && (index === 0 || position > labsDomOrder[index - 1])),
