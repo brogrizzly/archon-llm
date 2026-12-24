@@ -1256,8 +1256,8 @@ html .site-header nav.portal-static-nav a:hover {
 }
 
 html .site-header nav.portal-static-nav a[aria-current="page"] {
-  border-color: transparent !important;
-  background: transparent !important;
+  border-color: var(--portal-line) !important;
+  background: var(--portal-panel) !important;
   color: var(--portal-ink) !important;
   text-decoration: underline;
   text-decoration-thickness: 2px;
