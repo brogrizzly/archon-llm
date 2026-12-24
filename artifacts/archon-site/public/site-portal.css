@@ -122,6 +122,7 @@ footer.portal-site-footer {
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   align-items: center;
+  justify-content: center;
 }
 
 .portal-site-footer-nav a {
@@ -208,6 +209,17 @@ footer.portal-site-footer {
   transform: translateY(0);
 }
 
+/* Size the revealed skip control, not its screen-reader-only resting state. */
+.archon-site > a.sr-only[href="#main"]:focus,
+.static-skip-link:focus,
+.skip-link:focus {
+  box-sizing: border-box;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+}
+
 a {
   color: var(--portal-link);
   text-underline-offset: 0.18em;
@@ -245,7 +257,7 @@ textarea:focus-visible {
 .portal-page-title {
   max-width: 22ch;
   color: var(--portal-ink);
-  font-family: var(--portal-font-editorial, Georgia, "Times New Roman", serif);
+  font-family: var(--portal-font-sans);
   font-size: clamp(2.25rem, 5vw, 3.8rem);
   font-weight: 750;
   letter-spacing: -0.035em;
@@ -828,6 +840,21 @@ label:has(input[type="radio"]) {
   color: var(--portal-ink);
 }
 
+.why-archon-card:nth-child(3) {
+  border-top-color: var(--portal-accent);
+}
+
+/* Four research links should not leave a single orphan on desktop. */
+.why-archon-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 639px) {
+  .why-archon-links { grid-template-columns: minmax(0, 1fr); }
+}
+
 .why-archon-card :where(h3, p) {
   color: var(--portal-ink);
 }
@@ -1046,13 +1073,13 @@ html[data-theme] #route-reading a {
 }
 
 html .static-site-header nav a,
-html .site-header:not(.portal-header) nav a {
+html .site-header:not(.portal-header) nav:not(.portal-static-nav) a {
   border-color: var(--portal-line) !important;
   color: var(--portal-link) !important;
 }
 
 html .static-site-header nav a[aria-current="page"],
-html .site-header:not(.portal-header) nav a[aria-current="page"] {
+html .site-header:not(.portal-header) nav:not(.portal-static-nav) a[aria-current="page"] {
   border-color: var(--portal-line) !important;
   background: var(--portal-panel) !important;
   color: var(--portal-ink) !important;
