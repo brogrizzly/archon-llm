@@ -10,6 +10,9 @@ This opt-in experiment checks whether the existing public F32 and INT8-stored
 BPE bundles produce identical raw completions on a small, fixed public
 diagnostic subset, and records browser-local generation timing. It is not a
 model-quality study, a broad performance benchmark, or an energy measurement.
+The model remains the historical 94,528-parameter BPE pilot (2 layers, width
+64, 4 heads, vocabulary 320; 80 prose next-token training steps, not
+instruction-tuned).
 
 The UI is in the existing Device Lab. It reuses the verified model bundles and
 worker; it adds no model, inference service, download path, dependency, or
@@ -161,6 +164,9 @@ research evidence were not edited. No weights, tokenizer, architecture, or
 inference behavior were changed. Joules, correctness per joule, battery change,
 thermal behavior, physical iPhone results, and physical-device performance
 remain unknown.
+The separate December 16 100-case result remains 0 / 100 exact answers and
+77 / 100 raw-completion agreement; it is not this five-case Efficiency Lab
+result.
 
 The browser screenshot tool retained an older cached Labs reader during visual
 capture; it is not used as evidence of the current rendering. Current HTTP
