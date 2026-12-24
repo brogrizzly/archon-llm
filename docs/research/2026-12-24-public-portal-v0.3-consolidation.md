@@ -62,9 +62,10 @@ The final PWA regression passed on this checkpoint.
 - Its source presentation describes the historical `afae5c20377d-clean`
   cover build. The archive labels it historical; it is not the current preview
   identity.
-- Redistribution rights for embedded presentation artwork have not been
-  independently verified. The archive says so and does not grant a new license.
-  This is a publication-review blocker.
+- On 24 December, the owner stated that they created the embedded presentation
+  artwork and approve its release. The archive records this owner-provided
+  confirmation; it is not an independent provenance or legal review and does
+  not extend to other artwork, research, data, or model artifacts.
 
 ### Morgan Founder’s Collection
 
@@ -145,8 +146,9 @@ not physical-device photographs.
 ## Remaining limits
 
 - No GitHub push, merge to `main`, publication, or deployment was performed.
-- Presentation artwork redistribution rights remain unverified; obtain owner
-  confirmation before public release.
+- Owner authorship and release approval for the embedded presentation artwork
+  are confirmed by the owner. No independent provenance or legal review was
+  performed, and no broader rights claim is made.
 - Printify remains unconfigured; products stay non-interactive and Coming Soon.
 - Physical iPhone/Safari, VoiceOver, assistive-device, battery, energy, and
   thermal measurements remain unknown.

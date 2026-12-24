@@ -91,7 +91,8 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/research/2026-12-24-public-portal-v0.3-consolidation.md` — local review
   checkpoint for prerequisites #72/#76, the readability pass, archived
   December presentation, Founder’s Collection, exact hashes, screenshots,
-  verification, and publication blockers
+  verification, and release limits; the owner confirmed authorship and release
+  approval for the embedded presentation artwork
 - `archon/micro_training_runner.py` — fail-closed CPU AMC-001 candidate runner;
   default registration remains draft and the public model is unchanged
 - `docs/engineering/2026-12-19-research-and-testing-implementation.md` — dated
