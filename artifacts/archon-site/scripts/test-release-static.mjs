@@ -886,8 +886,10 @@ assert.doesNotMatch(labs, /<script\b/i, "Static Lab explanation must read withou
 assert.match(labs, /id="december-24-efficiency-lab-result"/);
 assert.match(labs, /Actual output from one automated offline preview run/);
 assert.match(labs, /0 \/ 15/);
-assert.match(labs, /20\.20 ms; 10\.50–29\.90 ms/);
-assert.match(labs, /29\.40 ms; 14\.80–46\.50 ms/);
+assert.match(labs, /17\.40 ms; 7\.90–36\.50 ms/);
+assert.match(labs, /21\.70 ms; 10\.10–39\.20 ms/);
+assert.match(labs, /1dfd67e9363a/);
+assert.match(labs, /Earlier separate completed preview run/);
 assert.match(labs, /no inference network requests/);
 const labsSectionNav = labs.match(/<nav aria-label="Device Lab sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
 const labsSectionOrder = [...labsSectionNav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
