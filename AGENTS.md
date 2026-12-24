@@ -88,6 +88,15 @@ remain pinned, and this review was not pushed, merged, or deployed. Physical
 iPhone, Safari, VoiceOver, battery, energy, and thermal evidence remain
 unverified. See
 `docs/research/2026-12-24-public-portal-consolidation-review.md`.
+The 24 December v0.3 local review merges the current GitHub main ancestor on an
+isolated branch, aligns static Math navigation and the Legal disclosure date,
+archives the unchanged eight-slide research PDF, and adds a non-interactive
+Founder’s Collection marked Coming Soon. Code build
+`85be72887083a6586f24f086dddd84b456edd195` passed the root build, 2,328 theme
+contrast pairs, and the final 28-state offline/PWA matrix; model and PDF hashes
+remain unchanged. The review was not pushed or deployed. Artwork redistribution
+rights, physical-device behavior, and energy/thermal results remain unverified.
+See `docs/research/2026-12-24-public-portal-v0.3-consolidation.md`.
 
 ## Scope and classification
 
