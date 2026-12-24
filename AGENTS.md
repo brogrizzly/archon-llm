@@ -96,8 +96,12 @@ Founder’s Collection marked Coming Soon. Code build
 contrast pairs, and the final 28-state offline/PWA matrix; model and PDF hashes
 remain unchanged. The owner confirmed creation and release approval for the
 embedded presentation artwork; this is not an independent provenance or legal
-review. The review was not pushed or deployed. Physical-device behavior and
-energy/thermal results remain unverified. See
+review. The archive and its tests now reflect that confirmation. The refreshed
+root build at `8fc836adc5ed5f00bced9874739ade4a95b2f0aa` and final archive,
+routing, and PWA tests passed; build metadata reports `dirty` because the root
+build regenerated an unrelated mockup-sandbox index. The review was not pushed
+or deployed. Physical-device behavior and energy/thermal results remain
+unverified. See
 `docs/research/2026-12-24-public-portal-v0.3-consolidation.md`.
 
 ## Scope and classification

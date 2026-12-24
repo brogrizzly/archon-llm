@@ -3,20 +3,23 @@
 **Status:** Local review checkpoint; not pushed, published, or deployed
 **Repository:** `brogrizzly/archon-llm`
 **Review branch:** `review/public-portal-v0.3-2026-12-24`
-**Verified code commit:** `85be72887083a6586f24f086dddd84b456edd195`
-**Preview build:** `85be72887083-clean`, built `2026-12-24T22:02:49.846Z`
+**Verified website code commit:** `8fc836adc5ed5f00bced9874739ade4a95b2f0aa`
+**Owner-confirmation preview build:** `8fc836adc5ed-dirty`, built `2026-12-24T22:32:01.289Z`
 **Review scope:** Prerequisite tasks #72/#76, Public Portal Readability v0.3, December Research Review archive, and Morgan Founder’s Collection.
 
 ## Git history and preservation
 
 - Workspace `origin` is `https://github.replit.internal/brogrizzly/archon-llm.git`.
-- The active branch is the isolated review branch above. The local code commit
-  passed `git diff --check`; the worktree was clean when build identity
-  `85be728...` was generated.
+- The active branch is the isolated review branch above. The initial v0.3
+  website build was clean at `85be728...`. The owner-confirmation rebuild below
+  reports a dirty tree because the root build regenerated one mockup-sandbox
+  source index; that unrelated file remains unstaged and is not used by the
+  Archon site.
 - Read-only `git ls-remote origin refs/heads/main` returned
   `6db5e748c2baed794b738dbeba1bcf9eba3350df`. It is the merge base and ancestor
-  of the review branch; `git rev-list --left-right --count origin/main...HEAD`
-  returned `0 6`. Local `main` remains at `f06278712e799b3d8735f16b60f631866570ad5c`.
+  of the review branch. At the verified code build commit,
+  `git rev-list --left-right --count origin/main...HEAD` returned `0 11`.
+  Local `main` remains at `f06278712e799b3d8735f16b60f631866570ad5c`.
 - Local checkpoint refs preserve the pre-merge local history and the fetched
   GitHub `main`. No reset, stash, force push, remote write, or branch overwrite
   occurred. The user’s holiday Bigfoot GIF, December research blueprint, and
@@ -157,3 +160,34 @@ not physical-device photographs.
 - Hosting-injected scripts, provider retention, and all third-party collection
   or consent behavior were not audited in this pass; no no-tracking or
   zero-knowledge guarantee is made.
+
+## Owner confirmation follow-up — 24 December 2026
+
+The owner confirmed: “I made it it's fine to release.” The archive now says the
+owner created the embedded presentation artwork and approves its release. It
+also states that this is owner-provided confirmation, not an independent
+provenance or legal review; the permission is not generalized to other assets.
+The static archive renderer, content contract, build contract, and PWA wording
+assertion now check this copy. The previous rights warning is no longer shown.
+
+Verification after this update:
+
+- `PORT=8081 BASE_PATH=/__mockup pnpm run build` passed at
+  `8fc836adc5ed5f00bced9874739ade4a95b2f0aa`; the root run included the complete
+  regression suite, typecheck, and recursive builds.
+- `pnpm --filter @workspace/archon-site run test:research-review-archive`,
+  `pnpm --filter @workspace/archon-site run test:release-routing`, and
+  `pnpm --filter @workspace/archon-site run test:pwa` passed. PWA again checked
+  all 28 route states and the offline flow; exact answers remained 0/15 per
+  variant and raw completion agreement remained 15/15. No training or weight
+  changes occurred.
+- The PWA suite first failed because its copy assertion still expected the
+  replaced rights warning. The assertion now checks for the owner-confirmed
+  wording; it was not removed or relaxed. The final PWA rerun passed.
+- The focused refreshed Evidence screenshots are
+  `generated-artifacts/archon-public-portal-v0.3/after/evidence-review-390x844.jpg`
+  and `generated-artifacts/archon-public-portal-v0.3/after/evidence-review-1280x937.jpg`.
+- The preview metadata reports build `8fc836adc5ed-dirty` because of the
+  unrelated generated mockup index change. No push, publication, or deployment
+  occurred. The owner’s release confirmation clears the artwork-specific
+  permission question only; it does not authorize deployment.
