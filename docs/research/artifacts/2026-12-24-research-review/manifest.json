@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "title": "Archon LLM — The Quantum Needle of Edge AI: December 2026 Research Review",
+  "edition": "2026-12",
+  "archive_date": "2026-12-24",
+  "status": "original_historical_presentation_archived_unmodified",
+  "file": "Archon LLM Research Review.pdf",
+  "media_type": "application/pdf",
+  "bytes": 9548368,
+  "pages": 8,
+  "page_size_points": [
+    1344,
+    756
+  ],
+  "sha256": "a34a90547e29a46488fe5d60ff1ef87523d28877b3a9f0e92adb70b24f5a8988",
+  "git_blob_sha1": "5f617477ace9b99cc47756ba62c38c699fbbc5d6",
+  "cover_reported_build": "afae5c20377d-clean",
+  "cover_reported_time_utc": "2026-12-24T16:23:47Z",
+  "blueprint_base_commit": "d9ffc1e9952b62e96b51cc26d2d09a22d4ae4b61",
+  "website_integration_status": "proposed_not_implemented",
+  "derived_web_assets": [],
+  "physical_device_energy_joules": null
+}
