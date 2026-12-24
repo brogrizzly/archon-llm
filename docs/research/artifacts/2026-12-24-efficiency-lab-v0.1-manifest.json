@@ -4,12 +4,12 @@
   "selfHashOmitted": true,
   "sourceBranch": "review/efficiency-lab-v0.1",
   "applicationBuild": {
-    "identity": "03a6a6d07d77-clean",
-    "commit": "03a6a6d07d77c1a55b89715c61e984d2e0713396",
-    "builtAt": "2026-12-24T15:22:01.948Z",
+    "identity": "16ce2cebc5bf-clean",
+    "commit": "16ce2cebc5bf632eb60f96d9f582acdcbc255721",
+    "builtAt": "2026-12-24T15:25:16.169Z",
     "buildInfoPath": "artifacts/archon-site/dist/public/build-info.json",
-    "buildInfoSha256": "7a99596d9416db3adb2fac1a923f4c50bc529063233afadb7af409c35c6c331a",
-    "artifactManifestSha256": "70c2714d0af858a0ab296b9ba7651cb4cb0a6d9baf648e87a318789b5b10ec33"
+    "buildInfoSha256": "53b1b1e29ea5e014fda3cc0fa0aeffb45ff084a8886451e09c3ce17c294554db",
+    "artifactManifestSha256": "c880aed608a574e12777b1a4cddb7e8db3ec838df52e7d09042a2fa6a1d6988e"
   },
   "pwaRun": {
     "testedBuild": "c93e9551090d",
@@ -112,7 +112,7 @@
   ],
   "report": {
     "path": "docs/research/2026-12-24-archon-efficiency-lab-v0.1.md",
-    "sha256": "a23a987cc64848b13f71cfee54943321c789039459c93ea1f710fd99ed617fde"
+    "sha256": "4f3d2df961464a53ec4b8f081a8820738debdb6b2e6ef6c076a83e8b5b356ccb"
   },
   "sync": {
     "remoteMain": "d31daab32827157c02d93eac2abb0e23e35c2edd",

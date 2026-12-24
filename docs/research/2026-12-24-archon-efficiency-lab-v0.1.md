@@ -129,6 +129,11 @@ Commands and observed outcomes:
    `candidate-not-approved`.
 5. `git diff --check` — passed.
 
+The root build generated preview identity
+`16ce2cebc5bf-clean` from commit
+`16ce2cebc5bf632eb60f96d9f582acdcbc255721`; `build-info.json` SHA-256 is
+`53b1b1e29ea5e014fda3cc0fa0aeffb45ff084a8886451e09c3ce17c294554db`.
+
 The documented plain `pnpm run build` invocation requires the mockup service's
 `PORT` and `BASE_PATH`; the successful root build used both configured values.
 The build emitted an existing warning that Python NumPy is unavailable, plus
