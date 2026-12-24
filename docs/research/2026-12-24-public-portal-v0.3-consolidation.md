@@ -127,8 +127,10 @@ Before and after screenshots are saved under:
 
 Each directory contains 21 captures: `/`, `/learn/`, `/evidence/`, `/labs/`,
 `/math/`, `/support/`, and `/legal/` at 390×844 portrait, 844×390 landscape,
-and 1280×937 desktop. These are headless preview captures, not physical-device
-photographs.
+and 1280×937 desktop. The after directory also contains focused 390×844 and
+1280×937 captures of the `#founders-collection` and
+`#december-2026-research-review` anchors. These are headless preview captures,
+not physical-device photographs.
 
 ## Preserved artifact hashes
 
