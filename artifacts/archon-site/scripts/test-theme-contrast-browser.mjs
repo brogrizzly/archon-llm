@@ -369,6 +369,10 @@ const headerLayoutExpression = `(() => {
   const markStyle = mark ? getComputedStyle(mark) : null;
   return {
     navLinks: [...(nav?.querySelectorAll("a[href]") ?? [])].map((link) => link.textContent.trim()),
+    navLinkStyles: [...(nav?.querySelectorAll("a[href]") ?? [])].map((link) => ({
+      current: link.getAttribute("aria-current") === "page",
+      borderColor: getComputedStyle(link).borderColor,
+    })),
     navWidth: nav?.clientWidth ?? 0,
     navScrollWidth: nav?.scrollWidth ?? 0,
     brandText: container?.querySelector(".portal-static-brand, .brand-mark, .brand-group")?.textContent.trim() ?? "",
@@ -442,6 +446,10 @@ const headerLayoutExpression = `(() => {
     assert.ok(
       headerLayout.rowTops.length <= 1,
       `${routeName}: 1280px navigation must stay on one row; link tops were ${JSON.stringify(headerLayout.rowTops)}.`,
+    );
+    assert.ok(
+      headerLayout.navLinkStyles.filter((link) => !link.current).every((link) => link.borderColor === "rgba(0, 0, 0, 0)"),
+      `${routeName}: inactive desktop navigation links must share the borderless treatment.`,
     );
     if (routeName === "labs") {
       assert.equal(headerLayout.skipCount, 1, "Labs must expose exactly one main-content skip link.");

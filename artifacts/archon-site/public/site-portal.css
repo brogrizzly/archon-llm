@@ -1242,6 +1242,27 @@ html .site-header:not(.portal-header) nav a[aria-current="page"] {
   color: var(--portal-ink) !important;
 }
 
+html .site-header nav.portal-static-nav a {
+  border-color: transparent !important;
+  background: transparent !important;
+  border-radius: var(--portal-radius);
+  color: var(--portal-link) !important;
+}
+
+html .site-header nav.portal-static-nav a:hover {
+  border-color: var(--portal-line) !important;
+  background: var(--portal-panel) !important;
+  color: var(--portal-ink) !important;
+}
+
+html .site-header nav.portal-static-nav a[aria-current="page"] {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--portal-ink) !important;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
 html .static-site-header .brand-square,
 html .site-header:not(.portal-header) .brand-square {
   width: 44px;
