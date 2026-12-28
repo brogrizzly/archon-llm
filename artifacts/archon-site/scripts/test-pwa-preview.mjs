@@ -383,12 +383,47 @@ async function loadComparisonFromModels(page) {
   await waitFor(
     () =>
       page.evaluate(
-        `Boolean(document.querySelector('[data-testid="output-f32-reference"]') &&
-         document.querySelector('[data-testid="output-int8-experimental"]') &&
-         document.querySelector('[data-testid="geometry-reference-result"]'))`,
+        `(() => {
+          const button = document.querySelector('[data-testid="button-g4lo-compare"]');
+          const status = document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '';
+          return button?.disabled === true && status.includes('Running one short');
+        })()`,
       ),
-    "both model outputs and independent geometry result",
+    "new model comparison entered its running state",
+    15_000,
+    10,
   );
+  try {
+    await waitFor(
+      () =>
+        page.evaluate(
+          `(() => {
+            const button = document.querySelector('[data-testid="button-g4lo-compare"]');
+            const status = document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '';
+            return button?.disabled === false &&
+              status.includes('Both local model runs finished') &&
+            Boolean(
+              document.querySelector('[data-testid="output-f32-reference"]') &&
+              document.querySelector('[data-testid="output-int8-experimental"]') &&
+              document.querySelector('[data-testid="geometry-reference-result"]'),
+            );
+          })()`,
+        ),
+      "fresh model outputs and independent geometry result completed",
+      60_000,
+      10,
+    );
+  } catch (error) {
+    const state = await page.evaluate(`(() => ({
+      buttonDisabled: document.querySelector('[data-testid="button-g4lo-compare"]')?.disabled ?? null,
+      status: document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '',
+      error: document.querySelector('[role="alert"]')?.innerText || '',
+      referencePresent: Boolean(document.querySelector('[data-testid="output-f32-reference"]')),
+      experimental8bitPresent: Boolean(document.querySelector('[data-testid="output-int8-experimental"]')),
+      geometryPresent: Boolean(document.querySelector('[data-testid="geometry-reference-result"]'))
+    }))()`);
+    throw new Error(`${error instanceof Error ? error.message : String(error)}; final comparison state=${JSON.stringify(state)}`);
+  }
   return page.evaluate(`({
     geometry: document.querySelector('[data-testid="geometry-reference-result"]').innerText,
     reference: document.querySelector('[data-testid="output-f32-reference"]').innerText,
