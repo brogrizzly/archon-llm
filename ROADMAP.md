@@ -3,17 +3,26 @@
 This roadmap separates definition work from implementation so the code does
 not silently decide the math.
 
-## December 19 Research and Testing — active handoff
+## December 27 consolidation status
 
-See [December 19 Research and Testing](docs/research/2026-12-19-research-and-testing.md)
-for the implementation order, two research tracks, GitHub ownership,
-Replit validation gates, and measured mechanics evidence. Quantum Needle of
-Edge AI is the research direction: minimum viable model size, independently
-verified correctness, measured resource use and human authority. Advancement
-is evidence-gated, with no calendar deadlines. The December 13
-plan below remains historical, including the locked 55-checkpoint queue
-and proposed hybrid seeds. This new roadmap does not itself authorize training,
-architecture scaling, final holdout access, or deployment.
+The [27 December consolidation report](docs/research/2026-12-27-consolidation-sprint.md)
+records the reconciled research baseline, source commits, task/PR status, tests,
+and remaining blocks. Keep the December 25 AMC-002 and December 27 Stage 05 v0.2
+documents as proposals; neither is execution-authorized.
+
+| Status | Checklist item |
+| --- | --- |
+| **Verified source record** | Preserve the December 16 BPE diagnostic (0/100 exact; 77/100 raw completion agreement) separately from the direct-UTF-8 validation (395/528). |
+| **Proposed** | Review AMC-002 only after AMC-001-OF-001; keep the Stage 05 v0.2 uncertainty and event contract as a separate synthetic proposal. |
+| **Blocked** | Do not execute AMC-001 until exact trusted owner authorization and independently verified aggregate worker-tree resource containment exist. |
+| **Locked** | Keep the 55-checkpoint / 26,400-step queue, final holdout, and parameter-scaling work untouched. |
+| **Incomplete** | Finish the remaining website task review and physical iPhone/Safari/VoiceOver validation separately; browser coverage is not device evidence. |
+
+This checklist does not authorize AMC training, architecture scaling, final
+holdout access, or deployment. Existing regression tests may exercise bounded
+synthetic fixtures and the explicitly authorized PWA smoke path. The December
+19 research and testing record remains the historical protocol and mechanics
+evidence.
 
 ## Current research plan — 13 December 2026
 

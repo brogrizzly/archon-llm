@@ -103,6 +103,16 @@ build regenerated an unrelated mockup-sandbox index. The review was not pushed
 or deployed. Physical-device behavior and energy/thermal results remain
 unverified. See
 `docs/research/2026-12-24-public-portal-v0.3-consolidation.md`.
+The 27 December consolidation imports the AMC-001 hardening checklist,
+AMC-002 correctness-first hybrid proposal, and Stage 05 cumulative-uncertainty
+v0.2 proposal as documentation-only records. The first two research directions
+remain proposed; trusted owner authorization and enforced aggregate worker-tree
+containment still block execution. No queue, model, weights, or final holdout
+was changed. Only separately reviewed portal CSS and Math spacing candidate
+changes may be carried forward; the December 24 holiday art, research archive,
+and PDF are preserved. See
+`docs/research/2026-12-27-consolidation-sprint.md` for exact source identities,
+tests, pending tasks, and remaining limits.
 
 ## Scope and classification
 
