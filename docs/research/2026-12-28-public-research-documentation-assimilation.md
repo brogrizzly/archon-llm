@@ -178,6 +178,10 @@ manifest build, **not** an offline PWA test.
   prohibited model jobs, and the root/package build path includes generic
   synthetic pilot checks or the public-model exporter. No model worker was
   started and no inference button was activated.
+- The managed Archon web workflow remains failed and was not restarted: its
+  configured command runs the model exporter and offline packaging. A temporary
+  local server served the scoped Vite output for browser checks and screenshots;
+  this does not constitute a production or deployment check.
 - No network-disabled relaunch/inference, full seven-route browser matrix,
   physical iPhone/Safari, or VoiceOver test was performed for this local
   documentation review.
@@ -222,8 +226,9 @@ The SHA-256 for this dated report is recorded in
 
 ## Git and release state
 
-The isolated local branch is `docs/2026-12-28-public-research-assimilation`,
-based on `ca302197606d422f65ce493f82c2e92b3a1fe966`. The website checkpoint is
+The workspace was clean before edits. The isolated local branch is
+`docs/2026-12-28-public-research-assimilation`, based on
+`ca302197606d422f65ce493f82c2e92b3a1fe966`. The website checkpoint is
 `6292df209f09401d83b67c6167b76ceef325855f`. This report and its screenshot
 hash list are a separate local documentation-only follow-up; they do not alter
 the built website source. The local `origin/main` tracking ref is
