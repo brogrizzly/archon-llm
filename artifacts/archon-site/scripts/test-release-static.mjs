@@ -176,11 +176,14 @@ assert.match(homepageHtml, /id="learn-journey"/);
 assert.match(homepageHtml, /id="two-tests-two-jobs"/);
 assert.match(homepageHtml, /id="use-archon"/);
 assert.match(homepageHtml, /href="support\/#support-the-project"/);
-assert.match(homepageHtml, /RESEARCH UPDATE · 22 DECEMBER 2026/);
-assert.match(homepageHtml, /Joules per correct answer = \(total joules − baseline joules\) ÷ tasks solved correctly\./);
-assert.match(homepageHtml, /href="math\/#efficiency-standard"/);
-assert.match(appSource, /Research update · 22 December 2026/);
-assert.match(appSource, /#efficiency-standard/);
+assert.match(homepageHtml, /Latest research checkpoint · 28 December 2026/);
+assert.match(homepageHtml, /AMC-001 remains blocked/);
+assert.match(research, /AMC-001-OF-001/);
+assert.match(homepageHtml, /href="evidence\/#december-28-evidence"/);
+assert.match(homepageHtml, /href="research\/#december-28-research-status"/);
+assert.match(appSource, /<LatestResearchCheckpoint \/>/);
+assert.match(math, /Joules per correct answer = \(total joules − baseline joules\) ÷ correctly solved tasks\./);
+assert.match(math, /href="#efficiency-standard"/);
 assert.match(homepageHtml, /id="home-research-art" class="home-research-art"/);
 assert.match(homepageHtml, /assets\/archon-december-research-snapshot\.webp/);
 assert.match(appSource, /id="home-research-art" className="home-research-art"/);
@@ -271,7 +274,7 @@ for (const [label, html] of [
   ["static Evidence route", evidence],
   ["static Research route", research],
 ]) {
-  assert.match(html, /15 December 2026 · consolidation checkpoint · research plan follows/);
+  assert.match(html, /15 December 2026 · historical research-plan snapshot/);
   assert.match(html, /does not call a ragged segment reducer/);
   assert.match(html, /Five warm runs on one host gave medians of 21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
   assert.match(html, /five repeats provide no uncertainty estimate/);
@@ -296,7 +299,7 @@ const checkpointDays = [...checkpointIndex.matchAll(/>(\d{1,2}) December ·/g)].
 assert.ok(checkpointDays.length >= 10, "The checkpoint index must include the dated history.");
 assert.deepEqual(checkpointDays, [...checkpointDays].sort((left, right) => right - left), "Dated checkpoint links must be newest-first.");
 assert.match(landing, /href="\/evidence\/#ablation-engine-2026-12-14"/);
-assert.match(homepageHtml, /href="evidence\/#december-20-public-portal-consolidation-v0-2"/);
+assert.match(homepageHtml, /href="evidence\/#december-28-evidence"/);
 assert.match(evidence, /id="december-20-public-portal-consolidation"/, "The original December 20 checkpoint anchor must remain available.");
 assert.match(evidence, /id="december-20-public-portal-consolidation-v0-2"/, "The newer mobile-first checkpoint must have a stable anchor.");
 assert.match(landing, /H001–H005 remain untested/);
@@ -728,7 +731,7 @@ for (const [label, html] of [
   assert.match(html, /256,296 bytes versus 526,336 bytes/);
   assert.match(html, /no compiled ragged SIMD kernel or ragged WebGPU kernel was measured/);
 }
-assert.match(homepageHtml, /Latest research status/);
+assert.match(homepageHtml, /Latest research checkpoint/);
 assert.match(homepageHtml, /Try local demo/);
 assert.match(homepageHtml, /Read evidence/);
 assert.match(homepageHtml, /Five-step learning journey/);

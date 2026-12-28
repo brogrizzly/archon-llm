@@ -1,0 +1,1192 @@
+{
+  "schema": "archon-final-release-stabilization-evidence/v1",
+  "recordDate": "2026-12-28",
+  "repository": "brogrizzly/archon-llm",
+  "baseline": {
+    "remoteMain": "ca302197606d422f65ce493f82c2e92b3a1fe966",
+    "draftPr12Head": "97899b1aa639ee6738c2ac76e8aaf68f6f4ee488",
+    "initialCheckpointRef": "checkpoint/2026-12-28-final-release-stabilization-before-work",
+    "initialCheckpointSha": "4dee72502e8bcadd1b84c620bd23e2f3fd2b51f2"
+  },
+  "reviewBranch": {
+    "name": "review/2026-12-28-final-release-stabilization",
+    "workspaceHeadAtEvidenceCapture": "c80b0fad9e7b89d208a4760399469483605901f8",
+    "aheadOfMainCommits": 12,
+    "sourceCodeCheckpoint": "486d2d6008d10f8977f5591b7f70148a1b5af6f1",
+    "deploymentBookkeepingCommit": "c80b0fad9e7b89d208a4760399469483605901f8",
+    "deploymentBookkeepingTreeMatchesParent": true
+  },
+  "sourceDiff": {
+    "changedPathsAtSourceCheckpoint": 52,
+    "insertions": 1814,
+    "deletions": 132,
+    "includesPriorDec28ResearchAssimilation": true
+  },
+  "localPreview": {
+    "identity": "c80b0fad9e7b-clean",
+    "commitSha": "c80b0fad9e7b89d208a4760399469483605901f8",
+    "builtAt": "2026-12-28T19:40:04.169Z",
+    "workingTreeDirtyAtBuild": false
+  },
+  "liveDeployment": {
+    "url": "https://archon-llm.replit.app",
+    "deploymentId": "9e35e38b-3156-4ab1-a7c5-cbffeb398897",
+    "buildId": "4ba84c1b-b3c2-4a3e-9090-804e999a3144",
+    "buildStatus": "success",
+    "buildSourceCommit": "486d2d6008d10f8977f5591b7f70148a1b5af6f1",
+    "buildIdentity": "486d2d6008d1-clean",
+    "builtAt": "2026-12-28T16:36:27.031Z",
+    "deploymentUserField": "Brogrizzly",
+    "visibility": "public",
+    "deploymentType": "autoscale",
+    "region": "us-west4",
+    "routesHttp200": [
+      "/",
+      "/learn/",
+      "/evidence/",
+      "/research/",
+      "/labs/",
+      "/math/",
+      "/support/",
+      "/legal/",
+      "/service-worker.js",
+      "/precache-manifest.json",
+      "/build-info.json"
+    ]
+  },
+  "managedEnvironmentDeviations": {
+    "rootTestWorkflow": {
+      "observedCommand": "pnpm run test",
+      "status": "finished",
+      "pythonTests": 201,
+      "inferencePackageTests": 130,
+      "anchorTests": 21,
+      "namedPilotTestPaths": [
+        "test_smoke_checkpoint_matches_versioned_golden",
+        "test_short_query_uses_bundled_public_weights",
+        "test_actual_exported_bundles_round_trip_without_reading_heldout_data",
+        "test_codec_comparison_runs_same_pilot_and_writes_metrics",
+        "test_training_checkpoint_resumes_and_repeats_from_seed"
+      ],
+      "authorization": "not authorized by this request; initiated by managed environment, exact initiating event unknown"
+    },
+    "rootBuildWorkflow": {
+      "observedCommand": "PORT=8081 BASE_PATH=/__mockup pnpm run build",
+      "status": "finished",
+      "expandedCommands": [
+        "pnpm run test",
+        "pnpm run typecheck",
+        "pnpm -r --if-present run build"
+      ],
+      "sitePipelineMode": "full",
+      "fullModeIncludesModelExporter": true,
+      "postRunFrozenHashesMatch": true,
+      "authorization": "not authorized by this request; initiating event unknown",
+      "pipelinePlanIncludesExporter": true,
+      "exporterMayHaveRun": true,
+      "exactModelFileWritesRecorded": false
+    },
+    "amcSpecificExecutionEvidence": "No AMC-specific training or held-out access is shown in the inspected logs; no claim is made that generic pilot tests were inert."
+  },
+  "deploymentHealthCheckInvestigation": {
+    "buildCreated": "2026-12-28T16:35:33.773Z",
+    "buildUpdated": "2026-12-28T16:37:37.807Z",
+    "buildStatus": "success",
+    "startupProbeErrors": 6,
+    "probeWindowStart": "2026-12-28T16:37:20.951Z",
+    "probeWindowEnd": "2026-12-28T16:37:21.113Z",
+    "paths": [
+      "/",
+      "/api"
+    ],
+    "observedStatus": 500,
+    "siteListenerLog": "2026-12-28T16:37:21.168Z",
+    "apiListenerLog": "2026-12-28T16:37:21.242Z",
+    "apiHealthzStatus": 200,
+    "deploymentSuccessLog": "2026-12-28T16:37:27Z",
+    "metricsWindow": {
+      "start": "2026-12-28T16:30:00Z",
+      "end": "2026-12-28T16:45:00Z",
+      "requests": 265,
+      "http5xx": 0,
+      "rootRequests": 4,
+      "root4xx": 1
+    },
+    "interpretation": "Transient startup readiness probe failures before configured artifact listeners were ready; deployment succeeded and no 5xx appeared in the 15-minute aggregate metrics. Exact underlying probe timing cause is not independently confirmed."
+  },
+  "workflowIsolationEvidence": {
+    "replitRunButton": "Project",
+    "projectWorkflowMode": "parallel",
+    "tasks": [
+      "test",
+      "build"
+    ],
+    "autoStartConfigured": false,
+    "githubWorkflowFiles": 0,
+    "branchPushConfiguredToRunRootWorkflow": false,
+    "productionArtifactBuild": "build:portal:release",
+    "publishRequiresExplicitActionAccordingToPlatformDocumentation": true
+  },
+  "protectedTrackedFiles": {
+    "base": "origin/main",
+    "workspaceHead": "c80b0fad9e7b89d208a4760399469483605901f8",
+    "count": 110,
+    "sameGitBlobCount": 110,
+    "changedOrMissingCount": 0,
+    "changedPaths": [],
+    "files": [
+      {
+        "path": "archon/checkpoints/extended-cpu-pilot/tokenizer.json",
+        "gitBlobAtMain": "ad678f159be6747b18989c73c7d48be179012ebf",
+        "gitBlobAtWorkspace": "ad678f159be6747b18989c73c7d48be179012ebf",
+        "sha256": "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137",
+        "unchanged": true
+      },
+      {
+        "path": "archon/checkpoints/pilot-smoke-test/tokenizer.json",
+        "gitBlobAtMain": "ad678f159be6747b18989c73c7d48be179012ebf",
+        "gitBlobAtWorkspace": "ad678f159be6747b18989c73c7d48be179012ebf",
+        "sha256": "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137",
+        "unchanged": true
+      },
+      {
+        "path": "archon/tests/test_tokenizer_boundaries.py",
+        "gitBlobAtMain": "7f70e3d90065324ed071685054fa128a1be3a823",
+        "gitBlobAtWorkspace": "7f70e3d90065324ed071685054fa128a1be3a823",
+        "sha256": "8a7fd39f264d2ab8ad2dcb3d760ca2f702605b888caea2803640996eb489c6e6",
+        "unchanged": true
+      },
+      {
+        "path": "archon/tests/test_tokenizer_contract.py",
+        "gitBlobAtMain": "c5b759447bb356c7436c39793fd44ea787cd6de2",
+        "gitBlobAtWorkspace": "c5b759447bb356c7436c39793fd44ea787cd6de2",
+        "sha256": "0eee2bb5beffea6372b567835939b8d2de18350f2b17122cfa322ffa83c04973",
+        "unchanged": true
+      },
+      {
+        "path": "archon/tests/test_tokenizer_stream_protocol.py",
+        "gitBlobAtMain": "e6cf1ced8371d22d1b6bd163601d0ad4e974df21",
+        "gitBlobAtWorkspace": "e6cf1ced8371d22d1b6bd163601d0ad4e974df21",
+        "sha256": "5bbc328e859a1fc5b11e0cf79e2a3f74fab2b55205baae3d8d2fa62f08934016",
+        "unchanged": true
+      },
+      {
+        "path": "archon/tokenizer.py",
+        "gitBlobAtMain": "7a5ebf877619997c98b1b80db3cc3c3fac73c55e",
+        "gitBlobAtWorkspace": "7a5ebf877619997c98b1b80db3cc3c3fac73c55e",
+        "sha256": "87d1e3e4831a4048384cda2a6f50e6c8db1a86f9f80acf17d311bcf909d53485",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-13-eleven-seed-validation-results.json",
+        "gitBlobAtMain": "cfb2ec734ce14a58844f3970785e23f372f92614",
+        "gitBlobAtWorkspace": "cfb2ec734ce14a58844f3970785e23f372f92614",
+        "sha256": "0337fd9f0bd1cb213639fa9edcd6feca9e2e46314945fa910fe333a0afde7dd4",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-13-seed55-reproduction-comparison.json",
+        "gitBlobAtMain": "7f48ad5d7cd1541c0ffae372115348382960b105",
+        "gitBlobAtWorkspace": "7f48ad5d7cd1541c0ffae372115348382960b105",
+        "sha256": "42ad6a4ac002156826f336336bbd1b44d17f7d9bf356c8806f3232b493cc51e4",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-16-abl-0001-canary.json",
+        "gitBlobAtMain": "79d7d666cf3c6cb7cfdb0709a385257117f35885",
+        "gitBlobAtWorkspace": "79d7d666cf3c6cb7cfdb0709a385257117f35885",
+        "sha256": "fea5d96920c0bba243e6e937f17c2de8bbdafa288dfd2db833ebf10fad5febda",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-16-artifact-hashes.json",
+        "gitBlobAtMain": "0baa7c56df70d0d086dfb408c3325c2ad0cd021e",
+        "gitBlobAtWorkspace": "0baa7c56df70d0d086dfb408c3325c2ad0cd021e",
+        "sha256": "6c067b4d32d0ec45a8d421fba2599544a803476626e1a9300f70e32a994d62d2",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-16-correctness-checkpoint-manifest.json",
+        "gitBlobAtMain": "04345fce14e9f6c12f08e7f18987140e66a3f146",
+        "gitBlobAtWorkspace": "04345fce14e9f6c12f08e7f18987140e66a3f146",
+        "sha256": "92f7ef40e782c5aaaf6cf0946cd744171570f45eb9ea6246fb5f2642d673c3a5",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-16-int8-drift-audit.json",
+        "gitBlobAtMain": "65f583f6b32b840915bd0b5e75951f72eef3ed42",
+        "gitBlobAtWorkspace": "65f583f6b32b840915bd0b5e75951f72eef3ed42",
+        "sha256": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-16-show-your-work-manifest.json",
+        "gitBlobAtMain": "c6fe06bf7d05d638ff09ce5acf5aece7cdcadf9e",
+        "gitBlobAtWorkspace": "c6fe06bf7d05d638ff09ce5acf5aece7cdcadf9e",
+        "sha256": "a7a05c01d96c4e80553092432e56aeff0f5c50024caa35f079b0d5657d3195f7",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-16-ten-case-correctness-trace.json",
+        "gitBlobAtMain": "f10b030786c574bc8ae2add529f3d1c96b3235a2",
+        "gitBlobAtWorkspace": "f10b030786c574bc8ae2add529f3d1c96b3235a2",
+        "sha256": "de37d523cee437c7c19b9e352329ded167d757a443cf181675e64f191a8724d0",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-17-portfolio-test-audit-summary.json",
+        "gitBlobAtMain": "fa35151cf765915bdb6efac99b4a7738c26e6e40",
+        "gitBlobAtWorkspace": "fa35151cf765915bdb6efac99b4a7738c26e6e40",
+        "sha256": "42a4e9b72f3f6ff726fe5b381da224f6faa5a26c36be40359aca94f42e28ac41",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-18-portal-polish-manifest.json",
+        "gitBlobAtMain": "aeac6cef389f1a77cf3f101e5574573fb96cea01",
+        "gitBlobAtWorkspace": "aeac6cef389f1a77cf3f101e5574573fb96cea01",
+        "sha256": "07ee9e99ca9ef1f4e7b5b0695246393f3518ae6832b1789197e453f24de66fc8",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-19-theme-disclosure-manifest.json",
+        "gitBlobAtMain": "fc774ebf255fd3b37b4cef6077e80d691faaacc7",
+        "gitBlobAtWorkspace": "fc774ebf255fd3b37b4cef6077e80d691faaacc7",
+        "sha256": "bc2afb450d4fbf295a816e591d1884d14ede5a8795170fbfb3b5b3f96297f697",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-19-theme-disclosure-manifest.sha256",
+        "gitBlobAtMain": "69ebf835b4ffce233817d50b78cefecef6b69b65",
+        "gitBlobAtWorkspace": "69ebf835b4ffce233817d50b78cefecef6b69b65",
+        "sha256": "c8c03f315099bce01d6c229727e1cab4d3e2a1e192529fac0e67e684133495ac",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-20-amc-current-source-manifest.v1.json",
+        "gitBlobAtMain": "e1646296b13773321e4aa165342c60aba9d160f0",
+        "gitBlobAtWorkspace": "e1646296b13773321e4aa165342c60aba9d160f0",
+        "sha256": "6316b8a35576009e162b5637e0751b5b0427b68aeb44f7459a9d023d29002bc4",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-20-framework-overhead.json",
+        "gitBlobAtMain": "0d147b6de5c5e4018185087121ecaaf889529e22",
+        "gitBlobAtWorkspace": "0d147b6de5c5e4018185087121ecaaf889529e22",
+        "sha256": "67df0b1a07d16076f34b4457357d302aeeaa0e1bf61d31aec98371651de18698",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-20-public-portal-consolidation-v0.2.json",
+        "gitBlobAtMain": "c2010ccb4b610f3099198161f9cee488a365f068",
+        "gitBlobAtWorkspace": "c2010ccb4b610f3099198161f9cee488a365f068",
+        "sha256": "fcfd5730165c1fb3451edf32839a6c858960b7d79b01ea5d2bb383ed62494ee1",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-20-public-portal-consolidation-v0.2.sha256",
+        "gitBlobAtMain": "18afb365fcaa169425f9263be0ad87864130dd25",
+        "gitBlobAtWorkspace": "18afb365fcaa169425f9263be0ad87864130dd25",
+        "sha256": "b8dcef6186c0c7b91301296d4b5cbbd1864641a482d63b67a9efe7c3bb59de3b",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-20-synthetic-math-equivalence.json",
+        "gitBlobAtMain": "d9827d4031f3dc11d3de222705278f05cf6e2747",
+        "gitBlobAtWorkspace": "d9827d4031f3dc11d3de222705278f05cf6e2747",
+        "sha256": "9bbf227fcbac7da777d114ee83b9c6f1c0dec2be6fbe884b2093dff90cd8e5a0",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-21-accessibility-design-system-v0.2.1.json",
+        "gitBlobAtMain": "7ea825332615a606295136cd19c586ca682a43ad",
+        "gitBlobAtWorkspace": "7ea825332615a606295136cd19c586ca682a43ad",
+        "sha256": "3002318a5ebe9eff967947b2c1328279d5085e07f49a556dc4157e6f411e8eb4",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-21-accessibility-design-system-v0.2.1.sha256",
+        "gitBlobAtMain": "da85ceee906f1fb304af111569a56401c2814400",
+        "gitBlobAtWorkspace": "da85ceee906f1fb304af111569a56401c2814400",
+        "sha256": "22c926f77da8a8972584efbde40f245f094c8259eb9e058c77b01c29f0fbc566",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-21-mobile-header-branding-390.jpg",
+        "gitBlobAtMain": "de104324a67697766262f47a1d4965cd604befb4",
+        "gitBlobAtWorkspace": "de104324a67697766262f47a1d4965cd604befb4",
+        "sha256": "6d7e3b359fa3fecce2bd4bd19a3d2583aaa82582d04e77e3ef7307c28ae88dd2",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-21-mobile-header-branding-manifest.sha256",
+        "gitBlobAtMain": "ef45c810870c59905a697a862e7e1167ae47fdd1",
+        "gitBlobAtWorkspace": "ef45c810870c59905a697a862e7e1167ae47fdd1",
+        "sha256": "fd0a7acf0e4f657f6047d03653d6d24bcb5f6ba201e11877ae7492c5f3669561",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-21-mobile-header-branding.json",
+        "gitBlobAtMain": "b96a31d90ee2d5c99cdc3c760919b7af608cfd55",
+        "gitBlobAtWorkspace": "b96a31d90ee2d5c99cdc3c760919b7af608cfd55",
+        "sha256": "828a278238b1e07860f9b69d7b1acd3f55ae9b72dd7777736cad150c7cdbc154",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-22-portal-readability-stabilization.html",
+        "gitBlobAtMain": "53bd318b2455a71ae2b3ed6a6eb24364bf1b820b",
+        "gitBlobAtWorkspace": "53bd318b2455a71ae2b3ed6a6eb24364bf1b820b",
+        "sha256": "5fd80eedf8605eebdac953052e9f685de7d995903010944609d0dd2c0b7a886b",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-22-portal-readability-stabilization.md",
+        "gitBlobAtMain": "26ea0fbdd5897ae3d917a090ba42a28e162c2a1b",
+        "gitBlobAtWorkspace": "26ea0fbdd5897ae3d917a090ba42a28e162c2a1b",
+        "sha256": "5d7543be006a10adeef58763219c4e808fa90da77ada8b27220dd1570bcd0588",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/evidence/data/2026-12-22-portal-readability-stabilization.sha256",
+        "gitBlobAtMain": "e780bcdfb31147514435a9e5f05ac422f3752d9a",
+        "gitBlobAtWorkspace": "e780bcdfb31147514435a9e5f05ac422f3752d9a",
+        "sha256": "599ac5318db9be4d60a55f2f15a0e661de5eb44941bf6536a698bdf7829a4b32",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/manifest.webmanifest",
+        "gitBlobAtMain": "77707bdbaac2c5afd2f2d25b972531c32927b4c2",
+        "gitBlobAtWorkspace": "77707bdbaac2c5afd2f2d25b972531c32927b4c2",
+        "sha256": "6f5f8d8d094df24a0c95f45e294c2183bfe1cb0058dbd0256d5b35f565d3b126",
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/archon-site/public/models/archon-bpe-manifest.json",
+        "gitBlobAtMain": "bc4bfe696f1be37802a90f63ca6f939f988f7eb7",
+        "gitBlobAtWorkspace": "bc4bfe696f1be37802a90f63ca6f939f988f7eb7",
+        "sha256": "b6bc8dde8daf87f6f232bca9c6a62e057abfd88092af3f797ab3a7838ea4f8c1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-16-abl-0001-canary.json",
+        "gitBlobAtMain": "79d7d666cf3c6cb7cfdb0709a385257117f35885",
+        "gitBlobAtWorkspace": "79d7d666cf3c6cb7cfdb0709a385257117f35885",
+        "sha256": "fea5d96920c0bba243e6e937f17c2de8bbdafa288dfd2db833ebf10fad5febda",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-16-artifact-hashes.json",
+        "gitBlobAtMain": "0baa7c56df70d0d086dfb408c3325c2ad0cd021e",
+        "gitBlobAtWorkspace": "0baa7c56df70d0d086dfb408c3325c2ad0cd021e",
+        "sha256": "6c067b4d32d0ec45a8d421fba2599544a803476626e1a9300f70e32a994d62d2",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-16-correctness-checkpoint-manifest.json",
+        "gitBlobAtMain": "04345fce14e9f6c12f08e7f18987140e66a3f146",
+        "gitBlobAtWorkspace": "04345fce14e9f6c12f08e7f18987140e66a3f146",
+        "sha256": "92f7ef40e782c5aaaf6cf0946cd744171570f45eb9ea6246fb5f2642d673c3a5",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-16-int8-drift-audit.json",
+        "gitBlobAtMain": "65f583f6b32b840915bd0b5e75951f72eef3ed42",
+        "gitBlobAtWorkspace": "65f583f6b32b840915bd0b5e75951f72eef3ed42",
+        "sha256": "1250efb92fbbf038ec558a760578a5bb69b576db1c825615cda1eaee263e9c05",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-16-show-your-work-record.json",
+        "gitBlobAtMain": "563c5d8890009f5c17f5bf0c5c437366f442209b",
+        "gitBlobAtWorkspace": "563c5d8890009f5c17f5bf0c5c437366f442209b",
+        "sha256": "7e9fb913bacda39f98459cbcb7847f46c29547b7eab933280eb82ddbd8e044ae",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-16-ten-case-correctness-trace.json",
+        "gitBlobAtMain": "f10b030786c574bc8ae2add529f3d1c96b3235a2",
+        "gitBlobAtWorkspace": "f10b030786c574bc8ae2add529f3d1c96b3235a2",
+        "sha256": "de37d523cee437c7c19b9e352329ded167d757a443cf181675e64f191a8724d0",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-registration-r2.json",
+        "gitBlobAtMain": "3e047589408e9d4f1c9c5248bb1459dfa3259bb1",
+        "gitBlobAtWorkspace": "3e047589408e9d4f1c9c5248bb1459dfa3259bb1",
+        "sha256": "fe9b79e56b8776a5e771c92080a10cea24b4b67182a564a7d6f629014023ccd1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-registration.json",
+        "gitBlobAtMain": "1ee5d41dec17577c98acd1e53f7b3c86a53291ae",
+        "gitBlobAtWorkspace": "1ee5d41dec17577c98acd1e53f7b3c86a53291ae",
+        "sha256": "61cdd49c19476c928747961727dbd0ebbff147e440254efcf4de3208016e641b",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-results-revision2.json",
+        "gitBlobAtMain": "3cccdb39c737af796ccb6e437463f3ca157125f1",
+        "gitBlobAtWorkspace": "3cccdb39c737af796ccb6e437463f3ca157125f1",
+        "sha256": "8908b55cd1ca8ea9c0f50d25d3601fadf56972f2f02789ffe23ad9a6f297b21d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-results.json",
+        "gitBlobAtMain": "6e5492df59d32bb5a52483bcada78ae1c421c6e4",
+        "gitBlobAtWorkspace": "6e5492df59d32bb5a52483bcada78ae1c421c6e4",
+        "sha256": "e581d0e6033d1af28363dbb287e747b1e37ac7b03b3b01df292e2f7988713abd",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-bpe-correctness-pilot-sha256-manifest.json",
+        "gitBlobAtMain": "cf23e0d34fd859ce6b63aae603a2bd61cd34acaf",
+        "gitBlobAtWorkspace": "cf23e0d34fd859ce6b63aae603a2bd61cd34acaf",
+        "sha256": "7a99c2da74a1fed6e294ea13d0ef857a700b14c3b73acd9278bcacd456afdd38",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-bpe-math-curriculum-dev.jsonl",
+        "gitBlobAtMain": "7b14b23d0fb4a1c921f9cb335ff6ea77765a785a",
+        "gitBlobAtWorkspace": "7b14b23d0fb4a1c921f9cb335ff6ea77765a785a",
+        "sha256": "bab32050f1d973469306ee042e9afc847f9902a1b521175663487f2a5b8fd6f1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-bpe-math-curriculum-train.jsonl",
+        "gitBlobAtMain": "12aa970a3d74f94000faee78487916ce79530abc",
+        "gitBlobAtWorkspace": "12aa970a3d74f94000faee78487916ce79530abc",
+        "sha256": "c354467f7a91ce40673ddbe121cdae1cef337dfbb482fb5db6fdcdb8cf57c2e1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-portal-presentation-manifest.sha256",
+        "gitBlobAtMain": "e43abb4c62b526f66ecc7c07d2d553d82ffda7c6",
+        "gitBlobAtWorkspace": "e43abb4c62b526f66ecc7c07d2d553d82ffda7c6",
+        "sha256": "35059f982f0d24fbc8861c9a3b9babd988b44684c13eaf84ba865de3423cd4d0",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-portfolio-audit-website-manifest.json",
+        "gitBlobAtMain": "3514a5a72caca33a6df37f65b9452a76b45bca10",
+        "gitBlobAtWorkspace": "3514a5a72caca33a6df37f65b9452a76b45bca10",
+        "sha256": "970ff5e839e690a4b8eb693400e9e71f6ddb93f99c54f6a040f9446c57d103f4",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-portfolio-test-count-audit-manifest.json",
+        "gitBlobAtMain": "5df170240d30158a5999b3c238df39ac99c6ccb2",
+        "gitBlobAtWorkspace": "5df170240d30158a5999b3c238df39ac99c6ccb2",
+        "sha256": "a41803c6e6d2c383c962bad0fe61930275dafe8a5514d6c73ddf4693419ac40d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-portfolio-test-count-audit.json",
+        "gitBlobAtMain": "e777fea1db5be562047d430c06daf5130c6c1225",
+        "gitBlobAtWorkspace": "e777fea1db5be562047d430c06daf5130c6c1225",
+        "sha256": "452728330e85d421fc04bb6507dfda7ca3775d2e075c68fac4fc619d0623533e",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-17-support-the-project-manifest.json",
+        "gitBlobAtMain": "2ce2ca078a01d5375abe77795e2ad6890b735bec",
+        "gitBlobAtWorkspace": "2ce2ca078a01d5375abe77795e2ad6890b735bec",
+        "sha256": "fe956909e1534144e6a0696a9c5e6ba69d4fdc15c717615c2e53468136dc9419",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-amc-001/dev_length.jsonl",
+        "gitBlobAtMain": "0b6c40b19a78dd04ce16b5fe279e8227fbac55bd",
+        "gitBlobAtWorkspace": "0b6c40b19a78dd04ce16b5fe279e8227fbac55bd",
+        "sha256": "e70ae041623eb746519fc4a23480532c9231bbee5bf5c5c9d861b4c7b410e77a",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-amc-001/dev_pair.jsonl",
+        "gitBlobAtMain": "a55a2cf5a2a55790fb76f5aeeec5cfd74f79cb57",
+        "gitBlobAtWorkspace": "a55a2cf5a2a55790fb76f5aeeec5cfd74f79cb57",
+        "sha256": "4288847d5ddfc6a3b993f0a34bb557475900734b67b44d3bf8c32450b23a232f",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-amc-001/dev_template.jsonl",
+        "gitBlobAtMain": "96a32a15aa32d334a2b9d9adb6d767bc639f1571",
+        "gitBlobAtWorkspace": "96a32a15aa32d334a2b9d9adb6d767bc639f1571",
+        "sha256": "d603da5b0c629a7ab6cc9fb613bb979e0a823466c218f42c42bab41634c0f86e",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-amc-001/historical-overlap.json",
+        "gitBlobAtMain": "2328814f8f5d5e1254e18bd4965dff60a5a63742",
+        "gitBlobAtWorkspace": "2328814f8f5d5e1254e18bd4965dff60a5a63742",
+        "sha256": "89f87fffd475b869a47561dd223e431fe761a3c58015d3a8a483934bf7418a68",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-amc-001/overfit.jsonl",
+        "gitBlobAtMain": "d1ead30bb9fb1f40509c3699efd36f63390b3011",
+        "gitBlobAtWorkspace": "d1ead30bb9fb1f40509c3699efd36f63390b3011",
+        "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-amc-001/preflight.json",
+        "gitBlobAtMain": "f614f6dd9243ddbcfb04a1a1dde5d83f52f7b21b",
+        "gitBlobAtWorkspace": "f614f6dd9243ddbcfb04a1a1dde5d83f52f7b21b",
+        "sha256": "57abdc3d66343280f669abc1a7e46a0733ae4b664f5b2c183fe8d490e1aa4c30",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-amc-001/sha256-manifest.json",
+        "gitBlobAtMain": "7c0b3c3be2d82433495a7704f99f0266d46dd6a3",
+        "gitBlobAtWorkspace": "7c0b3c3be2d82433495a7704f99f0266d46dd6a3",
+        "sha256": "1232684387ee3d7cac1cbd8c5938ebfc3a0077403a137a3d5ad155f58bd32e2f",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-amc-001/train.jsonl",
+        "gitBlobAtMain": "06f191273d00c0dda0e75a57fdea60bbcae5995f",
+        "gitBlobAtWorkspace": "06f191273d00c0dda0e75a57fdea60bbcae5995f",
+        "sha256": "58d09f04e3893bb64345e7f61bedc0b51a9864e00c3c59ebada56df556dcdc62",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-research-and-testing/hybrid-patch-preflight.json",
+        "gitBlobAtMain": "76eb3ada749867cbf4cae0109b4dff282b412ce5",
+        "gitBlobAtWorkspace": "76eb3ada749867cbf4cae0109b4dff282b412ce5",
+        "sha256": "85d05f2dfd8bc9d0fcc2da8269b0f7235392f955a6da9e3f9f6b65b1b9ee7db1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-research-and-testing/micro-batch-preflight.json",
+        "gitBlobAtMain": "059c56810224e967456086a88ba8ceaf17de530e",
+        "gitBlobAtWorkspace": "059c56810224e967456086a88ba8ceaf17de530e",
+        "sha256": "747549bbd00a0f465f696d30ad564baed9b678d88189150e7ecdc90c8cc503bb",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-research-and-testing/replit-validation-manifest.json",
+        "gitBlobAtMain": "6f77041e7e4bcd1dbd414e961e2e75bcedbf0251",
+        "gitBlobAtWorkspace": "6f77041e7e4bcd1dbd414e961e2e75bcedbf0251",
+        "sha256": "8fb23a7fcfa25c76626855cee60efc627e69b4bdfe09bbe1ebe17663ad5c5fc8",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-research-and-testing/replit-validation.json",
+        "gitBlobAtMain": "9d73fbd72a8d03005fd3d9e9b052e148281e2d8e",
+        "gitBlobAtWorkspace": "9d73fbd72a8d03005fd3d9e9b052e148281e2d8e",
+        "sha256": "bfb1f3afe400777016467f4ff932f29d256963351ba623a03d59209dbad93bd6",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-19-research-and-testing/sha256-manifest.json",
+        "gitBlobAtMain": "58bacab7a02cf7ed13baa84956707c81f6f9d685",
+        "gitBlobAtWorkspace": "58bacab7a02cf7ed13baa84956707c81f6f9d685",
+        "sha256": "5727f89af42e49b229c0e0749eed2097d7b290459389dadf9f919a287100ef13",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-amc-001-overfit/registration.json",
+        "gitBlobAtMain": "aaca4843dd325e77d583fda2ecb89183971f9f32",
+        "gitBlobAtWorkspace": "aaca4843dd325e77d583fda2ecb89183971f9f32",
+        "sha256": "64092cfd519b5059c78a067267e8e90174814ab6ba67c2aeff973f436f390faa",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-amc-001/current-source-manifest.v1.json",
+        "gitBlobAtMain": "e1646296b13773321e4aa165342c60aba9d160f0",
+        "gitBlobAtWorkspace": "e1646296b13773321e4aa165342c60aba9d160f0",
+        "sha256": "6316b8a35576009e162b5637e0751b5b0427b68aeb44f7459a9d023d29002bc4",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-day-mode-accessibility-manifest.json",
+        "gitBlobAtMain": "700a8f6c8cf158e4f83a4c07a748529ff71f64e9",
+        "gitBlobAtWorkspace": "700a8f6c8cf158e4f83a4c07a748529ff71f64e9",
+        "sha256": "df5a53691025b914e3d53a673af894959d629cdbdba3823b85d4495fb307eed2",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-public-portal-consolidation/after-home-1280.jpg",
+        "gitBlobAtMain": "4cf89c9ec3fee9ef018d0a307446f5de94484d63",
+        "gitBlobAtWorkspace": "4cf89c9ec3fee9ef018d0a307446f5de94484d63",
+        "sha256": "f72e6bdfb06286fda55771939f76bceb1c1e69fb0083e5f713378717774792b6",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-public-portal-consolidation/after-home-390.jpg",
+        "gitBlobAtMain": "415fd036ec667aadc44f060dfc057f026cde2ad4",
+        "gitBlobAtWorkspace": "415fd036ec667aadc44f060dfc057f026cde2ad4",
+        "sha256": "1a167ebe02fbd72d7459c0a95a351d9acdc9d9509d6b1843f39827c3486cafbe",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-public-portal-consolidation/after-math-390-day.jpg",
+        "gitBlobAtMain": "b72552c207487a18237e76e32f299303ccd87bc9",
+        "gitBlobAtWorkspace": "b72552c207487a18237e76e32f299303ccd87bc9",
+        "sha256": "3cc0df48486608ea7085cdf0a00357a83222af6e1c4fb901c8c4e0651fba0e1e",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-public-portal-consolidation/after-math-390-low-glare.jpg",
+        "gitBlobAtMain": "1a20193468a5bbf1b2e4258a26256e5ee569c3a2",
+        "gitBlobAtWorkspace": "1a20193468a5bbf1b2e4258a26256e5ee569c3a2",
+        "sha256": "6745b40e2029dbbe5448d2e03b6029da09ae5d3e57798df57c07e28b22aff42a",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-1280.jpg",
+        "gitBlobAtMain": "11809770ae5a3e9dd886f2c1e99689f5ec874369",
+        "gitBlobAtWorkspace": "11809770ae5a3e9dd886f2c1e99689f5ec874369",
+        "sha256": "e6ed2ee1b3c7e8d5e9eb37ecc587352d1d936ad04d327b1d14f98e9250e7495d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-320.jpg",
+        "gitBlobAtMain": "b008501b10377c47b02d2d9e9c472b4e274bad16",
+        "gitBlobAtWorkspace": "b008501b10377c47b02d2d9e9c472b4e274bad16",
+        "sha256": "c12473cdefecc8181fba0d54785545623497ed65eb3bd35b4db5d275bb15ef1d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-375.jpg",
+        "gitBlobAtMain": "dea054f152ea28b9b89b4e3b6c129e96790b176c",
+        "gitBlobAtWorkspace": "dea054f152ea28b9b89b4e3b6c129e96790b176c",
+        "sha256": "39f9bdafb13884458d204389ed1cda51d0924981d32f5c956283576b9188ca24",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-390.jpg",
+        "gitBlobAtMain": "b8dbfc57d62a156de87d37305335ed0a7c11c06c",
+        "gitBlobAtWorkspace": "b8dbfc57d62a156de87d37305335ed0a7c11c06c",
+        "sha256": "f596480c1fc70ed5c62af6b316d6038ea23555bae499807b71ca344739bb1603",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-430.jpg",
+        "gitBlobAtMain": "88315acfec9beb101f6649f6e44ead82e667511a",
+        "gitBlobAtWorkspace": "88315acfec9beb101f6649f6e44ead82e667511a",
+        "sha256": "cc4edc7a46b0b289a6e808f1224e0d203bb1ac2f1cab079dd46d0f11bb708c8e",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-public-portal-consolidation/before-home-768.jpg",
+        "gitBlobAtMain": "359ae8be48515e9e7c33660f0fa50041022df314",
+        "gitBlobAtWorkspace": "359ae8be48515e9e7c33660f0fa50041022df314",
+        "sha256": "717251e590e9deb05840d5ad4ad53eca8169baff1641a3df2bfabd4fc31793ff",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-resource-supervisor-integration-review/sha256-manifest.json",
+        "gitBlobAtMain": "da25f7f2f1e139372112fce6b72fb942e5da5409",
+        "gitBlobAtWorkspace": "da25f7f2f1e139372112fce6b72fb942e5da5409",
+        "sha256": "5e7c4c259a97d02e46a11dd14fd9f5fe34d40dd100e45f48583d169743417a00",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-runtime-overhead/framework-overhead.json",
+        "gitBlobAtMain": "0d147b6de5c5e4018185087121ecaaf889529e22",
+        "gitBlobAtWorkspace": "0d147b6de5c5e4018185087121ecaaf889529e22",
+        "sha256": "67df0b1a07d16076f34b4457357d302aeeaa0e1bf61d31aec98371651de18698",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-runtime-overhead/host-capability-probe.json",
+        "gitBlobAtMain": "9a4b5a535b6c8ab0067e54927a51f00100f3792f",
+        "gitBlobAtWorkspace": "9a4b5a535b6c8ab0067e54927a51f00100f3792f",
+        "sha256": "61601ddc3c3be57772ba1cb0fa7a5d0016113a54ac707f4aecfb70387cb39284",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-runtime-overhead/sha256-manifest-v2.json",
+        "gitBlobAtMain": "be012885ae576557fb590c682fadc43f933ee047",
+        "gitBlobAtWorkspace": "be012885ae576557fb590c682fadc43f933ee047",
+        "sha256": "eff2f3ca69bf7f5d2f59e8a1bbd22cf488e2a60790566bad84a785adfc04cbd7",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-runtime-overhead/sha256-manifest.json",
+        "gitBlobAtMain": "5dc4e91f459c94972202f682a18a8ea3f51ea94f",
+        "gitBlobAtWorkspace": "5dc4e91f459c94972202f682a18a8ea3f51ea94f",
+        "sha256": "dd57a90ab31f7c3e6b840e2d32279582a5abbf76162c9a669ffd9ccdd559bb07",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-20-runtime-overhead/synthetic-math-equivalence.json",
+        "gitBlobAtMain": "d9827d4031f3dc11d3de222705278f05cf6e2747",
+        "gitBlobAtWorkspace": "d9827d4031f3dc11d3de222705278f05cf6e2747",
+        "sha256": "9bbf227fcbac7da777d114ee83b9c6f1c0dec2be6fbe884b2093dff90cd8e5a0",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-accessibility-v0.2.1/evidence-390.jpg",
+        "gitBlobAtMain": "5ee7e1f6d600eb5197a387c49cb49b3f4132715e",
+        "gitBlobAtWorkspace": "5ee7e1f6d600eb5197a387c49cb49b3f4132715e",
+        "sha256": "ecaca950169468b306084a11e8d232f4ab2374f7b0cb21657e55237d80151c23",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-accessibility-v0.2.1/home-1280.jpg",
+        "gitBlobAtMain": "fa56c83dc2858835b72d1d74b4125d84c8d6762d",
+        "gitBlobAtWorkspace": "fa56c83dc2858835b72d1d74b4125d84c8d6762d",
+        "sha256": "3823caf611e0926157563916f05e590a82d20d5e5b4560579f24c114aa0e293f",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-accessibility-v0.2.1/home-390.jpg",
+        "gitBlobAtMain": "a0ce3fadfc970027626ced22826e348f9c374895",
+        "gitBlobAtWorkspace": "a0ce3fadfc970027626ced22826e348f9c374895",
+        "sha256": "ec18f2eb3e489b07b22348c4d3f12306c85998a99ff351689df7dee6c0be225d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-accessibility-v0.2.1/labs-390.jpg",
+        "gitBlobAtMain": "3a1e318995bf99a419d61c7540983271ecb5572e",
+        "gitBlobAtWorkspace": "3a1e318995bf99a419d61c7540983271ecb5572e",
+        "sha256": "041b30a918ee69ba7405a38c0698239b7a34cbdb1f530c991a142f093f8a4ff2",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-accessibility-v0.2.1/legal-390.jpg",
+        "gitBlobAtMain": "0e0ce82c99ea5d3339c4fbe4df8c452a2fabd8f2",
+        "gitBlobAtWorkspace": "0e0ce82c99ea5d3339c4fbe4df8c452a2fabd8f2",
+        "sha256": "93c99db07f6a5ae571a95959d36637410d5fb2869b82fe1290684da9ec89a056",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-mobile-header-branding/final-home-390.jpg",
+        "gitBlobAtMain": "de104324a67697766262f47a1d4965cd604befb4",
+        "gitBlobAtWorkspace": "de104324a67697766262f47a1d4965cd604befb4",
+        "sha256": "6d7e3b359fa3fecce2bd4bd19a3d2583aaa82582d04e77e3ef7307c28ae88dd2",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2.sha256",
+        "gitBlobAtMain": "80e2dad35856ccb2ff8cd798da3993be116c02db",
+        "gitBlobAtWorkspace": "80e2dad35856ccb2ff8cd798da3993be116c02db",
+        "sha256": "325dbb476dbbe55d637204d36f9aa2804046fbf6f1eb81fbb6ab66172d5e0024",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-1280.jpg",
+        "gitBlobAtMain": "91bb7b83fa7a972932d00f6c21915080c030c985",
+        "gitBlobAtWorkspace": "91bb7b83fa7a972932d00f6c21915080c030c985",
+        "sha256": "9616ee647ffc69cd1194f0d19136417354a466a854fc6b2cbffff712006aa341",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-320.jpg",
+        "gitBlobAtMain": "8bc13767ae64b1790558b0f80862b0061b63ebfe",
+        "gitBlobAtWorkspace": "8bc13767ae64b1790558b0f80862b0061b63ebfe",
+        "sha256": "19ae61cc5dd266e93fb992c50c81ff23c0626b3cac4d375d89e33909e26deaee",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-375.jpg",
+        "gitBlobAtMain": "e0c099501eb0bb56a1ced9a8b9c8d275c3a41fa9",
+        "gitBlobAtWorkspace": "e0c099501eb0bb56a1ced9a8b9c8d275c3a41fa9",
+        "sha256": "c0bb360866af48ad4a310075869049d5752cf0209523c34864ce39c08e2ffc84",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-390-day-nojs.png",
+        "gitBlobAtMain": "38b580a91176195208ca13c81cac35fb16cbf3c9",
+        "gitBlobAtWorkspace": "38b580a91176195208ca13c81cac35fb16cbf3c9",
+        "sha256": "a9c93db6b16853258c2dc9a382efcb205bef82ea54661a508216639875037ce2",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-390-day.jpg",
+        "gitBlobAtMain": "0658dc13e663e6b07356a587d8fe8f3980e8963e",
+        "gitBlobAtWorkspace": "0658dc13e663e6b07356a587d8fe8f3980e8963e",
+        "sha256": "58590b6f63f263983dcd8400fcd8371cc0fc9d7721be7e608de88b88d19317ba",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-390-red-relief.jpg",
+        "gitBlobAtMain": "b52b7acfa168b235001bcb438f08d5071b8cebac",
+        "gitBlobAtWorkspace": "b52b7acfa168b235001bcb438f08d5071b8cebac",
+        "sha256": "12bdee7bf31825b3a3e553a78c9715ce2a3f2ed83b1c9d75d2074ad1bf6086b7",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-390.jpg",
+        "gitBlobAtMain": "2ed2983d60444bbc1089751de81eeba58cfe9aad",
+        "gitBlobAtWorkspace": "2ed2983d60444bbc1089751de81eeba58cfe9aad",
+        "sha256": "28003089f8ca7aa493461ec713fa30de5599a46ffe25b8856775eec03faa38c1",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-430.jpg",
+        "gitBlobAtMain": "ee2a679625bf59e070c360e88d7031fee6817f1c",
+        "gitBlobAtWorkspace": "ee2a679625bf59e070c360e88d7031fee6817f1c",
+        "sha256": "a49322f31decb13ad67817afd4c79456a3c681304e887816ddb67c9da4611e15",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-home-768.jpg",
+        "gitBlobAtMain": "897d3e0057765ad359007ff933c11b668eb09c68",
+        "gitBlobAtWorkspace": "897d3e0057765ad359007ff933c11b668eb09c68",
+        "sha256": "5c4e377b4d5c00efead3a94bdc9887a647087c7e3def9e142d38a58456371946",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/after-legal-390.jpg",
+        "gitBlobAtMain": "f3ab3210051de96118b5da6307d04270614ec643",
+        "gitBlobAtWorkspace": "f3ab3210051de96118b5da6307d04270614ec643",
+        "sha256": "885f779ca8fd5201953f1c5127f927734bcfd480604fc8daf2107be50956996f",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/preview-home-390.jpg",
+        "gitBlobAtMain": "45fc46f67548b3c9c78994ef1fc42dcb658a1416",
+        "gitBlobAtWorkspace": "45fc46f67548b3c9c78994ef1fc42dcb658a1416",
+        "sha256": "8199bfe748e47ce2d0a70fc965c2bb3a3d92098aa6ebd1c3a465a115ddc410fc",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-21-public-portal-consolidation-v0.2/rendered-audit.json",
+        "gitBlobAtMain": "f6b5ca1eb3c89411771a46a2f464bbf1a7b65893",
+        "gitBlobAtWorkspace": "f6b5ca1eb3c89411771a46a2f464bbf1a7b65893",
+        "sha256": "e38b809d87c46c8846606cf4990c41e0146d86e84a56a82cfacd8ffb9205f2ab",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-22-portal-readability-stabilization.sha256",
+        "gitBlobAtMain": "24d550c92e924ef078a1a6c5a26e2dd34d858298",
+        "gitBlobAtWorkspace": "24d550c92e924ef078a1a6c5a26e2dd34d858298",
+        "sha256": "e8e754a01c941c8f37f539f887fceefb7a7e3e085024e1d6f08b5dfd110e3685",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-24-efficiency-lab-v0.1-manifest.json",
+        "gitBlobAtMain": "ff023fdb40e032c286f486e371c29f2f85bb4001",
+        "gitBlobAtWorkspace": "ff023fdb40e032c286f486e371c29f2f85bb4001",
+        "sha256": "9b83a5c326f4333dd2aebc542bff74e0f0dde1559e09f9c1cafd7387ca7e1243",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-24-research-review/Archon LLM Research Review.pdf",
+        "gitBlobAtMain": "5f617477ace9b99cc47756ba62c38c699fbbc5d6",
+        "gitBlobAtWorkspace": "5f617477ace9b99cc47756ba62c38c699fbbc5d6",
+        "sha256": "a34a90547e29a46488fe5d60ff1ef87523d28877b3a9f0e92adb70b24f5a8988",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-24-research-review/manifest.json",
+        "gitBlobAtMain": "f50f7066de78c474767fc30be32907c3aedb5c53",
+        "gitBlobAtWorkspace": "f50f7066de78c474767fc30be32907c3aedb5c53",
+        "sha256": "b54bc003b7061beda6a0acc2cc068b5a5c15e94ca525d3e7c7eb152d9291eb1d",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-24-research-review/manifest.sha256",
+        "gitBlobAtMain": "ab790adcbd75fd1d490ea4529645a4b8915dd47c",
+        "gitBlobAtWorkspace": "ab790adcbd75fd1d490ea4529645a4b8915dd47c",
+        "sha256": "1896794a388d1eed07d5df2e45d1849a7e3ff31b59002ad6923df27176ca6367",
+        "unchanged": true
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-27-stage05-cumulative-uncertainty-v0.2-manifest.json",
+        "gitBlobAtMain": "8b1e32766d4f23a26b5aeb07b5501e009258be70",
+        "gitBlobAtWorkspace": "8b1e32766d4f23a26b5aeb07b5501e009258be70",
+        "sha256": "6db94efaaa2e58bbe83013ecf2b1b79be6d3f4098947e5fed51d6ae8f5bd88b5",
+        "unchanged": true
+      },
+      {
+        "path": "docs/test-journal/archon-model-test-journal-large-print.pdf",
+        "gitBlobAtMain": "38e75c5c9c1e4cf7398e063331ded725588d201f",
+        "gitBlobAtWorkspace": "38e75c5c9c1e4cf7398e063331ded725588d201f",
+        "sha256": "20230dd95a872dc43204158a6d67b0aedb9777e03740ff70b6e61afba12858c7",
+        "unchanged": true
+      },
+      {
+        "path": "docs/test-journal/archon-model-test-journal.pdf",
+        "gitBlobAtMain": "fb647399c3e34dc74508a60ace6263f61143a606",
+        "gitBlobAtWorkspace": "fb647399c3e34dc74508a60ace6263f61143a606",
+        "sha256": "6ed7ef6a537e9207b22ff5ad30f868b761a23731df66e1bb3d305af973b062f3",
+        "unchanged": true
+      }
+    ]
+  },
+  "frozenAssets": [
+    {
+      "name": "publicF32Weights",
+      "path": "artifacts/archon-site/public/models/archon-bpe-reference-f32.safetensors",
+      "bytes": 384120,
+      "sha256": "755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69"
+    },
+    {
+      "name": "publicInt8StoredWeights",
+      "path": "artifacts/archon-site/public/models/archon-bpe-experimental-int8-rowwise.safetensors",
+      "bytes": 108472,
+      "sha256": "675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd"
+    },
+    {
+      "name": "publicModelManifest",
+      "path": "artifacts/archon-site/public/models/archon-bpe-manifest.json",
+      "bytes": 1186,
+      "sha256": "b6bc8dde8daf87f6f232bca9c6a62e057abfd88092af3f797ab3a7838ea4f8c1"
+    },
+    {
+      "name": "extendedCpuPilotTokenizer",
+      "path": "archon/checkpoints/extended-cpu-pilot/tokenizer.json",
+      "bytes": 2878,
+      "sha256": "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137"
+    },
+    {
+      "name": "pilotSmokeTokenizer",
+      "path": "archon/checkpoints/pilot-smoke-test/tokenizer.json",
+      "bytes": 2878,
+      "sha256": "46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137"
+    },
+    {
+      "name": "dec24ResearchReviewPdf",
+      "path": "docs/research/artifacts/2026-12-24-research-review/Archon LLM Research Review.pdf",
+      "bytes": 9548368,
+      "sha256": "a34a90547e29a46488fe5d60ff1ef87523d28877b3a9f0e92adb70b24f5a8988"
+    },
+    {
+      "name": "modelTestJournalPdf",
+      "path": "docs/test-journal/archon-model-test-journal.pdf",
+      "bytes": 60251,
+      "sha256": "6ed7ef6a537e9207b22ff5ad30f868b761a23731df66e1bb3d305af973b062f3"
+    },
+    {
+      "name": "largePrintModelTestJournalPdf",
+      "path": "docs/test-journal/archon-model-test-journal-large-print.pdf",
+      "bytes": 66211,
+      "sha256": "20230dd95a872dc43204158a6d67b0aedb9777e03740ff70b6e61afba12858c7"
+    }
+  ],
+  "screenshots": {
+    "count": 21,
+    "viewportSet": [
+      "390x844",
+      "844x390",
+      "1280x937"
+    ],
+    "routes": [
+      "home",
+      "learn",
+      "evidence",
+      "labs",
+      "math",
+      "support",
+      "legal"
+    ],
+    "files": [
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/evidence-1280x937.jpg",
+        "bytes": 142340,
+        "sha256": "489212acc9caa598187ea3c102180fdea04f24842b0b8c5ac76b80cfc776c306"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/evidence-390x844.jpg",
+        "bytes": 58800,
+        "sha256": "a581e887ee79428208396873d89794b1e2904ebbb543140c3037cea2ae4928fc"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/evidence-844x390.jpg",
+        "bytes": 37091,
+        "sha256": "3ae9337849de1bb8a8b70c793e8aef4c3d3192c1f58065a6940548ca6c8f523e"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/home-1280x937.jpg",
+        "bytes": 109309,
+        "sha256": "170a3daafd07618d46525842553e9231bd5eb9f5ab8cf2b4e1ef015f6a5e5cdf"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/home-390x844.jpg",
+        "bytes": 61506,
+        "sha256": "875c015648b59d72bbb023178899c4568ab4e566ce281c007b7685d384f0c4c2"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/home-844x390.jpg",
+        "bytes": 43394,
+        "sha256": "28e865b8176779f5a52b7f40f812ecdc52aabb5f82e7cbb669b1f7830b8c8655"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/labs-1280x937.jpg",
+        "bytes": 103358,
+        "sha256": "9b1263f03f6b4c76729804adc620f5a84d1d12b09cefa5c5f43cc22d62a4bb7a"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/labs-390x844.jpg",
+        "bytes": 50410,
+        "sha256": "a4979d1a13c1a33722e1e109993ba13137e5ae554bb7d449e25a790c8111ad31"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/labs-844x390.jpg",
+        "bytes": 38847,
+        "sha256": "cbbc58a50b0f21b5e152e387ae81ec314fd9be2d61488e5dbfebab6057fa8b8a"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/learn-1280x937.jpg",
+        "bytes": 100901,
+        "sha256": "d2db6814db97b8c52b753e08c72260a95c906508d1321ebe3d8e2522f1e7a941"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/learn-390x844.jpg",
+        "bytes": 61730,
+        "sha256": "9a14c653c4518650d02655f87e16785030fb933e4de854f7de09938a3d754014"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/learn-844x390.jpg",
+        "bytes": 31666,
+        "sha256": "8f42843137b7763d4fc3dd62a91ee6acb4798ee181fa8ebfe8b289f37d33cbaf"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/legal-1280x937.jpg",
+        "bytes": 145640,
+        "sha256": "01cb0fe5ab0e2088bd0aed32d4b699ffa909aaa1e68a855e13428d6185711d64"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/legal-390x844.jpg",
+        "bytes": 64217,
+        "sha256": "5b9d6d873b5cdd6f2eb76fb1eff49fb0e14981618e1a694e172508eede58dc3e"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/legal-844x390.jpg",
+        "bytes": 36530,
+        "sha256": "3659fc90d16e24af84eb671d19765e0e83a5813818143f725b96f62852349c33"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/math-1280x937.jpg",
+        "bytes": 107805,
+        "sha256": "684f256680524bd675323a8598ee7735ac40bf1eec614d2d9039d85dc4df23b1"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/math-390x844.jpg",
+        "bytes": 52726,
+        "sha256": "71be7af4a048f64f3b0753acd114bd202e3642d12961bfebd50b05a28019348b"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/math-844x390.jpg",
+        "bytes": 38124,
+        "sha256": "fbfb4823685169ec809c6b4a12d403e0fc31bb52ad429f1ff9e12d65a1f7c999"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/support-1280x937.jpg",
+        "bytes": 150990,
+        "sha256": "3ac4208b81afcbf3b48daf6e920c91ba4eeafbf343c3c70bbc31622a442e70c4"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/support-390x844.jpg",
+        "bytes": 64544,
+        "sha256": "ecada515dae068cd0df92fe1e960936bf21d390fc3ca7ae7f0c1ace1416f9be8"
+      },
+      {
+        "path": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots/support-844x390.jpg",
+        "bytes": 53014,
+        "sha256": "d1591fea570b34e0d61910af888d68326eefdbec9868bc16f146225fd671738a"
+      }
+    ],
+    "checksumFile": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots.sha256"
+  },
+  "focusedChecks": [
+    {
+      "command": "pnpm --filter @workspace/archon-site run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test",
+      "result": "passed",
+      "siteScriptCount": 18
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:site-build-pipeline",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:theme-browser",
+      "result": "passed",
+      "wcagTextPairSamples": 2328,
+      "minimumContrastRatio": "6.95:1",
+      "routeViewportOverflowChecks": 72,
+      "emptyHeadingChecks": 96,
+      "noJavaScriptStates": 48,
+      "touchTargetChecks": 16,
+      "checkboxRadioLabelChecks": 33,
+      "deepLinkDisclosureChecks": 8,
+      "menuKeyboardCycles": 8,
+      "labsSkipLinkActivations": 2
+    },
+    {
+      "command": "ARCHON_PREVIEW_URL=http://127.0.0.1:22435 pnpm --filter @workspace/archon-site run test:offline-shell",
+      "result": "passed",
+      "routesAfterOfflineRelaunch": 8,
+      "cachedShellAssets": 24,
+      "modelRequests": 0,
+      "offlineFailures": 0,
+      "weightsLoaded": false
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:release-routing",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:research-review-archive",
+      "result": "passed",
+      "pdfBytes": 9548368,
+      "slideCount": 8
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run test:dec28-public-research",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm --filter @workspace/archon-site run build:portal",
+      "result": "passed",
+      "exporterInvoked": false
+    }
+  ],
+  "limitations": [
+    "No physical iPhone or Safari test.",
+    "No VoiceOver test.",
+    "No model-weight persistence or local-inference test in this stabilization pass.",
+    "No battery, joule, or thermal measurements.",
+    "The full model-inference PWA suite was not run by the focused site verification.",
+    "Root managed workflows ran outside the requested scope; their named tests include pilot inference, export verification, and synthetic training/resume."
+  ],
+  "privateG4LOBoundary": "No private G4LO implementation path was added or modified; the portal contains only existing public-facing research descriptions.",
+  "notIncludedInManifest": "The evidence manifest excludes itself and the later checksum sidecar.",
+  "report": {
+    "path": "docs/research/2026-12-28-final-release-stabilization.md",
+    "sha256": "08659b6e59925bed3dc51495a0a2fec68fccaf53283c73e942dc2fa5390d0ba9"
+  },
+  "checksums": {
+    "screenshotChecksums": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots.sha256",
+    "releaseArtifactsChecksums": "docs/research/artifacts/2026-12-28-final-release-stabilization/release-artifacts.sha256",
+    "manifestDoesNotIncludeItsOwnHash": true
+  },
+  "reviewFindings": {
+    "fullDiffReviewed": true,
+    "changedPathCountAtSourceCheckpoint": 52,
+    "gitDiffWhitespaceCheck": "fails only on four intentional trailing-space hard breaks in docs/research/2026-12-28-public-research-documentation-assimilation.md; that historical report and its SHA sidecar remain unchanged",
+    "credentialPatternScan": "no matches for private-key, provider-token, or credential-value patterns",
+    "privateG4LOImplementationPathChanges": 0,
+    "allTrackedArchonAndEvalsDiffAgainstMain": "none",
+    "protectedEvidencePathsChanged": 0
+  },
+  "workflowTriggerInvestigation": {
+    "replitConfiguration": "The Project run button is configured to invoke test and build in parallel. No autoStart is configured.",
+    "initiatingEvent": "Unknown; logs identify completed workflows, not the initiating event.",
+    "pushTriggers": "No .github/workflows files or push-trigger definitions were present at inspection.",
+    "deploymentTriggerEvidence": "Deployment API recorded a successful build associated with account Brogrizzly; exact intent is not established. Deployment logs correlate build start and transient readiness probes, not the initiating UI event."
+  },
+  "deploymentBuild": {
+    "observedInstall": "pnpm install",
+    "lockfile": "up to date",
+    "packagesChanged": "none reported",
+    "releaseBuild": "build:portal:release"
+  },
+  "pullRequest": {
+    "number": 13,
+    "url": "https://github.com/brogrizzly/archon-llm/pull/13",
+    "state": "open",
+    "draft": true,
+    "base": "main",
+    "baseSha": "ca302197606d422f65ce493f82c2e92b3a1fe966",
+    "headAtCreation": "87db45f68799051202818819a96584fed03b3a5e",
+    "pr12UnchangedHead": "97899b1aa639ee6738c2ac76e8aaf68f6f4ee488"
+  }
+}

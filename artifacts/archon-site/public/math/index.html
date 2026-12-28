@@ -315,6 +315,7 @@
         <nav class="contents" aria-label="On this page">
           <strong>Jump to:</strong>
           <ul>
+            <li><a href="#stage05-cumulative-uncertainty">Stage 05 · cumulative uncertainty</a></li>
             <li><a href="#energy">Energy</a></li>
             <li><a href="#thermal">Thermal recovery</a></li>
             <li><a href="#state-vector">G4LO state</a></li>
@@ -333,6 +334,29 @@
           </ul>
         </nav>
       </section>
+
+      <!-- ARCHON_DECEMBER_28_STAGE05_START -->
+<section id="stage05-cumulative-uncertainty" class="math-card" aria-labelledby="stage05-cumulative-uncertainty-title">
+<p class="eyebrow">Synthetic worked example · Stage 05 v0.2 proposal</p>
+<h2 id="stage05-cumulative-uncertainty-title">Cumulative uncertainty rejects an over-budget patch</h2>
+<p>This is a static toy example for the isolated synthetic reference in draft PR #12. It is not integrated into the model or Device Lab, and it does not roll back real model weights.</p>
+<p>Represent deltas and uncertainty as exact integer ticks of 10⁻⁶. For a candidate, delta = weight_after − weight_before and u_delta = u_before + u_after.</p>
+<ul><li>Accept a local patch only when |delta| &gt; u_delta.</li>
+<li>Accept cumulative state only when U = sum of active/proposed uncertainty ≤ B.</li>
+<li>A sign change never cancels previously accumulated uncertainty.</li></ul>
+<p class="december-evidence-table-hint">On narrow screens, scroll horizontally to compare all four columns.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Synthetic cumulative-uncertainty worked examples">
+<table class="december-stage05-table"><caption>All values are synthetic exact integer ticks of 10⁻⁶; the cumulative ceiling is B = 5,000 ticks.</caption><thead><tr><th scope="col">Candidate</th><th scope="col">Delta</th><th scope="col">Uncertainty</th><th scope="col">Decision</th></tr></thead><tbody><tr><th scope="row">Candidate 1</th><td>+15,748 ticks</td><td>1,700 ticks</td><td>Accepted: |15,748| &gt; 1,700 and cumulative U = 1,700 ≤ B = 5,000.</td></tr>
+<tr><th scope="row">Candidate 2</th><td>−10,000 ticks</td><td>3,800 ticks</td><td>Rejected: cumulative U = 1,700 + 3,800 = 5,500 &gt; B = 5,000. Candidate 1 remains active.</td></tr></tbody></table>
+</div>
+<p>At the ceiling, U = 5,000 is accepted; U = 5,001 is rejected. The local patch rule is strict: |delta| = u_delta is rejected.</p>
+<p>The reference uses restricted canonical JSON and SHA-256 digests. A digest chain is not a signature, owner identity, authentication mechanism, or tamper-proof store. Reconstruct state from the pinned base plus validated artifacts; quarantine a mismatch. This is not a real-weight rollback; do not subtract deltas to restore weights.</p>
+<nav aria-label="Stage 05 research and evidence links"><a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-stage05-cumulative-uncertainty-v0.2-proposal.md">Read the Stage 05 proposal</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/97899b1aa639ee6738c2ac76e8aaf68f6f4ee488/docs/research/2026-12-28-amc-execution-hardening.md">Read the draft hardening report</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="../research/#december-28-research-status">Read the Research status</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="../evidence/#december-28-evidence">Read the Evidence record</a></nav>
+</section>
+<!-- ARCHON_DECEMBER_28_STAGE05_END -->
 
       <details class="math-card checkpoint-archive">
         <summary><h2>Open the math guide, resource model, and research notes</h2></summary>

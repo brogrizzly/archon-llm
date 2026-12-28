@@ -139,6 +139,19 @@ try {
     }
     return response.result?.value;
   };
+  const dispatchKey = async (key, { shift = false } = {}) => {
+    const keyCode = key === "Enter" ? 13 : key === "Tab" ? 9 : key === "Escape" ? 27 : 0;
+    const event = {
+      key,
+      code: key,
+      windowsVirtualKeyCode: keyCode,
+      nativeVirtualKeyCode: keyCode,
+      modifiers: shift ? 8 : 0,
+      ...(key === "Enter" ? { text: "\r", unmodifiedText: "\r" } : {}),
+    };
+    await send("Input.dispatchKeyEvent", { type: "keyDown", ...event });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
+  };
   const setTheme = async (theme, contrast, scriptsEnabled) => {
     if (scriptsEnabled) {
       await evaluate(
@@ -494,7 +507,8 @@ const headerLayoutExpression = `(() => {
     if (routeName === "home") {
       const homeActions = await evaluate(`(() => {
         const primary = [...document.querySelectorAll('.portal-home-actions[aria-label="Primary actions"] a[href]')];
-        const details = document.querySelector('[data-testid="home-efficiency-details"]');
+        const status = document.querySelector('[data-testid="home-latest-status"]');
+        const statusRect = status?.getBoundingClientRect();
         const actionRects = primary.map((link) => {
           const bounds = link.getBoundingClientRect();
           return { top: bounds.top, bottom: bounds.bottom };
@@ -502,14 +516,16 @@ const headerLayoutExpression = `(() => {
         return {
           actionCount: primary.length,
           hasOrphanMathAction: primary.some((link) => new URL(link.href).pathname.endsWith("/math/")),
-          detailsOpen: details?.open ?? null,
+          hasLatestCheckpoint: status?.textContent.includes("Latest research checkpoint · 28 December 2026") ?? false,
+          statusVisible: Boolean(statusRect && statusRect.width > 0 && statusRect.top >= 0),
           actionRects,
           viewportHeight: window.innerHeight,
         };
       })()`);
       assert.equal(homeActions.actionCount, 2, "Home must keep exactly the two primary actions.");
       assert.equal(homeActions.hasOrphanMathAction, false, "Home must not add a third orphan Math CTA.");
-      assert.equal(homeActions.detailsOpen, false, "The efficiency formula must stay available without pushing primary actions down.");
+      assert.equal(homeActions.hasLatestCheckpoint, true, "Home must show the compact December 28 status.");
+      assert.equal(homeActions.statusVisible, true, "The latest checkpoint must start in the visible Home content.");
       assert.ok(
         homeActions.actionRects.every((rect) => rect.top >= 0 && rect.bottom <= homeActions.viewportHeight),
         `Both Home primary actions must be visible in the initial desktop viewport: ${JSON.stringify(homeActions.actionRects)}.`,
@@ -668,14 +684,18 @@ const headerLayoutExpression = `(() => {
       assert.equal(disclaimerCount, 1, "The homepage must keep one consolidated research disclaimer.");
       const batteryUpdate = await evaluate(`(() => {
         const status = document.querySelector('[data-testid="home-latest-status"]');
-        const link = status?.querySelector('a[href*="#efficiency-standard"]');
+        const evidenceLink = status?.querySelector('a[href*="#december-28-evidence"]');
+        const researchLink = status?.querySelector('a[href*="#december-28-research-status"]');
         return Boolean(
-          status?.textContent.includes("Research update · 22 December 2026") &&
-          status.textContent.includes("Joules per correct answer") &&
-          link?.textContent.includes("electricity cost"),
+          status?.textContent.includes("Latest research checkpoint · 28 December 2026") &&
+          status.textContent.includes("27 Dec: merged engineering and offline checks") &&
+          status.textContent.includes("28 Dec: draft-only synthetic Stage 05") &&
+          status.textContent.includes("AMC-001 remains blocked") &&
+          evidenceLink &&
+          researchLink,
         );
       })()`);
-      assert.equal(batteryUpdate, true, "The homepage must show the dated Battery is truth update and link to the worked efficiency examples.");
+      assert.equal(batteryUpdate, true, "The homepage must show the dated December 28 status and link to the full Evidence and Research records.");
     }
     if (routeName === "support") {
       await evaluate(`document.documentElement.dataset.textSize = "large"`);
@@ -856,28 +876,68 @@ const headerLayoutExpression = `(() => {
     const mobileMenuButtonExists = await evaluate(`(() => {
       const button = document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle');
       if (!button) return false;
-      button.click();
-      return true;
+      button.focus();
+      return document.activeElement === button;
     })()`);
     assert.equal(mobileMenuButtonExists, true, `${routeName}: mobile menu trigger must exist.`);
+    await dispatchKey("Enter");
     await waitFor(
       () => evaluate(`document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle')?.getAttribute("aria-expanded") === "true"`),
       `${routeName} mobile menu open`,
     );
-    await sleep(80);
     const mobileMenuFocus = await evaluate(`(() => {
       const button = document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle');
       const nav = document.getElementById("portal-mobile-nav") ?? document.getElementById("portal-static-navigation");
-      return Boolean(button && nav && nav.contains(document.activeElement) && document.activeElement instanceof HTMLAnchorElement);
+      return Boolean(
+        button &&
+        nav &&
+        !nav.hidden &&
+        nav.contains(document.activeElement) &&
+        document.activeElement instanceof HTMLAnchorElement &&
+        document.activeElement === nav.querySelector("a[href]")
+      );
     })()`);
     assert.equal(mobileMenuFocus, true, `${routeName}: opening the mobile menu must move keyboard focus into navigation.`);
-    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
-    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await dispatchKey("Tab", { shift: true });
+    const shiftTabWrapped = await evaluate(`(() => {
+      const nav = document.getElementById("portal-mobile-nav") ?? document.getElementById("portal-static-navigation");
+      return document.activeElement === nav?.querySelector("a[href]:last-of-type");
+    })()`);
+    assert.equal(shiftTabWrapped, true, `${routeName}: Shift+Tab from the first menu link must reach the last link.`);
+    await dispatchKey("Tab");
+    const tabWrapped = await evaluate(`(() => {
+      const nav = document.getElementById("portal-mobile-nav") ?? document.getElementById("portal-static-navigation");
+      return document.activeElement === nav?.querySelector("a[href]");
+    })()`);
+    assert.equal(tabWrapped, true, `${routeName}: Tab from the last menu link must wrap to the first link.`);
+    await dispatchKey("Escape");
     const mobileMenuRestored = await evaluate(`(() => {
       const button = document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle');
       return button?.getAttribute("aria-expanded") === "false" && document.activeElement === button;
     })()`);
     assert.equal(mobileMenuRestored, true, `${routeName}: Escape must close the mobile menu and restore focus.`);
+    await evaluate(`document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle')?.click()`);
+    await waitFor(
+      () => evaluate(`document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle')?.getAttribute("aria-expanded") === "true"`),
+      `${routeName} pointer menu open`,
+    );
+    await waitFor(
+      () => evaluate(`(() => {
+        const nav = document.getElementById("portal-mobile-nav") ?? document.getElementById("portal-static-navigation");
+        return Boolean(nav && nav.contains(document.activeElement));
+      })()`),
+      `${routeName} pointer-open focus`,
+    );
+    await evaluate(`document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle')?.click()`);
+    await waitFor(
+      () => evaluate(`document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle')?.getAttribute("aria-expanded") === "false"`),
+      `${routeName} pointer menu close`,
+    );
+    const pointerMenuRestored = await evaluate(`(() => {
+      const button = document.querySelector('[data-testid="portal-menu-toggle"], button.portal-menu-toggle');
+      return document.activeElement === button;
+    })()`);
+    assert.equal(pointerMenuRestored, true, `${routeName}: closing the mobile menu from its trigger must restore focus.`);
     mobileMenuCycles += 1;
   }
 

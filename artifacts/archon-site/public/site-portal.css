@@ -1067,6 +1067,17 @@ html :is(#route-reading, .static-reader) .runtime-note {
   color: var(--portal-ink);
 }
 
+.portal-home-hero .portal-home-status > p + p {
+  margin-block-start: 0.3rem;
+}
+
+.portal-home-hero .portal-home-status > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  margin-block-start: 0.25rem;
+}
+
 .portal-home-hero .portal-home-status a {
   color: var(--portal-link) !important;
 }
@@ -1375,6 +1386,101 @@ html #route-reading > header.portal-header nav.portal-static-nav a[aria-current=
 .traceability-table-region {
   max-width: 100%;
   overflow-x: auto;
+}
+
+.december-evidence-table-region {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.december-evidence-table-region:focus-visible {
+  outline: 3px solid var(--portal-focus);
+  outline-offset: 3px;
+}
+
+.december-evidence-table {
+  width: 100%;
+  min-width: 48rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.december-evidence-table th,
+.december-evidence-table td {
+  border: 1px solid var(--portal-line);
+  padding: 0.55rem;
+  color: var(--portal-ink);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.december-evidence-table thead th {
+  background: var(--portal-panel);
+  font-weight: 700;
+}
+
+.december-evidence-table thead th:nth-child(1) {
+  width: 20%;
+}
+
+.december-evidence-table thead th:nth-child(2) {
+  width: 42%;
+}
+
+.december-evidence-table thead th:nth-child(3) {
+  width: 38%;
+}
+
+.december-evidence-table tbody th {
+  background: var(--portal-page);
+}
+
+.december-evidence-table caption {
+  padding: 0.45rem 0;
+  color: var(--portal-muted);
+  text-align: left;
+  font-weight: 700;
+}
+
+.december-stage05-table {
+  width: 100%;
+  min-width: 40rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.december-stage05-table th,
+.december-stage05-table td {
+  border: 1px solid var(--portal-line);
+  padding: 0.7rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.december-stage05-table th {
+  color: var(--portal-ink);
+  background: var(--portal-panel);
+}
+
+.december-stage05-table td {
+  color: var(--portal-muted);
+}
+
+.december-stage05-table caption {
+  padding: 0.45rem 0;
+  color: var(--portal-muted);
+  text-align: left;
+  font-weight: 700;
+}
+
+.december-evidence-table-hint {
+  margin: 0.3rem 0 0.5rem;
+  color: var(--portal-muted);
+  font-size: 0.9rem;
 }
 
 .portal-support,

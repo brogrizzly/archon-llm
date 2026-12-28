@@ -12,6 +12,9 @@ const int4Copy = JSON.parse(
 const triangleSliceCopy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/offline-phone-slice-01-copy.json"), "utf8"),
 );
+const december28Copy = JSON.parse(
+  await readFile(path.join(siteDir, "src/content/december-28-research-assimilation.json"), "utf8"),
+);
 
 function escapeHtml(value) {
   return value
@@ -20,6 +23,92 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+function renderDecemberLinks(links, { localPrefix = "" } = {}) {
+  return links.map(({ label, href }) => {
+    const resolvedHref = href.startsWith("https://") ? href : `${localPrefix}${href}`;
+    return `<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="${escapeHtml(resolvedHref)}">${escapeHtml(label)}</a>`;
+  }).join("\n");
+}
+
+function renderDecemberHomeStatus() {
+  const home = december28Copy.home;
+  return [
+    `<p class="home-kicker">${escapeHtml(home.eyebrow)}</p>`,
+    `<p><strong>${escapeHtml(home.lead)}</strong> ${escapeHtml(home.summary)}</p>`,
+    `<nav aria-label="Latest checkpoint links">${renderDecemberLinks(home.links)}</nav>`,
+  ].join("\n");
+}
+
+function renderDecemberResearchStatus() {
+  const research = december28Copy.research;
+  const statuses = research.statuses.map(({ name, status, detail }) => [
+    '<article class="panel">',
+    `<h3>${escapeHtml(name)}</h3>`,
+    `<p><strong>${escapeHtml(status)}</strong></p>`,
+    `<p>${escapeHtml(detail)}</p>`,
+    '</article>',
+  ].join("\n")).join("\n");
+  const gates = research.gates.map(({ title, detail }) =>
+    `<li><strong>${escapeHtml(title)}.</strong> ${escapeHtml(detail)}</li>`,
+  ).join("\n");
+  return [
+    '<section id="december-28-research-status" class="panel" aria-labelledby="december-28-research-status-title">',
+    '<p class="kicker">28 December 2026 · status as of the pinned reports</p>',
+    `<h2 id="december-28-research-status-title">${escapeHtml(research.heading)}</h2>`,
+    `<p>${escapeHtml(research.intro)}</p>`,
+    `<div class="grid">${statuses}</div>`,
+    `<h3>${escapeHtml(research.gateHeading)}</h3>`,
+    `<ul>${gates}</ul>`,
+    `<nav aria-label="Pinned December research reports, proposals, manifests, and pull request">${renderDecemberLinks(research.links)}</nav>`,
+    '<p><a href="../evidence/#december-28-evidence">Read the dated Evidence table</a> · <a href="../math/#stage05-cumulative-uncertainty">Read the static synthetic Stage 05 example</a></p>',
+    '</section>',
+  ].join("\n");
+}
+
+function renderDecemberEvidence() {
+  const evidence = december28Copy.evidence;
+  const rows = evidence.rows.map(({ id, date, checkpoint, source, result, limit }) =>
+    `<tr${id ? ` id="${escapeHtml(id)}"` : ""}><th scope="row">${escapeHtml(date)}<br><code>${escapeHtml(checkpoint)}</code><br><a href="${escapeHtml(source)}">Open source</a></th><td>${escapeHtml(result)}</td><td>${escapeHtml(limit)}</td></tr>`,
+  ).join("\n");
+  return [
+    '<section id="december-28-evidence" class="panel" aria-labelledby="december-28-evidence-title">',
+    '<p class="kicker">28 December 2026 · dated evidence</p>',
+    `<h2 id="december-28-evidence-title">${escapeHtml(evidence.heading)}</h2>`,
+    '<p>This record keeps the merged engineering baseline separate from the hardening draft. It does not validate the draft with the earlier website/PWA checks.</p>',
+    '<div class="december-evidence-table-region mt-4" role="region" tabindex="0" aria-label="December 27 and 28 evidence table">',
+    '<p class="december-evidence-table-hint">On narrow screens, scroll horizontally to compare all three columns.</p>',
+    `<table class="december-evidence-table"><caption>${escapeHtml(evidence.caption)}</caption><thead><tr><th scope="col">Date and source</th><th scope="col">Recorded result</th><th scope="col">Limit</th></tr></thead><tbody>${rows}</tbody></table>`,
+    '</div>',
+    `<p>${escapeHtml(evidence.unknowns)}</p>`,
+    '<nav aria-label="Related research and Math pages"><a href="../research/#december-28-research-status">Open the Research status</a> · <a href="../math/#stage05-cumulative-uncertainty">Open the static Math example</a></nav>',
+    '</section>',
+  ].join("\n");
+}
+
+function renderDecemberStage05() {
+  const stage = december28Copy.stage05;
+  const equations = stage.equations.map((line) => `<li>${escapeHtml(line)}</li>`).join("\n");
+  const examples = stage.examples.map(({ candidate, delta, uncertainty, decision }) =>
+    `<tr><th scope="row">${escapeHtml(candidate)}</th><td>${escapeHtml(delta)}</td><td>${escapeHtml(uncertainty)}</td><td>${escapeHtml(decision)}</td></tr>`,
+  ).join("\n");
+  return [
+    '<section id="stage05-cumulative-uncertainty" class="math-card" aria-labelledby="stage05-cumulative-uncertainty-title">',
+    `<p class="eyebrow">${escapeHtml(stage.eyebrow)}</p>`,
+    `<h2 id="stage05-cumulative-uncertainty-title">${escapeHtml(stage.heading)}</h2>`,
+    `<p>${escapeHtml(stage.scope)}</p>`,
+    `<p>${escapeHtml(stage.units)}</p>`,
+    `<ul>${equations}</ul>`,
+    '<p class="december-evidence-table-hint">On narrow screens, scroll horizontally to compare all four columns.</p>',
+    '<div class="table-scroll" role="region" tabindex="0" aria-label="Synthetic cumulative-uncertainty worked examples">',
+    `<table class="december-stage05-table"><caption>All values are synthetic exact integer ticks of 10⁻⁶; the cumulative ceiling is B = 5,000 ticks.</caption><thead><tr><th scope="col">Candidate</th><th scope="col">Delta</th><th scope="col">Uncertainty</th><th scope="col">Decision</th></tr></thead><tbody>${examples}</tbody></table>`,
+    '</div>',
+    `<p>${escapeHtml(stage.boundary)}</p>`,
+    `<p>${escapeHtml(stage.records)}</p>`,
+    `<nav aria-label="Stage 05 research and evidence links">${renderDecemberLinks(stage.links, { localPrefix: "../" })}</nav>`,
+    '</section>',
+  ].join("\n");
 }
 
 function renderOfflinePhoneSlice01({ evidence = false } = {}) {
@@ -437,4 +526,40 @@ await renderMarkedSection(
   "implementation roadmap",
 );
 
-console.log("Rendered static One Triangle explainer for Labs and Evidence.");
+await renderMarkedSection(
+  "index.html",
+  "<!-- ARCHON_DECEMBER_28_HOME_STATUS_START -->",
+  "<!-- ARCHON_DECEMBER_28_HOME_STATUS_END -->",
+  renderDecemberHomeStatus(),
+  "December 28 static homepage status",
+);
+await renderMarkedSection(
+  "scripts/landing-page-template.html",
+  "<!-- ARCHON_DECEMBER_28_HOME_STATUS_START -->",
+  "<!-- ARCHON_DECEMBER_28_HOME_STATUS_END -->",
+  renderDecemberHomeStatus(),
+  "December 28 static landing-template status",
+);
+await renderMarkedSection(
+  "public/research/index.html",
+  "<!-- ARCHON_DECEMBER_28_RESEARCH_STATUS_START -->",
+  "<!-- ARCHON_DECEMBER_28_RESEARCH_STATUS_END -->",
+  renderDecemberResearchStatus(),
+  "December 28 Research status",
+);
+await renderMarkedSection(
+  "public/evidence/index.html",
+  "<!-- ARCHON_DECEMBER_28_EVIDENCE_START -->",
+  "<!-- ARCHON_DECEMBER_28_EVIDENCE_END -->",
+  renderDecemberEvidence(),
+  "December 28 Evidence",
+);
+await renderMarkedSection(
+  "public/math/index.html",
+  "<!-- ARCHON_DECEMBER_28_STAGE05_START -->",
+  "<!-- ARCHON_DECEMBER_28_STAGE05_END -->",
+  renderDecemberStage05(),
+  "December 28 static Stage 05 example",
+);
+
+console.log("Rendered static research copy, One Triangle explainer, and seven no-JavaScript rounds.");
