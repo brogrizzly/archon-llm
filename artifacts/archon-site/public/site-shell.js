@@ -125,7 +125,7 @@
       nav.querySelector("a[href]")?.focus();
     };
     button.addEventListener("click", () => {
-      nav.classList.contains("is-open") ? close() : open();
+      nav.classList.contains("is-open") ? close(true) : open();
     });
     nav.addEventListener("click", (event) => {
       if ((event.target instanceof Element) && event.target.closest("a[href]")) close();

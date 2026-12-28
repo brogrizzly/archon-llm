@@ -1,5 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github, Menu, X } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AccessibilityProvider,
   AccessibilitySettings,
@@ -559,16 +559,17 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!menuOpen) return;
     const focusable = () =>
-      Array.from(drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? []);
-    requestAnimationFrame(() => focusable()[0]?.focus());
+      Array.from(drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [])
+        .filter((element) => element.getClientRects().length > 0);
+    focusable()[0]?.focus({ preventScroll: true });
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         setMenuOpen(false);
-        menuButtonRef.current?.focus();
+        menuButtonRef.current?.focus({ preventScroll: true });
         return;
       }
       if (event.key !== "Tab") return;
@@ -616,7 +617,14 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
         aria-label={menuOpen ? "Close main navigation menu" : "Open main navigation menu"}
         aria-expanded={menuOpen}
         aria-controls="portal-mobile-nav"
-        onClick={() => setMenuOpen((open) => !open)}
+        onClick={() => {
+          if (menuOpen) {
+            setMenuOpen(false);
+            menuButtonRef.current?.focus({ preventScroll: true });
+          } else {
+            setMenuOpen(true);
+          }
+        }}
         data-testid="portal-menu-toggle"
       >
         {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}

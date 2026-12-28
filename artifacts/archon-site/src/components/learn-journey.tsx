@@ -268,11 +268,18 @@ export function LearnJourney({
 
   useEffect(() => {
     if (!glossaryOpen || !requestedGlossaryTerm) return;
-    requestAnimationFrame(() => {
+    const focusBeforeGlossaryTarget = document.activeElement;
+    const frame = requestAnimationFrame(() => {
+      const focusHasNotMoved =
+        document.activeElement === focusBeforeGlossaryTarget &&
+        (focusBeforeGlossaryTarget === document.body ||
+          focusBeforeGlossaryTarget === document.documentElement);
+      if (!focusHasNotMoved) return;
       const target = document.getElementById(`lj-term-${requestedGlossaryTerm}`);
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: "center" });
     });
+    return () => cancelAnimationFrame(frame);
   }, [glossaryOpen, requestedGlossaryTerm]);
 
   const stopSpeech = () => {
