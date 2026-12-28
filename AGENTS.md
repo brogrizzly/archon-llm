@@ -56,9 +56,12 @@ navigation, keeps the full homepage caveats while removing a duplicate status
 kicker, and exposes generated source/build identity in footers. Its browser
 checks passed 1,938 sampled text-pair comparisons, 56 responsive overflow
 states, 96 empty-heading checks, 48 no-JavaScript theme states, and 16 mobile
-hit-area checks. The existing PWA test driver stopped at a removed homepage
-selector before offline checks; do not push, merge, or publish this work until
-that verification gate is resolved. See
+hit-area checks. The original PWA test driver stopped at a removed homepage
+selector; the 27 December consolidation repaired its synchronization waits and
+the full offline regression passed again on merged main build
+`759fd2e17fc6bf7c79d88c500908204ef8a7dae6`. This verifies the headless
+workspace flow only, not physical iPhone/Safari, VoiceOver, or production
+behavior. See
 `docs/research/2026-12-21-accessibility-design-system-v0.2.1.md`.
 The 22 December “Battery is truth” update adds a proposed energy-per-correct-
 answer test to the homepage and Math guide. It labels worked calculations as
