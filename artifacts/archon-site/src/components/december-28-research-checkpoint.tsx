@@ -115,12 +115,13 @@ export function DecemberEvidenceRecord() {
           website/PWA checks.
         </p>
         <div
-          className="mt-4 overflow-x-auto"
+          className="december-evidence-table-region mt-4"
           role="region"
           tabIndex={0}
           aria-label="December 27 and 28 evidence table"
         >
-          <table className="w-full table-fixed border-collapse text-left text-sm leading-6">
+          <p className="december-evidence-table-hint">On narrow screens, scroll horizontally to compare all three columns.</p>
+          <table className="december-evidence-table text-left text-sm leading-6">
             <caption className="mb-2 text-left text-sm text-morgan-muted">
               {checkpoint.evidence.caption}
             </caption>

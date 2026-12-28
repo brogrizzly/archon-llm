@@ -37,6 +37,7 @@ const landingTemplate = await read("scripts/landing-page-template.html");
 const research = await read("public/research/index.html");
 const evidence = await read("public/evidence/index.html");
 const math = await read("public/math/index.html");
+const portalCss = await read("public/site-portal.css");
 const app = await read("src/App.tsx");
 const reactCheckpoint = await read("src/components/december-28-research-checkpoint.tsx");
 
@@ -118,6 +119,9 @@ assert.ok(evidenceBlock.includes("zero inference network requests"));
 assert.ok(evidenceBlock.includes("0/15 exact complete answers"));
 assert.ok(evidenceBlock.includes("15/15 raw-text agreement"));
 assert.ok(evidenceBlock.includes("UNKNOWN"));
+assert.match(evidenceBlock, /class="december-evidence-table-region mt-4"[^>]*role="region"/);
+assert.match(evidenceBlock, /class="december-evidence-table"/);
+assert.match(evidenceBlock, /scroll horizontally to compare all three columns/);
 assert.doesNotMatch(evidenceBlock, /<script\b/i, "static Evidence table is usable without JavaScript");
 
 const stage = copy.stage05;
@@ -150,11 +154,15 @@ assert.match(stageBlock, /10⁻⁶/);
 assert.match(stageBlock, /quarantine a mismatch/i);
 assert.match(stageBlock, /not a signature/i);
 assert.match(stageBlock, /not a real-weight rollback/i);
+assert.match(stageBlock, /scroll horizontally to compare all four columns/);
+assert.match(portalCss, /\.december-evidence-table\s*\{[^}]*min-width:\s*48rem/s);
 assertLinkPresent(stageBlock, "../research/#december-28-research-status", "Math cross-link");
 assertLinkPresent(stageBlock, "../evidence/#december-28-evidence", "Math cross-link");
 assert.doesNotMatch(stageBlock, /<script\b/i, "static Math example does not require JavaScript");
 assert.ok(reactCheckpoint.includes('id="december-28-research-status"'));
 assert.ok(reactCheckpoint.includes('id="december-28-evidence"'));
+assert.ok(reactCheckpoint.includes("december-evidence-table-region"));
+assert.ok(reactCheckpoint.includes("december-evidence-table"));
 assert.ok(app.includes("december-27-engineering-evidence") && reactCheckpoint.includes('id={row.id}'));
 
 console.log("PASS: December 28 research copy, pinned source links, chronology, static fallbacks, and synthetic Stage 05 boundaries.");
