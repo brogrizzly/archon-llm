@@ -1272,14 +1272,35 @@ try {
     () => learnJourneyPage.evaluate(`Boolean(document.querySelector('[data-testid="journey-beginner-activity"]'))`),
     "beginner reading mode guided glossary action",
   );
-  await clickElement(learnJourneyPage, '[data-testid="journey-beginner-activity"] button');
+  if (await learnJourneyPage.evaluate(`!document.querySelector('#lj-glossary')?.hidden`)) {
+    await clickElement(learnJourneyPage, '[data-testid="button-journey-glossary"]');
+  }
   await waitFor(
-    () => learnJourneyPage.evaluate(`Boolean(
-      document.querySelector('[data-testid^="journey-stage-"][aria-current="step"]')?.getAttribute('data-testid') === 'journey-stage-experiment' &&
-      !document.querySelector('#lj-glossary')?.hidden
-    )`),
-    "opening the beginner glossary preserves the selected lesson",
+    () => learnJourneyPage.evaluate(`document.querySelector('[data-testid="button-journey-glossary"]')?.getAttribute('aria-expanded') === 'false' && document.querySelector('#lj-glossary')?.hidden === true`),
+    "close the glossary before testing the beginner glossary action",
   );
+  await clickElement(learnJourneyPage, '[data-testid="journey-beginner-activity"] button');
+  try {
+    await waitFor(
+      () => learnJourneyPage.evaluate(`Boolean(
+        document.querySelector('[data-testid^="journey-stage-"][aria-current="step"]')?.getAttribute('data-testid') === 'journey-stage-experiment' &&
+        !document.querySelector('#lj-glossary')?.hidden &&
+        document.activeElement?.id.startsWith('lj-term-')
+      )`),
+      "opening the beginner glossary preserves the selected lesson and focuses its first term",
+    );
+  } catch (error) {
+    const state = await learnJourneyPage.evaluate(`JSON.stringify({
+      level: document.querySelector('[data-testid="select-journey-reading-level"]')?.value,
+      activeStage: document.querySelector('[data-testid^="journey-stage-"][aria-current="step"]')?.getAttribute('data-testid'),
+      hash: location.hash,
+      glossaryExpanded: document.querySelector('[data-testid="button-journey-glossary"]')?.getAttribute('aria-expanded'),
+      glossaryHidden: document.querySelector('#lj-glossary')?.hidden,
+      activeElement: document.activeElement?.id ?? document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName,
+      beginnerButton: document.querySelector('[data-testid="journey-beginner-activity"] button')?.textContent,
+    })`);
+    throw new Error(`${error instanceof Error ? error.message : String(error)}; state=${state}`);
+  }
   assert.equal(
     await learnJourneyPage.evaluate(`document.querySelector('[data-testid^="journey-stage-"][aria-current="step"]')?.getAttribute('data-testid')`),
     "journey-stage-experiment",
@@ -6371,22 +6392,36 @@ try {
     () => offlinePage.evaluate(`window.__triangleRequestHeld === true`),
     "One Triangle worker request pending before simulated background event",
   );
+  const triangleEvidenceCountBeforeBackground = await offlinePage.evaluate(
+    `document.querySelector('[data-testid="triangle-model-evidence"]')?.querySelectorAll('details li').length ?? 0`,
+  );
   await offlinePage.evaluate(`(() => {
     window.__triangleForceHidden = true;
     document.dispatchEvent(new Event('visibilitychange'));
   })()`);
   await waitFor(
-    () => offlinePage.evaluate(`document.querySelector('[data-testid="triangle-model-evidence"]')?.textContent.includes('rejection')`),
+    () => offlinePage.evaluate(`(() => {
+      const workerStatus = document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText ?? '';
+      const events = [...(document.querySelector('[data-testid="triangle-model-evidence"]')?.querySelectorAll('details li') ?? [])];
+      const latestEvent = events.at(-1)?.textContent ?? '';
+      return events.length > ${triangleEvidenceCountBeforeBackground} &&
+        workerStatus.includes('Stopped when the page went into the background') &&
+        latestEvent.includes('Triangle inference stopped because the page went into the background.');
+    })()`),
     "backgrounded One Triangle run is stopped and recorded",
   );
   const triangleBackgroundEvidence = await offlinePage.evaluate(`({
     workerStatus: document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText,
     sharedLoaderStatus: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText,
     rejectionRecorded: document.querySelector('[data-testid="triangle-model-evidence"]')?.textContent.includes('rejection'),
+    eventCount: document.querySelector('[data-testid="triangle-model-evidence"]')?.querySelectorAll('details li').length ?? 0,
+    latestEvent: [...(document.querySelector('[data-testid="triangle-model-evidence"]')?.querySelectorAll('details li') ?? [])].at(-1)?.textContent ?? '',
     approvalEnabled: document.querySelector('[data-testid="button-triangle-model-approve"]')?.disabled === false,
   })`);
   assert.match(triangleBackgroundEvidence.workerStatus, /Stopped when the page went into the background/i);
   assert.equal(triangleBackgroundEvidence.rejectionRecorded, true);
+  assert.equal(triangleBackgroundEvidence.eventCount, triangleEvidenceCountBeforeBackground + 1);
+  assert.match(triangleBackgroundEvidence.latestEvent, /Triangle inference stopped because the page went into the background/i);
   assert.equal(triangleBackgroundEvidence.approvalEnabled, false);
   await offlinePage.evaluate(`(() => {
     Worker.prototype.postMessage = window.__triangleOriginalPostMessage;
