@@ -170,6 +170,10 @@ class Stage05SyntheticReferenceTests(unittest.TestCase):
         self.assertFalse(restored["baseWeightsModified"])
         self.assertEqual(base_digest(), open_snapshot["baseWeightsSha256"])
 
+    def test_snapshot_cannot_bypass_cumulative_uncertainty_ceiling(self) -> None:
+        with self.assertRaisesRegex(ContractError, "cumulative uncertainty exceeds"):
+            create_snapshot((self.patch_001, self.patch_002))
+
     def test_corrupt_base_snapshot_or_missing_artifact_is_quarantined(self) -> None:
         snapshot = create_snapshot((self.patch_001,))
         artifacts = {self.patch_001["artifactDigest"]: self.patch_001}
@@ -223,6 +227,10 @@ class Stage05SyntheticReferenceTests(unittest.TestCase):
         self.assertIsNone(first["energyJoules"])
         self.assertFalse(first["physicalValidation"])
         self.assertNotIn("rawOutput", first)
+        self.assertEqual(
+            first["recordDigest"],
+            domain_digest("proof", first, omit="recordDigest"),
+        )
         with self.assertRaisesRegex(ContractError, "raw or sensitive"):
             create_event(1, "OPEN", None, {"prompt": "not recorded"})
 

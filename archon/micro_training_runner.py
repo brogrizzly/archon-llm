@@ -688,7 +688,12 @@ def execution_authorization(
     who approved a run. This denial remains independent of the host preflight.
     """
     validate_registration(registration)
-    _ = (seed, codec_name, objective, split, max_steps)
+    if type(seed) is not int or seed not in registration["seed_proposal"]:
+        raise ValueError("Candidate seed is outside the registered cohort.")
+    if codec_name not in CODECS or objective not in OBJECTIVES or split not in SPLITS:
+        raise ValueError("Candidate settings are outside the registered arms.")
+    if type(max_steps) is not int or not 1 <= max_steps <= MAX_STEPS_PER_RUN:
+        raise ValueError("A candidate budget must be between 1 and 500 optimizer steps.")
     if registration.get("status") == "draft":
         raise PermissionError("AMC-001 training is not authorized by the registered configuration.")
     raise PermissionError(

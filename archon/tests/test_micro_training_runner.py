@@ -258,6 +258,11 @@ class MicroTrainingRunnerTests(unittest.TestCase):
                 authorized, seed=77, codec_name="pinned-bpe-320",
                 objective="full-next-token", split="train", max_steps=1,
             )
+        with self.assertRaisesRegex(ValueError, "between 1 and 500"):
+            execution_authorization(
+                authorized, seed=77, codec_name="pinned-bpe-320",
+                objective="full-next-token", split="train", max_steps=501,
+            )
 
     def test_interruption_precedes_any_next_optimizer_step(self) -> None:
         self.assertEqual(stop_reason(0, 500, True), "interrupted")

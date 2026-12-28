@@ -237,8 +237,12 @@ def uncertainty_gate(
     active_ids = [item["patchId"] for item in active]
     if active_ids != sorted(active_ids) or len(set(active_ids)) != len(active_ids):
         raise ContractError("active patches must be unique and sorted by patch ID")
+    if len(active) >= 16:
+        raise ContractError("candidate set exceeds the fixture patch limit")
     if proposed["patchId"] in active_ids:
         raise ContractError("candidate patch ID is already active")
+    if any(abs(item["delta"]) <= item["uDelta"] for item in active):
+        raise ContractError("active patch history contains an individually invalid patch")
     if active and (
         active[0]["wBefore"] != DEFAULT_BASE_TICKS
         or any(active[index]["wAfter"] != active[index + 1]["wBefore"] for index in range(len(active) - 1))
@@ -283,12 +287,18 @@ def create_snapshot(
     base = _safe_ticks(weight_ticks, "weightTicks")
     active = [validate_patch(item) for item in patches]
     ids = [item["patchId"] for item in active]
-    if ids != sorted(ids) or len(set(ids)) != len(ids):
+    if len(active) > 16 or ids != sorted(ids) or len(set(ids)) != len(ids):
         raise ContractError("snapshot patches must be unique and sorted")
     current = base
+    total_u = 0
     for patch in active:
         if patch["wBefore"] != current:
             raise ContractError("snapshot patch history is discontinuous")
+        if abs(patch["delta"]) <= patch["uDelta"]:
+            raise ContractError("snapshot contains a patch that fails its individual gate")
+        total_u += patch["uDelta"]
+        if total_u > DEFAULT_UNCERTAINTY_CAP_TICKS:
+            raise ContractError("snapshot cumulative uncertainty exceeds its fixture cap")
         current = patch["wAfter"]
     body: dict[str, Any] = {
         "schema": SCHEMA,
@@ -343,9 +353,15 @@ def restore_snapshot(
         if ids != sorted(ids) or len(set(ids)) != len(ids):
             raise ContractError("snapshot patch references are not canonical")
         current = immutable_base_ticks
+        total_u = 0
         for item in selected:
             if item["wBefore"] != current:
                 raise ContractError("snapshot patch history cannot be replayed")
+            if abs(item["delta"]) <= item["uDelta"]:
+                raise ContractError("snapshot contains a patch that fails its individual gate")
+            total_u += item["uDelta"]
+            if total_u > DEFAULT_UNCERTAINTY_CAP_TICKS:
+                raise ContractError("snapshot cumulative uncertainty exceeds its fixture cap")
             current = item["wAfter"]
         if snapshot["weightTicks"] != current:
             raise ContractError("snapshot weight differs from replayed patches")

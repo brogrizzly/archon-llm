@@ -116,6 +116,16 @@ changes may be carried forward; the December 24 holiday art, research archive,
 and PDF are preserved. See
 `docs/research/2026-12-27-consolidation-sprint.md` for exact source identities,
 tests, pending tasks, and remaining limits.
+The 28 December AMC hardening checkpoint adds a deliberately isolated
+Stage 05 synthetic reference for integer-tick cumulative uncertainty,
+restricted canonical hashing, hash-linked receipts, and base-derived toy
+snapshot restoration. It also closes the local editable-JSON approval path:
+the AMC runner now rejects such claims even if they are bound to a self-computed
+registration digest. This is not external identity verification. The
+environment still lacks a trusted owner verifier and independently enforced
+aggregate worker-tree memory cgroup, so the runner remains blocked. No optimizer
+steps, AMC inference, held-out reads, weight/data edits, deployment, or remote
+write occurred. See `docs/research/2026-12-28-amc-execution-hardening.md`.
 
 ## Scope and classification
 
