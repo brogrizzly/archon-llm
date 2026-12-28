@@ -668,14 +668,18 @@ const headerLayoutExpression = `(() => {
       assert.equal(disclaimerCount, 1, "The homepage must keep one consolidated research disclaimer.");
       const batteryUpdate = await evaluate(`(() => {
         const status = document.querySelector('[data-testid="home-latest-status"]');
-        const link = status?.querySelector('a[href*="#efficiency-standard"]');
+        const evidenceLink = status?.querySelector('a[href*="#december-28-evidence"]');
+        const researchLink = status?.querySelector('a[href*="#december-28-research-status"]');
         return Boolean(
-          status?.textContent.includes("Research update · 22 December 2026") &&
-          status.textContent.includes("Joules per correct answer") &&
-          link?.textContent.includes("electricity cost"),
+          status?.textContent.includes("Latest research checkpoint · 28 December 2026") &&
+          status.textContent.includes("27 December merged-main record") &&
+          status.textContent.includes("28 December draft") &&
+          status.textContent.includes("AMC-001-OF-001 remains blocked") &&
+          evidenceLink &&
+          researchLink,
         );
       })()`);
-      assert.equal(batteryUpdate, true, "The homepage must show the dated Battery is truth update and link to the worked efficiency examples.");
+      assert.equal(batteryUpdate, true, "The homepage must show the dated December 28 status and link to the full Evidence and Research records.");
     }
     if (routeName === "support") {
       await evaluate(`document.documentElement.dataset.textSize = "large"`);

@@ -21,6 +21,11 @@ import { MicroCorrectnessProposal } from '@/components/micro-correctness-proposa
 import { QuantumNeedleCheckpoint } from '@/components/quantum-needle-checkpoint';
 import { RuntimeOverheadCheckpoint } from '@/components/runtime-overhead-checkpoint';
 import { ResearchReviewArchive } from '@/components/research-review-archive';
+import {
+  DecemberEvidenceRecord,
+  DecemberResearchStatus,
+  LatestResearchCheckpoint,
+} from '@/components/december-28-research-checkpoint';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -74,7 +79,6 @@ const OfflinePhoneSlice01 = lazy(() =>
 const repo = 'https://github.com/brogrizzly/archon-llm';
 const mathReferenceUrl = `${import.meta.env.BASE_URL}math/`;
 const evidencePageUrl = `${import.meta.env.BASE_URL}evidence/`;
-const researchPageUrl = evidencePageUrl;
 const labsPageUrl = `${import.meta.env.BASE_URL}labs/`;
 const learnPageUrl = `${import.meta.env.BASE_URL}learn/`;
 const supportPageUrl = `${import.meta.env.BASE_URL}support/`;
@@ -962,9 +966,10 @@ const ablationHypotheses = [
 function ResearchPage() {
   const { language } = useAccessibilityPreferences();
   const text = siteRouteCopy[language];
+  const isResearchRoadmap = normalizeRoutePath(window.location.pathname) === "/research";
   useEffect(() => {
     const path = normalizeRoutePath(window.location.pathname);
-    setPageMetadata(path === "/research/" ? "/research/" : "/evidence/");
+    setPageMetadata(path === "/research" ? "/research/" : "/evidence/");
   }, []);
 
   return (
@@ -989,6 +994,7 @@ function ResearchPage() {
             </p>
           </section>
         ) : null}
+        {isResearchRoadmap ? <DecemberResearchStatus /> : <DecemberEvidenceRecord />}
         <ResearchReviewArchive />
         <section
           id="december-20-public-portal-consolidation-v0-2"
@@ -1075,6 +1081,8 @@ function ResearchPage() {
           <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-morgan-yellow">{text.latestCheckpoints}</h2>
             <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-28-evidence` : "#december-28-evidence"}>28 Dec · Documentation and execution status</a></li>
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-27-engineering-evidence` : "#december-27-engineering-evidence"}>27 Dec · Merged engineering and offline evidence</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-2026-research-review">24 Dec · December research review</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portal-readability-stabilization-2026-12-22">22 Dec · Evidence readability and responsive verification</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-20-public-portal-consolidation-v0-2">20 Dec · Public portal consolidation v0.2</a></li>
@@ -1093,6 +1101,8 @@ function ResearchPage() {
                 {text.allCheckpoints}
               </summary>
               <ol className="grid gap-x-5 gap-y-1 pt-2 text-sm sm:grid-cols-2">
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-28-evidence` : "#december-28-evidence"}>28 Dec · Documentation and execution status</a></li>
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-27-engineering-evidence` : "#december-27-engineering-evidence"}>27 Dec · Merged engineering and offline evidence</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-2026-research-review">24 Dec · December research review</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portal-readability-stabilization-2026-12-22">22 Dec · Evidence readability and responsive verification</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-20-public-portal-consolidation-v0-2">20 Dec · Public portal consolidation v0.2</a></li>
@@ -1835,10 +1845,10 @@ function ResearchPage() {
         >
           <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
-              15 December 2026 · consolidation checkpoint · 14 December profile follows
+              15 December 2026 · historical plan snapshot · 14 December profile follows
             </p>
             <h2 id="current-research-plan-title" className="mt-2 text-2xl font-bold sm:text-3xl">
-              Two equal tracks toward useful, verified offline inference
+              Historical plan: two tracks toward useful, verified offline inference
             </h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:items-start">
               <p className="max-w-3xl leading-7 text-morgan-muted">
@@ -1912,7 +1922,7 @@ function ResearchPage() {
               </a>
             </section>
             <div className="mt-4 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted" data-testid="current-inference-profile">
-              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Current path finding</p>
+              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Historical path finding · 15 December</p>
               <p className="mt-2">
                 The public BPE inference path does not call a ragged segment
                 reducer. Five warm runs on one host gave medians of 21.18 ms
@@ -1922,8 +1932,8 @@ function ResearchPage() {
                 19.45 ms warm, with 18.43 ms in model forward calls.
               </p>
               <p className="mt-2">
-                These are host profiles, not browser-stage, iPhone, energy, or
-                peak-memory results. Current evidence does not justify a ragged
+                These were host profiles, not browser-stage, iPhone, energy, or
+                peak-memory results. Evidence available in that snapshot did not justify a ragged
                 kernel optimization. The Amdahl explorer below uses hypothetical
                 assumptions only.
               </p>
@@ -2940,21 +2950,10 @@ function AppContent() {
             <h1 id="hero-title" className="hero-title">A language model you can inspect.</h1>
             <p className="home-positioning" data-testid="home-positioning">{presentation.positioning}</p>
             <p className="home-subtitle" data-testid="home-subtitle">{presentation.subtitle}</p>
-            <div className="portal-home-status" aria-label="Latest research status" data-testid="home-latest-status">
-              <p className="font-code text-[13px] uppercase tracking-[.14em]">Research update · 22 December 2026</p>
-              <p className="mt-1 text-sm leading-5"><strong>Battery is truth.</strong> Our proposed efficiency test counts every retry. Physical iPhone energy use and savings are still unknown.</p>
-              <details data-testid="home-efficiency-details">
-                <summary>Joules per correct answer · formula and examples</summary>
-                <p className="text-sm leading-5">Joules per correct answer = (total joules − baseline joules) ÷ tasks solved correctly.</p>
-                <a className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${mathReferenceUrl}#efficiency-standard`}>See the energy, efficiency gain and electricity cost formulas with examples</a>
-              </details>
-              <p className="mt-3 font-code text-[13px] uppercase tracking-[.14em]">Latest checkpoint · 20 December 2026</p>
-              <p className="mt-1 text-sm leading-5">Runtime-overhead work remains synthetic; AMC-001-OF-001 is proposed and unapproved. No candidate training or evaluation has run.</p>
-              <a className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${evidencePageUrl}#december-20-public-portal-consolidation-v0-2`}>Read the dated checkpoint</a>
-            </div>
+            <LatestResearchCheckpoint />
             <nav className="portal-home-actions" aria-label="Primary actions">
               <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>Try local demo</a>
-              <a className="portal-secondary-action" href={`${evidencePageUrl}#december-20-runtime-overhead`}>Read evidence</a>
+              <a className="portal-secondary-action" href={`${evidencePageUrl}#december-28-evidence`}>Read evidence</a>
             </nav>
           </section>
 
@@ -3470,19 +3469,22 @@ function AppContent() {
           </nav>
         </section>
 
-        <section
+        <details
           id="current-home-research"
           lang="en"
           className="mx-auto my-5 max-w-[1120px] scroll-mt-8 px-5 md:px-12"
-          aria-labelledby="latest-status-title"
+          aria-labelledby="earlier-home-research-summary"
           data-testid="current-home-research"
         >
-          <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7" data-testid="home-latest-status">
+          <summary id="earlier-home-research-summary" className="flex min-h-11 cursor-pointer items-center rounded-sm border border-morgan-line bg-morgan-panel px-4 py-2 font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">
+            Earlier December research notes, evidence, and artwork
+          </summary>
+          <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7" data-testid="home-historical-status">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
-              Latest status · 17 December 2026
+              Historical status snapshot · 17 December 2026
             </p>
             <h2 id="latest-status-title" className="mt-2 text-2xl font-bold sm:text-3xl">
-              Latest status
+              Earlier status summary
             </h2>
             <aside className="tuna-checkpoint mt-4" aria-labelledby="tuna-checkpoint-title" data-testid="tuna-approved-checkpoint">
               <figure className="tuna-checkpoint-art">
@@ -3498,21 +3500,21 @@ function AppContent() {
               </figure>
               <div>
                 <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">
-                  18 December 2026 · Website fixes
+                  18 December 2026 · Historical website-fix status
                 </p>
                 <h3 id="tuna-checkpoint-title" className="mt-2 text-lg font-bold">
-                  Full-site language work is in progress
+                  Full-site language work was in progress
                 </h3>
                 <p className="mt-2 leading-6 text-morgan-muted">
-                  Shared route elements now follow the selected language. Reviewed translations
-                  for the detailed Home, Evidence, Labs, and Math content are still in progress.
+                  Shared route elements followed the selected language. Reviewed translations
+                  for detailed Home, Evidence, Labs, and Math content were still in progress at that checkpoint.
                 </p>
               </div>
             </aside>
             <ul className="mt-3 space-y-2 leading-6 text-morgan-muted">
               <li><strong>17 December:</strong> 1,923/1,925 selected portfolio test executions passed; this is not unique coverage, model accuracy, or commercial readiness. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#portfolio-test-count-audit`}>Read the audit</a>.</li>
               <li><strong>16 December:</strong> public BPE diagnostic answer accuracy was 0/100, with 77/100 raw-output agreement; these are distinct measures. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#december-16-correctness-audit`}>Read the correctness record</a>.</li>
-              <li><strong>15 December:</strong> host medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) do not establish a meaningful speedup; the 55-checkpoint queue remains locked. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#current-research-plan`}>Read the current plan</a>.</li>
+              <li><strong>15 December:</strong> host medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) did not establish a meaningful speedup; the 55-checkpoint queue remained locked. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#current-research-plan`}>Read the 15 December plan snapshot</a>.</li>
               <li><strong>13 December:</strong> the frozen 11-seed validation record remains 395/528 exact, 132/264 pairs, and 2 numeric unknown outputs; it is not a fresh test. <a className="text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#december-13-validation`}>Open the dated baseline</a>.</li>
             </ul>
             <p className="mt-3 text-sm leading-6 text-morgan-muted">
@@ -3523,7 +3525,7 @@ function AppContent() {
               <strong>Historical baseline · 4 December 2026:</strong> 19/20 raw BPE completions agreed; agreement is not correctness. <a className="text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#historical-baseline`}>Review the full comparison</a>.
             </p>
             <p className="mt-3 text-sm leading-6 text-morgan-muted">
-              Physical iPhone validation is pending. Energy remains unmeasured.
+              Physical iPhone/Safari behavior, VoiceOver, energy, battery, and thermal measurements remain unknown.
             </p>
           </div>
           <details className="mt-3 rounded-sm border border-morgan-line bg-morgan-panel px-4 py-2">
@@ -3533,10 +3535,10 @@ function AppContent() {
             <div className="pt-3">
           <div className="rounded-sm border border-morgan-cyan/60 bg-morgan-panel p-5 sm:p-7">
             <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
-              Current research update · 16 December 2026
+              Historical research update · 16 December 2026
             </p>
             <h2 id="current-home-research-title" className="mt-2 text-2xl font-bold sm:text-3xl">
-              Current model drift and research checkpoint
+              Historical model drift and research checkpoint
             </h2>
             <div className="mt-2 grid gap-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:items-start">
               <p className="max-w-3xl leading-7 text-morgan-muted">
@@ -3557,8 +3559,8 @@ function AppContent() {
                 <figcaption>December update artwork</figcaption>
               </figure>
             </div>
-            <div className="mt-4 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted" data-testid="current-inference-profile">
-              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Current path finding</p>
+            <div className="mt-4 border border-morgan-line bg-morgan-page p-4 text-sm leading-6 text-morgan-muted" data-testid="historical-inference-profile">
+              <p className="font-code text-xs uppercase tracking-[.12em] text-morgan-yellow">Historical path finding · 16 December</p>
               <p className="mt-2" data-testid="december-16-host-drift-summary">
                 16 December host reproduction: 77/100 complete F32 and
                 INT8-stored token sequences matched, while 23 changed. Exact
@@ -3576,7 +3578,7 @@ function AppContent() {
               </p>
               <p className="mt-2">
                 These are host profiles, not browser-stage, iPhone, energy,
-                or peak-memory results. Current evidence does not justify a
+                or peak-memory results. Evidence available in that snapshot did not justify a
                 ragged kernel optimization. The Amdahl explorer uses
                 hypothetical assumptions only.
               </p>
@@ -3804,7 +3806,7 @@ function AppContent() {
               not run.
             </p>
             <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-              <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#current-research-plan`}>Read the current research plan and evidence</a>
+              <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#current-research-plan`}>Read the 15 December research-plan snapshot and evidence</a>
               <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${evidencePageUrl}#ablation-engine-2026-12-14`}>Read the 14 December Ablation Engine draft</a>
               <a className="min-h-11 text-morgan-cyan underline underline-offset-4" href={`${labsPageUrl}#device-study`}>Open the D001 iPhone notebook</a>
             </p>
@@ -3847,7 +3849,7 @@ function AppContent() {
             </section>
             </div>
           </details>
-        </section>
+        </details>
 
         <details className="mx-auto my-3 max-w-[1120px] px-5 md:px-12">
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-morgan-cyan underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-morgan-yellow">

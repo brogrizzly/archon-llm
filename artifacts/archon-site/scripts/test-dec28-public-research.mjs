@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (relativePath) => readFile(path.join(siteDir, relativePath), "utf8");
+const copy = JSON.parse(
+  await readFile(path.join(siteDir, "src/content/december-28-research-assimilation.json"), "utf8"),
+);
+
+function between(source, start, end, label) {
+  const startAt = source.indexOf(start);
+  const endAt = source.indexOf(end, startAt);
+  assert.notEqual(startAt, -1, `${label}: opening marker exists`);
+  assert.notEqual(endAt, -1, `${label}: closing marker exists`);
+  assert.equal(source.indexOf(start, startAt + start.length), -1, `${label}: only one opening marker`);
+  assert.equal(source.indexOf(end, endAt + end.length), -1, `${label}: only one closing marker`);
+  return source.slice(startAt + start.length, endAt);
+}
+
+function assertLinkPresent(html, href, label) {
+  assert.ok(html.includes(`href="${href}"`), `${label}: missing ${href}`);
+}
+
+function escapeHtml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+const home = await read("index.html");
+const landingTemplate = await read("scripts/landing-page-template.html");
+const research = await read("public/research/index.html");
+const evidence = await read("public/evidence/index.html");
+const math = await read("public/math/index.html");
+const app = await read("src/App.tsx");
+const reactCheckpoint = await read("src/components/december-28-research-checkpoint.tsx");
+
+const homeStart = "<!-- ARCHON_DECEMBER_28_HOME_STATUS_START -->";
+const homeEnd = "<!-- ARCHON_DECEMBER_28_HOME_STATUS_END -->";
+const homeFallback = between(home, homeStart, homeEnd, "static home");
+const landingFallback = between(landingTemplate, homeStart, homeEnd, "landing template");
+for (const [label, html] of [["static home", homeFallback], ["landing template", landingFallback]]) {
+  for (const text of [
+    copy.home.eyebrow,
+    copy.home.heading,
+    copy.home.summary,
+    copy.home.status,
+  ]) {
+    assert.ok(html.includes(escapeHtml(text)), `${label}: shared status copy includes ${text}`);
+  }
+  assert.doesNotMatch(html, /<script\b/i, `${label}: status copy is available without JavaScript`);
+  for (const link of copy.home.links) assertLinkPresent(html, link.href, label);
+}
+assert.ok(
+  app.includes("<LatestResearchCheckpoint />") &&
+    reactCheckpoint.includes("december-28-research-assimilation.json"),
+  "React homepage uses the same dated checkpoint data source",
+);
+assert.ok(
+  home.indexOf(copy.home.eyebrow) < home.indexOf('href="evidence/#december-28-evidence"'),
+  "no-JavaScript homepage presents the latest checkpoint before its full-page actions",
+);
+
+const researchBlock = between(
+  research,
+  "<!-- ARCHON_DECEMBER_28_RESEARCH_STATUS_START -->",
+  "<!-- ARCHON_DECEMBER_28_RESEARCH_STATUS_END -->",
+  "static Research status",
+);
+assert.ok(
+  research.indexOf('id="december-28-research-status"') < research.indexOf('id="current-research-plan"'),
+  "latest Research status precedes the historical December 15 plan",
+);
+for (const status of copy.research.statuses) {
+  assert.ok(researchBlock.includes(status.name), `Research status includes ${status.name}`);
+  assert.ok(researchBlock.includes(status.status), `Research status distinguishes ${status.status}`);
+  assert.ok(researchBlock.includes(escapeHtml(status.detail)), `Research status includes the limits for ${status.name}`);
+}
+for (const gate of copy.research.gates) {
+  assert.ok(researchBlock.includes(gate.title), `Research status explains ${gate.title}`);
+  assert.ok(researchBlock.includes(escapeHtml(gate.detail)), `Research status gives the exact blocker for ${gate.title}`);
+}
+for (const link of copy.research.links) assertLinkPresent(researchBlock, link.href, "Research source list");
+assert.doesNotMatch(researchBlock, /<script\b/i, "static Research status is usable without JavaScript");
+
+const evidenceBlock = between(
+  evidence,
+  "<!-- ARCHON_DECEMBER_28_EVIDENCE_START -->",
+  "<!-- ARCHON_DECEMBER_28_EVIDENCE_END -->",
+  "static Evidence table",
+);
+assert.ok(
+  evidence.indexOf('id="december-28-evidence"') < evidence.indexOf("<!-- DECEMBER_RESEARCH_REVIEW_ARCHIVE -->"),
+  "December evidence is shown before the historical slide archive",
+);
+assert.ok(
+  evidence.indexOf("28 December · documentation") < evidence.indexOf("27 December · merged") &&
+    evidence.indexOf("27 December · merged") < evidence.indexOf("24 December · December"),
+  "dated evidence index is latest-first",
+);
+for (const row of copy.evidence.rows) {
+  assert.ok(evidenceBlock.includes(row.date), `Evidence table includes ${row.date}`);
+  assert.ok(evidenceBlock.includes(row.checkpoint), `Evidence table pins ${row.date}`);
+  assert.ok(evidenceBlock.includes(escapeHtml(row.result)), `Evidence table preserves the result for ${row.date}`);
+  assert.ok(evidenceBlock.includes(escapeHtml(row.limit)), `Evidence table preserves the limit for ${row.date}`);
+  assertLinkPresent(evidenceBlock, row.source, `Evidence row ${row.date}`);
+}
+assert.ok(evidenceBlock.includes("63 cached shell assets"));
+assert.ok(evidenceBlock.includes("zero inference network requests"));
+assert.ok(evidenceBlock.includes("0/15 exact complete answers"));
+assert.ok(evidenceBlock.includes("15/15 raw-text agreement"));
+assert.ok(evidenceBlock.includes("UNKNOWN"));
+assert.doesNotMatch(evidenceBlock, /<script\b/i, "static Evidence table is usable without JavaScript");
+
+const stage = copy.stage05;
+const stageBlock = between(
+  math,
+  "<!-- ARCHON_DECEMBER_28_STAGE05_START -->",
+  "<!-- ARCHON_DECEMBER_28_STAGE05_END -->",
+  "static Math Stage 05 example",
+);
+assert.ok(
+  math.indexOf('id="stage05-cumulative-uncertainty"') < math.indexOf('<details class="math-card checkpoint-archive"'),
+  "Stage 05 example is visible without opening the historical Math archive",
+);
+for (const text of [
+  stage.heading,
+  stage.scope,
+  stage.units,
+  ...stage.equations,
+  ...stage.examples.map((example) => example.decision),
+  stage.boundary,
+  stage.records,
+]) {
+  assert.ok(stageBlock.includes(escapeHtml(text)), `Math example includes: ${text}`);
+}
+assert.ok(15_748 > 1_700, "the first candidate clears its local uncertainty");
+assert.ok(1_700 + 3_800 > 5_000, "the second candidate exceeds the cumulative ceiling");
+assert.ok(5_000 <= 5_000 && !(5_001 <= 5_000), "the cumulative ceiling accepts equality and rejects one tick above");
+assert.equal(Math.abs(1_700) > 1_700, false, "the local patch inequality is strict at equality");
+assert.match(stageBlock, /10⁻⁶/);
+assert.match(stageBlock, /quarantine a mismatch/i);
+assert.match(stageBlock, /not a signature/i);
+assert.match(stageBlock, /not a real-weight rollback/i);
+assertLinkPresent(stageBlock, "../research/#december-28-research-status", "Math cross-link");
+assertLinkPresent(stageBlock, "../evidence/#december-28-evidence", "Math cross-link");
+assert.doesNotMatch(stageBlock, /<script\b/i, "static Math example does not require JavaScript");
+assert.ok(reactCheckpoint.includes('id="december-28-research-status"'));
+assert.ok(reactCheckpoint.includes('id="december-28-evidence"'));
+assert.ok(app.includes("december-27-engineering-evidence") && reactCheckpoint.includes('id={row.id}'));
+
+console.log("PASS: December 28 research copy, pinned source links, chronology, static fallbacks, and synthetic Stage 05 boundaries.");

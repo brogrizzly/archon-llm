@@ -1067,6 +1067,17 @@ html :is(#route-reading, .static-reader) .runtime-note {
   color: var(--portal-ink);
 }
 
+.portal-home-hero .portal-home-status > p + p {
+  margin-block-start: 0.3rem;
+}
+
+.portal-home-hero .portal-home-status > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  margin-block-start: 0.25rem;
+}
+
 .portal-home-hero .portal-home-status a {
   color: var(--portal-link) !important;
 }

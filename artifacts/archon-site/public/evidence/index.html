@@ -126,6 +126,8 @@
       <nav class="panel" aria-label="Latest dated evidence">
         <strong>Latest evidence · newest first</strong>
         <ol class="grid">
+          <li><a href="#december-28-evidence">28 December · documentation, execution gates, and evidence status</a></li>
+          <li><a href="#december-27-engineering-evidence">27 December · merged engineering and offline evidence</a></li>
           <li><a href="#december-2026-research-review">24 December · December 2026 Research Review</a></li>
           <li><a href="#portal-readability-stabilization-2026-12-22">22 December · Evidence readability and responsive verification</a></li>
           <li><a href="#accessibility-design-system-2026-12-21">21 December · shared accessibility and theme corrections</a></li>
@@ -143,6 +145,22 @@
           <li><a href="#december-13-validation">13 December · frozen 11-seed validation</a></li>
         </ol>
       </nav>
+      <!-- ARCHON_DECEMBER_28_EVIDENCE_START -->
+<section id="december-28-evidence" class="panel" aria-labelledby="december-28-evidence-title">
+<p class="kicker">28 December 2026 · dated evidence</p>
+<h2 id="december-28-evidence-title">December 27–28 evidence and explicit limits</h2>
+<p>This record keeps the merged engineering baseline separate from the hardening draft. It does not validate the draft with the earlier website/PWA checks.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="December 27 and 28 evidence table">
+<table><caption>Latest first. Build, browser, offline, and synthetic-reference results remain distinct; draft mechanics are not validated by the merged-main site checks.</caption><thead><tr><th scope="col">Date and source</th><th scope="col">Recorded result</th><th scope="col">Limit</th></tr></thead><tbody><tr><th scope="row">28 Dec · current main<br><code>ca302197606d422f65ce493f82c2e92b3a1fe966</code><br><a href="https://github.com/brogrizzly/archon-llm/tree/ca302197606d422f65ce493f82c2e92b3a1fe966">Open source</a></th><td>Documentation-only correction; the preview was rebuilt.</td><td>The PWA suite was not rerun after this docs-only correction.</td></tr>
+<tr><th scope="row">28 Dec · draft PR #12<br><code>Code checkpoint 71275b7c41d5dab28ec7e6b06c368cc3120bd664; PR head 97899b1aa639ee6738c2ac76e8aaf68f6f4ee488</code><br><a href="https://github.com/brogrizzly/archon-llm/pull/12">Open source</a></th><td>36 focused Python tests: 13 Stage 05, 13 accounting, 9 preregistration/authorization, and 1 runner-authorization test; 10 toy TypeScript rollback tests; syntax and diff checks. Typecheck passed before the final Python-only diff.</td><td>The managed full suite was pre-hardening, not final validation. Its generic synthetic pilot tests used their own synthetic test partition, not AMC&#39;s final holdout. Preview archive generation had an unconfirmed slide-07 ENOENT; PWA was not rerun on 28 Dec.</td></tr>
+<tr id="december-27-engineering-evidence"><th scope="row">27 Dec · merged-main engineering build<br><code>759fd2e17fc6bf7c79d88c500908204ef8a7dae6</code><br><a href="https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-consolidation-sprint.md">Open source</a></th><td>21 Anchor tests, 130 inference tests, 18 site/contract scripts, and 201 Python tests. A 28-check, seven-route browser pass covered JavaScript on/off plus landscape. The offline run used 63 cached shell assets and explicitly saved weights, with zero inference network requests.</td><td>These checks validate the recorded merged-main engineering baseline only; they do not validate the separate draft PR&#39;s final code or authorize AMC execution.</td></tr>
+<tr><th scope="row">27 Dec · Efficiency Lab regression<br><code>15 paired diagnostic cases per stored variant</code><br><a href="https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-consolidation-sprint.md">Open source</a></th><td>F32 and INT8-stored each had 0/15 exact complete answers and 15/15 raw-text agreement. Each had 3/15 EOS-complete and 12/15 partial outputs. Headless medians were 20.00 ms and 30.60 ms respectively.</td><td>Agreement is not correctness; INT8-stored weights use floating-point computation. No energy, correctness, or native-INT8 efficiency result follows from these measurements.</td></tr>
+<tr><th scope="row">16–13 Dec · historical baselines<br><code>Separate protocols; not a pooled score</code><br><a href="https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-consolidation-sprint.md">Open source</a></th><td>The 16 Dec diagnostic recorded 0/100 exact answers and 77/100 raw-output agreement. Separately, the frozen 11-seed validation record reports 395/528 exact answers.</td><td>These are different datasets, protocols, and measures. The old 4, 12, 13, 14, and 24 Dec evidence and original archive remain historical and unchanged.</td></tr></tbody></table>
+</div>
+<p>Physical iPhone/Safari behavior, VoiceOver, energy in joules, battery use, and thermal behavior remain UNKNOWN. No AMC optimizer steps or inference calls occurred; the final holdout stayed untouched. No seed activation, parameter scaling, 26,400-step continuation, or training authorization occurred.</p>
+<nav aria-label="Related research and Math pages"><a href="../research/#december-28-research-status">Open the Research status</a> · <a href="../math/#stage05-cumulative-uncertainty">Open the static Math example</a></nav>
+</section>
+<!-- ARCHON_DECEMBER_28_EVIDENCE_END -->
       <!-- DECEMBER_RESEARCH_REVIEW_ARCHIVE -->
       <section id="december-2026-research-review" class="panel" aria-labelledby="december-2026-research-review-title">
         <p class="kicker">24 December 2026 · Eight-slide research archive</p>
@@ -154,6 +172,8 @@
         <summary>All dated checkpoints · newest first</summary>
         <nav aria-label="Dated checkpoints, newest first">
           <ol class="grid">
+            <li><a href="#december-28-evidence">28 December · documentation, execution gates, and evidence status</a></li>
+            <li><a href="#december-27-engineering-evidence">27 December · merged engineering and offline evidence</a></li>
             <li><a href="#december-2026-research-review">24 December · December 2026 Research Review</a></li>
             <li><a href="#portal-readability-stabilization-2026-12-22">22 December · Evidence readability and responsive verification</a></li>
             <li><a href="#accessibility-design-system-2026-12-21">21 December · shared accessibility and theme corrections</a></li>
@@ -451,7 +471,7 @@
             <p><strong>55-checkpoint queue:</strong> locked.</p>
           </div>
         </details>
-        <p><a href="#december-16-correctness-audit">December 16 correctness evidence</a> · <a href="#current-research-plan">Current research plan</a> · <a href="../math/#math-tools">Math tools</a>.</p>
+        <p><a href="#december-16-correctness-audit">December 16 correctness evidence</a> · <a href="#current-research-plan">15 December plan snapshot</a> · <a href="../math/#math-tools">Math tools</a>.</p>
       </section>
       <section id="archon-micro-correctness-tuning-2026-12-19" class="panel" aria-labelledby="archon-micro-correctness-title">
         <p class="kicker">19 December 2026 · proposed research · not preregistered or run</p>
@@ -708,8 +728,8 @@
         <p class="notice">WebGPU code contains WGSL projection shaders, but this browser had no WebGPU adapter: no shader pipeline compiled, no GPU dispatch occurred, and no GPU inference or parity result is claimed.</p>
       </section>
       <section id="current-research-plan" class="panel" aria-labelledby="current-research-plan-title" data-testid="current-research-plan-static">
-        <p class="kicker">15 December 2026 · consolidation checkpoint · research plan follows</p>
-        <h2 id="current-research-plan-title">Two equal tracks toward useful, verified offline inference</h2>
+        <p class="kicker">15 December 2026 · historical research-plan snapshot</p>
+        <h2 id="current-research-plan-title">Historical plan: two tracks toward useful, verified offline inference</h2>
         <div class="current-update-intro">
           <p>Learning quality and computation efficiency are both required. These task-limited results and proposed studies do not establish general model capability, safety, energy efficiency, or physical-phone validation.</p>
           <figure class="december-update-figure">
@@ -725,13 +745,13 @@
           <p>D001 is a user-run iPhone protocol, not a result: compare matched offline F32 / INT8-stored workloads; record repeated cold and warm trials; keep output agreement separate from accuracy; leave memory blank unless observable. Elapsed time and battery are proxies, never joules.</p>
           <p>The five-seed hybrid plan remains proposed, held-out data stays isolated, and the 55-checkpoint / 26,400-step queue stays locked. The counted 2,013,399,040-parameter model is untrained; theoretical weight-only sizes are 8,053,596,160 bytes at F32 and 2,013,399,040 bytes at one byte per parameter—not artifact size or actual memory.</p>
           <p>The device goal remains local inference after explicit weight loading and hash verification, with clear interruption and recovery behavior and no silent cloud fallback. A model can propose; MathCore and ProofGate validate only their specified roles; a trusted human must authorize the exact change before a Ledger commit. This browser prototype does not prove the full production path.</p>
-          <p><a href="../labs/#device-study">Open the D001 protocol and manual recorder</a> · <a href="./#current-research-plan">Read the full current research plan</a></p>
+          <p><a href="../labs/#device-study">Open the D001 protocol and manual recorder</a> · <a href="./#current-research-plan">Read the 15 December plan snapshot</a></p>
         </section>
         <section class="panel" aria-labelledby="current-inference-profile-title">
-          <p class="kicker">Current path finding</p>
+          <p class="kicker">Historical path finding · 15 December</p>
           <h3 id="current-inference-profile-title">Profile before optimizing</h3>
           <p>The public BPE inference path does not call a ragged segment reducer. Five warm runs on one host gave medians of 21.18 ms (F32) and 20.44 ms (INT8-stored); the 0.74 ms difference is not evidence of a meaningful speedup, and the five repeats provide no uncertainty estimate. The independent Python path measured 19.45 ms warm, with 18.43 ms in model forward calls.</p>
-          <p>These are host profiles, not browser-stage, iPhone, energy, or peak-memory results. Current evidence does not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
+          <p>These were host profiles, not browser-stage, iPhone, energy, or peak-memory results. Evidence available in that 15 December snapshot did not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
           <p><a href="../#efficiency-of-intelligence">Open the hypothetical Amdahl explorer</a></p>
         </section>
         <section id="ablation-engine-2026-12-14" class="panel" aria-labelledby="ablation-engine-title-static" data-testid="ablation-engine-static">

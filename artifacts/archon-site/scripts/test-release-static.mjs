@@ -176,11 +176,13 @@ assert.match(homepageHtml, /id="learn-journey"/);
 assert.match(homepageHtml, /id="two-tests-two-jobs"/);
 assert.match(homepageHtml, /id="use-archon"/);
 assert.match(homepageHtml, /href="support\/#support-the-project"/);
-assert.match(homepageHtml, /RESEARCH UPDATE · 22 DECEMBER 2026/);
-assert.match(homepageHtml, /Joules per correct answer = \(total joules − baseline joules\) ÷ tasks solved correctly\./);
-assert.match(homepageHtml, /href="math\/#efficiency-standard"/);
-assert.match(appSource, /Research update · 22 December 2026/);
-assert.match(appSource, /#efficiency-standard/);
+assert.match(homepageHtml, /Latest research checkpoint · 28 December 2026/);
+assert.match(homepageHtml, /AMC-001-OF-001 remains blocked/);
+assert.match(homepageHtml, /href="evidence\/#december-28-evidence"/);
+assert.match(homepageHtml, /href="research\/#december-28-research-status"/);
+assert.match(appSource, /<LatestResearchCheckpoint \/>/);
+assert.match(math, /Joules per correct answer = \(total joules − baseline joules\) ÷ correctly solved tasks\./);
+assert.match(math, /href="#efficiency-standard"/);
 assert.match(homepageHtml, /id="home-research-art" class="home-research-art"/);
 assert.match(homepageHtml, /assets\/archon-december-research-snapshot\.webp/);
 assert.match(appSource, /id="home-research-art" className="home-research-art"/);
@@ -271,7 +273,7 @@ for (const [label, html] of [
   ["static Evidence route", evidence],
   ["static Research route", research],
 ]) {
-  assert.match(html, /15 December 2026 · consolidation checkpoint · research plan follows/);
+  assert.match(html, /15 December 2026 · historical research-plan snapshot/);
   assert.match(html, /does not call a ragged segment reducer/);
   assert.match(html, /Five warm runs on one host gave medians of 21\.18 ms \(F32\) and 20\.44 ms \(INT8-stored\)/);
   assert.match(html, /five repeats provide no uncertainty estimate/);

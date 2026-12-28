@@ -320,37 +320,43 @@
       <a href="https://github.com/brogrizzly/archon-llm">Open the public project repository</a>
     </nav>
   </section>
-  <section id="current-home-research" class="static-panel" lang="en" aria-labelledby="latest-status-title">
-    <p class="static-kicker">Latest status · 17 December 2026</p>
-    <h2 id="latest-status-title">Latest status</h2>
-    <aside class="tuna-checkpoint" aria-labelledby="tuna-checkpoint-title-static" data-testid="tuna-approved-checkpoint-static">
-      <figure class="tuna-checkpoint-art">
-        <img src="/assets/tuna-approved-website-checkpoint.png" alt="Pixel-art cat and flower with the words “Tuna Approved”." width="1536" height="1024" loading="lazy" decoding="async">
-        <figcaption>Tuna approved for today’s website-fixes checkpoint.</figcaption>
-      </figure>
-      <div>
-        <p class="static-kicker">18 December 2026 · Website fixes</p>
-        <h3 id="tuna-checkpoint-title-static">Full-site language work is in progress</h3>
-        <p>Shared route elements now follow the selected language. Reviewed translations for the detailed Home, Evidence, Labs, and Math content are still in progress.</p>
-      </div>
-    </aside>
-    <ul>
-      <li><strong>17 December:</strong> 1,923/1,925 selected portfolio test executions passed; this is not unique coverage, model accuracy, or commercial readiness. <a href="/evidence/#portfolio-test-count-audit">Read the audit</a>.</li>
-      <li><strong>16 December:</strong> public BPE diagnostic answer accuracy was 0/100, with 77/100 raw-output agreement; these are distinct measures. <a href="/evidence/#december-16-correctness-audit">Read the correctness record</a>.</li>
-      <li><strong>15 December:</strong> host medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) do not establish a meaningful speedup; the 55-checkpoint queue remains locked. <a href="/evidence/#current-research-plan">Read the current plan</a>.</li>
-      <li><strong>13 December:</strong> the frozen 11-seed validation record remains 395/528 exact, 132/264 pairs, and 2 numeric unknown outputs; it is not a fresh test. <a href="/evidence/#december-13-validation">Open the dated baseline</a>.</li>
-    </ul>
-    <p id="static-evidence"><strong>Historical baseline · 4 December 2026:</strong> 19/20 raw BPE completions agreed; agreement is not correctness. <a href="/labs/#historical-baseline">Review the full comparison</a>.</p>
-    <p>These runs measure neither unique test coverage nor model accuracy, and do not establish commercial readiness.</p>
-    <p>Physical iPhone validation is pending. Energy remains unmeasured.</p>
-    <p>These runs measure neither unique test coverage nor model accuracy, and do not establish commercial readiness.</p>
-    <p><a href="/evidence/#portfolio-test-count-audit">17 December audit</a> · <a href="/evidence/#december-16-correctness-audit">16 December correctness record</a> · <a href="/evidence/#current-research-plan">15 December research plan</a></p>
+  <section id="current-home-research" class="static-panel" lang="en" aria-label="Earlier December research archive">
+    <div class="portal-home-status" aria-label="Latest research checkpoint">
+      <!-- ARCHON_DECEMBER_28_HOME_STATUS_START -->
+<p class="home-kicker">Latest research checkpoint · 28 December 2026</p>
+<p><strong>Verified engineering and proposed mechanics stay distinct.</strong> The 27 December merged-main record covers engineering, browser, and offline checks. The 28 December draft documents isolated synthetic Stage 05 reference mechanics; it is not a completed engine.</p>
+<p>AMC-001-OF-001 remains blocked; AMC-002 and Stage 05 v0.2 remain proposed and unrun as full research. No AMC optimizer steps, inference calls, or final-holdout access occurred.</p>
+<nav aria-label="Latest research checkpoint links"><a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="evidence/#december-28-evidence">Read the Evidence checkpoint</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="research/#december-28-research-status">Read the Research status</a></nav>
+<!-- ARCHON_DECEMBER_28_HOME_STATUS_END -->
+    </div>
+    <details class="latest-status-details">
+      <summary>Earlier homepage snapshots · 18 December and before</summary>
+      <aside class="tuna-checkpoint" aria-labelledby="tuna-checkpoint-title-static" data-testid="tuna-approved-checkpoint-static">
+        <figure class="tuna-checkpoint-art">
+          <img src="/assets/tuna-approved-website-checkpoint.png" alt="Pixel-art cat and flower with the words “Tuna Approved”." width="1536" height="1024" loading="lazy" decoding="async">
+          <figcaption>Tuna approved for the 18 December website-fixes checkpoint.</figcaption>
+        </figure>
+        <div>
+          <p class="static-kicker">18 December 2026 · historical website-fix status</p>
+          <h3 id="tuna-checkpoint-title-static">Full-site language work was in progress</h3>
+          <p>Shared route elements followed the selected language. Reviewed translations for the detailed Home, Evidence, Labs, and Math content were still in progress at that checkpoint.</p>
+        </div>
+      </aside>
+      <ul>
+        <li><strong>17 December:</strong> 1,923/1,925 selected portfolio test executions passed; this is not unique coverage, model accuracy, or commercial readiness. <a href="/evidence/#portfolio-test-count-audit">Read the audit</a>.</li>
+        <li><strong>16 December:</strong> public BPE diagnostic answer accuracy was 0/100, with 77/100 raw-output agreement; these are distinct measures. <a href="/evidence/#december-16-correctness-audit">Read the correctness record</a>.</li>
+        <li><strong>15 December:</strong> host medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) did not establish a meaningful speedup; the 55-checkpoint queue remained locked. <a href="/evidence/#current-research-plan">Read the 15 December plan snapshot</a>.</li>
+        <li><strong>13 December:</strong> the frozen 11-seed validation record remains 395/528 exact, 132/264 pairs, and 2 numeric unknown outputs; it is not a fresh test. <a href="/evidence/#december-13-validation">Open the dated baseline</a>.</li>
+      </ul>
+      <p id="static-evidence"><strong>Historical baseline · 4 December 2026:</strong> 19/20 raw BPE completions agreed; agreement is not correctness. <a href="/labs/#historical-baseline">Review the full comparison</a>.</p>
+    </details>
     <details class="latest-status-details">
       <summary>Expand full December research notes and infographics</summary>
       <div>
   <section id="current-home-research-detail" class="static-panel" lang="en" aria-labelledby="current-home-research-detail-title">
-    <p class="static-kicker">Current research update · 16 December 2026</p>
-    <h2 id="current-home-research-title">Current model drift and research checkpoint</h2>
+    <p class="static-kicker">Historical research update · 16 December 2026</p>
+    <h2 id="current-home-research-title">Historical model drift and research checkpoint</h2>
     <div class="current-update-intro">
       <p class="static-lead">Learning quality and efficient computation are equally necessary. The 11-seed report is validation-only; the ragged result is a reconstructed CPU reference. No physical-device energy or performance result is available.</p>
       <figure class="december-update-figure">
@@ -365,14 +371,14 @@
       <p>Five-run host warm medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) differ by 0.74 ms, not evidence of a meaningful speedup; five repeats provide no uncertainty estimate. Public BPE inference does not call the ragged reducer, so ragged, SIMD, and WebGPU optimization stays deferred until profiling establishes relevance.</p>
       <p>D001 is a user-run iPhone protocol, not a result: compare matched offline F32 / INT8-stored workloads; record repeated cold and warm trials; keep output agreement separate from accuracy; leave memory blank unless observable. Elapsed time and battery are proxies, never joules.</p>
       <p>The five-seed hybrid plan remains proposed, held-out data stays isolated, and the 55-checkpoint / 26,400-step queue stays locked. The counted 2,013,399,040-parameter model is untrained; theoretical weight-only sizes are 8,053,596,160 bytes at F32 and 2,013,399,040 bytes at one byte per parameter—not artifact size or actual memory.</p>
-      <p><a href="/labs/#device-study">Open the D001 protocol and manual recorder</a> · <a href="/evidence/#current-research-plan">Read the current research plan</a></p>
+      <p><a href="/labs/#device-study">Open the D001 protocol and manual recorder</a> · <a href="/evidence/#current-research-plan">Read the 15 December plan snapshot</a></p>
     </section>
     <section class="static-panel" aria-labelledby="current-inference-profile-title">
-      <p class="static-kicker">Current path finding</p>
+      <p class="static-kicker">Historical path finding · 16 December</p>
       <h3 id="current-inference-profile-title">Profile before optimizing</h3>
         <p>16 December host reproduction: 77/100 complete F32 and INT8-stored token sequences matched, while 23 changed. Exact fixture-answer scoring was 0/100 for both variants and for a bounded block-only INT8 intervention. This is diagnostic synthetic validation, not an untouched final test.</p>
       <p>The public BPE inference path does not call a ragged segment reducer. Five warm runs on one host gave medians of 21.18 ms (F32) and 20.44 ms (INT8-stored); the 0.74 ms difference is not evidence of a meaningful speedup, and the five repeats provide no uncertainty estimate. The independent Python path measured 19.45 ms warm, with 18.43 ms in model forward calls.</p>
-      <p>These are host profiles, not browser-stage, iPhone, energy, or peak-memory results. Current evidence does not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
+      <p>These were host profiles, not browser-stage, iPhone, energy, or peak-memory results. Evidence available in that 16 December snapshot did not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
       <p><a href="/#efficiency-of-intelligence">Open the hypothetical Amdahl explorer</a></p>
     </section>
     <div class="static-grid">
@@ -468,7 +474,7 @@
       </div>
     </section>
     <p>Ablation Engine v0.1 is a research schema only: H001–H005 remain untested, and ABL-0001 is unregistered, unauthorized, and not run.</p>
-    <p><a href="/evidence/#current-research-plan">Read the current research plan and evidence</a> · <a href="/evidence/#ablation-engine-2026-12-14">Read the 14 December Ablation Engine draft</a> · <a href="/labs/#device-study">Open the D001 iPhone notebook</a></p>
+    <p><a href="/evidence/#current-research-plan">Read the 15 December research-plan snapshot and evidence</a> · <a href="/evidence/#ablation-engine-2026-12-14">Read the 14 December Ablation Engine draft</a> · <a href="/labs/#device-study">Open the D001 iPhone notebook</a></p>
   </section>
   <section class="static-panel" aria-labelledby="static-evidence-title">
     <p class="static-kicker">Historical results · host computer, not iPhone</p>

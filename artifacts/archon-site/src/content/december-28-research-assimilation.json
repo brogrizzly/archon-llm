@@ -1,0 +1,185 @@
+{
+  "version": "2026-12-28-v1",
+  "home": {
+    "eyebrow": "Latest research checkpoint · 28 December 2026",
+    "heading": "Verified engineering and proposed mechanics stay distinct",
+    "summary": "The 27 December merged-main record covers engineering, browser, and offline checks. The 28 December draft documents isolated synthetic Stage 05 reference mechanics; it is not a completed engine.",
+    "status": "AMC-001-OF-001 remains blocked; AMC-002 and Stage 05 v0.2 remain proposed and unrun as full research. No AMC optimizer steps, inference calls, or final-holdout access occurred.",
+    "links": [
+      {
+        "label": "Read the Evidence checkpoint",
+        "href": "evidence/#december-28-evidence"
+      },
+      {
+        "label": "Read the Research status",
+        "href": "research/#december-28-research-status"
+      }
+    ]
+  },
+  "research": {
+    "heading": "December 27–28 status: engineering verified, research still gated",
+    "intro": "The 27 December consolidation is merged engineering evidence. The 28 December hardening work is an open draft PR and synthetic reference mechanics only; neither changes model weights nor authorizes execution.",
+    "statuses": [
+      {
+        "name": "AMC-001-OF-001",
+        "status": "Proposed; blocked; not run.",
+        "detail": "The exact canonical registration remains proposed and unapproved. No seed was activated, no optimizer step or inference ran, and the final holdout was not accessed."
+      },
+      {
+        "name": "AMC-002",
+        "status": "Proposed; unrun.",
+        "detail": "The correctness-first hybrid byte-learning proposal has no authorized experiment or result."
+      },
+      {
+        "name": "Stage 05 v0.2",
+        "status": "Proposed; incomplete.",
+        "detail": "An isolated synthetic reference and contract tests exist in draft PR #12. The full engine and model/Lab integration do not."
+      }
+    ],
+    "gateHeading": "Why execution remains blocked",
+    "gates": [
+      {
+        "title": "Trusted, exact-registration authorization",
+        "detail": "Editable local JSON is not owner authentication. No independent external verifier is available to authenticate the owner and bind a one-use approval to the exact canonical registration and limits."
+      },
+      {
+        "title": "Enforced aggregate worker-tree containment",
+        "detail": "A read-only capability probe does not enforce resource limits. No delegated per-run OS cgroup currently contains the complete worker process tree under an independently verified aggregate cap."
+      },
+      {
+        "title": "Accounting is not an enforcement boundary",
+        "detail": "The SQLite reservation/accounting prototype is not integrated as an OS resource boundary. An unresolved reservation fails closed; it cannot be treated as proof that execution stayed within limits."
+      }
+    ],
+    "links": [
+      {
+        "label": "27 Dec consolidation report",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-consolidation-sprint.md"
+      },
+      {
+        "label": "27 Dec report SHA-256 sidecar",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-consolidation-sprint.sha256"
+      },
+      {
+        "label": "28 Dec hardening report at draft PR head",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/97899b1aa639ee6738c2ac76e8aaf68f6f4ee488/docs/research/2026-12-28-amc-execution-hardening.md"
+      },
+      {
+        "label": "28 Dec report hash manifest at draft PR head",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/97899b1aa639ee6738c2ac76e8aaf68f6f4ee488/docs/research/artifacts/2026-12-28-amc-execution-hardening/sha256-manifest.json"
+      },
+      {
+        "label": "Draft PR #12 · not merged",
+        "href": "https://github.com/brogrizzly/archon-llm/pull/12"
+      },
+      {
+        "label": "AMC-001 preregistration",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-20-amc-001-overfit-preregistration.md"
+      },
+      {
+        "label": "AMC-001 hardening checklist",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-25-amc-001-hardening-sprint-checklist.md"
+      },
+      {
+        "label": "AMC-002 hybrid proposal",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-25-amc-002-correctness-first-hybrid-byte-learning-v0.2.md"
+      },
+      {
+        "label": "Stage 05 v0.2 proposal",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-stage05-cumulative-uncertainty-v0.2-proposal.md"
+      },
+      {
+        "label": "Stage 05 proposal hash manifest",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/artifacts/2026-12-27-stage05-cumulative-uncertainty-v0.2-manifest.json"
+      }
+    ]
+  },
+  "evidence": {
+    "heading": "December 27–28 evidence and explicit limits",
+    "caption": "Latest first. Build, browser, offline, and synthetic-reference results remain distinct; draft mechanics are not validated by the merged-main site checks.",
+    "rows": [
+      {
+        "date": "28 Dec · current main",
+        "checkpoint": "ca302197606d422f65ce493f82c2e92b3a1fe966",
+        "source": "https://github.com/brogrizzly/archon-llm/tree/ca302197606d422f65ce493f82c2e92b3a1fe966",
+        "result": "Documentation-only correction; the preview was rebuilt.",
+        "limit": "The PWA suite was not rerun after this docs-only correction."
+      },
+      {
+        "date": "28 Dec · draft PR #12",
+        "checkpoint": "Code checkpoint 71275b7c41d5dab28ec7e6b06c368cc3120bd664; PR head 97899b1aa639ee6738c2ac76e8aaf68f6f4ee488",
+        "source": "https://github.com/brogrizzly/archon-llm/pull/12",
+        "result": "36 focused Python tests: 13 Stage 05, 13 accounting, 9 preregistration/authorization, and 1 runner-authorization test; 10 toy TypeScript rollback tests; syntax and diff checks. Typecheck passed before the final Python-only diff.",
+        "limit": "The managed full suite was pre-hardening, not final validation. Its generic synthetic pilot tests used their own synthetic test partition, not AMC's final holdout. Preview archive generation had an unconfirmed slide-07 ENOENT; PWA was not rerun on 28 Dec."
+      },
+      {
+        "id": "december-27-engineering-evidence",
+        "date": "27 Dec · merged-main engineering build",
+        "checkpoint": "759fd2e17fc6bf7c79d88c500908204ef8a7dae6",
+        "source": "https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-consolidation-sprint.md",
+        "result": "21 Anchor tests, 130 inference tests, 18 site/contract scripts, and 201 Python tests. A 28-check, seven-route browser pass covered JavaScript on/off plus landscape. The offline run used 63 cached shell assets and explicitly saved weights, with zero inference network requests.",
+        "limit": "These checks validate the recorded merged-main engineering baseline only; they do not validate the separate draft PR's final code or authorize AMC execution."
+      },
+      {
+        "date": "27 Dec · Efficiency Lab regression",
+        "checkpoint": "15 paired diagnostic cases per stored variant",
+        "source": "https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-consolidation-sprint.md",
+        "result": "F32 and INT8-stored each had 0/15 exact complete answers and 15/15 raw-text agreement. Each had 3/15 EOS-complete and 12/15 partial outputs. Headless medians were 20.00 ms and 30.60 ms respectively.",
+        "limit": "Agreement is not correctness; INT8-stored weights use floating-point computation. No energy, correctness, or native-INT8 efficiency result follows from these measurements."
+      },
+      {
+        "date": "16–13 Dec · historical baselines",
+        "checkpoint": "Separate protocols; not a pooled score",
+        "source": "https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-consolidation-sprint.md",
+        "result": "The 16 Dec diagnostic recorded 0/100 exact answers and 77/100 raw-output agreement. Separately, the frozen 11-seed validation record reports 395/528 exact answers.",
+        "limit": "These are different datasets, protocols, and measures. The old 4, 12, 13, 14, and 24 Dec evidence and original archive remain historical and unchanged."
+      }
+    ],
+    "unknowns": "Physical iPhone/Safari behavior, VoiceOver, energy in joules, battery use, and thermal behavior remain UNKNOWN. No AMC optimizer steps or inference calls occurred; the final holdout stayed untouched. No seed activation, parameter scaling, 26,400-step continuation, or training authorization occurred."
+  },
+  "stage05": {
+    "eyebrow": "Synthetic worked example · Stage 05 v0.2 proposal",
+    "heading": "Cumulative uncertainty rejects an over-budget patch",
+    "scope": "This is a static toy example for the isolated synthetic reference in draft PR #12. It is not integrated into the model or Device Lab, and it does not roll back real model weights.",
+    "units": "Represent deltas and uncertainty as exact integer ticks of 10⁻⁶. For a candidate, delta = weight_after − weight_before and u_delta = u_before + u_after.",
+    "equations": [
+      "Accept a local patch only when |delta| > u_delta.",
+      "Accept cumulative state only when U = sum of active/proposed uncertainty ≤ B.",
+      "A sign change never cancels previously accumulated uncertainty."
+    ],
+    "examples": [
+      {
+        "candidate": "Candidate 1",
+        "delta": "+15,748 ticks",
+        "uncertainty": "1,700 ticks",
+        "decision": "Accepted: |15,748| > 1,700 and cumulative U = 1,700 ≤ B = 5,000."
+      },
+      {
+        "candidate": "Candidate 2",
+        "delta": "−10,000 ticks",
+        "uncertainty": "3,800 ticks",
+        "decision": "Rejected: cumulative U = 1,700 + 3,800 = 5,500 > B = 5,000. Candidate 1 remains active."
+      }
+    ],
+    "boundary": "At the ceiling, U = 5,000 is accepted; U = 5,001 is rejected. The local patch rule is strict: |delta| = u_delta is rejected.",
+    "records": "The reference uses restricted canonical JSON and SHA-256 digests. A digest chain is not a signature, owner identity, authentication mechanism, or tamper-proof store. Reconstruct state from the pinned base plus validated artifacts; quarantine a mismatch. This is not a real-weight rollback; do not subtract deltas to restore weights.",
+    "links": [
+      {
+        "label": "Read the Stage 05 proposal",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-stage05-cumulative-uncertainty-v0.2-proposal.md"
+      },
+      {
+        "label": "Read the draft hardening report",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/97899b1aa639ee6738c2ac76e8aaf68f6f4ee488/docs/research/2026-12-28-amc-execution-hardening.md"
+      },
+      {
+        "label": "Read the Research status",
+        "href": "research/#december-28-research-status"
+      },
+      {
+        "label": "Read the Evidence record",
+        "href": "evidence/#december-28-evidence"
+      }
+    ]
+  }
+}

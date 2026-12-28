@@ -85,9 +85,46 @@
       <p class="lead" data-route-copy="research.subtitle">Keep the result beside the limit.</p>
       <p data-route-copy="research.intro">Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.</p>
       <p><strong>Translation scope:</strong> <span data-route-copy="research.languageScope">Research &amp; testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.</span></p>
+      <!-- ARCHON_DECEMBER_28_RESEARCH_STATUS_START -->
+<section id="december-28-research-status" class="panel" aria-labelledby="december-28-research-status-title">
+<p class="kicker">28 December 2026 · status as of the pinned reports</p>
+<h2 id="december-28-research-status-title">December 27–28 status: engineering verified, research still gated</h2>
+<p>The 27 December consolidation is merged engineering evidence. The 28 December hardening work is an open draft PR and synthetic reference mechanics only; neither changes model weights nor authorizes execution.</p>
+<div class="grid"><article class="panel">
+<h3>AMC-001-OF-001</h3>
+<p><strong>Proposed; blocked; not run.</strong></p>
+<p>The exact canonical registration remains proposed and unapproved. No seed was activated, no optimizer step or inference ran, and the final holdout was not accessed.</p>
+</article>
+<article class="panel">
+<h3>AMC-002</h3>
+<p><strong>Proposed; unrun.</strong></p>
+<p>The correctness-first hybrid byte-learning proposal has no authorized experiment or result.</p>
+</article>
+<article class="panel">
+<h3>Stage 05 v0.2</h3>
+<p><strong>Proposed; incomplete.</strong></p>
+<p>An isolated synthetic reference and contract tests exist in draft PR #12. The full engine and model/Lab integration do not.</p>
+</article></div>
+<h3>Why execution remains blocked</h3>
+<ul><li><strong>Trusted, exact-registration authorization.</strong> Editable local JSON is not owner authentication. No independent external verifier is available to authenticate the owner and bind a one-use approval to the exact canonical registration and limits.</li>
+<li><strong>Enforced aggregate worker-tree containment.</strong> A read-only capability probe does not enforce resource limits. No delegated per-run OS cgroup currently contains the complete worker process tree under an independently verified aggregate cap.</li>
+<li><strong>Accounting is not an enforcement boundary.</strong> The SQLite reservation/accounting prototype is not integrated as an OS resource boundary. An unresolved reservation fails closed; it cannot be treated as proof that execution stayed within limits.</li></ul>
+<nav aria-label="Pinned December research reports, proposals, manifests, and pull request"><a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-consolidation-sprint.md">27 Dec consolidation report</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-consolidation-sprint.sha256">27 Dec report SHA-256 sidecar</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/97899b1aa639ee6738c2ac76e8aaf68f6f4ee488/docs/research/2026-12-28-amc-execution-hardening.md">28 Dec hardening report at draft PR head</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/97899b1aa639ee6738c2ac76e8aaf68f6f4ee488/docs/research/artifacts/2026-12-28-amc-execution-hardening/sha256-manifest.json">28 Dec report hash manifest at draft PR head</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/pull/12">Draft PR #12 · not merged</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-20-amc-001-overfit-preregistration.md">AMC-001 preregistration</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-25-amc-001-hardening-sprint-checklist.md">AMC-001 hardening checklist</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-25-amc-002-correctness-first-hybrid-byte-learning-v0.2.md">AMC-002 hybrid proposal</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/2026-12-27-stage05-cumulative-uncertainty-v0.2-proposal.md">Stage 05 v0.2 proposal</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/ca302197606d422f65ce493f82c2e92b3a1fe966/docs/research/artifacts/2026-12-27-stage05-cumulative-uncertainty-v0.2-manifest.json">Stage 05 proposal hash manifest</a></nav>
+<p><a href="../evidence/#december-28-evidence">Read the dated Evidence table</a> · <a href="../math/#stage05-cumulative-uncertainty">Read the static synthetic Stage 05 example</a></p>
+</section>
+<!-- ARCHON_DECEMBER_28_RESEARCH_STATUS_END -->
       <section id="current-research-plan" class="panel" aria-labelledby="current-research-plan-title">
-        <p class="kicker">15 December 2026 · consolidation checkpoint · research plan follows</p>
-        <h2 id="current-research-plan-title">Current work: learning and computation, in parallel</h2>
+        <p class="kicker">15 December 2026 · historical research-plan snapshot</p>
+        <h2 id="current-research-plan-title">Historical plan: learning and computation in parallel</h2>
         <div class="current-update-intro">
           <p>The 11-seed report is frozen-validation evidence only (395/528 exact answers; 132/264 complete pairs; two numeric unknown-value outputs). The archived manifest marks Seed 55’s 600-step investigative reproduction complete, with matching artifact hashes; a separate baseline retraining is not verified, and the historical score was not retested.</p>
           <figure class="december-update-figure">
@@ -102,18 +139,18 @@
           <p>Five-run host warm medians of 21.18 ms (F32) and 20.44 ms (INT8-stored) differ by 0.74 ms, not evidence of a meaningful speedup; five repeats provide no uncertainty estimate. Public BPE inference does not call the ragged reducer, so ragged, SIMD, and WebGPU optimization stays deferred until profiling establishes relevance.</p>
           <p>D001 is a user-run iPhone protocol, not a result: compare matched offline F32 / INT8-stored workloads; record repeated cold and warm trials; keep output agreement separate from accuracy; leave memory blank unless observable. Elapsed time and battery are proxies, never joules.</p>
           <p>The five-seed hybrid plan remains proposed, held-out data stays isolated, and the 55-checkpoint / 26,400-step queue stays locked. The counted 2,013,399,040-parameter model is untrained; theoretical weight-only sizes are 8,053,596,160 bytes at F32 and 2,013,399,040 bytes at one byte per parameter—not artifact size or actual memory.</p>
-          <p><a href="../labs/#device-study">Open the D001 protocol and manual recorder</a> · <a href="../evidence/#current-research-plan">Read the full current research plan</a></p>
+          <p><a href="../labs/#device-study">Open the D001 protocol and manual recorder</a> · <a href="../evidence/#current-research-plan">Read the 15 December research-plan snapshot</a></p>
         </section>
         <section class="panel" aria-labelledby="current-inference-profile-title">
-          <p class="kicker">Current path finding</p>
+          <p class="kicker">Historical path finding · 15 December</p>
           <h3 id="current-inference-profile-title">Profile before optimizing</h3>
           <p>The public BPE inference path does not call a ragged segment reducer. Five warm runs on one host gave medians of 21.18 ms (F32) and 20.44 ms (INT8-stored); the 0.74 ms difference is not evidence of a meaningful speedup, and the five repeats provide no uncertainty estimate. The independent Python path measured 19.45 ms warm, with 18.43 ms in model forward calls.</p>
-          <p>These are host profiles, not browser-stage, iPhone, energy, or peak-memory results. Current evidence does not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
+          <p>These were host profiles, not browser-stage, iPhone, energy, or peak-memory results. Evidence available in that 15 December snapshot did not justify a ragged kernel optimization. The Amdahl explorer uses hypothetical assumptions only.</p>
           <p><a href="../#efficiency-of-intelligence">Open the hypothetical Amdahl explorer</a></p>
         </section>
-        <p>The reconstructed ragged CPU reference passed 15/15 fixtures and 7/7 hardening suites. Its 256,296 versus 526,336 allocated-byte result applies only to the specified CPU workload; WASM SIMD, real WebGPU and iPhone results remain pending.</p>
-        <p>Next: preserve the historical failures, prepare matched hybrid/non-hybrid runs for seeds 77, 88, 99, 101, and 111, and validate offline inference on D001 iPhone. Training is queued, not launched. Keep corpus, held-out evaluation, parameter budget, learning rate, training budget and quantization method fixed within each pair.</p>
-        <p><a href="../evidence/#current-research-plan">Open the full current plan and raw failure evidence</a> · <a href="../evidence/#three-seed-gate">Open the proposed three-seed gate</a> · <a href="../labs/#device-study">Open the D001 iPhone evidence notebook</a></p>
+        <p>The reconstructed ragged CPU reference passed 15/15 fixtures and 7/7 hardening suites. Its 256,296 versus 526,336 allocated-byte result applies only to the specified CPU workload; WASM SIMD, real WebGPU and iPhone results remained pending in that dated record.</p>
+        <p>At that checkpoint, next steps were to preserve the historical failures, prepare matched hybrid/non-hybrid runs for seeds 77, 88, 99, 101, and 111, and validate offline inference on D001 iPhone. Training was queued, not launched at that time. Keep corpus, held-out evaluation, parameter budget, learning rate, training budget and quantization method fixed within each proposed pair.</p>
+        <p><a href="../evidence/#current-research-plan">Open the 15 December plan and raw failure evidence</a> · <a href="../evidence/#three-seed-gate">Open the proposed three-seed gate</a> · <a href="../labs/#device-study">Open the D001 iPhone evidence notebook</a></p>
       </section>
       <section id="ablation-engine-2026-12-14" class="panel" aria-labelledby="ablation-engine-title">
         <p class="kicker">14 December 2026 · research checkpoint · draft</p>
