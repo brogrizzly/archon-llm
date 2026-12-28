@@ -377,22 +377,44 @@ async function setSelectValue(page, selector, value) {
 }
 
 async function loadComparisonFromModels(page) {
-  await page.evaluate(
-    `document.querySelector('[data-testid="button-g4lo-compare"]').click()`,
-  );
   await waitFor(
     () =>
       page.evaluate(
         `(() => {
           const button = document.querySelector('[data-testid="button-g4lo-compare"]');
-          const status = document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '';
-          return button?.disabled === true && status.includes('Running one short');
+          return Boolean(button && !button.disabled);
         })()`,
       ),
-    "new model comparison entered its running state",
-    15_000,
+    "model comparison control enabled before a new run",
+    60_000,
     10,
   );
+  await page.evaluate(
+    `document.querySelector('[data-testid="button-g4lo-compare"]').click()`,
+  );
+  try {
+    await waitFor(
+      () =>
+        page.evaluate(
+          `(() => {
+            const button = document.querySelector('[data-testid="button-g4lo-compare"]');
+            const status = document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '';
+            return button?.disabled === true && status.includes('Running one short');
+          })()`,
+        ),
+      "new model comparison entered its running state",
+      15_000,
+      10,
+    );
+  } catch (error) {
+    const state = await page.evaluate(`(() => ({
+      buttonDisabled: document.querySelector('[data-testid="button-g4lo-compare"]')?.disabled ?? null,
+      status: document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '',
+      modelStatus: document.querySelector('[data-testid="model-files-status"]')?.innerText || '',
+      error: document.querySelector('[role="alert"]')?.innerText || ''
+    }))()`);
+    throw new Error(`${error instanceof Error ? error.message : String(error)}; start state=${JSON.stringify(state)}`);
+  }
   try {
     await waitFor(
       () =>
