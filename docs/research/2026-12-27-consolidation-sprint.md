@@ -24,6 +24,7 @@ blocked work as stated below.
 | Isolated working branch | `review/2026-12-27-consolidation` |
 | Code and test checkpoint before this report | `3077dcb9fbf0a85968f3e698af4a0e7b09837fce` |
 | Final code and PWA-test checkpoint | `e6f3321de1fe320facc5d6f9b1ad7d97d6555ce6` |
+| Report-update parent | `abf3cde8b7e43bc48561a2d9b1f55972cc787c67`; 27 commits ahead of `main`, zero behind |
 
 At the code checkpoint, `origin/main` was an ancestor of the review branch:
 zero commits behind and 23 ahead. The independently queried GitHub `main` SHA
@@ -125,6 +126,7 @@ The root command `PORT=8081 BASE_PATH=/__mockup pnpm run build` exited 0 at
 | Branding suite | 124 assertions across 20 states; no overflow. The A mark measured 44 × 44 CSS px on desktop and mobile; the MSC decal measured 64 × 36 at 1280 px and 40 × 23 on mobile. |
 | Release-routing suite | Passed route reload, cache manifest, build-info, manifest MIME, pinned model hashes, and missing-model checks. |
 | PWA suite | Passed in Chrome 159 at 390 px and 1440 px with JavaScript enabled and disabled: 28 route/viewport checks across all seven routes, plus 844 × 390 landscape with no overflow. |
+| Offline exercise package | 29 files; 1,612,058 bytes; SHA-256 `ab4b3e21a80d2f5fc72a3565c3bdbb5924fcb4f8b0e793da952116012db876b2`; ZIP integrity passed. |
 
 The final PWA browser run used the correct managed artifact build:
 `build-info.json` reported `e6f3321de1fe-clean`, commit
@@ -191,6 +193,5 @@ is a formatting warning, not a failed build or test.
    worker-tree memory-containment gates are independently satisfied.
 3. Keep AMC-002 and Stage 05 v0.2 as proposals until their own review and
    authorization criteria are met.
-4. Retain the local safety checkpoint and review branch until the normal
-   GitHub review/merge is complete; do not publish as part of this
-   consolidation.
+4. Preserve the local safety checkpoint and review branch as history after the
+   normal GitHub review/merge; do not publish as part of this consolidation.
