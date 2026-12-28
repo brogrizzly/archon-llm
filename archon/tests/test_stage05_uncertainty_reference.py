@@ -135,6 +135,48 @@ class Stage05SyntheticReferenceTests(unittest.TestCase):
         )
         self.assertTrue(uncertainty_gate((), negative).passed)
 
+    def test_active_history_rejects_invalid_patches_and_more_than_sixteen_refs(self) -> None:
+        invalid_active = create_patch(
+            "patch-001",
+            w_before=420_000,
+            w_after=420_100,
+            u_before=50,
+            u_after=50,
+        )
+        next_patch = create_patch(
+            "patch-002",
+            w_before=420_100,
+            w_after=420_300,
+            u_before=20,
+            u_after=20,
+        )
+        with self.assertRaisesRegex(ContractError, "individually invalid"):
+            uncertainty_gate((invalid_active,), next_patch)
+
+        active = []
+        current = DEFAULT_BASE_TICKS
+        for index in range(16):
+            after = current + 1_000
+            active.append(
+                create_patch(
+                    f"patch-{index:03}",
+                    w_before=current,
+                    w_after=after,
+                    u_before=100,
+                    u_after=100,
+                )
+            )
+            current = after
+        candidate = create_patch(
+            "patch-016",
+            w_before=current,
+            w_after=current + 1_000,
+            u_before=100,
+            u_after=100,
+        )
+        with self.assertRaisesRegex(ContractError, "patch limit"):
+            uncertainty_gate(active, candidate)
+
     def test_opposite_signed_deltas_do_not_cancel_absolute_uncertainty(self) -> None:
         negative_second = create_patch(
             "patch-002",
