@@ -30,8 +30,23 @@ the intended model-use context and deployment geography are not approved.
 - Before adding external tools, persistent prompt/output storage, or
   state-changing automation, update the threat model, privacy controls, and
   human-approval design first.
-- Run `pnpm run test` and `pnpm run build` after material changes. The root
-  build runs tests and typechecks before package builds.
+- After material changes, use the narrowest authorized verification. Root
+  `pnpm run test` and `pnpm run build` cover broad workspace fixtures, and the
+  root build runs tests and typechecks before package builds; run them only when
+  the user authorizes that broader scope.
+- For website-only changes, use the `Project` Run button's site-only workflow;
+  it runs the Archon site typecheck, static site tests, and portal build only.
+  The root `test` and `build` scripts are not default workflows because their
+  broader fixtures can import model code or run synthetic model activity. Run
+  those root scripts only when the user explicitly authorizes that scope.
+- Model evaluation and training workflow entries are blocked preflights, not
+  execution commands. They must remain fail-closed until trusted, exact-scope
+  owner authorization and independently enforced aggregate worker-tree resource
+  containment exist. Publishing remains a separate human-confirmed Replit
+  action; no Project or research workflow may publish.
+- Post-merge setup installs the frozen dependency tree but does not mutate the
+  development database. Apply schema changes only through an explicitly
+  requested, separately reviewed database operation.
 - Apply the dated show-your-work convention to every Archon change. State the
   original problem, falsifiable hypothesis (or why it is not applicable),
   equations and assumptions, a worked example, input/output shapes and units,

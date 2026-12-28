@@ -8,9 +8,21 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 ## Run & Operate
 
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run test` — TypeScript suites, candidate validation, Python tests, and golden checks
+- The **Project** Run button is website-only: site typecheck, site regression tests,
+  then the serialized portal build. It does not run root suites or model activity.
+- `pnpm --filter @workspace/archon-site run test` — static website regression tests
+- `pnpm --filter @workspace/archon-site run typecheck` — website typecheck
+- `pnpm --filter @workspace/archon-site run build:portal` — workspace preview build
+- `pnpm run test` — full workspace suite; may exercise generic synthetic model
+  fixtures. Run only after explicit scope approval.
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — tests + typecheck + all workspace package builds
+- `pnpm run build` — root tests + typecheck + workspace builds; not the Project
+  workflow and not a website-only validation command.
+- The **Model evaluation** and **Training** workflows currently run deterministic
+  blocked preflights only; they never access a model or dataset.
+- The **Deployment preflight** does not publish. **Release build (no publish)**
+  builds the production site bundle only. Publishing requires the separate,
+  human-confirmed Replit Publish action.
 - `pnpm --filter @workspace/archon-site run test:pwa` — run the active website preview's headless browser checks
 - `pnpm --filter @workspace/archon-site run test:webgpu-browser` — run the optional WebGPU forward-path test in headless Chromium (requires the site preview)
 - `pnpm --filter @workspace/archon-site run package:offline` — package the offline exercise after a website build

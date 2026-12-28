@@ -18,33 +18,50 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "test"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "build"
+args = "Website-only"
 
 [[workflows.workflow]]
-name = "test"
+name = "Website-only"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm run test"
+args = "pnpm --filter @workspace/archon-site run typecheck && pnpm --filter @workspace/archon-site run test && pnpm --filter @workspace/archon-site run build:portal"
 
 [workflows.workflow.metadata]
 isValidation = true
 
 [[workflows.workflow]]
-name = "build"
+name = "Model evaluation preflight (blocked)"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "PORT=8081 BASE_PATH=/__mockup pnpm run build"
+args = "./.pythonlibs/bin/python -m archon.workflow_gate model-evaluation"
 
-[workflows.workflow.metadata]
-isValidation = true
+[[workflows.workflow]]
+name = "Training preflight (blocked)"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "./.pythonlibs/bin/python -m archon.workflow_gate training"
+
+[[workflows.workflow]]
+name = "Deployment preflight (no publish)"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "./.pythonlibs/bin/python -m archon.workflow_gate deployment"
+
+[[workflows.workflow]]
+name = "Release build (no publish)"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --filter @workspace/archon-site run build:portal:release"
 
 [agent]
 stack = "PNPM_WORKSPACE"

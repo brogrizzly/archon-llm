@@ -1,0 +1,98 @@
+"""Deterministic, no-side-effect gates for manually selected research workflows.
+
+This module deliberately has no model, dataset, database, network, or filesystem
+dependencies. It can report why an operation is blocked; it cannot authorize or
+start one.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from typing import Any
+
+
+SCOPES: dict[str, list[str]] = {
+    "model-evaluation": [
+        "trusted_owner_authentication_unavailable",
+        "evaluation_registration_and_data_scope_not_bound",
+        "aggregate_worker_tree_resource_containment_unavailable",
+    ],
+    "training": [
+        "trusted_owner_authentication_unavailable",
+        "exact_experiment_registration_not_authorized",
+        "aggregate_worker_tree_resource_containment_unavailable",
+    ],
+    "deployment": [
+        "publishing_requires_a_separate_human_confirmed_action",
+    ],
+}
+
+
+def canonical_json(value: dict[str, Any]) -> bytes:
+    """Return the stable UTF-8 representation hashed by this gate."""
+    return json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def preflight(scope: str) -> dict[str, Any]:
+    if scope not in SCOPES:
+        raise ValueError(f"Unsupported operation scope: {scope}")
+
+    is_research_scope = scope in {"model-evaluation", "training"}
+    report: dict[str, Any] = {
+        "schema": "archon.operation-preflight.v0.1",
+        "scope": scope,
+        "disposition": "blocked",
+        "blockers": list(SCOPES[scope]),
+        "authority": {
+            "trusted_owner_authentication": (
+                "unavailable" if is_research_scope else "not_applicable_to_publish_preflight"
+            ),
+            "editable_local_approval_accepted": False,
+        },
+        "resource_containment": {
+            "aggregate_worker_tree_enforcement": (
+                "unavailable" if is_research_scope else "not_applicable_to_publish_preflight"
+            ),
+        },
+        "activity": {
+            "optimizer_steps": 0,
+            "inference_calls": 0,
+            "model_exports": 0,
+            "heldout_reads": 0,
+            "database_mutations": 0,
+            "publish_started": False,
+        },
+    }
+    report["report_sha256"] = hashlib.sha256(canonical_json(report)).hexdigest()
+    return report
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 1 or argv[0] not in SCOPES:
+        print(
+            json.dumps(
+                {
+                    "schema": "archon.operation-preflight.v0.1",
+                    "disposition": "blocked",
+                    "error": "Choose model-evaluation, training, or deployment.",
+                    "activity_started": False,
+                },
+                sort_keys=True,
+            ),
+            file=sys.stderr,
+        )
+        return 2
+
+    print(json.dumps(preflight(argv[0]), sort_keys=True, indent=2))
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
