@@ -1,8 +1,8 @@
 """Deterministic, no-side-effect gates for manually selected research workflows.
 
-This module deliberately has no model, dataset, database, network, or filesystem
-dependencies. It can report why an operation is blocked; it cannot authorize or
-start one.
+This module deliberately has no model, dataset, database, network, or persistent
+storage dependency. It can report why an operation is blocked; it cannot
+authorize or start one.
 """
 
 from __future__ import annotations
