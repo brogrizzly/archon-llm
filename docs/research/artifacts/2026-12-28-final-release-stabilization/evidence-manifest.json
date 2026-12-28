@@ -1151,7 +1151,7 @@
   "notIncludedInManifest": "The evidence manifest excludes itself and the later checksum sidecar.",
   "report": {
     "path": "docs/research/2026-12-28-final-release-stabilization.md",
-    "sha256": "d042b42cab3e622ac504165926ccbca77416d8441ac5dd3c4114966961518370"
+    "sha256": "08659b6e59925bed3dc51495a0a2fec68fccaf53283c73e942dc2fa5390d0ba9"
   },
   "checksums": {
     "screenshotChecksums": "docs/research/artifacts/2026-12-28-final-release-stabilization/screenshots.sha256",
@@ -1178,5 +1178,15 @@
     "lockfile": "up to date",
     "packagesChanged": "none reported",
     "releaseBuild": "build:portal:release"
+  },
+  "pullRequest": {
+    "number": 13,
+    "url": "https://github.com/brogrizzly/archon-llm/pull/13",
+    "state": "open",
+    "draft": true,
+    "base": "main",
+    "baseSha": "ca302197606d422f65ce493f82c2e92b3a1fe966",
+    "headAtCreation": "87db45f68799051202818819a96584fed03b3a5e",
+    "pr12UnchangedHead": "97899b1aa639ee6738c2ac76e8aaf68f6f4ee488"
   }
 }

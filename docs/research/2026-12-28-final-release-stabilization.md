@@ -1,10 +1,11 @@
 # 28 December 2026 — Final Release Stabilization Record
 
-**Status:** Prepared for review; branch push and separate PR are authorized by the owner. No merge performed.
+**Status:** Pushed for review in [draft PR #13](https://github.com/brogrizzly/archon-llm/pull/13). No merge performed.
 **Repository:** `brogrizzly/archon-llm`
 **Review branch:** `review/2026-12-28-final-release-stabilization`
 **GitHub main at inspection:** `ca302197606d422f65ce493f82c2e92b3a1fe966`
 **PR #12 at inspection:** open/draft, head `97899b1aa639ee6738c2ac76e8aaf68f6f4ee488`; unchanged by this review.
+**PR #13 initial head:** `87db45f68799051202818819a96584fed03b3a5e`; subsequent report metadata synchronization is documentation-only.
 **Workspace head before this record:** `c80b0fad9e7b89d208a4760399469483605901f8`.
 
 ## Decision
@@ -27,10 +28,12 @@ seed activation, or final-holdout access.
 
 ## Work included for review
 
-The branch contains 12 commits ahead of the inspected GitHub `main`. Its diff
-against that base changes 52 paths before this report and its machine-readable
-manifest are added. It includes the earlier December 28 public documentation
-assimilation and its screenshots, plus the stabilization changes:
+The source branch had 12 commits ahead of the inspected GitHub `main` before
+this stabilization record was added. Its source diff changed 52 paths before
+the report and manifest were added. This review adds documentation-only commits
+for the report, machine-readable evidence manifest, and checksum lists. The
+branch includes the earlier December 28 public documentation assimilation and
+its screenshots, plus the stabilization changes:
 
 - The React Learn navigation opens with keyboard focus on its first visible
   link, traps Tab navigation, restores focus on Escape or trigger-close, and
@@ -269,5 +272,6 @@ sha256sum -c ../screenshots.sha256
 - No full model-weight persistence test or model inference was run by the
   focused website verification. Physical iPhone/Safari/VoiceOver, battery,
   energy, and thermal observations remain unknown.
-- Review the pushed branch and its draft PR; keep PR #12 and GitHub `main`
-  unchanged. Merge and future publication require separate approval.
+- Review [draft PR #13](https://github.com/brogrizzly/archon-llm/pull/13); keep
+  PR #12 and GitHub `main` unchanged. Merge and future publication require
+  separate approval.
