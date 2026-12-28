@@ -1,9 +1,9 @@
 # 28 December 2026 — Public Research Documentation Assimilation
 
-**Status:** Local website review checkpoint; not pushed, merged, or deployed  
-**Repository:** `brogrizzly/archon-llm`  
-**Base:** `ca302197606d422f65ce493f82c2e92b3a1fe966`  
-**Website source checkpoint:** `6292df209f09401d83b67c6167b76ceef325855f`  
+**Status:** Local website review checkpoint; not pushed, merged, or deployed
+**Repository:** `brogrizzly/archon-llm`
+**Base:** `ca302197606d422f65ce493f82c2e92b3a1fe966`
+**Website source checkpoint:** `6292df209f09401d83b67c6167b76ceef325855f`
 **Preview build:** `6292df209f09-clean`
 
 ## Purpose and boundaries

@@ -12,7 +12,8 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
   then the serialized portal build. It does not run root suites or model activity.
 - `pnpm --filter @workspace/archon-site run test` — static website regression tests
 - `pnpm --filter @workspace/archon-site run typecheck` — website typecheck
-- `pnpm --filter @workspace/archon-site run build:portal` — workspace preview build
+- `PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal` — workspace preview build
+- `PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal:release` — production site bundle only; does not publish
 - `pnpm run test` — full workspace suite; may exercise generic synthetic model
   fixtures. Run only after explicit scope approval.
 - `pnpm run typecheck` — full typecheck across all packages

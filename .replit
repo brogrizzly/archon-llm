@@ -26,7 +26,7 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/archon-site run typecheck && pnpm --filter @workspace/archon-site run test && pnpm --filter @workspace/archon-site run build:portal"
+args = "pnpm --filter @workspace/archon-site run typecheck && pnpm --filter @workspace/archon-site run test && PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal"
 
 [workflows.workflow.metadata]
 isValidation = true
@@ -61,7 +61,7 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/archon-site run build:portal:release"
+args = "PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal:release"
 
 [[workflows.workflow]]
 name = "Full workspace tests (may run synthetic model code)"
