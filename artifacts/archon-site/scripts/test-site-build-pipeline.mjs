@@ -35,6 +35,12 @@ assert.match(packageJson.scripts["build:portal"], /run-site-pipeline\.mjs portal
 assert.match(packageJson.scripts["build:portal:release"], /run-site-pipeline\.mjs release/);
 assert.match(packageJson.scripts.build, /run-site-pipeline\.mjs full/);
 assert.match(packageJson.scripts["package:offline"], /run-site-pipeline\.mjs package/);
+const artifactToml = await readFile(
+  path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.replit-artifact/artifact.toml"),
+  "utf8",
+);
+assert.match(artifactToml, /run build:portal && pnpm --filter @workspace\/archon-site run serve/);
+assert.match(artifactToml, /run\", \"build:portal:release/);
 
 const tempDir = await mkdtemp(path.join(os.tmpdir(), "archon-site-build-lock-test-"));
 const lockPath = path.join(tempDir, "build.lock");

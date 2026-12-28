@@ -12,10 +12,8 @@ const routes = ["/", "/learn/", "/evidence/", "/research/", "/labs/", "/math/", 
 const observed = { onlineModelRequests: [], offlineModelRequests: [], offlineResponses: [], offlineFailures: [] };
 let activeChrome;
 let activeBrowser;
-let activeSessionId;
 let sequence = 0;
 let chromeStderr = "";
-const pending = new Map();
 
 function pageUrl(route) {
   return new URL(route.replace(/^\//, ""), previewUrl).href;
@@ -131,14 +129,12 @@ async function connect(webSocketUrl, { onlineModelRequests = null, offline = fal
     offlineTracking = pageOffline;
     const { targetId } = await send("Target.createTarget", { url: "about:blank" });
     const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
-    activeSessionId = sessionId;
     await send("Page.enable", {}, sessionId);
     await send("Runtime.enable", {}, sessionId);
     await send("Network.enable", {}, sessionId);
     return {
       send: (method, params = {}) => send(method, params, sessionId),
       evaluate: (expression) => evaluate(sessionId, expression),
-      setOfflineTracking: (value) => { offlineTracking = value; },
     };
   };
   const close = () => {
@@ -148,8 +144,13 @@ async function connect(webSocketUrl, { onlineModelRequests = null, offline = fal
 }
 
 async function navigate(page, route) {
-  await page.send("Page.navigate", { url: pageUrl(route) });
-  await waitFor(() => page.evaluate("document.readyState === 'complete'"), `${route} document load`);
+  const destination = pageUrl(route);
+  const expectedPath = new URL(destination).pathname;
+  await page.send("Page.navigate", { url: destination });
+  await waitFor(
+    () => page.evaluate(`document.readyState === "complete" && location.pathname === ${JSON.stringify(expectedPath)}`),
+    `${route} document load`,
+  );
 }
 
 async function stopBrowser() {
@@ -224,6 +225,7 @@ try {
   );
   await stopBrowser();
 
+  await rm(path.join(profile, "DevToolsActivePort"), { force: true });
   const secondBrowser = await startBrowser();
   const secondPage = await secondBrowser.openPage({ offline: true });
   await secondPage.send("Network.emulateNetworkConditions", {

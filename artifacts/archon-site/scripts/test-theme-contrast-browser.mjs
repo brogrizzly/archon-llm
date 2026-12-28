@@ -147,6 +147,7 @@ try {
       windowsVirtualKeyCode: keyCode,
       nativeVirtualKeyCode: keyCode,
       modifiers: shift ? 8 : 0,
+      ...(key === "Enter" ? { text: "\r", unmodifiedText: "\r" } : {}),
     };
     await send("Input.dispatchKeyEvent", { type: "keyDown", ...event });
     await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });

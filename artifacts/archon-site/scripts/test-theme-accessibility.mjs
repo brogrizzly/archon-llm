@@ -128,7 +128,7 @@ check(backpropToy.includes("grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2"), "Th
 check(backpropToy.includes('className="min-h-11 w-full min-w-0 max-w-full border border-morgan-line bg-morgan-panel px-3 text-base"'), "The governance numeric input must fit its mobile label and grid track.");
 
 check(app.includes(">{text.legal}</a>"), "The React footer must use the shared Legal route label.");
-check(app.includes('event.key === "Escape"') && app.includes("menuButtonRef.current?.focus()"), "Escape must close the React navigation and restore focus.");
+check(app.includes('event.key === "Escape"') && app.includes("menuButtonRef.current?.focus({ preventScroll: true })"), "Escape must close the React navigation and restore focus without shifting the viewport.");
 check(!app.includes('<li id="int4-research-checkpoint"') && app.includes('href="#int4-research-checkpoint"') && app.includes("<Int4ResearchExplainer />"), "The INT4 evidence index must link to its single detailed same-route checkpoint target.");
 check(int4.includes('id="int4-research-checkpoint"') && int4.includes("scroll-mt-24"), "The INT4 target must expose its anchor with a visible-header scroll offset.");
 check(benchmarkLab.includes('className="inline-flex min-h-11 items-center font-code text-morgan-cyan underline underline-offset-4"'), "The standalone external artifact-manifest link must have a 44-pixel target.");
