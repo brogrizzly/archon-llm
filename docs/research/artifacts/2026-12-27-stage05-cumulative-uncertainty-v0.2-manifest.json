@@ -1,0 +1,54 @@
+{
+  "schema": "archon-research-proposal-manifest-v1",
+  "status": "PROPOSED_NOT_IMPLEMENTED",
+  "date": "2026-12-27",
+  "reviewedCommit": "6db5e748c2baed794b738dbeba1bcf9eba3350df",
+  "files": [
+    {
+      "path": "docs/research/2026-12-27-stage05-cumulative-uncertainty-v0.2-proposal.md",
+      "sha256": "1b98c2c3c7eb1a0d51ada3d7ed66cb3b7a533332fe14d70df24f278a0e075ffc"
+    }
+  ],
+  "reviewedSourceGitBlobs": [
+    {
+      "path": "AGENTS.md",
+      "gitBlobSha": "0333e89209db4c7396e091345a13777c7ba81ed0"
+    },
+    {
+      "path": "docs/research/archon-backpropagation-stages-01-07-v0.1.md",
+      "gitBlobSha": "0b2c262521f14d3369a4bceae68dafc3842aeb34"
+    },
+    {
+      "path": "docs/backpropagation-lab-v0.1.md",
+      "gitBlobSha": "eb2577986af43b0a6fd0940428e089dba156d3b6"
+    },
+    {
+      "path": "lib/archon-inference/src/backprop-patch-research.ts",
+      "gitBlobSha": "2257057a859c8a76c3b34f4c395a0f777d86c96d"
+    },
+    {
+      "path": "lib/archon-inference/test/backprop-patch-research.test.ts",
+      "gitBlobSha": "29b248d42718889eb2787a627b54938d99409ad3"
+    },
+    {
+      "path": "docs/research/2026-12-20-amc-001-overfit-preregistration.md",
+      "gitBlobSha": "a6542e6b7e07616e77b7774351f67406362ac3db"
+    },
+    {
+      "path": "docs/research/2026-12-16-show-your-work-standard.md",
+      "gitBlobSha": "05e2b62822fa7619000c7564a0bc978051393e03"
+    }
+  ],
+  "syntheticReferenceVector": {
+    "canonicalBody": "{\"weightTicks\":420000}",
+    "domainPrefix": "archon.stage05.v0.2:base\n",
+    "sha256": "0e33c4a9f2cd3e7eca1ff6cc654205792e2fe43755afebf5a30a13493a8dead6",
+    "method": "Python standard-library hashlib; one reference digest only"
+  },
+  "runtimeTestsExecuted": false,
+  "trainingExecuted": false,
+  "heldOutAccessed": false,
+  "modelWeightsChanged": false,
+  "physicalValidation": false,
+  "energyJoules": null
+}
