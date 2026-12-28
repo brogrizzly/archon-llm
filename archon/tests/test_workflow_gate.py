@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+from pathlib import Path
+import tomllib
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
@@ -62,6 +64,39 @@ class WorkflowGateTests(unittest.TestCase):
         record = json.loads(stderr.getvalue())
         self.assertEqual(record["disposition"], "blocked")
         self.assertFalse(record["activity_started"])
+
+    def test_project_workflow_is_site_only_and_root_suites_are_explicit(self) -> None:
+        config = tomllib.loads(Path(".replit").read_text(encoding="utf-8"))
+        workflows = {
+            workflow["name"]: workflow
+            for workflow in config["workflows"]["workflow"]
+        }
+        self.assertEqual(config["workflows"]["runButton"], "Project")
+        self.assertEqual(
+            workflows["Project"]["tasks"],
+            [{"task": "workflow.run", "args": "Website-only"}],
+        )
+        site_command = workflows["Website-only"]["tasks"][0]["args"]
+        self.assertIn("pnpm --filter @workspace/archon-site run typecheck", site_command)
+        self.assertIn("pnpm --filter @workspace/archon-site run test", site_command)
+        self.assertIn("build:portal", site_command)
+        self.assertNotIn("pnpm run test", site_command)
+        self.assertNotIn("pnpm run build", site_command)
+        self.assertIn(
+            "pnpm run test",
+            workflows["Full workspace tests (may run synthetic model code)"]["tasks"][0]["args"],
+        )
+        self.assertIn(
+            "pnpm run build",
+            workflows["Full workspace build (tests and model export)"]["tasks"][0]["args"],
+        )
+        self.assertFalse(
+            any(task.get("args") in {"test", "build"} for task in workflows["Project"]["tasks"])
+        )
+
+    def test_workflow_gate_has_no_automatic_database_push(self) -> None:
+        post_merge = Path("scripts/post-merge.sh").read_text(encoding="utf-8")
+        self.assertNotIn("db push", post_merge)
 
 
 if __name__ == "__main__":

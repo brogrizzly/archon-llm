@@ -20,6 +20,9 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
   workflow and not a website-only validation command.
 - The **Model evaluation** and **Training** workflows currently run deterministic
   blocked preflights only; they never access a model or dataset.
+- **Full workspace tests (may run synthetic model code)** and **Full workspace
+  build (tests and model export)** remain separately named manual workflows and
+  are not called by the Project button.
 - The **Deployment preflight** does not publish. **Release build (no publish)**
   builds the production site bundle only. Publishing requires the separate,
   human-confirmed Replit Publish action.

@@ -63,6 +63,28 @@ author = "agent"
 task = "shell.exec"
 args = "pnpm --filter @workspace/archon-site run build:portal:release"
 
+[[workflows.workflow]]
+name = "Full workspace tests (may run synthetic model code)"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm run test"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "Full workspace build (tests and model export)"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "PORT=8081 BASE_PATH=/__mockup pnpm run build"
+
+[workflows.workflow.metadata]
+isValidation = true
+
 [agent]
 stack = "PNPM_WORKSPACE"
 expertMode = true
