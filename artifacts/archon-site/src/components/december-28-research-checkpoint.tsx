@@ -39,9 +39,8 @@ export function LatestResearchCheckpoint() {
         {checkpoint.home.eyebrow}
       </p>
       <p className="mt-1 text-sm leading-5">
-        <strong>{checkpoint.home.heading}.</strong> {checkpoint.home.summary}
+        <strong>{checkpoint.home.lead}</strong> {checkpoint.home.summary}
       </p>
-      <p className="mt-2 text-sm leading-5">{checkpoint.home.status}</p>
       <LinkedList links={checkpoint.home.links} label="Latest checkpoint links" />
     </section>
   );

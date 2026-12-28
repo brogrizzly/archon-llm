@@ -177,7 +177,8 @@ assert.match(homepageHtml, /id="two-tests-two-jobs"/);
 assert.match(homepageHtml, /id="use-archon"/);
 assert.match(homepageHtml, /href="support\/#support-the-project"/);
 assert.match(homepageHtml, /Latest research checkpoint · 28 December 2026/);
-assert.match(homepageHtml, /AMC-001-OF-001 remains blocked/);
+assert.match(homepageHtml, /AMC-001 remains blocked/);
+assert.match(research, /AMC-001-OF-001/);
 assert.match(homepageHtml, /href="evidence\/#december-28-evidence"/);
 assert.match(homepageHtml, /href="research\/#december-28-research-status"/);
 assert.match(appSource, /<LatestResearchCheckpoint \/>/);
@@ -730,7 +731,7 @@ for (const [label, html] of [
   assert.match(html, /256,296 bytes versus 526,336 bytes/);
   assert.match(html, /no compiled ragged SIMD kernel or ragged WebGPU kernel was measured/);
 }
-assert.match(homepageHtml, /Latest research status/);
+assert.match(homepageHtml, /Latest research checkpoint/);
 assert.match(homepageHtml, /Try local demo/);
 assert.match(homepageHtml, /Read evidence/);
 assert.match(homepageHtml, /Five-step learning journey/);

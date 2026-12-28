@@ -494,7 +494,8 @@ const headerLayoutExpression = `(() => {
     if (routeName === "home") {
       const homeActions = await evaluate(`(() => {
         const primary = [...document.querySelectorAll('.portal-home-actions[aria-label="Primary actions"] a[href]')];
-        const details = document.querySelector('[data-testid="home-efficiency-details"]');
+        const status = document.querySelector('[data-testid="home-latest-status"]');
+        const statusRect = status?.getBoundingClientRect();
         const actionRects = primary.map((link) => {
           const bounds = link.getBoundingClientRect();
           return { top: bounds.top, bottom: bounds.bottom };
@@ -502,14 +503,16 @@ const headerLayoutExpression = `(() => {
         return {
           actionCount: primary.length,
           hasOrphanMathAction: primary.some((link) => new URL(link.href).pathname.endsWith("/math/")),
-          detailsOpen: details?.open ?? null,
+          hasLatestCheckpoint: status?.textContent.includes("Latest research checkpoint · 28 December 2026") ?? false,
+          statusVisible: Boolean(statusRect && statusRect.width > 0 && statusRect.top >= 0),
           actionRects,
           viewportHeight: window.innerHeight,
         };
       })()`);
       assert.equal(homeActions.actionCount, 2, "Home must keep exactly the two primary actions.");
       assert.equal(homeActions.hasOrphanMathAction, false, "Home must not add a third orphan Math CTA.");
-      assert.equal(homeActions.detailsOpen, false, "The efficiency formula must stay available without pushing primary actions down.");
+      assert.equal(homeActions.hasLatestCheckpoint, true, "Home must show the compact December 28 status.");
+      assert.equal(homeActions.statusVisible, true, "The latest checkpoint must start in the visible Home content.");
       assert.ok(
         homeActions.actionRects.every((rect) => rect.top >= 0 && rect.bottom <= homeActions.viewportHeight),
         `Both Home primary actions must be visible in the initial desktop viewport: ${JSON.stringify(homeActions.actionRects)}.`,
@@ -672,9 +675,9 @@ const headerLayoutExpression = `(() => {
         const researchLink = status?.querySelector('a[href*="#december-28-research-status"]');
         return Boolean(
           status?.textContent.includes("Latest research checkpoint · 28 December 2026") &&
-          status.textContent.includes("27 December merged-main record") &&
-          status.textContent.includes("28 December draft") &&
-          status.textContent.includes("AMC-001-OF-001 remains blocked") &&
+          status.textContent.includes("27 Dec: merged engineering and offline checks") &&
+          status.textContent.includes("28 Dec: draft-only synthetic Stage 05") &&
+          status.textContent.includes("AMC-001 remains blocked") &&
           evidenceLink &&
           researchLink,
         );

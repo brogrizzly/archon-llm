@@ -36,9 +36,8 @@ function renderDecemberHomeStatus() {
   const home = december28Copy.home;
   return [
     `<p class="home-kicker">${escapeHtml(home.eyebrow)}</p>`,
-    `<p><strong>${escapeHtml(home.heading)}.</strong> ${escapeHtml(home.summary)}</p>`,
-    `<p>${escapeHtml(home.status)}</p>`,
-    `<nav aria-label="Latest research checkpoint links">${renderDecemberLinks(home.links)}</nav>`,
+    `<p><strong>${escapeHtml(home.lead)}</strong> ${escapeHtml(home.summary)}</p>`,
+    `<nav aria-label="Latest checkpoint links">${renderDecemberLinks(home.links)}</nav>`,
   ].join("\n");
 }
 

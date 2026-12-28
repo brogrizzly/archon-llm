@@ -2,16 +2,15 @@
   "version": "2026-12-28-v1",
   "home": {
     "eyebrow": "Latest research checkpoint · 28 December 2026",
-    "heading": "Verified engineering and proposed mechanics stay distinct",
-    "summary": "The 27 December merged-main record covers engineering, browser, and offline checks. The 28 December draft documents isolated synthetic Stage 05 reference mechanics; it is not a completed engine.",
-    "status": "AMC-001-OF-001 remains blocked; AMC-002 and Stage 05 v0.2 remain proposed and unrun as full research. No AMC optimizer steps, inference calls, or final-holdout access occurred.",
+    "lead": "27 Dec: merged engineering and offline checks.",
+    "summary": "28 Dec: draft-only synthetic Stage 05 reference mechanics; full engine incomplete. AMC-001 remains blocked; AMC-002 is unrun. No AMC steps, inference, or final-holdout access.",
     "links": [
       {
-        "label": "Read the Evidence checkpoint",
+        "label": "Read Evidence",
         "href": "evidence/#december-28-evidence"
       },
       {
-        "label": "Read the Research status",
+        "label": "Research status",
         "href": "research/#december-28-research-status"
       }
     ]

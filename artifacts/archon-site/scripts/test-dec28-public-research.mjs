@@ -47,15 +47,18 @@ const landingFallback = between(landingTemplate, homeStart, homeEnd, "landing te
 for (const [label, html] of [["static home", homeFallback], ["landing template", landingFallback]]) {
   for (const text of [
     copy.home.eyebrow,
-    copy.home.heading,
+    copy.home.lead,
     copy.home.summary,
-    copy.home.status,
   ]) {
     assert.ok(html.includes(escapeHtml(text)), `${label}: shared status copy includes ${text}`);
   }
   assert.doesNotMatch(html, /<script\b/i, `${label}: status copy is available without JavaScript`);
   for (const link of copy.home.links) assertLinkPresent(html, link.href, label);
 }
+assert.match(home, /<section class="portal-home-status" aria-label="Latest research checkpoint">/);
+assert.match(landingTemplate, /<section class="portal-home-status" aria-label="Latest research checkpoint">/);
+assert.match(homeFallback, /<nav aria-label="Latest checkpoint links">/);
+assert.match(reactCheckpoint, /label="Latest checkpoint links"/);
 assert.ok(
   app.includes("<LatestResearchCheckpoint />") &&
     reactCheckpoint.includes("december-28-research-assimilation.json"),
