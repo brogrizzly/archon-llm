@@ -159,6 +159,8 @@ assert.match(portalCss, /\.december-evidence-table\s*\{[^}]*min-width:\s*48rem/s
 assert.match(portalCss, /\.december-evidence-table thead th:nth-child\(1\)\s*\{\s*width:\s*20%/s);
 assert.match(portalCss, /\.december-evidence-table thead th:nth-child\(2\)\s*\{\s*width:\s*42%/s);
 assert.match(portalCss, /\.december-evidence-table thead th:nth-child\(3\)\s*\{\s*width:\s*38%/s);
+assert.match(stageBlock, /<table class="december-stage05-table">/);
+assert.match(portalCss, /\.december-stage05-table th\s*\{[^}]*color:\s*var\(--portal-ink\)[^}]*background:\s*var\(--portal-panel\)/s);
 assertLinkPresent(stageBlock, "../research/#december-28-research-status", "Math cross-link");
 assertLinkPresent(stageBlock, "../evidence/#december-28-evidence", "Math cross-link");
 assert.doesNotMatch(stageBlock, /<script\b/i, "static Math example does not require JavaScript");

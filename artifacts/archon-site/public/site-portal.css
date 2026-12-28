@@ -1445,6 +1445,38 @@ html #route-reading > header.portal-header nav.portal-static-nav a[aria-current=
   font-weight: 700;
 }
 
+.december-stage05-table {
+  width: 100%;
+  min-width: 40rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.december-stage05-table th,
+.december-stage05-table td {
+  border: 1px solid var(--portal-line);
+  padding: 0.7rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.december-stage05-table th {
+  color: var(--portal-ink);
+  background: var(--portal-panel);
+}
+
+.december-stage05-table td {
+  color: var(--portal-muted);
+}
+
+.december-stage05-table caption {
+  padding: 0.45rem 0;
+  color: var(--portal-muted);
+  text-align: left;
+  font-weight: 700;
+}
+
 .december-evidence-table-hint {
   margin: 0.3rem 0 0.5rem;
   color: var(--portal-muted);

@@ -102,7 +102,7 @@ function renderDecemberStage05() {
     `<ul>${equations}</ul>`,
     '<p class="december-evidence-table-hint">On narrow screens, scroll horizontally to compare all four columns.</p>',
     '<div class="table-scroll" role="region" tabindex="0" aria-label="Synthetic cumulative-uncertainty worked examples">',
-    `<table><caption>All values are synthetic exact integer ticks of 10⁻⁶; the cumulative ceiling is B = 5,000 ticks.</caption><thead><tr><th scope="col">Candidate</th><th scope="col">Delta</th><th scope="col">Uncertainty</th><th scope="col">Decision</th></tr></thead><tbody>${examples}</tbody></table>`,
+    `<table class="december-stage05-table"><caption>All values are synthetic exact integer ticks of 10⁻⁶; the cumulative ceiling is B = 5,000 ticks.</caption><thead><tr><th scope="col">Candidate</th><th scope="col">Delta</th><th scope="col">Uncertainty</th><th scope="col">Decision</th></tr></thead><tbody>${examples}</tbody></table>`,
     '</div>',
     `<p>${escapeHtml(stage.boundary)}</p>`,
     `<p>${escapeHtml(stage.records)}</p>`,
