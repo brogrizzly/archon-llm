@@ -128,7 +128,8 @@ The root command `PORT=8081 BASE_PATH=/__mockup pnpm run build` exited 0 at
 | PWA suite | Passed in Chrome 159 at 390 px and 1440 px with JavaScript enabled and disabled: 28 route/viewport checks across all seven routes, plus 844 × 390 landscape with no overflow. |
 | Offline exercise package | 29 files; 1,612,058 bytes; SHA-256 `ab4b3e21a80d2f5fc72a3565c3bdbb5924fcb4f8b0e793da952116012db876b2`; ZIP integrity passed. |
 
-The final PWA browser run used the correct managed artifact build:
+The pre-merge PWA browser run at the final code/test checkpoint used the
+correct managed artifact build:
 `build-info.json` reported `e6f3321de1fe-clean`, commit
 `e6f3321de1fe320facc5d6f9b1ad7d97d6555ce6`, and a clean tree. It confirmed a
 fresh offline tab, 63 cached reader-shell assets, no automatic model-weight
@@ -159,6 +160,49 @@ comparison wait was added.
 `git diff --check` reports intentional two-space Markdown hard breaks in the
 imported proposal headings. No merge markers or unresolved paths remain. This
 is a formatting warning, not a failed build or test.
+
+## Post-merge verification
+
+PR #10 (`https://github.com/brogrizzly/archon-llm/pull/10`) merged normally
+with merge commit `759fd2e17fc6bf7c79d88c500908204ef8a7dae6`; the reviewed
+branch tip was `305a5b97984fca6dda1a614d1f1ac4d28d4d10bf`, based on main
+`6db5e748c2baed794b738dbeba1bcf9eba3350df`. The review branch and local safety
+checkpoint remain available. Local `main`, `origin/main`, GitHub API `main`,
+and `git ls-remote` all reported the merge SHA. The worktree was clean after
+the fast-forward. No force push, direct main push, or deployment occurred.
+
+On the merged main commit, `PORT=8081 BASE_PATH=/__mockup pnpm run build`
+passed again: 21 Anchor-core tests, 130 inference-library tests, 18 site and
+contract scripts, 201 Python tests, full typecheck, and workspace builds. The
+build retains a 789.17 kB chunk-size warning and PyTorch warns that NumPy is
+not installed; no dependency was installed. Separate checks also passed:
+`test:theme-browser` (2,328 contrast pairs and its route, no-JavaScript,
+keyboard, and target-size assertions), `test:header-branding` (124 assertions
+across 20 states), `test:release-routing`, and
+`test:research-review-archive`. An initial attempt to invoke a nonexistent
+`test:research-review-build` script returned `NO_SCRIPT`; the package's actual
+aggregate archive script then passed.
+
+The configured Archon preview rebuilt with `BASE_PATH="/"`; its
+`build-info.json` reported clean build identity
+`759fd2e17fc6-clean`. The post-merge PWA run passed in Chrome 159: 28 route,
+viewport, and JavaScript-mode checks across all seven routes, plus the
+844 × 390 landscape check with no overflow. It completed the existing
+16-token-cap browser-local demo. Offline verification found 63 reader-shell
+assets, no automatically cached model weights, a successful fresh-tab inference
+using explicitly saved weights, and zero inference network requests. The
+synthetic Efficiency Lab run reported 0/15 exact answers for both bundles,
+15/15 raw text agreement, 3/15 EOS and 12/15 partial outputs per bundle, and
+median timings of 20.00 ms (F32) and 30.60 ms (INT8-stored). These are
+headless software measurements, not AMC or held-out results. User cancellation
+and hidden-page interruption did not auto-resume; rollback restored the
+baseline and a corrupt saved model was rejected. Physical iPhone/Safari,
+VoiceOver, battery, energy, and thermal behavior remain unmeasured.
+
+GitHub reported main was not branch-protected, had no required review
+approvals, and the PR head had zero status contexts/check runs. No separate
+GitHub review approval was recorded; the local diff and test results were
+reviewed before the user-authorized merge.
 
 ## Remaining issues and limits
 
