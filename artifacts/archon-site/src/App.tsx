@@ -20,6 +20,7 @@ import { siteRouteCopy } from '@/components/site-route-copy';
 import { MicroCorrectnessProposal } from '@/components/micro-correctness-proposal';
 import { QuantumNeedleCheckpoint } from '@/components/quantum-needle-checkpoint';
 import { RuntimeOverheadCheckpoint } from '@/components/runtime-overhead-checkpoint';
+import { ResearchReviewArchive } from '@/components/research-review-archive';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -810,6 +811,46 @@ function SupportPage() {
           <p><strong>Don't compete with the intelligence layer. Build the infrastructure that makes intelligence accountable, deployable, and more valuable.</strong></p>
           <p>Research sponsorship supports research and validation, not an equity solicitation. This is a technical-partnership invitation, not an investment opportunity. This site does not process or accept payments.</p>
         </section>
+        <section
+          id="founders-collection"
+          className="founders-collection"
+          aria-labelledby="founders-collection-title"
+          data-testid="founders-collection"
+        >
+          <div className="founders-collection-heading">
+            <div>
+              <p className="founders-collection-kicker">Morgan Company · Founder’s Collection</p>
+              <h2 id="founders-collection-title">A small collection, still in the works.</h2>
+              <p>This proposed merchandise collection is separate from research sponsorship and the open-source project. The artwork is a brand reference, not a product photograph.</p>
+            </div>
+            <figure className="founders-collection-art">
+              <img
+                src={`${import.meta.env.BASE_URL}assets/runway-msc-bigfoot-decal-144.webp`}
+                width="144"
+                height="82"
+                loading="lazy"
+                decoding="async"
+                alt="Owner-approved Morgan Company Bigfoot and surfboard decal; brand artwork, not a photograph of either proposed product."
+              />
+              <figcaption>Morgan Company artwork · collection reference</figcaption>
+            </figure>
+          </div>
+          <div className="founders-collection-products">
+            <article className="founders-collection-product">
+              <p className="founders-collection-status">Coming Soon</p>
+              <h3>Founder’s Edition Hoodie</h3>
+              <p><strong>Proposed price:</strong> $500</p>
+            </article>
+            <article className="founders-collection-product">
+              <p className="founders-collection-status">Coming Soon</p>
+              <h3>Morgan Company Stickers</h3>
+              <p><strong>Proposed price:</strong> $5</p>
+            </article>
+          </div>
+          <p className="founders-collection-disclosure">
+            A Printify Pop-Up Store is planned but is not configured or linked. Product specifications, availability, fulfillment, returns, and any external store’s privacy terms are unverified. This site has no merchandise checkout, cart, account, or payment processing. No product links are active.
+          </p>
+        </section>
         <section id="support-portfolio-audit-card" aria-labelledby="support-evidence-title">
           <h2 id="support-evidence-title">Engineering evidence, not a commercial thesis</h2>
           <p>The 17 December 2026 portfolio test-count audit reports selected isolated test-suite executions. These counts are supporting engineering evidence only; they do not establish unique coverage, model accuracy, or commercial readiness.</p>
@@ -948,6 +989,7 @@ function ResearchPage() {
             </p>
           </section>
         ) : null}
+        <ResearchReviewArchive />
         <section
           id="december-20-public-portal-consolidation-v0-2"
           className="mx-auto mb-5 max-w-[1120px] scroll-mt-24 px-5 md:px-12"
@@ -1033,6 +1075,7 @@ function ResearchPage() {
           <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-morgan-yellow">{text.latestCheckpoints}</h2>
             <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-2026-research-review">24 Dec · December research review</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#portal-readability-stabilization-2026-12-22">22 Dec · Evidence readability and responsive verification</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-20-public-portal-consolidation-v0-2">20 Dec · Public portal consolidation v0.2</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-20-runtime-overhead">20 Dec · Runtime overhead and synthetic accounting</a></li>
@@ -1050,6 +1093,7 @@ function ResearchPage() {
                 {text.allCheckpoints}
               </summary>
               <ol className="grid gap-x-5 gap-y-1 pt-2 text-sm sm:grid-cols-2">
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-2026-research-review">24 Dec · December research review</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#portal-readability-stabilization-2026-12-22">22 Dec · Evidence readability and responsive verification</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-20-public-portal-consolidation-v0-2">20 Dec · Public portal consolidation v0.2</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-20-runtime-overhead">20 Dec · Runtime overhead and synthetic accounting</a></li>
@@ -2660,8 +2704,25 @@ function focusWhenRendered(targetId: string) {
     }
     target.tabIndex = -1;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
-    target.focus({ preventScroll: true });
+    const alignTarget = () => {
+      const targetTop = target.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: reducedMotion ? "instant" : "smooth",
+      });
+      target.focus({ preventScroll: true });
+    };
+    alignTarget();
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (
+          window.location.hash.slice(1) !== targetId ||
+          document.activeElement !== target
+        ) return;
+        const top = target.getBoundingClientRect().top;
+        if (top > 180 || top < -100) alignTarget();
+      });
+    });
     return true;
   };
   if (focusTarget()) return;
@@ -2732,6 +2793,9 @@ function AppContent() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
+          const hash = window.location.hash;
+          const explicitDemoTarget = ["#use-archon", "#public-demo", "#evidence-pilot"].includes(hash);
+          if (hash && !explicitDemoTarget) return;
           setLocalDemoReady(true);
           observer.disconnect();
         }
@@ -3005,6 +3069,25 @@ function AppContent() {
               </a>
             </div>
           </section>
+          <aside id="home-holiday-stamp" className="home-holiday-stamp" aria-label="Seasonal artwork">
+            <figure className="home-holiday-stamp-inner">
+              <figcaption className="home-holiday-stamp-caption">Happy holidays · Morgan</figcaption>
+              <picture className="home-holiday-stamp-frame">
+                <source
+                  media="(prefers-reduced-motion: no-preference)"
+                  srcSet={`${import.meta.env.BASE_URL}assets/christmas-bigfoot-holiday.gif`}
+                />
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/christmas-bigfoot-holiday-still.webp`}
+                  width="504"
+                  height="506"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Holiday illustration of Bigfoot in a Santa hat and red scarf carrying a lit Morgan Company surfboard."
+                />
+              </picture>
+            </figure>
+          </aside>
         </main>
         <RouteFooter currentPage="home" />
       </div>

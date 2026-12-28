@@ -102,6 +102,12 @@ const homepageHtml = await readFile(path.join(siteDir, "index.html"), "utf8");
 const homeResearchArt = await readFile(
   path.join(siteDir, "public/assets/archon-december-research-snapshot.webp"),
 );
+const holidayBigfootGif = await readFile(
+  path.join(siteDir, "public/assets/christmas-bigfoot-holiday.gif"),
+);
+const holidayBigfootStill = await readFile(
+  path.join(siteDir, "public/assets/christmas-bigfoot-holiday-still.webp"),
+);
 const infographicBytes = await readFile(
   path.join(siteDir, "public/assets/archon-llm-research-infographic.png"),
 );
@@ -189,6 +195,25 @@ assert.equal(
 );
 assert.equal(homeResearchArt.subarray(0, 4).toString("ascii"), "RIFF");
 assert.equal(homeResearchArt.subarray(8, 12).toString("ascii"), "WEBP");
+assert.match(homepageHtml, /id="home-holiday-stamp" class="home-holiday-stamp"/);
+assert.match(homepageHtml, /assets\/christmas-bigfoot-holiday\.gif/);
+assert.match(homepageHtml, /assets\/christmas-bigfoot-holiday-still\.webp/);
+assert.match(appSource, /id="home-holiday-stamp" className="home-holiday-stamp"/);
+assert.match(appSource, /assets\/christmas-bigfoot-holiday\.gif/);
+assert.match(appSource, /assets\/christmas-bigfoot-holiday-still\.webp/);
+assert.equal(
+  createHash("sha256").update(holidayBigfootGif).digest("hex"),
+  "d54dc68c19475c75be621fc36c167ebb96422bda663615ce6c481ac516468024",
+  "the holiday Bigfoot stamp must preserve the exact supplied GIF",
+);
+assert.equal(holidayBigfootGif.subarray(0, 6).toString("ascii"), "GIF89a");
+assert.equal(
+  createHash("sha256").update(holidayBigfootStill).digest("hex"),
+  "4ab032d06ffba6edebdce65b25ecb7f50b3b9e517134d552d0a1a8dfc1adda2b",
+  "the holiday Bigfoot reduced-motion fallback must remain a pinned WebP still",
+);
+assert.equal(holidayBigfootStill.subarray(0, 4).toString("ascii"), "RIFF");
+assert.equal(holidayBigfootStill.subarray(8, 12).toString("ascii"), "WEBP");
 assert.match(homepageHtml, /<noscript>[\s\S]*local generator requires JavaScript/);
 assert.match(appSource, /id="december-20-public-portal-consolidation-v0-2"/);
 assert.match(appSource, /href="#december-20-public-portal-consolidation-v0-2"/);

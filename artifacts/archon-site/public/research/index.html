@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#352879">
+    <meta name="theme-color" content="#0b0e11">
     <meta name="description" content="Archon's proposed research rounds, evidence rules, and open architecture questions.">
     <title data-route-copy="research.roadmapDocumentTitle">Archon research roadmap</title>
     <link rel="manifest" href="../manifest.webmanifest">
@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="../site-search.css">
     <!-- ARCHON_BUILD_ASSETS -->
     <style>
-      :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; background: #080808; color: #f4f4f4; }
+      :root { color-scheme: light dark; font: 16px/1.6 var(--portal-font-sans); background: var(--portal-page); color: var(--portal-ink); }
       * { box-sizing: border-box; }
       body { margin: 0; }
       main { max-width: 72rem; margin: auto; padding: max(1rem, env(safe-area-inset-top)) 1rem max(3rem, env(safe-area-inset-bottom)); }
@@ -22,16 +22,15 @@
       a:focus-visible, summary:focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
       .skip-link { position: absolute; z-index: 5; inset: 0 auto auto 0; transform: translateY(-150%); padding: .75rem 1rem; background: #ffd85a; color: #080808; }
       .skip-link:focus { transform: translateY(0); }
-      header, nav { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
-      header { justify-content: space-between; border-bottom: 1px solid #444; padding: .5rem 0 1rem; }
       .brand-mascot { width: 4.5rem; height: 2.75rem; object-fit: contain; }
-      nav a, .route-link { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .45rem .7rem; border: 1px solid #546a76; }
-      h1 { max-width: 18ch; font-size: clamp(2rem, 8vw, 4rem); line-height: 1.04; }
+      nav { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; }
+      nav a, .route-link { display: inline-flex; min-height: 44px; align-items: center; padding: .45rem .6rem; border: 1px solid var(--portal-line); }
+      h1 { max-width: 22ch; }
       h2 { font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.2; }
       h3 { font-size: 1.12rem; }
       p, li, dd { max-width: 72ch; }
       .panel { margin: 1rem 0; padding: 1rem; border: 1px solid #546a76; background: #10212b; }
-      .kicker, dt { color: #ffd85a; font-family: ui-monospace, monospace; }
+      .kicker, dt { color: var(--portal-accent); font-family: var(--portal-font-mono); }
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .8rem; }
       .current-update-intro { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; align-items: start; gap: 1rem; }
       .december-update-figure { max-width: 13rem; margin: 0 auto; border: 1px solid #a8f5ff; padding: .35rem; background: #080808; }
@@ -49,16 +48,19 @@
     <a class="skip-link" href="#route-reading">Skip to main content</a>
     <div id="root">
     <main id="route-reading">
-      <header>
-        <div style="display:inline-flex;align-items:center;gap:.65rem">
-          <a href="../labs/#archon-chat" aria-label="Open Archon chat using the local model"><strong style="display:inline-grid;width:2.5rem;aspect-ratio:1;place-items:center;background:#6c55cc;color:white;font-family:monospace">A</strong></a>
-          <a href="../" aria-label="Archon home"><span style="font:800 1.4rem ui-monospace,monospace;color:#fff">archon.</span> <img class="brand-mascot" src="../assets/runway-msc-bigfoot-decal-144.webp" alt="" aria-hidden="true" width="144" height="88"></a>
+      <header class="portal-header">
+        <div class="portal-static-brand">
+          <a href="../labs/#archon-chat" aria-label="Open Archon chat using the local model"><span class="static-mark" aria-hidden="true">A</span></a>
+          <a class="static-wordmark" href="../" aria-label="Archon home">Archon.<img class="brand-mascot" src="../assets/runway-msc-bigfoot-decal-144.webp" alt="" aria-hidden="true" width="144" height="88"></a>
         </div>
-        <nav aria-label="Archon sections">
+        <nav class="portal-static-nav" aria-label="Main navigation">
           <a href="../">Home</a>
+          <a href="../learn/">Learn</a>
           <a href="./" aria-current="page">Research &amp; testing</a>
-          <a href="../labs/">Device Lab</a>
+          <a href="../labs/">Device lab</a>
           <a href="../math/">Math guide</a>
+          <a href="../support/">Support</a>
+          <a href="../legal/">Legal</a>
           <details class="site-search" data-site-search lang="en">
             <summary aria-label="Search public site text">Search</summary>
             <div class="site-search-content">
@@ -75,11 +77,11 @@
               <noscript><p class="site-search-hint">Search needs JavaScript. All page text remains available with your browser’s Find command.</p></noscript>
             </div>
           </details>
-          <a href="../math/#accessibility-controls">Aa Access</a>
         </nav>
+        <a class="access-link" href="../math/#accessibility-controls">Aa Access</a>
       </header>
       <p class="kicker">Research / proposed work</p>
-      <h1 data-route-copy="research.pageTitle">Research &amp; testing</h1>
+      <h1 class="portal-page-title" data-route-copy="research.pageTitle">Research &amp; testing</h1>
       <p class="lead" data-route-copy="research.subtitle">Keep the result beside the limit.</p>
       <p data-route-copy="research.intro">Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.</p>
       <p><strong>Translation scope:</strong> <span data-route-copy="research.languageScope">Research &amp; testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.</span></p>
@@ -318,15 +320,15 @@
         <p>Research question: How much useful intelligence can we deliver within the computational resources people already possess?</p>
       </section>
     </main>
-    <footer class="route-footer">
+    <footer class="route-footer portal-static-footer" aria-label="Footer navigation">
       <nav aria-label="Footer navigation">
         <a href="../">Home</a>
         <a href="../learn/">Learn</a>
-        <a href="../evidence/">Evidence</a>
+        <a href="../evidence/" aria-current="page">Research &amp; testing</a>
         <a href="../labs/">Device lab</a>
         <a href="../math/">Math guide</a>
         <a href="../support/">Support</a>
-        <a href="../legal/">Research &amp; privacy limits</a>
+        <a href="../legal/">Legal</a>
       </nav>
     </footer>
     </div>

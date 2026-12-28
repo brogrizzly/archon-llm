@@ -218,6 +218,7 @@ try {
   let labsSkipLinkChecks = 0;
   let minimumContrast = null;
   let minimumEvidenceLinkContrast = null;
+  let minimumReviewLinkContrast = null;
   const homeHeightMeasurements = {};
   const longPageHeightMeasurements = {};
   const observed = [];
@@ -306,6 +307,10 @@ try {
     for (const [index, link] of [...(evidenceVerification?.querySelectorAll("a[href]") ?? [])].entries()) {
       add("evidence verification link " + index, link);
     }
+    const reviewTranscript = document.querySelector("#research-review-transcript");
+    for (const [index, link] of [...(reviewTranscript?.querySelectorAll("a[href]") ?? [])].entries()) {
+      add("research review link " + index, link);
+    }
     const emptyHeadings = [...document.querySelectorAll("h2, h3, h4")].filter((heading) => !heading.textContent.trim()).length;
     const width = document.documentElement.clientWidth;
     const scrollWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
@@ -364,6 +369,10 @@ const headerLayoutExpression = `(() => {
   const markStyle = mark ? getComputedStyle(mark) : null;
   return {
     navLinks: [...(nav?.querySelectorAll("a[href]") ?? [])].map((link) => link.textContent.trim()),
+    navLinkStyles: [...(nav?.querySelectorAll("a[href]") ?? [])].map((link) => ({
+      current: link.getAttribute("aria-current") === "page",
+      borderColor: getComputedStyle(link).borderColor,
+    })),
     navWidth: nav?.clientWidth ?? 0,
     navScrollWidth: nav?.scrollWidth ?? 0,
     brandText: container?.querySelector(".portal-static-brand, .brand-mark, .brand-group")?.textContent.trim() ?? "",
@@ -437,6 +446,10 @@ const headerLayoutExpression = `(() => {
     assert.ok(
       headerLayout.rowTops.length <= 1,
       `${routeName}: 1280px navigation must stay on one row; link tops were ${JSON.stringify(headerLayout.rowTops)}.`,
+    );
+    assert.ok(
+      headerLayout.navLinkStyles.filter((link) => !link.current).every((link) => link.borderColor === "rgba(0, 0, 0, 0)"),
+      `${routeName}: inactive desktop navigation links must share the borderless treatment.`,
     );
     if (routeName === "labs") {
       assert.equal(headerLayout.skipCount, 1, "Labs must expose exactly one main-content skip link.");
@@ -578,6 +591,23 @@ const headerLayoutExpression = `(() => {
       assert.ok(supportCard.titleSize >= 24, `Support project heading must use heading typography: ${JSON.stringify(supportCard)}.`);
       assert.ok(supportCard.paddingTop >= 16 && supportCard.paddingLeft >= 16, `Support project card needs comfortable padding: ${JSON.stringify(supportCard)}.`);
       assert.equal(supportCard.notice, false, "Support must not show its English translation-scope notice in English.");
+      const collectionAudit = await evaluate(`(() => {
+        const collection = document.querySelector("#founders-collection");
+        return {
+          products: [...(collection?.querySelectorAll(".founders-collection-product") ?? [])].map((item) => item.innerText.replace(/\\s+/g, " ").trim()),
+          statusCount: collection?.querySelectorAll(".founders-collection-status").length ?? 0,
+          activeLinks: collection?.querySelectorAll("a[href]").length ?? 0,
+          imageAlt: collection?.querySelector(".founders-collection-art img")?.alt ?? "",
+          imageLoaded: (collection?.querySelector(".founders-collection-art img")?.naturalWidth ?? 0) > 0,
+        };
+      })()`);
+      assert.equal(collectionAudit.products.length, 2, "The separate collection must show exactly the two approved product concepts.");
+      assert.ok(collectionAudit.products[0].includes("Founder’s Edition Hoodie") && collectionAudit.products[0].includes("$500"));
+      assert.ok(collectionAudit.products[1].includes("Morgan Company Stickers") && collectionAudit.products[1].includes("$5"));
+      assert.equal(collectionAudit.statusCount, 2, "Both product concepts must remain marked Coming Soon.");
+      assert.equal(collectionAudit.activeLinks, 0, "No unverified external product or checkout link may appear.");
+      assert.match(collectionAudit.imageAlt, /not a photograph of either proposed product/);
+      assert.equal(collectionAudit.imageLoaded, true, "The approved local Morgan artwork must load in the Support route.");
       await setSavedLanguage("ja");
       assert.equal(
         await evaluate(`Boolean(document.querySelector('main p[lang="ja"]')?.innerText.includes("詳細"))`),
@@ -627,9 +657,11 @@ const headerLayoutExpression = `(() => {
         if (!summary) return false;
         const details = summary.closest("details");
         details.open = true;
-        return details.querySelectorAll("a[href]").length >= 3;
+        const transcript = document.querySelector("#research-review-transcript");
+        return details.querySelectorAll("a[href]").length >= 3 &&
+          (transcript?.querySelectorAll("a[href]").length ?? 0) >= 4;
       })()`);
-      assert.equal(evidenceLinks, true, "Expanded Evidence verification links must remain present for contrast checks.");
+      assert.equal(evidenceLinks, true, "Expanded Evidence verification and presentation links must remain present for contrast checks.");
     }
     if (routeName === "home") {
       const disclaimerCount = await evaluate(`document.querySelectorAll(".why-archon-disclaimer").length`);
@@ -697,6 +729,12 @@ const headerLayoutExpression = `(() => {
       longPageHeightMeasurements[`${routeName} at 1280 × 900`] = routeHeight;
       assert.ok(routeHeight < 5000, `${routeName}: initial desktop document height ${routeHeight}px must stay below 5000px.`);
     }
+    if (routeName === "evidence") {
+      await evaluate(`(() => {
+        const transcript = document.querySelector("#research-review-transcript");
+        if (transcript) transcript.open = true;
+      })()`);
+    }
     await sleep(120);
     if (routeName === "home") {
       await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
@@ -710,13 +748,23 @@ const headerLayoutExpression = `(() => {
       const pairs = scan.pairs;
       if (routeName === "evidence") {
         const evidencePairs = pairs.filter((pair) => pair.label.startsWith("evidence verification link "));
+        const reviewPairs = pairs.filter((pair) => pair.label.startsWith("research review link "));
         assert.ok(
           evidencePairs.length >= 3,
           `${theme}/${contrast}: expanded Evidence links must be included in actual-background contrast checks.`,
         );
+        assert.ok(
+          reviewPairs.length >= 4,
+          `${theme}/${contrast}: expanded research-review links must be included in actual-background contrast checks.`,
+        );
         for (const pair of evidencePairs) {
           if (!minimumEvidenceLinkContrast || pair.ratio < minimumEvidenceLinkContrast.ratio) {
             minimumEvidenceLinkContrast = { route: routeName, theme, contrast, ...pair };
+          }
+        }
+        for (const pair of reviewPairs) {
+          if (!minimumReviewLinkContrast || pair.ratio < minimumReviewLinkContrast.ratio) {
+            minimumReviewLinkContrast = { route: routeName, theme, contrast, ...pair };
           }
         }
       }
@@ -733,6 +781,12 @@ const headerLayoutExpression = `(() => {
         assert.ok(scan.accessSize[0] >= 44 && scan.accessSize[1] >= 44, `${theme}: Aa Access hit area must be at least 44px`);
       }
       observed.push({ route: routeName, theme, contrast, sampledTextPairs: pairs.length });
+    }
+    if (routeName === "evidence") {
+      await evaluate(`(() => {
+        const transcript = document.querySelector("#research-review-transcript");
+        if (transcript) transcript.open = false;
+      })()`);
     }
     if (routeName === "home") {
       const skip = await evaluate(inspectThemeExpression);
@@ -907,6 +961,14 @@ const headerLayoutExpression = `(() => {
     })()`);
     assert.ok(noJsBuildIdentity, `${routeName} no-JavaScript: static footer must expose full build metadata.`);
     assert.ok(noJsBuildIdentity.metadataPath.endsWith("/build-info.json"), `${routeName} no-JavaScript: metadata link must resolve to build-info.json`);
+    if (routeName === "evidence") {
+      const archiveLinks = await evaluate(`(() => {
+        const transcript = document.querySelector("#research-review-transcript");
+        if (transcript) transcript.open = true;
+        return transcript?.querySelectorAll("a[href]").length ?? 0;
+      })()`);
+      assert.ok(archiveLinks >= 12, "No-JavaScript research review transcript and source links must be present for contrast checks.");
+    }
     for (const [theme, contrast] of themeModes) {
       await setTheme(theme, contrast, false);
       const scan = await evaluate(inspectThemeExpression);
@@ -914,6 +976,10 @@ const headerLayoutExpression = `(() => {
         assert.ok(
           scan.pairs.filter((pair) => pair.label.startsWith("evidence verification link ")).length >= 3,
           `No-JavaScript ${theme}/${contrast}: expanded Evidence links must be contrast-checked.`,
+        );
+        assert.ok(
+          scan.pairs.filter((pair) => pair.label.startsWith("research review link ")).length >= 12,
+          `No-JavaScript ${theme}/${contrast}: expanded research-review links must be contrast-checked.`,
         );
       }
       for (const pair of scan.pairs) {
@@ -929,10 +995,21 @@ const headerLayoutExpression = `(() => {
             minimumEvidenceLinkContrast = { route: `${routeName} no-JavaScript`, theme, contrast, ...pair };
           }
         }
+        for (const pair of scan.pairs.filter((item) => item.label.startsWith("research review link "))) {
+          if (!minimumReviewLinkContrast || pair.ratio < minimumReviewLinkContrast.ratio) {
+            minimumReviewLinkContrast = { route: `${routeName} no-JavaScript`, theme, contrast, ...pair };
+          }
+        }
       }
       assert.equal(scan.emptyHeadings, 0, `${routeName} no-JavaScript / ${theme}: no empty H2-H4 headings`);
       emptyHeadingChecks += 1;
       noJavaScriptChecks += 1;
+    }
+    if (routeName === "evidence") {
+      await evaluate(`(() => {
+        const transcript = document.querySelector("#research-review-transcript");
+        if (transcript) transcript.open = false;
+      })()`);
     }
     if (["evidence", "labs", "math"].includes(routeName)) {
       await setViewport(1280, 937);
@@ -1148,7 +1225,7 @@ const headerLayoutExpression = `(() => {
   assert.deepEqual(failedRequests, [], `Browser layout tests encountered failed HTTP/network requests: ${JSON.stringify(failedRequests)}.`);
   assert.deepEqual(browserErrors, [], `Browser layout tests encountered JavaScript/console errors: ${JSON.stringify(browserErrors)}.`);
   console.log(
-    `Theme contrast/browser checks passed: ${contrastPairs} WCAG AA text pairs, ${viewportChecks} route/viewport overflow checks, ${emptyHeadingChecks} route/theme empty-heading checks, ${noJavaScriptChecks} no-JavaScript theme-route states, ${mobileTargetChecks} mobile Aa/footer hit-area checks, ${checkboxRadioLabelChecks} checkbox/radio label targets, 8 direct deep-link/disclosure checks, ${mobileMenuCycles} mobile-menu keyboard cycles, ${labsSkipLinkChecks} Labs skip-link activations, and persisted theme switching; minimum sampled contrast ${JSON.stringify(minimumContrast)}, minimum expanded Evidence-link contrast ${JSON.stringify(minimumEvidenceLinkContrast)}; homepage height ${JSON.stringify(homeHeightMeasurements)}; long-page heights ${JSON.stringify(longPageHeightMeasurements)}.`,
+    `Theme contrast/browser checks passed: ${contrastPairs} WCAG AA text pairs, ${viewportChecks} route/viewport overflow checks, ${emptyHeadingChecks} route/theme empty-heading checks, ${noJavaScriptChecks} no-JavaScript theme-route states, ${mobileTargetChecks} mobile Aa/footer hit-area checks, ${checkboxRadioLabelChecks} checkbox/radio label targets, 8 direct deep-link/disclosure checks, ${mobileMenuCycles} mobile-menu keyboard cycles, ${labsSkipLinkChecks} Labs skip-link activations, and persisted theme switching; minimum sampled contrast ${JSON.stringify(minimumContrast)}, minimum expanded Evidence-link contrast ${JSON.stringify(minimumEvidenceLinkContrast)}, minimum research-review link contrast ${JSON.stringify(minimumReviewLinkContrast)}; homepage height ${JSON.stringify(homeHeightMeasurements)}; long-page heights ${JSON.stringify(longPageHeightMeasurements)}.`,
   );
   console.log(JSON.stringify(observed));
 } finally {

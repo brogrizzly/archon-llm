@@ -88,6 +88,31 @@ remain pinned, and this review was not pushed, merged, or deployed. Physical
 iPhone, Safari, VoiceOver, battery, energy, and thermal evidence remain
 unverified. See
 `docs/research/2026-12-24-public-portal-consolidation-review.md`.
+The 24 December v0.3 local review merges the current GitHub main ancestor on an
+isolated branch, aligns static Math navigation and the Legal disclosure date,
+archives the unchanged eight-slide research PDF, and adds a non-interactive
+Founder’s Collection marked Coming Soon. Code build
+`85be72887083a6586f24f086dddd84b456edd195` passed the root build, 2,328 theme
+contrast pairs, and the final 28-state offline/PWA matrix; model and PDF hashes
+remain unchanged. The owner confirmed creation and release approval for the
+embedded presentation artwork; this is not an independent provenance or legal
+review. The archive and its tests now reflect that confirmation. The refreshed
+root build at `8fc836adc5ed5f00bced9874739ade4a95b2f0aa` and final archive,
+routing, and PWA tests passed; build metadata reports `dirty` because the root
+build regenerated an unrelated mockup-sandbox index. The review was not pushed
+or deployed. Physical-device behavior and energy/thermal results remain
+unverified. See
+`docs/research/2026-12-24-public-portal-v0.3-consolidation.md`.
+The 27 December consolidation imports the AMC-001 hardening checklist,
+AMC-002 correctness-first hybrid proposal, and Stage 05 cumulative-uncertainty
+v0.2 proposal as documentation-only records. The first two research directions
+remain proposed; trusted owner authorization and enforced aggregate worker-tree
+containment still block execution. No queue, model, weights, or final holdout
+was changed. Only separately reviewed portal CSS and Math spacing candidate
+changes may be carried forward; the December 24 holiday art, research archive,
+and PDF are preserved. See
+`docs/research/2026-12-27-consolidation-sprint.md` for exact source identities,
+tests, pending tasks, and remaining limits.
 
 ## Scope and classification
 

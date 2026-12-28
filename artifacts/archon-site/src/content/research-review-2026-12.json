@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "edition": "2026-12",
+  "date": "24 December 2026",
+  "title": "December 2026 Research Review",
+  "subtitle": "The Quantum Needle of Edge AI",
+  "pdfFileName": "Archon-LLM-Research-Review.pdf",
+  "sourcePdfPath": "docs/research/artifacts/2026-12-24-research-review/Archon LLM Research Review.pdf",
+  "sourceBytes": 9548368,
+  "sourceSha256": "a34a90547e29a46488fe5d60ff1ef87523d28877b3a9f0e92adb70b24f5a8988",
+  "pageCount": 8,
+  "pageWidth": 1344,
+  "pageHeight": 756,
+  "historicalBuild": "afae5c20377d-clean",
+  "historicalBuildTime": "2026-12-24T16:23:47Z",
+  "rightsNote": "The owner confirms they created the embedded presentation artwork and approves its release. This is an owner-provided confirmation, not an independent provenance or legal review.",
+  "slides": [
+    {
+      "number": 1,
+      "title": "Archon LLM",
+      "alt": "Pixel-art Pacific Northwest coast, ocean, sea stacks, and a Morgan Company seal frame the title Archon LLM and The Quantum Needle of Edge AI: December 2026 Research Review.",
+      "summary": "The cover introduces an inspectable small language-model research project and prints the historical build identity afae5c20377d-clean, dated 24 December 2026 at 16:23:47 UTC.",
+      "qualification": "The printed build identity belongs to this archived presentation. It is not the current website build identity; the current build metadata remains generated separately."
+    },
+    {
+      "number": 2,
+      "title": "Small by Design",
+      "alt": "A comparison table contrasts broad cloud scaling with a small edge model, alongside a battery illustration and a crossed-out untrained two-billion-parameter proposal.",
+      "summary": "The slide contrasts broad server capability with a smallest-sufficient-model research goal and names memory bandwidth and thermal behavior as device constraints.",
+      "qualification": "The slide's 3–4 watt iOS thermal statement is not established as a universal device threshold. Local execution alone does not prove energy savings; cloud capacity is scalable, not infinite."
+    },
+    {
+      "number": 3,
+      "title": "What We Have Proven",
+      "alt": "A cat rests above a table listing a 94,528-parameter model, 384,120-byte F32 storage, 108,472-byte INT8-stored weights, 71.8 percent size reduction, and 19 of 20 matching raw completions.",
+      "summary": "The slide records the 94,528-parameter BPE pilot, 64-token input limit, 16-token reply limit, 384,120-byte F32 file, 108,472-byte INT8-stored file, and historical 19/20 raw-completion agreement.",
+      "qualification": "The 71.8% figure is stored-file-size reduction only. INT8-stored weights are dequantized for floating-point compute. The 19/20 agreement is not an accuracy result; the separate 16 December diagnostic recorded 77/100 agreement and 0/100 exact complete answers for each variant."
+    },
+    {
+      "number": 4,
+      "title": "Correctness Comes First",
+      "alt": "A failure-record panel shows direct UTF-8 counting results for seeds 11, 22, and 33 below a 9-of-10 complete-pair threshold, with a prominent no-training-seed-passed stamp.",
+      "summary": "The direct UTF-8 count exercise reported 5/10 complete pairs for seed 11, 2/10 for seed 22, and 3/10 for seed 33 against a 9/10 threshold.",
+      "qualification": "These are failed results from a separate dataset and protocol. Keep their conditions and dates distinct from BPE diagnostics. A rejected wrong answer is not a successful neural answer."
+    },
+    {
+      "number": 5,
+      "title": "The Quantum Needle",
+      "alt": "A research diagram separates a BPE control, a direct UTF-8 raw-byte arm, and a BLT-inspired entropy-patching hypothesis into three proposed comparison paths.",
+      "summary": "The slide proposes comparing BPE, direct UTF-8, and dynamic entropy patching. It asks whether selective patching could represent exact coordinates without paying the full raw-byte sequence cost.",
+      "qualification": "The proposed 16× attention-cost ratio applies only if sequence length quadruples, dimensions are matched, and the quadratic attention term dominates. It is not an observed FLOP, speed, energy, or battery result; none of the proposed arms demonstrates an improvement here."
+    },
+    {
+      "number": 6,
+      "title": "The Triangle Doctrine",
+      "alt": "A triangle diagram separates probabilistic proposals, deterministic MathCore validation, a ledger, and human authorization into four conceptual roles.",
+      "summary": "The slide presents a conceptual separation: probability proposes, mathematical checks validate defined contracts, a ledger records, and a human authorizes consequential action.",
+      "qualification": "This diagram does not establish that the Archon site invokes private G4LO internals or has a production authorization system. G4LO remains private. A hash chain alone does not prove immutability or authorization."
+    },
+    {
+      "number": 7,
+      "title": "Battery Is Truth",
+      "alt": "Three panels discuss correct answers per measured joule, a proposed worker-memory limit, and confounding device conditions; a battery marked unknown sits beside a pending physical-test status.",
+      "summary": "The slide proposes evaluating correct answers per measured joule and identifies memory and test conditions as potential factors.",
+      "qualification": "The 1 GB worker-memory figure and the temperature, brightness, and airplane-mode protocol are proposed, not verified universal limits. Battery percentage is not joules. Physical iPhone energy, memory, and thermal measurements remain unknown. The 24 December Efficiency Lab recorded 0/15 exact answers per bundle and 15/15 raw-text agreement; it did not measure energy."
+    },
+    {
+      "number": 8,
+      "title": "Complementing Intelligence, Not Competing With It",
+      "alt": "A field-notebook checklist invites readers to inspect deterministic infrastructure, open research, build metadata, and hypotheses, beside a Morgan Company and G4LO-themed summit badge.",
+      "summary": "The final slide invites readers to inspect the open Archon artifacts, verify build metadata, and challenge the research hypotheses.",
+      "qualification": "The badge and its 'verified' wording are artwork, not an independent provenance audit, G4LO release, certification, or endorsement. The archived presentation does not demonstrate production model capability."
+    }
+  ],
+  "relatedSources": [
+    {
+      "label": "16 December BPE correctness checkpoint",
+      "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/research/2026-12-16-benchmark-and-ablation-canary-checkpoint.md"
+    },
+    {
+      "label": "19 December research and testing",
+      "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/research/2026-12-19-research-and-testing.md"
+    },
+    {
+      "label": "22 December energy-per-answer standard",
+      "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/research/2026-12-22-battery-is-truth-efficiency-standard.md"
+    },
+    {
+      "label": "24 December Efficiency Lab record",
+      "href": "https://github.com/brogrizzly/archon-llm/blob/main/docs/research/2026-12-24-archon-efficiency-lab-v0.1.md"
+    }
+  ]
+}

@@ -10,6 +10,7 @@
   --portal-danger: #ff9b8f;
   --portal-radius: 0.25rem;
   --portal-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --portal-font-editorial: Georgia, "Times New Roman", serif;
   --portal-font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --portal-body-size: 1.0625rem;
   --portal-meta-size: 0.875rem;
@@ -122,6 +123,7 @@ footer.portal-site-footer {
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   align-items: center;
+  justify-content: center;
 }
 
 .portal-site-footer-nav a {
@@ -190,6 +192,131 @@ footer.portal-site-footer {
   margin-block: 0.85rem;
 }
 
+.founders-collection {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin-block: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid var(--portal-line);
+  border-radius: var(--portal-radius);
+  background: var(--portal-panel);
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.founders-collection-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(12rem, 0.8fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.founders-collection-kicker {
+  margin: 0 0 0.55rem;
+  color: var(--portal-accent);
+  font-family: var(--portal-font-mono);
+  font-size: max(var(--portal-meta-size), 0.875rem);
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.founders-collection h2 {
+  max-width: 28ch;
+  margin: 0;
+  font-family: var(--portal-font-editorial);
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.25rem);
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+
+.founders-collection-art {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--portal-line);
+  border-radius: var(--portal-radius);
+  background: var(--portal-page);
+  padding: 0.5rem;
+}
+
+.founders-collection-art img {
+  display: block;
+  width: 100%;
+  max-width: 26.25rem;
+  height: auto;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+.founders-collection-art figcaption {
+  margin-top: 0.4rem;
+  color: var(--portal-muted);
+  font-size: max(var(--portal-meta-size), 0.875rem);
+  text-align: center;
+}
+
+.founders-collection-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.founders-collection-product {
+  min-width: 0;
+  border: 1px solid var(--portal-line);
+  border-radius: var(--portal-radius);
+  background: var(--portal-page);
+  padding: clamp(0.85rem, 2vw, 1.25rem);
+}
+
+.founders-collection-product h3 {
+  margin: 0.6rem 0 0;
+  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.35rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.founders-collection-product p {
+  margin: 0.4rem 0 0;
+}
+
+.founders-collection-status {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--portal-accent);
+  border-radius: var(--portal-radius);
+  padding: 0.2rem 0.55rem;
+  color: var(--portal-accent);
+  font-family: var(--portal-font-mono);
+  font-size: max(var(--portal-meta-size), 0.875rem);
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.founders-collection-disclosure {
+  margin: 1rem 0 0;
+  border-left: 3px solid var(--portal-line);
+  padding: 0.75rem 0.9rem;
+  color: var(--portal-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .founders-collection-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .founders-collection-art {
+    width: min(100%, 26.25rem);
+  }
+
+  .founders-collection-products {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .static-skip-link {
   position: fixed;
   z-index: 100;
@@ -206,6 +333,17 @@ footer.portal-site-footer {
 
 .static-skip-link:focus {
   transform: translateY(0);
+}
+
+/* Size the revealed skip control, not its screen-reader-only resting state. */
+.archon-site > a.sr-only[href="#main"]:focus,
+.static-skip-link:focus,
+.skip-link:focus {
+  box-sizing: border-box;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
 }
 
 a {
@@ -245,7 +383,7 @@ textarea:focus-visible {
 .portal-page-title {
   max-width: 22ch;
   color: var(--portal-ink);
-  font-family: var(--portal-font-editorial, Georgia, "Times New Roman", serif);
+  font-family: var(--portal-font-sans);
   font-size: clamp(2.25rem, 5vw, 3.8rem);
   font-weight: 750;
   letter-spacing: -0.035em;
@@ -671,6 +809,22 @@ label:has(input[type="radio"]) {
   color: var(--portal-ink) !important;
 }
 
+.portal-header > .access-link {
+  grid-area: access;
+  box-sizing: border-box;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--portal-line);
+  border-radius: var(--portal-radius);
+  background: var(--portal-panel);
+  padding: 0.4rem 0.6rem;
+  color: var(--portal-link) !important;
+  text-decoration: none;
+}
+
 .portal-header .accessibility-settings-trigger::after {
   color: var(--portal-link);
 }
@@ -828,6 +982,21 @@ label:has(input[type="radio"]) {
   color: var(--portal-ink);
 }
 
+.why-archon-card:nth-child(3) {
+  border-top-color: var(--portal-accent);
+}
+
+/* Four research links should not leave a single orphan on desktop. */
+.why-archon-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 639px) {
+  .why-archon-links { grid-template-columns: minmax(0, 1fr); }
+}
+
 .why-archon-card :where(h3, p) {
   color: var(--portal-ink);
 }
@@ -983,6 +1152,48 @@ html :is(#route-reading, .static-reader) .runtime-note {
   height: auto;
 }
 
+.home-holiday-stamp {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.home-holiday-stamp-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  max-width: 100%;
+  margin: 0;
+}
+
+.home-holiday-stamp-caption {
+  margin: 0;
+  color: var(--portal-muted);
+  font-family: var(--portal-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.home-holiday-stamp-frame {
+  display: block;
+  flex: 0 0 auto;
+  overflow: hidden;
+  width: 5.5rem;
+  border: 1px solid var(--portal-line);
+  border-radius: var(--portal-radius);
+  background: var(--portal-panel);
+}
+
+.home-holiday-stamp-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .portal-math-tools {
   color: var(--portal-ink);
 }
@@ -1046,16 +1257,37 @@ html[data-theme] #route-reading a {
 }
 
 html .static-site-header nav a,
-html .site-header:not(.portal-header) nav a {
+html .site-header:not(.portal-header) nav:not(.portal-static-nav) a {
   border-color: var(--portal-line) !important;
   color: var(--portal-link) !important;
 }
 
 html .static-site-header nav a[aria-current="page"],
-html .site-header:not(.portal-header) nav a[aria-current="page"] {
+html .site-header:not(.portal-header) nav:not(.portal-static-nav) a[aria-current="page"] {
   border-color: var(--portal-line) !important;
   background: var(--portal-panel) !important;
   color: var(--portal-ink) !important;
+}
+
+html .site-header nav.portal-static-nav a {
+  border-color: transparent !important;
+  background: transparent !important;
+  border-radius: var(--portal-radius);
+  color: var(--portal-link) !important;
+}
+
+html .site-header nav.portal-static-nav a:hover {
+  border-color: var(--portal-line) !important;
+  background: var(--portal-panel) !important;
+  color: var(--portal-ink) !important;
+}
+
+html .site-header nav.portal-static-nav a[aria-current="page"] {
+  border-color: var(--portal-line) !important;
+  background: var(--portal-panel) !important;
+  color: var(--portal-ink) !important;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 html .static-site-header .brand-square,
@@ -1075,12 +1307,12 @@ html #route-reading > header > div > a[aria-label="Archon home"] span {
   color: var(--portal-ink) !important;
 }
 
-html #route-reading > header nav[aria-label="Archon sections"] a {
+html #route-reading > header.portal-header nav.portal-static-nav a {
   border-color: var(--portal-line) !important;
   color: var(--portal-link) !important;
 }
 
-html #route-reading > header nav[aria-label="Archon sections"] a[aria-current="page"] {
+html #route-reading > header.portal-header nav.portal-static-nav a[aria-current="page"] {
   background: var(--portal-panel) !important;
   color: var(--portal-ink) !important;
 }
@@ -1401,7 +1633,19 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
     padding: 0;
     font-size: 0;
   }
+  .portal-header > .access-link {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    overflow: hidden;
+    padding: 0;
+    font-size: 0;
+  }
   .portal-header > .portal-static-accessibility > summary.access-link::before {
+    content: "Aa";
+    font-size: 0.9rem;
+  }
+  .portal-header > .access-link::before {
     content: "Aa";
     font-size: 0.9rem;
   }
@@ -1459,6 +1703,7 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
     justify-items: end;
   }
   .home-research-art-image-link { max-width: 18rem; }
+  .home-holiday-stamp-frame { width: 4.75rem; }
   .portal-home-hero { padding-block: 1.5rem !important; }
   .portal-home-hero .hero-title { font-size: clamp(2.15rem, 10vw, 3.1rem); }
   .portal-home-actions > a { flex: 1 1 9rem; }
@@ -1549,6 +1794,8 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
     content: "Aa";
     font-size: 0.9rem;
   }
+  .portal-header > .access-link { width: 44px; min-width: 44px; height: 44px; padding: 0; font-size: 0; }
+  .portal-header > .access-link::before { content: "Aa"; font-size: 0.9rem; }
   .portal-header .site-search[open] .site-search-content {
     position: fixed;
     top: max(4rem, calc(env(safe-area-inset-top) + 3.5rem));
@@ -1580,6 +1827,261 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
     justify-content: flex-start;
     min-height: 44px;
     padding-inline: 0.8rem;
+  }
+}
+
+/* Keep the static readers on the same route shell and type scale as the app. */
+:where(.static-route-page, .static-reader, .legal-page, #route-reading) {
+  color: var(--portal-ink);
+  font-family: var(--portal-font-sans);
+  font-size: var(--portal-body-size);
+  line-height: var(--portal-leading);
+}
+
+:where(.static-route-page, .static-reader, .legal-page, #route-reading) .portal-page-title,
+:where(.static-route-page, .static-reader, .legal-page, #route-reading) > h1 {
+  max-width: 22ch;
+  color: var(--portal-ink);
+  font-family: var(--portal-font-editorial);
+  font-size: clamp(2.25rem, 5vw, 3.8rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.portal-static-footer,
+.route-footer,
+.static-footer,
+footer.footer {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+  width: 100%;
+  max-width: none;
+  margin: 1.5rem 0 0;
+  border-top: 1px solid var(--portal-line);
+  background: var(--portal-page);
+  padding: 1rem max(1rem, calc((100vw - 70rem) / 2));
+  color: var(--portal-ink);
+}
+
+.portal-static-footer nav,
+.route-footer nav,
+.static-footer nav,
+footer.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.portal-static-footer nav a,
+.route-footer nav a,
+.static-footer nav a,
+footer.footer nav a {
+  box-sizing: border-box;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  border: 1px solid transparent;
+  padding: 0.45rem 0.6rem;
+  color: var(--portal-link) !important;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.portal-static-footer nav a:hover,
+.route-footer nav a:hover,
+.static-footer nav a:hover,
+footer.footer nav a:hover,
+.portal-static-footer nav a[aria-current="page"],
+.route-footer nav a[aria-current="page"],
+.static-footer nav a[aria-current="page"],
+footer.footer nav a[aria-current="page"] {
+  border-color: var(--portal-line);
+  background: var(--portal-panel);
+  color: var(--portal-ink) !important;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.research-review-archive {
+  box-sizing: border-box;
+  margin-block: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  overflow-wrap: anywhere;
+}
+
+.research-review-archive h2 {
+  max-width: 24ch;
+  margin-block: 0.5rem;
+  color: var(--portal-ink);
+  font-family: var(--portal-font-editorial);
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 750;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.research-review-subtitle {
+  margin-block: 0.25rem 0.75rem;
+  color: var(--portal-link);
+  font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+  font-weight: 700;
+}
+
+.research-review-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.72fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.research-review-cover {
+  min-width: 0;
+  max-width: 28rem;
+  margin: 0;
+  justify-self: end;
+}
+
+.research-review-cover img,
+.research-review-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--portal-line);
+}
+
+.research-review-cover figcaption,
+.research-review-slide figcaption {
+  margin-block: 0.5rem;
+  color: var(--portal-muted);
+  font-size: var(--portal-meta-size);
+}
+
+.research-review-source {
+  overflow-wrap: anywhere;
+  color: var(--portal-muted);
+  font-size: var(--portal-meta-size);
+}
+
+.research-review-rights {
+  margin-block: 0.9rem;
+  border-inline-start: 3px solid var(--portal-accent);
+  padding-inline-start: 0.75rem;
+  color: var(--portal-muted);
+  font-size: var(--portal-meta-size);
+}
+
+.research-review-action,
+.research-review-disabled {
+  box-sizing: border-box;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--portal-line);
+  padding: 0.4rem 0.7rem;
+  color: var(--portal-link);
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.research-review-disabled {
+  color: var(--portal-muted);
+  text-decoration: none;
+}
+
+.research-review-archive details > summary {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  color: var(--portal-ink);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.research-review-disclosure {
+  margin-block: 1rem;
+  border-block: 1px solid var(--portal-line);
+  padding-block: 0.5rem;
+}
+
+.research-review-slide-index,
+.research-review-source-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.5rem;
+  padding-inline-start: 1.5rem;
+}
+
+.research-review-static-slides {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.research-review-slide {
+  min-width: 0;
+  border-block-end: 1px solid var(--portal-line);
+  padding-block: 0.5rem;
+}
+
+.research-review-slide figure {
+  max-width: 56rem;
+  margin: 0.75rem auto;
+}
+
+.research-review-slide-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.research-review-transcript-slide {
+  margin-block: 1rem;
+  border-inline-start: 2px solid var(--portal-line);
+  padding-inline-start: 1rem;
+}
+
+.research-review-transcript-slide h3,
+.research-review-archive h3 {
+  margin-block: 0.5rem;
+  color: var(--portal-ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+  .research-review-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .research-review-cover {
+    width: min(100%, 28rem);
+    justify-self: start;
+  }
+}
+
+@media (max-width: 767px) {
+  .portal-static-footer,
+  .route-footer,
+  .static-footer,
+  footer.footer {
+    padding-inline: 1rem;
   }
 }
 

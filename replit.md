@@ -88,6 +88,19 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
 - `docs/research/2026-12-24-public-portal-consolidation-review.md` — local-only
   portal audit, route issue dispositions, exact browser/PWA checks, preserved
   model/evidence hashes, screenshots, and remaining physical-device limits
+- `docs/research/2026-12-24-public-portal-v0.3-consolidation.md` — local review
+  checkpoint for prerequisites #72/#76, the readability pass, archived
+  December presentation, Founder’s Collection, exact hashes, screenshots,
+  verification, and release limits; the owner confirmed authorship and release
+  approval for the embedded presentation artwork
+- `docs/research/2026-12-25-amc-001-hardening-sprint-checklist.md` and
+  `docs/research/2026-12-25-amc-002-correctness-first-hybrid-byte-learning-v0.2.md`
+  — execution safeguards and a proposed correctness-first hybrid research path;
+  neither authorizes training
+- `docs/research/2026-12-27-stage05-cumulative-uncertainty-v0.2-proposal.md`
+  — unimplemented synthetic uncertainty/event proposal and its external hash manifest
+- `docs/research/2026-12-27-consolidation-sprint.md` — reconciled branch,
+  research, task and PR status plus exact verification results
 - `archon/micro_training_runner.py` — fail-closed CPU AMC-001 candidate runner;
   default registration remains draft and the public model is unchanged
 - `docs/engineering/2026-12-19-research-and-testing-implementation.md` — dated

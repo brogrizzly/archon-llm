@@ -1,0 +1,21 @@
+# 2026-12-24 — Homepage Holiday Bigfoot Stamp
+
+- **Original request / problem:** Place the owner-supplied Christmas Bigfoot GIF somewhere inconspicuous on the website for the holiday without enlarging homepage layout, weakening reduced-motion behavior, or altering model/evidence behavior.
+- **Hypothesis:** Not applicable (bounded seasonal brand-art presentation change; no model, training, runtime, or mathematical hypothesis).
+- **Equations and assumptions:** Display size is constrained by CSS (`4.75rem` / `76px` wide below `768px`, `5.5rem` / `88px` wide at or above `768px`), preserving the source `504 × 506` aspect ratio (`height: auto`). Under `@media (prefers-reduced-motion: no-preference)`, `<picture>` selects the animated GIF; under `prefers-reduced-motion: reduce`, the browser falls back to the static first-frame WebP without fetching the animated GIF. Both paths use `loading="lazy"` below the fold so initial viewport transfer is unchanged.
+- **Worked example:** At `1280 × 900` CSS pixels (`16px` root font), `5.5rem = 88 CSS px` width and `88 × (506 / 504) ≈ 88.35 CSS px` height; at `390 × 844` CSS pixels, `4.75rem = 76 CSS px` width and `76 × (506 / 504) ≈ 76.30 CSS px` height.
+- **Inputs / outputs and units:**
+  - Supplied animated asset: `artifacts/archon-site/public/assets/christmas-bigfoot-holiday.gif` (`504 × 506 px`, 6 frames, `549,441 bytes`, SHA-256 `d54dc68c19475c75be621fc36c167ebb96422bda663615ce6c481ac516468024`).
+  - Reduced-motion first-frame still: `artifacts/archon-site/public/assets/christmas-bigfoot-holiday-still.webp` (`504 × 506 px`, `58,520 bytes`, SHA-256 `4ab032d06ffba6edebdce65b25ecb7f50b3b9e517134d552d0a1a8dfc1adda2b`).
+- **Changed source paths:**
+  - `artifacts/archon-site/public/assets/christmas-bigfoot-holiday.gif`
+  - `artifacts/archon-site/public/assets/christmas-bigfoot-holiday-still.webp`
+  - `artifacts/archon-site/public/site-portal.css`
+  - `artifacts/archon-site/src/App.tsx`
+  - `artifacts/archon-site/index.html`
+  - `artifacts/archon-site/scripts/test-release-static.mjs`
+- **Verification commands and measured results:**
+  - `pnpm --filter @workspace/archon-site run test` — passed (including `test-release-static.mjs` SHA-256 and header assertions for both holiday assets and JS/no-JS homepage parity).
+  - `pnpm --filter @workspace/archon-site run test:theme-browser` — passed (`2,100` WCAG AA sampled text pairs across 8 routes × 6 theme/contrast modes, `72` route/viewport overflow checks across `320–1280 px` and `844 × 390` landscape, `48` no-JavaScript theme-route states; minimum sampled contrast `6.95:1`).
+  - `pnpm run test` and `PORT=8081 BASE_PATH=/__mockup pnpm run build` — passed.
+- **Limitations and unmeasured items:** Emulated browser viewports only; physical iPhone/Safari/VoiceOver rendering, energy (`null`), battery, and thermal behavior were not measured (`null`). Changes remain local in the workspace and were not pushed or published in this step. Base commit before edit: `d9ffc1e9952b62e96b51cc26d2d09a22d4ae4b61`.

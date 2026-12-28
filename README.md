@@ -27,7 +27,35 @@ for current implementation boundaries.
 > proposed 2B configuration remains unapproved. Anchor's G4LO formula is
 > recorded, while its execution semantics remain incomplete.
 
-## Current research checkpoint — 19 December 2026
+## Current research baseline — 27 December 2026
+
+This consolidation keeps the research proposals separate from completed
+evidence. The December 25 AMC-001 execution-hardening checklist and AMC-002
+correctness-first hybrid proposal are documentation only. AMC-002 is not
+preregistered or run; its first gate remains the separately proposed AMC-001
+seed-44 overfit check. The December 27 Stage 05 cumulative-uncertainty v0.2
+proposal is also not implemented or execution-authorized. Its signed event and
+uncertainty contract does not change the existing Stage 05 v0.1 implementation.
+
+**Verified historical evidence:** keep the December 16 BPE 0/100 exact answers
+separate from 77/100 raw-completion agreement, and from the direct-UTF-8
+11-seed validation total of 395/528. These are different tasks and protocols.
+
+**Proposed:** AMC-002 matched byte-learning and hybrid conditions; Stage 05 v0.2
+synthetic cumulative-uncertainty fixture.
+
+**Blocked:** any real AMC execution still requires trusted registration-bound
+owner authorization and independently enforced aggregate worker-tree limits.
+The 55-checkpoint / 26,400-step queue remains locked; no holdout access,
+parameter scaling, training, or energy/device result is authorized here.
+
+**Incomplete:** current task records still list AMC safeguards and portal
+prerequisites as active or parent-blocked. The December 24 site audit remains
+headless-browser evidence only; physical iPhone/Safari and VoiceOver checks are
+not complete. See the [27 December consolidation report](docs/research/2026-12-27-consolidation-sprint.md)
+for branch/PR/task status and verification.
+
+## Historical research checkpoint — 19 December 2026
 
 The December 19 research direction is **Quantum Needle of Edge AI**: a
 falsifiable study of narrow, verifiable capability under consumer-device

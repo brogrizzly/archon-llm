@@ -23,6 +23,7 @@ const contentTypes = new Map([
   [".json", "application/json; charset=utf-8"],
   [".manifest", "application/manifest+json; charset=utf-8"],
   [".png", "image/png"],
+  [".pdf", "application/pdf"],
   [".safetensors", "application/octet-stream"],
   [".svg", "image/svg+xml"],
   [".wasm", "application/wasm"],
