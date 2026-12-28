@@ -101,6 +101,11 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
   — unimplemented synthetic uncertainty/event proposal and its external hash manifest
 - `docs/research/2026-12-27-consolidation-sprint.md` — reconciled branch,
   research, task and PR status plus exact verification results
+- `docs/research/2026-12-28-amc-execution-hardening.md` — local synthetic
+  uncertainty/hash/rollback contracts, untrusted-approval denial, and execution
+  blockers; no training authorization
+- `archon/stage05_uncertainty_reference.py` — isolated integer-tick,
+  canonical-hash and base-derived rollback reference; synthetic only
 - `archon/micro_training_runner.py` — fail-closed CPU AMC-001 candidate runner;
   default registration remains draft and the public model is unchanged
 - `docs/engineering/2026-12-19-research-and-testing-implementation.md` — dated

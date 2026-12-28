@@ -213,7 +213,7 @@ class MicroTrainingRunnerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "registered"):
             candidate_run_directory(44, "pinned-bpe-320", "unregistered-objective")
 
-    def test_synthetic_replication_approval_requires_a_separate_review_record(self) -> None:
+    def test_local_json_approval_never_authenticates_owner_identity(self) -> None:
         authorized = dict(self.registration)
         authorized.update(status="authorized", execution_authorized=True)
         authorized["training"] = {
@@ -243,7 +243,7 @@ class MicroTrainingRunnerTests(unittest.TestCase):
         }
         from archon.micro_training_runner import registration_digest
         authorized["run_authorization"]["registration_sha256"] = registration_digest(authorized)
-        with self.assertRaisesRegex(PermissionError, "separate human review"):
+        with self.assertRaisesRegex(PermissionError, "trusted external owner-authorization"):
             execution_authorization(
                 authorized, seed=77, codec_name="pinned-bpe-320",
                 objective="full-next-token", split="train", max_steps=1,
@@ -253,17 +253,10 @@ class MicroTrainingRunnerTests(unittest.TestCase):
             "approval_reference": "synthetic-review-only",
             "approved_at_utc": "2026-12-19T00:00:00Z",
         }
-        self.assertEqual(
+        with self.assertRaisesRegex(PermissionError, "local JSON approval fields"):
             execution_authorization(
                 authorized, seed=77, codec_name="pinned-bpe-320",
                 objective="full-next-token", split="train", max_steps=1,
-            )["candidate"],
-            candidate,
-        )
-        with self.assertRaisesRegex(ValueError, "between 1 and 500"):
-            execution_authorization(
-                authorized, seed=77, codec_name="pinned-bpe-320",
-                objective="full-next-token", split="train", max_steps=501,
             )
 
     def test_interruption_precedes_any_next_optimizer_step(self) -> None:

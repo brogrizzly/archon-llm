@@ -22,6 +22,7 @@ from archon.micro_training_runner import (
     run_candidate,
     save_checkpoint,
     state_sha256,
+    registration_digest,
     validate_single_overfit_preregistration,
 )
 from archon.tokenizer import Utf8ByteCodec
@@ -108,6 +109,60 @@ class MicroOverfitReviewTests(unittest.TestCase):
                 split="overfit",
                 max_steps=500,
             )
+
+    def test_forged_local_approval_stays_denied_even_if_host_probe_is_mocked_ready(self) -> None:
+        authorized = copy.deepcopy(self.current_draft)
+        authorized.update(status="authorized", execution_authorized=True)
+        authorized["training"] = {
+            "optimizer": "AdamW",
+            "batch_size": 16,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0,
+            "gradient_clip_norm": 1.0,
+            "context_length": 64,
+            "device": "cpu",
+            "threads": 1,
+        }
+        authorized["run_authorization"] = {
+            "schema": "archon.amc-001.run-authorization.v1",
+            "human_approved": True,
+            "approval_reference": "editable-local-claim",
+            "approved_at_utc": "2026-12-28T00:00:00Z",
+            "registration_sha256": "",
+            "candidate": {
+                "seed": 44,
+                "codec": "existing-utf8-byte-258",
+                "objective": OBJECTIVES[1],
+                "split": "overfit",
+                "max_optimizer_steps": 500,
+            },
+        }
+        authorized["run_authorization"]["registration_sha256"] = registration_digest(authorized)
+        ready = {
+            "ready": True,
+            "dedicated_worker_tree_cgroup_verified": True,
+            "aggregate_memory_limit_enforced": True,
+            "trusted_owner_authorization_verified": True,
+            "durable_budget_accounting_available": True,
+            "blockers": [],
+        }
+        with (
+            patch("archon.micro_training_runner.execution_supervision_preflight", return_value=ready),
+            patch(
+                "archon.micro_training_runner.initialize_fresh_model",
+                side_effect=AssertionError("denied calls must not construct a model"),
+            ) as initialize,
+        ):
+            with self.assertRaisesRegex(PermissionError, "local JSON approval fields"):
+                run_candidate(
+                    authorized,
+                    seed=44,
+                    codec_name="existing-utf8-byte-258",
+                    objective=OBJECTIVES[1],
+                    split="overfit",
+                    max_steps=500,
+                )
+        initialize.assert_not_called()
 
     def test_live_candidate_path_fails_closed_before_authorization_or_model_setup(self) -> None:
         with (
