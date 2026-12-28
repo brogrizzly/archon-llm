@@ -1,7 +1,8 @@
 # AMC Execution Hardening — 28 December 2026
 
 **Scope:** local synthetic review on `review/2026-12-28-amc-execution-hardening`, based on synchronized `ca302197606d422f65ce493f82c2e92b3a1fe966`.
-**Disposition:** isolated synthetic contracts added; AMC execution remains blocked. No push, merge, deployment, training, model inference, or held-out access is represented by this report.
+**Code checkpoint:** `71275b7c41d5dab28ec7e6b06c368cc3120bd664`, following `6e09528dff13020b9c7973771b0beeb7e45300dc` and `28f12ffbb4e0420e9bcc20ff72fa1a32eb3394e5`; `28f12ff` is a direct child of the requested base.
+**Disposition:** isolated synthetic contracts added; AMC execution remains blocked. The review branch is intended for PR review only. No main merge, deployment, AMC training, AMC inference, or AMC final-holdout access is represented by this report.
 
 ## Purpose and hypothesis
 
@@ -47,6 +48,11 @@ available to this code path; the runner continues to report `ready: false`.
 No process was placed in a cgroup and no training worker was launched.
 The SQLite budget module remains a local accounting prototype, not a trusted
 execution service. Its existing tests were rerun as synthetic mechanics only.
+The read-only host probe observed cgroup v2 at
+`/user.slice/shell.slice/shellexec-49603d71-22d4-4de3-8f89-ce5dd390ad0c.scope`;
+the current group was readable but not writable, its `memory.max` was not
+available (`null`), and observed `memory.current` was 150,601,728 bytes. No
+dedicated worker-tree cgroup was verified, so this observed value is not a cap.
 
 ## Stage 05 synthetic reference
 
@@ -106,19 +112,67 @@ and not a real neural-weight rollback.
 
 ## Verification record
 
-Exact commands and counts will be appended after the final focused test pass.
-The following boundaries are fixed for this checkpoint:
+Focused final-code verification:
 
-- Only the synthetic Stage 05 contract, synthetic SQLite accounting contracts,
-  and fail-closed AMC preregistration contracts may be run.
-- No full root suite is included if it would materialize the final holdout or
-  invoke unrelated model-generation checks.
-- No training seed is activated; no optimizer step, AMC inference call, or
-  held-out read occurs.
-- Frozen model bundles, tokenizer files, benchmark datasets, and historical
-  reports remain unchanged; their before/after hashes will be recorded.
-- No claim of aggregate OS memory enforcement, owner authentication, hardware
-  energy, battery efficiency, or physical iPhone testing is made.
+| Command | Observed result |
+| --- | --- |
+| `PYTHONDONTWRITEBYTECODE=1 ./.pythonlibs/bin/python -m unittest archon.tests.test_stage05_uncertainty_reference archon.tests.test_resource_accounting archon.tests.test_micro_overfit_review archon.tests.test_micro_training_runner.MicroTrainingRunnerTests.test_local_json_approval_never_authenticates_owner_identity -v` | **36 passed**, 0 failed: 13 Stage 05 reference, 13 SQLite accounting, 9 preregistration/authorization, 1 runner authorization test. |
+| `pnpm --filter @workspace/archon-inference exec tsx --test test/backprop-patch-research.test.ts` | **10 passed**, synthetic toy rollback regression. |
+| `pnpm run typecheck` | Passed before the final Python-only hardening diff; the final diff changes no TypeScript. The managed build log also records all configured TypeScript typechecks passing. |
+| `python3 -m py_compile archon/stage05_uncertainty_reference.py archon/micro_training_runner.py archon/tests/test_stage05_uncertainty_reference.py archon/tests/test_micro_training_runner.py archon/tests/test_micro_overfit_review.py` | Passed. |
+| `git diff --check` | Passed. |
+
+The configured `test` workflow (`pnpm run test`) and `build` workflow
+(`PORT=8081 BASE_PATH=/__mockup pnpm run build`) also ran at 15:01 UTC. Their
+logs report 201 Python tests passing, 21 Anchor Core tests, 130 inference-
+library tests, site contract scripts, typechecks, and the workspace package builds.
+Those logs contain the pre-hardening test name
+`test_synthetic_replication_approval_requires_a_separate_review_record` and do
+not show the new Stage 05 tests, so they are baseline evidence, not a full-suite
+validation of code checkpoint `71275b7`. The full Python suite includes
+pre-existing synthetic pilot train/resume and public-pilot inference tests.
+Those generic pilot tests use their own generated synthetic `test` partition
+and therefore did access that partition; it is separate from the AMC final
+holdout. The AMC fixture builder contains only overfit/train/dev splits.
+Neither workflow created an AMC candidate or ran AMC optimizer steps. The
+focused final-code tests avoid both inference and development/final AMC test
+splits.
+
+A separate `artifacts/archon-site: web` build failed during the same time window
+with `ENOENT` for
+`artifacts/archon-site/dist/public/evidence/reviews/2026-12/slide-07.webp`.
+The root build later generated the archived slides, including slide 07, but the
+cause of the overlapping build failure was not confirmed. No site source was
+changed for this checkpoint. The dedicated PWA/browser suite was not rerun.
+
+No AMC training seed was activated; AMC optimizer steps and AMC inference calls
+were **0**; the AMC final holdout was not accessed. Generic synthetic pilot
+regression tests in the managed workflow did perform their existing small
+train/resume and model-inference checks, including the pilot's own synthetic
+test partition. No 26,400-step continuation or parameter scaling was run.
+PyTorch emitted its installed warning that NumPy is not installed; these
+synthetic contract tests did not require NumPy or install dependencies.
+
+SHA-256 values observed for protected artifacts:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Public F32 bundle | `755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69` |
+| Public INT8-stored bundle | `675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd` |
+| Public model manifest | `b6bc8dde8daf87f6f232bca9c6a62e057abfd88092af3f797ab3a7838ea4f8c1` |
+| Frozen 16-row AMC overfit fixture | `046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c` |
+| Original AMC source manifest | `1232684387ee3d7cac1cbd8c5938ebfc3a0077403a137a3d5ad155f58bd32e2f` |
+| Proposed seed-44 registration | `64092cfd519b5059c78a067267e8e90174814ab6ba67c2aeff973f436f390faa` |
+| Tokenizer implementation | `87d1e3e4831a4048384cda2a6f50e6c8db1a86f9f80acf17d311bcf909d53485` |
+| Both checked-in public pilot tokenizer JSON files | `46feaf6480e63edcba7af4e4659d9233334d5f7e37d982dd0ec056f730f3b137` |
+
+No protected artifact path changed. The initial manifest hash command used a
+stale path; the corrected path above was hashed successfully. No build identity
+is claimed for the website because website source was not changed and the
+separate preview build failed.
+The sibling
+`docs/research/artifacts/2026-12-28-amc-execution-hardening/sha256-manifest.json`
+pins the changed source/test/report bytes and the code checkpoint.
 
 ## Status and next gate
 
@@ -132,6 +186,9 @@ two-implementation hash conformance, external owner identity verification,
 delegated aggregate worker-tree containment, trusted durable accounting
 integration, and any real AMC execution. AMC-002 and Stage 05 remain proposed.
 
-No deployment is allowed or requested. Any GitHub review branch/PR must be
-reviewed as code-only safeguards and synthetic evidence; it does not constitute
-training authorization.
+No deployment is allowed or requested. A review branch/PR contains code-only
+safeguards and synthetic evidence; it does not constitute training
+authorization. The next execution blockers are (1) an owner-selected,
+independently authenticated authorization mechanism bound to the exact frozen
+registration and all caps and (2) a delegated kernel-enforced aggregate worker-
+tree memory boundary. Neither can be supplied by editing this repository.

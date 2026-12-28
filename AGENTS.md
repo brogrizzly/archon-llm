@@ -124,8 +124,9 @@ the AMC runner now rejects such claims even if they are bound to a self-computed
 registration digest. This is not external identity verification. The
 environment still lacks a trusted owner verifier and independently enforced
 aggregate worker-tree memory cgroup, so the runner remains blocked. No optimizer
-steps, AMC inference, held-out reads, weight/data edits, deployment, or remote
-write occurred. See `docs/research/2026-12-28-amc-execution-hardening.md`.
+steps, AMC inference, AMC final-holdout reads, or weight/data edits occurred.
+The branch is limited to a reviewed PR; main and deployment are unchanged. See
+`docs/research/2026-12-28-amc-execution-hardening.md`.
 
 ## Scope and classification
 
