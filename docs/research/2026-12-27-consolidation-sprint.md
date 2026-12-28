@@ -8,7 +8,7 @@
 
 This checkpoint brings the reviewed AMC-002 and Stage 05 v0.2 documents into
 the current Archon research baseline, carries forward only two reviewed portal
-changes, repairs a stale PWA-test synchronization condition, and updates the
+changes, repairs stale PWA-test synchronization conditions, and updates the
 research index and roadmap. It does not implement a speculative research
 architecture. AMC-001-OF-001, AMC-002, and Stage 05 v0.2 remain proposals or
 blocked work as stated below.
@@ -23,6 +23,7 @@ blocked work as stated below.
 | Local safety checkpoint | `checkpoint/2026-12-27-pre-consolidation` at `1cdfae0593616ddf6816e94b03e81d55f510a05e2` |
 | Isolated working branch | `review/2026-12-27-consolidation` |
 | Code and test checkpoint before this report | `3077dcb9fbf0a85968f3e698af4a0e7b09837fce` |
+| Final code and PWA-test checkpoint | `e6f3321de1fe320facc5d6f9b1ad7d97d6555ce6` |
 
 At the code checkpoint, `origin/main` was an ancestor of the review branch:
 zero commits behind and 23 ahead. The independently queried GitHub `main` SHA
@@ -40,7 +41,9 @@ The following source histories were reconciled:
 The candidate review branch predates the local December 24 presentation archive
 and holiday assets. Porting the two scoped changes avoided replacing those
 newer files. The report/index update is `e2e21fc11a19f0710c521042b84e6d4058425a20`.
-The PWA test-driver correction is `3077dcb9fbf0a85968f3e698af4a0e7b09837fce`.
+The PWA test-driver corrections are `3077dcb9fbf0a85968f3e698af4a0e7b09837fce`,
+`d1a192b850db4c7249ff50546dd9e231487fd95f`, and
+`e6f3321de1fe320facc5d6f9b1ad7d97d6555ce6`.
 No force-push, reset, or direct push to `main` was performed. No production
 deployment or publish action was performed.
 
@@ -104,7 +107,7 @@ computation; no native INT8 performance or energy claim follows.
 ## Verification
 
 The root command `PORT=8081 BASE_PATH=/__mockup pnpm run build` exited 0 at
-`3077dcb9fbf0a85968f3e698af4a0e7b09837fce`. The root build invokes
+`e6f3321de1fe320facc5d6f9b1ad7d97d6555ce6`. The root build invokes
 `pnpm run test`, `pnpm run typecheck`, and workspace package builds.
 
 | Suite or check | Result |
@@ -124,25 +127,32 @@ The root command `PORT=8081 BASE_PATH=/__mockup pnpm run build` exited 0 at
 | PWA suite | Passed in Chrome 159 at 390 px and 1440 px with JavaScript enabled and disabled: 28 route/viewport checks across all seven routes, plus 844 × 390 landscape with no overflow. |
 
 The final PWA browser run used the correct managed artifact build:
-`build-info.json` reported `3077dcb9fbf0-clean`, commit
-`3077dcb9fbf0a85968f3e698af4a0e7b09837fce`, and a clean tree. It confirmed a
+`build-info.json` reported `e6f3321de1fe-clean`, commit
+`e6f3321de1fe320facc5d6f9b1ad7d97d6555ce6`, and a clean tree. It confirmed a
 fresh offline tab, 63 cached reader-shell assets, no automatic model-weight
 caching, a stored-model offline local inference completion (29 output
 characters, 16-token limit), and zero inference network requests while
 offline. The existing Efficiency Lab regression reported F32 **0/15 exact**
 and INT8-stored **0/15 exact**, with **15/15 raw-text agreement**; each
 completed model had 3/15 EOS and 12/15 partial outputs. Headless medians were
-22.80 ms and 31.40 ms, respectively. These are synthetic regression
+19.10 ms and 26.90 ms, respectively. These are synthetic regression
 observations, not AMC or held-out results; no exact answers means no
 correct-answers-per-second result. User cancellation and hidden-page
 interruption did not auto-resume; rollback restored the baseline and a
 corrupted saved model was rejected.
 
+The test driver now waits for an enabled comparison control, the running state,
+and a fresh completed result before examining model output. It no longer treats
+old output elements from a previous patch state as a new run. The existing
+16-token cap and exact rollback-output assertions remain intact; no assertion
+was removed or relaxed.
+
 One PWA attempt immediately after the root workspace build failed because that
 build used `/__mockup` for the Archon artifact and its application CSS URL was
 therefore wrong when served at `/`. The configured Archon workflow rebuilt
 with its declared `BASE_PATH="/"`; the same PWA suite then passed at the clean
-build identity above. No test assertion was weakened.
+build identity above. Subsequent runs also passed after the state-bound
+comparison wait was added.
 
 `git diff --check` reports intentional two-space Markdown hard breaks in the
 imported proposal headings. No merge markers or unresolved paths remain. This
