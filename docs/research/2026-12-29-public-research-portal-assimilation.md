@@ -12,8 +12,8 @@ The homepage still led with the December 19 snapshot, while the December 29 synt
 ## Baseline and scope
 
 - Review branch: `site/2026-12-29-public-research-assimilation`.
-- Website implementation commit and clean preview build: `791cacbc909338272a9ae2f6757f714d955d47e4`.
-- Preview identity: `791cacbc9093-clean`; `workingTreeDirty: false`.
+- Website implementation commit and clean preview build: `97117dce36a71b15ce5c2a79f1e8539ffc7eab68`.
+- Preview identity: `97117dce36a7-clean`; `workingTreeDirty: false`.
 - Portal branch base and fetched GitHub `main`: `6c023c3fbbd3a05612ca4f32007401437a6b2b96`.
 - Separate local `main` was preserved at `98bc1df0c81145e8d19459bd6b7b538c0db6a4cb`.
 - The research source reports remain pinned to PR #14 commit `7e71f298cab4885c19c42d1b241ab0155c0093d4` and PR #15 commit `562efa18e80e9bd6f068d329485066445744f696`. Every linked report, results file, addendum, and manifest path was verified in its pinned Git tree.
@@ -62,7 +62,7 @@ The dated copy lives in `artifacts/archon-site/src/content/december-29-public-re
 | `pnpm run test:release-routing` | Passed route/reload, cache manifest, build-info, manifest MIME, pinned model-byte/hash, and missing-model checks. |
 | `pnpm run test:offline-shell` | Passed: all 8 routes rendered offline after relaunch; 24 shell assets; no model/weight databases, automatic model requests, or offline network failures. No model bundle was loaded and no inference occurred. A parallel invocation first hit `ENOTEMPTY` during temporary browser-profile cleanup after assertions passed; a serialized rerun passed. |
 | `pnpm --filter @workspace/archon-site run test:theme-browser` | Passed: 2,340 WCAG AA text-pair samples, 72 route/viewport overflow checks, 96 empty-heading checks, 48 no-JS theme states, 16 mobile Aa/footer hit-area checks, 33 checkbox/radio label targets, 8 deep-link/disclosure checks, 8 mobile-menu keyboard cycles, 2 Labs skip-link activations, and persisted theme switching. |
-| `PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal` | Passed. Clean build identity is `791cacbc9093-clean`. |
+| `PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal` | Passed. Clean build identity is `97117dce36a7-clean`. |
 
 Measured headless page heights were 4,805 px for the 390 px homepage, 3,189 px for the 1280 px homepage, 4,433 px for Evidence at 1280 × 937, and 4,999 px for the no-JavaScript Evidence page at 1280 × 937. Labs measured 900/937 px and Math 1,951 px with JavaScript, and 2,594/4,139 px without it. Evidence meets the requested 5,000 px target in this browser by one pixel; that margin is narrow and is not a guarantee across other fonts, zoom levels, or browsers.
 
@@ -85,7 +85,7 @@ The clean build re-verified existing inputs without exporting or writing model f
 | F32 public bundle | `755414f9a49a9376c416ffe6e4a32401880f19bdcc8d0cca2d45b497ab561e69` |
 | INT8-stored public bundle | `675e480e93bf7bfa3a00dd4b91d3cdbaa625e6e9acf26a96fee8017d0e9e6bdd` |
 | Archived December review PDF, 9,548,368 bytes | `a34a90547e29a46488fe5d60ff1ef87523d28877b3a9f0e92adb70b24f5a8988` |
-| Generated offline exercise package, 1,635,740 bytes | `f994a85ebb115788faebdfe1461296d11677d07686c144be16d61c9a647cd0a0` |
+| Generated offline exercise package, 1,635,743 bytes | `b8d5e344b70b5f88971a91cd093c8fe44e51cc08e888dd4bc11b62ee2a976548` |
 
 The PR #15 report's 217/217 protected-hash result and the PR #14/earlier Stage 05 test counts are cited as historical source evidence; this website-only update did not rerun those research tests. No root workspace tests, model inference, training, export, held-out access, database mutation, deployment, or production publish was performed. The build emitted existing Vite warnings for classic script tags, runtime CSS paths, and a JavaScript chunk over 500 kB; the build completed successfully.
 
