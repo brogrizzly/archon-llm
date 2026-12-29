@@ -680,7 +680,13 @@ def execution_authorization(
     split: str,
     max_steps: int,
 ) -> dict[str, Any]:
-    """Require a detached human approval bound to one exact candidate and budget."""
+    """Fail closed until an external identity verifier is provisioned.
+
+    The workspace does not currently have a trusted owner-identity provider.
+    Local JSON booleans, references, timestamps, and self-computed digests are
+    editable by the same actor requesting execution, so they cannot establish
+    who approved a run. This denial remains independent of the host preflight.
+    """
     validate_registration(registration)
     if type(seed) is not int or seed not in registration["seed_proposal"]:
         raise ValueError("Candidate seed is outside the registered cohort.")
@@ -688,83 +694,12 @@ def execution_authorization(
         raise ValueError("Candidate settings are outside the registered arms.")
     if type(max_steps) is not int or not 1 <= max_steps <= MAX_STEPS_PER_RUN:
         raise ValueError("A candidate budget must be between 1 and 500 optimizer steps.")
-    if registration["status"] != "authorized" or registration["execution_authorized"] is not True:
+    if registration.get("status") == "draft":
         raise PermissionError("AMC-001 training is not authorized by the registered configuration.")
-    approval = registration.get("run_authorization")
-    required_approval_keys = {
-        "schema", "human_approved", "approval_reference", "approved_at_utc",
-        "registration_sha256", "candidate",
-    }
-    if (
-        not isinstance(approval, dict)
-        or not required_approval_keys.issubset(approval)
-        or set(approval) - required_approval_keys - {"replication_review"}
-    ):
-        raise PermissionError("No complete detached human approval is registered.")
-    if (
-        approval["schema"] != "archon.amc-001.run-authorization.v1"
-        or approval["human_approved"] is not True
-        or not isinstance(approval["approval_reference"], str)
-        or not approval["approval_reference"].strip()
-        or not isinstance(approval["approved_at_utc"], str)
-        or re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", approval["approved_at_utc"]) is None
-        or approval["registration_sha256"] != registration_digest(registration)
-    ):
-        raise PermissionError("Human approval is missing, malformed, or bound to another registration.")
-    candidate = {
-        "seed": seed,
-        "codec": codec_name,
-        "objective": objective,
-        "split": split,
-        "max_optimizer_steps": max_steps,
-    }
-    if approval["candidate"] != candidate:
-        raise PermissionError("Human approval does not cover this exact candidate and budget.")
-    if seed in registration["seed_cohorts"]["replication"]:
-        review = approval.get("replication_review")
-        review_keys = {"human_approved", "approval_reference", "approved_at_utc"}
-        if (
-            not isinstance(review, dict)
-            or set(review) != review_keys
-            or review["human_approved"] is not True
-            or not isinstance(review["approval_reference"], str)
-            or not review["approval_reference"].strip()
-            or not isinstance(review["approved_at_utc"], str)
-            or re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", review["approved_at_utc"]) is None
-        ):
-            raise PermissionError("Replication seeds require separate human review.")
-    training = registration.get("training")
-    required_training = {
-        "optimizer", "batch_size", "learning_rate", "weight_decay",
-        "gradient_clip_norm", "context_length", "device", "threads",
-    }
-    if not isinstance(training, dict) or set(training) != required_training:
-        raise PermissionError("Training settings must be explicitly frozen before authorization.")
-    if (
-        training["optimizer"] != "AdamW"
-        or type(training["batch_size"]) is not int
-        or not 1 <= training["batch_size"] <= 16
-        or type(training["context_length"]) is not int
-        or training["context_length"] != CONTEXT
-        or training["device"] != "cpu"
-        or type(training["threads"]) is not int
-        or training["threads"] != 1
-        or type(training["learning_rate"]) not in (int, float)
-        or not math.isfinite(training["learning_rate"])
-        or training["learning_rate"] <= 0
-        or type(training["weight_decay"]) not in (int, float)
-        or not math.isfinite(training["weight_decay"])
-        or training["weight_decay"] < 0
-        or type(training["gradient_clip_norm"]) not in (int, float)
-        or not math.isfinite(training["gradient_clip_norm"])
-        or training["gradient_clip_norm"] <= 0
-    ):
-        raise PermissionError("Training settings exceed the supported CPU-only runner contract.")
-    if max_steps > registration["proposed_campaign"]["max_optimizer_steps_per_run"]:
-        raise PermissionError("Candidate steps exceed the registered per-run cap.")
-    if split == "overfit" and training["batch_size"] != 16:
-        raise PermissionError("The overfit check requires all 16 frozen rows in each batch.")
-    return {"candidate": candidate, "training": training}
+    raise PermissionError(
+        "No trusted external owner-authorization verifier is configured; "
+        "local JSON approval fields do not authenticate identity."
+    )
 
 
 def stop_reason(completed_steps: int, max_steps: int, interrupted: bool) -> str | None:
