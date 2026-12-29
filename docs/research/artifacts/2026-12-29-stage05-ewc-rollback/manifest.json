@@ -12,6 +12,10 @@
     "d4fed5c5c0b362e99bbc1dec910f69c101178425",
     "176019621450ccabb6344a6fa0aa5e307931d9d5"
   ],
+  "implementationReport": {
+    "path": "docs/research/2026-12-29-stage-05-ewc-rollback-implementation.md",
+    "sha256": "a97115b786e5bf846b9a5ff87b62fd5cce08d5bb6796dd05637e0746ff7494ea"
+  },
   "source": {
     "path": "archon/stage05_ewc_rollback.py",
     "sha256": "3080fed3101f559269622121bf2671eb6e256336ea10c796de827df01e657d87"
