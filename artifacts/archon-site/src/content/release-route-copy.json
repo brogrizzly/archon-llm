@@ -9,7 +9,7 @@
     "pageTitle": "Research & testing",
     "subtitle": "Keep the result beside the limit.",
     "intro": "Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.",
-    "languageScope": "Research & testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.",
+    "languageScope": "The interactive overview, December 29 reader summary, navigation, accessibility settings, and Learn guide are available in seven locales. Detailed research records, charts, equations, citations, identifiers, and Lab controls remain in their original English. This static reader is English-only and does not apply language preferences. Recorded values and units are never converted.",
     "evidenceHeading": "Historical evidence and earlier release audits",
     "evidenceCards": [
       {

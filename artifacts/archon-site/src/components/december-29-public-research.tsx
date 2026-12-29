@@ -1,4 +1,6 @@
 import research from "@/content/december-29-public-research.json";
+import { useAccessibilityPreferences } from "./accessibility-settings";
+import { december29HomeCopy } from "./december-29-home-copy";
 
 const baseUrl = import.meta.env.BASE_URL;
 
@@ -28,19 +30,20 @@ function SourceLinks({
   );
 }
 export function LatestResearchCheckpoint() {
+  const { language } = useAccessibilityPreferences();
+  const copy = december29HomeCopy[language];
   return (
     <section
       className="portal-home-status"
+      lang={language}
       aria-labelledby="home-latest-research-title"
       data-testid="home-latest-status"
     >
-      <p className="font-code text-[13px] uppercase tracking-[.14em]">
-        {research.home.eyebrow}
-      </p>
+      <p className="font-code text-[13px] uppercase tracking-[.14em]">{copy.eyebrow}</p>
       <h2 id="home-latest-research-title" className="mt-1 text-lg font-bold">
-        {research.home.title}
+        {copy.title}
       </h2>
-      {research.home.sentences.map((sentence) => (
+      {copy.summary.map((sentence) => (
         <p className="mt-1 text-sm leading-5" key={sentence}>
           {sentence}
         </p>
@@ -48,37 +51,41 @@ export function LatestResearchCheckpoint() {
       <figure className="home-research-graphic">
         <a
           href={resolveHref(research.home.graphic.src)}
-          aria-label={research.home.graphic.openLabel}
+          aria-label={copy.imageOpenLabel}
         >
           <img
             src={resolveHref(research.home.graphic.src)}
             width={research.home.graphic.width}
             height={research.home.graphic.height}
-            alt={research.home.graphic.alt}
+            alt={copy.imageAlt}
             loading="lazy"
             decoding="async"
           />
         </a>
       </figure>
+      <p className="mt-2 text-xs leading-5 text-morgan-muted">{copy.imageLanguageNote}</p>
       <details>
-        <summary>{research.home.graphic.textLabel}</summary>
+        <summary>{copy.readAsTextLabel}</summary>
         <ul>
           {research.research.arms.map((arm) => (
             <li key={arm.id}>
-              {arm.id} · {arm.name}: prior loss {arm.priorLoss.toFixed(4)}, new
-              loss {arm.newLoss.toFixed(4)}, retained {arm.accepted}/
+              {arm.id} · <span lang="en">{arm.name}</span>: {copy.priorLoss} {arm.priorLoss.toFixed(4)}, {copy.newLoss}{" "}
+              {arm.newLoss.toFixed(4)}, {copy.retained} {arm.accepted}/
               {arm.attempted}
             </li>
           ))}
         </ul>
-        {research.home.graphic.notes.map((note) => (
+        {copy.notes.map((note) => (
           <p className="text-sm leading-5" key={note}>
             {note}
           </p>
         ))}
       </details>
-      <nav aria-label="December 29 research links">
-        {[research.home.researchLink, research.home.evidenceLink].map((link) => (
+      <nav aria-label={copy.linksLabel}>
+        {[
+          { ...research.home.researchLink, label: copy.researchLink },
+          { ...research.home.evidenceLink, label: copy.evidenceLink },
+        ].map((link) => (
           <a
             className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"
             href={resolveHref(link.href)}

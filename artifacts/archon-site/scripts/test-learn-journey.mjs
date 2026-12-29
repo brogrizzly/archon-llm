@@ -34,6 +34,16 @@ const glossaryIds = [
   "g4lo", "morgan", "independent-quantized-model", "blt",
 ];
 const expectedStages = ["discover", "understand", "experiment", "inspect", "launch"];
+const sharedResearchGlossaryIds = [
+  "ewc",
+  "deterministic-rollback",
+  "stability-plasticity",
+  "pareto-frontier",
+  "uncertainty",
+  "fail-closed",
+  "abstention",
+  "measured-joules",
+];
 const locales = ["en-US", "en-GB", "es", "fr", "ja", "ko", "uk"];
 
 for (const locale of locales) {
@@ -45,7 +55,11 @@ for (const locale of locales) {
   const baseGlossary = explainerModule.exports.getProjectExplainerCopy(locale).glossary;
   assert.equal(baseGlossary.length, glossaryIds.length, `${locale} base glossary source changed`);
   const allGlossaryIds = new Set([...glossaryIds, ...data.extraGlossary.map((term) => term.id)]);
-  assert.equal(data.extraGlossary.length, 7, `${locale} extra glossary count`);
+  assert.equal(data.extraGlossary.length, 15, `${locale} extra glossary count`);
+  for (const id of sharedResearchGlossaryIds) {
+    const entry = data.extraGlossary.find((term) => term.id === id);
+    assert.ok(entry?.term.trim() && entry.definition.trim(), `${locale} glossary entry ${id}`);
+  }
   for (const stage of data.stages) {
     const lesson = data.lessons[stage.id];
     assert.ok(lesson.heading.trim(), `${locale}/${stage.id} lesson heading`);
@@ -129,6 +143,10 @@ assert.match(rendered, /55%/);
 assert.match(rendered, /2,000,000,000 parameters: FP32 8 GB, FP16 4 GB, INT8 2 GB, INT4 1 GB/);
 assert.match(rendered, /not a universal verifier/);
 assert.match(rendered, /static-term-triangle-doctrine/);
+for (const entry of content["en-GB"].extraGlossary.slice(-8)) {
+  assert.ok(rendered.includes(entry.term), `Static learning journey renders glossary term ${entry.id}`);
+  assert.ok(rendered.includes(entry.definition), `Static learning journey renders glossary definition ${entry.id}`);
+}
 assert.match(rendered, /<details class="static-level">/);
 assert.match(learnPage, /id="learn-journey"/);
 assert.match(learnPage, /id="journey-discover"/);

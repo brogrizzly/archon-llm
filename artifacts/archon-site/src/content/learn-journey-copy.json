@@ -162,7 +162,15 @@
       { "id": "quantization", "term": "Quantization", "definition": "Representing values with fewer bits to reduce storage; it can change values and does not prove faster or native integer computation." },
       { "id": "hallucination", "term": "Hallucination", "definition": "A plausible-sounding model output that is false, unsupported or not grounded in the supplied evidence." },
       { "id": "local-ai", "term": "Local AI", "definition": "Inference performed on the user's device. Local execution alone does not prove privacy, offline readiness or resource efficiency." },
-      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "A proposed workflow: Probability proposes, MathCore validates checkable claims, Ledger remembers, and Human authorizes. It is not universal truth verification." }
+      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "A proposed workflow: Probability proposes, MathCore validates checkable claims, Ledger remembers, and Human authorizes. It is not universal truth verification." },
+      { "id": "ewc", "term": "EWC (Elastic Weight Consolidation)", "definition": "A penalty that discourages changes to parameters considered important for earlier tasks. A toy implementation does not guarantee that a model will retain knowledge." },
+      { "id": "deterministic-rollback", "term": "Deterministic rollback", "definition": "Restoring an exact earlier snapshot after rejecting an update. The synthetic software fixture does not restore or change Archon model weights." },
+      { "id": "stability-plasticity", "term": "Stability and plasticity", "definition": "Stability means retaining prior-task performance; plasticity means learning a new task. They can trade off, and a synthetic test does not guarantee either." },
+      { "id": "pareto-frontier", "term": "Pareto frontier", "definition": "The eligible candidates that are not dominated across the declared objectives. A two-loss toy view is provisional, not a complete measured frontier." },
+      { "id": "uncertainty", "term": "Uncertainty", "definition": "What remains unknown or imprecisely measured. A missing measurement is not zero and is not a calibrated model-confidence estimate." },
+      { "id": "fail-closed", "term": "Fail-closed", "definition": "Rejecting or stopping when a required input or measurement is missing, rather than assuming success. The December 29 gate is synthetic software, not a production control." },
+      { "id": "abstention", "term": "Abstention", "definition": "A model declining to answer. A separate validator rejecting an answer is not model abstention; the December 29 fixture did not measure either." },
+      { "id": "measured-joules", "term": "Measured joules", "definition": "Energy recorded in joules with a stated measurement method. Elapsed time and battery percentage are not joules; this research result measured no energy." }
     ]
   },
   "en-GB": {
@@ -305,7 +313,15 @@
       { "id": "quantization", "term": "Quantisation", "definition": "Representing values with fewer bits to reduce storage; it can change values and does not prove faster or native integer computation." },
       { "id": "hallucination", "term": "Hallucination", "definition": "A plausible-sounding model output that is false, unsupported or not grounded in the supplied evidence." },
       { "id": "local-ai", "term": "Local AI", "definition": "Inference performed on the user's device. Local execution alone does not prove privacy, offline readiness or resource efficiency." },
-      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "A proposed workflow: Probability proposes, MathCore validates checkable claims, Ledger remembers, and Human authorises. It is not universal truth verification." }
+      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "A proposed workflow: Probability proposes, MathCore validates checkable claims, Ledger remembers, and Human authorises. It is not universal truth verification." },
+      { "id": "ewc", "term": "EWC (Elastic Weight Consolidation)", "definition": "A penalty that discourages changes to parameters considered important for earlier tasks. A toy implementation does not guarantee that a model will retain knowledge." },
+      { "id": "deterministic-rollback", "term": "Deterministic rollback", "definition": "Restoring an exact earlier snapshot after rejecting an update. The synthetic software fixture does not restore or change Archon model weights." },
+      { "id": "stability-plasticity", "term": "Stability and plasticity", "definition": "Stability means retaining prior-task performance; plasticity means learning a new task. They can trade off, and a synthetic test does not guarantee either." },
+      { "id": "pareto-frontier", "term": "Pareto frontier", "definition": "The eligible candidates that are not dominated across the declared objectives. A two-loss toy view is provisional, not a complete measured frontier." },
+      { "id": "uncertainty", "term": "Uncertainty", "definition": "What remains unknown or imprecisely measured. A missing measurement is not zero and is not a calibrated model-confidence estimate." },
+      { "id": "fail-closed", "term": "Fail-closed", "definition": "Rejecting or stopping when a required input or measurement is missing, rather than assuming success. The December 29 gate is synthetic software, not a production control." },
+      { "id": "abstention", "term": "Abstention", "definition": "A model declining to answer. A separate validator rejecting an answer is not model abstention; the December 29 fixture did not measure either." },
+      { "id": "measured-joules", "term": "Measured joules", "definition": "Energy recorded in joules with a stated measurement method. Elapsed time and battery percentage are not joules; this research result measured no energy." }
     ]
   },
   "es": {
@@ -448,7 +464,15 @@
       { "id": "quantization", "term": "Cuantización", "definition": "Representar valores con menos bits para reducir almacenamiento; puede cambiarlos y no demuestra cálculo entero nativo." },
       { "id": "hallucination", "term": "Alucinación", "definition": "Salida plausible de un modelo que es falsa, carece de respaldo o no se basa en las pruebas proporcionadas." },
       { "id": "local-ai", "term": "IA local", "definition": "Inferencia ejecutada en el dispositivo de la persona. Ejecutar localmente no demuestra privacidad, uso sin conexión ni eficiencia." },
-      { "id": "triangle-doctrine", "term": "Doctrina del Triángulo", "definition": "Flujo propuesto: la probabilidad propone, MathCore valida afirmaciones comprobables, Ledger recuerda y la persona autoriza. No verifica toda verdad." }
+      { "id": "triangle-doctrine", "term": "Doctrina del Triángulo", "definition": "Flujo propuesto: la probabilidad propone, MathCore valida afirmaciones comprobables, Ledger recuerda y la persona autoriza. No verifica toda verdad." },
+      { "id": "ewc", "term": "EWC (consolidación elástica de pesos)", "definition": "Penalización que desaconseja cambiar parámetros considerados importantes para tareas anteriores. Una implementación ilustrativa no garantiza que el modelo conserve conocimientos." },
+      { "id": "deterministic-rollback", "term": "Reversión determinista", "definition": "Restaurar una instantánea anterior exacta después de rechazar una actualización. La prueba sintética no restaura ni cambia los pesos del modelo Archon." },
+      { "id": "stability-plasticity", "term": "Estabilidad y plasticidad", "definition": "La estabilidad conserva el rendimiento en tareas anteriores; la plasticidad permite aprender una nueva tarea. Pueden competir y una prueba sintética no garantiza ninguna." },
+      { "id": "pareto-frontier", "term": "Frontera de Pareto", "definition": "Conjunto de candidatos admisibles no dominados en los objetivos declarados. Una comparación ilustrativa de dos pérdidas no es una frontera completa medida." },
+      { "id": "uncertainty", "term": "Incertidumbre", "definition": "Lo que sigue siendo desconocido o se ha medido con imprecisión. Una medición ausente no es cero ni una estimación calibrada de confianza del modelo." },
+      { "id": "fail-closed", "term": "Rechazo seguro ante falta de datos", "definition": "Rechazar o detenerse si falta un dato o medición obligatorios, en lugar de suponer que todo está bien. El filtro del 29 de diciembre es software sintético, no un control de producción." },
+      { "id": "abstention", "term": "Abstención", "definition": "El modelo decide no responder. El rechazo de una respuesta por un validador independiente no es abstención del modelo; la prueba del 29 de diciembre no midió ninguna de las dos." },
+      { "id": "measured-joules", "term": "Julios medidos", "definition": "Energía registrada en julios mediante un método indicado. El tiempo transcurrido y el porcentaje de batería no son julios; esta investigación no midió energía." }
     ]
   },
   "fr": {
@@ -591,7 +615,15 @@
       { "id": "quantization", "term": "Quantification", "definition": "Représenter les valeurs avec moins de bits pour réduire le stockage ; cela peut modifier les valeurs et ne prouve pas un calcul entier natif." },
       { "id": "hallucination", "term": "Hallucination", "definition": "Sortie plausible d’un modèle mais fausse, sans fondement ou non étayée par les éléments fournis." },
       { "id": "local-ai", "term": "IA locale", "definition": "Inférence exécutée sur l’appareil de la personne. L’exécution locale ne prouve ni confidentialité, ni disponibilité hors ligne, ni efficacité." },
-      { "id": "triangle-doctrine", "term": "Doctrine du Triangle", "definition": "Flux proposé : Probability proposes, MathCore valide les affirmations vérifiables, Ledger se souvient et l’humain autorise. Ce n’est pas une vérification universelle de la vérité." }
+      { "id": "triangle-doctrine", "term": "Doctrine du Triangle", "definition": "Flux proposé : Probability proposes, MathCore valide les affirmations vérifiables, Ledger se souvient et l’humain autorise. Ce n’est pas une vérification universelle de la vérité." },
+      { "id": "ewc", "term": "EWC (consolidation élastique des poids)", "definition": "Pénalité qui décourage les changements des paramètres jugés importants pour des tâches antérieures. Une mise en œuvre jouet ne garantit pas la conservation des connaissances par un modèle." },
+      { "id": "deterministic-rollback", "term": "Restauration déterministe", "definition": "Rétablissement d’un instantané antérieur exact après le rejet d’une mise à jour. Le test logiciel synthétique ne restaure ni ne modifie les poids du modèle Archon." },
+      { "id": "stability-plasticity", "term": "Stabilité et plasticité", "definition": "La stabilité consiste à conserver les performances antérieures ; la plasticité, à apprendre une nouvelle tâche. Elles peuvent entrer en compromis et un test synthétique ne garantit ni l’une ni l’autre." },
+      { "id": "pareto-frontier", "term": "Frontière de Pareto", "definition": "Ensemble des candidats admissibles non dominés selon les objectifs déclarés. Une vue jouet à deux pertes n’est pas une frontière complète fondée sur des mesures." },
+      { "id": "uncertainty", "term": "Incertitude", "definition": "Ce qui reste inconnu ou a été mesuré avec imprécision. Une mesure manquante n’est ni zéro ni une estimation étalonnée de la confiance du modèle." },
+      { "id": "fail-closed", "term": "Rejet par défaut en cas de manque", "definition": "Rejeter ou arrêter lorsqu’une donnée ou mesure requise manque, plutôt que supposer que tout va bien. Le filtre du 29 décembre est un logiciel synthétique, pas un contrôle de production." },
+      { "id": "abstention", "term": "Abstention", "definition": "Le modèle choisit de ne pas répondre. Le rejet d’une réponse par un validateur distinct n’est pas une abstention du modèle ; le test du 29 décembre n’a mesuré ni l’une ni l’autre." },
+      { "id": "measured-joules", "term": "Joules mesurés", "definition": "Énergie consignée en joules selon une méthode précisée. Le temps écoulé et le pourcentage de batterie ne sont pas des joules ; cette recherche n’a mesuré aucune énergie." }
     ]
   },
   "ja": {
@@ -734,7 +766,15 @@
       { "id": "quantization", "term": "量子化", "definition": "保存量を減らすために少ないbitで値を表す方法です。値は変わることがあり、ネイティブ整数計算の証明にはなりません。" },
       { "id": "hallucination", "term": "ハルシネーション", "definition": "もっともらしくても、誤り・根拠不足・提供された証拠に基づかないモデル出力です。" },
       { "id": "local-ai", "term": "ローカルAI", "definition": "利用者の端末で実行する推論です。ローカル実行だけでは、プライバシー、オフライン対応、効率は証明されません。" },
-      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "確率が提案し、MathCoreが検査可能な主張を検証し、Ledgerが記録し、人が承認するという提案です。すべての真実を検証するものではありません。" }
+      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "確率が提案し、MathCoreが検査可能な主張を検証し、Ledgerが記録し、人が承認するという提案です。すべての真実を検証するものではありません。" },
+      { "id": "ewc", "term": "EWC（Elastic Weight Consolidation／弾性重み統合）", "definition": "以前のタスクで重要とされたパラメーターの変更を抑えるペナルティです。玩具実装によって知識保持が保証されるわけではありません。" },
+      { "id": "deterministic-rollback", "term": "決定論的ロールバック", "definition": "更新を却下した後、以前のスナップショットを正確に復元することです。この合成ソフトウェア試験はArchonモデルの重みを復元・変更しません。" },
+      { "id": "stability-plasticity", "term": "安定性と可塑性", "definition": "安定性は以前のタスク性能の保持、可塑性は新しいタスクの学習を指します。両者は競合する場合があり、合成テストでどちらも保証されません。" },
+      { "id": "pareto-frontier", "term": "Pareto frontier（パレート前線）", "definition": "定義された目的において、適格で他候補に支配されない候補の集合です。二つの損失だけを見る玩具表示は、完全な測定済み前線ではありません。" },
+      { "id": "uncertainty", "term": "不確実性", "definition": "未知のまま、または不正確に測定された部分です。欠測値はゼロではなく、モデルの校正済み信頼度でもありません。" },
+      { "id": "fail-closed", "term": "フェイルクローズ", "definition": "必須の入力や測定値が欠けたとき、成功を仮定せずに拒否または停止することです。12月29日のゲートは合成ソフトウェアであり、本番制御ではありません。" },
+      { "id": "abstention", "term": "回答の棄権", "definition": "モデルが回答しないことです。独立した検証器による回答拒否とは異なり、12月29日の試験ではどちらも測定していません。" },
+      { "id": "measured-joules", "term": "実測ジュール", "definition": "明示した方法でジュール単位に記録したエネルギーです。経過時間や電池残量の割合はジュールではなく、この研究ではエネルギーを測定していません。" }
     ]
   },
   "ko": {
@@ -1020,7 +1060,15 @@
       { "id": "quantization", "term": "양자화", "definition": "저장 공간을 줄이려고 더 적은 비트로 값을 표현합니다. 값이 달라질 수 있고 네이티브 정수 계산을 증명하지 않습니다." },
       { "id": "hallucination", "term": "환각", "definition": "그럴듯해도 틀렸거나 근거가 없거나 제공된 증거에 기반하지 않은 모델 출력입니다." },
       { "id": "local-ai", "term": "로컬 AI", "definition": "사용자 기기에서 수행하는 추론입니다. 로컬 실행만으로 개인정보 보호, 오프라인 준비, 자원 효율을 증명하지 않습니다." },
-      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "확률이 제안하고, MathCore가 확인 가능한 주장을 검증하고, Ledger가 기록하고, 사람이 승인하는 제안된 흐름입니다. 모든 진실을 검증하지 않습니다." }
+      { "id": "triangle-doctrine", "term": "Triangle Doctrine", "definition": "확률이 제안하고, MathCore가 확인 가능한 주장을 검증하고, Ledger가 기록하고, 사람이 승인하는 제안된 흐름입니다. 모든 진실을 검증하지 않습니다." },
+      { "id": "ewc", "term": "EWC(탄력적 가중치 통합)", "definition": "이전 작업에서 중요하다고 본 매개변수의 변경을 억제하는 페널티입니다. 장난감 구현이 모델의 지식 유지를 보장하지는 않습니다." },
+      { "id": "deterministic-rollback", "term": "결정론적 롤백", "definition": "업데이트를 거부한 뒤 정확한 이전 스냅샷을 복원하는 것입니다. 합성 소프트웨어 테스트는 Archon 모델 가중치를 복원하거나 변경하지 않습니다." },
+      { "id": "stability-plasticity", "term": "안정성과 가소성", "definition": "안정성은 이전 작업 성능을 유지하는 것이고 가소성은 새 작업을 학습하는 것입니다. 둘은 상충할 수 있으며 합성 테스트가 어느 쪽도 보장하지 않습니다." },
+      { "id": "pareto-frontier", "term": "Pareto 전선", "definition": "선언된 목표에서 다른 후보에 지배되지 않는 적격 후보의 집합입니다. 손실 두 개만 보는 장난감 결과는 완전한 측정 기반 전선이 아닙니다." },
+      { "id": "uncertainty", "term": "불확실성", "definition": "아직 알 수 없거나 부정확하게 측정된 부분입니다. 누락된 측정값은 0도 아니고 보정된 모델 신뢰도도 아닙니다." },
+      { "id": "fail-closed", "term": "Fail-closed(안전 거부)", "definition": "필수 입력이나 측정값이 없으면 성공을 가정하지 않고 거부하거나 중단하는 것입니다. 12월 29일 게이트는 합성 소프트웨어이지 운영 제어 장치가 아닙니다." },
+      { "id": "abstention", "term": "응답 보류", "definition": "모델이 답변하지 않는 것입니다. 별도 검증기가 답변을 거부하는 것과 다르며 12월 29일 테스트는 둘 다 측정하지 않았습니다." },
+      { "id": "measured-joules", "term": "실측 줄", "definition": "측정 방법을 명시하고 줄 단위로 기록한 에너지입니다. 경과 시간과 배터리 비율은 줄이 아니며 이 연구는 에너지를 측정하지 않았습니다." }
     ]
   },
   "uk": {
@@ -1163,7 +1211,15 @@
       { "id": "quantization", "term": "Квантування", "definition": "Подання значень меншою кількістю бітів для зменшення сховища; значення можуть змінитися, а нативна цілочисельна арифметика не доведена." },
       { "id": "hallucination", "term": "Галюцинація", "definition": "Правдоподібний вихід моделі, який є хибним, непідтвердженим або не спирається на надані докази." },
       { "id": "local-ai", "term": "Локальний ШІ", "definition": "Виведення на пристрої користувача. Локальна робота сама по собі не доводить приватність, офлайн-готовність чи ефективність." },
-      { "id": "triangle-doctrine", "term": "Доктрина трикутника", "definition": "Запропонований процес: Probability proposes, MathCore перевіряє твердження з визначеними тестами, Ledger пам’ятає, Human authorizes. Це не універсальна перевірка істини." }
+      { "id": "triangle-doctrine", "term": "Доктрина трикутника", "definition": "Запропонований процес: Probability proposes, MathCore перевіряє твердження з визначеними тестами, Ledger пам’ятає, Human authorizes. Це не універсальна перевірка істини." },
+      { "id": "ewc", "term": "EWC (еластична консолідація ваг)", "definition": "Штраф, що стримує зміни параметрів, які вважаються важливими для попередніх завдань. Іграшкова реалізація не гарантує збереження знань моделлю." },
+      { "id": "deterministic-rollback", "term": "Детермінований відкат", "definition": "Точне відновлення попереднього знімка після відхилення оновлення. Синтетичний програмний тест не відновлює і не змінює ваги моделі Archon." },
+      { "id": "stability-plasticity", "term": "Стабільність і пластичність", "definition": "Стабільність означає збереження результатів попереднього завдання, а пластичність — навчання нового. Вони можуть конфліктувати; синтетичний тест не гарантує жодної з них." },
+      { "id": "pareto-frontier", "term": "Фронт Парето", "definition": "Множина допустимих кандидатів, яких не домінує інший кандидат за визначеними цілями. Іграшкове порівняння лише двох втрат не є повним виміряним фронтом." },
+      { "id": "uncertainty", "term": "Невизначеність", "definition": "Те, що залишається невідомим або виміряним неточно. Відсутнє вимірювання — не нуль і не калібрована оцінка впевненості моделі." },
+      { "id": "fail-closed", "term": "Безпечна відмова за браку даних", "definition": "Відхилити або зупинитися, коли бракує обов’язкового вводу чи вимірювання, замість припускати успіх. Фільтр за 29 грудня — синтетичне програмне забезпечення, а не виробничий контроль." },
+      { "id": "abstention", "term": "Утримання від відповіді", "definition": "Модель відмовляється відповідати. Відмова окремого валідатора — не утримання моделі; тест за 29 грудня не вимірював жодного з цих явищ." },
+      { "id": "measured-joules", "term": "Виміряні джоулі", "definition": "Енергія, записана в джоулях із зазначеним методом вимірювання. Час і відсоток батареї — не джоулі; це дослідження не вимірювало енергію." }
     ]
   }
 }

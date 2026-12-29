@@ -68,7 +68,7 @@ check(createHash("sha256").update(graphicBytes).digest("hex") === "fcca87920d809
 for (const fragment of [home, landing]) {
   check(fragment.includes(`src="${data.home.graphic.src}" width="1536" height="1024"`) && fragment.includes(data.home.graphic.textLabel) && fragment.includes(data.home.researchLink.href), "static homepage shows the sized graphic, text equivalent and research link");
 }
-check(component.includes("research.home.graphic.src") && component.includes("research.home.graphic.textLabel"), "React homepage renders the same graphic and text equivalent");
+check(component.includes("research.home.graphic.src") && component.includes("copy.readAsTextLabel") && component.includes("december29HomeCopy[language]"), "React homepage renders localized text equivalents from the shared December 29 graphic");
 check(home.indexOf("Try local demo") < home.indexOf(data.home.eyebrow), "static homepage puts the demo action before the research card");
 check(landing.indexOf("Try local demo") < landing.indexOf(data.home.eyebrow), "landing fallback puts the demo action before the research card");
 const primaryActions = home.match(/<nav class="portal-home-actions" aria-label="Primary actions">([\s\S]*?)<\/nav>/)?.[1] ?? "";

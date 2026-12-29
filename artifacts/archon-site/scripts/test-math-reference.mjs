@@ -32,7 +32,8 @@ const worksCited = await readFile(
 assert.match(html, /<script\b/i, "The static guide may enhance accessibility controls.");
 assert.doesNotMatch(html, /<script\b[^>]*\bsrc=/i, "The guide must not depend on a remote script.");
 assert.match(html, /<noscript>/i, "The guide must explain that settings controls need JavaScript.");
-assert.match(html, /All explanations, MathML, and plain-text equations remain readable/i);
+assert.match(html, /disabled settings do not work or persist/i);
+assert.match(html, /the language setting does not translate Math content/i);
 assert.doesNotMatch(html, /<link\b[^>]*rel=["']stylesheet/i);
 assert.doesNotMatch(html, /@import\s+url\s*\(/i);
 assert.doesNotMatch(html, /\[[^\]]+\]\([^)]+\)/, "HTML must not contain unrendered Markdown links.");

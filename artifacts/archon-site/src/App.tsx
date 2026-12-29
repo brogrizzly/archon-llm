@@ -618,7 +618,7 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
         ref={menuButtonRef}
         className="portal-menu-toggle"
         type="button"
-        aria-label={menuOpen ? "Close main navigation menu" : "Open main navigation menu"}
+        aria-label={menuOpen ? routeText.mainMenuClose : routeText.mainMenuOpen}
         aria-expanded={menuOpen}
         aria-controls="portal-mobile-nav"
         onClick={() => {
@@ -632,7 +632,7 @@ function RouteHeader({ currentPage, sticky = false }: { currentPage: MainPage; s
         data-testid="portal-menu-toggle"
       >
         {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-        <span className="sr-only">{menuOpen ? "Close menu" : "Menu"}</span>
+        <span className="sr-only">{menuOpen ? routeText.mainMenuClose : routeText.mainNavigation}</span>
       </button>
       <nav
         ref={drawerRef}
@@ -739,12 +739,12 @@ function LearnPage() {
         {siteRouteCopy[language].skip}
       </a>
       <RouteHeader currentPage="learn" />
-      <main id="main" tabIndex={-1} className="portal-learn-page">
+      <main id="main" tabIndex={-1} lang={language} className="portal-learn-page">
         <header className="portal-page-intro mx-auto max-w-[1120px] px-5 py-8 md:px-12">
-          <p className="font-code text-[13px] uppercase tracking-[.14em] text-morgan-yellow">Plain language · choose a reading level</p>
-          <h1 className="portal-page-title mt-2 font-editorial">Learn Archon</h1>
-          <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">
-            A guided path through the ideas and evidence behind Archon. New visitors start with the beginner explanation; your reading-level choice is saved in this browser.
+          <p lang={language} className="font-code text-[13px] uppercase tracking-[.14em] text-morgan-yellow">{siteRouteCopy[language].learnEyebrow}</p>
+          <h1 className="portal-page-title mt-2 font-editorial">{siteRouteCopy[language].learn} Archon</h1>
+          <p lang={language} className="mt-3 max-w-3xl leading-7 text-morgan-muted">
+            {siteRouteCopy[language].learnIntro}
           </p>
         </header>
         <LearnJourney
@@ -765,13 +765,13 @@ function SupportPage() {
     <div className="archon-site min-h-[100dvh] bg-morgan-page text-morgan-ink">
       <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{routeText.skip}</a>
       <RouteHeader currentPage="support" />
-      <main id="main" tabIndex={-1} className="static-reader portal-support">
+      <main id="main" tabIndex={-1} lang="en" className="static-reader portal-support">
         <header className="portal-page-intro">
           <p className="font-code text-[13px] uppercase tracking-[.14em]">Research sponsorship · strategic technical partnerships</p>
           <h1 className="portal-page-title">Support the Project</h1>
           <p>Archon is research in progress. This page invites support for research and validation, not investment or equity. No checkout, payment flow, funding target, or contact channel is offered here. This site does not process or accept payments.</p>
-          {language !== "en-US" && language !== "en-GB" ? (
-            <p lang={language}>{routeText.supportLanguageScope}</p>
+          {language !== "en-US" ? (
+            <p lang={language} data-testid="support-language-scope">{routeText.supportLanguageScope}</p>
           ) : null}
         </header>
         <section id="support-the-project" aria-labelledby="complementing-intelligence-title">
@@ -887,6 +887,7 @@ function SupportPage() {
 }
 
 function HomeG4loCalculatorGate() {
+  const { language } = useAccessibilityPreferences();
   const [loaded, setLoaded] = useState(false);
   const placeholderRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -922,6 +923,7 @@ function HomeG4loCalculatorGate() {
       ref={placeholderRef}
       id="g4lo-math"
       tabIndex={-1}
+      lang={language}
       className="mx-auto my-10 max-w-[1120px] scroll-mt-24 px-5 md:px-12"
       aria-labelledby="home-g4lo-placeholder-title"
       data-testid="home-g4lo-placeholder"
@@ -999,7 +1001,23 @@ function ResearchPage() {
           <p className="mt-2 text-xl font-semibold text-morgan-cyan">{text.evidenceSubtitle}</p>
           <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">{text.evidenceIntro}</p>
         </section>
-        {language !== "en-US" && language !== "en-GB" ? (
+        <section
+          lang={language}
+          className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12"
+          aria-labelledby="december-29-reader-summary-title"
+          data-testid="localized-december-29-summary"
+        >
+          <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
+            {text.december29Checkpoint}
+          </p>
+          <h2 id="december-29-reader-summary-title" className="text-lg font-semibold text-morgan-cyan">
+            {text.december29SummaryHeading}
+          </h2>
+          <p className="mt-2 max-w-3xl leading-7 text-morgan-muted">
+            {isResearchRoadmap ? text.december29ResearchSummary : text.december29EvidenceSummary}
+          </p>
+        </section>
+        {language !== "en-US" ? (
           <section lang={language} className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12" aria-label={text.evidenceLanguageScope}>
             <p className="border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted">
               {text.evidenceLanguageScope}
@@ -2525,6 +2543,11 @@ function LabsPage({
             {routeText.labsTitle}
           </h1>
           <p className="mt-3 max-w-3xl text-base leading-7 text-morgan-muted">{routeText.labsLead}</p>
+          {language !== "en-US" ? (
+            <p lang={language} className="mt-3 border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted" data-testid="labs-language-scope">
+              {routeText.labsLanguageScope}
+            </p>
+          ) : null}
           <p className="mt-5 border-l-4 border-morgan-yellow bg-morgan-blue/40 p-4 text-sm font-semibold leading-6 text-morgan-ink" data-testid="runtime-caveat-page">
             {routeText.labsRuntime}
           </p>
@@ -2959,16 +2982,19 @@ function AppContent() {
       <div id="top" className="archon-site portal-home min-h-[100dvh] bg-morgan-page text-morgan-ink">
         <a href="#main" className="sr-only z-50 rounded bg-morgan-blue px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{text.skip}</a>
         <RouteHeader currentPage="home" />
-        <main id="main" tabIndex={-1}>
-          <section className="portal-home-hero mx-auto max-w-[1120px] px-5 py-8 md:px-12 md:py-12" aria-labelledby="hero-title" data-testid="home-hero">
+        <main id="main" tabIndex={-1} lang="en">
+          <section lang={language} className="portal-home-hero mx-auto max-w-[1120px] px-5 py-8 md:px-12 md:py-12" aria-labelledby="hero-title" data-testid="home-hero">
             <p className="home-kicker font-code"><span aria-hidden="true" />{text.badge}</p>
-            <h1 id="hero-title" className="hero-title">A language model you can inspect.</h1>
+            <h1 id="hero-title" className="hero-title">{text.title}</h1>
             <p className="home-positioning" data-testid="home-positioning">{presentation.positioning}</p>
             <p className="home-subtitle" data-testid="home-subtitle">{presentation.subtitle}</p>
             <nav className="portal-home-actions" aria-label="Primary actions">
-              <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>Try local demo</a>
+              <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>{text.tryDemo}</a>
             </nav>
             <LatestResearchCheckpoint />
+            <p className="mt-4 border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted" lang={language} data-testid="home-language-scope">
+              {siteRouteCopy[language].homeLanguageScope}
+            </p>
           </section>
 
           <section
@@ -3001,7 +3027,7 @@ function AppContent() {
             </div>
             <div className="why-archon-closing mt-5">
               <h3 className="font-editorial text-2xl sm:text-3xl">Small by Design. Ambitious by Purpose.</h3>
-              <p className="mt-2 max-w-3xl leading-7">Archon is exploring a different relationship between intelligence, mathematics, hardware and human authority.</p>
+            <p className="mt-2 max-w-3xl leading-7">Archon is exploring a different relationship between intelligence, mathematics, hardware and human authority.</p>
               <p className="mt-3 font-semibold">Probability proposes. MathCore validates. Ledger remembers. Human authorizes. Battery is truth.</p>
               <p className="mt-2 text-sm leading-6 text-morgan-muted">“Battery is truth” is a research hypothesis about measuring device resource limits. Battery percentage is not joules.</p>
             </div>

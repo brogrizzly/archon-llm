@@ -32,8 +32,8 @@ const glossaryIds = [
   "g4lo", "morgan", "independent-quantized-model", "blt",
 ];
 const data = journey["en-US"];
-if (!data || data.extraGlossary.length !== 7) {
-  throw new Error("The static Learn page requires the reviewed English learning source.");
+if (!data || data.extraGlossary.length !== 15) {
+  throw new Error("The static Learn page requires the reviewed English learning source and eight shared research glossary entries.");
 }
 const baseGlossary = explainerModule.exports.getProjectExplainerCopy("en-US").glossary;
 if (baseGlossary.length !== glossaryIds.length) {

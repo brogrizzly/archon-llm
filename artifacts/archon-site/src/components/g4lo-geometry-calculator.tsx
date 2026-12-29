@@ -42,6 +42,7 @@ export function HomeG4loGeometryCalculator() {
     <section
       id="g4lo-math"
       className="mx-auto my-10 max-w-[1120px] scroll-mt-24 px-5 md:px-12"
+      lang={language}
       aria-labelledby="home-g4lo-title"
       data-testid="home-g4lo-calculator"
     >
@@ -129,7 +130,7 @@ export function HomeG4loGeometryCalculator() {
           <p className="mt-2 text-morgan-muted">{copy.unresolved}</p>
           <p className="mt-2 text-morgan-muted">{copy.fixtureEvidence}</p>
         </details>
-        <p className="mt-4 text-sm leading-6 text-morgan-muted">
+        <p lang="en" className="mt-4 text-sm leading-6 text-morgan-muted">
           The geometry result is calculated independently of the model. A local model comparison is available in the{" "}
           <a className="font-semibold underline underline-offset-4" href={`${import.meta.env.BASE_URL}labs/#benchmark-lab`}>
             Device Lab

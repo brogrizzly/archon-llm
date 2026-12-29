@@ -278,17 +278,17 @@
           </div>
         </details>
         <details class="static-accessibility-settings">
-          <summary class="access-link" aria-label="Aa Access · text, contrast, and math">Aa Access</summary>
+          <summary class="access-link" aria-label="Aa Access · text, contrast, and math" data-math-ui="accessibility">Aa Access</summary>
           <fieldset class="site-theme-toggle" data-static-theme-toggle hidden>
-            <legend>Color theme</legend>
-            <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span>Light / Day</span></label>
-            <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span>Dark / Low-glare</span></label>
-            <label><input type="radio" name="archon-color-theme" value="red-relief" aria-label="Red relief"><span>Red relief</span></label>
+            <legend data-math-ui="colorTheme">Color theme</legend>
+            <label><input type="radio" name="archon-color-theme" value="day" aria-label="Light / Day"><span data-math-ui="dayTheme">Light / Day</span></label>
+            <label><input type="radio" name="archon-color-theme" value="low-glare" aria-label="Dark / Low-glare"><span data-math-ui="lowGlareTheme">Dark / Low-glare</span></label>
+            <label><input type="radio" name="archon-color-theme" value="red-relief" aria-label="Red relief"><span data-math-ui="redReliefTheme">Red relief</span></label>
           </fieldset>
           <div id="accessibility-controls" class="accessibility-controls">
           <form id="math-accessibility-form">
-            <label for="math-language">Language
-              <select id="math-language" name="language">
+            <label for="math-language"><span data-math-ui="language">Language for this notice</span>
+              <select id="math-language" name="language" disabled>
                 <option value="en-US" lang="en-US">English (US)</option>
                 <option value="en-GB" lang="en-GB">English (UK · metric)</option>
                 <option value="es" lang="es">Español</option>
@@ -298,26 +298,26 @@
                 <option value="uk" lang="uk">Українська</option>
               </select>
             </label>
-            <label for="math-text-size">Text size
-              <select id="math-text-size" name="textSize">
-                <option value="standard">Standard</option>
-                <option value="large">Larger text</option>
+            <label for="math-text-size"><span data-math-ui="textSize">Text size</span>
+              <select id="math-text-size" name="textSize" disabled>
+                <option value="standard" data-math-ui="standard">Standard</option>
+                <option value="large" data-math-ui="large">Larger text</option>
               </select>
             </label>
-            <label for="math-display">Math display
-              <select id="math-display" name="mathDisplay">
-                <option value="words">Words and plain-text equations</option>
-                <option value="equation">MathML equations and descriptions</option>
+            <label for="math-display"><span data-math-ui="mathDisplay">Math display</span>
+              <select id="math-display" name="mathDisplay" disabled>
+                <option value="words" data-math-ui="words">Words and plain-text equations</option>
+                <option value="equation" data-math-ui="equation">MathML equations and descriptions</option>
               </select>
             </label>
             <label class="checkbox-row" for="math-high-contrast">
-              <input id="math-high-contrast" name="highContrast" type="checkbox">
-              <span>Higher contrast</span>
+              <input id="math-high-contrast" name="highContrast" type="checkbox" disabled>
+              <span data-math-ui="higherContrast">Higher contrast</span>
             </label>
           </form>
-          <p id="math-language-scope">Some navigation and page summaries change language. Detailed mathematical explanations are being translated; their English source remains available.</p>
+          <p id="math-language-scope">The Math guide, navigation, equations, and explanations remain in English. This setting translates only this notice and the accessibility setting labels; it does not translate Math content. Research values and units are unchanged.</p>
           <noscript><p class="static-theme-noscript">This static page follows your device color preference.</p></noscript>
-          <noscript><p>JavaScript is off, so preference controls do not persist. All explanations, MathML, and plain-text equations remain readable.</p></noscript>
+          <noscript><p>This Math guide is English-only. JavaScript is off, so the disabled settings do not work or persist; the page follows your device color preference. The language setting does not translate Math content.</p></noscript>
           </div>
         </details>
       </div>
@@ -327,6 +327,7 @@
         <p class="eyebrow">A readable, static reference</p>
         <h1 id="page-title" class="portal-page-title">Archon math and evidence</h1>
         <p class="lede">Plain English comes first. Each card then names its symbols and units, works an example, points to the test evidence, and says what the result cannot prove.</p>
+        <p class="plain-note portal-callout" role="note"><strong>Static reader language: English.</strong> The Math guide and all equations remain in English. The language setting translates only the accessibility setting labels and scope notice; it does not translate Math content or convert research values and units.</p>
         <p class="plain-note portal-callout"><strong>Important:</strong> a correct calculation is not the same as a correct model answer or a measurement from a real phone. The full Anchor formula is not ready to calculate.</p>
         <nav class="contents portal-quick-jumps" aria-label="On this page">
           <strong>Jump to:</strong>
@@ -1245,14 +1246,63 @@ w = min(1, N_eff / N_req) × V</pre>
           highContrast: saved.highContrast === true,
           theme: saved.theme === "day" || saved.theme === "low-glare" || saved.theme === "red-relief" ? saved.theme : "system",
         };
-        const languageScope = {
-          "en-US": "Some navigation and page summaries change language. Detailed mathematical explanations are being translated; their English source remains available.",
-          "en-GB": "Some navigation and page summaries change language. Detailed mathematical explanations are being translated; their English source remains available.",
-          es: "Algunos elementos de navegación y resúmenes cambian de idioma. Las explicaciones matemáticas detalladas siguen en traducción; el original en inglés continúa disponible.",
-          fr: "Certains éléments de navigation et résumés changent de langue. Les explications mathématiques détaillées sont encore en cours de traduction ; leur version anglaise reste disponible.",
-          ja: "ナビゲーションと一部の概要は選択した言語に切り替わります。数学の詳しい説明は翻訳作業中で、英語の原文も引き続き利用できます。",
-          ko: "탐색 메뉴와 일부 요약은 선택한 언어로 바뀝니다. 자세한 수학 설명은 번역 중이며 영어 원문도 계속 제공됩니다.",
-          uk: "Навігація та окремі підсумки доступні вибраною мовою. Детальні математичні пояснення ще перекладаються; англійський оригінал залишається доступним.",
+        const mathUiCopy = {
+          "en-US": {
+            accessibilityLabel: "Aa Access · text, contrast, and math",
+            colorTheme: "Color theme", dayTheme: "Light / Day", lowGlareTheme: "Dark / Low-glare", redReliefTheme: "Red relief",
+            language: "Language for this notice", textSize: "Text size", standard: "Standard", large: "Larger text",
+            mathDisplay: "Math display", words: "Words and plain-text equations", equation: "MathML equations and descriptions",
+            higherContrast: "Higher contrast",
+            scope: "The Math guide, navigation, equations, and explanations remain in English. This setting translates only this notice and the accessibility setting labels; it does not translate Math content. Research values and units are unchanged.",
+          },
+          "en-GB": {
+            accessibilityLabel: "Aa Access · text, contrast, and maths",
+            colorTheme: "Colour theme", dayTheme: "Light / Day", lowGlareTheme: "Dark / Low-glare", redReliefTheme: "Red relief",
+            language: "Language for this notice", textSize: "Text size", standard: "Standard", large: "Larger text",
+            mathDisplay: "Math display", words: "Words and plain-text equations", equation: "MathML equations and descriptions",
+            higherContrast: "Higher contrast",
+            scope: "The Math guide, navigation, equations, and explanations remain in English. This setting translates only this notice and the accessibility setting labels; it does not translate Math content. Research values and units are unchanged.",
+          },
+          es: {
+            accessibilityLabel: "Aa Accesibilidad · texto, contraste y matemáticas",
+            colorTheme: "Tema de color", dayTheme: "Claro / Día", lowGlareTheme: "Oscuro / Menos brillo", redReliefTheme: "Descanso visual rojo",
+            language: "Idioma de este aviso", textSize: "Tamaño del texto", standard: "Estándar", large: "Texto más grande",
+            mathDisplay: "Presentación matemática", words: "Palabras y ecuaciones en texto", equation: "Ecuaciones MathML y descripciones",
+            higherContrast: "Más contraste",
+            scope: "La guía de matemáticas, la navegación, las ecuaciones y las explicaciones siguen en inglés. Este ajuste solo traduce este aviso y las etiquetas de accesibilidad; no traduce el contenido matemático. Los valores y las unidades de investigación no cambian.",
+          },
+          fr: {
+            accessibilityLabel: "Aa Accessibilité · texte, contraste et maths",
+            colorTheme: "Thème de couleur", dayTheme: "Clair / Jour", lowGlareTheme: "Sombre / Faible éblouissement", redReliefTheme: "Repos visuel rouge",
+            language: "Langue de cet avis", textSize: "Taille du texte", standard: "Standard", large: "Texte plus grand",
+            mathDisplay: "Affichage des maths", words: "Mots et équations en texte brut", equation: "Équations MathML et descriptions",
+            higherContrast: "Contraste renforcé",
+            scope: "Le guide de maths, la navigation, les équations et les explications restent en anglais. Ce réglage traduit uniquement cet avis et les libellés des réglages d’accessibilité ; il ne traduit pas le contenu mathématique. Les valeurs et unités de recherche restent inchangées.",
+          },
+          ja: {
+            accessibilityLabel: "Aa アクセシビリティ · 文字、コントラスト、数学",
+            colorTheme: "配色テーマ", dayTheme: "明るい / 昼", lowGlareTheme: "暗い / 低グレア", redReliefTheme: "赤色の視覚負担軽減",
+            language: "このお知らせの言語", textSize: "文字サイズ", standard: "標準", large: "大きい文字",
+            mathDisplay: "数式の表示", words: "文章とプレーンテキストの数式", equation: "MathML 数式と説明",
+            higherContrast: "高コントラスト",
+            scope: "数学ガイド、ナビゲーション、数式、説明は英語のままです。この設定で翻訳されるのは、このお知らせとアクセシビリティ設定のラベルだけで、数学の本文は翻訳されません。研究の値と単位は変更しません。",
+          },
+          ko: {
+            accessibilityLabel: "Aa 접근성 · 텍스트, 대비, 수학",
+            colorTheme: "색상 테마", dayTheme: "밝게 / 주간", lowGlareTheme: "어둡게 / 눈부심 완화", redReliefTheme: "빨간색 눈부심 완화",
+            language: "이 안내문의 언어", textSize: "텍스트 크기", standard: "표준", large: "큰 텍스트",
+            mathDisplay: "수학 표시", words: "텍스트와 일반 텍스트 방정식", equation: "MathML 방정식 및 설명",
+            higherContrast: "고대비",
+            scope: "수학 안내서, 탐색 메뉴, 방정식과 설명은 영어로 제공됩니다. 이 설정은 이 안내문과 접근성 설정 레이블만 번역하며 수학 본문은 번역하지 않습니다. 연구 값과 단위는 바뀌지 않습니다.",
+          },
+          uk: {
+            accessibilityLabel: "Aa Доступність · текст, контраст і математика",
+            colorTheme: "Колірна тема", dayTheme: "Світла / денна", lowGlareTheme: "Темна / зі зниженим відблиском", redReliefTheme: "Червоне полегшення",
+            language: "Мова цього повідомлення", textSize: "Розмір тексту", standard: "Стандартний", large: "Збільшений текст",
+            mathDisplay: "Відображення математики", words: "Текст і звичайні текстові рівняння", equation: "Рівняння MathML та описи",
+            higherContrast: "Вищий контраст",
+            scope: "Математичний довідник, навігація, рівняння й пояснення залишаються англійською. Це налаштування перекладає лише це повідомлення та підписи параметрів доступності, а не математичний текст. Дослідницькі значення й одиниці не змінюються.",
+          },
         };
         const apply = () => {
           const resolvedTheme = preferences.theme === "day" || (
@@ -1264,7 +1314,6 @@ w = min(1, N_eff / N_req) × V</pre>
           root.style.colorScheme = resolvedTheme === "day" ? "light" : "dark";
           const themeColor = document.querySelector('meta[name="theme-color"]');
           if (themeColor) themeColor.content = resolvedTheme === "day" ? "#f2f0e8" : resolvedTheme === "red-relief" ? "#211719" : "#0b0e11";
-          root.lang = preferences.language;
           root.dataset.textSize = preferences.largeText ? "large" : "standard";
           root.dataset.highContrast = preferences.highContrast ? "high" : "standard";
           root.dataset.mathDisplay = preferences.mathDisplay;
@@ -1272,14 +1321,32 @@ w = min(1, N_eff / N_req) × V</pre>
           textSize.value = preferences.largeText ? "large" : "standard";
           mathDisplay.value = preferences.mathDisplay;
           highContrast.checked = preferences.highContrast;
+          const copy = mathUiCopy[preferences.language];
+          for (const element of document.querySelectorAll("[data-math-ui]")) {
+            if (!(element instanceof HTMLElement)) continue;
+            const key = element.dataset.mathUi;
+            if (key && key !== "accessibility" && key in copy) {
+              element.textContent = copy[key];
+              element.lang = preferences.language;
+            }
+          }
+          const accessibilitySummary = document.querySelector('[data-math-ui="accessibility"]');
+          if (accessibilitySummary instanceof HTMLElement) {
+            accessibilitySummary.setAttribute("aria-label", copy.accessibilityLabel);
+          }
           document.querySelectorAll('input[name="archon-color-theme"]').forEach((radio) => {
-            if (radio instanceof HTMLInputElement) radio.checked = radio.value === resolvedTheme;
+            if (!(radio instanceof HTMLInputElement)) return;
+            radio.checked = radio.value === resolvedTheme;
+            const themeKey = radio.value === "day" ? "dayTheme" : radio.value === "low-glare" ? "lowGlareTheme" : "redReliefTheme";
+            radio.setAttribute("aria-label", copy[themeKey]);
+            radio.lang = preferences.language;
           });
           const scope = document.getElementById("math-language-scope");
           if (scope) {
-            scope.textContent = languageScope[preferences.language];
+            scope.textContent = copy.scope;
             scope.lang = preferences.language;
           }
+          for (const control of [language, textSize, mathDisplay, highContrast]) control.disabled = false;
         };
         const persist = () => {
           apply();

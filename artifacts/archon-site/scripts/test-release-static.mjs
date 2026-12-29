@@ -1033,7 +1033,7 @@ const mathHeaderNavigation = math.match(/<nav class="site-nav portal-static-nav"
 assert.equal([...mathHeaderNavigation.matchAll(/<a\b/g)].length, 7, "Math must keep all seven shared route links beside the brand.");
 assert.match(mathHeaderNavigation, /<a href="\.\.\/legal\/">Legal<\/a>/, "Math must expose the shared Legal link.");
 assert.match(math, /class="site-nav portal-static-nav"[\s\S]*?<a href="\.\/" aria-current="page">Math guide<\/a>/);
-assert.match(math, /<summary class="access-link" aria-label="Aa Access[^"]*">Aa Access<\/summary>/);
+assert.match(math, /<summary class="access-link" aria-label="Aa Access[^"]*"[^>]*>Aa Access<\/summary>/);
 assert.match(math, /<fieldset class="site-theme-toggle" data-static-theme-toggle hidden>/);
 assert.match(math, /\.site-nav a\[aria-current="page"\]\s*\{[^}]*border-color:\s*var\(--lime\)/);
 assert.match(math, /\.wrap \{ width: min\(calc\(100% - 2rem\), 74rem\);/);
