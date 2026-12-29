@@ -144,3 +144,5 @@ The `Learn` preference tests use a clean browser profile, then set Technical and
 ### Limits and release state
 
 All verification ran in headless Chromium, not on a physical iPhone or Safari. VoiceOver and device-specific rendering remain unverified. The site build still emits its existing Vite warnings for classic script tags, runtime CSS paths, and one JavaScript chunk over 500 kB; the portal and release builds complete. No model inference, training, export, held-out access, database mutation, or production publishing occurred. This branch is a website review change only; publishing remains a separate human-confirmed action.
+
+The reviewed website change is commit `7244e19e1e9f0fdf08dbb9e03ac71951e56ae96e`. Its clean production bundle reports `7244e19e1e9f-clean` in `build-info.json`. At verification time, the public site still reported the unchanged production identity `8bde06cf968c-clean`; this review did not publish.
