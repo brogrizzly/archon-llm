@@ -1,0 +1,39 @@
+{
+  "schema": "archon-stage05-pareto-evidence-manifest-v1",
+  "date": "2026-12-29",
+  "branch": "research/2026-12-29-stage-05-pareto",
+  "sourceCheckpoint": "48d8a0352504e2815504a7285ac87b42143f7ff4",
+  "localSafetySnapshot": "ff88dba466843bf826690bd9b5ffa8fb012ac72a",
+  "hashAlgorithm": "SHA-256",
+  "verification": {
+    "command": "./.pythonlibs/bin/python -m unittest archon.tests.test_stage05_pareto -v",
+    "focusedTestMethodsPassed": 14,
+    "resultJsonSyntax": "valid",
+    "gitDiffCheck": "passed",
+    "protectedInputManifest": "docs/research/artifacts/2026-12-29-stage05-ewc-rollback/protected-inputs.sha256",
+    "protectedInputManifestSha256": "4a0821dc92835fc461d5b026abc0c58a025c4313dc227f7bc31b7a8b343c3f73",
+    "protectedInputCount": 217,
+    "protectedInputMatches": 217,
+    "protectedInputSnapshotMatches": true
+  },
+  "files": {
+    "archon/stage05_pareto.py": "a964ffdcc5fc4b8392507375b5a96f8cb34f89e5f1b5afc7c229798e15bf0137",
+    "archon/tests/test_stage05_pareto.py": "4f770d07f964ee8af57965045712f623b2a6d38fbef2c467e22512cb9e3b1a29",
+    "docs/research/2026-12-29-stage-05-pareto.md": "81e05f2f11b3a6622cf4e4104e67b5b319a7a24f3f04c02f730121b7c050aaa6",
+    "docs/research/2026-12-29-stage-05-pareto-review.md": "01dc7338d6df3dc114c63d328867810d8ef45b5ab707f393f48504c4121ba829",
+    "docs/research/artifacts/2026-12-29-stage05-pareto/selection-results.json": "f01a3ef15773a50f1632ab9b427e54b76e7d9f5241a2c941259f5c45c2cfde45",
+    "docs/research/artifacts/2026-12-29-stage05-ewc-rollback/four-arm-results.json": "990b6764f32b8cd7d7e8a006749f6d1e923674f9c65cb877f9c62a8af24b24fa",
+    "docs/research/artifacts/2026-12-29-stage05-ewc-rollback/protected-inputs.sha256": "4a0821dc92835fc461d5b026abc0c58a025c4313dc227f7bc31b7a8b343c3f73",
+    "docs/research/2026-12-29-stage-05-research-addendum.md": "cffe6c218918c3fb13f73bdf872df53ecb5e19d8600d9663faca3aec92d47df6",
+    "docs/research/2026-12-29-stage-05-ewc-rollback-implementation.md": "7ac4659286208790e38f6d9cdc83c28f36d4120bf142806a11855eaf889a1ea1"
+  },
+  "limits": {
+    "syntheticOnly": true,
+    "noModelOrOptimizerExecution": true,
+    "noInferenceTrainingOrExport": true,
+    "noHeldoutDataAccess": true,
+    "noPhysicalEnergyOrBatteryMeasurement": true,
+    "noTrustedAuthorizationOrResourceEnforcement": true,
+    "noCompleteFourDimensionalFrontier": true
+  }
+}

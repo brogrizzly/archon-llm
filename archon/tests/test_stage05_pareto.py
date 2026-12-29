@@ -12,10 +12,6 @@ class ParetoTests(unittest.TestCase):
         self.c = Candidate("C", self.p.scope, .1425829608, .3088291689)
         self.d = Candidate("D", self.p.scope, .1414641148, .3106229660)
         self.a = Candidate("A", "fixture/seed=1/attempts=12/accepted=12", .3503863165, .1096818654)
-        self.measured = replace(
-            self.c, energy_joules=2.0, peak_memory_mib=3.0,
-            resource_scope="host-meter-v1",
-        )
 
     def test_T01_policy_type_scope_mode_and_resource_scope(self):
         for invalid in (
@@ -26,12 +22,17 @@ class ParetoTests(unittest.TestCase):
         ):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 select([], invalid)
+        legacy_candidate = Candidate("legacy", "fixture", .1, .1, 2, 3, .8, .7, .6, .9)
+        self.assertEqual(legacy_candidate.prior_exact_acc, .8)
+        legacy_policy = Policy("fixture", 1, "2d", None, None, .8, .7, .6, .9)
+        self.assertEqual(legacy_policy.min_prior_acc, .8)
+        self.assertEqual(select([legacy_candidate], legacy_policy).selected, legacy_candidate)
 
     def test_T02_loss_and_resource_threshold_validation(self):
         invalid_values = (float("nan"), float("inf"), -float("inf"), True, -1, "0.1", 10**1000)
         for field in (
             "retention_limit", "max_energy_joules", "max_memory_mib",
-            "max_uncertainty_bound", "max_fisher_risk",
+            "max_uncertainty_bound", "max_update_risk",
         ):
             for value in invalid_values:
                 with self.subTest(field=field, value=value), self.assertRaises(ValueError):
@@ -84,7 +85,7 @@ class ParetoTests(unittest.TestCase):
     def test_T05_optional_resource_numbers_are_validated_when_present(self):
         invalid_values = (float("nan"), float("inf"), -float("inf"), True, -0.01, "2", 10**1000)
         for field in (
-            "energy_joules", "peak_memory_mib", "uncertainty_bound", "fisher_risk",
+            "energy_joules", "peak_memory_mib", "uncertainty_bound", "update_risk",
         ):
             for value in invalid_values:
                 with self.subTest(field=field, value=value):
@@ -106,8 +107,8 @@ class ParetoTests(unittest.TestCase):
             "gate-uncertainty_bound",
         )
         self.assertEqual(
-            select([self.c], replace(self.p, max_fisher_risk=.003)).rejected[0][1],
-            "gate-fisher_risk",
+            select([self.c], replace(self.p, max_update_risk=.003)).rejected[0][1],
+            "gate-update_risk",
         )
 
     def test_T07_resource_measurement_scope_must_match_when_active(self):
@@ -131,12 +132,12 @@ class ParetoTests(unittest.TestCase):
         self.assertEqual(result.selected, eligible)
         self.assertEqual(result.rejected, (("bad", "gate-prior_exact_acc"),))
 
-    def test_T09_conflicting_and_identical_duplicate_ids(self):
-        identical = select([self.c, self.c], self.p)
-        self.assertEqual(identical.frontier, (self.c,))
-        with self.assertRaisesRegex(ValueError, "Conflicting duplicate"):
+    def test_T09_duplicate_ids_always_reject(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate candidate id"):
+            select([self.c, self.c], self.p)
+        with self.assertRaisesRegex(ValueError, "Duplicate candidate id"):
             select([self.c, replace(self.c, new_loss=.1)], self.p)
-        with self.assertRaisesRegex(ValueError, "Conflicting duplicate"):
+        with self.assertRaisesRegex(ValueError, "Duplicate candidate id"):
             select([self.c, replace(self.c, scope="other")], self.p)
 
     def test_T10_all_input_permutations_have_same_frontier_and_selection(self):
@@ -170,13 +171,13 @@ class ParetoTests(unittest.TestCase):
         p = Policy(
             self.p.scope, self.c.prior_loss,
             max_energy_joules=2, max_memory_mib=3, resource_scope="meter-v1",
-            max_uncertainty_bound=.01, max_fisher_risk=.003,
+            max_uncertainty_bound=.01, max_update_risk=.003,
             min_prior_acc=.9, min_appropriate_abstention=.8,
             min_answerable_coverage=.5, min_new_acc=.7,
         )
         exact = replace(
             self.c, energy_joules=2, peak_memory_mib=3, resource_scope="meter-v1",
-            uncertainty_bound=.01, fisher_risk=.003,
+            uncertainty_bound=.01, update_risk=.003,
             prior_exact_acc=.9, appropriate_abstention=.8,
             answerable_coverage=.5, new_exact_acc=.7,
         )
@@ -186,7 +187,7 @@ class ParetoTests(unittest.TestCase):
             ("energy_joules", 2 + 1e-12),
             ("peak_memory_mib", 3 + 1e-12),
             ("uncertainty_bound", .01 + 1e-12),
-            ("fisher_risk", .003 + 1e-12),
+            ("update_risk", .003 + 1e-12),
             ("prior_exact_acc", .9 - 1e-12),
             ("appropriate_abstention", .8 - 1e-12),
             ("answerable_coverage", .5 - 1e-12),

@@ -16,13 +16,13 @@ class Candidate:
     new_loss: float
     energy_joules: Optional[float] = None
     peak_memory_mib: Optional[float] = None
-    resource_scope: Optional[str] = None
-    uncertainty_bound: Optional[float] = None
-    fisher_risk: Optional[float] = None
     prior_exact_acc: Optional[float] = None
     appropriate_abstention: Optional[float] = None
     answerable_coverage: Optional[float] = None
     new_exact_acc: Optional[float] = None
+    resource_scope: Optional[str] = None
+    uncertainty_bound: Optional[float] = None  # caller-reported B_t; not certified here
+    update_risk: Optional[float] = None  # caller-reported max per-update R_t proxy
 
 
 @dataclass(frozen=True)
@@ -32,13 +32,13 @@ class Policy:
     mode: str = "2d"  # provisional loss-only frontier; "4d" requires both telemetry values
     max_energy_joules: Optional[float] = None
     max_memory_mib: Optional[float] = None
-    max_uncertainty_bound: Optional[float] = None
-    max_fisher_risk: Optional[float] = None
-    resource_scope: Optional[str] = None
     min_prior_acc: Optional[float] = None
     min_appropriate_abstention: Optional[float] = None
     min_answerable_coverage: Optional[float] = None
     min_new_acc: Optional[float] = None
+    max_uncertainty_bound: Optional[float] = None  # missing candidate value fails closed
+    max_update_risk: Optional[float] = None  # missing candidate value fails closed
+    resource_scope: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -70,7 +70,7 @@ def _policy(policy):
     if not _number(policy.retention_limit):
         raise ValueError("Invalid retention limit")
     for field in ("max_energy_joules", "max_memory_mib", "max_uncertainty_bound",
-                  "max_fisher_risk", "min_prior_acc",
+                  "max_update_risk", "min_prior_acc",
                   "min_appropriate_abstention", "min_answerable_coverage", "min_new_acc"):
         val = getattr(policy, field)
         if val is not None and not _number(val, rate=field.startswith("min_")):
@@ -98,7 +98,7 @@ def _candidate_reason(c, p):
     if not _number(c.prior_loss) or not _number(c.new_loss):
         return "invalid-loss"
     for field in ("energy_joules", "peak_memory_mib", "uncertainty_bound",
-                  "fisher_risk", "prior_exact_acc",
+                  "update_risk", "prior_exact_acc",
                   "appropriate_abstention", "answerable_coverage", "new_exact_acc"):
         val = getattr(c, field)
         if val is not None and not _number(val, rate=field not in ("energy_joules", "peak_memory_mib")):
@@ -111,7 +111,7 @@ def _candidate_reason(c, p):
         ("energy_joules", p.max_energy_joules, "max"),
         ("peak_memory_mib", p.max_memory_mib, "max"),
         ("uncertainty_bound", p.max_uncertainty_bound, "max"),
-        ("fisher_risk", p.max_fisher_risk, "max"),
+        ("update_risk", p.max_update_risk, "max"),
         ("prior_exact_acc", p.min_prior_acc, "min"),
         ("appropriate_abstention", p.min_appropriate_abstention, "min"),
         ("answerable_coverage", p.min_answerable_coverage, "min"),

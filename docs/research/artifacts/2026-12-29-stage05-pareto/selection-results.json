@@ -1,0 +1,220 @@
+{
+  "schema": "archon-stage05-pareto-review-results-v1",
+  "sourceArtifact": "docs/research/artifacts/2026-12-29-stage05-ewc-rollback/four-arm-results.json",
+  "sourceArtifactSha256": "990b6764f32b8cd7d7e8a006749f6d1e923674f9c65cb877f9c62a8af24b24fa",
+  "sourceFixture": {
+    "id": "stage05-fixed-four-arm-synthetic-v1",
+    "sha256": "2a186bee85ca629b343090865269bf6bd50f1b37d193af7a861192d4643fa56b",
+    "seed": 20261229,
+    "attemptsPerArm": 12,
+    "trainingFixtureSha256": "28506c6951d718966760d604a01cd1b2d09725b5b0001bdc3d95199a43234141",
+    "validationFixtureSha256": "9332fbdef2c69170a84d4a638a28623f2b2e269451eb656d4b1d8f6d494e910b"
+  },
+  "scope": {
+    "identityFields": [
+      "fixtureId",
+      "seed",
+      "trainingFixtureSha256",
+      "validationFixtureSha256",
+      "attemptsPerArm",
+      "acceptedUpdates"
+    ],
+    "acceptedUpdateStrata": [12, 7],
+    "comparisonRule": "Do not compare 12-accepted candidates with 7-accepted candidates.",
+    "scopeLabelsAreCallerProvidedNotAuthenticated": true
+  },
+  "retention": {
+    "anchorPriorValidationLoss": 0.0225,
+    "registeredAbsoluteLimit": 0.16,
+    "anchorRelativeSlack": 0.1375,
+    "derivation": "Anchor theta=(0,0) on the existing four-row prior validation fixture gives loss 0.0225; the previously registered ceiling is 0.16, so epsilon=0.1375. The selector did not tune this limit."
+  },
+  "grid": {
+    "lambda": [0, 4, 8],
+    "tau": [0.005, 0.01],
+    "rho": [0.0015, 0.003, 0.006],
+    "status": "Review grid fixed before deterministic selector reanalysis, after the original four-arm outcomes already existed; not a prospective experiment preregistration.",
+    "measuredMaximumUncertaintyBound": 0.0012,
+    "tauComparison": "Recorded B=0.0012 is below both tau values; tau reclassification uses existing records only.",
+    "rhoMetric": "Maximum per-update R_t = 0.5 * sum_i F_i * (theta_t_i - theta_(t-1)_i)^2.",
+    "rhoAvailability": "The existing result records the rho limit for rollback arms but no per-update R_t measurements; every active rho gate therefore fails closed."
+  },
+  "gridOutcomeTemplates": {
+    "lambda0": {
+      "arms": ["A", "C"],
+      "cohorts": {
+        "accepted=12": {"candidateIds": ["A"], "selectedId": null, "rejected": {"A": "retention-limit"}},
+        "accepted=7": {"candidateIds": ["C"], "selectedId": null, "rejected": {"C": "gate-update_risk"}}
+      }
+    },
+    "lambda4": {
+      "arms": ["B", "D"],
+      "cohorts": {
+        "accepted=12": {"candidateIds": ["B"], "selectedId": null, "rejected": {"B": "retention-limit"}},
+        "accepted=7": {"candidateIds": ["D"], "selectedId": null, "rejected": {"D": "gate-update_risk"}}
+      }
+    },
+    "lambda8": {
+      "arms": [],
+      "status": "no_existing_run",
+      "cohorts": {}
+    }
+  },
+  "gridResults": [
+    {"lambda": 0, "tau": 0.005, "rho": 0.0015, "template": "lambda0"},
+    {"lambda": 0, "tau": 0.005, "rho": 0.003, "template": "lambda0"},
+    {"lambda": 0, "tau": 0.005, "rho": 0.006, "template": "lambda0"},
+    {"lambda": 0, "tau": 0.01, "rho": 0.0015, "template": "lambda0"},
+    {"lambda": 0, "tau": 0.01, "rho": 0.003, "template": "lambda0"},
+    {"lambda": 0, "tau": 0.01, "rho": 0.006, "template": "lambda0"},
+    {"lambda": 4, "tau": 0.005, "rho": 0.0015, "template": "lambda4"},
+    {"lambda": 4, "tau": 0.005, "rho": 0.003, "template": "lambda4"},
+    {"lambda": 4, "tau": 0.005, "rho": 0.006, "template": "lambda4"},
+    {"lambda": 4, "tau": 0.01, "rho": 0.0015, "template": "lambda4"},
+    {"lambda": 4, "tau": 0.01, "rho": 0.003, "template": "lambda4"},
+    {"lambda": 4, "tau": 0.01, "rho": 0.006, "template": "lambda4"},
+    {"lambda": 8, "tau": 0.005, "rho": 0.0015, "template": "lambda8"},
+    {"lambda": 8, "tau": 0.005, "rho": 0.003, "template": "lambda8"},
+    {"lambda": 8, "tau": 0.005, "rho": 0.006, "template": "lambda8"},
+    {"lambda": 8, "tau": 0.01, "rho": 0.0015, "template": "lambda8"},
+    {"lambda": 8, "tau": 0.01, "rho": 0.003, "template": "lambda8"},
+    {"lambda": 8, "tau": 0.01, "rho": 0.006, "template": "lambda8"}
+  ],
+  "armResults": [
+    {
+      "id": "A",
+      "method": "AdamW-baseline",
+      "lambda": 0,
+      "attempted": 12,
+      "accepted": 12,
+      "rolledBackAfterRetentionCheck": 0,
+      "priorLoss": 0.35038631648766905,
+      "priorLossHex": "0x1.66cbaba91f2ccp-2",
+      "newLoss": 0.10968186543487196,
+      "newLossHex": "0x1.c141c5901cde4p-4",
+      "uncertaintyBound": 0.0012,
+      "maximumPerUpdateRisk": null,
+      "energyJoules": null,
+      "peakMemoryMiB": null,
+      "priorExactAccuracy": null,
+      "appropriateAbstention": null,
+      "answerableCoverage": null,
+      "newExactAccuracy": null
+    },
+    {
+      "id": "B",
+      "method": "AdamW+standard-EWC",
+      "lambda": 4,
+      "attempted": 12,
+      "accepted": 12,
+      "rolledBackAfterRetentionCheck": 0,
+      "priorLoss": 0.3367606229949435,
+      "priorLossHex": "0x1.58d7c6d9601efp-2",
+      "newLoss": 0.11769946602594343,
+      "newLossHex": "0x1.e218d5d568d13p-4",
+      "uncertaintyBound": 0.0012,
+      "maximumPerUpdateRisk": null,
+      "energyJoules": null,
+      "peakMemoryMiB": null,
+      "priorExactAccuracy": null,
+      "appropriateAbstention": null,
+      "answerableCoverage": null,
+      "newExactAccuracy": null
+    },
+    {
+      "id": "C",
+      "method": "AdamW+deterministic-snapshot-rollback",
+      "lambda": 0,
+      "attempted": 12,
+      "accepted": 7,
+      "rolledBackAfterRetentionCheck": 5,
+      "priorLoss": 0.14258296077446436,
+      "priorLossHex": "0x1.2402890bf205ep-3",
+      "newLoss": 0.30882916887475603,
+      "newLossHex": "0x1.3c3db6b178c4dp-2",
+      "uncertaintyBound": 0.0012,
+      "maximumPerUpdateRisk": null,
+      "energyJoules": null,
+      "peakMemoryMiB": null,
+      "priorExactAccuracy": null,
+      "appropriateAbstention": null,
+      "answerableCoverage": null,
+      "newExactAccuracy": null
+    },
+    {
+      "id": "D",
+      "method": "AdamW+EWC+deterministic-snapshot-rollback",
+      "lambda": 4,
+      "attempted": 12,
+      "accepted": 7,
+      "rolledBackAfterRetentionCheck": 5,
+      "priorLoss": 0.14146411483380725,
+      "priorLossHex": "0x1.21b7f016267bbp-3",
+      "newLoss": 0.3106229660191241,
+      "newLossHex": "0x1.3e13f261c12f6p-2",
+      "uncertaintyBound": 0.0012,
+      "maximumPerUpdateRisk": null,
+      "energyJoules": null,
+      "peakMemoryMiB": null,
+      "priorExactAccuracy": null,
+      "appropriateAbstention": null,
+      "answerableCoverage": null,
+      "newExactAccuracy": null
+    }
+  ],
+  "provisionalLossOnlyFrontiers": [
+    {
+      "tau": 0.005,
+      "accepted": 12,
+      "attempted": 12,
+      "candidateIds": ["A", "B"],
+      "rejected": {"A": "retention-limit", "B": "retention-limit"},
+      "frontierIds": [],
+      "selectedId": null,
+      "rhoGate": "inactive_in_this_provisional_view_only"
+    },
+    {
+      "tau": 0.005,
+      "accepted": 7,
+      "attempted": 12,
+      "candidateIds": ["C", "D"],
+      "rejected": {},
+      "frontierIds": ["C", "D"],
+      "selectedId": "C",
+      "rhoGate": "inactive_in_this_provisional_view_only"
+    },
+    {
+      "tau": 0.01,
+      "accepted": 12,
+      "attempted": 12,
+      "candidateIds": ["A", "B"],
+      "rejected": {"A": "retention-limit", "B": "retention-limit"},
+      "frontierIds": [],
+      "selectedId": null,
+      "rhoGate": "inactive_in_this_provisional_view_only"
+    },
+    {
+      "tau": 0.01,
+      "accepted": 7,
+      "attempted": 12,
+      "candidateIds": ["C", "D"],
+      "rejected": {},
+      "frontierIds": ["C", "D"],
+      "selectedId": "C",
+      "rhoGate": "inactive_in_this_provisional_view_only"
+    }
+  ],
+  "fourDimensionalFrontier": {
+    "status": "unavailable_missing_energy_and_memory",
+    "frontierIds": [],
+    "selectedId": null,
+    "rejected": {"C": "incomplete-4d-telemetry", "D": "incomplete-4d-telemetry"}
+  },
+  "interpretation": {
+    "completeGridSelection": "None. The 12 review configurations with candidate records have no selection: accepted=12 candidates fail the retention cap and accepted=7 candidates fail closed on missing per-update risk; six lambda=8 configurations have no run.",
+    "provisionalSelection": "C is selected by the declared loss-first tie order within the matched seven-accepted cohort when rho is not active; C and D are both nondominated. This is not a complete-gate selection.",
+    "meaning": "Single-seed synthetic regression losses only; not exact-answer accuracy, retention certification, global optimality, or evidence of Archon model improvement.",
+    "physicalMetrics": "Energy, correctness-per-joule, physical memory, thermals, battery, exact accuracy, abstention, and answerable coverage are unknown.",
+    "execution": "Pure metadata reanalysis of the existing JSON only; no optimizer, model, or inference execution."
+  }
+}
