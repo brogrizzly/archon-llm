@@ -27,7 +27,63 @@ for current implementation boundaries.
 > proposed 2B configuration remains unapproved. Anchor's G4LO formula is
 > recorded, while its execution semantics remain incomplete.
 
-## Current research baseline — 27 December 2026
+## Latest research — 29 December 2026: Learning without forgetting
+
+[Visit the public Archon research portal](https://archon-llm.replit.app/) ·
+[Stage 05 rollback and EWC review (#14)](https://github.com/brogrizzly/archon-llm/pull/14) ·
+[Retention-constrained Pareto review (#15)](https://github.com/brogrizzly/archon-llm/pull/15)
+
+![December 29 Stage 05 infographic: EWC protects prior learning, deterministic rollback restores toy state, uncertainty gates reject adjustments, and the Pareto selector filters eligible trade-offs. Four synthetic arms and their results are given in the table below.](docs/research/artifacts/2026-12-29-learning-without-forgetting.webp)
+
+Archon is investigating how small neural networks can acquire useful knowledge
+without unnecessarily damaging prior learning. The Stage 05 research combines
+Elastic Weight Consolidation (EWC), complete toy-state rollback, uncertainty
+gates, and a deterministic retention-constrained Pareto selector. The synthetic
+implementations are on **separate draft review branches**, not integrated
+training or evidence of improved Archon model capability.
+
+| One-seed synthetic squared-loss comparison | Prior loss | New loss | Retained / attempted |
+| --- | ---: | ---: | ---: |
+| A — AdamW | 0.3504 | 0.1097 | 12/12 |
+| B — AdamW + EWC | 0.3368 | 0.1177 | 12/12 |
+| C — AdamW + rollback | 0.1426 | 0.3088 | 7/12 |
+| D — EWC + rollback | 0.1415 | 0.3106 | 7/12 |
+
+Lower loss is better on both axes. The registered prior-loss ceiling is
+\(0.160\). C and D pass that loss ceiling; A and B do not. Compare within
+matched accepted-update cohorts. C is a provisional loss-only pick among the
+seven-accepted cohort with the risk gate inactive; D retains slightly better
+on this fixture. This single-seed trade-off does not identify an optimal model
+or prove better retention. The complete selector correctly returned **no
+configuration** in all 12 populated cells of the post hoc review grid;
+six cells had no run. Required per-update risk telemetry was missing.
+
+**Reported focused verification:** 14/14 Pareto tests, 19/19 rollback tests,
+14/14 earlier reference tests (separate suites), and 217 protected hashes
+matched. No actual Archon training, inference, model-weight changes or held-out
+reads were authorized or reported for these scoped experiments. Exact-answer
+accuracy, abstention, physical memory and energy are unknown; no measured
+four-dimensional frontier exists.
+
+- [Dated implementation report](https://github.com/brogrizzly/archon-llm/blob/7e71f298cab4885c19c42d1b241ab0155c0093d4/docs/research/2026-12-29-stage-05-ewc-rollback-implementation.md)
+- [Pareto review and evidence](https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-pareto-review.md)
+- [Cited research specification](https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-pareto.md)
+- [Machine-readable selection results](https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-pareto/selection-results.json)
+- [Selection evidence manifest](https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-pareto/manifest.json)
+
+Next: preregister a bounded synthetic telemetry refinement, record risk for
+every attempted update, and evaluate matched configurations without weakening
+the retention, uncertainty or resource gates. AMC-001 remains blocked and
+AMC-002 remains proposed. Build smaller, prove correctness, measure efficiency.
+
+Infographic: owner-provided December 29 design; web-optimized 1536 × 1024
+WebP, SHA-256 `fcca87920d8095f9e431c8eb02706466838d7b28a5a91c1ded333a04c5ededcc`.
+The artwork and the table summarize the source-reported evidence; no new
+research test was run for this documentation update.
+
+**Assimilate before you accumulate. Battery is truth.**
+
+## Historical research baseline — 27 December 2026
 
 This consolidation keeps the research proposals separate from completed
 evidence. The December 25 AMC-001 execution-hardening checklist and AMC-002
