@@ -1067,8 +1067,20 @@ html :is(#route-reading, .static-reader) .runtime-note {
   color: var(--portal-ink);
 }
 
+.portal-home-hero .portal-home-status h2 {
+  margin: 0.2rem 0;
+  color: var(--portal-ink);
+  font-size: 1.18rem;
+  line-height: 1.3;
+}
+
 .portal-home-hero .portal-home-status > p + p {
   margin-block-start: 0.3rem;
+}
+
+.portal-home-hero .portal-home-status > a {
+  margin-block-start: 0.25rem;
+  color: var(--portal-link);
 }
 
 .portal-home-hero .portal-home-status > nav {
@@ -1099,6 +1111,133 @@ html :is(#route-reading, .static-reader) .runtime-note {
 
 .portal-home-status details p {
   margin-block: 0.35rem;
+}
+
+.pareto-plot-figure {
+  max-width: 48rem;
+  margin: 1rem auto;
+  border: 1px solid var(--portal-line);
+  background: var(--portal-page);
+  padding: 0.75rem;
+}
+
+.pareto-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pareto-plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0.4rem 0;
+  color: var(--portal-muted);
+  font-size: 0.82rem;
+}
+
+.pareto-plot-figure figcaption {
+  color: var(--portal-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.pareto-table-region {
+  max-width: 100%;
+  margin-top: 0.8rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.pareto-results-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: var(--portal-ink);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.pareto-results-table caption {
+  margin-bottom: 0.4rem;
+  color: var(--portal-muted);
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.pareto-results-table th,
+.pareto-results-table td {
+  border-bottom: 1px solid var(--portal-line);
+  padding: 0.45rem;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.pareto-results-table th:first-child {
+  width: 12%;
+}
+
+.pareto-results-table th:nth-child(2),
+.pareto-results-table th:nth-child(3) {
+  width: 28%;
+}
+
+.pareto-results-table th:nth-child(4) {
+  width: 32%;
+}
+
+.pareto-results-table tbody th span {
+  color: var(--portal-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.december-29-disposition {
+  margin-top: 1rem;
+  border-top: 1px solid var(--portal-line);
+  padding-top: 0.5rem;
+}
+
+.december-29-disposition > summary,
+.stage05-formula-list h3 {
+  color: var(--portal-ink);
+}
+
+.december-29-disposition > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.december-29-disposition > p {
+  margin: 0.65rem 0;
+}
+
+.stage05-formula-list {
+  display: grid;
+  gap: 0.9rem;
+  margin-block: 0.8rem;
+}
+
+.stage05-formula-list > section {
+  border-left: 3px solid var(--portal-accent);
+  padding-left: 0.8rem;
+}
+
+.stage05-formula {
+  margin-block: 0.35rem;
+  background: var(--portal-page);
+  padding: 0.55rem;
+  font-family: var(--portal-font-mono);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .portal-labs-notebook > summary {

@@ -1,0 +1,217 @@
+{
+  "version": "2026-12-29-public-portal-v1",
+  "home": {
+    "eyebrow": "Synthetic evidence · 29 December 2026",
+    "title": "Learning without forgetting",
+    "sentences": [
+      "EWC penalizes changes to parameters important to an earlier task; rollback restores a previously verified snapshot when a candidate fails a gate.",
+      "A/B accepted 12/12 updates and C/D accepted 7/12 in the one-seed toy comparison; the cohorts are not directly matched, and 14/14 Pareto selector tests passed.",
+      "The full gate selected no candidate because C/D lack per-update risk measurements; these are synthetic loss and software results, not improved Archon learning."
+    ],
+    "evidenceLink": {
+      "label": "Read the dated evidence",
+      "href": "evidence/#december-29-evidence"
+    }
+  },
+  "research": {
+    "eyebrow": "One-seed synthetic squared-loss fixture · not model accuracy",
+    "heading": "Stability and plasticity in a toy comparison",
+    "intro": "EWC adds a penalty for moving parameters that mattered to an earlier task. Deterministic rollback restores the exact earlier snapshot after a rejected candidate. Pareto selection compares the trade-off between retaining the prior task and fitting the new one, but only after eligibility gates pass.",
+    "scope": "All four arms use the same fixed toy fixture and 12 attempted updates, but the accepted-count cohorts differ. Compare A/B only with each other (12 accepted) and C/D only with each other (7 accepted); do not treat the two cohorts as a matched comparison.",
+    "priorLossLimit": 0.16,
+    "anchorPriorLoss": 0.0225,
+    "registeredSlack": 0.1375,
+    "arms": [
+      {
+        "id": "A",
+        "name": "AdamW baseline",
+        "accepted": 12,
+        "attempted": 12,
+        "priorLoss": 0.35038631648766905,
+        "newLoss": 0.10968186543487196
+      },
+      {
+        "id": "B",
+        "name": "AdamW + EWC",
+        "accepted": 12,
+        "attempted": 12,
+        "priorLoss": 0.3367606229949435,
+        "newLoss": 0.11769946602594343
+      },
+      {
+        "id": "C",
+        "name": "AdamW + rollback",
+        "accepted": 7,
+        "attempted": 12,
+        "priorLoss": 0.14258296077446436,
+        "newLoss": 0.30882916887475603
+      },
+      {
+        "id": "D",
+        "name": "EWC + rollback",
+        "accepted": 7,
+        "attempted": 12,
+        "priorLoss": 0.14146411483380725,
+        "newLoss": 0.3106229660191241
+      }
+    ],
+    "provisionalResult": "In the provisional two-loss view, C and D are nondominated within the matched seven-accepted cohort. C is selected by the new-loss-first tie policy only when the per-update risk gate rho is inactive; this is not a full-gate recommendation.",
+    "fullGateResult": "No full-gate candidate was selected in the 12 populated grid cells. A and B fail the fixed prior-loss ceiling of 0.16. C and D lack measured maximum per-update risk, so an active rho gate rejects them fail-closed.",
+    "gridResult": "The 18-cell lambda={0,4,8}, tau={0.005,0.01}, rho={0.0015,0.003,0.006} grid is a post hoc deterministic reanalysis of existing outcomes, not 18 new experiments. Six lambda=8 cells have no run.",
+    "unknowns": "No complete four-objective frontier is available: energy and peak memory are unknown, not zero. This toy regression fixture has no actual-model accuracy, answerable coverage, or abstention measure. No Archon training, optimizer step, inference, or held-out evaluation occurred.",
+    "sourceLinks": [
+      {
+        "label": "PR #14 · synthetic EWC and rollback",
+        "href": "https://github.com/brogrizzly/archon-llm/pull/14"
+      },
+      {
+        "label": "PR #14 implementation report",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/7e71f298cab4885c19c42d1b241ab0155c0093d4/docs/research/2026-12-29-stage-05-ewc-rollback-implementation.md"
+      },
+      {
+        "label": "PR #14 evidence hash manifest",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/7e71f298cab4885c19c42d1b241ab0155c0093d4/docs/research/artifacts/2026-12-29-stage05-ewc-rollback/manifest.json"
+      },
+      {
+        "label": "PR #15 · Pareto selector review",
+        "href": "https://github.com/brogrizzly/archon-llm/pull/15"
+      },
+      {
+        "label": "PR #15 Pareto review report",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-pareto-review.md"
+      },
+      {
+        "label": "Raw four-arm synthetic results",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-ewc-rollback/four-arm-results.json"
+      },
+      {
+        "label": "Pareto selector result records",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-pareto/selection-results.json"
+      },
+      {
+        "label": "Pareto result hash manifest",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-pareto/manifest.json"
+      },
+      {
+        "label": "Pareto method and five citations",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-pareto.md"
+      },
+      {
+        "label": "December 29 research addendum",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-research-addendum.md"
+      }
+    ]
+  },
+  "evidence": {
+    "eyebrow": "29 December 2026 · review-branch evidence",
+    "heading": "Synthetic mechanisms verified; model behavior untested",
+    "result": "The pinned PR #15 report records 14/14 focused Pareto selector tests passed and 217/217 protected artifact hashes matched. The preceding PR #14 report records 19/19 complete-state EWC/rollback tests and 14/14 earlier uncertainty-reference tests; those are historical counts, not rerun for this website update.",
+    "limits": "The selector's verified behavior is finite-candidate synthetic software verification. It does not prove better model selection, retention, intelligence, certified uncertainty, or energy efficiency. The four-arm grid is post hoc; no full-gate candidate was selected, and physical energy, memory, accuracy, coverage, and abstention are unknown.",
+    "sourceLinks": [
+      {
+        "label": "PR #14 · EWC and rollback",
+        "href": "https://github.com/brogrizzly/archon-llm/pull/14"
+      },
+      {
+        "label": "PR #14 implementation report",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/7e71f298cab4885c19c42d1b241ab0155c0093d4/docs/research/2026-12-29-stage-05-ewc-rollback-implementation.md"
+      },
+      {
+        "label": "PR #14 evidence hash manifest",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/7e71f298cab4885c19c42d1b241ab0155c0093d4/docs/research/artifacts/2026-12-29-stage05-ewc-rollback/manifest.json"
+      },
+      {
+        "label": "PR #15 · Pareto selector review",
+        "href": "https://github.com/brogrizzly/archon-llm/pull/15"
+      },
+      {
+        "label": "PR #15 Pareto review report",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-pareto-review.md"
+      },
+      {
+        "label": "Selection results and manifest",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-pareto/selection-results.json"
+      }
+    ],
+    "crossLinks": [
+      {
+        "label": "Read the Research explanation and scatter",
+        "href": "research/#december-29-research-status"
+      },
+      {
+        "label": "Read the Math formulas and citations",
+        "href": "math/#stage05-pareto-math"
+      }
+    ]
+  },
+  "math": {
+    "eyebrow": "Stage 05 · synthetic reference mechanics",
+    "heading": "EWC, rollback, uncertainty, and Pareto gates",
+    "intro": "These equations describe bounded toy fixtures and a pure candidate selector. They do not describe a trained Archon model or certify that knowledge will be retained.",
+    "disclosureLabel": "Open formulas, gate order, and source references",
+    "formulas": [
+      {
+        "title": "Standard EWC objective",
+        "formula": "L(θ) = L_new(θ) + (λ / 2) Σ_i F_i (θ_i − θ_i*)²",
+        "detail": "The synthetic EWC gradient adds λ F_i (θ_i − θ_i*) to the new-task gradient. In the fixed toy fixture, θ*=(0,0), σ²=1, and the diagonal Fisher proxy is F=(0.0625,0.0625). This is not an Archon Fisher estimate or a forgetting certificate."
+      },
+      {
+        "title": "Per-update and anchor-relative risk proxies",
+        "formula": "R_t = (1/2) Σ_i F_i (θ_t,i − θ_(t−1),i)²;  R_t^anchor = (1/2) Σ_i F_i (θ_t,i − θ_i*)²",
+        "detail": "R_max is the largest caller-reported per-update proxy. It is distinct from the EWC objective and is not a certified bound on forgetting. Missing risk telemetry fails an active rho gate."
+      },
+      {
+        "title": "Cumulative uncertainty",
+        "formula": "B_t = L_t B_(t−1) + u_t",
+        "detail": "L_t represents a downstream amplification bound and u_t the local uncertainty bound in the synthetic recurrence. The fixture supplies these values; they are not independently certified global bounds. The separate scalar patch fixture uses u_delta = u_before + u_after and U(C)=Σ_i u_delta,i, with |delta_i| > u_delta,i and U(C) ≤ B."
+      },
+      {
+        "title": "Eligibility before Pareto dominance",
+        "formula": "F = {c : L_prior(c) ≤ 0.16, B(c) ≤ τ, R_max(c) ≤ ρ, and every enabled, measurable gate passes}",
+        "detail": "First discard every candidate that fails an active gate or lacks required telemetry. Then compare only eligible candidates. This fixture has no actual-model accuracy, appropriate-abstention, or answerable-coverage scores; those remain unknown."
+      },
+      {
+        "title": "Dominance and deterministic choice",
+        "formula": "a ≺ b iff ∀k f_k(a) ≤ f_k(b) and ∃j f_j(a) < f_j(b); choose lexicographic min_P (L_new, L_prior, E, M, stable_id)",
+        "detail": "P contains only eligible, nondominated candidates. E and M participate only when measured in a comparable four-objective scope. Missing energy or memory stays unknown; it is never replaced with zero. If no fully eligible candidate exists, select none."
+      },
+      {
+        "title": "Exact restoration rather than inverse updates",
+        "formula": "restore(snapshot_hash) → exact prior state; replay(verified_ancestor, events) → expected state hash",
+        "detail": "The isolated software fixture restores an exact complete snapshot and replays synthetic event lineage. It does not subtract floating-point deltas, integrate with Archon weights, or provide durable crash recovery or trusted owner authorization."
+      }
+    ],
+    "references": [
+      {
+        "label": "Deb et al. (2002), NSGA-II",
+        "href": "https://doi.org/10.1109/4235.996017"
+      },
+      {
+        "label": "Mavrotas (2009), epsilon-constraint method",
+        "href": "https://doi.org/10.1016/j.amc.2009.03.037"
+      },
+      {
+        "label": "Kirkpatrick et al. (2017), Elastic Weight Consolidation",
+        "href": "https://doi.org/10.1073/pnas.1611835114"
+      },
+      {
+        "label": "Geifman and El-Yaniv (2017), selective classification",
+        "href": "https://papers.nips.cc/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html"
+      },
+      {
+        "label": "Henderson et al. (2020), energy reporting",
+        "href": "https://jmlr.org/papers/v21/20-312.html"
+      }
+    ],
+    "sourceLinks": [
+      {
+        "label": "PR #14 implementation report",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/7e71f298cab4885c19c42d1b241ab0155c0093d4/docs/research/2026-12-29-stage-05-ewc-rollback-implementation.md"
+      },
+      {
+        "label": "PR #15 Pareto method",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-pareto.md"
+      }
+    ]
+  }
+}

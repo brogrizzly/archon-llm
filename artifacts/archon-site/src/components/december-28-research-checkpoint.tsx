@@ -28,24 +28,6 @@ function LinkedList({
   );
 }
 
-export function LatestResearchCheckpoint() {
-  return (
-    <section
-      className="portal-home-status"
-      aria-label="Latest research checkpoint"
-      data-testid="home-latest-status"
-    >
-      <p className="font-code text-[13px] uppercase tracking-[.14em]">
-        {checkpoint.home.eyebrow}
-      </p>
-      <p className="mt-1 text-sm leading-5">
-        <strong>{checkpoint.home.lead}</strong> {checkpoint.home.summary}
-      </p>
-      <LinkedList links={checkpoint.home.links} label="Latest checkpoint links" />
-    </section>
-  );
-}
-
 export function DecemberResearchStatus() {
   return (
     <section

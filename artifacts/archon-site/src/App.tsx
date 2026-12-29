@@ -24,8 +24,12 @@ import { ResearchReviewArchive } from '@/components/research-review-archive';
 import {
   DecemberEvidenceRecord,
   DecemberResearchStatus,
-  LatestResearchCheckpoint,
 } from '@/components/december-28-research-checkpoint';
+import {
+  December29EvidenceRecord,
+  December29ResearchStatus,
+  LatestResearchCheckpoint,
+} from '@/components/december-29-public-research';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json';
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -1002,6 +1006,7 @@ function ResearchPage() {
             </p>
           </section>
         ) : null}
+        {isResearchRoadmap ? <December29ResearchStatus /> : <December29EvidenceRecord />}
         {isResearchRoadmap ? <DecemberResearchStatus /> : <DecemberEvidenceRecord />}
         <ResearchReviewArchive />
         <section
@@ -1089,6 +1094,7 @@ function ResearchPage() {
           <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-morgan-yellow">{text.latestCheckpoints}</h2>
             <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-29-evidence` : "#december-29-evidence"}>29 Dec · EWC, rollback, and Pareto review</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-28-evidence` : "#december-28-evidence"}>28 Dec · Documentation and execution status</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-27-engineering-evidence` : "#december-27-engineering-evidence"}>27 Dec · Merged engineering and offline evidence</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href="#december-2026-research-review">24 Dec · December research review</a></li>
@@ -1109,6 +1115,7 @@ function ResearchPage() {
                 {text.allCheckpoints}
               </summary>
               <ol className="grid gap-x-5 gap-y-1 pt-2 text-sm sm:grid-cols-2">
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-29-evidence` : "#december-29-evidence"}>29 Dec · EWC, rollback, and Pareto review</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-28-evidence` : "#december-28-evidence"}>28 Dec · Documentation and execution status</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-27-engineering-evidence` : "#december-27-engineering-evidence"}>27 Dec · Merged engineering and offline evidence</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="#december-2026-research-review">24 Dec · December research review</a></li>
@@ -2958,11 +2965,10 @@ function AppContent() {
             <h1 id="hero-title" className="hero-title">A language model you can inspect.</h1>
             <p className="home-positioning" data-testid="home-positioning">{presentation.positioning}</p>
             <p className="home-subtitle" data-testid="home-subtitle">{presentation.subtitle}</p>
-            <LatestResearchCheckpoint />
             <nav className="portal-home-actions" aria-label="Primary actions">
               <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>Try local demo</a>
-              <a className="portal-secondary-action" href={`${evidencePageUrl}#december-28-evidence`}>Read evidence</a>
             </nav>
+            <LatestResearchCheckpoint />
           </section>
 
           <section
@@ -3057,24 +3063,6 @@ function AppContent() {
             <p className="mt-3 text-sm leading-6 text-morgan-muted" data-testid="offline-shell-readiness">
               Offline shell: {offlineShellReadiness}. Model files are separate, user-triggered downloads and are not automatically cached.
             </p>
-          </section>
-          <section id="home-research-art" className="home-research-art" aria-label="Research illustration">
-            <div className="home-research-art-inner">
-              <p className="home-research-art-caption">
-                <span>December 19 research snapshot</span>
-                <a href={`${evidencePageUrl}#december-19-research-and-testing`}>Read the dated checkpoint</a>
-              </p>
-              <a className="home-research-art-image-link" href={`${evidencePageUrl}#december-19-research-and-testing`}>
-                <img
-                  src={`${import.meta.env.BASE_URL}assets/archon-december-research-snapshot.webp`}
-                  width="900"
-                  height="600"
-                  loading="lazy"
-                  decoding="async"
-                  alt="Pixel-art Quantum Needle of Edge AI research infographic dated December 19, 2026, summarizing correctness-first research, proposed tiny-model experiments, and proposed scaling criteria."
-                />
-              </a>
-            </div>
           </section>
           <aside id="home-holiday-stamp" className="home-holiday-stamp" aria-label="Seasonal artwork">
             <figure className="home-holiday-stamp-inner">

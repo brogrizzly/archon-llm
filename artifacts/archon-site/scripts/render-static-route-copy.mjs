@@ -15,6 +15,9 @@ const triangleSliceCopy = JSON.parse(
 const december28Copy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/december-28-research-assimilation.json"), "utf8"),
 );
+const december29Copy = JSON.parse(
+  await readFile(path.join(siteDir, "src/content/december-29-public-research.json"), "utf8"),
+);
 
 function escapeHtml(value) {
   return value
@@ -33,11 +36,138 @@ function renderDecemberLinks(links, { localPrefix = "" } = {}) {
 }
 
 function renderDecemberHomeStatus() {
-  const home = december28Copy.home;
+  const home = december29Copy.home;
   return [
     `<p class="home-kicker">${escapeHtml(home.eyebrow)}</p>`,
-    `<p><strong>${escapeHtml(home.lead)}</strong> ${escapeHtml(home.summary)}</p>`,
-    `<nav aria-label="Latest checkpoint links">${renderDecemberLinks(home.links)}</nav>`,
+    `<h2 id="home-latest-research-title">${escapeHtml(home.title)}</h2>`,
+    ...home.sentences.map((sentence) => `<p>${escapeHtml(sentence)}</p>`),
+    `<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="${escapeHtml(home.evidenceLink.href)}">${escapeHtml(home.evidenceLink.label)}</a>`,
+  ].join("\n");
+}
+
+function renderDecember29Scatter() {
+  const width = 520;
+  const height = 330;
+  const left = 68;
+  const right = 26;
+  const top = 34;
+  const bottom = 272;
+  const xMin = 0.1;
+  const xMax = 0.4;
+  const yMin = 0.1;
+  const yMax = 0.35;
+  const x = (value) => left + ((value - xMin) / (xMax - xMin)) * (width - left - right);
+  const y = (value) => top + ((yMax - value) / (yMax - yMin)) * (bottom - top);
+  const retentionX = x(december29Copy.research.priorLossLimit);
+  const yTicks = [0.1, 0.2, 0.3, 0.35];
+  const xTicks = [0.1, 0.16, 0.25, 0.4];
+  const horizontalGrid = yTicks.map((tick) =>
+    `<g><line x1="${left}" x2="${width - right}" y1="${y(tick)}" y2="${y(tick)}" stroke="var(--portal-line)" stroke-opacity=".5"/><text x="${left - 10}" y="${y(tick) + 4}" text-anchor="end" font-size="12" fill="currentColor">${tick.toFixed(2)}</text></g>`,
+  ).join("\n");
+  const verticalGrid = xTicks.map((tick) =>
+    `<g><line x1="${x(tick)}" x2="${x(tick)}" y1="${top}" y2="${bottom}" stroke="var(--portal-line)" stroke-opacity=".35"/><text x="${x(tick)}" y="${bottom + 18}" text-anchor="middle" font-size="12" fill="currentColor">${tick.toFixed(2)}</text></g>`,
+  ).join("\n");
+  const points = december29Copy.research.arms.map((arm) => {
+    const cx = x(arm.priorLoss);
+    const cy = y(arm.newLoss);
+    const mark = arm.accepted === 12
+      ? `<rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" fill="var(--portal-page)" stroke="currentColor" stroke-width="2"/>`
+      : `<circle cx="${cx}" cy="${cy}" r="6" fill="var(--portal-page)" stroke="currentColor" stroke-width="2"/>`;
+    return `<g><title>Arm ${escapeHtml(arm.id)}, ${escapeHtml(arm.name)}: prior loss ${arm.priorLoss}, new loss ${arm.newLoss}, ${arm.accepted} of ${arm.attempted} accepted</title>${mark}<text x="${cx + 9}" y="${cy - 8}" font-size="13" font-weight="700" fill="currentColor">${escapeHtml(arm.id)}</text></g>`;
+  }).join("\n");
+  return [
+    '<figure class="pareto-plot-figure">',
+    '<svg class="pareto-plot" viewBox="0 0 520 330" role="img" aria-labelledby="pareto-static-title pareto-static-description">',
+    '<title id="pareto-static-title">Provisional two-loss view of the four one-seed synthetic arms</title>',
+    '<desc id="pareto-static-description">Lower prior-task loss is farther left and lower new-task loss is lower on the chart. The dashed vertical line marks the prior-loss limit of 0.16. Square points A and B accepted 12 of 12 updates and fail that limit. Circle points C and D accepted 7 of 12 and satisfy the loss limit, but both lack the per-update risk measurement required by the full gate.</desc>',
+    horizontalGrid,
+    verticalGrid,
+    `<line x1="${left}" x2="${width - right}" y1="${bottom}" y2="${bottom}" stroke="currentColor"/><line x1="${left}" x2="${left}" y1="${top}" y2="${bottom}" stroke="currentColor"/>`,
+    `<line x1="${retentionX}" x2="${retentionX}" y1="${top}" y2="${bottom}" stroke="var(--portal-accent)" stroke-width="2" stroke-dasharray="7 5"/><text x="${retentionX + 6}" y="${top + 12}" font-size="11" fill="var(--portal-accent)">prior limit .16</text>`,
+    `<text x="${(left + width - right) / 2}" y="${height - 9}" text-anchor="middle" font-size="13" fill="currentColor">Prior-task squared loss · lower is better</text>`,
+    `<text x="15" y="${(top + bottom) / 2}" text-anchor="middle" font-size="13" fill="currentColor" transform="rotate(-90 15 ${(top + bottom) / 2})">New-task loss · lower is better</text>`,
+    points,
+    '</svg>',
+    '<p class="pareto-plot-legend" aria-hidden="true"><span>□ A/B · 12 accepted</span><span>○ C/D · 7 accepted</span></p>',
+    '<figcaption>Provisional loss-only view from the existing synthetic results. C and D are nondominated within the matched seven-accepted group; the complete gate selects none because per-update risk is missing. The table provides the rounded values.</figcaption>',
+    '</figure>',
+  ].join("\n");
+}
+
+function renderDecember29ArmTable() {
+  const rows = december29Copy.research.arms.map((arm) =>
+    `<tr><th scope="row">${escapeHtml(arm.id)}<br><span>${escapeHtml(arm.name)}</span></th><td>${arm.priorLoss.toFixed(4)}</td><td>${arm.newLoss.toFixed(4)}</td><td>${arm.accepted}/${arm.attempted}</td></tr>`,
+  ).join("\n");
+  return [
+    '<div class="pareto-table-region" role="region" tabindex="0" aria-label="Scrollable synthetic four-arm results table">',
+    '<table class="pareto-results-table">',
+    '<caption>One seed; synthetic squared-loss values rounded to four decimals. A/B and C/D are separate accepted-count cohorts.</caption>',
+    '<thead><tr><th scope="col">Arm</th><th scope="col">Prior loss</th><th scope="col">New loss</th><th scope="col">Accepted</th></tr></thead>',
+    `<tbody>${rows}</tbody>`,
+    '</table>',
+    '</div>',
+  ].join("\n");
+}
+
+function renderDecember29Research() {
+  const item = december29Copy.research;
+  return [
+    '<section id="december-29-research-status" class="panel" aria-labelledby="december-29-research-status-title">',
+    `<p class="kicker">${escapeHtml(item.eyebrow)}</p>`,
+    `<h2 id="december-29-research-status-title">${escapeHtml(item.heading)}</h2>`,
+    `<p>${escapeHtml(item.intro)}</p>`,
+    `<p class="runtime-note">${escapeHtml(item.scope)}</p>`,
+    `<p>Fixed prior-loss limit: <strong>${item.priorLossLimit.toFixed(2)}</strong>, based on anchor loss ${item.anchorPriorLoss.toFixed(4)} plus registered slack ${item.registeredSlack.toFixed(4)}.</p>`,
+    renderDecember29Scatter(),
+    renderDecember29ArmTable(),
+    '<details class="december-29-disposition"><summary>Open the full-gate and grid disposition</summary>',
+    `<p>${escapeHtml(item.provisionalResult)}</p>`,
+    `<p>${escapeHtml(item.fullGateResult)}</p>`,
+    `<p>${escapeHtml(item.gridResult)}</p>`,
+    `<p>${escapeHtml(item.unknowns)}</p>`,
+    '</details>',
+    `<nav aria-label="Pinned December 29 research reports and evidence">${renderDecemberLinks(item.sourceLinks)}</nav>`,
+    '<nav aria-label="December 29 research cross-links"><a href="../evidence/#december-29-evidence">Open the dated Evidence record</a> · <a href="../math/#stage05-pareto-math">Open Math formulas and citations</a></nav>',
+    '</section>',
+  ].join("\n");
+}
+
+function renderDecember29Evidence() {
+  const item = december29Copy.evidence;
+  return [
+    '<section id="december-29-evidence" class="panel" aria-labelledby="december-29-evidence-title">',
+    `<p class="kicker">${escapeHtml(item.eyebrow)}</p>`,
+    `<h2 id="december-29-evidence-title">${escapeHtml(item.heading)}</h2>`,
+    `<p>${escapeHtml(item.result)}</p>`,
+    `<p class="runtime-note">${escapeHtml(item.limits)}</p>`,
+    `<nav aria-label="Pinned December 29 evidence files and pull requests">${renderDecemberLinks(item.sourceLinks)}</nav>`,
+    `<nav aria-label="December 29 research page cross-links">${renderDecemberLinks(item.crossLinks, { localPrefix: "../" })}</nav>`,
+    '</section>',
+  ].join("\n");
+}
+
+function renderDecember29Math() {
+  const item = december29Copy.math;
+  const formulas = item.formulas.map((formula, index) => [
+    `<section aria-labelledby="stage05-formula-${index + 1}">`,
+    `<h3 id="stage05-formula-${index + 1}">${escapeHtml(formula.title)}</h3>`,
+    `<p class="stage05-formula">${escapeHtml(formula.formula)}</p>`,
+    `<p>${escapeHtml(formula.detail)}</p>`,
+    '</section>',
+  ].join("\n")).join("\n");
+  return [
+    '<section id="stage05-pareto-math" class="math-card" aria-labelledby="stage05-pareto-math-title">',
+    `<p class="eyebrow">${escapeHtml(item.eyebrow)}</p>`,
+    `<h2 id="stage05-pareto-math-title">${escapeHtml(item.heading)}</h2>`,
+    `<p>${escapeHtml(item.intro)}</p>`,
+    `<details><summary>${escapeHtml(item.disclosureLabel)}</summary>`,
+    `<div class="stage05-formula-list">${formulas}</div>`,
+    '<h3>Five cited sources</h3>',
+    `<nav aria-label="Five literature references for Stage 05">${renderDecemberLinks(item.references, { localPrefix: "../" })}</nav>`,
+    `<nav aria-label="Pinned Stage 05 source reports">${renderDecemberLinks(item.sourceLinks, { localPrefix: "../" })}</nav>`,
+    '<p>The sources support established methods and measurement practice; they do not validate Archon model behavior or the toy selector’s candidate choice.</p>',
+    '</details>',
+    '</section>',
   ].join("\n");
 }
 
@@ -528,17 +658,38 @@ await renderMarkedSection(
 
 await renderMarkedSection(
   "index.html",
-  "<!-- ARCHON_DECEMBER_28_HOME_STATUS_START -->",
-  "<!-- ARCHON_DECEMBER_28_HOME_STATUS_END -->",
+  "<!-- ARCHON_DECEMBER_29_HOME_START -->",
+  "<!-- ARCHON_DECEMBER_29_HOME_END -->",
   renderDecemberHomeStatus(),
-  "December 28 static homepage status",
+  "December 29 static homepage status",
 );
 await renderMarkedSection(
   "scripts/landing-page-template.html",
-  "<!-- ARCHON_DECEMBER_28_HOME_STATUS_START -->",
-  "<!-- ARCHON_DECEMBER_28_HOME_STATUS_END -->",
+  "<!-- ARCHON_DECEMBER_29_HOME_START -->",
+  "<!-- ARCHON_DECEMBER_29_HOME_END -->",
   renderDecemberHomeStatus(),
-  "December 28 static landing-template status",
+  "December 29 static landing-template status",
+);
+await renderMarkedSection(
+  "public/research/index.html",
+  "<!-- ARCHON_DECEMBER_29_RESEARCH_START -->",
+  "<!-- ARCHON_DECEMBER_29_RESEARCH_END -->",
+  renderDecember29Research(),
+  "December 29 Research status",
+);
+await renderMarkedSection(
+  "public/evidence/index.html",
+  "<!-- ARCHON_DECEMBER_29_EVIDENCE_START -->",
+  "<!-- ARCHON_DECEMBER_29_EVIDENCE_END -->",
+  renderDecember29Evidence(),
+  "December 29 Evidence",
+);
+await renderMarkedSection(
+  "public/math/index.html",
+  "<!-- ARCHON_DECEMBER_29_MATH_START -->",
+  "<!-- ARCHON_DECEMBER_29_MATH_END -->",
+  renderDecember29Math(),
+  "December 29 static Stage 05 formulas",
 );
 await renderMarkedSection(
   "public/research/index.html",
