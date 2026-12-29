@@ -4,9 +4,9 @@
     "eyebrow": "Synthetic evidence · 29 December 2026",
     "title": "Learning without forgetting",
     "sentences": [
-      "EWC penalizes changes to parameters important to an earlier task; rollback restores a previously verified snapshot when a candidate fails a gate.",
-      "A/B accepted 12/12 updates and C/D accepted 7/12 in the one-seed toy comparison; the cohorts are not directly matched, and 14/14 Pareto selector tests passed.",
-      "The full gate selected no candidate because C/D lack per-update risk measurements; these are synthetic loss and software results, not improved Archon learning."
+      "EWC penalizes changes to earlier-task parameters; deterministic rollback restores an exact verified snapshot after a rejected update.",
+      "In one-seed toy runs, A/B accepted 12/12 updates and C/D 7/12, so cohorts are not matched; 14/14 Pareto selector tests passed.",
+      "The full gate selected none because C/D lack per-update risk data; these software results do not show improved Archon learning."
     ],
     "evidenceLink": {
       "label": "Read the dated evidence",
@@ -104,9 +104,10 @@
   },
   "evidence": {
     "eyebrow": "29 December 2026 · review-branch evidence",
-    "heading": "Synthetic mechanisms verified; model behavior untested",
+    "heading": "29 December · Synthetic mechanisms verified; model behavior untested",
+    "summary": "Fourteen Pareto-selector tests passed, but no candidate passed the full gate. This synthetic software record contains no Archon model measurement.",
     "result": "The pinned PR #15 report records 14/14 focused Pareto selector tests passed and 217/217 protected artifact hashes matched. The preceding PR #14 report records 19/19 complete-state EWC/rollback tests and 14/14 earlier uncertainty-reference tests; those are historical counts, not rerun for this website update.",
-    "limits": "The selector's verified behavior is finite-candidate synthetic software verification. It does not prove better model selection, retention, intelligence, certified uncertainty, or energy efficiency. The four-arm grid is post hoc; no full-gate candidate was selected, and physical energy, memory, accuracy, coverage, and abstention are unknown.",
+    "limits": "The selector's verified behavior is finite-candidate synthetic software verification. It does not prove better model selection, retention, intelligence, certified uncertainty, or energy efficiency. The four-arm grid is post hoc; no full-gate candidate was selected, and physical iPhone/Safari, VoiceOver, battery, thermal, energy, memory, accuracy, coverage, and abstention results are unknown.",
     "sourceLinks": [
       {
         "label": "PR #14 · EWC and rollback",
@@ -129,8 +130,12 @@
         "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-pareto-review.md"
       },
       {
-        "label": "Selection results and manifest",
+        "label": "Pareto selector result records",
         "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-pareto/selection-results.json"
+      },
+      {
+        "label": "Pareto result hash manifest",
+        "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-pareto/manifest.json"
       }
     ],
     "crossLinks": [
@@ -153,7 +158,17 @@
       {
         "title": "Standard EWC objective",
         "formula": "L(θ) = L_new(θ) + (λ / 2) Σ_i F_i (θ_i − θ_i*)²",
-        "detail": "The synthetic EWC gradient adds λ F_i (θ_i − θ_i*) to the new-task gradient. In the fixed toy fixture, θ*=(0,0), σ²=1, and the diagonal Fisher proxy is F=(0.0625,0.0625). This is not an Archon Fisher estimate or a forgetting certificate."
+        "detail": "Use finite λ ≥ 0 and finite diagonal F_i ≥ 0. In the fixed toy fixture, θ*=(0,0), σ²=1, and F=(0.0625,0.0625). These are toy values, not an Archon Fisher estimate or a forgetting certificate."
+      },
+      {
+        "title": "EWC gradient contribution",
+        "formula": "∂L/∂θ_i = ∂L_new/∂θ_i + λ F_i (θ_i − θ_i*)",
+        "detail": "This is the derivative of the standard quadratic penalty above; it is separate from the selector's per-update risk gate."
+      },
+      {
+        "title": "Synthetic diagonal Fisher estimate",
+        "formula": "F_i = (1/N) Σ_j ((y_(j,i) − θ_i*) / σ²)², with σ² = 1",
+        "detail": "The fixed unit-variance Gaussian toy observation fixture yields F=(0.0625,0.0625). It does not estimate Fisher information for the Archon model."
       },
       {
         "title": "Per-update and anchor-relative risk proxies",
@@ -167,8 +182,13 @@
       },
       {
         "title": "Eligibility before Pareto dominance",
-        "formula": "F = {c : L_prior(c) ≤ 0.16, B(c) ≤ τ, R_max(c) ≤ ρ, and every enabled, measurable gate passes}",
-        "detail": "First discard every candidate that fails an active gate or lacks required telemetry. Then compare only eligible candidates. This fixture has no actual-model accuracy, appropriate-abstention, or answerable-coverage scores; those remain unknown."
+        "formula": "F = {c : L_prior ≤ L_anchor + ε, A_prior ≥ α, A_abstain ≥ β, C_answerable ≥ γ, A_new ≥ δ, B ≤ τ, R_max ≤ ρ, E ≤ E_max, M ≤ M_max}",
+        "detail": "Apply only configured meaningful gates; numeric values must be finite, nonnegative thresholds are required, and rate thresholds lie in [0,1]. The fixed toy prior-loss ceiling is 0.16. This fixture has no actual-model accuracy, appropriate-abstention, answerable-coverage, energy, or memory scores; they remain unknown. Missing telemetry for an active gate rejects the candidate."
+      },
+      {
+        "title": "Separate provisional and measured objectives",
+        "formula": "f_2D = (L_prior, L_new);  f_4D = (L_prior, L_new, E_J, M_peak_MiB)",
+        "detail": "The 2D loss-only view is explicitly provisional. A complete four-objective frontier requires comparable measured energy in joules and peak memory in MiB. Missing values remain null, never zero; active resource gates fail closed without their telemetry."
       },
       {
         "title": "Dominance and deterministic choice",
@@ -211,6 +231,16 @@
       {
         "label": "PR #15 Pareto method",
         "href": "https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-pareto.md"
+      }
+    ],
+    "crossLinks": [
+      {
+        "label": "December 29 Research explanation and scatter",
+        "href": "research/#december-29-research-status"
+      },
+      {
+        "label": "December 29 Evidence record",
+        "href": "evidence/#december-29-evidence"
       }
     ]
   }

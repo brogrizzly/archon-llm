@@ -57,12 +57,12 @@ export function LatestResearchCheckpoint() {
 }
 
 function ParetoScatter() {
-  const width = 520;
-  const height = 330;
-  const left = 68;
-  const right = 26;
-  const top = 34;
-  const bottom = 272;
+  const width = 360;
+  const height = 310;
+  const left = 54;
+  const right = 18;
+  const top = 28;
+  const bottom = 252;
   const xMin = 0.1;
   const xMax = 0.4;
   const yMin = 0.1;
@@ -76,7 +76,7 @@ function ParetoScatter() {
   return (
     <figure className="mt-4 border border-morgan-line bg-morgan-page p-3 sm:p-4">
       <svg
-        className="h-auto w-full text-morgan-ink"
+        className="mx-auto h-auto w-full max-w-[36rem] text-morgan-ink"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-labelledby="stage05-pareto-plot-title stage05-pareto-plot-description"
@@ -102,7 +102,7 @@ function ParetoScatter() {
               stroke="var(--portal-line)"
               strokeOpacity="0.5"
             />
-            <text x={left - 10} y={y(tick) + 4} textAnchor="end" fontSize="12" fill="currentColor">
+            <text x={left - 8} y={y(tick) + 4} textAnchor="end" fontSize="11" fill="currentColor">
               {tick.toFixed(2)}
             </text>
           </g>
@@ -117,7 +117,7 @@ function ParetoScatter() {
               stroke="var(--portal-line)"
               strokeOpacity="0.35"
             />
-            <text x={x(tick)} y={bottom + 18} textAnchor="middle" fontSize="12" fill="currentColor">
+            <text x={x(tick)} y={bottom + 17} textAnchor="middle" fontSize="11" fill="currentColor">
               {tick.toFixed(2)}
             </text>
           </g>
@@ -134,9 +134,9 @@ function ParetoScatter() {
           strokeDasharray="7 5"
         />
         <text
-          x={retentionX + 6}
-          y={top + 12}
-          fontSize="11"
+          x={retentionX + 4}
+          y={top + 10}
+          fontSize="10"
           fill="var(--portal-accent)"
         >
           prior limit .16
@@ -145,7 +145,7 @@ function ParetoScatter() {
           x={(left + width - right) / 2}
           y={height - 9}
           textAnchor="middle"
-          fontSize="13"
+          fontSize="11"
           fill="currentColor"
         >
           Prior-task squared loss · lower is better
@@ -154,7 +154,7 @@ function ParetoScatter() {
           x="15"
           y={(top + bottom) / 2}
           textAnchor="middle"
-          fontSize="13"
+          fontSize="11"
           fill="currentColor"
           transform={`rotate(-90 15 ${(top + bottom) / 2})`}
         >
@@ -163,6 +163,13 @@ function ParetoScatter() {
         {research.research.arms.map((arm) => {
           const cx = x(arm.priorLoss);
           const cy = y(arm.newLoss);
+          const labelOffsets: Record<string, [number, number]> = {
+            A: [-14, -8],
+            B: [8, 13],
+            C: [-15, -8],
+            D: [8, 15],
+          };
+          const [labelX, labelY] = labelOffsets[arm.id] ?? [8, -8];
           return (
             <g key={arm.id}>
               <title>
@@ -188,7 +195,7 @@ function ParetoScatter() {
                   strokeWidth="2"
                 />
               )}
-              <text x={cx + 9} y={cy - 8} fontSize="13" fontWeight="700" fill="currentColor">
+              <text x={cx + labelX} y={cy + labelY} fontSize="12" fontWeight="700" fill="currentColor">
                 {arm.id}
               </text>
             </g>
@@ -266,13 +273,17 @@ export function December29ResearchStatus() {
         </p>
         <ParetoScatter />
         <ArmResultsTable />
+        <p className="mt-4 border-t border-morgan-line pt-3 text-sm leading-6">
+          {research.research.provisionalResult}
+        </p>
+        <p className="mt-2 text-sm leading-6 text-morgan-muted">
+          {research.research.fullGateResult}
+        </p>
         <details className="mt-4 border-t border-morgan-line pt-3">
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
-            Open the full-gate and grid disposition
+            Open the post hoc grid and remaining unknowns
           </summary>
           <div className="space-y-2 pt-2 text-sm leading-6 text-morgan-muted">
-            <p>{research.research.provisionalResult}</p>
-            <p>{research.research.fullGateResult}</p>
             <p>{research.research.gridResult}</p>
             <p>{research.research.unknowns}</p>
           </div>
@@ -308,17 +319,20 @@ export function December29EvidenceRecord() {
       aria-labelledby="december-29-evidence-title"
       data-testid="december-29-evidence"
     >
-      <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-6">
-        <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">
-          {research.evidence.eyebrow}
-        </p>
-        <h2 id="december-29-evidence-title" className="mt-2 text-xl font-bold sm:text-2xl">
-          {research.evidence.heading}
-        </h2>
-        <p className="mt-3 max-w-4xl leading-7 text-morgan-muted">{research.evidence.result}</p>
-        <p className="mt-2 max-w-4xl text-sm leading-6 text-morgan-muted">{research.evidence.limits}</p>
-        <SourceLinks links={research.evidence.sourceLinks} label="Pinned December 29 evidence files and pull requests" />
-        <SourceLinks links={research.evidence.crossLinks} label="December 29 research page cross-links" />
+      <div className="december-29-evidence-card border border-morgan-line bg-morgan-panel p-2 sm:p-3">
+        <details>
+          <summary className="december-29-evidence-summary flex min-h-11 cursor-pointer items-center">
+            <h2 id="december-29-evidence-title">{research.evidence.heading}</h2>
+          </summary>
+          <div className="space-y-2 border-t border-morgan-line pt-3 text-sm leading-6 text-morgan-muted">
+            <p className="font-code text-xs uppercase tracking-[.14em] text-morgan-yellow">{research.evidence.eyebrow}</p>
+            <p>{research.evidence.summary}</p>
+            <p>{research.evidence.result}</p>
+            <p>{research.evidence.limits}</p>
+            <SourceLinks links={research.evidence.sourceLinks} label="Pinned December 29 evidence files and pull requests" />
+            <SourceLinks links={research.evidence.crossLinks} label="December 29 research page cross-links" />
+          </div>
+        </details>
       </div>
     </section>
   );

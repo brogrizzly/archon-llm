@@ -337,6 +337,88 @@
       </section>
 
       <!-- ARCHON_DECEMBER_29_MATH_START -->
+<section id="stage05-pareto-math" class="math-card" aria-labelledby="stage05-pareto-math-title">
+<p class="eyebrow">Stage 05 · synthetic reference mechanics</p>
+<h2 id="stage05-pareto-math-title">EWC, rollback, uncertainty, and Pareto gates</h2>
+<p>These equations describe bounded toy fixtures and a pure candidate selector. They do not describe a trained Archon model or certify that knowledge will be retained.</p>
+<nav class="december-29-links" aria-label="December 29 Math cross-links"><a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="../research/#december-29-research-status">December 29 Research explanation and scatter</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="../evidence/#december-29-evidence">December 29 Evidence record</a></nav>
+<details class="stage05-math-disclosures"><summary>Open formulas, gate order, and source references</summary>
+<div class="stage05-formula-list"><details><summary>Standard EWC objective</summary>
+<section aria-labelledby="stage05-formula-1">
+<h3 id="stage05-formula-1">Standard EWC objective</h3>
+<p class="stage05-formula">L(θ) = L_new(θ) + (λ / 2) Σ_i F_i (θ_i − θ_i*)²</p>
+<p>Use finite λ ≥ 0 and finite diagonal F_i ≥ 0. In the fixed toy fixture, θ*=(0,0), σ²=1, and F=(0.0625,0.0625). These are toy values, not an Archon Fisher estimate or a forgetting certificate.</p>
+</section>
+</details>
+<details><summary>EWC gradient contribution</summary>
+<section aria-labelledby="stage05-formula-2">
+<h3 id="stage05-formula-2">EWC gradient contribution</h3>
+<p class="stage05-formula">∂L/∂θ_i = ∂L_new/∂θ_i + λ F_i (θ_i − θ_i*)</p>
+<p>This is the derivative of the standard quadratic penalty above; it is separate from the selector&#39;s per-update risk gate.</p>
+</section>
+</details>
+<details><summary>Synthetic diagonal Fisher estimate</summary>
+<section aria-labelledby="stage05-formula-3">
+<h3 id="stage05-formula-3">Synthetic diagonal Fisher estimate</h3>
+<p class="stage05-formula">F_i = (1/N) Σ_j ((y_(j,i) − θ_i*) / σ²)², with σ² = 1</p>
+<p>The fixed unit-variance Gaussian toy observation fixture yields F=(0.0625,0.0625). It does not estimate Fisher information for the Archon model.</p>
+</section>
+</details>
+<details><summary>Per-update and anchor-relative risk proxies</summary>
+<section aria-labelledby="stage05-formula-4">
+<h3 id="stage05-formula-4">Per-update and anchor-relative risk proxies</h3>
+<p class="stage05-formula">R_t = (1/2) Σ_i F_i (θ_t,i − θ_(t−1),i)²;  R_t^anchor = (1/2) Σ_i F_i (θ_t,i − θ_i*)²</p>
+<p>R_max is the largest caller-reported per-update proxy. It is distinct from the EWC objective and is not a certified bound on forgetting. Missing risk telemetry fails an active rho gate.</p>
+</section>
+</details>
+<details><summary>Cumulative uncertainty</summary>
+<section aria-labelledby="stage05-formula-5">
+<h3 id="stage05-formula-5">Cumulative uncertainty</h3>
+<p class="stage05-formula">B_t = L_t B_(t−1) + u_t</p>
+<p>L_t represents a downstream amplification bound and u_t the local uncertainty bound in the synthetic recurrence. The fixture supplies these values; they are not independently certified global bounds. The separate scalar patch fixture uses u_delta = u_before + u_after and U(C)=Σ_i u_delta,i, with |delta_i| &gt; u_delta,i and U(C) ≤ B.</p>
+</section>
+</details>
+<details><summary>Eligibility before Pareto dominance</summary>
+<section aria-labelledby="stage05-formula-6">
+<h3 id="stage05-formula-6">Eligibility before Pareto dominance</h3>
+<p class="stage05-formula">F = {c : L_prior ≤ L_anchor + ε, A_prior ≥ α, A_abstain ≥ β, C_answerable ≥ γ, A_new ≥ δ, B ≤ τ, R_max ≤ ρ, E ≤ E_max, M ≤ M_max}</p>
+<p>Apply only configured meaningful gates; numeric values must be finite, nonnegative thresholds are required, and rate thresholds lie in [0,1]. The fixed toy prior-loss ceiling is 0.16. This fixture has no actual-model accuracy, appropriate-abstention, answerable-coverage, energy, or memory scores; they remain unknown. Missing telemetry for an active gate rejects the candidate.</p>
+</section>
+</details>
+<details><summary>Separate provisional and measured objectives</summary>
+<section aria-labelledby="stage05-formula-7">
+<h3 id="stage05-formula-7">Separate provisional and measured objectives</h3>
+<p class="stage05-formula">f_2D = (L_prior, L_new);  f_4D = (L_prior, L_new, E_J, M_peak_MiB)</p>
+<p>The 2D loss-only view is explicitly provisional. A complete four-objective frontier requires comparable measured energy in joules and peak memory in MiB. Missing values remain null, never zero; active resource gates fail closed without their telemetry.</p>
+</section>
+</details>
+<details><summary>Dominance and deterministic choice</summary>
+<section aria-labelledby="stage05-formula-8">
+<h3 id="stage05-formula-8">Dominance and deterministic choice</h3>
+<p class="stage05-formula">a ≺ b iff ∀k f_k(a) ≤ f_k(b) and ∃j f_j(a) &lt; f_j(b); choose lexicographic min_P (L_new, L_prior, E, M, stable_id)</p>
+<p>P contains only eligible, nondominated candidates. E and M participate only when measured in a comparable four-objective scope. Missing energy or memory stays unknown; it is never replaced with zero. If no fully eligible candidate exists, select none.</p>
+</section>
+</details>
+<details><summary>Exact restoration rather than inverse updates</summary>
+<section aria-labelledby="stage05-formula-9">
+<h3 id="stage05-formula-9">Exact restoration rather than inverse updates</h3>
+<p class="stage05-formula">restore(snapshot_hash) → exact prior state; replay(verified_ancestor, events) → expected state hash</p>
+<p>The isolated software fixture restores an exact complete snapshot and replays synthetic event lineage. It does not subtract floating-point deltas, integrate with Archon weights, or provide durable crash recovery or trusted owner authorization.</p>
+</section>
+</details></div>
+<details><summary>Five cited sources</summary><h3>Five cited sources</h3>
+<nav class="december-29-links" aria-label="Five literature references for Stage 05"><a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://doi.org/10.1109/4235.996017">Deb et al. (2002), NSGA-II</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://doi.org/10.1016/j.amc.2009.03.037">Mavrotas (2009), epsilon-constraint method</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://doi.org/10.1073/pnas.1611835114">Kirkpatrick et al. (2017), Elastic Weight Consolidation</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://papers.nips.cc/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html">Geifman and El-Yaniv (2017), selective classification</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://jmlr.org/papers/v21/20-312.html">Henderson et al. (2020), energy reporting</a></nav>
+<nav class="december-29-links" aria-label="Pinned Stage 05 source reports"><a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/7e71f298cab4885c19c42d1b241ab0155c0093d4/docs/research/2026-12-29-stage-05-ewc-rollback-implementation.md">PR #14 implementation report</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-pareto.md">PR #15 Pareto method</a></nav>
+<p>The sources support established methods and measurement practice; they do not validate Archon model behavior or the toy selector’s candidate choice.</p>
+</details>
+</details>
+</section>
 <!-- ARCHON_DECEMBER_29_MATH_END -->
       <!-- ARCHON_DECEMBER_28_STAGE05_START -->
 <section id="stage05-cumulative-uncertainty" class="math-card" aria-labelledby="stage05-cumulative-uncertainty-title">
@@ -1212,6 +1294,14 @@ w = min(1, N_eff / N_req) × V</pre>
           });
         });
         apply();
+        const openStage05Disclosure = () => {
+          if (window.location.hash !== "#stage05-pareto-math") return;
+          document
+            .querySelector("#stage05-pareto-math > details.stage05-math-disclosures")
+            ?.setAttribute("open", "");
+        };
+        openStage05Disclosure();
+        window.addEventListener("hashchange", openStage05Disclosure);
       })();
     </script>
   </body>

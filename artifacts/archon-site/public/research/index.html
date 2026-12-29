@@ -86,6 +86,64 @@
       <p data-route-copy="research.intro">Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.</p>
       <p><strong>Translation scope:</strong> <span data-route-copy="research.languageScope">Research &amp; testing is in English. The entry page, beginner guide, glossary, and home-page G4LO exercise support seven language choices in Accessibility settings. The browser-local text demo and Device Lab are in English.</span></p>
       <!-- ARCHON_DECEMBER_29_RESEARCH_START -->
+<section id="december-29-research-status" class="panel" aria-labelledby="december-29-research-status-title">
+<p class="kicker">One-seed synthetic squared-loss fixture · not model accuracy</p>
+<h2 id="december-29-research-status-title">Stability and plasticity in a toy comparison</h2>
+<p>EWC adds a penalty for moving parameters that mattered to an earlier task. Deterministic rollback restores the exact earlier snapshot after a rejected candidate. Pareto selection compares the trade-off between retaining the prior task and fitting the new one, but only after eligibility gates pass.</p>
+<p class="runtime-note">All four arms use the same fixed toy fixture and 12 attempted updates, but the accepted-count cohorts differ. Compare A/B only with each other (12 accepted) and C/D only with each other (7 accepted); do not treat the two cohorts as a matched comparison.</p>
+<p>Fixed prior-loss limit: <strong>0.16</strong>, based on anchor loss 0.0225 plus registered slack 0.1375.</p>
+<figure class="pareto-plot-figure">
+<svg class="pareto-plot" viewBox="0 0 360 310" role="img" aria-labelledby="pareto-static-title pareto-static-description">
+<title id="pareto-static-title">Provisional two-loss view of the four one-seed synthetic arms</title>
+<desc id="pareto-static-description">Lower prior-task loss is farther left and lower new-task loss is lower on the chart. The dashed vertical line marks the prior-loss limit of 0.16. Square points A and B accepted 12 of 12 updates and fail that limit. Circle points C and D accepted 7 of 12 and satisfy the loss limit, but both lack the per-update risk measurement required by the full gate.</desc>
+<g><line x1="54" x2="342" y1="252" y2="252" stroke="var(--portal-line)" stroke-opacity=".5"/><text x="46" y="256" text-anchor="end" font-size="11" fill="currentColor">0.10</text></g>
+<g><line x1="54" x2="342" y1="162.4" y2="162.4" stroke="var(--portal-line)" stroke-opacity=".5"/><text x="46" y="166.4" text-anchor="end" font-size="11" fill="currentColor">0.20</text></g>
+<g><line x1="54" x2="342" y1="72.8" y2="72.8" stroke="var(--portal-line)" stroke-opacity=".5"/><text x="46" y="76.8" text-anchor="end" font-size="11" fill="currentColor">0.30</text></g>
+<g><line x1="54" x2="342" y1="28" y2="28" stroke="var(--portal-line)" stroke-opacity=".5"/><text x="46" y="32" text-anchor="end" font-size="11" fill="currentColor">0.35</text></g>
+<g><line x1="54" x2="54" y1="28" y2="252" stroke="var(--portal-line)" stroke-opacity=".35"/><text x="54" y="269" text-anchor="middle" font-size="11" fill="currentColor">0.10</text></g>
+<g><line x1="111.6" x2="111.6" y1="28" y2="252" stroke="var(--portal-line)" stroke-opacity=".35"/><text x="111.6" y="269" text-anchor="middle" font-size="11" fill="currentColor">0.16</text></g>
+<g><line x1="197.99999999999997" x2="197.99999999999997" y1="28" y2="252" stroke="var(--portal-line)" stroke-opacity=".35"/><text x="197.99999999999997" y="269" text-anchor="middle" font-size="11" fill="currentColor">0.25</text></g>
+<g><line x1="342" x2="342" y1="28" y2="252" stroke="var(--portal-line)" stroke-opacity=".35"/><text x="342" y="269" text-anchor="middle" font-size="11" fill="currentColor">0.40</text></g>
+<line x1="54" x2="342" y1="252" y2="252" stroke="currentColor"/><line x1="54" x2="54" y1="28" y2="252" stroke="currentColor"/>
+<line x1="111.6" x2="111.6" y1="28" y2="252" stroke="var(--portal-accent)" stroke-width="2" stroke-dasharray="7 5"/><text x="115.6" y="38" font-size="10" fill="var(--portal-accent)">prior limit .16</text>
+<text x="198" y="302" text-anchor="middle" font-size="11" fill="currentColor">Prior-task loss · lower is better</text>
+<text x="13" y="140" text-anchor="middle" font-size="11" fill="currentColor" transform="rotate(-90 13 140)">New-task loss · lower is better</text>
+<g><title>Arm A, AdamW baseline: prior loss 0.35038631648766905, new loss 0.10968186543487196, 12 of 12 accepted</title><rect x="288.37086382816227" y="237.32504857035474" width="12" height="12" fill="var(--portal-page)" stroke="currentColor" stroke-width="2"/><text x="280.37086382816227" y="235.32504857035474" font-size="12" font-weight="700" fill="currentColor">A</text></g>
+<g><title>Arm B, AdamW + EWC: prior loss 0.3367606229949435, new loss 0.11769946602594343, 12 of 12 accepted</title><rect x="275.2901980751457" y="230.1412784407547" width="12" height="12" fill="var(--portal-page)" stroke="currentColor" stroke-width="2"/><text x="289.2901980751457" y="249.1412784407547" font-size="12" font-weight="700" fill="currentColor">B</text></g>
+<g><title>Arm C, AdamW + rollback: prior loss 0.14258296077446436, new loss 0.30882916887475603, 7 of 12 accepted</title><circle cx="94.87964234348578" cy="64.88906468821858" r="6" fill="var(--portal-page)" stroke="currentColor" stroke-width="2"/><text x="79.87964234348578" y="56.88906468821858" font-size="12" font-weight="700" fill="currentColor">C</text></g>
+<g><title>Arm D, EWC + rollback: prior loss 0.14146411483380725, new loss 0.3106229660191241, 7 of 12 accepted</title><circle cx="93.80555024045495" cy="63.2818224468648" r="6" fill="var(--portal-page)" stroke="currentColor" stroke-width="2"/><text x="101.80555024045495" y="78.2818224468648" font-size="12" font-weight="700" fill="currentColor">D</text></g>
+</svg>
+<p class="pareto-plot-legend" aria-hidden="true"><span>□ A/B · 12 accepted</span><span>○ C/D · 7 accepted</span></p>
+<figcaption>Provisional loss-only view from the existing synthetic results. C and D are nondominated within the matched seven-accepted group; the complete gate selects none because per-update risk is missing. The table provides the rounded values.</figcaption>
+</figure>
+<div class="pareto-table-region" role="region" tabindex="0" aria-label="Scrollable synthetic four-arm results table">
+<table class="pareto-results-table">
+<caption>One seed; synthetic squared-loss values rounded to four decimals. A/B and C/D are separate accepted-count cohorts.</caption>
+<thead><tr><th scope="col">Arm</th><th scope="col">Prior loss</th><th scope="col">New loss</th><th scope="col">Accepted</th></tr></thead>
+<tbody><tr><th scope="row">A<br><span>AdamW baseline</span></th><td>0.3504</td><td>0.1097</td><td>12/12</td></tr>
+<tr><th scope="row">B<br><span>AdamW + EWC</span></th><td>0.3368</td><td>0.1177</td><td>12/12</td></tr>
+<tr><th scope="row">C<br><span>AdamW + rollback</span></th><td>0.1426</td><td>0.3088</td><td>7/12</td></tr>
+<tr><th scope="row">D<br><span>EWC + rollback</span></th><td>0.1415</td><td>0.3106</td><td>7/12</td></tr></tbody>
+</table>
+</div>
+<p class="december-29-disposition">In the provisional two-loss view, C and D are nondominated within the matched seven-accepted cohort. C is selected by the new-loss-first tie policy only when the per-update risk gate rho is inactive; this is not a full-gate recommendation.</p>
+<p>No full-gate candidate was selected in the 12 populated grid cells. A and B fail the fixed prior-loss ceiling of 0.16. C and D lack measured maximum per-update risk, so an active rho gate rejects them fail-closed.</p>
+<details class="december-29-disposition"><summary>Open the post hoc grid and remaining unknowns</summary>
+<p>The 18-cell lambda={0,4,8}, tau={0.005,0.01}, rho={0.0015,0.003,0.006} grid is a post hoc deterministic reanalysis of existing outcomes, not 18 new experiments. Six lambda=8 cells have no run.</p>
+<p>No complete four-objective frontier is available: energy and peak memory are unknown, not zero. This toy regression fixture has no actual-model accuracy, answerable coverage, or abstention measure. No Archon training, optimizer step, inference, or held-out evaluation occurred.</p>
+</details>
+<nav class="december-29-links" aria-label="Pinned December 29 research reports and evidence"><a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/pull/14">PR #14 · synthetic EWC and rollback</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/7e71f298cab4885c19c42d1b241ab0155c0093d4/docs/research/2026-12-29-stage-05-ewc-rollback-implementation.md">PR #14 implementation report</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/7e71f298cab4885c19c42d1b241ab0155c0093d4/docs/research/artifacts/2026-12-29-stage05-ewc-rollback/manifest.json">PR #14 evidence hash manifest</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/pull/15">PR #15 · Pareto selector review</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-pareto-review.md">PR #15 Pareto review report</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-ewc-rollback/four-arm-results.json">Raw four-arm synthetic results</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-pareto/selection-results.json">Pareto selector result records</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-pareto/manifest.json">Pareto result hash manifest</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-pareto.md">Pareto method and five citations</a>
+<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/2026-12-29-stage-05-research-addendum.md">December 29 research addendum</a></nav>
+<nav class="december-29-links" aria-label="December 29 research cross-links"><a href="../evidence/#december-29-evidence">Open the dated Evidence record</a><a href="../math/#stage05-pareto-math">Open Math formulas and citations</a></nav>
+</section>
 <!-- ARCHON_DECEMBER_29_RESEARCH_END -->
       <!-- ARCHON_DECEMBER_28_RESEARCH_STATUS_START -->
 <section id="december-28-research-status" class="panel" aria-labelledby="december-28-research-status-title">

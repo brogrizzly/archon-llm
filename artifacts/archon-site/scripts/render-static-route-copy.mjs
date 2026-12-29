@@ -46,12 +46,12 @@ function renderDecemberHomeStatus() {
 }
 
 function renderDecember29Scatter() {
-  const width = 520;
-  const height = 330;
-  const left = 68;
-  const right = 26;
-  const top = 34;
-  const bottom = 272;
+  const width = 360;
+  const height = 310;
+  const left = 54;
+  const right = 18;
+  const top = 28;
+  const bottom = 252;
   const xMin = 0.1;
   const xMax = 0.4;
   const yMin = 0.1;
@@ -62,10 +62,10 @@ function renderDecember29Scatter() {
   const yTicks = [0.1, 0.2, 0.3, 0.35];
   const xTicks = [0.1, 0.16, 0.25, 0.4];
   const horizontalGrid = yTicks.map((tick) =>
-    `<g><line x1="${left}" x2="${width - right}" y1="${y(tick)}" y2="${y(tick)}" stroke="var(--portal-line)" stroke-opacity=".5"/><text x="${left - 10}" y="${y(tick) + 4}" text-anchor="end" font-size="12" fill="currentColor">${tick.toFixed(2)}</text></g>`,
+    `<g><line x1="${left}" x2="${width - right}" y1="${y(tick)}" y2="${y(tick)}" stroke="var(--portal-line)" stroke-opacity=".5"/><text x="${left - 8}" y="${y(tick) + 4}" text-anchor="end" font-size="11" fill="currentColor">${tick.toFixed(2)}</text></g>`,
   ).join("\n");
   const verticalGrid = xTicks.map((tick) =>
-    `<g><line x1="${x(tick)}" x2="${x(tick)}" y1="${top}" y2="${bottom}" stroke="var(--portal-line)" stroke-opacity=".35"/><text x="${x(tick)}" y="${bottom + 18}" text-anchor="middle" font-size="12" fill="currentColor">${tick.toFixed(2)}</text></g>`,
+    `<g><line x1="${x(tick)}" x2="${x(tick)}" y1="${top}" y2="${bottom}" stroke="var(--portal-line)" stroke-opacity=".35"/><text x="${x(tick)}" y="${bottom + 17}" text-anchor="middle" font-size="11" fill="currentColor">${tick.toFixed(2)}</text></g>`,
   ).join("\n");
   const points = december29Copy.research.arms.map((arm) => {
     const cx = x(arm.priorLoss);
@@ -73,19 +73,21 @@ function renderDecember29Scatter() {
     const mark = arm.accepted === 12
       ? `<rect x="${cx - 6}" y="${cy - 6}" width="12" height="12" fill="var(--portal-page)" stroke="currentColor" stroke-width="2"/>`
       : `<circle cx="${cx}" cy="${cy}" r="6" fill="var(--portal-page)" stroke="currentColor" stroke-width="2"/>`;
-    return `<g><title>Arm ${escapeHtml(arm.id)}, ${escapeHtml(arm.name)}: prior loss ${arm.priorLoss}, new loss ${arm.newLoss}, ${arm.accepted} of ${arm.attempted} accepted</title>${mark}<text x="${cx + 9}" y="${cy - 8}" font-size="13" font-weight="700" fill="currentColor">${escapeHtml(arm.id)}</text></g>`;
+    const labelOffsets = { A: [-14, -8], B: [8, 13], C: [-15, -8], D: [8, 15] };
+    const [labelX, labelY] = labelOffsets[arm.id] ?? [8, -8];
+    return `<g><title>Arm ${escapeHtml(arm.id)}, ${escapeHtml(arm.name)}: prior loss ${arm.priorLoss}, new loss ${arm.newLoss}, ${arm.accepted} of ${arm.attempted} accepted</title>${mark}<text x="${cx + labelX}" y="${cy + labelY}" font-size="12" font-weight="700" fill="currentColor">${escapeHtml(arm.id)}</text></g>`;
   }).join("\n");
   return [
     '<figure class="pareto-plot-figure">',
-    '<svg class="pareto-plot" viewBox="0 0 520 330" role="img" aria-labelledby="pareto-static-title pareto-static-description">',
+    '<svg class="pareto-plot" viewBox="0 0 360 310" role="img" aria-labelledby="pareto-static-title pareto-static-description">',
     '<title id="pareto-static-title">Provisional two-loss view of the four one-seed synthetic arms</title>',
     '<desc id="pareto-static-description">Lower prior-task loss is farther left and lower new-task loss is lower on the chart. The dashed vertical line marks the prior-loss limit of 0.16. Square points A and B accepted 12 of 12 updates and fail that limit. Circle points C and D accepted 7 of 12 and satisfy the loss limit, but both lack the per-update risk measurement required by the full gate.</desc>',
     horizontalGrid,
     verticalGrid,
     `<line x1="${left}" x2="${width - right}" y1="${bottom}" y2="${bottom}" stroke="currentColor"/><line x1="${left}" x2="${left}" y1="${top}" y2="${bottom}" stroke="currentColor"/>`,
-    `<line x1="${retentionX}" x2="${retentionX}" y1="${top}" y2="${bottom}" stroke="var(--portal-accent)" stroke-width="2" stroke-dasharray="7 5"/><text x="${retentionX + 6}" y="${top + 12}" font-size="11" fill="var(--portal-accent)">prior limit .16</text>`,
-    `<text x="${(left + width - right) / 2}" y="${height - 9}" text-anchor="middle" font-size="13" fill="currentColor">Prior-task squared loss · lower is better</text>`,
-    `<text x="15" y="${(top + bottom) / 2}" text-anchor="middle" font-size="13" fill="currentColor" transform="rotate(-90 15 ${(top + bottom) / 2})">New-task loss · lower is better</text>`,
+    `<line x1="${retentionX}" x2="${retentionX}" y1="${top}" y2="${bottom}" stroke="var(--portal-accent)" stroke-width="2" stroke-dasharray="7 5"/><text x="${retentionX + 4}" y="${top + 10}" font-size="10" fill="var(--portal-accent)">prior limit .16</text>`,
+    `<text x="${(left + width - right) / 2}" y="${height - 8}" text-anchor="middle" font-size="11" fill="currentColor">Prior-task loss · lower is better</text>`,
+    `<text x="13" y="${(top + bottom) / 2}" text-anchor="middle" font-size="11" fill="currentColor" transform="rotate(-90 13 ${(top + bottom) / 2})">New-task loss · lower is better</text>`,
     points,
     '</svg>',
     '<p class="pareto-plot-legend" aria-hidden="true"><span>□ A/B · 12 accepted</span><span>○ C/D · 7 accepted</span></p>',
@@ -120,14 +122,14 @@ function renderDecember29Research() {
     `<p>Fixed prior-loss limit: <strong>${item.priorLossLimit.toFixed(2)}</strong>, based on anchor loss ${item.anchorPriorLoss.toFixed(4)} plus registered slack ${item.registeredSlack.toFixed(4)}.</p>`,
     renderDecember29Scatter(),
     renderDecember29ArmTable(),
-    '<details class="december-29-disposition"><summary>Open the full-gate and grid disposition</summary>',
-    `<p>${escapeHtml(item.provisionalResult)}</p>`,
+    `<p class="december-29-disposition">${escapeHtml(item.provisionalResult)}</p>`,
     `<p>${escapeHtml(item.fullGateResult)}</p>`,
+    '<details class="december-29-disposition"><summary>Open the post hoc grid and remaining unknowns</summary>',
     `<p>${escapeHtml(item.gridResult)}</p>`,
     `<p>${escapeHtml(item.unknowns)}</p>`,
     '</details>',
-    `<nav aria-label="Pinned December 29 research reports and evidence">${renderDecemberLinks(item.sourceLinks)}</nav>`,
-    '<nav aria-label="December 29 research cross-links"><a href="../evidence/#december-29-evidence">Open the dated Evidence record</a> · <a href="../math/#stage05-pareto-math">Open Math formulas and citations</a></nav>',
+    `<nav class="december-29-links" aria-label="Pinned December 29 research reports and evidence">${renderDecemberLinks(item.sourceLinks)}</nav>`,
+    '<nav class="december-29-links" aria-label="December 29 research cross-links"><a href="../evidence/#december-29-evidence">Open the dated Evidence record</a><a href="../math/#stage05-pareto-math">Open Math formulas and citations</a></nav>',
     '</section>',
   ].join("\n");
 }
@@ -135,13 +137,17 @@ function renderDecember29Research() {
 function renderDecember29Evidence() {
   const item = december29Copy.evidence;
   return [
-    '<section id="december-29-evidence" class="panel" aria-labelledby="december-29-evidence-title">',
-    `<p class="kicker">${escapeHtml(item.eyebrow)}</p>`,
+    '<section id="december-29-evidence" class="panel december-29-evidence-card" aria-labelledby="december-29-evidence-title">',
+    '<details><summary class="december-29-evidence-summary">',
     `<h2 id="december-29-evidence-title">${escapeHtml(item.heading)}</h2>`,
+    '</summary>',
+    `<p class="kicker">${escapeHtml(item.eyebrow)}</p>`,
+    `<p>${escapeHtml(item.summary)}</p>`,
     `<p>${escapeHtml(item.result)}</p>`,
     `<p class="runtime-note">${escapeHtml(item.limits)}</p>`,
-    `<nav aria-label="Pinned December 29 evidence files and pull requests">${renderDecemberLinks(item.sourceLinks)}</nav>`,
-    `<nav aria-label="December 29 research page cross-links">${renderDecemberLinks(item.crossLinks, { localPrefix: "../" })}</nav>`,
+    `<nav class="december-29-links" aria-label="Pinned December 29 evidence files and pull requests">${renderDecemberLinks(item.sourceLinks)}</nav>`,
+    `<nav class="december-29-links" aria-label="December 29 research page cross-links">${renderDecemberLinks(item.crossLinks, { localPrefix: "../" })}</nav>`,
+    '</details>',
     '</section>',
   ].join("\n");
 }
@@ -149,23 +155,27 @@ function renderDecember29Evidence() {
 function renderDecember29Math() {
   const item = december29Copy.math;
   const formulas = item.formulas.map((formula, index) => [
+    `<details><summary>${escapeHtml(formula.title)}</summary>`,
     `<section aria-labelledby="stage05-formula-${index + 1}">`,
     `<h3 id="stage05-formula-${index + 1}">${escapeHtml(formula.title)}</h3>`,
     `<p class="stage05-formula">${escapeHtml(formula.formula)}</p>`,
     `<p>${escapeHtml(formula.detail)}</p>`,
     '</section>',
+    '</details>',
   ].join("\n")).join("\n");
   return [
     '<section id="stage05-pareto-math" class="math-card" aria-labelledby="stage05-pareto-math-title">',
     `<p class="eyebrow">${escapeHtml(item.eyebrow)}</p>`,
     `<h2 id="stage05-pareto-math-title">${escapeHtml(item.heading)}</h2>`,
     `<p>${escapeHtml(item.intro)}</p>`,
-    `<details><summary>${escapeHtml(item.disclosureLabel)}</summary>`,
+    `<nav class="december-29-links" aria-label="December 29 Math cross-links">${renderDecemberLinks(item.crossLinks, { localPrefix: "../" })}</nav>`,
+    `<details class="stage05-math-disclosures"><summary>${escapeHtml(item.disclosureLabel)}</summary>`,
     `<div class="stage05-formula-list">${formulas}</div>`,
-    '<h3>Five cited sources</h3>',
-    `<nav aria-label="Five literature references for Stage 05">${renderDecemberLinks(item.references, { localPrefix: "../" })}</nav>`,
-    `<nav aria-label="Pinned Stage 05 source reports">${renderDecemberLinks(item.sourceLinks, { localPrefix: "../" })}</nav>`,
+    '<details><summary>Five cited sources</summary><h3>Five cited sources</h3>',
+    `<nav class="december-29-links" aria-label="Five literature references for Stage 05">${renderDecemberLinks(item.references, { localPrefix: "../" })}</nav>`,
+    `<nav class="december-29-links" aria-label="Pinned Stage 05 source reports">${renderDecemberLinks(item.sourceLinks, { localPrefix: "../" })}</nav>`,
     '<p>The sources support established methods and measurement practice; they do not validate Archon model behavior or the toy selector’s candidate choice.</p>',
+    '</details>',
     '</details>',
     '</section>',
   ].join("\n");

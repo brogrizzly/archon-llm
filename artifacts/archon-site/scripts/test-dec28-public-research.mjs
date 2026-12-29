@@ -8,6 +8,9 @@ const read = (relativePath) => readFile(path.join(siteDir, relativePath), "utf8"
 const copy = JSON.parse(
   await readFile(path.join(siteDir, "src/content/december-28-research-assimilation.json"), "utf8"),
 );
+const latestCopy = JSON.parse(
+  await readFile(path.join(siteDir, "src/content/december-29-public-research.json"), "utf8"),
+);
 
 function between(source, start, end, label) {
   const startAt = source.indexOf(start);
@@ -40,34 +43,35 @@ const math = await read("public/math/index.html");
 const portalCss = await read("public/site-portal.css");
 const app = await read("src/App.tsx");
 const reactCheckpoint = await read("src/components/december-28-research-checkpoint.tsx");
+const latestComponent = await read("src/components/december-29-public-research.tsx");
 
-const homeStart = "<!-- ARCHON_DECEMBER_28_HOME_STATUS_START -->";
-const homeEnd = "<!-- ARCHON_DECEMBER_28_HOME_STATUS_END -->";
+const homeStart = "<!-- ARCHON_DECEMBER_29_HOME_START -->";
+const homeEnd = "<!-- ARCHON_DECEMBER_29_HOME_END -->";
 const homeFallback = between(home, homeStart, homeEnd, "static home");
 const landingFallback = between(landingTemplate, homeStart, homeEnd, "landing template");
 for (const [label, html] of [["static home", homeFallback], ["landing template", landingFallback]]) {
   for (const text of [
-    copy.home.eyebrow,
-    copy.home.lead,
-    copy.home.summary,
+    latestCopy.home.eyebrow,
+    latestCopy.home.title,
+    ...latestCopy.home.sentences,
   ]) {
     assert.ok(html.includes(escapeHtml(text)), `${label}: shared status copy includes ${text}`);
   }
   assert.doesNotMatch(html, /<script\b/i, `${label}: status copy is available without JavaScript`);
-  for (const link of copy.home.links) assertLinkPresent(html, link.href, label);
+  assertLinkPresent(html, latestCopy.home.evidenceLink.href, label);
 }
-assert.match(home, /<section class="portal-home-status" aria-label="Latest research checkpoint">/);
-assert.match(landingTemplate, /<section class="portal-home-status" aria-label="Latest research checkpoint">/);
-assert.match(homeFallback, /<nav aria-label="Latest checkpoint links">/);
-assert.match(reactCheckpoint, /label="Latest checkpoint links"/);
+assert.match(home, /<section class="portal-home-status" aria-labelledby="home-latest-research-title">/);
+assert.match(landingTemplate, /<section class="portal-home-status" aria-labelledby="home-latest-research-title">/);
+assertLinkPresent(homeFallback, latestCopy.home.evidenceLink.href, "latest home status");
 assert.ok(
   app.includes("<LatestResearchCheckpoint />") &&
-    reactCheckpoint.includes("december-28-research-assimilation.json"),
-  "React homepage uses the same dated checkpoint data source",
+    latestComponent.includes("december-29-public-research.json"),
+  "React homepage uses the same dated December 29 data source as static fallbacks",
 );
 assert.ok(
-  home.indexOf(copy.home.eyebrow) < home.indexOf('href="evidence/#december-28-evidence"'),
-  "no-JavaScript homepage presents the latest checkpoint before its full-page actions",
+  home.indexOf("Try local demo") < home.indexOf(latestCopy.home.eyebrow) &&
+    (homeFallback.match(/href="evidence\/#december-29-evidence"/g) ?? []).length === 1,
+  "no-JavaScript homepage puts the demo action first and shows one evidence link in the card",
 );
 
 const researchBlock = between(
@@ -77,8 +81,10 @@ const researchBlock = between(
   "static Research status",
 );
 assert.ok(
+  research.indexOf('id="december-29-research-status"') <
+    research.indexOf('id="december-28-research-status"') &&
   research.indexOf('id="december-28-research-status"') < research.indexOf('id="current-research-plan"'),
-  "latest Research status precedes the historical December 15 plan",
+  "December 29 Research status precedes preserved December 28 and historical work",
 );
 for (const status of copy.research.statuses) {
   assert.ok(researchBlock.includes(status.name), `Research status includes ${status.name}`);
@@ -99,8 +105,9 @@ const evidenceBlock = between(
   "static Evidence table",
 );
 assert.ok(
+  evidence.indexOf('id="december-29-evidence"') < evidence.indexOf('id="december-28-evidence"') &&
   evidence.indexOf('id="december-28-evidence"') < evidence.indexOf("<!-- DECEMBER_RESEARCH_REVIEW_ARCHIVE -->"),
-  "December evidence is shown before the historical slide archive",
+  "December 29 and 28 evidence precede the preserved historical slide archive",
 );
 assert.ok(
   evidence.indexOf("28 December · documentation") < evidence.indexOf("27 December · merged") &&
@@ -170,4 +177,4 @@ assert.ok(reactCheckpoint.includes("december-evidence-table-region"));
 assert.ok(reactCheckpoint.includes("december-evidence-table"));
 assert.ok(app.includes("december-27-engineering-evidence") && reactCheckpoint.includes('id={row.id}'));
 
-console.log("PASS: December 28 research copy, pinned source links, chronology, static fallbacks, and synthetic Stage 05 boundaries.");
+console.log("PASS: December 29 home parity plus preserved December 28 evidence, chronology, static fallbacks, and synthetic Stage 05 boundaries.");

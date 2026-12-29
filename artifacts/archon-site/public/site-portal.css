@@ -1124,7 +1124,9 @@ html :is(#route-reading, .static-reader) .runtime-note {
 .pareto-plot {
   display: block;
   width: 100%;
+  max-width: 36rem;
   height: auto;
+  margin-inline: auto;
   overflow: visible;
 }
 
@@ -1141,6 +1143,13 @@ html :is(#route-reading, .static-reader) .runtime-note {
   color: var(--portal-muted);
   font-size: 0.9rem;
   line-height: 1.55;
+}
+
+.december-29-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-block: 0.7rem;
 }
 
 .pareto-table-region {
@@ -1219,15 +1228,54 @@ html :is(#route-reading, .static-reader) .runtime-note {
   margin: 0.65rem 0;
 }
 
+.december-29-evidence-card {
+  margin-bottom: 0.75rem;
+}
+
+.panel.december-29-evidence-card {
+  margin-block: 0;
+  padding: 0.125rem 0.75rem;
+}
+
+.december-29-evidence-summary {
+  color: var(--portal-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.december-29-evidence-summary h2 {
+  margin: 0;
+  color: var(--portal-ink);
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
 .stage05-formula-list {
   display: grid;
   gap: 0.9rem;
   margin-block: 0.8rem;
 }
 
-.stage05-formula-list > section {
+.stage05-math-disclosures > summary,
+.stage05-formula-list > details > summary,
+.stage05-math-disclosures details > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  color: var(--portal-ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.stage05-formula-list > details {
   border-left: 3px solid var(--portal-accent);
-  padding-left: 0.8rem;
+  padding-inline-start: 0.8rem;
+}
+
+.stage05-formula-list > details > section {
+  padding-block: 0.4rem;
 }
 
 .stage05-formula {

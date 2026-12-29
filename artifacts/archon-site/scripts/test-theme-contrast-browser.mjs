@@ -516,14 +516,25 @@ const headerLayoutExpression = `(() => {
         return {
           actionCount: primary.length,
           hasOrphanMathAction: primary.some((link) => new URL(link.href).pathname.endsWith("/math/")),
-          hasLatestCheckpoint: status?.textContent.includes("Latest research checkpoint · 28 December 2026") ?? false,
+          hasLatestCheckpoint: Boolean(
+            status &&
+              status.textContent.includes("Synthetic evidence · 29 December 2026") &&
+              status.textContent.includes("Learning without forgetting"),
+          ),
+          oneEvidenceLink: status?.querySelectorAll('a[href*="#december-29-evidence"]').length === 1,
+          demoActionFirst:
+            primary.length === 1 &&
+            primary[0].textContent.includes("Try local demo") &&
+            Boolean(actionRects[0] && statusRect && actionRects[0].bottom <= statusRect.top),
           statusVisible: Boolean(statusRect && statusRect.width > 0 && statusRect.top >= 0),
           actionRects,
           viewportHeight: window.innerHeight,
         };
       })()`);
-      assert.equal(homeActions.actionCount, 2, "Home must keep exactly the two primary actions.");
+      assert.equal(homeActions.actionCount, 1, "Home must keep the single prominent local demo action.");
       assert.equal(homeActions.hasOrphanMathAction, false, "Home must not add a third orphan Math CTA.");
+      assert.equal(homeActions.oneEvidenceLink, true, "The latest research card must have exactly one evidence link.");
+      assert.equal(homeActions.demoActionFirst, true, "The local demo action must precede the latest research card.");
       assert.equal(homeActions.hasLatestCheckpoint, true, "Home must show the compact December 28 status.");
       assert.equal(homeActions.statusVisible, true, "The latest checkpoint must start in the visible Home content.");
       assert.ok(
@@ -684,18 +695,18 @@ const headerLayoutExpression = `(() => {
       assert.equal(disclaimerCount, 1, "The homepage must keep one consolidated research disclaimer.");
       const batteryUpdate = await evaluate(`(() => {
         const status = document.querySelector('[data-testid="home-latest-status"]');
-        const evidenceLink = status?.querySelector('a[href*="#december-28-evidence"]');
-        const researchLink = status?.querySelector('a[href*="#december-28-research-status"]');
+        const evidenceLink = status?.querySelector('a[href*="#december-29-evidence"]');
         return Boolean(
-          status?.textContent.includes("Latest research checkpoint · 28 December 2026") &&
-          status.textContent.includes("27 Dec: merged engineering and offline checks") &&
-          status.textContent.includes("28 Dec: draft-only synthetic Stage 05") &&
-          status.textContent.includes("AMC-001 remains blocked") &&
+          status?.textContent.includes("Synthetic evidence · 29 December 2026") &&
+          status.textContent.includes("Learning without forgetting") &&
+          status.textContent.includes("14/14 Pareto selector tests passed") &&
+          status.textContent.includes("full gate selected none") &&
           evidenceLink &&
-          researchLink,
+          status.querySelectorAll("p:not(.font-code)").length === 3 &&
+          !status.querySelector('a[href*="#december-29-research-status"]'),
         );
       })()`);
-      assert.equal(batteryUpdate, true, "The homepage must show the dated December 28 status and link to the full Evidence and Research records.");
+      assert.equal(batteryUpdate, true, "The homepage must show the concise December 29 synthetic result and its single Evidence link.");
     }
     if (routeName === "support") {
       await evaluate(`document.documentElement.dataset.textSize = "large"`);
@@ -845,10 +856,10 @@ const headerLayoutExpression = `(() => {
             const rect = link.getBoundingClientRect();
             return { top: rect.top, bottom: rect.bottom };
           }))`);
-          assert.equal(primaryActionRects.length, 2, "Home mobile must keep exactly two primary actions.");
+          assert.equal(primaryActionRects.length, 1, "Home mobile must keep one prominent local demo action.");
           assert.ok(
             primaryActionRects.every((rect) => rect.top >= 0 && rect.bottom <= 844),
-            `Both Home primary actions must be visible at 390×844 CSS px: ${JSON.stringify(primaryActionRects)}.`,
+            `The Home local demo action must be visible at 390×844 CSS px: ${JSON.stringify(primaryActionRects)}.`,
           );
         }
       }
