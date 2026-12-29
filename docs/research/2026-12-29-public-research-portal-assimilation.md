@@ -94,3 +94,14 @@ The PR #15 report's 217/217 protected-hash result and the PR #14/earlier Stage 0
 The plots and measurements are deterministic synthetic software evidence, not evidence of improved Archon learning, retention, accuracy, abstention, energy efficiency, or globally valid uncertainty. Physical iPhone/Safari, VoiceOver, battery, thermal, energy, and measured memory results remain unknown. Browser emulation is not physical-device testing.
 
 The preview build is clean and ready for website review. It has not changed the live site; publishing requires separate owner approval. This report records a review checkpoint, not a release claim.
+
+## Addendum: homepage infographic (29 December 2026)
+
+**Correction to the status above:** after this report was written, the live site reported build `7f8ffb99c058-clean`, following a publish recorded in project history at 14:31 UTC. The "has not changed the live site" statement describes the earlier checkpoint only. The homepage change below is not published.
+
+- Problem: the homepage card had no December 29 graphic.
+- Change: the card now shows the owner-committed `docs/research/artifacts/2026-12-29-learning-without-forgetting.webp` (1536 x 1024, 408,724 bytes, SHA-256 `fcca87920d8095f9e431c8eb02706466838d7b28a5a91c1ded333a04c5ededcc`), copied byte-for-byte to `artifacts/archon-site/public/assets/`, with alt text, a collapsed text equivalent, and Research and Evidence links. Copy comes from `december-29-public-research.json` for both React and static pages.
+- No new research, equations, or measurements. Values and limits are those in the sections above.
+- Checks: site typecheck; `pnpm --filter @workspace/archon-site run test` (includes 152 December 29 checks); theme/browser suite (2,340 contrast pairs); release routing; offline shell (8 routes, 24 cached assets, zero model requests). Assertions describing the old three-paragraph card were updated to the new content.
+- Measured homepage height rose from 4,805 to 5,121 px at 390 px wide and from 3,189 to 3,608 px at 1280 px.
+- Limits: the image is not in the precached shell, so offline display was not verified; its text equivalent is in the page. Small text in the graphic needs the full-size view on a phone. No physical iPhone, Safari, or VoiceOver test.

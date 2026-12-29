@@ -693,20 +693,25 @@ const headerLayoutExpression = `(() => {
     if (routeName === "home") {
       const disclaimerCount = await evaluate(`document.querySelectorAll(".why-archon-disclaimer").length`);
       assert.equal(disclaimerCount, 1, "The homepage must keep one consolidated research disclaimer.");
-      const batteryUpdate = await evaluate(`(() => {
+      const batteryUpdate = await evaluate(`(async () => {
         const status = document.querySelector('[data-testid="home-latest-status"]');
-        const evidenceLink = status?.querySelector('a[href*="#december-29-evidence"]');
+        const image = status?.querySelector('.home-research-graphic img');
+        await image?.decode();
+        const details = status?.querySelector('details');
         return Boolean(
           status?.textContent.includes("Synthetic evidence · 29 December 2026") &&
           status.textContent.includes("Learning without forgetting") &&
-          status.textContent.includes("14/14 Pareto selector tests passed") &&
-          status.textContent.includes("full gate selected none") &&
-          evidenceLink &&
-          status.querySelectorAll("p:not(.font-code)").length === 3 &&
-          !status.querySelector('a[href*="#december-29-research-status"]'),
+          status.textContent.includes("14/14 Pareto selector tests") &&
+          status.textContent.includes("full gate picked no winner") &&
+          status.querySelectorAll(":scope > p:not(.font-code)").length === 2 &&
+          image?.naturalWidth === 1536 && image.naturalHeight === 1024 && image.alt &&
+          image.getBoundingClientRect().width <= 560 &&
+          details && !details.open &&
+          status.querySelectorAll('a[href*="#december-29-evidence"]').length === 1 &&
+          status.querySelectorAll('a[href*="#december-29-research-status"]').length === 1,
         );
       })()`);
-      assert.equal(batteryUpdate, true, "The homepage must show the concise December 29 synthetic result and its single Evidence link.");
+      assert.equal(batteryUpdate, true, "The homepage must show the December 29 summary, sized graphic, text equivalent and both links.");
     }
     if (routeName === "support") {
       await evaluate(`document.documentElement.dataset.textSize = "large"`);
