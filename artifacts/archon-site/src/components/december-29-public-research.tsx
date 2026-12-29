@@ -27,7 +27,6 @@ function SourceLinks({
     </nav>
   );
 }
-
 export function LatestResearchCheckpoint() {
   return (
     <section
