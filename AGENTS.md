@@ -487,6 +487,18 @@ review by qualified counsel.
 - Material changes require a reviewed update to this document and its linked
   evidence. The template below is intentionally unsigned.
 
+## December 29 Stage 05 synthetic implementation
+
+The isolated Stage 05 reference tests complete toy-state serialization/replay,
+exact snapshot restoration, causal-descendant invalidation, cumulative
+uncertainty, standard diagonal EWC, and a four-arm synthetic comparison. The
+focused implementation suite passed 19 tests; the previous reference branch's
+14 synthetic tests also passed separately. No Archon optimizer step, inference,
+held-out read, training, export, or physical measurement occurred. The
+in-process authority is not trusted owner authentication, and rollback is not
+durable crash recovery. See
+`docs/research/2026-12-29-stage-05-ewc-rollback-implementation.md`.
+
 ## Current hazard register
 
 | Hazard | Current control/evidence | Remaining work |

@@ -115,6 +115,10 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
   neither authorizes training
 - `docs/research/2026-12-27-stage05-cumulative-uncertainty-v0.2-proposal.md`
   — unimplemented synthetic uncertainty/event proposal and its external hash manifest
+- `archon/stage05_ewc_rollback.py` and
+  `docs/research/2026-12-29-stage-05-ewc-rollback-implementation.md`
+  — isolated synthetic complete-state replay, snapshot rollback, uncertainty,
+  and EWC reference; not trusted authorization, durable recovery, or model training
 - `docs/research/2026-12-27-consolidation-sprint.md` — reconciled branch,
   research, task and PR status plus exact verification results
 - `archon/micro_training_runner.py` — fail-closed CPU AMC-001 candidate runner;

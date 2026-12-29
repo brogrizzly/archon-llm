@@ -1,0 +1,697 @@
+{
+  "evidence": {
+    "arms": [
+      {
+        "abstentionMetric": null,
+        "accepted": 12,
+        "activeEventCount": 12,
+        "activeEventHead": "sha256:30e3809ba7e062bba5a3b44fac3cd55a4aea6c1c429016f7ca29f6b81fc1002d",
+        "activeStateSha256": "sha256:d0c0d7bde9b8d7c870a6fa7f0fd68a1ea0a108812ee32cc688e30d1472e1c5f4",
+        "arm": "A",
+        "attempted": 12,
+        "candidateCommitRevalidations": 12,
+        "historicalAttemptRecords": [
+          {
+            "attemptNo": 1,
+            "candidateStateSha256": "sha256:4fa17700ce15a385650b67dcd24fc7bdd2f5b0c49adff55a76471db9a4445a93",
+            "eventId": "sha256:b6b8f4b1990b7b222883bd0bdc17002c44d6f4fd96fb45aaf943caf22e0a4bfc",
+            "externalUncertaintyBound": "0.0001",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:76d99659415d71e541c8b478a73de620581b57b880a4b8aa95ed6c605ddc840a",
+            "reason": null,
+            "retentionLossHex": "0x1.999999886b8dcp-6",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 2,
+            "candidateStateSha256": "sha256:2de55faca0b78a63291c3156d975282d60a7ef98e9bcd2e0bc0e5666e20cfc9c",
+            "eventId": "sha256:3f88d6e44d9c6a575efc327b778d5e8cfc2496be6fb98077ba90d2f08e94e9eb",
+            "externalUncertaintyBound": "0.0002",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:4fa17700ce15a385650b67dcd24fc7bdd2f5b0c49adff55a76471db9a4445a93",
+            "reason": null,
+            "retentionLossHex": "0x1.0a0f500720dadp-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 3,
+            "candidateStateSha256": "sha256:5330517c9a0f9033316fd8000cfe2dcecdb7f1a6dfaca705e6af32246f9cc019",
+            "eventId": "sha256:1d73c16f4fae070b331910bac2d36e64bdc826bf0bf290d46c8e4c4139116a3d",
+            "externalUncertaintyBound": "0.0003",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:2de55faca0b78a63291c3156d975282d60a7ef98e9bcd2e0bc0e5666e20cfc9c",
+            "reason": null,
+            "retentionLossHex": "0x1.6f9f5157a5b44p-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 4,
+            "candidateStateSha256": "sha256:aed8ce2a8e16918039a582603a6e4d092ed1bc1e7d382ac5477cdd314b97a28e",
+            "eventId": "sha256:7c55247ca4060352337bd997fa4a2dddeabec0ebcf0c108e3e82e54d4dcd97fc",
+            "externalUncertaintyBound": "0.0004",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:5330517c9a0f9033316fd8000cfe2dcecdb7f1a6dfaca705e6af32246f9cc019",
+            "reason": null,
+            "retentionLossHex": "0x1.fe8da66afe993p-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 5,
+            "candidateStateSha256": "sha256:c361dd6024c891c5f4a0aae15f6f3c9bc93e38facc39d2627d7efe3e386eebf3",
+            "eventId": "sha256:5b4cec8c268a5ece65a6887316018403f832f7eb39ba96040f218df7d90f2a72",
+            "externalUncertaintyBound": "0.0005",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:aed8ce2a8e16918039a582603a6e4d092ed1bc1e7d382ac5477cdd314b97a28e",
+            "reason": null,
+            "retentionLossHex": "0x1.5b56f55e6d686p-4",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 6,
+            "candidateStateSha256": "sha256:9521fc9a5d85b57820ea24a4ce2d179215976659db8180dd4004de107375d799",
+            "eventId": "sha256:9cd8f9f2795cac1d9d853aa95d8ae034c0006d550cce562238f10046e44d63f3",
+            "externalUncertaintyBound": "0.0006",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:c361dd6024c891c5f4a0aae15f6f3c9bc93e38facc39d2627d7efe3e386eebf3",
+            "reason": null,
+            "retentionLossHex": "0x1.c952c6745dcbcp-4",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 7,
+            "candidateStateSha256": "sha256:b0053806952e75573ad3d3f7c1dc9f1476c5a4252966fd57c7312799b912bffd",
+            "eventId": "sha256:1b5331644a28f3d0cee455edbc2b68b71194dbd747f39552911b3ab0ff1f65b2",
+            "externalUncertaintyBound": "0.0007",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:9521fc9a5d85b57820ea24a4ce2d179215976659db8180dd4004de107375d799",
+            "reason": null,
+            "retentionLossHex": "0x1.2402890bf205ep-3",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 8,
+            "candidateStateSha256": "sha256:640ff739ec12be55ad692dcd11720ca1d3b5e83fd421617de66c6a03dc6e2fd6",
+            "eventId": "sha256:77862490751a34b7b5f5d5bc81b13fe3e46b1f4796f92ff6f9334a601fd25c84",
+            "externalUncertaintyBound": "0.0008",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:b0053806952e75573ad3d3f7c1dc9f1476c5a4252966fd57c7312799b912bffd",
+            "reason": null,
+            "retentionLossHex": "0x1.6b0b4f19d6914p-3",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 9,
+            "candidateStateSha256": "sha256:0ae9e17dd2cfdb928c31b6b374f60eede9cedca6323f8cfbe2ea7918e08f2701",
+            "eventId": "sha256:e25eb17263d1af039c1b6cf939b12da3013746039c02109ede54816510442a10",
+            "externalUncertaintyBound": "0.0009",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:640ff739ec12be55ad692dcd11720ca1d3b5e83fd421617de66c6a03dc6e2fd6",
+            "reason": null,
+            "retentionLossHex": "0x1.b902cf566c3ecp-3",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 10,
+            "candidateStateSha256": "sha256:536bb326364ae2fa73cd78e2d0f24f1efff71e7cb4e47a780a32ce039cb90cc5",
+            "eventId": "sha256:6d9cfc95661cac6eff6e5786c1473a61a959a33eb44cfb17d6b7e4a2bec400d6",
+            "externalUncertaintyBound": "0.0010",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:0ae9e17dd2cfdb928c31b6b374f60eede9cedca6323f8cfbe2ea7918e08f2701",
+            "reason": null,
+            "retentionLossHex": "0x1.06884fb3884bbp-2",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 11,
+            "candidateStateSha256": "sha256:5a720faa3ac1d8248f458fbcf64d2c452f2e07ebe95ddbe520acb3de7d4a336f",
+            "eventId": "sha256:054c28af50cc165dfb54dcc3bd3d40f57cd8e479d11ce0756c1d961b0ea7d724",
+            "externalUncertaintyBound": "0.0011",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:536bb326364ae2fa73cd78e2d0f24f1efff71e7cb4e47a780a32ce039cb90cc5",
+            "reason": null,
+            "retentionLossHex": "0x1.34bacf063af17p-2",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 12,
+            "candidateStateSha256": "sha256:d0c0d7bde9b8d7c870a6fa7f0fd68a1ea0a108812ee32cc688e30d1472e1c5f4",
+            "eventId": "sha256:30e3809ba7e062bba5a3b44fac3cd55a4aea6c1c429016f7ca29f6b81fc1002d",
+            "externalUncertaintyBound": "0.0012",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:5a720faa3ac1d8248f458fbcf64d2c452f2e07ebe95ddbe520acb3de7d4a336f",
+            "reason": null,
+            "retentionLossHex": "0x1.66cbaba91f2ccp-2",
+            "rollbackEventId": null
+          }
+        ],
+        "inMemorySnapshotBytesCaptured": 19183,
+        "method": "AdamW-baseline",
+        "newTaskLossHex": "0x1.c141c5901cde4p-4",
+        "priorTaskLossHex": "0x1.66cbaba91f2ccp-2",
+        "rejectedByGate": 0,
+        "rolledBackAfterRetentionCheck": 0,
+        "thetaHex": [
+          "0x1.252d9b905924dp-1",
+          "-0x1.252d9b905924dp-1"
+        ],
+        "toyUpdateAttempts": 12,
+        "transitionReplaySha256": "sha256:d0c0d7bde9b8d7c870a6fa7f0fd68a1ea0a108812ee32cc688e30d1472e1c5f4",
+        "uncertaintyBound": "0.0012",
+        "updateRiskLimitHex": null
+      },
+      {
+        "abstentionMetric": null,
+        "accepted": 12,
+        "activeEventCount": 12,
+        "activeEventHead": "sha256:87b8a647bfaa76bb2930b09853342b268fe9260bd2a67f3b12175c9699cd37a5",
+        "activeStateSha256": "sha256:01df119246e2c44a8d4313b999aa93733ef6fcd317d35e38b530dda6cbfc149c",
+        "arm": "B",
+        "attempted": 12,
+        "candidateCommitRevalidations": 12,
+        "historicalAttemptRecords": [
+          {
+            "attemptNo": 1,
+            "candidateStateSha256": "sha256:4fa17700ce15a385650b67dcd24fc7bdd2f5b0c49adff55a76471db9a4445a93",
+            "eventId": "sha256:b6b8f4b1990b7b222883bd0bdc17002c44d6f4fd96fb45aaf943caf22e0a4bfc",
+            "externalUncertaintyBound": "0.0001",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:76d99659415d71e541c8b478a73de620581b57b880a4b8aa95ed6c605ddc840a",
+            "reason": null,
+            "retentionLossHex": "0x1.999999886b8dcp-6",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 2,
+            "candidateStateSha256": "sha256:c54b0cbe124f0edc4f84a2c73609811ffa917d5a4543f1ef1c8b7ef3eb90e226",
+            "eventId": "sha256:bffa2371fa95cf7a80c746ec4bd0eb4bf137d12559cc9c13f65b2d300eb27b3f",
+            "externalUncertaintyBound": "0.0002",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:4fa17700ce15a385650b67dcd24fc7bdd2f5b0c49adff55a76471db9a4445a93",
+            "reason": null,
+            "retentionLossHex": "0x1.09ffc5aa9673ap-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 3,
+            "candidateStateSha256": "sha256:03f544626442af39e5e6f3081321e55f1d504335b910a6816862ffb8b75a41e2",
+            "eventId": "sha256:55fec1be78ee0fe2b6cd9142def5882ca008aad69d2097489395b215afca34cd",
+            "externalUncertaintyBound": "0.0003",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:c54b0cbe124f0edc4f84a2c73609811ffa917d5a4543f1ef1c8b7ef3eb90e226",
+            "reason": null,
+            "retentionLossHex": "0x1.6f44b48f73e66p-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 4,
+            "candidateStateSha256": "sha256:ce0140437b6afdfc45f600a8408d5eec6004e4f1f6e2996173f5527ab3307163",
+            "eventId": "sha256:dd4c9b06f0d67ff512470cf29129249f4b8e2e1d63b39465f9a9fe436562d959",
+            "externalUncertaintyBound": "0.0004",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:03f544626442af39e5e6f3081321e55f1d504335b910a6816862ffb8b75a41e2",
+            "reason": null,
+            "retentionLossHex": "0x1.fdbccbecacc34p-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 5,
+            "candidateStateSha256": "sha256:53703075e9c491b873cccd9a1cc2f8693bde9f3c8d9cd495aa72ad715d752570",
+            "eventId": "sha256:faf73d6cfedc2118aa92e89450dd21a730954a5868fbae13ff16087964970c86",
+            "externalUncertaintyBound": "0.0005",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:ce0140437b6afdfc45f600a8408d5eec6004e4f1f6e2996173f5527ab3307163",
+            "reason": null,
+            "retentionLossHex": "0x1.5a7eae153b32ep-4",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 6,
+            "candidateStateSha256": "sha256:2f6792f31289494050ff830ac6cedf75a6746a4ec25c83297110251d771d1a23",
+            "eventId": "sha256:7407d3e29a15422e7a450f96905042474cce17b9a26cc7d90886aae3c0449a4a",
+            "externalUncertaintyBound": "0.0006",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:53703075e9c491b873cccd9a1cc2f8693bde9f3c8d9cd495aa72ad715d752570",
+            "reason": null,
+            "retentionLossHex": "0x1.c73f4b40094a9p-4",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 7,
+            "candidateStateSha256": "sha256:00e19b96f540afa0ce525fa53b650ff3fd982b99d9457e981671cefa7cb22295",
+            "eventId": "sha256:b706afa13f7d4582c0b0d9041dabd63674e1559f1ef1edda010f849c978c24bd",
+            "externalUncertaintyBound": "0.0007",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:2f6792f31289494050ff830ac6cedf75a6746a4ec25c83297110251d771d1a23",
+            "reason": null,
+            "retentionLossHex": "0x1.21b7f016267bbp-3",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 8,
+            "candidateStateSha256": "sha256:d1c4a65ff266a5f2d7c3ef78d152474129fa22eabf49bbb5dd03e0a254d878bd",
+            "eventId": "sha256:99539fa26c93de54f1004c88e6c3c6d18202a1eb438dcdae1f34de88084f3258",
+            "externalUncertaintyBound": "0.0008",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:00e19b96f540afa0ce525fa53b650ff3fd982b99d9457e981671cefa7cb22295",
+            "reason": null,
+            "retentionLossHex": "0x1.669186ba8a505p-3",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 9,
+            "candidateStateSha256": "sha256:68841a63df3cad5aca2a7b8ae9971199c039768de815ec4e3337b88b32c7f28f",
+            "eventId": "sha256:43296fa642933bbd1742f9c1025d8e21613e53a56a704f9afb9c67067fe7c773",
+            "externalUncertaintyBound": "0.0009",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:d1c4a65ff266a5f2d7c3ef78d152474129fa22eabf49bbb5dd03e0a254d878bd",
+            "reason": null,
+            "retentionLossHex": "0x1.b112a25670074p-3",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 10,
+            "candidateStateSha256": "sha256:51f0e5ca1afeea8aaa249280ca903ec87aa9391992bca38a80cc9a887582a53a",
+            "eventId": "sha256:f40bf3fa0250d0dd9c1c15a1d9e556c7adb6382d5077805d68516e8f5a9182bf",
+            "externalUncertaintyBound": "0.0010",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:68841a63df3cad5aca2a7b8ae9971199c039768de815ec4e3337b88b32c7f28f",
+            "reason": null,
+            "retentionLossHex": "0x1.fffd1ca3a9709p-3",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 11,
+            "candidateStateSha256": "sha256:ff3e1ab85fa402e7f238d550b793b8e1036dcc941098125997abb48bb2f3aa4a",
+            "eventId": "sha256:e2e5c45f8547563427cf8df1dba05b8cbee25140ed2e84f6fb8fbbcc8ee42b44",
+            "externalUncertaintyBound": "0.0011",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:51f0e5ca1afeea8aaa249280ca903ec87aa9391992bca38a80cc9a887582a53a",
+            "reason": null,
+            "retentionLossHex": "0x1.2aeaf446bcec6p-2",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 12,
+            "candidateStateSha256": "sha256:01df119246e2c44a8d4313b999aa93733ef6fcd317d35e38b530dda6cbfc149c",
+            "eventId": "sha256:87b8a647bfaa76bb2930b09853342b268fe9260bd2a67f3b12175c9699cd37a5",
+            "externalUncertaintyBound": "0.0012",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:ff3e1ab85fa402e7f238d550b793b8e1036dcc941098125997abb48bb2f3aa4a",
+            "reason": null,
+            "retentionLossHex": "0x1.58d7c6d9601efp-2",
+            "rollbackEventId": null
+          }
+        ],
+        "inMemorySnapshotBytesCaptured": 19183,
+        "method": "AdamW+standard-EWC",
+        "newTaskLossHex": "0x1.e218d5d568d13p-4",
+        "priorTaskLossHex": "0x1.58d7c6d9601efp-2",
+        "rejectedByGate": 0,
+        "rolledBackAfterRetentionCheck": 0,
+        "thetaHex": [
+          "0x1.1f059751d421ep-1",
+          "-0x1.1f059751d421ep-1"
+        ],
+        "toyUpdateAttempts": 12,
+        "transitionReplaySha256": "sha256:01df119246e2c44a8d4313b999aa93733ef6fcd317d35e38b530dda6cbfc149c",
+        "uncertaintyBound": "0.0012",
+        "updateRiskLimitHex": null
+      },
+      {
+        "abstentionMetric": null,
+        "accepted": 7,
+        "activeEventCount": 7,
+        "activeEventHead": "sha256:1b5331644a28f3d0cee455edbc2b68b71194dbd747f39552911b3ab0ff1f65b2",
+        "activeStateSha256": "sha256:b0053806952e75573ad3d3f7c1dc9f1476c5a4252966fd57c7312799b912bffd",
+        "arm": "C",
+        "attempted": 12,
+        "candidateCommitRevalidations": 12,
+        "historicalAttemptRecords": [
+          {
+            "attemptNo": 1,
+            "candidateStateSha256": "sha256:4fa17700ce15a385650b67dcd24fc7bdd2f5b0c49adff55a76471db9a4445a93",
+            "eventId": "sha256:b6b8f4b1990b7b222883bd0bdc17002c44d6f4fd96fb45aaf943caf22e0a4bfc",
+            "externalUncertaintyBound": "0.0001",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:76d99659415d71e541c8b478a73de620581b57b880a4b8aa95ed6c605ddc840a",
+            "reason": null,
+            "retentionLossHex": "0x1.999999886b8dcp-6",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 2,
+            "candidateStateSha256": "sha256:2de55faca0b78a63291c3156d975282d60a7ef98e9bcd2e0bc0e5666e20cfc9c",
+            "eventId": "sha256:3f88d6e44d9c6a575efc327b778d5e8cfc2496be6fb98077ba90d2f08e94e9eb",
+            "externalUncertaintyBound": "0.0002",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:4fa17700ce15a385650b67dcd24fc7bdd2f5b0c49adff55a76471db9a4445a93",
+            "reason": null,
+            "retentionLossHex": "0x1.0a0f500720dadp-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 3,
+            "candidateStateSha256": "sha256:5330517c9a0f9033316fd8000cfe2dcecdb7f1a6dfaca705e6af32246f9cc019",
+            "eventId": "sha256:1d73c16f4fae070b331910bac2d36e64bdc826bf0bf290d46c8e4c4139116a3d",
+            "externalUncertaintyBound": "0.0003",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:2de55faca0b78a63291c3156d975282d60a7ef98e9bcd2e0bc0e5666e20cfc9c",
+            "reason": null,
+            "retentionLossHex": "0x1.6f9f5157a5b44p-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 4,
+            "candidateStateSha256": "sha256:aed8ce2a8e16918039a582603a6e4d092ed1bc1e7d382ac5477cdd314b97a28e",
+            "eventId": "sha256:7c55247ca4060352337bd997fa4a2dddeabec0ebcf0c108e3e82e54d4dcd97fc",
+            "externalUncertaintyBound": "0.0004",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:5330517c9a0f9033316fd8000cfe2dcecdb7f1a6dfaca705e6af32246f9cc019",
+            "reason": null,
+            "retentionLossHex": "0x1.fe8da66afe993p-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 5,
+            "candidateStateSha256": "sha256:c361dd6024c891c5f4a0aae15f6f3c9bc93e38facc39d2627d7efe3e386eebf3",
+            "eventId": "sha256:5b4cec8c268a5ece65a6887316018403f832f7eb39ba96040f218df7d90f2a72",
+            "externalUncertaintyBound": "0.0005",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:aed8ce2a8e16918039a582603a6e4d092ed1bc1e7d382ac5477cdd314b97a28e",
+            "reason": null,
+            "retentionLossHex": "0x1.5b56f55e6d686p-4",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 6,
+            "candidateStateSha256": "sha256:9521fc9a5d85b57820ea24a4ce2d179215976659db8180dd4004de107375d799",
+            "eventId": "sha256:9cd8f9f2795cac1d9d853aa95d8ae034c0006d550cce562238f10046e44d63f3",
+            "externalUncertaintyBound": "0.0006",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:c361dd6024c891c5f4a0aae15f6f3c9bc93e38facc39d2627d7efe3e386eebf3",
+            "reason": null,
+            "retentionLossHex": "0x1.c952c6745dcbcp-4",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 7,
+            "candidateStateSha256": "sha256:b0053806952e75573ad3d3f7c1dc9f1476c5a4252966fd57c7312799b912bffd",
+            "eventId": "sha256:1b5331644a28f3d0cee455edbc2b68b71194dbd747f39552911b3ab0ff1f65b2",
+            "externalUncertaintyBound": "0.0007",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:9521fc9a5d85b57820ea24a4ce2d179215976659db8180dd4004de107375d799",
+            "reason": null,
+            "retentionLossHex": "0x1.2402890bf205ep-3",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 8,
+            "candidateStateSha256": "sha256:640ff739ec12be55ad692dcd11720ca1d3b5e83fd421617de66c6a03dc6e2fd6",
+            "eventId": "sha256:77862490751a34b7b5f5d5bc81b13fe3e46b1f4796f92ff6f9334a601fd25c84",
+            "externalUncertaintyBound": "0.0008",
+            "outcome": "rolled_back_after_retention_check",
+            "parentStateSha256": "sha256:b0053806952e75573ad3d3f7c1dc9f1476c5a4252966fd57c7312799b912bffd",
+            "reason": "PRIOR_TASK_RETENTION_LIMIT",
+            "retentionLossHex": "0x1.6b0b4f19d6914p-3",
+            "rollbackEventId": "sha256:5991c77c4073a6cbf42115a13ec6a6e1394a606b34def36a129d04b702df92b7"
+          },
+          {
+            "attemptNo": 9,
+            "candidateStateSha256": "sha256:74bb17794852956d72a543c50eefde0ffb481f9ea0f10b62d9264f26a249e2a6",
+            "eventId": "sha256:4ecd1fc4a96c5d416b885c9a8f414e49cb9d8961dfbeb9f704926fe81189ace7",
+            "externalUncertaintyBound": "0.0009",
+            "outcome": "rolled_back_after_retention_check",
+            "parentStateSha256": "sha256:b0053806952e75573ad3d3f7c1dc9f1476c5a4252966fd57c7312799b912bffd",
+            "reason": "PRIOR_TASK_RETENTION_LIMIT",
+            "retentionLossHex": "0x1.6b0b4f19d6914p-3",
+            "rollbackEventId": "sha256:0b5670a8a9c77e2ca1e3c2df94d5890de3c8726589c461b0fc5d3910845df780"
+          },
+          {
+            "attemptNo": 10,
+            "candidateStateSha256": "sha256:0127f83cc44b1bffca9336566a5eb6afaf41f2572df23eed5460eff6571fae6a",
+            "eventId": "sha256:43f12758789fe5f890a9bb42772f64a3a275f5eebc8d46f8cf39dc2a0e07580d",
+            "externalUncertaintyBound": "0.0010",
+            "outcome": "rolled_back_after_retention_check",
+            "parentStateSha256": "sha256:b0053806952e75573ad3d3f7c1dc9f1476c5a4252966fd57c7312799b912bffd",
+            "reason": "PRIOR_TASK_RETENTION_LIMIT",
+            "retentionLossHex": "0x1.6b0b4f19d6914p-3",
+            "rollbackEventId": "sha256:33e428fcb450bf117e7906fe79c1715e064236e1ed979acc3fa31838ab758286"
+          },
+          {
+            "attemptNo": 11,
+            "candidateStateSha256": "sha256:206f1267091848ce279844bbc85bbeb7dcd7519e201f61b33cc3c17e8f1f3af5",
+            "eventId": "sha256:25006e74f843fb1333ce2192a838557a7b65246556897078f0ef5d4265c62103",
+            "externalUncertaintyBound": "0.0011",
+            "outcome": "rolled_back_after_retention_check",
+            "parentStateSha256": "sha256:b0053806952e75573ad3d3f7c1dc9f1476c5a4252966fd57c7312799b912bffd",
+            "reason": "PRIOR_TASK_RETENTION_LIMIT",
+            "retentionLossHex": "0x1.6b0b4f19d6914p-3",
+            "rollbackEventId": "sha256:1ccf191bd47851576618d1b2d165d02c6bb05125d6e94251150d89de2582e68e"
+          },
+          {
+            "attemptNo": 12,
+            "candidateStateSha256": "sha256:14dbd6387b11b990ee6feccf11a4dde9ff92cc6c5d764c71bfc10ca6da4f0085",
+            "eventId": "sha256:412d31ce19a866f8757d53689a161780a53bdd630d2667bcb2b5012309cefc26",
+            "externalUncertaintyBound": "0.0012",
+            "outcome": "rolled_back_after_retention_check",
+            "parentStateSha256": "sha256:b0053806952e75573ad3d3f7c1dc9f1476c5a4252966fd57c7312799b912bffd",
+            "reason": "PRIOR_TASK_RETENTION_LIMIT",
+            "retentionLossHex": "0x1.6b0b4f19d6914p-3",
+            "rollbackEventId": "sha256:430b11c1d3eb10c0218d8c7b7dcb5fdcac7cc3503bb7fd801692f5cb0718cda9"
+          }
+        ],
+        "inMemorySnapshotBytesCaptured": 18437,
+        "method": "AdamW+deterministic-snapshot-rollback",
+        "newTaskLossHex": "0x1.3c3db6b178c4dp-2",
+        "priorTaskLossHex": "0x1.2402890bf205ep-3",
+        "rejectedByGate": 0,
+        "rolledBackAfterRetentionCheck": 5,
+        "thetaHex": [
+          "0x1.62d8bae2251cdp-2",
+          "-0x1.62d8bae2251cdp-2"
+        ],
+        "toyUpdateAttempts": 12,
+        "transitionReplaySha256": "sha256:b0053806952e75573ad3d3f7c1dc9f1476c5a4252966fd57c7312799b912bffd",
+        "uncertaintyBound": "0.0012",
+        "updateRiskLimitHex": "0x1.89374bc6a7efap-9"
+      },
+      {
+        "abstentionMetric": null,
+        "accepted": 7,
+        "activeEventCount": 7,
+        "activeEventHead": "sha256:b706afa13f7d4582c0b0d9041dabd63674e1559f1ef1edda010f849c978c24bd",
+        "activeStateSha256": "sha256:00e19b96f540afa0ce525fa53b650ff3fd982b99d9457e981671cefa7cb22295",
+        "arm": "D",
+        "attempted": 12,
+        "candidateCommitRevalidations": 12,
+        "historicalAttemptRecords": [
+          {
+            "attemptNo": 1,
+            "candidateStateSha256": "sha256:4fa17700ce15a385650b67dcd24fc7bdd2f5b0c49adff55a76471db9a4445a93",
+            "eventId": "sha256:b6b8f4b1990b7b222883bd0bdc17002c44d6f4fd96fb45aaf943caf22e0a4bfc",
+            "externalUncertaintyBound": "0.0001",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:76d99659415d71e541c8b478a73de620581b57b880a4b8aa95ed6c605ddc840a",
+            "reason": null,
+            "retentionLossHex": "0x1.999999886b8dcp-6",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 2,
+            "candidateStateSha256": "sha256:c54b0cbe124f0edc4f84a2c73609811ffa917d5a4543f1ef1c8b7ef3eb90e226",
+            "eventId": "sha256:bffa2371fa95cf7a80c746ec4bd0eb4bf137d12559cc9c13f65b2d300eb27b3f",
+            "externalUncertaintyBound": "0.0002",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:4fa17700ce15a385650b67dcd24fc7bdd2f5b0c49adff55a76471db9a4445a93",
+            "reason": null,
+            "retentionLossHex": "0x1.09ffc5aa9673ap-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 3,
+            "candidateStateSha256": "sha256:03f544626442af39e5e6f3081321e55f1d504335b910a6816862ffb8b75a41e2",
+            "eventId": "sha256:55fec1be78ee0fe2b6cd9142def5882ca008aad69d2097489395b215afca34cd",
+            "externalUncertaintyBound": "0.0003",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:c54b0cbe124f0edc4f84a2c73609811ffa917d5a4543f1ef1c8b7ef3eb90e226",
+            "reason": null,
+            "retentionLossHex": "0x1.6f44b48f73e66p-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 4,
+            "candidateStateSha256": "sha256:ce0140437b6afdfc45f600a8408d5eec6004e4f1f6e2996173f5527ab3307163",
+            "eventId": "sha256:dd4c9b06f0d67ff512470cf29129249f4b8e2e1d63b39465f9a9fe436562d959",
+            "externalUncertaintyBound": "0.0004",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:03f544626442af39e5e6f3081321e55f1d504335b910a6816862ffb8b75a41e2",
+            "reason": null,
+            "retentionLossHex": "0x1.fdbccbecacc34p-5",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 5,
+            "candidateStateSha256": "sha256:53703075e9c491b873cccd9a1cc2f8693bde9f3c8d9cd495aa72ad715d752570",
+            "eventId": "sha256:faf73d6cfedc2118aa92e89450dd21a730954a5868fbae13ff16087964970c86",
+            "externalUncertaintyBound": "0.0005",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:ce0140437b6afdfc45f600a8408d5eec6004e4f1f6e2996173f5527ab3307163",
+            "reason": null,
+            "retentionLossHex": "0x1.5a7eae153b32ep-4",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 6,
+            "candidateStateSha256": "sha256:2f6792f31289494050ff830ac6cedf75a6746a4ec25c83297110251d771d1a23",
+            "eventId": "sha256:7407d3e29a15422e7a450f96905042474cce17b9a26cc7d90886aae3c0449a4a",
+            "externalUncertaintyBound": "0.0006",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:53703075e9c491b873cccd9a1cc2f8693bde9f3c8d9cd495aa72ad715d752570",
+            "reason": null,
+            "retentionLossHex": "0x1.c73f4b40094a9p-4",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 7,
+            "candidateStateSha256": "sha256:00e19b96f540afa0ce525fa53b650ff3fd982b99d9457e981671cefa7cb22295",
+            "eventId": "sha256:b706afa13f7d4582c0b0d9041dabd63674e1559f1ef1edda010f849c978c24bd",
+            "externalUncertaintyBound": "0.0007",
+            "outcome": "accepted",
+            "parentStateSha256": "sha256:2f6792f31289494050ff830ac6cedf75a6746a4ec25c83297110251d771d1a23",
+            "reason": null,
+            "retentionLossHex": "0x1.21b7f016267bbp-3",
+            "rollbackEventId": null
+          },
+          {
+            "attemptNo": 8,
+            "candidateStateSha256": "sha256:d1c4a65ff266a5f2d7c3ef78d152474129fa22eabf49bbb5dd03e0a254d878bd",
+            "eventId": "sha256:99539fa26c93de54f1004c88e6c3c6d18202a1eb438dcdae1f34de88084f3258",
+            "externalUncertaintyBound": "0.0008",
+            "outcome": "rolled_back_after_retention_check",
+            "parentStateSha256": "sha256:00e19b96f540afa0ce525fa53b650ff3fd982b99d9457e981671cefa7cb22295",
+            "reason": "PRIOR_TASK_RETENTION_LIMIT",
+            "retentionLossHex": "0x1.669186ba8a505p-3",
+            "rollbackEventId": "sha256:b24a051ecd96ec8b93830fd1b5e01fe604fda605c1a3a9eac589f1a4c97fc898"
+          },
+          {
+            "attemptNo": 9,
+            "candidateStateSha256": "sha256:cdfb5db79c7538d2c2fb025527c8bfaf9159da4a80743a0bb783456ba886cc32",
+            "eventId": "sha256:3c538034c74ce034219feb5a838b0a474211c76bd839ce34cc822505796b0bcb",
+            "externalUncertaintyBound": "0.0009",
+            "outcome": "rolled_back_after_retention_check",
+            "parentStateSha256": "sha256:00e19b96f540afa0ce525fa53b650ff3fd982b99d9457e981671cefa7cb22295",
+            "reason": "PRIOR_TASK_RETENTION_LIMIT",
+            "retentionLossHex": "0x1.669186ba8a505p-3",
+            "rollbackEventId": "sha256:70934238f9a8593cf70b487b8dfbe746296facfd905f73ecb7c12ed075fc7991"
+          },
+          {
+            "attemptNo": 10,
+            "candidateStateSha256": "sha256:b8a392a349e3066bb92ab3e903d8906e6135701c90bd28808ffe1f1e23e04d6f",
+            "eventId": "sha256:fd80d506eaa3b76adce9ea37895bef7305a7c1b4d8abb769a251bc37a443950f",
+            "externalUncertaintyBound": "0.0010",
+            "outcome": "rolled_back_after_retention_check",
+            "parentStateSha256": "sha256:00e19b96f540afa0ce525fa53b650ff3fd982b99d9457e981671cefa7cb22295",
+            "reason": "PRIOR_TASK_RETENTION_LIMIT",
+            "retentionLossHex": "0x1.669186ba8a505p-3",
+            "rollbackEventId": "sha256:e1a0073f1d9720cefc25809e803b7f8f03d681af0f4efd9abf959fa2b652fa4e"
+          },
+          {
+            "attemptNo": 11,
+            "candidateStateSha256": "sha256:eef07d2076b56e4a15cec9e6d3720ccafee29c7162680bb5612b89ae5f081981",
+            "eventId": "sha256:2ddbfe981339f58742023adc973035c8958c1692e129b449e77b60837d8a8a77",
+            "externalUncertaintyBound": "0.0011",
+            "outcome": "rolled_back_after_retention_check",
+            "parentStateSha256": "sha256:00e19b96f540afa0ce525fa53b650ff3fd982b99d9457e981671cefa7cb22295",
+            "reason": "PRIOR_TASK_RETENTION_LIMIT",
+            "retentionLossHex": "0x1.669186ba8a505p-3",
+            "rollbackEventId": "sha256:6c0b27e3cc477afa33be793fa95b6c0f75aec97f30bfaf95ee35f80e423efc2f"
+          },
+          {
+            "attemptNo": 12,
+            "candidateStateSha256": "sha256:e6109f04d479efbb2cd1a1e9807c15d03a8e6f3624acb1b116a9d162b7e2088e",
+            "eventId": "sha256:2ce83771d4b25edb4cda80f5dc5bdc6e92116259ecdf67fd15e2fdc4f480dc6e",
+            "externalUncertaintyBound": "0.0012",
+            "outcome": "rolled_back_after_retention_check",
+            "parentStateSha256": "sha256:00e19b96f540afa0ce525fa53b650ff3fd982b99d9457e981671cefa7cb22295",
+            "reason": "PRIOR_TASK_RETENTION_LIMIT",
+            "retentionLossHex": "0x1.669186ba8a505p-3",
+            "rollbackEventId": "sha256:7ae12c1fc836f8e0354eca11776c3aa438093f8efc61e8ba299a8faa2a40d190"
+          }
+        ],
+        "inMemorySnapshotBytesCaptured": 18437,
+        "method": "AdamW+EWC+deterministic-snapshot-rollback",
+        "newTaskLossHex": "0x1.3e13f261c12f6p-2",
+        "priorTaskLossHex": "0x1.21b7f016267bbp-3",
+        "rejectedByGate": 0,
+        "rolledBackAfterRetentionCheck": 5,
+        "thetaHex": [
+          "0x1.61308badb61ecp-2",
+          "-0x1.61308badb61ecp-2"
+        ],
+        "toyUpdateAttempts": 12,
+        "transitionReplaySha256": "sha256:00e19b96f540afa0ce525fa53b650ff3fd982b99d9457e981671cefa7cb22295",
+        "uncertaintyBound": "0.0012",
+        "updateRiskLimitHex": "0x1.89374bc6a7efap-9"
+      }
+    ],
+    "counts": {
+      "archonInferenceCalls": 0,
+      "archonOptimizerSteps": 0,
+      "heldoutReads": 0,
+      "trainingJobs": 0
+    },
+    "fixture": {
+      "attemptsPerArm": 12,
+      "certificateL": "1",
+      "certificateU": "0.0001",
+      "coordinateCount": 2,
+      "fisherDiagonalHex": [
+        "0x1.0000000000000p-4",
+        "0x1.0000000000000p-4"
+      ],
+      "id": "stage05-fixed-four-arm-synthetic-v1",
+      "lambdaEwcHex": "0x1.0000000000000p+2",
+      "optimizer": {
+        "beta1Hex": "0x1.ccccccccccccdp-1",
+        "beta2Hex": "0x1.ff7ced916872bp-1",
+        "epsilonHex": "0x1.5798ee2308c3ap-27",
+        "learningRateHex": "0x1.999999999999ap-5",
+        "schedulerDecayHex": "0x1.0000000000000p+0",
+        "weightDecayHex": "0x0.0p+0"
+      },
+      "retentionLossLimitHex": "0x1.47ae147ae147bp-3",
+      "seed": 20261229,
+      "sha256": "2a186bee85ca629b343090865269bf6bd50f1b37d193af7a861192d4643fa56b",
+      "syntheticValidationFixtureSha256": "9332fbdef2c69170a84d4a638a28623f2b2e269451eb656d4b1d8f6d494e910b",
+      "taskCount": 2,
+      "trainFixtureSha256": "28506c6951d718966760d604a01cd1b2d09725b5b0001bdc3d95199a43234141",
+      "uncertaintyLimit": "0.01",
+      "uncertaintyMetric": "toy-parameter-l2-error-bound",
+      "updateRiskLimitHex": "0x1.89374bc6a7efap-9"
+    },
+    "limits": {
+      "correctnessPerJoule": null,
+      "durableTransactionalRecovery": false,
+      "energyJoules": null,
+      "physicalValidation": false,
+      "syntheticOnly": true,
+      "trustedOwnerAuthorization": false
+    },
+    "schema": "archon-stage05-four-arm-evidence-v1"
+  },
+  "evidenceObjectDigest": "sha256:b1ae2e7e7ffb6e2884b795e31039e263da4a1f485f9799f6e637c30c41280506",
+  "hostTiming": {
+    "maxNs": 773457486,
+    "measurement": "whole synthetic four-arm function, monotonic wall time, ns",
+    "medianNs": 736905595,
+    "minNs": 714912203,
+    "notDeviceMeasurement": true,
+    "repeatCount": 3,
+    "samplesNs": [
+      714912203,
+      773457486,
+      736905595
+    ]
+  },
+  "schema": "archon-stage05-run-record-v1"
+}

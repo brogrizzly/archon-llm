@@ -1,0 +1,77 @@
+{
+  "schema": "archon-stage05-evidence-manifest-v1",
+  "recordDate": "2026-12-29",
+  "status": "SYNTHETIC_REFERENCE_ONLY",
+  "branch": "research/2026-12-29-stage-05-ewc-rollback",
+  "base": {
+    "researchCheckpoint": "bc68ea37fede6cd99c2a47e93d788b69afc6ac29",
+    "remoteMainAtStart": "6c023c3fbbd3a05612ca4f32007401437a6b2b96",
+    "localPreservationCheckpoint": "98bc1df0c81145e8d19459bd6b7b538c0db6a4cb"
+  },
+  "implementationCommits": [
+    "d4fed5c5c0b362e99bbc1dec910f69c101178425",
+    "176019621450ccabb6344a6fa0aa5e307931d9d5"
+  ],
+  "source": {
+    "path": "archon/stage05_ewc_rollback.py",
+    "sha256": "3080fed3101f559269622121bf2671eb6e256336ea10c796de827df01e657d87"
+  },
+  "tests": {
+    "path": "archon/tests/test_stage05_ewc_rollback.py",
+    "sha256": "f646a748985eb9876ba4f2e60932eecc490376649f5378a114e2234c41c1f3c0",
+    "targetedTestMethodsPassed": 19,
+    "priorReferenceTestMethodsPassed": 14,
+    "commands": [
+      "./.pythonlibs/bin/python -m py_compile archon/stage05_ewc_rollback.py archon/tests/test_stage05_ewc_rollback.py",
+      "./.pythonlibs/bin/python -m unittest archon.tests.test_stage05_ewc_rollback -v",
+      "./.pythonlibs/bin/python -m unittest archon.tests.test_stage05_uncertainty_reference -v"
+    ]
+  },
+  "experiment": {
+    "fixtureId": "stage05-fixed-four-arm-synthetic-v1",
+    "fixtureSha256": "2a186bee85ca629b343090865269bf6bd50f1b37d193af7a861192d4643fa56b",
+    "trainingFixtureSha256": "28506c6951d718966760d604a01cd1b2d09725b5b0001bdc3d95199a43234141",
+    "syntheticValidationFixtureSha256": "9332fbdef2c69170a84d4a638a28623f2b2e269451eb656d4b1d8f6d494e910b",
+    "seed": 20261229,
+    "arms": 4,
+    "attemptsPerArm": 12,
+    "toyCandidatesAttempted": 48,
+    "retainedUpdates": 38,
+    "rolledBackCandidates": 10,
+    "gateRejectedCandidates": 0,
+    "archonOptimizerSteps": 0,
+    "archonInferenceCalls": 0,
+    "archonHeldoutReads": 0,
+    "archonTrainingOrExport": false
+  },
+  "result": {
+    "path": "docs/research/artifacts/2026-12-29-stage05-ewc-rollback/four-arm-results.json",
+    "fileSha256": "990b6764f32b8cd7d7e8a006749f6d1e923674f9c65cb877f9c62a8af24b24fa",
+    "canonicalEvidenceObjectDigest": "sha256:b1ae2e7e7ffb6e2884b795e31039e263da4a1f485f9799f6e637c30c41280506",
+    "energyJoules": null,
+    "correctnessPerJoule": null,
+    "physicalValidation": false
+  },
+  "protectedInputs": {
+    "count": 217,
+    "manifestPath": "docs/research/artifacts/2026-12-29-stage05-ewc-rollback/protected-inputs.sha256",
+    "manifestSha256": "4a0821dc92835fc461d5b026abc0c58a025c4313dc227f7bc31b7a8b343c3f73",
+    "aggregateBeforeAfterSha256": "4a0821dc92835fc461d5b026abc0c58a025c4313dc227f7bc31b7a8b343c3f73",
+    "unchanged": true,
+    "researchAddendumSha256": "cffe6c218918c3fb13f73bdf872df53ecb5e19d8600d9663faca3aec92d47df6"
+  },
+  "managedEnvironment": {
+    "websiteOnlyWorkflow": "started independently; static tests and portal build completed with warnings; no model workflow started",
+    "deploymentLog": "startup healthchecks returned 500 for / and /api; /api/healthz later returned 200",
+    "deploymentTriggerAttribution": "unknown from available logs",
+    "deploymentOrPublishInitiatedByImplementation": false,
+    "branchPushAndDraftPr": "paused after unexpected managed workflow/deployment-log activity"
+  },
+  "limitations": [
+    "Synthetic in-memory authority is not trusted owner authentication.",
+    "Rollback is not durable crash recovery.",
+    "One fixed seed and two-coordinate toy fixtures do not establish model effects.",
+    "Fisher and uncertainty inputs are synthetic assumptions, not certified bounds.",
+    "Physical device, battery, thermal, and joule measurements are unknown."
+  ]
+}
