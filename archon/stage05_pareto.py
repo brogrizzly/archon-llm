@@ -16,6 +16,9 @@ class Candidate:
     new_loss: float
     energy_joules: Optional[float] = None
     peak_memory_mib: Optional[float] = None
+    resource_scope: Optional[str] = None
+    uncertainty_bound: Optional[float] = None
+    fisher_risk: Optional[float] = None
     prior_exact_acc: Optional[float] = None
     appropriate_abstention: Optional[float] = None
     answerable_coverage: Optional[float] = None
@@ -29,6 +32,9 @@ class Policy:
     mode: str = "2d"  # provisional loss-only frontier; "4d" requires both telemetry values
     max_energy_joules: Optional[float] = None
     max_memory_mib: Optional[float] = None
+    max_uncertainty_bound: Optional[float] = None
+    max_fisher_risk: Optional[float] = None
+    resource_scope: Optional[str] = None
     min_prior_acc: Optional[float] = None
     min_appropriate_abstention: Optional[float] = None
     min_answerable_coverage: Optional[float] = None
@@ -56,15 +62,26 @@ def _text(value):
 
 
 def _policy(policy):
-    if type(policy) is not Policy or not _text(policy.scope) or policy.mode not in ("2d", "4d"):
+    if (type(policy) is not Policy or not _text(policy.scope)
+            or type(policy.mode) is not str or policy.mode not in ("2d", "4d")):
         raise ValueError("Invalid policy")
+    if policy.resource_scope is not None and not _text(policy.resource_scope):
+        raise ValueError("Invalid resource scope")
     if not _number(policy.retention_limit):
         raise ValueError("Invalid retention limit")
-    for field in ("max_energy_joules", "max_memory_mib", "min_prior_acc",
+    for field in ("max_energy_joules", "max_memory_mib", "max_uncertainty_bound",
+                  "max_fisher_risk", "min_prior_acc",
                   "min_appropriate_abstention", "min_answerable_coverage", "min_new_acc"):
         val = getattr(policy, field)
         if val is not None and not _number(val, rate=field.startswith("min_")):
             raise ValueError("Invalid threshold: " + field)
+    needs_resource_scope = (
+        policy.mode == "4d"
+        or policy.max_energy_joules is not None
+        or policy.max_memory_mib is not None
+    )
+    if needs_resource_scope and policy.resource_scope is None:
+        raise ValueError("Resource gates require a comparable resource scope")
     # A competence-aware abstention gate must also require nonzero answerable
     # coverage and actual answer correctness, not merely rejection of prompts.
     if policy.min_appropriate_abstention is not None:
@@ -76,9 +93,12 @@ def _policy(policy):
 def _candidate_reason(c, p):
     if c.scope != p.scope:
         return "incompatible-comparison-scope"
+    if c.resource_scope is not None and not _text(c.resource_scope):
+        return "invalid-resource-scope"
     if not _number(c.prior_loss) or not _number(c.new_loss):
         return "invalid-loss"
-    for field in ("energy_joules", "peak_memory_mib", "prior_exact_acc",
+    for field in ("energy_joules", "peak_memory_mib", "uncertainty_bound",
+                  "fisher_risk", "prior_exact_acc",
                   "appropriate_abstention", "answerable_coverage", "new_exact_acc"):
         val = getattr(c, field)
         if val is not None and not _number(val, rate=field not in ("energy_joules", "peak_memory_mib")):
@@ -90,6 +110,8 @@ def _candidate_reason(c, p):
     for field, limit, direction in (
         ("energy_joules", p.max_energy_joules, "max"),
         ("peak_memory_mib", p.max_memory_mib, "max"),
+        ("uncertainty_bound", p.max_uncertainty_bound, "max"),
+        ("fisher_risk", p.max_fisher_risk, "max"),
         ("prior_exact_acc", p.min_prior_acc, "min"),
         ("appropriate_abstention", p.min_appropriate_abstention, "min"),
         ("answerable_coverage", p.min_answerable_coverage, "min"),
@@ -99,6 +121,16 @@ def _candidate_reason(c, p):
         if limit is not None and (val is None or
             (val > limit if direction == "max" else val < limit)):
             return "gate-" + field
+    needs_resource_scope = (
+        p.mode == "4d"
+        or p.max_energy_joules is not None
+        or p.max_memory_mib is not None
+    )
+    if needs_resource_scope:
+        if c.resource_scope is None:
+            return "missing-resource-scope"
+        if c.resource_scope != p.resource_scope:
+            return "incompatible-resource-scope"
     return None
 
 
@@ -120,15 +152,13 @@ def select(candidates: Sequence[Candidate], policy: Policy) -> Result:
     Loss-only 2D intentionally ignores resource values as ranking objectives.
     """
     _policy(policy)
-    eligible, rejected, seen = [], [], {}
+    eligible, rejected, seen = [], [], set()
     for c in candidates:
         if type(c) is not Candidate or not _text(c.id) or not _text(c.scope):
             raise ValueError("Invalid candidate identity")
         if c.id in seen:
-            if c != seen[c.id]:
-                raise ValueError("Conflicting duplicate candidate id")
-            continue
-        seen[c.id] = c
+            raise ValueError("Duplicate candidate id")
+        seen.add(c.id)
         reason = _candidate_reason(c, policy)
         if reason:
             rejected.append((c.id, reason))
