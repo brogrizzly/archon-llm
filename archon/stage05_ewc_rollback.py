@@ -154,6 +154,16 @@ def _valid_uint64(value: Any, label: str) -> int:
     return value
 
 
+def _uint64_hex(value: Any, label: str) -> str:
+    return f"{_valid_uint64(value, label):016x}"
+
+
+def _parse_uint64_hex(value: Any, label: str) -> int:
+    if type(value) is not str or not re.fullmatch(r"[0-9a-f]{16}", value):
+        raise LabError(f"{label} must be 16 lowercase hexadecimal digits")
+    return int(value, 16)
+
+
 def _valid_sha(value: Any, label: str) -> str:
     if type(value) is not str or not _SHA256.fullmatch(value):
         raise LabError(f"{label} must be a lowercase SHA-256 hex string")
@@ -179,6 +189,15 @@ class AdamWConfig:
     scheduler_decay: float = 1.0
 
     def record(self) -> dict[str, str]:
+        raw_numbers = (
+            self.learning_rate, self.beta1, self.beta2, self.epsilon,
+            self.weight_decay, self.scheduler_decay,
+        )
+        if any(
+            isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
+            for value in raw_numbers
+        ):
+            raise LabError("optimizer configuration values must be finite real numbers")
         lr = _as_hex_float(self.learning_rate, "learning_rate", positive=True)
         b1 = float(self.beta1)
         b2 = float(self.beta2)
@@ -223,6 +242,7 @@ class CompleteState:
     data_cursor: int
     sampler_state_bytes: bytes
     patcher_config_bytes: bytes
+    immutable_base_parameter_bytes: bytes
     immutable_base_sha256: str
     active_event_lineage: tuple[str, ...]
     checkpoint_boundary: str = _BOUNDARY
@@ -241,13 +261,14 @@ def _state_record(state: CompleteState) -> dict[str, Any]:
         "schedulerDecayHex": state.scheduler_decay_hex,
         "gradientAccumulatorBytesHex": state.gradient_accumulator_bytes.hex(),
         "gradientAccumulatorCount": state.gradient_accumulator_count,
-        "rngSeed": state.rng_seed,
-        "rngState": state.rng_state,
+        "rngSeedHex": _uint64_hex(state.rng_seed, "RNG seed"),
+        "rngStateHex": _uint64_hex(state.rng_state, "RNG state"),
         "dataManifestSha256": state.data_manifest_sha256,
         "dataSplit": state.data_split,
         "dataCursor": state.data_cursor,
         "samplerStateBytesHex": state.sampler_state_bytes.hex(),
         "patcherConfig": parse_canonical_json(state.patcher_config_bytes),
+        "immutableBaseParameterBytesHex": state.immutable_base_parameter_bytes.hex(),
         "immutableBaseSha256": state.immutable_base_sha256,
         "activeEventLineage": list(state.active_event_lineage),
         "checkpointBoundary": state.checkpoint_boundary,
@@ -264,6 +285,11 @@ def validate_state(state: CompleteState) -> None:
         raise LabError("parameter and Adam v lengths differ")
     if len(params) != len(_unpack_f64(state.gradient_accumulator_bytes, "gradient accumulator")):
         raise LabError("parameter and gradient lengths differ")
+    immutable_base = _unpack_f64(state.immutable_base_parameter_bytes, "immutable base parameters")
+    if len(params) != len(immutable_base):
+        raise LabError("immutable base and current parameter lengths differ")
+    if hashlib.sha256(state.immutable_base_parameter_bytes).hexdigest() != state.immutable_base_sha256:
+        raise LabError("immutable base parameter bytes do not match their pinned digest")
     _valid_nonnegative_int(state.adam_count, "Adam count")
     _valid_nonnegative_int(state.scheduler_step, "scheduler step")
     _valid_nonnegative_int(state.gradient_accumulator_count, "gradient accumulator count")
@@ -278,8 +304,29 @@ def validate_state(state: CompleteState) -> None:
         raise LabError("sampler state must be bytes")
     if type(state.patcher_config_bytes) is not bytes:
         raise LabError("patcher configuration must be canonical bytes")
-    parse_canonical_json(state.optimizer_config_bytes)
-    parse_canonical_json(state.patcher_config_bytes)
+    optimizer_record = parse_canonical_json(state.optimizer_config_bytes)
+    patcher_record = parse_canonical_json(state.patcher_config_bytes)
+    expected_optimizer_fields = {
+        "beta1Hex", "beta2Hex", "epsilonHex", "learningRateHex",
+        "schedulerDecayHex", "weightDecayHex",
+    }
+    if type(optimizer_record) is not dict or set(optimizer_record) != expected_optimizer_fields:
+        raise LabError("optimizer configuration schema is invalid")
+    try:
+        pinned_config = AdamWConfig(
+            learning_rate=float.fromhex(optimizer_record["learningRateHex"]),
+            beta1=float.fromhex(optimizer_record["beta1Hex"]),
+            beta2=float.fromhex(optimizer_record["beta2Hex"]),
+            epsilon=float.fromhex(optimizer_record["epsilonHex"]),
+            weight_decay=float.fromhex(optimizer_record["weightDecayHex"]),
+            scheduler_decay=float.fromhex(optimizer_record["schedulerDecayHex"]),
+        )
+    except (TypeError, ValueError) as exc:
+        raise LabError("optimizer configuration hex values are invalid") from exc
+    if pinned_config.canonical_bytes() != state.optimizer_config_bytes:
+        raise LabError("optimizer configuration is not canonical")
+    if type(patcher_record) is not dict:
+        raise LabError("patcher configuration must be an object")
     _valid_sha(state.data_manifest_sha256, "data manifest")
     _valid_sha(state.immutable_base_sha256, "immutable base")
     try:
@@ -289,6 +336,9 @@ def validate_state(state: CompleteState) -> None:
         raise LabError("scheduler hex values are malformed") from exc
     if not math.isfinite(current_lr) or current_lr <= 0 or not math.isfinite(decay) or not 0 < decay <= 1:
         raise LabError("scheduler state is outside the fixture bounds")
+    expected_lr = float(pinned_config.learning_rate) * float(pinned_config.scheduler_decay) ** max(0, state.scheduler_step - 1)
+    if current_lr.hex() != expected_lr.hex() or decay.hex() != float(pinned_config.scheduler_decay).hex():
+        raise LabError("scheduler state differs from its pinned optimizer configuration")
     if type(state.active_event_lineage) is not tuple:
         raise LabError("active event lineage must be an immutable tuple")
     if any(type(item) is not str or not _EVENT_DIGEST.fullmatch(item) for item in state.active_event_lineage):
@@ -333,6 +383,7 @@ def make_initial_state(
         data_cursor=0,
         sampler_state_bytes=struct.pack("<Q", seed),
         patcher_config_bytes=patcher_bytes,
+        immutable_base_parameter_bytes=parameter_bytes,
         immutable_base_sha256=hashlib.sha256(parameter_bytes).hexdigest(),
         active_event_lineage=(),
     )
@@ -358,15 +409,17 @@ def _state_from_record(record: Any) -> CompleteState:
     fields = {
         "schema", "parameterBytesHex", "adamMBytesHex", "adamVBytesHex", "adamCount",
         "optimizerConfig", "schedulerStep", "schedulerCurrentLrHex", "schedulerDecayHex",
-        "gradientAccumulatorBytesHex", "gradientAccumulatorCount", "rngSeed", "rngState",
+        "gradientAccumulatorBytesHex", "gradientAccumulatorCount", "rngSeedHex", "rngStateHex",
         "dataManifestSha256", "dataSplit", "dataCursor", "samplerStateBytesHex",
-        "patcherConfig", "immutableBaseSha256", "activeEventLineage", "checkpointBoundary",
+        "patcherConfig", "immutableBaseParameterBytesHex", "immutableBaseSha256",
+        "activeEventLineage", "checkpointBoundary",
     }
     if type(record) is not dict or set(record) != fields or record["schema"] != SCHEMA:
         raise LabError("snapshot state schema is invalid")
     hex_fields = (
         "parameterBytesHex", "adamMBytesHex", "adamVBytesHex",
         "gradientAccumulatorBytesHex", "samplerStateBytesHex",
+        "immutableBaseParameterBytesHex",
     )
     try:
         raw_bytes = {key: bytes.fromhex(record[key]) for key in hex_fields}
@@ -385,13 +438,14 @@ def _state_from_record(record: Any) -> CompleteState:
         scheduler_decay_hex=record["schedulerDecayHex"],
         gradient_accumulator_bytes=raw_bytes["gradientAccumulatorBytesHex"],
         gradient_accumulator_count=record["gradientAccumulatorCount"],
-        rng_seed=record["rngSeed"],
-        rng_state=record["rngState"],
+        rng_seed=_parse_uint64_hex(record["rngSeedHex"], "RNG seed"),
+        rng_state=_parse_uint64_hex(record["rngStateHex"], "RNG state"),
         data_manifest_sha256=record["dataManifestSha256"],
         data_split=record["dataSplit"],
         data_cursor=record["dataCursor"],
         sampler_state_bytes=raw_bytes["samplerStateBytesHex"],
         patcher_config_bytes=canonical_json_bytes(record["patcherConfig"]),
+        immutable_base_parameter_bytes=raw_bytes["immutableBaseParameterBytesHex"],
         immutable_base_sha256=record["immutableBaseSha256"],
         active_event_lineage=tuple(record["activeEventLineage"])
         if type(record["activeEventLineage"]) is list else record["activeEventLineage"],
@@ -410,6 +464,148 @@ def restore_snapshot(snapshot: Snapshot) -> CompleteState:
         raise LabError("snapshot complete-state digest mismatch")
     if _digest("snapshot", {"state": record}) != snapshot.snapshot_sha256:
         raise LabError("snapshot envelope digest mismatch")
+    return state
+
+
+def _is_lineage_prefix(ancestor: CompleteState, descendant: CompleteState) -> bool:
+    return (
+        len(ancestor.active_event_lineage) <= len(descendant.active_event_lineage)
+        and descendant.active_event_lineage[:len(ancestor.active_event_lineage)]
+        == ancestor.active_event_lineage
+    )
+
+
+def restore_verified_ancestor(
+    current: CompleteState,
+    target_snapshot: Snapshot,
+    *,
+    known_ancestor_snapshots: Sequence[Snapshot],
+) -> CompleteState:
+    """Restore a registered ancestor's exact complete state, never subtract deltas."""
+    validate_state(current)
+    target = restore_snapshot(target_snapshot)
+    known_hashes: set[str] = set()
+    for snapshot in known_ancestor_snapshots:
+        restore_snapshot(snapshot)
+        known_hashes.add(snapshot.state_sha256)
+    if target_snapshot.state_sha256 not in known_hashes:
+        raise LabError("rollback target is not in the verified ancestor registry")
+    if target.immutable_base_sha256 != current.immutable_base_sha256:
+        raise StaleStateError("rollback target belongs to a different immutable base")
+    if not _is_lineage_prefix(target, current):
+        raise StaleStateError("rollback target is not an ancestor of the active lineage")
+    return target
+
+
+@dataclass(frozen=True)
+class RollbackRecord:
+    event_id: str
+    parent_state_sha256: str
+    target_state_sha256: str
+    after_state_sha256: str
+    attempt_no: int
+    target_snapshot: Snapshot
+
+
+def prepare_rollback(
+    current: CompleteState,
+    target_snapshot: Snapshot,
+    *,
+    known_ancestor_snapshots: Sequence[Snapshot],
+    attempt_no: int,
+) -> RollbackRecord:
+    _valid_nonnegative_int(attempt_no, "rollback attempt number")
+    if attempt_no == 0:
+        raise LabError("rollback attempt number must be positive")
+    target = restore_verified_ancestor(
+        current, target_snapshot, known_ancestor_snapshots=known_ancestor_snapshots
+    )
+    parent_hash = state_digest(current)
+    target_hash = state_digest(target)
+    body = {
+        "kind": "synthetic-exact-snapshot-rollback",
+        "parentStateSha256": parent_hash,
+        "targetStateSha256": target_hash,
+        "targetSnapshotSha256": target_snapshot.snapshot_sha256,
+        "attemptNo": attempt_no,
+    }
+    return RollbackRecord(
+        event_id=_digest("rollback", body),
+        parent_state_sha256=parent_hash,
+        target_state_sha256=target_hash,
+        after_state_sha256=target_hash,
+        attempt_no=attempt_no,
+        target_snapshot=target_snapshot,
+    )
+
+
+def commit_rollback(
+    current: CompleteState,
+    record: RollbackRecord,
+    *,
+    known_ancestor_snapshots: Sequence[Snapshot],
+) -> CompleteState:
+    """In-memory prepare/recheck/restore; this does not claim crash durability."""
+    if state_digest(current) != record.parent_state_sha256:
+        raise StaleStateError("rollback parent changed after preparation")
+    recomputed = prepare_rollback(
+        current,
+        record.target_snapshot,
+        known_ancestor_snapshots=known_ancestor_snapshots,
+        attempt_no=record.attempt_no,
+    )
+    if recomputed != record:
+        raise LabError("rollback receipt or target snapshot changed after preparation")
+    restored = restore_verified_ancestor(
+        current, record.target_snapshot, known_ancestor_snapshots=known_ancestor_snapshots
+    )
+    if state_digest(restored) != record.after_state_sha256:
+        raise LabError("rollback did not restore the exact committed snapshot")
+    return restored
+
+
+def replay_history(
+    initial_state: CompleteState,
+    records: Sequence[Transition | RollbackRecord],
+    config: AdamWConfig,
+    *,
+    known_snapshots: Sequence[Snapshot],
+) -> CompleteState:
+    """Replay accepted steps and exact-snapshot rollbacks in recorded order."""
+    state = initial_state
+    seen_transitions: list[Transition] = []
+    invalidated_events: set[str] = set()
+    for record in records:
+        if isinstance(record, Transition):
+            if record.event_id in invalidated_events:
+                raise StaleStateError("discarded descendant must be re-executed, not replayed")
+            if state_digest(state) != record.parent_state_sha256:
+                raise StaleStateError("historical transition has a stale parent")
+            recomputed = prepare_adamw_transition(
+                state,
+                _unpack_f64(record.gradient_bytes, "historical gradient"),
+                config,
+                attempt_no=record.attempt_no,
+            )
+            if (
+                recomputed.event_id != record.event_id
+                or recomputed.config_sha256 != record.config_sha256
+                or recomputed.after_state_sha256 != record.after_state_sha256
+                or recomputed.state_after != record.state_after
+            ):
+                raise LabError("historical transition failed deterministic replay")
+            state = recomputed.state_after
+            seen_transitions.append(record)
+        elif isinstance(record, RollbackRecord):
+            state = commit_rollback(
+                state, record, known_ancestor_snapshots=known_snapshots
+            )
+            active = set(state.active_event_lineage)
+            invalidated_events.update(
+                item.event_id for item in seen_transitions if item.event_id not in active
+            )
+        else:
+            raise LabError("history contains an unsupported record type")
     return state
 
 
@@ -483,7 +679,7 @@ def prepare_adamw_transition(
         "attemptNo": attempt_no,
         "gradientBytesHex": grads.hex(),
         "optimizerConfigSha256": config_sha,
-        "rngStateBefore": state.rng_state,
+        "rngStateBeforeHex": _uint64_hex(state.rng_state, "RNG state"),
         "dataCursorBefore": state.data_cursor,
     }
     event_id = _digest("transition", event_body)
@@ -534,6 +730,7 @@ def replay_transitions(
         )
         if (
             recomputed.event_id != transition.event_id
+            or recomputed.config_sha256 != transition.config_sha256
             or recomputed.after_state_sha256 != transition.after_state_sha256
             or state_digest(transition.state_after) != transition.after_state_sha256
             or recomputed.state_after != transition.state_after
@@ -559,6 +756,7 @@ class ToyAuthority:
     def __init__(self) -> None:
         self._issued = 0
         self._consumed: set[str] = set()
+        self._invalidated_events: set[str] = set()
 
     def issue(self, transition: Transition) -> ToyAuthorization:
         self._issued += 1
@@ -599,6 +797,18 @@ class ToyAuthority:
         if receipt.receipt_id in self._consumed:
             raise AuthorizationError("synthetic authorization receipt was replayed")
         self._consumed.add(receipt.receipt_id)
+
+    def invalidate_descendants(
+        self, historical_transitions: Sequence[Transition], restored_state: CompleteState
+    ) -> None:
+        """Keep rollback invalidation outside snapshots so it cannot be rewound."""
+        active = set(restored_state.active_event_lineage)
+        self._invalidated_events.update(
+            item.event_id for item in historical_transitions if item.event_id not in active
+        )
+
+    def is_invalidated(self, transition: Transition) -> bool:
+        return transition.event_id in self._invalidated_events
 
 
 @dataclass(frozen=True)
@@ -685,12 +895,20 @@ def ewc_objective_and_gradient(
 ) -> tuple[float, tuple[float, ...], float]:
     """Mean squared toy-task objective plus standard diagonal EWC penalty."""
     _validate_vectors(theta, anchor, fisher_diagonal)
-    if isinstance(regularization_lambda, bool) or not math.isfinite(regularization_lambda) or regularization_lambda < 0:
+    if (
+        isinstance(regularization_lambda, bool)
+        or not isinstance(regularization_lambda, (int, float))
+        or not math.isfinite(regularization_lambda)
+        or regularization_lambda < 0
+    ):
         raise LabError("EWC lambda must be finite and nonnegative")
     targets = tuple(tuple(row) for row in new_task_targets)
     if not targets or any(len(row) != len(theta) for row in targets):
         raise LabError("new-task targets must be a nonempty fixed-shape fixture")
-    if any(not math.isfinite(value) for row in targets for value in row):
+    if any(
+        isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
+        for row in targets for value in row
+    ):
         raise LabError("new-task target is nonfinite")
     task_loss = math.fsum(
         0.5 * (theta[i] - target[i]) ** 2
@@ -728,13 +946,22 @@ def estimate_diagonal_fisher(
     """
     if not anchor or not prior_observations:
         raise LabError("Fisher fixture needs a nonempty anchor and observations")
-    if isinstance(observation_variance, bool) or not math.isfinite(observation_variance) or observation_variance <= 0:
+    if (
+        isinstance(observation_variance, bool)
+        or not isinstance(observation_variance, (int, float))
+        or not math.isfinite(observation_variance)
+        or observation_variance <= 0
+    ):
         raise LabError("observation variance must be finite and positive")
     rows = tuple(tuple(row) for row in prior_observations)
     if any(len(row) != len(anchor) for row in rows):
         raise LabError("Fisher observations have inconsistent dimensions")
-    if any(not math.isfinite(value) for row in rows for value in row) or any(
-        not math.isfinite(value) for value in anchor
+    if any(
+        isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
+        for row in rows for value in row
+    ) or any(
+        isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
+        for value in anchor
     ):
         raise LabError("Fisher fixture contains nonfinite values")
     result = tuple(
@@ -789,6 +1016,129 @@ class GateDecision:
     reason: str | None
     proposed_bound: Decimal | None
     update_risk: float | None
+
+
+@dataclass(frozen=True)
+class TickGate:
+    passed: bool
+    reason: str | None
+    active_uncertainty_ticks: int
+    proposed_uncertainty_ticks: int
+    candidate_uncertainty_ticks: int
+    limit_ticks: int
+
+
+def _safe_tick(value: Any, label: str) -> int:
+    if type(value) is not int or not -MAX_SAFE_INTEGER <= value <= MAX_SAFE_INTEGER:
+        raise LabError(f"{label} must be a safe integer tick count")
+    return value
+
+
+def create_tick_patch(
+    patch_id: str,
+    *,
+    w_before: int,
+    w_after: int,
+    u_before: int,
+    u_after: int,
+) -> dict[str, Any]:
+    """Port of the prior Stage 05 scalar fixture contract, in 10^-6 ticks."""
+    if type(patch_id) is not str or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", patch_id):
+        raise LabError("patch identifier is invalid")
+    before = _safe_tick(w_before, "wBefore")
+    after = _safe_tick(w_after, "wAfter")
+    u0 = _safe_tick(u_before, "uBefore")
+    u1 = _safe_tick(u_after, "uAfter")
+    if u0 < 0 or u1 < 0:
+        raise LabError("uncertainty ticks cannot be negative")
+    delta = after - before
+    u_delta = u0 + u1
+    if not -MAX_SAFE_INTEGER <= delta <= MAX_SAFE_INTEGER or u_delta > MAX_SAFE_INTEGER:
+        raise LabError("derived patch arithmetic exceeds safe integer range")
+    body: dict[str, Any] = {
+        "schema": "stage05-integer-tick-patch-v1",
+        "patchId": patch_id,
+        "target": "synthetic.toy.w0",
+        "wBefore": before,
+        "wAfter": after,
+        "delta": delta,
+        "uBefore": u0,
+        "uAfter": u1,
+        "uDelta": u_delta,
+        "tickScale": "1e-6",
+    }
+    body["artifactDigest"] = _digest("tick-patch", body)
+    return body
+
+
+def _validate_tick_patch(patch: dict[str, Any]) -> dict[str, Any]:
+    fields = {
+        "schema", "patchId", "target", "wBefore", "wAfter", "delta",
+        "uBefore", "uAfter", "uDelta", "tickScale", "artifactDigest",
+    }
+    if type(patch) is not dict or set(patch) != fields:
+        raise LabError("tick patch fields are missing or unknown")
+    if (
+        patch["schema"] != "stage05-integer-tick-patch-v1"
+        or patch["target"] != "synthetic.toy.w0"
+        or patch["tickScale"] != "1e-6"
+        or type(patch["patchId"]) is not str
+        or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", patch["patchId"])
+    ):
+        raise LabError("tick patch scope or version is invalid")
+    before = _safe_tick(patch["wBefore"], "wBefore")
+    after = _safe_tick(patch["wAfter"], "wAfter")
+    delta = _safe_tick(patch["delta"], "delta")
+    u0 = _safe_tick(patch["uBefore"], "uBefore")
+    u1 = _safe_tick(patch["uAfter"], "uAfter")
+    u_delta = _safe_tick(patch["uDelta"], "uDelta")
+    if u0 < 0 or u1 < 0 or u_delta < 0 or after - before != delta or u0 + u1 != u_delta:
+        raise LabError("tick patch arithmetic is inconsistent")
+    if patch["artifactDigest"] != _digest(
+        "tick-patch", {key: value for key, value in patch.items() if key != "artifactDigest"}
+    ):
+        raise LabError("tick patch digest mismatch")
+    return dict(patch)
+
+
+def tick_uncertainty_gate(
+    active_patches: Sequence[dict[str, Any]],
+    proposed_patch: dict[str, Any],
+    *,
+    limit_ticks: int = 5_000,
+    base_ticks: int = 420_000,
+) -> TickGate:
+    """Recompute the full active-set absolute uncertainty; no signed cancellation."""
+    limit = _safe_tick(limit_ticks, "limit")
+    base = _safe_tick(base_ticks, "base")
+    if limit < 0:
+        raise LabError("uncertainty limit cannot be negative")
+    active = tuple(_validate_tick_patch(item) for item in active_patches)
+    proposed = _validate_tick_patch(proposed_patch)
+    ids = [item["patchId"] for item in active]
+    if ids != sorted(ids) or len(ids) != len(set(ids)):
+        raise LabError("active tick patches must be unique and sorted")
+    current = base
+    for patch in active:
+        if patch["wBefore"] != current or abs(patch["delta"]) <= patch["uDelta"]:
+            raise LabError("active tick history is discontinuous or individually invalid")
+        current = patch["wAfter"]
+    if proposed["patchId"] in ids or proposed["wBefore"] != current:
+        raise LabError("proposed tick patch is duplicate or stale")
+    if proposed["patchId"] <= (ids[-1] if ids else ""):
+        raise LabError("proposed tick patch must follow active IDs")
+    active_u = sum(item["uDelta"] for item in active)
+    candidate_u = active_u + proposed["uDelta"]
+    if candidate_u > MAX_SAFE_INTEGER:
+        raise LabError("cumulative uncertainty tick sum exceeds safe range")
+    reason = None
+    if abs(proposed["delta"]) <= proposed["uDelta"]:
+        reason = "PATCH_DELTA_NOT_GREATER_THAN_UNCERTAINTY"
+    elif candidate_u > limit:
+        reason = "CUMULATIVE_UNCERTAINTY_EXCEEDED"
+    return TickGate(
+        reason is None, reason, active_u, proposed["uDelta"], candidate_u, limit
+    )
 
 
 def evaluate_candidate_gate(
@@ -851,6 +1201,12 @@ def commit_candidate(
     risk_limit: float | None = None,
 ) -> CommitResult:
     """The only candidate-activation API; authority remains a toy test double."""
+    if not isinstance(authority, ToyAuthority):
+        raise AuthorizationError("only the in-process synthetic authority fixture is supported")
+    if transition.parent_state_sha256 != state_digest(current):
+        raise StaleStateError("candidate parent is stale before commit")
+    if authority.is_invalidated(transition):
+        raise StaleStateError("discarded descendant must be re-executed")
     decision = evaluate_candidate_gate(
         current, transition, previous_bound=previous_bound, certificate=certificate,
         uncertainty_limit=uncertainty_limit, update_risk=update_risk, risk_limit=risk_limit,
@@ -876,6 +1232,8 @@ def commit_candidate(
     )
     if recomputed.event_id != transition.event_id or recomputed.after_state_sha256 != transition.after_state_sha256:
         raise LabError("candidate changed between validation and commit")
+    if recomputed.config_sha256 != transition.config_sha256:
+        raise LabError("candidate optimizer configuration digest changed")
     authority.consume(authorization, transition)  # type: ignore[arg-type]
     return CommitResult(True, transition.state_after, decision)
 
@@ -904,9 +1262,11 @@ def _float_text(value: float) -> str:
 def run_four_arm_experiment() -> dict[str, Any]:
     """Run a fixed, deterministic four-arm toy comparison; no model is loaded."""
     anchor = (0.0, 0.0)
-    prior = ((-0.25, 0.25), (0.25, -0.25), (-0.25, -0.25), (0.25, 0.25))
-    new_task = ((1.0, -1.0), (0.8, -0.8))
-    fisher = estimate_diagonal_fisher(anchor, prior, observation_variance=1.0)
+    prior_train = ((-0.25, 0.25), (0.25, -0.25), (-0.25, -0.25), (0.25, 0.25))
+    prior_validation = ((-0.15, 0.15), (0.15, -0.15), (-0.15, -0.15), (0.15, 0.15))
+    new_task_train = ((1.0, -1.0), (0.8, -0.8))
+    new_task_validation = ((0.95, -0.95), (0.85, -0.85))
+    fisher = estimate_diagonal_fisher(anchor, prior_train, observation_variance=1.0)
     config = AdamWConfig(learning_rate=0.05, beta1=0.9, beta2=0.999, epsilon=1e-8)
     seed = 20_261_229
     attempts_per_arm = 12
@@ -915,19 +1275,27 @@ def run_four_arm_experiment() -> dict[str, Any]:
     rho = 0.003
     retention_limit = 0.16
     lambda_ewc = 4.0
+    train_fixture_digest = hashlib.sha256(canonical_json_bytes({
+        "priorTaskTrain": [[x.hex() for x in row] for row in prior_train],
+        "newTaskTrain": [[x.hex() for x in row] for row in new_task_train],
+    })).hexdigest()
+    validation_fixture_digest = hashlib.sha256(canonical_json_bytes({
+        "priorTaskValidation": [[x.hex() for x in row] for row in prior_validation],
+        "newTaskValidation": [[x.hex() for x in row] for row in new_task_validation],
+    })).hexdigest()
     fixed_digest = hashlib.sha256(canonical_json_bytes({
         "schema": "stage05-four-arm-fixture-v1",
         "seed": seed,
         "anchor": [x.hex() for x in anchor],
-        "priorObservations": [[x.hex() for x in row] for row in prior],
-        "newTaskTargets": [[x.hex() for x in row] for row in new_task],
+        "trainFixtureSha256": train_fixture_digest,
+        "validationFixtureSha256": validation_fixture_digest,
         "fisher": [x.hex() for x in fisher],
         "adamw": config.record(),
         "attemptsPerArm": attempts_per_arm,
         "uncertaintyLimit": str(uncertainty_limit),
-        "updateRiskLimit": rho,
-        "retentionLossLimit": retention_limit,
-        "lambdaEwc": lambda_ewc,
+        "updateRiskLimitHex": rho.hex(),
+        "retentionLossLimitHex": retention_limit.hex(),
+        "lambdaEwcHex": lambda_ewc.hex(),
     })).hexdigest()
     arms: list[dict[str, Any]] = []
     for arm_id, use_ewc, use_rollback in (
@@ -939,12 +1307,18 @@ def run_four_arm_experiment() -> dict[str, Any]:
         bound = Decimal("0")
         attempts = accepted = rolled_back = rejected = 0
         transitions: list[Transition] = []
+        historical_transitions: list[Transition] = []
+        known_snapshots: list[Snapshot] = [capture_snapshot(state)]
+        history: list[dict[str, Any]] = []
+        snapshot_bytes = commit_checks = 0
         for attempt in range(1, attempts_per_arm + 1):
             attempts += 1
             before = state
             before_snapshot = capture_snapshot(before)
+            known_snapshots.append(before_snapshot)
+            snapshot_bytes += len(before_snapshot.canonical_state_bytes)
             theta = _unpack_f64(state.parameter_bytes, "parameters")
-            target = new_task[_trial_rng_index(state, len(new_task))]
+            target = new_task_train[_trial_rng_index(state, len(new_task_train))]
             if use_ewc:
                 _, gradient, _ = ewc_objective_and_gradient(
                     theta, (target,), anchor, fisher, lambda_ewc
@@ -971,18 +1345,58 @@ def run_four_arm_experiment() -> dict[str, Any]:
                 bound = result.decision.proposed_bound
             if not result.accepted:
                 rejected += 1
+                history.append({
+                    "attemptNo": attempt,
+                    "eventId": transition.event_id,
+                    "parentStateSha256": transition.parent_state_sha256,
+                    "candidateStateSha256": transition.after_state_sha256,
+                    "outcome": "rejected",
+                    "reason": result.decision.reason,
+                    "externalUncertaintyBound": str(bound),
+                    "rollbackEventId": None,
+                })
                 continue
+            commit_checks += 1
             state = result.state
             transitions.append(transition)
+            historical_transitions.append(transition)
             accepted += 1
-            retention = _trial_prior_loss(_unpack_f64(state.parameter_bytes, "parameters"), prior)
+            retention = _trial_prior_loss(
+                _unpack_f64(state.parameter_bytes, "parameters"), prior_validation
+            )
+            rollback_event_id = None
+            outcome = "accepted"
             if use_rollback and retention > retention_limit:
-                state = restore_snapshot(before_snapshot)
+                rollback_record = prepare_rollback(
+                    state,
+                    before_snapshot,
+                    known_ancestor_snapshots=known_snapshots,
+                    attempt_no=attempts_per_arm + attempt,
+                )
+                state = commit_rollback(
+                    state,
+                    rollback_record,
+                    known_ancestor_snapshots=known_snapshots,
+                )
+                authority.invalidate_descendants(historical_transitions, state)
+                rollback_event_id = rollback_record.event_id
+                outcome = "rolled_back_after_retention_check"
                 rolled_back += 1
                 accepted -= 1
-                # The rejected/rolled-back transition stays in the local evidence,
-                # while it is absent from the active state's lineage.
+                # Keep the immutable attempt/transition in audit history, but remove
+                # it from the active replay branch.
                 transitions.pop()
+            history.append({
+                "attemptNo": attempt,
+                "eventId": transition.event_id,
+                "parentStateSha256": transition.parent_state_sha256,
+                "candidateStateSha256": transition.after_state_sha256,
+                "outcome": outcome,
+                "reason": None if outcome == "accepted" else "PRIOR_TASK_RETENTION_LIMIT",
+                "externalUncertaintyBound": str(bound),
+                "rollbackEventId": rollback_event_id,
+                "retentionLossHex": _float_text(retention),
+            })
         final_theta = _unpack_f64(state.parameter_bytes, "final parameters")
         arms.append({
             "arm": arm_id,
@@ -996,8 +1410,9 @@ def run_four_arm_experiment() -> dict[str, Any]:
             "accepted": accepted,
             "rejectedByGate": rejected,
             "rolledBackAfterRetentionCheck": rolled_back,
-            "priorTaskLossHex": _float_text(_trial_prior_loss(final_theta, prior)),
-            "newTaskLossHex": _float_text(_trial_prior_loss(final_theta, new_task)),
+            "abstentionMetric": None,
+            "priorTaskLossHex": _float_text(_trial_prior_loss(final_theta, prior_validation)),
+            "newTaskLossHex": _float_text(_trial_prior_loss(final_theta, new_task_validation)),
             "thetaHex": [x.hex() for x in final_theta],
             "activeStateSha256": state_digest(state),
             "activeEventCount": len(state.active_event_lineage),
@@ -1005,6 +1420,9 @@ def run_four_arm_experiment() -> dict[str, Any]:
             "uncertaintyBound": str(bound),
             "updateRiskLimitHex": rho.hex() if use_rollback else None,
             "toyUpdateAttempts": attempts,
+            "inMemorySnapshotBytesCaptured": snapshot_bytes,
+            "candidateCommitRevalidations": commit_checks,
+            "historicalAttemptRecords": history,
             "transitionReplaySha256": state_digest(replay_transitions(
                 make_initial_state(anchor, seed=seed, optimizer=config, data_manifest_sha256=fixed_digest),
                 transitions,
@@ -1016,6 +1434,8 @@ def run_four_arm_experiment() -> dict[str, Any]:
         "fixture": {
             "id": "stage05-fixed-four-arm-synthetic-v1",
             "sha256": fixed_digest,
+            "trainFixtureSha256": train_fixture_digest,
+            "syntheticValidationFixtureSha256": validation_fixture_digest,
             "seed": seed,
             "attemptsPerArm": attempts_per_arm,
             "taskCount": 2,
