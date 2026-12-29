@@ -43,7 +43,7 @@ function renderDecemberHomeStatus() {
     `<p class="home-kicker">${escapeHtml(home.eyebrow)}</p>`,
     `<h2 id="home-latest-research-title">${escapeHtml(home.title)}</h2>`,
     ...home.sentences.map((sentence) => `<p>${escapeHtml(sentence)}</p>`),
-    `<figure class="home-research-graphic"><a href="${escapeHtml(graphic.src)}" aria-label="${escapeHtml(graphic.openLabel)}"><img src="${escapeHtml(graphic.src)}" width="${graphic.width}" height="${graphic.height}" alt="${escapeHtml(graphic.alt)}" decoding="async"></a></figure>`,
+    `<figure class="home-research-graphic"><a href="${escapeHtml(graphic.src)}" aria-label="${escapeHtml(graphic.openLabel)}"><img src="${escapeHtml(graphic.src)}" width="${graphic.width}" height="${graphic.height}" alt="${escapeHtml(graphic.alt)}" loading="lazy" decoding="async"></a></figure>`,
     `<details><summary>${escapeHtml(graphic.textLabel)}</summary>`,
     `<ul>${december29Copy.research.arms.map((arm) => `<li>${escapeHtml(arm.id)} · ${escapeHtml(arm.name)}: prior loss ${arm.priorLoss.toFixed(4)}, new loss ${arm.newLoss.toFixed(4)}, retained ${arm.accepted}/${arm.attempted}</li>`).join("")}</ul>`,
     ...graphic.notes.map((note) => `<p>${escapeHtml(note)}</p>`),

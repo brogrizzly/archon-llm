@@ -77,6 +77,7 @@ check(!home.includes("home-research-art") && !home.includes("archon-december-res
 check(!app.includes("home-research-art") && !component.includes("archon-december-research-snapshot.webp"), "React homepage no longer presents the stale December 19 image");
 check(evidence.includes("december-19-research-and-testing") && evidence.includes("archon-quantum-needle-dec19.webp"), "December 19 material remains in the historical Evidence archive");
 check(app.includes("<LatestResearchCheckpoint />") && component.includes("december-29-public-research.json"), "React home reads the same dated source as static fallbacks");
+check(component.includes('loading="lazy"') && renderer.includes('loading="lazy"'), "The large homepage infographic uses lazy loading in React and static fallback output");
 
 const researchBlock = between(
   research,

@@ -117,7 +117,7 @@ export function LabsSectionNavigation() {
   return (
     <nav
       ref={navRef}
-      className="labs-section-nav mt-5 flex flex-wrap gap-2"
+      className="labs-section-nav portal-quick-jumps mt-5"
       aria-label={copy.labs}
       lang={language}
       data-testid="labs-section-navigation"

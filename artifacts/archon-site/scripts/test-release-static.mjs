@@ -18,6 +18,7 @@ const [landing, research, evidence, labs, math, support, learn, server, worker, 
     readFile(path.join(siteDir, "public/service-worker.js"), "utf8"),
     readFile(path.join(siteDir, "scripts/write-offline-manifest.mjs"), "utf8"),
   ]);
+const portalCss = await readFile(path.join(siteDir, "public/site-portal.css"), "utf8");
 const seedValidationResults = JSON.parse(
   await readFile(
     path.join(siteDir, "public/evidence/data/2026-12-13-eleven-seed-validation-results.json"),
@@ -937,10 +938,9 @@ assert.match(labs, /0d34d1273152/);
 assert.match(labs, /1dfd67e9363a/);
 assert.match(labs, /Two earlier completed preview runs \(kept separate\)/);
 assert.match(labs, /no inference network requests/);
-const labsSectionNav = labs.match(/<nav aria-label="Device Lab sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+const labsSectionNav = labs.match(/<nav class="portal-quick-jumps" aria-label="Device Lab sections">([\s\S]*?)<\/nav>/)?.[1] ?? "";
 const labsSectionOrder = [...labsSectionNav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id);
 assert.deepEqual(labsSectionOrder, [
-  "efficiency-lab-method",
   "device-study",
   "training-history",
   "offline-model-lab",
@@ -951,8 +951,11 @@ assert.deepEqual(labsSectionOrder, [
   "backpropagation-lab",
   "offline-phone-slice-01",
   "iphone-install-guide",
-  "count-pilot",
 ], "Static Lab navigation must match the requested section sequence.");
+assert.equal(labsSectionOrder.length, 10, "Static Lab navigation must have exactly ten quick-jump chips.");
+assert.ok(labsSectionNav.includes("WebGPU forward test"), "Static Lab quick-jumps must retain WebGPU.");
+assert.match(labs, /Related records: <a href="#efficiency-lab-method">/);
+assert.match(labs, /<a href="#count-pilot">54,096-parameter pilot<\/a>/);
 for (const sectionId of labsSectionOrder) {
   assert.match(labs, new RegExp(`id="${sectionId}"`), `Static Device Lab link target #${sectionId} exists.`);
 }
@@ -1033,6 +1036,18 @@ assert.match(math, /class="site-nav portal-static-nav"[\s\S]*?<a href="\.\/" ari
 assert.match(math, /<summary class="access-link" aria-label="Aa Access[^"]*">Aa Access<\/summary>/);
 assert.match(math, /<fieldset class="site-theme-toggle" data-static-theme-toggle hidden>/);
 assert.match(math, /\.site-nav a\[aria-current="page"\]\s*\{[^}]*border-color:\s*var\(--lime\)/);
+assert.match(math, /\.wrap \{ width: min\(calc\(100% - 2rem\), 74rem\);/);
+assert.match(math, /main#main\.wrap \{ width: min\(calc\(100% - 2rem\), 74rem\); max-width: 74rem; padding-inline: 7\.4%; \}/);
+assert.match(math, /main#main\.wrap \{ width: min\(calc\(100% - 1\.25rem\), 74rem\); \}/);
+assert.match(math, /main#main\.wrap \{ padding-inline: 0\.625rem; \}/);
+assert.match(math, /main#main\.wrap \{ padding-inline: calc\(7\.4% - 0\.4rem\); \}/);
+assert.match(math, /main#main\.wrap \{ padding-inline: calc\(3rem - 0\.3rem\); \}/);
+assert.match(math, /class="plain-note portal-callout"/);
+assert.match(math, /class="contents portal-quick-jumps"/);
+assert.match(math, /font-size: clamp\(2\.25rem, 5vw, 3\.8rem\); font-weight: 750; letter-spacing: -0\.035em; line-height: 1\.08;/);
+assert.doesNotMatch(math, /min\(100% - 2rem/);
+assert.doesNotMatch(math, /min\(100% - 1\.25rem/);
+assert.match(portalCss, /\.home-research-graphic\s*\{\s*width: 100%;\s*max-width: 34rem;\s*margin: 0\.5rem auto;\s*\}/);
 assert.match(math, /id="dynamic-ragged-tensors"/);
 assert.match(math, /Dynamic-length ragged tensors \(proposed reference\)/);
 assert.match(math, /packed bytes = total_rows \* d \* b \+ \(num_patches \+ 1\) \* offset_bytes/);

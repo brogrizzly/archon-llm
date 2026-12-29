@@ -105,3 +105,42 @@ The preview build is clean and ready for website review. It has not changed the 
 - Checks: site typecheck; `pnpm --filter @workspace/archon-site run test` (includes 152 December 29 checks); theme/browser suite (2,340 contrast pairs); release routing; offline shell (8 routes, 24 cached assets, zero model requests). Assertions describing the old three-paragraph card were updated to the new content.
 - Measured homepage height rose from 4,805 to 5,121 px at 390 px wide and from 3,189 to 3,608 px at 1280 px.
 - Limits: the image is not in the precached shell, so offline display was not verified; its text equivalent is in the page. Small text in the graphic needs the full-size view on a phone. No physical iPhone, Safari, or VoiceOver test.
+
+## Addendum: Public Portal Visual Consolidation v0.4 (29 December 2026)
+
+### Findings and changes
+
+- The Math guide's wrapper used invalid subtraction inside `min()`, so the browser ignored the intended width constraint. Replaced it with valid `calc()` sizing, tuned the three responsive gutters to match the shared brand mark, and verified the title alignment within 2 CSS px at 390 × 844, 844 × 390, and 1280 × 900.
+- Reduced the Math H1 scale, switched its jump links to the shared touch-sized chip pattern, and made its Important note a compact shared callout. Added equivalent inline quick-jump styling so the static guide remains readable without JavaScript.
+- Standardized Lab quick-jumps in the React and static pages. Both now show the same ten destinations, including WebGPU; the efficiency method and count-pilot anchors remain available as related links. The ten chips meet 44 px minimum height and fit at all three target widths.
+- Aligned the homepage research card to its hero's full content width. The local demo stays the leading action, the summary stays at two paragraphs, both Research and Evidence links remain, and the text equivalent stays collapsed. The image keeps its responsive 34 rem maximum display width to avoid increasing page height, and now uses lazy loading in both React and static output.
+- The Learn page already defaulted a clean visit to Beginner with the glossary collapsed and persisted explicit choices. Browser coverage now confirms those behaviors after reload and a glossary deep link; no runtime change was needed.
+- No empty Evidence headings were present. Expanded the static and browser checks to scan H1–H6 on every public route rather than deleting nonexistent content.
+- No research data, equations, dates, citations, or frozen artifacts changed. This UI-only change adds no mathematical inputs or units; those are not applicable. The December 29 infographic remains byte-identical (SHA-256 `fcca87920d8095f9e431c8eb02706466838d7b28a5a91c1ded333a04c5ededcc`).
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm --filter @workspace/archon-site run typecheck` | Passed. |
+| `pnpm --filter @workspace/archon-site run test` | Passed the website-only suite, including 174 accessibility checks, 153 December 29 content checks, Learn journey coverage for seven locales, and the no-JavaScript static contract. |
+| `pnpm --filter @workspace/archon-site run test:theme-browser` | Passed 2,328 WCAG AA text-pair samples, 72 route/viewport overflow checks, 96 route/theme empty-heading checks, 48 no-JavaScript theme-route states, mobile hit-area checks, keyboard/disclosure checks, saved Learn preference reload, all ten Lab chips, and Math title alignment within 2 px at the three target widths. |
+| Release routing | Passed route/reload, cache-manifest, build-info, manifest MIME, pinned model-byte/hash, and missing-model checks. |
+| Offline shell | Passed: all 8 public routes rendered after offline relaunch; 24 shell assets were cached; no model/weight databases, automatic model requests, or offline network failures. |
+| `PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal` | Passed. |
+| `PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal:release` | Passed without publishing. |
+
+The browser measured homepage heights of 5,121 px at 390 px wide and 3,608 px at 1280 px wide. The infographic stays capped at 34 rem while its outer card spans the hero content width. The standard 8-route matrix covered 390 px portrait, 844 × 390 landscape, and desktop layouts; the Math-specific gutter assertions ran at each of those widths.
+
+Before-and-after screenshots are in the ignored `generated-artifacts/dec29-portal-review/` directory:
+
+- `home-390-v04-before.jpg` and `home-390-v04-final.jpg`
+- `math-1280-v04-before.jpg` and `math-1280-v04-final.jpg`
+- `math-390-v04-final.jpg` and `math-844x390-v04-final.jpg`
+- `home-1280-v04-final.jpg`, `labs-390-v04-final.jpg`, and `evidence-390-v04-final.jpg`
+
+The `Learn` preference tests use a clean browser profile, then set Technical and open the glossary, reload, and follow a glossary deep link. The Evidence route scan checks every heading level, including content inside collapsed sections. Reduced-motion, theme, keyboard focus, touch target, direct-link, and no-JavaScript checks remain part of the website suite.
+
+### Limits and release state
+
+All verification ran in headless Chromium, not on a physical iPhone or Safari. VoiceOver and device-specific rendering remain unverified. The site build still emits its existing Vite warnings for classic script tags, runtime CSS paths, and one JavaScript chunk over 500 kB; the portal and release builds complete. No model inference, training, export, held-out access, database mutation, or production publishing occurred. This branch is a website review change only; publishing remains a separate human-confirmed action.

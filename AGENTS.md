@@ -131,6 +131,15 @@ changes may be carried forward; the December 24 holiday art, research archive,
 and PDF are preserved. See
 `docs/research/2026-12-27-consolidation-sprint.md` for exact source identities,
 tests, pending tasks, and remaining limits.
+The 29 December public portal v0.4 review corrects Math's invalid width
+constraint and responsive gutter mismatch, aligns the homepage research card
+without oversizing its infographic, standardizes the ten static and React Lab
+quick-jumps, and confirms Learn preferences plus nonempty Evidence headings.
+The site-only regression suite, 2,328-pair theme/browser run, release routing,
+and eight-route offline shell passed. No model or evidence behavior changed,
+and the update has not been published. Physical iPhone/Safari and VoiceOver
+remain unverified. See
+`docs/research/2026-12-29-public-research-portal-assimilation.md`.
 
 ## Scope and classification
 

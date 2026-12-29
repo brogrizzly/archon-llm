@@ -109,6 +109,10 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
   December presentation, Founder’s Collection, exact hashes, screenshots,
   verification, and release limits; the owner confirmed authorship and release
   approval for the embedded presentation artwork
+- `docs/research/2026-12-29-public-research-portal-assimilation.md` — December 29
+  research and homepage infographic record plus the v0.4 visual consolidation,
+  measured responsive Math gutters, route/accessibility/offline checks, and
+  publication limits
 - `docs/research/2026-12-25-amc-001-hardening-sprint-checklist.md` and
   `docs/research/2026-12-25-amc-002-correctness-first-hybrid-byte-learning-v0.2.md`
   — execution safeguards and a proposed correctness-first hybrid research path;

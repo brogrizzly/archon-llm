@@ -380,6 +380,77 @@ textarea:focus-visible {
   color: var(--portal-ink);
 }
 
+.portal-quick-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  min-width: 0;
+  margin-block: 1rem;
+}
+
+.portal-quick-jumps ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-quick-jumps li {
+  min-width: 0;
+  margin: 0;
+}
+
+.portal-quick-jumps a {
+  box-sizing: border-box;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  align-items: center;
+  border: 1px solid var(--portal-line);
+  border-radius: var(--portal-radius);
+  padding: 0.4rem 0.65rem;
+  color: var(--portal-link);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.portal-quick-jumps a:hover {
+  background: var(--portal-panel);
+  color: var(--portal-ink);
+}
+
+.portal-callout {
+  box-sizing: border-box;
+  max-width: 100%;
+  border: 1px solid var(--portal-line);
+  border-left: 4px solid var(--portal-accent);
+  background: var(--portal-panel);
+  padding: 0.65rem 0.85rem;
+  color: var(--portal-ink);
+  font-size: 0.95em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.portal-related-records {
+  margin-block: 0.5rem 1rem;
+  color: var(--portal-muted);
+  font-size: var(--portal-meta-size);
+}
+
+.portal-related-records a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--portal-link);
+}
+
 .portal-page-title {
   max-width: 22ch;
   color: var(--portal-ink);
@@ -1053,7 +1124,8 @@ html :is(#route-reading, .static-reader) .runtime-note {
 }
 
 .portal-home-hero .portal-home-status {
-  max-width: 56rem;
+  width: 100%;
+  max-width: none;
   margin-top: 0.8rem;
   border: 1px solid var(--portal-line);
   border-left: 4px solid var(--portal-accent);
@@ -1120,12 +1192,14 @@ html :is(#route-reading, .static-reader) .runtime-note {
 }
 
 .home-research-graphic {
+  width: 100%;
   max-width: 34rem;
-  margin: 0.5rem 0;
+  margin: 0.5rem auto;
 }
 
 .home-research-graphic a {
   display: block;
+  width: 100%;
 }
 
 .home-research-graphic img {

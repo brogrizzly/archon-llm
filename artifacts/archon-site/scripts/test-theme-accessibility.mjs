@@ -159,7 +159,7 @@ check(app.includes("function FooterBuildIdentity()") && app.includes("metadata.c
 check(app.includes('<footer className="portal-site-footer"') && app.includes("<FooterBuildIdentity />"), "React route footers must expose the generated source/build identity.");
 check(manifestWriter.includes("await addFooterBuildIdentity()") && manifestWriter.includes("buildInfo.commitSha") && manifestWriter.includes('data-build-identity="generated"'), "Static/no-JavaScript footers must receive build identity from the generated build manifest.");
 for (const [route, content] of [["home", entry], ["home reader", home], ["evidence", evidence], ["labs", labs], ["math", math], ["legal", legal], ["learn", learnPage], ["support", supportPage], ["research alias", researchAlias]]) {
-  check(!/<h[2-4]\b[^>]*>\s*<\/h[2-4]>/i.test(content), `${route} must not contain empty section headings.`);
+  check(!/<h[1-6]\b[^>]*>\s*<\/h[1-6]>/i.test(content), `${route} must not contain empty section headings.`);
 }
 
 function luminance(hex) {

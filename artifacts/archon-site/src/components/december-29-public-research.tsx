@@ -55,6 +55,7 @@ export function LatestResearchCheckpoint() {
             width={research.home.graphic.width}
             height={research.home.graphic.height}
             alt={research.home.graphic.alt}
+            loading="lazy"
             decoding="async"
           />
         </a>

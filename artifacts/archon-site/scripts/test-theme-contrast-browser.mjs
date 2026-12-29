@@ -324,7 +324,7 @@ try {
     for (const [index, link] of [...(reviewTranscript?.querySelectorAll("a[href]") ?? [])].entries()) {
       add("research review link " + index, link);
     }
-    const emptyHeadings = [...document.querySelectorAll("h2, h3, h4")].filter((heading) => !heading.textContent.trim()).length;
+    const emptyHeadings = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter((heading) => !heading.textContent.trim()).length;
     const width = document.documentElement.clientWidth;
     const scrollWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
     const accessControl = document.querySelector("header .accessibility-settings-trigger, header summary.access-link, header a[href*='accessibility-controls'], .legal-page .access-link");
@@ -665,6 +665,11 @@ const headerLayoutExpression = `(() => {
       assert.equal(mathStructure.toolsInsideMain, true, "Math calculators must remain inside main content.");
       assert.ok(mathStructure.energyLinkCount > 0, "Math must retain a working Energy jump link.");
       assert.equal(mathStructure.legalLinkCount, 1, "Math must have exactly one Legal header link.");
+      assert.equal(
+        await evaluate(`Boolean(document.querySelector("main#main nav.portal-quick-jumps") && document.querySelector("main#main .plain-note.portal-callout"))`),
+        true,
+        "Math must use the shared quick-jump and compact callout patterns.",
+      );
     }
     const footerAlignment = await evaluate(`(() => {
       const identity = document.querySelector('footer [data-build-identity="generated"], footer [data-testid="footer-build-identity"]');
@@ -696,22 +701,46 @@ const headerLayoutExpression = `(() => {
       const batteryUpdate = await evaluate(`(async () => {
         const status = document.querySelector('[data-testid="home-latest-status"]');
         const image = status?.querySelector('.home-research-graphic img');
+        const figure = status?.querySelector('.home-research-graphic');
         await image?.decode();
         const details = status?.querySelector('details');
-        return Boolean(
-          status?.textContent.includes("Synthetic evidence · 29 December 2026") &&
-          status.textContent.includes("Learning without forgetting") &&
-          status.textContent.includes("14/14 Pareto selector tests") &&
-          status.textContent.includes("full gate picked no winner") &&
-          status.querySelectorAll(":scope > p:not(.font-code)").length === 2 &&
-          image?.naturalWidth === 1536 && image.naturalHeight === 1024 && image.alt &&
-          image.getBoundingClientRect().width <= 560 &&
-          details && !details.open &&
-          status.querySelectorAll('a[href*="#december-29-evidence"]').length === 1 &&
-          status.querySelectorAll('a[href*="#december-29-research-status"]').length === 1,
-        );
+        const hero = document.querySelector(".portal-home-hero");
+        const heroStyle = hero && getComputedStyle(hero);
+        const heroRect = hero?.getBoundingClientRect();
+        const statusRect = status?.getBoundingClientRect();
+        const expectedLeft = heroRect && heroStyle
+          ? heroRect.left + parseFloat(heroStyle.paddingLeft)
+          : NaN;
+        const expectedWidth = heroRect && heroStyle
+          ? heroRect.width - parseFloat(heroStyle.paddingLeft) - parseFloat(heroStyle.paddingRight)
+          : NaN;
+        return {
+          content:
+            status?.textContent.includes("Synthetic evidence · 29 December 2026") &&
+            status.textContent.includes("Learning without forgetting") &&
+            status.textContent.includes("14/14 Pareto selector tests") &&
+            status.textContent.includes("full gate picked no winner") &&
+            status.querySelectorAll(":scope > p:not(.font-code)").length === 2 &&
+            image?.naturalWidth === 1536 && image.naturalHeight === 1024 && image.alt &&
+            image.loading === "lazy" &&
+            image.getBoundingClientRect().width >= Math.min(status.clientWidth - 24, 544) * 0.95 &&
+            image.getBoundingClientRect().width <= 545 &&
+            figure.getBoundingClientRect().width <= 545 &&
+            details && !details.open &&
+            status.querySelectorAll('a[href*="#december-29-evidence"]').length === 1 &&
+            status.querySelectorAll('a[href*="#december-29-research-status"]').length === 1,
+          statusLeft: statusRect?.left,
+          statusWidth: statusRect?.width,
+          expectedLeft,
+          expectedWidth,
+        };
       })()`);
-      assert.equal(batteryUpdate, true, "The homepage must show the December 29 summary, sized graphic, text equivalent and both links.");
+      assert.equal(batteryUpdate.content, true, "The homepage must show the December 29 summary, lazy responsive graphic, text equivalent and both links.");
+      assert.ok(
+        Math.abs(batteryUpdate.statusLeft - batteryUpdate.expectedLeft) <= 1 &&
+          Math.abs(batteryUpdate.statusWidth - batteryUpdate.expectedWidth) <= 1,
+        `The homepage research card must align to the hero content width: ${JSON.stringify(batteryUpdate)}.`,
+      );
     }
     if (routeName === "support") {
       await evaluate(`document.documentElement.dataset.textSize = "large"`);
@@ -842,6 +871,52 @@ const headerLayoutExpression = `(() => {
       if (["evidence", "labs", "math"].includes(routeName) && width === 1280 && height === 937) {
         longPageHeightMeasurements[`${routeName} at 1280 × 937`] = dimensions.scrollHeight;
         assert.ok(dimensions.scrollHeight < 5000, `${routeName}: initial desktop document height ${dimensions.scrollHeight}px must stay below 5000px.`);
+      }
+      if (routeName === "math" && [390, 844, 1280].includes(width)) {
+        const layout = await evaluate(`(() => {
+          const title = document.querySelector("main#main h1");
+          const mark = document.querySelector("header .static-mark, header .brand-square");
+          const nav = document.querySelector("main#main nav.portal-quick-jumps");
+          if (!title || !mark || !nav) return null;
+          const titleRect = title.getBoundingClientRect();
+          const markRect = mark.getBoundingClientRect();
+          const links = [...nav.querySelectorAll("a")].map((link) => {
+            const rect = link.getBoundingClientRect();
+            return { height: rect.height, left: rect.left, right: rect.right };
+          });
+          return {
+            titleLeft: titleRect.left,
+            markLeft: markRect.left,
+            links,
+            viewportWidth: document.documentElement.clientWidth,
+          };
+        })()`);
+        assert.ok(layout, `${label}: Math title, shared brand mark, and quick-jumps must be present.`);
+        assert.ok(
+          Math.abs(layout.titleLeft - layout.markLeft) <= 2,
+          `${label}: Math title gutter must align with the shared brand mark: ${JSON.stringify(layout)}.`,
+        );
+        assert.ok(
+          layout.links.every((link) =>
+            link.height >= 44 && link.left >= 0 && link.right <= layout.viewportWidth + 1
+          ),
+          `${label}: Math jump links must remain touch-sized and inside the viewport.`,
+        );
+      }
+      if (routeName === "labs" && [390, 844, 1280].includes(width)) {
+        const links = await evaluate(`(() => {
+          const nav = document.querySelector(".labs-section-nav");
+          return nav ? [...nav.querySelectorAll("a")].map((link) => {
+            const rect = link.getBoundingClientRect();
+            return { text: link.textContent.trim(), height: rect.height, left: rect.left, right: rect.right };
+          }) : null;
+        })()`);
+        assert.equal(links?.length, 10, `${label}: Device Lab must expose ten quick-jump chips.`);
+        assert.ok(
+          links.some((link) => link.text.includes("WebGPU")) &&
+            links.every((link) => link.height >= 44 && link.left >= 0 && link.right <= width + 1),
+          `${label}: all Lab quick-jump chips, including WebGPU, must stay touch-sized and inside the viewport.`,
+        );
       }
       if (width === 390) {
         const targets = await evaluate(mobileHitTargetExpression);
