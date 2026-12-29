@@ -2106,6 +2106,21 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
   .why-archon-caveats > li:last-child:nth-child(odd) { grid-column: auto; }
 }
 
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .portal-header {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "brand search access"
+      "nav nav nav";
+    row-gap: 0.45rem;
+  }
+
+  .portal-header .portal-desktop-nav {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}
+
 @media (max-width: 359px) {
   .portal-header {
     grid-template-columns: minmax(0, 1fr) repeat(3, 44px);

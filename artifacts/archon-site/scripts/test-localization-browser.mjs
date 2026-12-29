@@ -10,23 +10,53 @@ const chromiumPath = process.env.CHROMIUM_PATH || "/repl/tools/bin/chromium";
 const previewUrl = (process.env.ARCHON_PREVIEW_URL || "http://127.0.0.1:80").replace(/\/+$/, "");
 const languages = ["en-US", "en-GB", "es", "fr", "ja", "ko", "uk"];
 const routes = [
-  { path: "/", anchor: "home-latest-research-title", mode: "home" },
-  { path: "/learn/", anchor: "journey-discover", mode: "learn" },
-  { path: "/evidence/", anchor: "december-29-evidence", mode: "evidence" },
-  { path: "/research/", anchor: "december-29-research-status", mode: "research" },
-  { path: "/labs/", anchor: "device-study", mode: "labs" },
-  { path: "/math/", anchor: "stage05-pareto-math", mode: "math" },
-  { path: "/support/", anchor: "support-the-project", mode: "support" },
-  { path: "/legal/", anchor: "research-title", mode: "static", staticLang: "en" },
+  { path: "/", anchor: "home-latest-research-title", mode: "home", staticLang: "en-US", staticMainLang: "en-US" },
+  { path: "/learn/", anchor: "journey-discover", mode: "learn", staticLang: "en-US", staticMainLang: "en" },
+  { path: "/evidence/", anchor: "december-29-evidence", mode: "evidence", staticLang: "en", staticMainLang: "en" },
+  { path: "/research/", anchor: "december-29-research-status", mode: "research", staticLang: "en", staticMainLang: "en" },
+  { path: "/labs/", anchor: "device-study", mode: "labs", staticLang: "en", staticMainLang: "en" },
+  { path: "/math/", anchor: "stage05-pareto-math", mode: "math", staticLang: "en", staticMainLang: "en" },
+  { path: "/support/", anchor: "support-the-project", mode: "support", staticLang: "en-US", staticMainLang: "en" },
+  { path: "/legal/", anchor: "research-title", mode: "static", staticLang: "en", staticMainLang: "en" },
 ];
 const themeLabels = {
   "en-US": "Color theme",
   "en-GB": "Color theme",
   es: "Tema de color",
   fr: "Thème de couleur",
-  ja: "配色テーマ",
+  ja: "配色",
   ko: "색상 테마",
   uk: "Колірна тема",
+};
+const themeOptionLabels = {
+  "en-US": ["Light / Day", "Dark / Low-glare", "Red relief"],
+  "en-GB": ["Light / Day", "Dark / Low-glare", "Red relief"],
+  es: ["Claro / día", "Oscuro / menos brillo", "Modo rojo de alivio"],
+  fr: ["Clair / jour", "Sombre / faible luminosité", "Mode rouge apaisant"],
+  ja: ["ライト / 昼", "ダーク / 低グレア", "赤色軽減"],
+  ko: ["밝게 / 주간", "어둡게 / 눈부심 완화", "적색 완화"],
+  uk: ["Світла / день", "Темна / менше відблисків", "Червоний режим"],
+};
+const accessibilityControlLabels = {
+  "en-US": {
+    open: "Aa Access · text, contrast, and math",
+    language: "Language",
+    math: "Math display",
+    textSize: "Text size",
+    contrast: "Higher contrast",
+  },
+  "en-GB": {
+    open: "Aa Access · text, contrast, and math",
+    language: "Language",
+    math: "Math display",
+    textSize: "Text size",
+    contrast: "Higher contrast",
+  },
+  es: { open: "Acceso — Ajustes de accesibilidad", language: "Idioma", math: "Formato matemático", textSize: "Tamaño del texto", contrast: "Más contraste" },
+  fr: { open: "Accès — Paramètres d’accessibilité", language: "Langue", math: "Affichage des maths", textSize: "Taille du texte", contrast: "Contraste renforcé" },
+  ja: { open: "設定 — アクセシビリティ設定", language: "言語", math: "数式の表示", textSize: "文字サイズ", contrast: "高コントラスト" },
+  ko: { open: "설정 — 접근성 설정", language: "언어", math: "수식 표시", textSize: "글자 크기", contrast: "고대비" },
+  uk: { open: "Доступ — Налаштування доступності", language: "Мова", math: "Відображення математики", textSize: "Розмір тексту", contrast: "Вищий контраст" },
 };
 const staticScopePhrases = {
   "en-US": "static reader",
@@ -169,7 +199,49 @@ try {
     const measurement = await evaluate(`({
       innerWidth: window.innerWidth,
       clientWidth: document.documentElement.clientWidth,
-      scrollWidth: document.documentElement.scrollWidth
+      scrollWidth: document.documentElement.scrollWidth,
+      header: (() => {
+        const header = document.querySelector(".portal-header");
+        if (!header) return null;
+        const style = getComputedStyle(header);
+        return {
+          left: Math.round(header.getBoundingClientRect().left),
+          right: Math.round(header.getBoundingClientRect().right),
+          width: Math.round(header.getBoundingClientRect().width),
+          gridTemplateColumns: style.gridTemplateColumns,
+          gridTemplateAreas: style.gridTemplateAreas,
+          inlineStyle: header.getAttribute("style"),
+          responsiveBreakpoint: window.matchMedia("(min-width: 1024px) and (max-width: 1399px)").matches,
+          stylesheetLinks: [...document.styleSheets].map((sheet) => sheet.href),
+          responsiveRules: (() => {
+            return [...document.styleSheets]
+              .flatMap((sheet) => [...sheet.cssRules])
+              .filter((rule) => rule.cssText.includes("1399px"))
+              .map((rule) => rule.cssText);
+          })(),
+          children: [...header.children].map((child) => ({
+            className: typeof child.className === "string" ? child.className : "",
+            left: Math.round(child.getBoundingClientRect().left),
+            right: Math.round(child.getBoundingClientRect().right),
+            width: Math.round(child.getBoundingClientRect().width)
+          }))
+        };
+      })(),
+      offenders: [...document.querySelectorAll("body *")]
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id,
+            className: typeof element.className === "string" ? element.className : "",
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+            text: element.textContent.trim().slice(0, 100)
+          };
+        })
+        .filter((element) => element.width > 0 && (element.left < -1 || element.right > window.innerWidth + 1))
+        .slice(0, 12)
     })`);
     assert.equal(measurement.innerWidth, width, `${label}: viewport width`);
     assert.ok(
@@ -182,6 +254,7 @@ try {
   await send("Runtime.enable");
   await send("Log.enable");
   await send("Network.enable");
+  await send("Network.setBypassServiceWorker", { bypass: true });
   await setViewport(390, 844);
   await navigate("/", "fresh default");
   await evaluate("localStorage.clear()");
@@ -252,14 +325,19 @@ try {
             mainLang: main?.getAttribute("lang"),
             targetExists: Boolean(document.getElementById(location.hash.slice(1))),
             routeNavLabel: routeNav?.getAttribute("aria-label"),
+            routeNavLang: routeNav?.getAttribute("lang"),
             routeLinks: [...(routeNav?.querySelectorAll("a") ?? [])].map((link) => link.textContent.trim()),
             homeTitle: document.querySelector("#home-latest-research-title")?.textContent.trim(),
+            homeSummaryLang: document.querySelector("#home-latest-research-title")?.closest("section")?.getAttribute("lang"),
             homeScope: document.querySelector('[data-testid="home-language-scope"]')?.textContent.trim(),
             learnIntro: document.querySelector(".portal-learn-page .portal-page-intro p:not(.font-code)")?.textContent.trim(),
             supportScope: document.querySelector('[data-testid="support-language-scope"]')?.textContent.trim(),
             researchSummary: document.querySelector('[data-testid="localized-december-29-summary"] p:last-child')?.textContent.trim(),
+            researchSummaryLang: document.querySelector('[data-testid="localized-december-29-summary"]')?.getAttribute("lang"),
             researchScope: document.querySelector("#main section[aria-label] p.border-l-2")?.textContent.trim(),
             labsScope: document.querySelector('[data-testid="labs-language-scope"]')?.textContent.trim(),
+            labsScopeLang: document.querySelector('[data-testid="labs-language-scope"]')?.getAttribute("lang"),
+            supportScopeLang: document.querySelector('[data-testid="support-language-scope"]')?.getAttribute("lang"),
             staticNotice: document.querySelector(".language-scope, main .portal-callout, .plain-note.portal-callout")?.textContent.trim(),
             mathScope: document.querySelector("#math-language-scope")?.textContent.trim(),
             mathScopeLang: document.querySelector("#math-language-scope")?.getAttribute("lang"),
@@ -274,8 +352,10 @@ try {
         if (route.mode === "home") {
           assert.equal(page.htmlLang, language, `${label}: interactive document lang`);
           assert.equal(page.homeTitle, december29HomeCopy[language].title, `${label}: localized Dec 29 headline`);
+          assert.equal(page.homeSummaryLang, language, `${label}: localized summary lang`);
           assert.ok(page.homeScope, `${label}: localized homepage scope disclosure`);
           assert.equal(page.routeNavLabel, siteRouteCopy[language].mainNavigation, `${label}: accessible navigation name`);
+          assert.equal(page.routeNavLang, language, `${label}: navigation lang`);
           assert.deepEqual(
             page.routeLinks.slice(0, 7),
             [siteRouteCopy[language].home, siteRouteCopy[language].learn, siteRouteCopy[language].evidence, siteRouteCopy[language].labs, siteRouteCopy[language].math, siteRouteCopy[language].support, siteRouteCopy[language].legal],
@@ -318,6 +398,11 @@ try {
               themeLegend: legend?.textContent.trim(),
               radioValues: radios.map((radio) => radio.value),
               radioLabels: radios.map((radio) => radio.getAttribute("aria-label")),
+              openLabel: document.querySelector('[data-testid="button-accessibility-settings"]')?.getAttribute("aria-label"),
+              languageLabel: panel?.querySelector('label[for="site-language"] span')?.textContent.trim(),
+              mathLabel: panel?.querySelector('label[for="site-math-display"] span')?.textContent.trim(),
+              textSizeLabel: panel?.querySelector('label[for="site-text-size"] span')?.textContent.trim(),
+              contrastLabel: panel?.querySelector('label[for="site-high-contrast"] span')?.textContent.trim(),
               scope: panel?.querySelector(".accessibility-help p:last-child")?.textContent.trim()
             };
           })()`);
@@ -326,13 +411,19 @@ try {
           assert.equal(settings.hidden, false, `${label}: accessibility settings open`);
           assert.equal(settings.themeLegend, themeLabels[language], `${label}: localized theme setting label`);
           assert.deepEqual(settings.radioValues, ["day", "low-glare", "red-relief"], `${label}: theme choices unchanged`);
-          assert.ok(settings.radioLabels.every(Boolean), `${label}: theme radios have accessible labels`);
+          assert.deepEqual(settings.radioLabels, themeOptionLabels[language], `${label}: localized theme option labels`);
+          assert.equal(settings.openLabel, accessibilityControlLabels[language].open, `${label}: localized accessibility opener`);
+          assert.equal(settings.languageLabel, accessibilityControlLabels[language].language, `${label}: localized language label`);
+          assert.equal(settings.mathLabel, accessibilityControlLabels[language].math, `${label}: localized math-display label`);
+          assert.equal(settings.textSizeLabel, accessibilityControlLabels[language].textSize, `${label}: localized text-size label`);
+          assert.equal(settings.contrastLabel, accessibilityControlLabels[language].contrast, `${label}: localized contrast label`);
           assert.ok(settings.scope?.includes(staticScopePhrases[language]), `${label}: settings explain static-reader limits`);
         } else if (route.mode === "learn") {
           assert.equal(page.htmlLang, language, `${label}: interactive document lang`);
           assert.equal(page.mainLang, language, `${label}: Learn content lang`);
           assert.equal(page.learnIntro, siteRouteCopy[language].learnIntro, `${label}: localized Learn introduction`);
           assert.equal(page.routeNavLabel, siteRouteCopy[language].mainNavigation, `${label}: accessible navigation name`);
+          assert.equal(page.routeNavLang, language, `${label}: navigation lang`);
           assert.deepEqual(
             page.routeLinks.slice(0, 7),
             [siteRouteCopy[language].home, siteRouteCopy[language].learn, siteRouteCopy[language].evidence, siteRouteCopy[language].labs, siteRouteCopy[language].math, siteRouteCopy[language].support, siteRouteCopy[language].legal],
@@ -342,6 +433,7 @@ try {
           assert.equal(page.htmlLang, language, `${label}: interactive document lang`);
           assert.equal(page.mainLang, "en", `${label}: Support article remains English`);
           assert.equal(page.routeNavLabel, siteRouteCopy[language].mainNavigation, `${label}: accessible navigation name`);
+          assert.equal(page.routeNavLang, language, `${label}: navigation lang`);
           assert.deepEqual(
             page.routeLinks.slice(0, 7),
             [siteRouteCopy[language].home, siteRouteCopy[language].learn, siteRouteCopy[language].evidence, siteRouteCopy[language].labs, siteRouteCopy[language].math, siteRouteCopy[language].support, siteRouteCopy[language].legal],
@@ -349,6 +441,7 @@ try {
           );
           if (language !== "en-US") {
             assert.equal(page.supportScope, siteRouteCopy[language].supportLanguageScope, `${label}: Support states its English-only scope`);
+            assert.equal(page.supportScopeLang, language, `${label}: Support scope lang`);
           }
         } else if (route.mode === "math") {
           assert.equal(page.htmlLang, language, `${label}: interactive controls document preference`);
@@ -366,7 +459,9 @@ try {
             ? siteRouteCopy[language].december29ResearchSummary
             : siteRouteCopy[language].december29EvidenceSummary;
           assert.equal(page.researchSummary, expectedSummary, `${label}: localized December 29 reader summary`);
+          assert.equal(page.researchSummaryLang, language, `${label}: reader summary lang`);
           assert.equal(page.routeNavLabel, siteRouteCopy[language].mainNavigation, `${label}: accessible navigation name`);
+          assert.equal(page.routeNavLang, language, `${label}: navigation lang`);
           assert.deepEqual(
             page.routeLinks.slice(0, 7),
             [siteRouteCopy[language].home, siteRouteCopy[language].learn, siteRouteCopy[language].evidence, siteRouteCopy[language].labs, siteRouteCopy[language].math, siteRouteCopy[language].support, siteRouteCopy[language].legal],
@@ -379,6 +474,7 @@ try {
           assert.equal(page.htmlLang, language, `${label}: interactive document lang`);
           assert.equal(page.mainLang, "en", `${label}: detailed Lab content language`);
           assert.equal(page.routeNavLabel, siteRouteCopy[language].mainNavigation, `${label}: accessible navigation name`);
+          assert.equal(page.routeNavLang, language, `${label}: navigation lang`);
           assert.deepEqual(
             page.routeLinks.slice(0, 7),
             [siteRouteCopy[language].home, siteRouteCopy[language].learn, siteRouteCopy[language].evidence, siteRouteCopy[language].labs, siteRouteCopy[language].math, siteRouteCopy[language].support, siteRouteCopy[language].legal],
@@ -386,6 +482,7 @@ try {
           );
           if (language !== "en-US") {
             assert.equal(page.labsScope, siteRouteCopy[language].labsLanguageScope, `${label}: localized English-only Lab scope`);
+            assert.equal(page.labsScopeLang, language, `${label}: Lab scope lang`);
           }
         } else {
           assert.equal(page.htmlLang, route.staticLang, `${label}: static document language stays English`);
@@ -420,16 +517,19 @@ try {
           targetExists: Boolean(document.getElementById(location.hash.slice(1))),
           notice: notice?.textContent.trim(),
           noticeVisible: Boolean(notice && style && style.display !== "none" && style.visibility !== "hidden" && notice.getClientRects().length),
-          mathLanguageDisabled: document.querySelector("#math-language")?.disabled
+          mathLanguageDisabled: document.querySelector("#math-language")?.disabled,
+          mathNoJavaScriptNotice: [...document.querySelectorAll(".site-header noscript p")]
+            .find((paragraph) => paragraph.textContent.includes("disabled settings"))?.textContent.trim()
         };
       })()`);
       assert.equal(staticPage.htmlLang, route.staticLang, `${label}: static document language`);
-      assert.ok(staticPage.mainLang === "en" || staticPage.mainLang === "en-US", `${label}: static article is correctly marked English`);
+      assert.equal(staticPage.mainLang, route.staticMainLang, `${label}: static article language`);
       assert.equal(staticPage.targetExists, true, `${label}: no-JavaScript deep link target`);
       assert.ok(staticPage.noticeVisible, `${label}: an English-only scope note is visible`);
       if (route.path === "/math/") {
         assert.equal(staticPage.mathLanguageDisabled, true, `${label}: Math preferences are disabled without JavaScript`);
-        assert.match(staticPage.notice, /Math guide and all equations remain in English/);
+        assert.match(staticPage.mathNoJavaScriptNotice, /Math guide and page navigation are English-only/);
+        assert.match(staticPage.mathNoJavaScriptNotice, /disabled settings do not work or persist/);
       }
       noJavaScriptChecks += 1;
     }
@@ -440,7 +540,7 @@ try {
   assert.deepEqual(unexpectedModelRequests, [], "no model weights or inference endpoint requests");
   assert.deepEqual(failedRequests, [], "all requested site assets load successfully");
   assert.deepEqual(browserErrors, [], "no browser console errors");
-  console.log(`Localization browser checks passed: ${viewportCases} locale/route/viewport states; ${noJavaScriptChecks} no-JavaScript route/viewport states; fresh US default; persisted UKR/theme/text/math settings; ${mobileNavigationChecks} mobile menu checks; ${mathLanguageChecks} Math notice checks; no model requests.`);
+  console.log(`Localization browser checks passed: ${viewportCases} locale/route/viewport states; ${noJavaScriptChecks} no-JavaScript route/viewport states; fresh US default; persisted Ukrainian/theme/text/math settings; ${mobileNavigationChecks} mobile menu checks; ${mathLanguageChecks} Math notice checks; no model requests.`);
 } finally {
   try {
     socket?.close();

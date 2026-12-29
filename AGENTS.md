@@ -140,6 +140,15 @@ and eight-route offline shell passed. No model or evidence behavior changed,
 and the update has not been published. Physical iPhone/Safari and VoiceOver
 remain unverified. See
 `docs/research/2026-12-29-public-research-portal-assimilation.md`.
+The bounded 29 December localization audit preserves the seven existing locales
+and US default, translates the interactive summaries, controls, route navigation,
+and eight shared research glossary entries, and labels English-only records and
+static/no-JavaScript limits. Its browser matrix passed 112 locale/route/viewport
+states and 16 no-JavaScript route/viewport states with no overflow or model
+requests. The English Math guide, source research records, Support details, Lab
+controls, and Legal wording remain explicitly scoped as English-only. No model
+behavior changed and this review was not published. See
+`docs/research/2026-12-29-public-research-portal-assimilation.md`.
 
 ## Scope and classification
 

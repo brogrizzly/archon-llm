@@ -146,3 +146,92 @@ The `Learn` preference tests use a clean browser profile, then set Technical and
 All verification ran in headless Chromium, not on a physical iPhone or Safari. VoiceOver and device-specific rendering remain unverified. The site build still emits its existing Vite warnings for classic script tags, runtime CSS paths, and one JavaScript chunk over 500 kB; the portal and release builds complete. No model inference, training, export, held-out access, database mutation, or production publishing occurred. This branch is a website review change only; publishing remains a separate human-confirmed action.
 
 The reviewed website change is commit `7244e19e1e9f0fdf08dbb9e03ac71951e56ae96e`. Its clean production bundle reports `7244e19e1e9f-clean` in `build-info.json`. At verification time, the public site still reported the unchanged production identity `8bde06cf968c-clean`; this review did not publish.
+
+## Addendum: bounded seven-locale localization audit (29 December 2026)
+
+### Scope and result
+
+This pass audits and corrects the existing public portal only. It retains
+`en-US`, `en-GB`, `es`, `fr`, `ja`, `ko`, and `uk`, with `en-US` as the fresh
+default. It adds no language, dependency, product feature, or architecture. The
+review branch is `site/2026-12-29-portal-localization`, based on the v0.4
+website review commit `0364451aa2f216d3081f5a39f4950e383b21426e`. The
+December 29 “Learning without forgetting” copy, route labels, Learn guide,
+selected research summaries, and shared research glossary now use the existing
+locale sources. Research values, dates, IDs, equations, citations, units, and
+their status were not changed or converted.
+
+### Locale coverage matrix
+
+| Area | Interactive locale behavior | Static / no-JavaScript behavior | English-only content |
+| --- | --- | --- | --- |
+| Home and December 29 card | Seven locales for the overview, card text equivalent, labels, and route navigation. | Static home remains US English and states that language preferences require JavaScript. | The infographic itself is English artwork; each locale has translated alt text, text equivalent, and an explicit English-artwork note. |
+| Learn | Seven locales for the full five-stage guide, UI, and glossary. | The no-JavaScript guide is English and says that it does not apply language preferences. | English-only technical artifacts retain their source language and are marked as such. |
+| Navigation, theme, and accessibility | Seven locales for interactive route labels, menu controls, theme labels, accessibility controls, and scope notices. Day, Low-glare, and Red relief remain unchanged. | Static route navigation remains English. Without JavaScript, theme follows the device color preference; saved language and other preferences do not apply. | Static shell labels. |
+| Research and Evidence | Seven locales for page introductions and the December 29 reader summaries; detailed source records keep `lang="en"`. | Static routes remain English and identify that language scope. | Detailed records, charts, equations, citations, identifiers, and Lab controls. |
+| Math guide | Seven locales for accessibility labels and a notice explaining language limits. The article remains marked English. | The guide and navigation remain English; controls are disabled and do not work or persist without JavaScript. The page follows the device color preference. | Explanations, equations, references, and recorded research values. |
+| Device Lab | Seven locales for the introduction, runtime caveat, section links, and selected summaries. | Static Lab page remains English and states its scope. | Experiment controls and detailed device/research records. |
+| Support | Seven locales for navigation, accessibility labels, and the translated scope notice where a non-English preference is selected. | The static page remains English and states that it does not apply preferences. | Original Support copy, payment and partnership wording, dates, and research values. |
+| Legal | No legal wording is translated or rewritten. | English-only wording is identified; the static page has no language-preference behavior. | All Legal wording, intentionally preserved as the source text. |
+
+The English-only boundaries above are not a claim of full page localization.
+Separate full-localization work would be needed for detailed Research/Evidence
+records and figures, Device Lab control surfaces and records, the Math article,
+Support details, Legal wording, and static/no-JavaScript navigation. This pass
+does not translate legal text or technical research artifacts.
+
+The Learn glossary now includes localized definitions for EWC, deterministic
+rollback, stability/plasticity, the Pareto frontier, uncertainty, fail-closed,
+abstention, and measured joules in all seven locales. The definitions distinguish
+synthetic software behavior from model behavior and distinguish model
+abstention from a validator rejecting an answer.
+
+### Preservation and responsive findings
+
+- The December 29 synthetic results remain exactly as recorded: the fixed prior
+  loss ceiling is `0.160`; the comparison retains 12 attempted updates with
+  12/12 accepted for the non-rollback arms and 7/12 for rollback arms; no
+  full-gate winner was selected. No Archon model was trained, and the result is
+  not model accuracy, energy measurement, or evidence of model retention.
+- US and UK English remain distinct where intended. Metric wording is retained
+  for UK English, but recorded research values are never silently converted.
+- The existing Day, Low-glare, and Red relief choices and offline shell behavior
+  are unchanged. The December 29 artwork remains byte-identical
+  (SHA-256 `fcca87920d8095f9e431c8eb02706466838d7b28a5a91c1ded333a04c5ededcc`).
+  A 1024–1399 px header layout places navigation on its own row to prevent the
+  longer Ukrainian accessibility label from creating horizontal overflow.
+- The first site workflow run stopped at the static Learn renderer's old
+  seven-entry glossary guard. The guard and renderer test were updated to accept
+  the eight new shared terms, after which the portal build completed.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm --filter @workspace/archon-site run typecheck` | Passed. |
+| `pnpm --filter @workspace/archon-site run test:localization` | Passed: seven locale tables, five Learn stages per locale, eight added glossary terms, eight routes, exact December 29 values, and scope/anchor checks. |
+| `pnpm --filter @workspace/archon-site run test:localization-browser` | Passed 112 locale/route/viewport states (7 locales × 8 routes × 390 px and 1280 px) and 16 no-JavaScript route/viewport states, including correct document/content `lang` metadata and accessible names. No overflow, failed site requests, browser errors, model-file requests, or inference-endpoint requests occurred. |
+| Fresh-default and persisted-preference browser checks | Passed: fresh `en-US` defaults; explicit `uk`, Red relief, larger text, high contrast, and equation display persisted after reload. |
+| Mobile navigation and Math notice checks | Passed seven mobile-menu checks and 14 Math notice checks. |
+| `node scripts/test-dec28-public-research.mjs` | Passed; retained the December 28 evidence contract. |
+| `node scripts/test-dec29-public-portal.mjs` | Passed 153 content, chronology, accessibility, source-link, and no-JavaScript checks. |
+| `node scripts/test-release-static.mjs` | Passed; retained the static release contract. |
+| `node scripts/test-math-reference.mjs` | Passed: nine five-part cards, 24 glossary entries, 14 labelled MathML equations, and no JavaScript dependency. |
+| `node scripts/test-theme-accessibility.mjs` | Passed 174 assertions. |
+| `git diff --check` | Passed. |
+| `artifacts/archon-site: web` | Portal build completed; existing Vite warnings for classic script tags, runtime CSS paths, and a JavaScript chunk over 500 kB remain. |
+
+The configured portal workflow also regenerated the existing static offline
+exercise package as part of its normal build: 1,660,545 bytes,
+SHA-256 `fcd1cbd4beebeaec3311f1d098af1d774152442218a077c6057bad5769c2f42e`.
+This is not a model bundle. The build verified existing model inputs without
+exporting or writing model files. No model was loaded, no inference or training
+ran, no held-out data or database was accessed, and no research PR or
+production deployment was changed.
+
+### Release boundary
+
+This is a website review change, not a translation of every technical or legal
+page and not a production publication. The branch is review-ready after the
+recorded commit is pushed; publication still requires the separate human
+approval. Physical iPhone/Safari and VoiceOver behavior remain unverified.

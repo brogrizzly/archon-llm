@@ -101,7 +101,8 @@ for (const language of languages) assert.ok(math.includes(`value="${language}"`)
 for (const value of ["day", "low-glare", "red-relief"]) assert.ok(math.includes(`value="${value}"`), `Math keeps theme choice ${value}`);
 assert.match(math, /Language for this notice/);
 assert.match(math, /This setting translates only this notice and the accessibility setting labels/);
-assert.match(math, /This Math guide is English-only.*disabled settings do not work or persist/s);
+assert.match(math, /The Math guide and page navigation are English-only.*disabled settings do not work or persist/s);
+assert.match(math, /The Math guide, navigation, equations, and explanations remain in English/);
 assert.doesNotMatch(math, /root\.lang\s*=\s*preferences\.language/);
 assert.match(math, /scope\.lang = preferences\.language/);
 assert.match(math, /mathUiCopy/);
