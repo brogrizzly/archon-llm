@@ -54,7 +54,6 @@ export function LatestResearchCheckpoint() {
     </section>
   );
 }
-
 function ParetoScatter() {
   const width = 360;
   const height = 310;
@@ -336,4 +335,3 @@ export function December29EvidenceRecord() {
     </section>
   );
 }
-
