@@ -131,6 +131,13 @@ changes may be carried forward; the December 24 holiday art, research archive,
 and PDF are preserved. See
 `docs/research/2026-12-27-consolidation-sprint.md` for exact source identities,
 tests, pending tasks, and remaining limits.
+The 29 December dependency remediation updates the shared Vite toolchain to
+7.3.8 and patches transitive `postcss-selector-parser` 6.1.6 and `semver`
+6.3.2. The pre-fix package audit reported one critical and two moderate
+advisories; the post-fix audit reports zero. Site-only and mockup checks passed
+without running root/model workflows or changing frozen artifacts. See
+`docs/engineering/2026-12-29-dependency-vulnerability-remediation.md` for
+advisories, exact test commands, hashes, and build identity.
 
 ## Scope and classification
 
