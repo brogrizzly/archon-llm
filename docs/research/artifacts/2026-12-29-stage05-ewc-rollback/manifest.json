@@ -14,7 +14,7 @@
   ],
   "implementationReport": {
     "path": "docs/research/2026-12-29-stage-05-ewc-rollback-implementation.md",
-    "sha256": "a97115b786e5bf846b9a5ff87b62fd5cce08d5bb6796dd05637e0746ff7494ea"
+    "sha256": "7ac4659286208790e38f6d9cdc83c28f36d4120bf142806a11855eaf889a1ea1"
   },
   "source": {
     "path": "archon/stage05_ewc_rollback.py",
@@ -69,7 +69,10 @@
     "deploymentLog": "startup healthchecks returned 500 for / and /api; /api/healthz later returned 200",
     "deploymentTriggerAttribution": "unknown from available logs",
     "deploymentOrPublishInitiatedByImplementation": false,
-    "branchPushAndDraftPr": "paused after unexpected managed workflow/deployment-log activity"
+    "branchHeadAfterNormalPush": "1a89fefc50039fea530aae8918c5a7fcbc6a1bdb",
+    "draftPr": "https://github.com/brogrizzly/archon-llm/pull/14",
+    "draftPrOpen": true,
+    "mergedOrDeployed": false
   },
   "limitations": [
     "Synthetic in-memory authority is not trusted owner authentication.",

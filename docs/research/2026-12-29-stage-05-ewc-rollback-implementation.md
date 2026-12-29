@@ -226,10 +226,28 @@ The managed deployment log also records an application-process startup at
 `2026-12-29T13:01Z`: startup checks returned 500 from `/` and `/api` while
 servers were starting, then `/api/healthz` returned 200. This implementation
 did not invoke deployment or publish, and the log does not identify what
-triggered that managed startup or establish that a live release changed. No
-live build was checked. Because the user required a stop before unsafe actions
-if unexpected managed behavior occurred, this branch was left unpushed and no
-draft PR was opened.
+triggered that managed startup or establish that a live release changed.
+
+After the initial local checkpoint, the owner independently confirmed `main`
+at `6c023c3f...`, the research branch at `bc68ea37...`, and a successful
+publication identified by deployment ID
+`9e35e38b-3156-4ab1-a7c5-cbffeb398897`. That confirmation does not establish
+the origin or timing of the earlier managed startup. Read-only checks found no
+GitHub Actions workflow definitions, repository hooks, existing workflow runs,
+or push/PR workflow runs for this branch. `.replit` configures the Project
+button to run Website-only; model and deployment preflights are separate
+manually named workflows. Replit's documentation does not describe a
+GitHub-push/PR-triggered workflow or deployment; opening a PR does not merge or
+deploy. Current deployment metadata reports an active published site with a
+successful build; it does not expose a separate in-progress deployment field.
+
+The branch was then pushed normally to
+`1a89fefc50039fea530aae8918c5a7fcbc6a1bdb`, and separate draft PR #14 was
+opened at https://github.com/brogrizzly/archon-llm/pull/14. The remote `main`
+remained `6c023c3f...`; PR #12 remained open and unchanged. No merge, deployment,
+or publish was performed. The managed Website-only checks and ambiguous startup
+log remain recorded as limitations, not evidence that this research branch
+caused a deployment.
 
 ## Limits and next gates
 
