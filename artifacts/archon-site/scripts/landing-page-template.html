@@ -195,10 +195,19 @@
     <!-- ARCHON_DECEMBER_29_HOME_START -->
 <p class="home-kicker">Synthetic evidence · 29 December 2026</p>
 <h2 id="home-latest-research-title">Learning without forgetting</h2>
-<p>EWC penalizes changes to earlier-task parameters; deterministic rollback restores an exact verified snapshot after a rejected update.</p>
-<p>In one-seed toy runs, A/B accepted 12/12 updates and C/D 7/12, so cohorts are not matched; 14/14 Pareto selector tests passed.</p>
-<p>The full gate selected none because C/D lack per-update risk data; these software results do not show improved Archon learning.</p>
-<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="evidence/#december-29-evidence">Read the dated evidence</a>
+<p>Can a small model learn something new without losing what it already knew? This early test tries EWC, which discourages changes that mattered before, and rollback, which restores the exact earlier state after a rejected update.</p>
+<p>In a one-seed toy test, rollback stayed under the 0.160 earlier-task loss limit but accepted fewer updates (7/12, not 12/12) and fit the new task less well. The full gate picked no winner, and no Archon model was trained.</p>
+<figure class="home-research-graphic"><a href="assets/2026-12-29-learning-without-forgetting.webp" aria-label="Open the full-size graphic"><img src="assets/2026-12-29-learning-without-forgetting.webp" width="1536" height="1024" alt="Archon LLM December 29 pixel-art infographic, Learning without forgetting. It shows EWC, deterministic rollback, uncertainty gates and a Pareto selector, a four-arm synthetic loss table, and states that no actual Archon model training occurred." decoding="async"></a></figure>
+<details><summary>Read the graphic as text</summary>
+<ul><li>A · AdamW baseline: prior loss 0.3504, new loss 0.1097, retained 12/12</li><li>B · AdamW + EWC: prior loss 0.3368, new loss 0.1177, retained 12/12</li><li>C · AdamW + rollback: prior loss 0.1426, new loss 0.3088, retained 7/12</li><li>D · EWC + rollback: prior loss 0.1415, new loss 0.3106, retained 7/12</li></ul>
+<p>Stage 05, stability and plasticity: EWC protects prior learning, deterministic rollback restores verified toy state, uncertainty gates reject adjustments, and the Pareto selector finds eligible trade-offs.</p>
+<p>One seed, 12 attempts per arm, lower loss is better. Registered prior-loss ceiling: 0.160. Compare only within matched accepted-update cohorts.</p>
+<p>C is a provisional loss-only pick, with the risk gate inactive, among the arms that accepted 7 updates. D retained the earlier task slightly better.</p>
+<p>The complete gate selected none in 12 populated cells of a post hoc grid: A and B fail retention and per-update risk was missing. 6 cells were not run.</p>
+<p>Reported focused checks: 14/14 Pareto selector tests and 19/19 rollback tests passed; 217/217 protected hashes matched. These were not rerun for this website update.</p>
+<p>Synthetic software results only. No actual Archon model training; model accuracy, memory and energy are unmeasured. Next: record risk for every proposed update.</p>
+</details>
+<nav aria-label="December 29 research links"><a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="research/#december-29-research-status">See the research details</a><a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="evidence/#december-29-evidence">Read the cited evidence</a></nav>
 <!-- ARCHON_DECEMBER_29_HOME_END -->
   </section>
   <section id="why-be-excited-about-archon" lang="en" class="why-archon-section" aria-labelledby="why-archon-title">

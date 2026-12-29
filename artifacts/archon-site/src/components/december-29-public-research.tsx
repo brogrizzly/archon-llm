@@ -45,12 +45,48 @@ export function LatestResearchCheckpoint() {
           {sentence}
         </p>
       ))}
-      <a
-        className="mt-2 inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"
-        href={resolveHref(research.home.evidenceLink.href)}
-      >
-        {research.home.evidenceLink.label}
-      </a>
+      <figure className="home-research-graphic">
+        <a
+          href={resolveHref(research.home.graphic.src)}
+          aria-label={research.home.graphic.openLabel}
+        >
+          <img
+            src={resolveHref(research.home.graphic.src)}
+            width={research.home.graphic.width}
+            height={research.home.graphic.height}
+            alt={research.home.graphic.alt}
+            decoding="async"
+          />
+        </a>
+      </figure>
+      <details>
+        <summary>{research.home.graphic.textLabel}</summary>
+        <ul>
+          {research.research.arms.map((arm) => (
+            <li key={arm.id}>
+              {arm.id} · {arm.name}: prior loss {arm.priorLoss.toFixed(4)}, new
+              loss {arm.newLoss.toFixed(4)}, retained {arm.accepted}/
+              {arm.attempted}
+            </li>
+          ))}
+        </ul>
+        {research.home.graphic.notes.map((note) => (
+          <p className="text-sm leading-5" key={note}>
+            {note}
+          </p>
+        ))}
+      </details>
+      <nav aria-label="December 29 research links">
+        {[research.home.researchLink, research.home.evidenceLink].map((link) => (
+          <a
+            className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4"
+            href={resolveHref(link.href)}
+            key={link.href}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
     </section>
   );
 }

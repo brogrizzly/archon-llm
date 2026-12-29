@@ -1113,6 +1113,27 @@ html :is(#route-reading, .static-reader) .runtime-note {
   margin-block: 0.35rem;
 }
 
+.portal-home-status details ul {
+  margin-block: 0.35rem;
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+}
+
+.home-research-graphic {
+  max-width: 34rem;
+  margin: 0.5rem 0;
+}
+
+.home-research-graphic a {
+  display: block;
+}
+
+.home-research-graphic img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .pareto-plot-figure {
   max-width: 48rem;
   margin: 1rem auto;

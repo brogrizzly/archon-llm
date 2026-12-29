@@ -37,11 +37,18 @@ function renderDecemberLinks(links, { localPrefix = "" } = {}) {
 
 function renderDecemberHomeStatus() {
   const home = december29Copy.home;
+  const { graphic } = home;
+  const link = ({ href, label }) => `<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
   return [
     `<p class="home-kicker">${escapeHtml(home.eyebrow)}</p>`,
     `<h2 id="home-latest-research-title">${escapeHtml(home.title)}</h2>`,
     ...home.sentences.map((sentence) => `<p>${escapeHtml(sentence)}</p>`),
-    `<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="${escapeHtml(home.evidenceLink.href)}">${escapeHtml(home.evidenceLink.label)}</a>`,
+    `<figure class="home-research-graphic"><a href="${escapeHtml(graphic.src)}" aria-label="${escapeHtml(graphic.openLabel)}"><img src="${escapeHtml(graphic.src)}" width="${graphic.width}" height="${graphic.height}" alt="${escapeHtml(graphic.alt)}" decoding="async"></a></figure>`,
+    `<details><summary>${escapeHtml(graphic.textLabel)}</summary>`,
+    `<ul>${december29Copy.research.arms.map((arm) => `<li>${escapeHtml(arm.id)} · ${escapeHtml(arm.name)}: prior loss ${arm.priorLoss.toFixed(4)}, new loss ${arm.newLoss.toFixed(4)}, retained ${arm.accepted}/${arm.attempted}</li>`).join("")}</ul>`,
+    ...graphic.notes.map((note) => `<p>${escapeHtml(note)}</p>`),
+    `</details>`,
+    `<nav aria-label="December 29 research links">${link(home.researchLink)}${link(home.evidenceLink)}</nav>`,
   ].join("\n");
 }
 

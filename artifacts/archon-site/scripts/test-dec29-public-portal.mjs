@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -62,6 +63,12 @@ for (const [name, fragment] of homeFragments) {
   check((fragment.match(/href="evidence\/#december-29-evidence"/g) ?? []).length === 1, `${name}: only one card Evidence link`);
 }
 
+const graphicBytes = await readFile(path.join(siteDir, "public", data.home.graphic.src));
+check(createHash("sha256").update(graphicBytes).digest("hex") === "fcca87920d8095f9e431c8eb02706466838d7b28a5a91c1ded333a04c5ededcc", "homepage graphic is the exact owner-approved file");
+for (const fragment of [home, landing]) {
+  check(fragment.includes(`src="${data.home.graphic.src}" width="1536" height="1024"`) && fragment.includes(data.home.graphic.textLabel) && fragment.includes(data.home.researchLink.href), "static homepage shows the sized graphic, text equivalent and research link");
+}
+check(component.includes("research.home.graphic.src") && component.includes("research.home.graphic.textLabel"), "React homepage renders the same graphic and text equivalent");
 check(home.indexOf("Try local demo") < home.indexOf(data.home.eyebrow), "static homepage puts the demo action before the research card");
 check(landing.indexOf("Try local demo") < landing.indexOf(data.home.eyebrow), "landing fallback puts the demo action before the research card");
 const primaryActions = home.match(/<nav class="portal-home-actions" aria-label="Primary actions">([\s\S]*?)<\/nav>/)?.[1] ?? "";

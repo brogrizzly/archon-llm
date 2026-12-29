@@ -177,8 +177,8 @@ assert.match(homepageHtml, /id="two-tests-two-jobs"/);
 assert.match(homepageHtml, /id="use-archon"/);
 assert.match(homepageHtml, /href="support\/#support-the-project"/);
 assert.match(homepageHtml, /Learning without forgetting/);
-assert.match(homepageHtml, /A\/B accepted 12\/12 updates and C\/D 7\/12/);
-assert.match(homepageHtml, /14\/14 Pareto selector tests passed/);
+assert.match(homepageHtml, /accepted fewer updates \(7\/12, not 12\/12\)/);
+assert.match(homepageHtml, /14\/14 Pareto selector tests and 19\/19 rollback tests passed/);
 assert.match(homepageHtml, /href="evidence\/#december-29-evidence"/);
 assert.match(research, /id="december-29-research-status"/);
 assert.match(research, /AMC-001-OF-001/);
@@ -732,7 +732,7 @@ for (const [label, html] of [
 }
 assert.match(homepageHtml, /Learning without forgetting/);
 assert.match(homepageHtml, /Try local demo/);
-assert.match(homepageHtml, /Read the dated evidence/);
+assert.match(homepageHtml, /Read the cited evidence/);
 assert.match(homepageHtml, /Five-step learning journey/);
 assert.doesNotMatch(homepageHtml, /395\/528|77\/100|heldout_test_used=false|55 proposed checkpoints/);
 assert.equal(seedValidationResults.status, "completed");
