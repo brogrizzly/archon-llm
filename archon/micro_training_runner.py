@@ -34,6 +34,7 @@ from .micro_correctness import (
 )
 from .micro_training_batch import IGNORE_INDEX, OBJECTIVES, prepare_batch
 from .model import ArchonDecoder
+from .r2_execution_readiness import load_r2_proposal
 from .tokenizer import ByteBPE, TextCodec, Utf8ByteCodec
 
 REPO_ROOT = ROOT
@@ -795,6 +796,22 @@ def _candidate_metadata(
         "heldout_test_used": False,
         "final_holdout_accessed": False,
     }
+
+
+def run_r2_candidate() -> dict[str, Any]:
+    """Fail-closed R2 entry; no model path exists until trusted controls integrate.
+
+    The existing supervisor gate runs before even reading the R2 proposal. If
+    that general gate is ever satisfied, the proposal is checked read-only, then
+    this function still denies execution until an independent R2 one-shot
+    reservation and scheduled evaluation adapter are integrated.
+    """
+    require_execution_supervision()
+    load_r2_proposal()
+    raise PermissionError(
+        "AMC-001 R2 remains blocked: the trusted one-shot budget reservation "
+        "and scheduled evaluation worker adapter are not integrated."
+    )
 
 
 def run_candidate(
