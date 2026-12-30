@@ -1,0 +1,18 @@
+{
+  "base_commit": "6accbc561b80614ed4891dd186c028e168fff0d5",
+  "files": [
+    {
+      "bytes": 4330,
+      "path": "docs/research/2026-12-30-amc-001-seed55-proposal.md",
+      "sha256": "7fc2de68cc664c93bf7c0eb892a1352499d9570e38aa9f791d0972b55b85770a"
+    },
+    {
+      "bytes": 4941,
+      "path": "docs/research/artifacts/2026-12-30-amc-001-seed55-proposal/registration-proposal.json",
+      "sha256": "43f5a40c396e216d05bd89f138c22d8d886745deaa4796c188091a9c4f6e2b8f"
+    }
+  ],
+  "schema": "archon.amc-001-seed55-proposal.sha256-manifest.v1",
+  "unchanged_parent_registration_sha256": "64092cfd519b5059c78a067267e8e90174814ab6ba67c2aeff973f436f390faa",
+  "verification": "Seed alignment; original budget, dataset, artifact and training-configuration continuity; authorization false, owner approval and accuracy null. Local consistency assertions passed; no training."
+}
