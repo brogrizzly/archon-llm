@@ -1,0 +1,69 @@
+{
+  "new_files": [
+    {
+      "bytes": 7779,
+      "path": "docs/research/2026-12-30-amca-governance-reference.md",
+      "sha256": "c9003bafaadcf39f7fb0420c4474dd8737bd43622a94477ad4faa749e1fa0677"
+    },
+    {
+      "bytes": 8962,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/amca_governance_reference.py",
+      "sha256": "ceb97b7cb745ffa6acd13496af57dfee83690eae3038847b7c37f61e9ac75095"
+    },
+    {
+      "bytes": 12757,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/test_amca_governance_reference.py",
+      "sha256": "3f54107b71bfa5fb4295b91f0a0c45b454493903bff9beaa8493b2eb7ba6f531"
+    },
+    {
+      "bytes": 2695,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/governance-preflight.json",
+      "sha256": "fc0c320d4d1bf6f05232a4d4dbf9d91c3cf4f72c8ba4f5f665e3610d2c332ec3"
+    }
+  ],
+  "parent_commit": "73a6ece7013ceb576a7ae7666f4544e677f91e9d",
+  "schema": "archon.amca.governance-sha256-manifest.v1",
+  "self_hash": "omitted",
+  "unchanged_reference_pins": [
+    {
+      "bytes": 38253,
+      "path": "AGENTS.md",
+      "sha256": "ef46b9d73bb01e85ffd5700bb70b39c2e674b97cceafad2df1c6193519fc7340"
+    },
+    {
+      "bytes": 3008,
+      "path": "archon/workflow_gate.py",
+      "sha256": "f9f5374867627c3af877be1bfb4176a83a30f922f8bc7990b09cfcb1e49cfa6a"
+    },
+    {
+      "bytes": 18727,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/amca_v01_harness.py",
+      "sha256": "2447132819dc51c221d21e13689651568513241a3a7aeb7c9c715f3001040083"
+    },
+    {
+      "bytes": 12672,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/test_amca_v01_harness.py",
+      "sha256": "c834f801df291289767b6dbfb1ad937656b2771f0e987bf2db4c314426fd3121"
+    },
+    {
+      "bytes": 1995,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/r4-proposal.json",
+      "sha256": "7c7320aefa715a0150e6437b8ce73972c26d86fe36cd735f7f7b3b7e2f651d5a"
+    },
+    {
+      "bytes": 1988,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/preflight.json",
+      "sha256": "f8e35a9efc9b712584f5faaecb43fff9b2a8b4c240760fd966d1cf45f42b0b1d"
+    },
+    {
+      "bytes": 2926,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/sha256-manifest.json",
+      "sha256": "e55fb83b5ca863b4449acb1992cc5f8249e914a21e1de0ca6ab9021a49a4da99"
+    },
+    {
+      "bytes": 3192,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/overfit.jsonl",
+      "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c"
+    }
+  ]
+}
