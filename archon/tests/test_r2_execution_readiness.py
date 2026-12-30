@@ -47,18 +47,14 @@ class R2RunnerGateTests(unittest.TestCase):
         with (
             patch.object(
                 micro_training_runner,
-                "require_execution_supervision",
-                side_effect=PermissionError("synthetic gate denial"),
-            ) as gate,
-            patch.object(
-                micro_training_runner,
                 "load_r2_proposal",
                 side_effect=AssertionError("proposal read before gate"),
             ) as proposal_loader,
         ):
-            with self.assertRaisesRegex(PermissionError, "synthetic gate denial"):
+            with self.assertRaisesRegex(
+                PermissionError, "no delegated per-run cgroup"
+            ):
                 micro_training_runner.run_r2_candidate()
-        gate.assert_called_once_with()
         proposal_loader.assert_not_called()
 
     def test_r2_specific_adapter_still_denies_after_general_gate(self) -> None:

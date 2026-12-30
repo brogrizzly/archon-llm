@@ -44,9 +44,9 @@
       "sha256": "44f1c62a44089ba4d1a74484f24696af4d0bbbb5598fb2baf3cbe05562d85e61"
     },
     {
-      "bytes": 3799,
+      "bytes": 3589,
       "path": "archon/tests/test_r2_execution_readiness.py",
-      "sha256": "921b0cdd90820ae9d29adc6492534011c83fcc887a00187862e287c236873af1"
+      "sha256": "21c1dba6ca979f137edc87a57ef5b0161bd9a2d0b73a199a621b0bdda0871e88"
     },
     {
       "bytes": 10059,
