@@ -10,7 +10,7 @@ import type {
   LocalGenerationProfile,
   PublicBpeBundleLoadProfile,
 } from "@workspace/archon-inference/browser";
-import routeCopy from "@/content/release-route-copy.json";
+import routeCopy from "@/content/release-route-copy.json" with { type: "json" };
 
 export type BenchmarkMode =
   | "quick"

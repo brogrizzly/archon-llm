@@ -1,4 +1,5 @@
 import { R3Record } from "./components/december-30-r3";
+import { ResearchQuestionsSection } from "./components/research-questions";
 import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github, Menu, X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -32,7 +33,7 @@ import {
   LatestResearchCheckpoint,
 } from '@/components/december-29-public-research';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
-import routeCopy from '@/content/release-route-copy.json';
+import routeCopy from '@/content/release-route-copy.json' with { type: 'json' };
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
 import type { TriangleModelRuntime } from '@/lib/triangle-model-runtime';
 
@@ -1002,39 +1003,11 @@ function ResearchPage() {
           </h1>
           <p className="mt-2 text-xl font-semibold text-morgan-cyan">{text.evidenceSubtitle}</p>
           <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">{text.evidenceIntro}</p>
-          {isResearchRoadmap ? (
-            <div
-              className="mt-5 border border-morgan-line bg-morgan-panel p-4 sm:p-5"
-              data-testid="research-sufficiency-thesis"
-            >
-              <h2
-                id="research-sufficiency-thesis-question"
-                className="max-w-[34ch] text-xl font-bold leading-tight text-morgan-cyan sm:text-2xl"
-                data-testid="research-thesis-question"
-              >
-                {text.researchThesisQuestion}
-              </h2>
-              <p className="mt-3 max-w-4xl leading-7 text-morgan-muted" data-testid="research-thesis-body">
-                {text.researchThesisBody}
-              </p>
-              <p className="mt-3 max-w-4xl leading-7 text-morgan-muted" data-testid="research-thesis-status">
-                {text.researchThesisStatus}
-              </p>
-              <p className="mt-3 max-w-4xl text-sm leading-6 text-morgan-muted" data-testid="research-thesis-uses">
-                {text.researchThesisUses}
-              </p>
-              <p className="mt-3 max-w-4xl text-sm leading-6 text-morgan-muted">
-                {text.researchThesisEfficiencyNote}{" "}
-                <a
-                  className="inline-flex min-h-11 items-center font-semibold text-morgan-cyan underline underline-offset-4"
-                  href={`${mathReferenceUrl}#efficiency-standard`}
-                  data-testid="research-thesis-efficiency-link"
-                >
-                  {text.researchThesisEfficiencyLink}
-                </a>
-              </p>
-            </div>
-          ) : null}
+          <ResearchQuestionsSection
+            copy={text}
+            language={language}
+            mathHref={`${mathReferenceUrl}#efficiency-standard`}
+          />
         </section>
         <R3Record page={isResearchRoadmap ? "research" : "evidence"} language={language} base={import.meta.env.BASE_URL} />
         <section

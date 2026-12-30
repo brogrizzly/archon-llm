@@ -9,7 +9,7 @@ import {
 import { ArrowDown, Download, LoaderCircle, Square } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
-import routeCopy from "@/content/release-route-copy.json";
+import routeCopy from "@/content/release-route-copy.json" with { type: "json" };
 import { useAccessibilityPreferences, type SiteLanguage } from "./accessibility-settings";
 import { EfficiencyLabPanel } from "./efficiency-lab-panel";
 import { getG4loCopy } from "./g4lo-copy";

@@ -42,10 +42,12 @@ const stableAnchors = {
     "why-be-excited-about-archon",
     "two-tests-two-jobs",
     "use-archon",
+    "research-questions-link",
   ]),
   "/learn/": new Set(["learn-discover", "learn-understand", "learn-triangle", "learn-inspect", "learn-experiment", "learn-glossary"]),
   "/evidence/": new Set([
     "research-page-title",
+    "research-questions",
     "portfolio-test-count-audit",
     "show-your-work-standard",
     "december-16-correctness-audit",
@@ -108,8 +110,10 @@ const anchorAliases = {
     "support-the-project": "/support/#support-the-project",
     "g4lo-math": "/math/#math-tools",
     "efficiency-of-intelligence": "/math/#math-tools",
+    "research-questions-link": "/evidence/#research-questions",
   },
   "/evidence/": {
+    "research-sufficiency-thesis-question": "/evidence/#research-questions",
     "december-12-ragged-cpu-reference": "/labs/#ragged-bench",
     "historical-baseline": "/labs/#historical-baseline",
   },

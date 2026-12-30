@@ -26,12 +26,18 @@ const requiredKeys = [
   "evidenceTitle",
   "evidenceSubtitle",
   "evidenceIntro",
+  "researchQuestionsEyebrow",
   "researchThesisQuestion",
   "researchThesisBody",
   "researchThesisStatus",
   "researchThesisUses",
   "researchThesisEfficiencyLink",
   "researchThesisEfficiencyNote",
+  "researchQuestionsHeading",
+  "researchQuestionsOpenNote",
+  "researchQuestions",
+  "researchQuestionsBaselineNote",
+  "researchQuestionsLink",
   "researchLanguageScope",
   "evidenceLanguageScope",
   "supportLanguageScope",
@@ -54,6 +60,11 @@ assert.equal(siteRouteCopy["en-US"].legal, "Legal");
 for (const language of languages) {
   const copy = siteRouteCopy[language];
   for (const key of requiredKeys) {
+    if (key === "researchQuestions") {
+      assert.equal(copy[key].length, 4, `${language}.${key} must contain four questions`);
+      assert.ok(copy[key].every(({ label, question }) => label.trim() && question.trim()), `${language}.${key} must be complete`);
+      continue;
+    }
     if (key === "labsSectionLabels") {
       assert.equal(copy[key].length, 10, `${language}.${key} must preserve all lab anchors`);
       assert.ok(copy[key].every((label) => label.trim()), `${language}.${key} must not contain empty labels`);
@@ -79,16 +90,20 @@ assert.equal(
   "Archon investigates sufficient intelligence: the smallest task-specific model that can reliably meet a clearly defined correctness threshold under realistic device constraints. Instead of assuming more parameters are the answer, we ask how far we can reduce the model while preserving useful behavior, verifiable outputs, calibrated abstention and offline operation.",
 );
 assert.match(siteRouteCopy["en-US"].researchThesisStatus, /90,560 parameters/);
-assert.match(siteRouteCopy["en-US"].researchThesisStatus, /16\/16 complete exact answers/);
-assert.match(siteRouteCopy["en-US"].researchThesisStatus, /seed-55 R3 trial missed/);
+assert.match(siteRouteCopy["en-US"].researchThesisStatus, /0\/16 under the strict/);
+assert.match(siteRouteCopy["en-US"].researchThesisStatus, /diagnostic reached 16\/16/);
+assert.deepEqual(
+  siteRouteCopy["en-US"].researchQuestions.map(({ label }) => label),
+  ["Correctness and generalization", "Calibration", "Sufficiency", "Efficiency and locality"],
+);
 const thesisScopeMarkers = {
-  "en-US": "research thesis",
-  "en-GB": "research thesis",
-  es: "tesis de investigación",
-  fr: "thèse de recherche",
-  ja: "研究テーマ",
-  ko: "연구 논지",
-  uk: "дослідницьку тезу",
+  "en-US": "research questions",
+  "en-GB": "research questions",
+  es: "preguntas de investigación",
+  fr: "questions de recherche",
+  ja: "研究上の問い",
+  ko: "연구 질문",
+  uk: "дослідницькі запитання",
 };
 for (const language of languages) {
   assert.ok(
@@ -105,6 +120,11 @@ for (const language of ["es", "fr", "ja", "ko", "uk"]) {
     "researchThesisUses",
     "researchThesisEfficiencyLink",
     "researchThesisEfficiencyNote",
+    "researchQuestionsEyebrow",
+    "researchQuestionsHeading",
+    "researchQuestionsOpenNote",
+    "researchQuestionsBaselineNote",
+    "researchQuestionsLink",
     "researchLanguageScope",
   ]) {
     assert.notEqual(copy[key], siteRouteCopy["en-US"][key], `${language}.${key} must not fall back to English`);
@@ -114,5 +134,11 @@ for (const language of ["es", "fr", "ja", "ko", "uk"]) {
   assert.match(copy.researchThesisStatus, /50[, ]?000/);
   assert.match(copy.researchThesisStatus, /R2.*R3/);
   assert.match(copy.researchThesisStatus, /55/);
+  for (const [index, item] of copy.researchQuestions.entries()) {
+    assert.notEqual(item.label, siteRouteCopy["en-US"].researchQuestions[index].label, `${language} question ${index + 1} label is translated`);
+    assert.notEqual(item.question, siteRouteCopy["en-US"].researchQuestions[index].question, `${language} question ${index + 1} text is translated`);
+  }
 }
+assert.match(siteRouteCopy["en-GB"].researchQuestions[0].label, /generalisation/);
+assert.match(siteRouteCopy["en-GB"].researchQuestions[0].question, /memorising/);
 console.log(`Shared route copy passed: ${languages.length} locales, ${requiredKeys.length} required labels each.`);

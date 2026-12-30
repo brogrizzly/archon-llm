@@ -1,7 +1,8 @@
 {
   "home": {
     "pilotEvidenceNote": "The separate 54,096-parameter direct UTF-8 count pilot scored 5/10, 2/10, and 3/10 on seeds 11, 22, and 33 against a 9/10 target. None passed.",
-    "pilotEvidenceLink": "Why did it miss? See the hypotheses and proposed tests."
+    "pilotEvidenceLink": "Why did it miss? See the hypotheses and proposed tests.",
+    "researchQuestionsLink": "Research questions"
   },
   "research": {
     "documentTitle": "Archon Research & testing",
@@ -10,12 +11,34 @@
     "subtitle": "Keep the result beside the limit.",
     "intro": "Seven research rounds track what to test, what happened, and what remains unknown. A round stays open until its method, results, failures, and evidence can be reviewed.",
     "sufficiencyThesis": {
+      "eyebrow": "Why we research",
       "question": "How little intelligence is sufficient to accomplish a useful task reliably?",
       "body": "Archon investigates sufficient intelligence: the smallest task-specific model that can reliably meet a clearly defined correctness threshold under realistic device constraints. Instead of assuming more parameters are the answer, we ask how far we can reduce the model while preserving useful behavior, verifiable outputs, calibrated abstention and offline operation.",
-      "status": "Archon Micro has 90,560 parameters. R2 stayed blocked. The separate seed-55 R3 trial missed its target of 16/16 complete exact answers on the frozen synthetic training set. Archon Nano (about 50,000 parameters) is a research idea, not a released model.",
+      "status": "Archon Micro has 90,560 parameters. R2 stayed blocked. The separate seed-55 R3 run scored 0/16 under the strict bare-integer-plus-EOS check at all six scheduled evaluations; its training-format diagnostic reached 16/16 with the learned leading separator at update 100. That diagnostic did not test generalization or abstention; energy remains unmeasured. Archon Nano (about 50,000 parameters) is a research idea, not a released model.",
       "uses": "Potential uses remain hypotheses: narrow offline arithmetic, independently validated structured outputs, and specialized device, game, or industrial tasks.",
       "efficiencyLink": "Correct complete answers per measured joule",
-      "efficiencyNote": "The Math guide explains this measure; no energy improvement has been measured."
+      "efficiencyNote": "The Math guide explains this measure; no energy improvement has been measured.",
+      "questionsHeading": "Research questions",
+      "openNote": "These are open hypotheses, not results.",
+      "baselineNote": "Compare with deterministic and small-model baselines when applicable.",
+      "questions": [
+        {
+          "label": "Correctness and generalization",
+          "question": "Can the smallest candidate produce complete exact answers on new disjoint examples instead of only memorizing?"
+        },
+        {
+          "label": "Calibration",
+          "question": "Can it recognize insufficient information and abstain rather than invent a number?"
+        },
+        {
+          "label": "Sufficiency",
+          "question": "Can Micro at 90,560 parameters achieve fixed task correctness, and can a future 50k Nano match that performance?"
+        },
+        {
+          "label": "Efficiency and locality",
+          "question": "Can task accuracy be retained while reducing measured memory, energy (correct complete answers per measured joule) and offline resource requirements on actual devices, compared under matched conditions?"
+        }
+      ]
     },
     "languageScope": "The interactive overview, December 29 and 30 reader summaries, navigation, accessibility settings, and Learn guide are available in seven locales. Detailed research records, charts, equations, citations, identifiers, and Lab controls remain in their original English. This static reader is English-only and does not apply language preferences. Recorded values and units are never converted.",
     "evidenceHeading": "Historical evidence and earlier release audits",

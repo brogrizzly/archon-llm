@@ -1,5 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
 import { R3Record } from "../src/components/december-30-r3.ts";
+import { ResearchQuestionsSection } from "../src/components/research-questions.ts";
+import { siteRouteCopy } from "../src/components/site-route-copy.ts";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -501,12 +504,6 @@ const routeFiles = [
       "research.pageTitle",
       "research.subtitle",
       "research.intro",
-      "research.sufficiencyThesis.question",
-      "research.sufficiencyThesis.body",
-      "research.sufficiencyThesis.status",
-      "research.sufficiencyThesis.uses",
-      "research.sufficiencyThesis.efficiencyNote",
-      "research.sufficiencyThesis.efficiencyLink",
       "research.languageScope",
       "research.evidenceHeading",
       "research.evidenceCards.0.title",
@@ -544,6 +541,30 @@ for (const { file, keys } of routeFiles) {
   const filePath = path.join(siteDir, file);
   const html = await readFile(filePath, "utf8");
   await writeFile(filePath, replaceMarkedCopy(html, keys, file), "utf8");
+}
+
+const researchQuestionsMarkup = renderToStaticMarkup(createElement(ResearchQuestionsSection, {
+  copy: siteRouteCopy["en-US"],
+  language: "en-US",
+  mathHref: "../math/#efficiency-standard",
+}));
+for (const file of ["public/evidence/index.html", "public/research/index.html"]) {
+  const filePath = path.join(siteDir, file);
+  let html = await readFile(filePath, "utf8");
+  const marker = "<!-- ARCHON_SHARED_RESEARCH_QUESTIONS -->";
+  const start = "<!-- ARCHON_SHARED_RESEARCH_QUESTIONS_START -->";
+  const end = "<!-- ARCHON_SHARED_RESEARCH_QUESTIONS_END -->";
+  if (html.includes(start) && html.includes(end)) {
+    const startIndex = html.indexOf(start);
+    const endIndex = html.indexOf(end, startIndex);
+    if (endIndex < 0) throw new Error(`${file} has out-of-order research-questions markers.`);
+    html = `${html.slice(0, startIndex)}${start}\n${researchQuestionsMarkup}\n${html.slice(endIndex)}`;
+  } else if (html.split(marker).length === 2) {
+    html = html.replace(marker, `${start}\n${researchQuestionsMarkup}\n${end}`);
+  } else {
+    throw new Error(`${file} must contain exactly one shared research-questions marker.`);
+  }
+  await writeFile(filePath, html, "utf8");
 }
 
 const evidencePath = path.join(siteDir, "public/evidence/index.html");

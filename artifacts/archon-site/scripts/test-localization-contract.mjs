@@ -34,8 +34,8 @@ const routeFiles = {
 const expectedAnchors = {
   "/": ["main", "home-latest-research-title", "learn-journey", "use-archon", "g4lo-math"],
   "/learn/": ["main", "journey-discover", "journey-understand", "journey-experiment", "journey-inspect", "journey-launch"],
-  "/evidence/": ["route-reading", "december-29-evidence"],
-  "/research/": ["route-reading", "research-sufficiency-thesis", "research-sufficiency-thesis-question", "december-29-research-status"],
+  "/evidence/": ["route-reading", "research-questions", "research-sufficiency-thesis", "research-sufficiency-thesis-question", "december-29-evidence"],
+  "/research/": ["route-reading", "research-questions", "research-sufficiency-thesis", "research-sufficiency-thesis-question", "december-29-research-status"],
   "/labs/": ["route-reading", "device-study", "training-history", "offline-model-lab", "benchmark-lab"],
   "/math/": ["main", "stage05-pareto-math", "stage05-cumulative-uncertainty", "accessibility-controls"],
   "/support/": ["main", "support-the-project"],
@@ -100,13 +100,26 @@ for (const [interactiveKey, staticKey] of [
   ["researchThesisEfficiencyNote", "efficiencyNote"],
 ]) {
   assert.equal(siteRouteCopy["en-US"][interactiveKey], thesis[staticKey], `US interactive and static thesis copy: ${staticKey}`);
-  assert.equal(siteRouteCopy["en-GB"][interactiveKey], thesis[staticKey], `UK interactive and static thesis copy: ${staticKey}`);
-  assert.ok(researchThesis.includes(thesis[staticKey]), `static Research fallback includes ${staticKey}`);
+  for (const route of ["/research/", "/evidence/"]) {
+    assert.ok(staticFiles[route].includes(thesis[staticKey]), `static ${route} fallback includes ${staticKey}`);
+  }
 }
+assert.match(siteRouteCopy["en-GB"].researchThesisBody, /behaviour/);
+assert.match(siteRouteCopy["en-GB"].researchQuestions[0].label, /generalisation/);
 assert.match(researchThesis, /href="\.\.\/math\/#efficiency-standard"/, "Research links to the local Math measurement anchor");
 assert.match(staticFiles["/math/"], /id="efficiency-standard"/, "the linked Math measurement anchor exists");
 assert.doesNotMatch(researchThesis, /Research question: How much useful intelligence/, "the old competing question is removed");
-assert.ok(!staticFiles["/evidence/"].includes(thesis.question), "the thesis is not duplicated on Evidence");
+for (const route of ["/research/", "/evidence/"]) {
+  const html = staticFiles[route];
+  assert.equal(html.split(thesis.question).length - 1, 1, `${route} shows the shared central question exactly once`);
+  for (const { label, question } of thesis.questions) {
+    assert.ok(html.includes(label) && html.includes(question), `${route} includes the ${label} open question`);
+  }
+  assert.match(html, /These are open hypotheses, not results\./, `${route} marks questions as unproven`);
+}
+assert.ok(staticFiles["/"].includes('id="research-questions-link"'), "homepage exposes the research questions link in searchable text");
+assert.match(staticFiles["/"], /href="evidence\/#research-questions"/, "homepage research link targets the shared Evidence anchor");
+assert.match(siteRouteCopy["en-US"].researchQuestionsLink, /^Research questions$/);
 
 assert.match(staticFiles["/"], /<noscript><p class="portal-callout"[^>]*>.*?English \(US\).*?December 29/i);
 for (const route of ["/learn/", "/labs/", "/support/", "/legal/"]) {

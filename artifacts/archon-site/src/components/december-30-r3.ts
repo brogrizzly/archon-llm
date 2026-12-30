@@ -2,6 +2,7 @@
 import { createElement as h } from 'react';
 import record from '../content/december-30-r3.json' with { type: 'json' };
 import type { SiteLanguage } from './accessibility-settings';
+import { siteRouteCopy } from './site-route-copy.ts';
 
 type Props = {
   page: 'home' | 'research' | 'evidence' | 'math';
@@ -38,6 +39,8 @@ export function R3Record({ page, language, base }: Props) {
     h('p', { className: 'home-kicker font-code text-xs', style: { color: 'var(--reader-focus)' } }, `${copy.date} · AMC-001 R3`),
     h('h2', { id: title, style: { marginTop: '0.25rem', color: 'var(--reader-link)' } }, math ? 'What did the R3 loss measure?' : copy.title),
     h('p', { style: { marginTop: '0.5rem', maxWidth: '56rem', lineHeight: 1.7 }, 'data-testid': 'r3-summary' }, copy.summary),
+    home && h('p', { id: 'research-questions-link', style: { marginTop: '0.5rem' } },
+      link(`${base}evidence/#research-questions`, siteRouteCopy[language].researchQuestionsLink)),
     (home || evidence || page === 'research') && h('figure', { className: 'mt-4 max-w-4xl' },
       h('img', {
         src: `${base}assets/archon-december-30-r3-seed55.png`,

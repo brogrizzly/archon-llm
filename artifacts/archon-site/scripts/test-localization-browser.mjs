@@ -13,8 +13,8 @@ const languages = ["en-US", "en-GB", "es", "fr", "ja", "ko", "uk"];
 const routes = [
   { path: "/", anchor: "home-latest-research-title", mode: "home", staticLang: "en-US", staticMainLang: "en-US" },
   { path: "/learn/", anchor: "journey-discover", mode: "learn", staticLang: "en-US", staticMainLang: "en" },
-  { path: "/evidence/", anchor: "december-29-evidence", mode: "evidence", staticLang: "en", staticMainLang: "en" },
-  { path: "/research/", anchor: "december-29-research-status", mode: "research", staticLang: "en", staticMainLang: "en" },
+  { path: "/evidence/", anchor: "research-questions", mode: "evidence", staticLang: "en", staticMainLang: "en" },
+  { path: "/research/", anchor: "research-questions", mode: "research", staticLang: "en", staticMainLang: "en" },
   { path: "/labs/", anchor: "device-study", mode: "labs", staticLang: "en", staticMainLang: "en" },
   { path: "/math/", anchor: "stage05-pareto-math", mode: "math", staticLang: "en", staticMainLang: "en" },
   { path: "/support/", anchor: "support-the-project", mode: "support", staticLang: "en-US", staticMainLang: "en" },
@@ -342,6 +342,9 @@ try {
             researchSummaryLang: document.querySelector('[data-testid="localized-december-29-summary"]')?.getAttribute("lang"),
             researchThesisQuestion: document.querySelector('[data-testid="research-thesis-question"]')?.textContent.trim(),
             researchThesisQuestionLang: document.querySelector('[data-testid="research-thesis-question"]')?.closest("section[lang]")?.getAttribute("lang"),
+            researchQuestionsSectionCount: document.querySelectorAll("#research-questions").length,
+            researchQuestionLabels: [...document.querySelectorAll("#research-questions ol > li strong")].map((node) => node.textContent.trim()),
+            homeResearchQuestionsHref: document.querySelector("#research-questions-link a")?.getAttribute("href"),
             researchThesisBody: document.querySelector('[data-testid="research-thesis-body"]')?.textContent.trim(),
             researchThesisStatus: document.querySelector('[data-testid="research-thesis-status"]')?.textContent.trim(),
             researchThesisUses: document.querySelector('[data-testid="research-thesis-uses"]')?.textContent.trim(),
@@ -385,6 +388,7 @@ try {
           assert.equal(page.previousTitle, december29HomeCopy[language].title, `${label}: localized Dec 29 headline`);
           assert.equal(page.homeSummaryLang, language, `${label}: localized summary lang`);
           assert.ok(page.homeScope, `${label}: localized homepage scope disclosure`);
+          assert.equal(page.homeResearchQuestionsHref, "/evidence/#research-questions", `${label}: homepage question link target`);
           assert.equal(page.routeNavLabel, siteRouteCopy[language].mainNavigation, `${label}: accessible navigation name`);
           assert.equal(page.routeNavLang, language, `${label}: navigation lang`);
           assert.deepEqual(
@@ -486,17 +490,15 @@ try {
         } else if (route.mode === "evidence" || route.mode === "research") {
           assert.equal(page.htmlLang, language, `${label}: interactive document lang`);
           assert.equal(page.mainLang, "en", `${label}: detailed research record language`);
-          if (route.mode === "research") {
-            assert.equal(page.researchThesisQuestion, siteRouteCopy[language].researchThesisQuestion, `${label}: localized research thesis question`);
-            assert.equal(page.researchThesisQuestionLang, language, `${label}: thesis language metadata`);
-            assert.equal(page.researchThesisBody, siteRouteCopy[language].researchThesisBody, `${label}: localized research thesis body`);
-            assert.equal(page.researchThesisStatus, siteRouteCopy[language].researchThesisStatus, `${label}: localized status summary`);
-            assert.equal(page.researchThesisUses, siteRouteCopy[language].researchThesisUses, `${label}: localized hypothesis wording`);
-            assert.equal(page.researchThesisEfficiencyLink, siteRouteCopy[language].researchThesisEfficiencyLink, `${label}: localized efficiency link`);
-            assert.ok(page.researchThesisEfficiencyHref?.endsWith("/math/#efficiency-standard"), `${label}: local Math efficiency anchor`);
-          } else {
-            assert.equal(page.researchThesisQuestion, undefined, `${label}: thesis stays on Research, not Evidence`);
-          }
+          assert.equal(page.researchQuestionsSectionCount, 1, `${label}: one shared question section`);
+          assert.equal(page.researchThesisQuestion, siteRouteCopy[language].researchThesisQuestion, `${label}: localized central question`);
+          assert.equal(page.researchThesisQuestionLang, language, `${label}: question language metadata`);
+          assert.deepEqual(page.researchQuestionLabels, siteRouteCopy[language].researchQuestions.map(({ label: itemLabel }) => itemLabel), `${label}: four localized question labels`);
+          assert.equal(page.researchThesisBody, siteRouteCopy[language].researchThesisBody, `${label}: localized rationale`);
+          assert.equal(page.researchThesisStatus, siteRouteCopy[language].researchThesisStatus, `${label}: localized status summary`);
+          assert.equal(page.researchThesisUses, siteRouteCopy[language].researchThesisUses, `${label}: localized hypothesis wording`);
+          assert.equal(page.researchThesisEfficiencyLink, siteRouteCopy[language].researchThesisEfficiencyLink, `${label}: localized efficiency link`);
+          assert.ok(page.researchThesisEfficiencyHref?.endsWith("/math/#efficiency-standard"), `${label}: local Math efficiency anchor`);
           const expectedSummary = route.mode === "research"
             ? siteRouteCopy[language].december29ResearchSummary
             : siteRouteCopy[language].december29EvidenceSummary;
@@ -562,6 +564,9 @@ try {
           targetExists: Boolean(document.getElementById(location.hash.slice(1))),
           notice: notice?.textContent.trim(),
           noticeVisible: Boolean(notice && style && style.display !== "none" && style.visibility !== "hidden" && notice.getClientRects().length),
+          researchQuestion: document.querySelector("#research-questions [data-testid='research-thesis-question']")?.textContent.trim(),
+          researchQuestionCount: document.querySelectorAll("#research-questions ol > li").length,
+          researchQuestionSectionCount: document.querySelectorAll("#research-questions").length,
           mathLanguageDisabled: document.querySelector("#math-language")?.disabled,
           mathNoJavaScriptNotice: [...document.querySelectorAll(".site-header noscript p")]
             .find((paragraph) => paragraph.textContent.includes("disabled settings"))?.textContent.trim()
@@ -571,6 +576,11 @@ try {
       assert.equal(staticPage.mainLang, route.staticMainLang, `${label}: static article language`);
       assert.equal(staticPage.targetExists, true, `${label}: no-JavaScript deep link target`);
       assert.ok(staticPage.noticeVisible, `${label}: an English-only scope note is visible`);
+      if (route.mode === "evidence" || route.mode === "research") {
+        assert.equal(staticPage.researchQuestion, "How little intelligence is sufficient to accomplish a useful task reliably?", `${label}: static English central question`);
+        assert.equal(staticPage.researchQuestionCount, 4, `${label}: static reader includes all four open questions`);
+        assert.equal(staticPage.researchQuestionSectionCount, 1, `${label}: static reader has one shared question section`);
+      }
       if (route.path === "/math/") {
         assert.equal(staticPage.mathLanguageDisabled, true, `${label}: Math preferences are disabled without JavaScript`);
         assert.match(staticPage.mathNoJavaScriptNotice, /Math guide and page navigation are English-only/);
@@ -578,14 +588,67 @@ try {
       }
       noJavaScriptChecks += 1;
     }
+    for (const routePath of ["/evidence/", "/research/"]) {
+      const label = `no-JavaScript ${width}px ${routePath} research-questions anchor`;
+      await navigate(routePath, label, "research-questions");
+      await checkOverflow(label, width);
+      const section = await evaluate(`({
+        question: document.querySelector("#research-questions [data-testid='research-thesis-question']")?.textContent.trim(),
+        count: document.querySelectorAll("#research-questions ol > li").length,
+        target: Boolean(document.getElementById("research-questions")),
+      })`);
+      assert.deepEqual(section, {
+        question: "How little intelligence is sufficient to accomplish a useful task reliably?",
+        count: 4,
+        target: true,
+      }, `${label}: static deep link opens the shared question section`);
+      noJavaScriptChecks += 1;
+    }
   }
   await send("Emulation.setScriptExecutionDisabled", { value: false });
 
-  assert.equal(noJavaScriptChecks, routes.length * 2, "no-JavaScript static readers are checked at both viewport sizes");
+  let researchNavigationChecks = 0;
+  for (const [width, height] of [[390, 844], [1280, 900]]) {
+    await setViewport(width, height);
+    await evaluate(`localStorage.setItem(${JSON.stringify(storageKey)}, ${JSON.stringify(JSON.stringify({
+      language: "en-US",
+      mathDisplay: "words",
+      largeText: false,
+      highContrast: false,
+      theme: "day",
+    }))})`);
+    await navigate("/", `Research & testing navigation ${width}px`);
+    const homeTarget = await evaluate(`document.querySelector("#research-questions-link a")?.getAttribute("href")`);
+    assert.equal(homeTarget, "/evidence/#research-questions", `${width}px: homepage research card link target`);
+    if (width === 390) {
+      await evaluate(`document.querySelector('[data-testid="portal-menu-toggle"]').click()`);
+      await evaluate(`document.querySelector("#portal-mobile-nav a[href='/evidence/']").click()`);
+    } else {
+      await evaluate(`document.querySelector("header nav a[href='/evidence/']")?.click()`);
+    }
+    await waitFor(
+      () => evaluate(`location.pathname === "/evidence/" && document.querySelector("#research-questions")?.textContent.includes("How little intelligence is sufficient to accomplish a useful task reliably?")`),
+      `${width}px Research & testing navigation destination`,
+    );
+    const landing = await evaluate(`({
+      path: location.pathname,
+      question: document.querySelector("#research-questions [data-testid='research-thesis-question']")?.textContent.trim(),
+      anchor: Boolean(document.getElementById("research-questions")),
+    })`);
+    assert.deepEqual(landing, {
+      path: "/evidence/",
+      question: "How little intelligence is sufficient to accomplish a useful task reliably?",
+      anchor: true,
+    }, `${width}px Research & testing navigation lands on visible research questions`);
+    researchNavigationChecks += 1;
+  }
+
+  assert.equal(noJavaScriptChecks, routes.length * 2 + 4, "no-JavaScript routes and both research-question deep links are checked at mobile and desktop sizes");
+  assert.equal(researchNavigationChecks, 2, "Research & testing navigation is clicked and verified on mobile and desktop");
   assert.deepEqual(unexpectedModelRequests, [], "no model weights or inference endpoint requests");
   assert.deepEqual(failedRequests, [], "all requested site assets load successfully");
   assert.deepEqual(browserErrors, [], "no browser console errors");
-  console.log(`Localization browser checks passed: ${viewportCases} locale/route/viewport states; ${noJavaScriptChecks} no-JavaScript route/viewport states; fresh US default; persisted Ukrainian/theme/text/math settings; ${mobileNavigationChecks} mobile menu checks; ${mathLanguageChecks} Math notice checks; no model requests.`);
+  console.log(`Localization browser checks passed: ${viewportCases} locale/route/viewport states; ${noJavaScriptChecks} no-JavaScript route/viewport states; ${researchNavigationChecks} Research & testing click destinations; fresh US default; persisted Ukrainian/theme/text/math settings; ${mobileNavigationChecks} mobile menu checks; ${mathLanguageChecks} Math notice checks; no model requests.`);
 } finally {
   try {
     socket?.close();
