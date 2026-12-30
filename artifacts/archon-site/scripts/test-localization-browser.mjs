@@ -334,6 +334,13 @@ try {
             supportScope: document.querySelector('[data-testid="support-language-scope"]')?.textContent.trim(),
             researchSummary: document.querySelector('[data-testid="localized-december-29-summary"] p:last-child')?.textContent.trim(),
             researchSummaryLang: document.querySelector('[data-testid="localized-december-29-summary"]')?.getAttribute("lang"),
+            researchThesisQuestion: document.querySelector('[data-testid="research-thesis-question"]')?.textContent.trim(),
+            researchThesisQuestionLang: document.querySelector('[data-testid="research-thesis-question"]')?.closest("section[lang]")?.getAttribute("lang"),
+            researchThesisBody: document.querySelector('[data-testid="research-thesis-body"]')?.textContent.trim(),
+            researchThesisStatus: document.querySelector('[data-testid="research-thesis-status"]')?.textContent.trim(),
+            researchThesisUses: document.querySelector('[data-testid="research-thesis-uses"]')?.textContent.trim(),
+            researchThesisEfficiencyLink: document.querySelector('[data-testid="research-thesis-efficiency-link"]')?.textContent.trim(),
+            researchThesisEfficiencyHref: document.querySelector('[data-testid="research-thesis-efficiency-link"]')?.getAttribute("href"),
             researchScope: document.querySelector("#main section[aria-label] p.border-l-2")?.textContent.trim(),
             labsScope: document.querySelector('[data-testid="labs-language-scope"]')?.textContent.trim(),
             labsScopeLang: document.querySelector('[data-testid="labs-language-scope"]')?.getAttribute("lang"),
@@ -455,6 +462,17 @@ try {
         } else if (route.mode === "evidence" || route.mode === "research") {
           assert.equal(page.htmlLang, language, `${label}: interactive document lang`);
           assert.equal(page.mainLang, "en", `${label}: detailed research record language`);
+          if (route.mode === "research") {
+            assert.equal(page.researchThesisQuestion, siteRouteCopy[language].researchThesisQuestion, `${label}: localized research thesis question`);
+            assert.equal(page.researchThesisQuestionLang, language, `${label}: thesis language metadata`);
+            assert.equal(page.researchThesisBody, siteRouteCopy[language].researchThesisBody, `${label}: localized research thesis body`);
+            assert.equal(page.researchThesisStatus, siteRouteCopy[language].researchThesisStatus, `${label}: localized status summary`);
+            assert.equal(page.researchThesisUses, siteRouteCopy[language].researchThesisUses, `${label}: localized hypothesis wording`);
+            assert.equal(page.researchThesisEfficiencyLink, siteRouteCopy[language].researchThesisEfficiencyLink, `${label}: localized efficiency link`);
+            assert.ok(page.researchThesisEfficiencyHref?.endsWith("/math/#efficiency-standard"), `${label}: local Math efficiency anchor`);
+          } else {
+            assert.equal(page.researchThesisQuestion, undefined, `${label}: thesis stays on Research, not Evidence`);
+          }
           const expectedSummary = route.mode === "research"
             ? siteRouteCopy[language].december29ResearchSummary
             : siteRouteCopy[language].december29EvidenceSummary;
@@ -468,7 +486,10 @@ try {
             `${label}: localized route links`,
           );
           if (language !== "en-US") {
-            assert.ok(page.researchScope?.includes(siteRouteCopy[language].evidenceLanguageScope), `${label}: localized English-only research scope`);
+            const expectedScope = route.mode === "research"
+              ? siteRouteCopy[language].researchLanguageScope
+              : siteRouteCopy[language].evidenceLanguageScope;
+            assert.ok(page.researchScope?.includes(expectedScope), `${label}: localized English-only research scope`);
           }
         } else if (route.mode === "labs") {
           assert.equal(page.htmlLang, language, `${label}: interactive document lang`);

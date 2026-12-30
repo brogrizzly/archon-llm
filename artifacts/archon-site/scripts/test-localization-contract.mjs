@@ -6,6 +6,7 @@ import { siteRouteCopy } from "../src/components/site-route-copy.ts";
 import { december29HomeCopy } from "../src/components/december-29-home-copy.ts";
 import december29 from "../src/content/december-29-public-research.json" with { type: "json" };
 import learnCopy from "../src/content/learn-journey-copy.json" with { type: "json" };
+import releaseRouteCopy from "../src/content/release-route-copy.json" with { type: "json" };
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const languages = ["en-US", "en-GB", "es", "fr", "ja", "ko", "uk"];
@@ -33,7 +34,7 @@ const expectedAnchors = {
   "/": ["main", "home-latest-research-title", "learn-journey", "use-archon", "g4lo-math"],
   "/learn/": ["main", "journey-discover", "journey-understand", "journey-experiment", "journey-inspect", "journey-launch"],
   "/evidence/": ["route-reading", "december-29-evidence"],
-  "/research/": ["route-reading", "december-29-research-status"],
+  "/research/": ["route-reading", "research-sufficiency-thesis", "research-sufficiency-thesis-question", "december-29-research-status"],
   "/labs/": ["route-reading", "device-study", "training-history", "offline-model-lab", "benchmark-lab"],
   "/math/": ["main", "stage05-pareto-math", "stage05-cumulative-uncertainty", "accessibility-controls"],
   "/support/": ["main", "support-the-project"],
@@ -86,6 +87,25 @@ for (const [route, relative] of Object.entries(routeFiles)) {
     assert.ok(new RegExp(`\\bid="${anchor}"`).test(html), `${route} expected anchor #${anchor}`);
   }
 }
+
+const thesis = releaseRouteCopy.research.sufficiencyThesis;
+const researchThesis = staticFiles["/research/"];
+for (const [interactiveKey, staticKey] of [
+  ["researchThesisQuestion", "question"],
+  ["researchThesisBody", "body"],
+  ["researchThesisStatus", "status"],
+  ["researchThesisUses", "uses"],
+  ["researchThesisEfficiencyLink", "efficiencyLink"],
+  ["researchThesisEfficiencyNote", "efficiencyNote"],
+]) {
+  assert.equal(siteRouteCopy["en-US"][interactiveKey], thesis[staticKey], `US interactive and static thesis copy: ${staticKey}`);
+  assert.equal(siteRouteCopy["en-GB"][interactiveKey], thesis[staticKey], `UK interactive and static thesis copy: ${staticKey}`);
+  assert.ok(researchThesis.includes(thesis[staticKey]), `static Research fallback includes ${staticKey}`);
+}
+assert.match(researchThesis, /href="\.\.\/math\/#efficiency-standard"/, "Research links to the local Math measurement anchor");
+assert.match(staticFiles["/math/"], /id="efficiency-standard"/, "the linked Math measurement anchor exists");
+assert.doesNotMatch(researchThesis, /Research question: How much useful intelligence/, "the old competing question is removed");
+assert.ok(!staticFiles["/evidence/"].includes(thesis.question), "the thesis is not duplicated on Evidence");
 
 assert.match(staticFiles["/"], /<noscript><p class="portal-callout"[^>]*>.*?English \(US\).*?December 29/i);
 for (const route of ["/learn/", "/labs/", "/support/", "/legal/"]) {
