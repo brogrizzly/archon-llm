@@ -31,7 +31,7 @@ R3_ID = "AMC-001-OF-001-R3"
 R2_PROPOSAL_SHA256 = "43f5a40c396e216d05bd89f138c22d8d886745deaa4796c188091a9c4f6e2b8f"
 FIXTURE_SHA256 = "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c"
 ORIGINAL_REGISTRATION_SHA256 = "64092cfd519b5059c78a067267e8e90174814ab6ba67c2aeff973f436f390faa"
-EVALUATION_STEPS = (0, 25, 50, 100, 250, 500)
+from .r2_execution_readiness import R2_EVALUATION_STEPS as EVALUATION_STEPS
 MAX_OPTIMIZER_STEPS = 500
 MAX_INFERENCE_CALLS = 96
 MAX_WALL_NS = 600_000_000_000
@@ -167,6 +167,7 @@ def validate_registration_object(value: dict[str, Any]) -> None:
         "gradient_clip_norm": 1,
         "context_length_tokens": 64,
         "device": "cpu",
+        "dtype": "float32",
         "torch_intra_threads": 1,
         "torch_interop_threads": 1,
         "process_cpu_affinity_count": 1,
@@ -287,6 +288,9 @@ def scheduled_state(
 
 def load_registration() -> tuple[bytes, dict[str, Any], str]:
     raw = REGISTRATION_PATH.read_bytes()
+    pin = REGISTRATION_PATH.with_name("registration.sha256").read_text().strip()
+    if hashlib.sha256(raw).hexdigest() != pin:
+        raise R3Denied("registration digest changed")
     registration = strict_json(raw)
     validate_registration_object(registration)
     return raw, registration, hashlib.sha256(raw).hexdigest()
@@ -301,7 +305,10 @@ def verify_artifact_pins(registration: dict[str, Any]) -> None:
         if len(raw) != pin["bytes"] or hashlib.sha256(raw).hexdigest() != pin["sha256"]:
             raise R3Denied(f"artifact pin mismatch: {pin['path']}")
     proposal = ROOT / registration["artifact_pins"]["r2_proposal"]["path"]
-    validate_r2_proposal_bytes(proposal.read_bytes())
+    parsed = validate_r2_proposal_bytes(proposal.read_bytes())
+    for pin in strict_json(proposal.read_bytes())["artifact_inputs"].values():
+        if hashlib.sha256((ROOT / pin["path"]).read_bytes()).hexdigest() != pin["sha256"]:
+            raise R3Denied("R2 input changed")
 
 
 def verify_source_pins(registration: dict[str, Any]) -> None:
@@ -485,30 +492,31 @@ def _rss_for_process_group(process_group_id: int) -> tuple[int, int] | None:
             status = (entry / "status").read_text(encoding="ascii")
             rss_line = next(line for line in status.splitlines() if line.startswith("VmRSS:"))
             rss_kib = int(rss_line.split()[1])
-        except (OSError, ValueError, IndexError, StopIteration):
+        except (OSError, ValueError, IndexError, StopIteration, UnicodeError):
             continue
         total += rss_kib * 1024
         count += 1
     return (total, count) if count else None
 
 
-def _kill_group(process: subprocess.Popen[bytes], *, deadline_ns: int | None = None) -> str:
+def kill_group(process):
     try:
-        os.killpg(process.pid, signal.SIGTERM)
+        os.killpg(process.pid, signal.SIGKILL)
     except ProcessLookupError:
-        return "already_exited"
-    grace_end = time.monotonic_ns() + 300_000_000
-    if deadline_ns is not None:
-        grace_end = min(grace_end, deadline_ns)
-    while process.poll() is None and time.monotonic_ns() < grace_end:
-        time.sleep(0.02)
-    if process.poll() is None:
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-    process.wait()
-    return "term_then_kill" if process.returncode not in (0, -signal.SIGTERM) else "term"
+        pass
+
+
+def arm_watchdog(process, deadline_ns):
+    # Leave a second for reaping. Independent of the worker and its Python GIL.
+    def expire(*_):
+        kill_group(process)
+        raise TimeoutError("worker deadline")
+
+    signal.signal(signal.SIGALRM, expire)
+    remaining = (deadline_ns - time.monotonic_ns()) / 1e9 - 1
+    if remaining <= 0:
+        expire()
+    signal.setitimer(signal.ITIMER_REAL, remaining)
 
 
 def _events_summary(path: Path) -> dict[str, Any]:
@@ -544,7 +552,13 @@ def supervise_one_run() -> dict[str, Any]:
     verify_host_headroom(registration, before)
     if RUN_DIRECTORY.exists():
         raise R3Denied("R3 run path already exists; the one-shot cannot be replayed")
-    RUN_DIRECTORY.mkdir(parents=True, exist_ok=False)
+    os.umask(0o077)
+    RUN_DIRECTORY.mkdir(mode=0o700, parents=True, exist_ok=False)
+    parent_fd = os.open(RUN_DIRECTORY.parent, os.O_RDONLY)
+    try:
+        os.fsync(parent_fd)
+    finally:
+        os.close(parent_fd)
     receipt_path = RUN_DIRECTORY / "admission-receipt.json"
     receipt = {
         "schema": "archon.amc-001-r3-local-receipt.v1",
@@ -584,7 +598,7 @@ def supervise_one_run() -> dict[str, Any]:
     rss_observable = True
     sampled_shared_cgroup_memory_max = before["shared_parent_cgroup"]["memory_current_bytes"]
     stop_reason = "worker_exit"
-    term_sent_at: int | None = None
+
     worker_report: dict[str, Any] | None = None
     with log_path.open("xb") as log:
         process = subprocess.Popen(
@@ -603,55 +617,38 @@ def supervise_one_run() -> dict[str, Any]:
             stderr=subprocess.STDOUT,
             start_new_session=True,
         )
-        while process.poll() is None:
-            now = time.monotonic_ns()
-            sample = _rss_for_process_group(process.pid)
-            if sample is None:
-                rss_observable = False
-                stop_reason = "worker_tree_rss_unobservable"
-                _kill_group(process, deadline_ns=deadline_ns)
-                break
-            rss, process_count = sample
-            max_worker_rss = max(max_worker_rss, rss)
-            max_worker_processes = max(max_worker_processes, process_count)
-            shared_current = _read_int(Path("/sys/fs/cgroup/memory.current"))
-            if shared_current is not None:
-                sampled_shared_cgroup_memory_max = max(sampled_shared_cgroup_memory_max, shared_current)
-                if EXPECTED_SHARED_CGROUP["memory_max_bytes"] - shared_current < MIN_SHARED_CGROUP_HEADROOM_BYTES:
-                    stop_reason = "shared_cgroup_headroom_soft_stop"
-                    _kill_group(process, deadline_ns=deadline_ns)
+        try:
+            arm_watchdog(process, deadline_ns)
+            while process.poll() is None:
+                sample = _rss_for_process_group(process.pid)
+                if sample is None:
+                    if process.poll() is not None:
+                        break
+                    rss_observable = False
+                    stop_reason = "worker_tree_rss_unobservable"
                     break
-            if process_count > 1:
-                stop_reason = "unexpected_worker_child_process"
-                _kill_group(process, deadline_ns=deadline_ns)
-                break
-            if rss >= RSS_SOFT_STOP_BYTES:
-                stop_reason = "sampled_worker_tree_rss_soft_stop"
-                _kill_group(process, deadline_ns=deadline_ns)
-                break
-            if now >= deadline_ns:
-                stop_reason = "600_second_monotonic_wall_deadline"
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                process.wait()
-                break
-            if now >= deadline_ns - 500_000_000 and term_sent_at is None:
-                stop_reason = "600_second_monotonic_wall_deadline"
-                term_sent_at = now
-                try:
-                    os.killpg(process.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
-            if term_sent_at is not None and now >= deadline_ns:
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                process.wait()
-                break
-            time.sleep(0.05)
+                rss, process_count = sample
+                max_worker_rss = max(max_worker_rss, rss)
+                max_worker_processes = max(max_worker_processes, process_count)
+                shared_current = _read_int(Path("/sys/fs/cgroup/memory.current"))
+                if shared_current is None or EXPECTED_SHARED_CGROUP["memory_max_bytes"] - shared_current < MIN_SHARED_CGROUP_HEADROOM_BYTES:
+                    stop_reason = "shared_cgroup_headroom_soft_stop"
+                    break
+                sampled_shared_cgroup_memory_max = max(sampled_shared_cgroup_memory_max, shared_current)
+                if process_count > 1:
+                    stop_reason = "unexpected_worker_child_process"
+                    break
+                if rss >= RSS_SOFT_STOP_BYTES:
+                    stop_reason = "sampled_worker_tree_rss_soft_stop"
+                    break
+                time.sleep(0.05)
+        except TimeoutError:
+            stop_reason = "600_second_monotonic_wall_deadline"
+        finally:
+            if process.poll() is None:
+                kill_group(process)
+            process.wait()
+            signal.setitimer(signal.ITIMER_REAL, 0)
         exit_code = process.wait()
     elapsed_ns = time.monotonic_ns() - start_ns
     after = host_snapshot()
@@ -676,7 +673,7 @@ def supervise_one_run() -> dict[str, Any]:
         "execution": {
             "stop_reason": (
                 worker_report.get("stop_reason")
-                if stop_reason == "worker_exit"
+                if stop_reason == "worker_exit" and worker_report.get("stop_reason")
                 else stop_reason
             ),
             "worker_exit_code": exit_code,
@@ -732,6 +729,11 @@ def run_worker(registration_sha: str, receipt_path: Path) -> dict[str, Any]:
     verify_source_pins(registration)
     if receipt_path.resolve() != (RUN_DIRECTORY / "admission-receipt.json").resolve():
         raise R3Denied("worker receipt path differs from the fixed R3 path")
+    import ctypes
+    import resource
+    # Linux PR_SET_PDEATHSIG: the trial must not outlive its supervisor.
+    if ctypes.CDLL(None).prctl(1, signal.SIGKILL, 0, 0, 0) != 0:
+        raise R3Denied("parent-death signal unavailable")
     receipt = strict_json(receipt_path.read_bytes())
     if (
         receipt.get("registration_sha256") != actual_registration_sha
@@ -760,9 +762,6 @@ def run_worker(registration_sha: str, receipt_path: Path) -> dict[str, Any]:
     error_message: str | None = None
     started_ns = time.monotonic_ns()
     try:
-        import random
-        import torch
-        from torch.nn import functional as F
 
         try:
             available_cpus = os.sched_getaffinity(0)
@@ -774,6 +773,9 @@ def run_worker(registration_sha: str, receipt_path: Path) -> dict[str, Any]:
                 raise R3Denied("one-CPU process affinity could not be verified")
         except (AttributeError, OSError) as exc:
             raise R3Denied("one-CPU process affinity is unavailable") from exc
+        import torch
+        from torch.nn import functional as F
+        from .inference import generate_text, InferenceFailure
         torch.set_num_threads(1)
         torch.set_num_interop_threads(1)
         torch.use_deterministic_algorithms(True)
@@ -832,10 +834,13 @@ def run_worker(registration_sha: str, receipt_path: Path) -> dict[str, Any]:
 
         def evaluate_at(step: int) -> dict[str, Any]:
             nonlocal attempted_calls, completed_calls, eval_prompt_tokens, eval_prompt_bytes
+            nonlocal checkpoint_sha
+            completed_start = completed_calls
+            errors = []
             outputs: dict[str, tuple[str, str]] = {}
             call_start = attempted_calls
 
-            def prompt_only_generator(active_model: Any, active_codec: Any, prompt: str, *, max_new_tokens: int) -> tuple[str, str]:
+            def generate_one(active_model: Any, active_codec: Any, prompt: str, *, max_new_tokens: int) -> tuple[str, str]:
                 nonlocal attempted_calls, completed_calls, eval_prompt_tokens, eval_prompt_bytes
                 if prompt not in prompt_index or max_new_tokens != 16:
                     raise R3Denied("evaluation request exceeded the fixed prompt-only scope")
@@ -854,7 +859,6 @@ def run_worker(registration_sha: str, receipt_path: Path) -> dict[str, Any]:
                     "monotonic_ns": time.monotonic_ns(),
                 })
                 try:
-                    from .inference import generate_text
                     output, finish_reason = generate_text(
                         active_model,
                         active_codec,
@@ -884,9 +888,26 @@ def run_worker(registration_sha: str, receipt_path: Path) -> dict[str, Any]:
                 })
                 return output, finish_reason
 
+            def prompt_only_generator(*args, **kwargs):
+                # The frozen scorer catches Exception; only invalid model bytes
+                # are expected misses. Abort on any infrastructure failure.
+                if errors:
+                    raise R3Denied("evaluation aborted")
+                try:
+                    return generate_one(*args, **kwargs)
+                except Exception as exc:
+                    if not isinstance(exc, InferenceFailure) or exc.code != "INVALID_GENERATED_TEXT":
+                        errors.append(exc)
+                    raise
+
             model.eval()
             scored = evaluate_overfit_split(model, codec, generate=prompt_only_generator)
+            if errors:
+                raise errors[0]
+            if attempted_calls - call_start != 16:
+                raise R3Denied("incomplete evaluation")
             independent_exact = 0
+            separator_exact = 0
             independent_eos = 0
             independent_canonical = 0
             for row in rows:
@@ -898,6 +919,7 @@ def run_worker(registration_sha: str, receipt_path: Path) -> dict[str, Any]:
                 output, reason = result
                 if reason == "eos":
                     independent_eos += 1
+                    separator_exact += int(output == " " + reference(row.category, row.operands))
                 metric = score_completed(output, reason, reference(row.category, row.operands))
                 canonical = metric["valid_integer_completion"] and output == output.strip(" \t\r\n")
                 independent_canonical += int(canonical)
@@ -916,13 +938,15 @@ def run_worker(registration_sha: str, receipt_path: Path) -> dict[str, Any]:
                 "independent_eos_terminated": independent_eos,
                 "generation_errors": scored["errors"]["generation"],
                 "attempted_calls": attempted_calls - call_start,
-                "completed_calls": completed_calls - call_start,
+                "completed_calls": completed_calls - completed_start,
+                "non_eos": scored["termination"]["non_eos"],
+                "diagnostic_exact_single_space_then_answer_eos": separator_exact,
+                "last_pre_update_loss": loss_values[-1] if loss_values else None,
                 "raw_outputs_persisted": False,
                 "monotonic_ns": time.monotonic_ns(),
             }
             _append_event(event_fd, result)
-            checkpoint_hash = _save_private_weights(torch, model, weights_path)
-            result["private_weight_sha256"] = checkpoint_hash
+
             eval_results.append(result)
             if step < MAX_OPTIMIZER_STEPS and not scored["acceptance"]["passed"]:
                 model.train()
@@ -964,6 +988,8 @@ def run_worker(registration_sha: str, receipt_path: Path) -> dict[str, Any]:
                 "raw_utf8_text_bytes_excluding_bos_eos_padding": text_bytes,
                 "monotonic_ns": time.monotonic_ns(),
             })
+            if (nonpad_tokens, batch.supervised_tokens, text_bytes) != (280, 48, 264):
+                raise R3Denied("unexpected batch exposure")
             optimizer.zero_grad(set_to_none=True)
             logits = model(inputs)
             loss = F.cross_entropy(
@@ -1020,7 +1046,10 @@ def run_worker(registration_sha: str, receipt_path: Path) -> dict[str, Any]:
                 break
         if stop_reason == "step_cap" and completed_steps < MAX_OPTIMIZER_STEPS and initial["exact_complete_eos"] != 16:
             raise R3Denied("R3 schedule ended before a terminal evaluation")
+        checkpoint_sha = _save_private_weights(torch, model, weights_path)
         report = {
+            "peak_worker_rss_bytes_linux_ru_maxrss": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
+            "energy_joules": None,
             "schema": "archon.amc-001-r3-worker-report.v1",
             "run_id": R3_ID,
             "registration_sha256": actual_registration_sha,
@@ -1071,7 +1100,7 @@ def run_worker(registration_sha: str, receipt_path: Path) -> dict[str, Any]:
         return report
     except BaseException as exc:
         error_type = type(exc).__name__
-        error_message = str(exc)
+        error_message = "worker stopped; exception details suppressed to avoid output logging"
         report = {
             "schema": "archon.amc-001-r3-worker-report.v1",
             "run_id": R3_ID,
