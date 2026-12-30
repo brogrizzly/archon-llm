@@ -12,12 +12,12 @@
     "sufficiencyThesis": {
       "question": "How little intelligence is sufficient to accomplish a useful task reliably?",
       "body": "Archon investigates sufficient intelligence: the smallest task-specific model that can reliably meet a clearly defined correctness threshold under realistic device constraints. Instead of assuming more parameters are the answer, we ask how far we can reduce the model while preserving useful behavior, verifiable outputs, calibrated abstention and offline operation.",
-      "status": "Archon Micro’s current AMC-001 candidate has 90,560 parameters. Its first planned learning gate is 16/16 complete exact answers on a frozen synthetic training fixture, followed by disjoint generalization and abstention checks. A successful overfit gate would demonstrate training mechanics, not general intelligence or transfer. Archon Nano (approximately 50,000 parameters) is a future research direction, not a released model. Actual accuracy, device energy and comparative efficiency for the fresh seed-55 R2 run remain unmeasured.",
+      "status": "Archon Micro has 90,560 parameters. R2 stayed blocked. The separate seed-55 R3 trial missed its target of 16/16 complete exact answers on the frozen synthetic training set. Archon Nano (about 50,000 parameters) is a research idea, not a released model.",
       "uses": "Potential uses remain hypotheses: narrow offline arithmetic, independently validated structured outputs, and specialized device, game, or industrial tasks.",
       "efficiencyLink": "Correct complete answers per measured joule",
       "efficiencyNote": "The Math guide explains this measure; no energy improvement has been measured."
     },
-    "languageScope": "The interactive overview, December 29 reader summary, navigation, accessibility settings, and Learn guide are available in seven locales. Detailed research records, charts, equations, citations, identifiers, and Lab controls remain in their original English. This static reader is English-only and does not apply language preferences. Recorded values and units are never converted.",
+    "languageScope": "The interactive overview, December 29 and 30 reader summaries, navigation, accessibility settings, and Learn guide are available in seven locales. Detailed research records, charts, equations, citations, identifiers, and Lab controls remain in their original English. This static reader is English-only and does not apply language preferences. Recorded values and units are never converted.",
     "evidenceHeading": "Historical evidence and earlier release audits",
     "evidenceCards": [
       {

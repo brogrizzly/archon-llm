@@ -60,8 +60,8 @@ for (const [label, html] of [["static home", homeFallback], ["landing template",
   assert.doesNotMatch(html, /<script\b/i, `${label}: status copy is available without JavaScript`);
   assertLinkPresent(html, latestCopy.home.evidenceLink.href, label);
 }
-assert.match(home, /<section class="portal-home-status" aria-labelledby="home-latest-research-title">/);
-assert.match(landingTemplate, /<section class="portal-home-status" aria-labelledby="home-latest-research-title">/);
+assert.match(home, /<section id="december-30-home" lang="en-US" aria-labelledby="home-latest-research-title" class="portal-home-status">/);
+assert.match(landingTemplate, /<section id="december-30-home" lang="en-US" aria-labelledby="home-latest-research-title" class="portal-home-status">/);
 assertLinkPresent(homeFallback, latestCopy.home.evidenceLink.href, "latest home status");
 assert.ok(
   app.includes("<LatestResearchCheckpoint />") &&

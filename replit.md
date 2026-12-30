@@ -113,6 +113,10 @@ prototype boundaries are recorded in `docs/archon-positioning-2026-12-05.md`.
   research and homepage infographic record, v0.4 visual consolidation, and
   bounded seven-locale localization audit with route/viewport checks, explicit
   English-only boundaries, and publication limits
+- `docs/research/2026-12-30-amc-001-r3-seed55.md` and
+  `docs/research/2026-12-30-r3-public-portal-update.md` — the single owner-approved
+  seed-55 R3 synthetic-fixture trial, its failed strict gate and diagnosed
+  separator mismatch, plus the localized public-portal record and infographic
 - `docs/research/2026-12-25-amc-001-hardening-sprint-checklist.md` and
   `docs/research/2026-12-25-amc-002-correctness-first-hybrid-byte-learning-v0.2.md`
   — execution safeguards and a proposed correctness-first hybrid research path;
@@ -292,6 +296,18 @@ pending. Read
 [`docs/research/archon-backpropagation-stages-01-07-v0.1.md`](docs/research/archon-backpropagation-stages-01-07-v0.1.md)
 and the shorter
 [`docs/backpropagation-lab-v0.1.md`](docs/backpropagation-lab-v0.1.md).
+The 30 December owner-approved AMC-001 R3 seed-55 trial completed 500/500
+updates on the frozen 16-example synthetic training fixture. Its strict
+bare-integer-plus-EOS score stayed 0/16 at every scheduled check. A separate
+diagnostic that included the training separator reached 16/16 by update 100;
+that did not pass the strict gate. The run did not test generalization or
+abstention. No independently enforced 2 GiB aggregate cap was available, and
+the worker-group RSS sample was unavailable at exit. The trial left public
+weights unchanged. The local portal review adds the exact outcomes and the
+owner-supplied infographic to Home, Research, Evidence, and Math, with the
+short summaries available in all seven existing locales. It is not published.
+See `docs/research/2026-12-30-amc-001-r3-seed55.md` and
+`docs/research/2026-12-30-r3-public-portal-update.md`.
 
 ## User preferences
 

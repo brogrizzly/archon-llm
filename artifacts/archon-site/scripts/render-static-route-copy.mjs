@@ -1,3 +1,5 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { R3Record } from "../src/components/december-30-r3.ts";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,7 +43,7 @@ function renderDecemberHomeStatus() {
   const link = ({ href, label }) => `<a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
   return [
     `<p class="home-kicker">${escapeHtml(home.eyebrow)}</p>`,
-    `<h2 id="home-latest-research-title">${escapeHtml(home.title)}</h2>`,
+    `<h2 id="home-december-29-title">${escapeHtml(home.title)}</h2>`,
     ...home.sentences.map((sentence) => `<p>${escapeHtml(sentence)}</p>`),
     `<figure class="home-research-graphic"><a href="${escapeHtml(graphic.src)}" aria-label="${escapeHtml(graphic.openLabel)}"><img src="${escapeHtml(graphic.src)}" width="${graphic.width}" height="${graphic.height}" alt="${escapeHtml(graphic.alt)}" loading="lazy" decoding="async"></a></figure>`,
     `<details><summary>${escapeHtml(graphic.textLabel)}</summary>`,
@@ -737,3 +739,11 @@ await renderMarkedSection(
 );
 
 console.log("Rendered static research copy, One Triangle explainer, and seven no-JavaScript rounds.");
+
+for (const [file, page] of [
+  ["index.html", "home"], ["scripts/landing-page-template.html", "home"],
+  ...["research", "evidence", "math"].map(page => [`public/${page}/index.html`, page]),
+]) {
+  await renderMarkedSection(file, "<!-- R3_START -->", "<!-- R3_END -->",
+    renderToStaticMarkup(R3Record({ page, language: "en-US", base: page === "home" ? "" : "../" })), "R3");
+}

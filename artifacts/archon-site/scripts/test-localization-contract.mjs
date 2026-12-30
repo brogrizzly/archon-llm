@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -144,3 +145,37 @@ const sharedLocaleText = [
 for (const staleClaim of staleClaims) assert.ok(!sharedLocaleText.includes(staleClaim), `outdated translation-scope wording removed: ${staleClaim}`);
 
 console.log(`Localization contract passed: 7 locales, 8 static routes, 8 glossary terms, exact December 29 values, scope and anchor checks.`);
+
+// Render without a browser or model. The four static readers must be the same
+// component as the interactive US view, apart from the link base.
+import { renderToStaticMarkup } from 'react-dom/server';
+import { R3Record } from '../src/components/december-30-r3.ts';
+import r3 from '../src/content/december-30-r3.json' with { type: 'json' };
+import results from '../../../docs/research/artifacts/2026-12-30-amc-001-r3-seed55/results.json' with { type: 'json' };
+assert.deepEqual(Object.keys(r3.locales).sort(), [...languages].sort());
+for (const [page, route] of Object.entries({home:'/', evidence:'/evidence/', research:'/research/', math:'/math/'})) {
+  const base = page === 'home' ? '' : '../';
+  for (const language of page === 'math' ? ['en-US'] : languages) {
+    const html = renderToStaticMarkup(R3Record({page, language, base}));
+    const expectedLocale = page === "math" ? "en-US" : language;
+    const expectedLang = page === "math" ? "en" : language;
+    assert.ok(html.includes(`lang="${expectedLang}"`) && html.includes(r3.locales[expectedLocale].summary));
+    assert.match(html, /0\/16/);
+    if (language === 'en-US') assert.ok(staticFiles[route].includes(html), route);
+    else if (!language.startsWith('en')) assert.ok(!html.includes(r3.locales['en-US'].summary));
+  }
+}
+assert.equal(r3.rows.length, 6);
+for (const [i, ev] of results.worker.scheduled_evaluations.entries()) {
+  const [step, strict, diagnostic, eos, errors, loss] = r3.rows[i];
+  assert.deepEqual([step, strict, diagnostic, eos, errors], [ev.step, ev.exact_complete_eos,
+    ev.diagnostic_exact_single_space_then_answer_eos, ev.eos_terminated, ev.generation_errors]);
+  if (step === 0) assert.equal(loss, 'N/A');
+  else assert.ok(Math.abs(Number(loss) / ev.last_pre_update_loss - 1) < 0.00001);
+}
+for (const href of Object.values(r3.sources)) assert.ok(staticFiles['/evidence/'].includes(href));
+const infographic = await readFile(path.join(siteDir, "public/assets/archon-december-30-r3-seed55.png"));
+assert.equal(infographic.byteLength, 2879784);
+assert.equal(createHash("sha256").update(infographic).digest("hex"), "04eef232373bb45805946060877d9541e10886b65945178098906b776d0756d9");
+for (const language of languages) assert.ok(r3.locales[language].imageAlt.includes("16/16"));
+console.log('R3: 22 locale/page renders, four static equivalents and six scored rows verified.');

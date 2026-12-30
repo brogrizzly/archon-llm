@@ -1,6 +1,6 @@
 # Archon Agent Governance and Build Record
 
-**Status:** Working draft; updated 24 December 2026
+**Status:** Working draft; updated 30 December 2026
 **Scope:** Archon agentic-software project, Archon LLM pilots, Anchor foundation, and HUD prototype
 
 This document is an operating guide and evidence index for contributors and
@@ -149,6 +149,23 @@ requests. The English Math guide, source research records, Support details, Lab
 controls, and Legal wording remain explicitly scoped as English-only. No model
 behavior changed and this review was not published. See
 `docs/research/2026-12-29-public-research-portal-assimilation.md`.
+The 30 December owner-approved AMC-001 R3 seed-55 exploratory trial ran once on
+the frozen 16-example synthetic training fixture. The strict bare-integer-plus-
+EOS score was 0/16 at all six checks; the separate separator-inclusive
+training-format diagnostic reached 16/16 at update 100. This is a failed strict
+overfit gate, not transfer, generalization, abstention, or released-model
+evidence. It completed 500 updates and attempted 96 generations; elapsed time
+was 24.475791984 seconds and maximum sampled worker-group RSS was 349,818,880
+bytes. An RSS sample was unavailable at exit, and no independently enforced
+2 GiB aggregate cap existed. Do not describe resource containment as verified.
+The research record is
+`docs/research/2026-12-30-amc-001-r3-seed55.md`.
+The local public-portal review adds this result and the owner-supplied
+December 30 infographic to Home, Research, Evidence, and Math. The summary is
+localized in all seven existing locales; detailed measurements remain marked
+English. Site-only tests passed, including 112 locale/route/viewport states and
+16 no-JavaScript states. This review remains unpublished; physical-device,
+energy, generalization, and abstention evidence remain unmeasured.
 The 29 December dependency remediation updates the shared Vite toolchain to
 7.3.8 and patches transitive `postcss-selector-parser` 6.1.6 and `semver`
 6.3.2. The pre-fix package audit reported one critical and two moderate

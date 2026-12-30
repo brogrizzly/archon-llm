@@ -332,7 +332,8 @@
         <nav class="contents portal-quick-jumps" aria-label="On this page">
           <strong>Jump to:</strong>
           <ul>
-            <li><a href="#stage05-pareto-math">29 Dec · EWC, rollback, and Pareto selection</a></li>
+            <li><a href="#december-30-math">30 Dec · R3 seed 55</a></li>
+          <li><a href="#stage05-pareto-math">29 Dec · EWC, rollback, and Pareto selection</a></li>
             <li><a href="#stage05-cumulative-uncertainty">Stage 05 · cumulative uncertainty</a></li>
             <li><a href="#energy">Energy</a></li>
             <li><a href="#thermal">Thermal recovery</a></li>
@@ -353,7 +354,10 @@
         </nav>
       </section>
 
-      <!-- ARCHON_DECEMBER_29_MATH_START -->
+      <!-- R3_START -->
+<section id="december-30-math" lang="en" aria-labelledby="december-30-math-title" class="math-card"><div><p class="home-kicker font-code text-xs" style="color:var(--reader-focus)">December 30, 2026 · AMC-001 R3</p><h2 id="december-30-math-title" style="margin-top:0.25rem;color:var(--reader-link)">What did the R3 loss measure?</h2><p style="margin-top:0.5rem;max-width:56rem;line-height:1.7" data-testid="r3-summary">Seed 55 scored 0/16 at every strict check. By update 100, all 16 training answers matched with the leading space taught during training and the end token (EOS). The strict gate failed. Generalization and abstention were not tested.</p><nav style="display:flex;flex-wrap:wrap;gap:0.25rem 1rem" aria-label="AMC-001 R3 · December 30, 2026"><a href="../evidence/#december-30-evidence" style="display:inline-flex;min-height:2.75rem;align-items:center;color:var(--reader-link);text-decoration:underline;text-underline-offset:0.2em">View the six checks</a></nav><div lang="en" style="display:grid;gap:0.75rem;color:var(--reader-muted);font-size:0.875rem;line-height:1.6"><p>Loss per supervised label: L = −Σ_supervised log p(y | prefix) / 48. Here y is the next token, log is natural, and the sum covers the separator, answer and EOS. Padding and prompt labels do not count. The first pre-update loss was 55.92037964 nats per label.</p><p>Each full batch: 16 row exposures, 280 nonpadding input tokens, 48 supervised labels and 264 UTF-8 text bytes including the separator but excluding BOS, EOS and padding.</p><p>500 × (16, 280, 48, 264) = (8,000 row exposures, 140,000 input tokens, 24,000 labels, 132,000 bytes). Only 16 unique examples. Lower loss on that suffix does not imply a pass on the bare-answer test.</p><nav style="display:flex;flex-wrap:wrap;gap:0.25rem 1rem" aria-label="R3 sources · 377143b"><a href="https://github.com/brogrizzly/archon-llm/blob/377143be0b36d8b892fc6f2af764e28ea810b77c/docs/research/2026-12-30-amc-001-r3-seed55.md" style="display:inline-flex;min-height:2.75rem;align-items:center;color:var(--reader-link);text-decoration:underline;text-underline-offset:0.2em">Run record</a><a href="https://github.com/brogrizzly/archon-llm/blob/377143be0b36d8b892fc6f2af764e28ea810b77c/docs/research/artifacts/2026-12-30-amc-001-r3-seed55/registration.json" style="display:inline-flex;min-height:2.75rem;align-items:center;color:var(--reader-link);text-decoration:underline;text-underline-offset:0.2em">Registration</a><a href="https://github.com/brogrizzly/archon-llm/blob/377143be0b36d8b892fc6f2af764e28ea810b77c/docs/research/artifacts/2026-12-30-amc-001-r3-seed55/results.json" style="display:inline-flex;min-height:2.75rem;align-items:center;color:var(--reader-link);text-decoration:underline;text-underline-offset:0.2em">Results JSON</a><a href="https://github.com/brogrizzly/archon-llm/blob/377143be0b36d8b892fc6f2af764e28ea810b77c/docs/research/artifacts/2026-12-30-amc-001-r3-seed55/sha256-manifest.json" style="display:inline-flex;min-height:2.75rem;align-items:center;color:var(--reader-link);text-decoration:underline;text-underline-offset:0.2em">SHA-256 manifest</a></nav></div></div></section>
+<!-- R3_END -->
+<!-- ARCHON_DECEMBER_29_MATH_START -->
 <section id="stage05-pareto-math" class="math-card" aria-labelledby="stage05-pareto-math-title">
 <p class="eyebrow">Stage 05 · synthetic reference mechanics</p>
 <h2 id="stage05-pareto-math-title">EWC, rollback, uncertainty, and Pareto gates</h2>

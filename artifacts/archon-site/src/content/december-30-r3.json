@@ -1,0 +1,137 @@
+{
+  "locales": {
+    "en-US": {
+      "date": "December 30, 2026",
+      "title": "One space changed the score",
+      "summary": "Seed 55 scored 0/16 at every strict check. By update 100, all 16 training answers matched with the leading space taught during training and the end token (EOS). The strict gate failed. Generalization and abstention were not tested.",
+      "evidence": "View the six checks",
+      "math": "Loss and exposure",
+      "imageAlt": "English infographic: the strict score is 0/16 at all six checks; answers with the trained leading space reach 16/16 by update 100. It shows 500 updates, 333.61 MiB maximum sampled worker RSS, and the unavailable exit-time RSS sample."
+    },
+    "en-GB": {
+      "date": "30 December 2026",
+      "title": "One space changed the score",
+      "summary": "Seed 55 scored 0/16 at every strict check. By update 100, all 16 training answers matched with the leading space taught during training and the end token (EOS). The strict gate failed. Generalisation and abstention were not tested.",
+      "evidence": "View the six checks",
+      "math": "Loss and exposure",
+      "imageAlt": "English infographic: the strict score is 0/16 at all six checks; answers with the trained leading space reach 16/16 by update 100. It shows 500 updates, 333.61 MiB maximum sampled worker RSS, and the unavailable exit-time RSS sample."
+    },
+    "es": {
+      "date": "30 de diciembre de 2026",
+      "title": "Un espacio cambió la puntuación",
+      "summary": "La semilla 55 obtuvo 0/16 en cada prueba estricta. En la actualización 100, las 16 respuestas de entrenamiento coincidían con el espacio inicial aprendido y el fin de secuencia (EOS). Este diagnóstico aparte no superó el criterio ni evaluó ejemplos nuevos o la abstención.",
+      "evidence": "Ver las seis pruebas",
+      "math": "Pérdida y exposición",
+      "imageAlt": "Infografía en inglés: el resultado estricto es 0/16 en las seis pruebas; con el espacio inicial aprendido se alcanzó 16/16 en la actualización 100. Muestra 500 actualizaciones, 333,61 MiB de RSS máximo observado y una muestra de RSS no disponible al salir."
+    },
+    "fr": {
+      "date": "30 décembre 2026",
+      "title": "Une espace a changé le score",
+      "summary": "La graine 55 a obtenu 0/16 à chaque contrôle strict. À la mise à jour 100, les 16 réponses d’entraînement correspondaient avec l’espace initial appris et la fin de séquence (EOS). Ce diagnostic distinct ne valide pas le critère et ne teste ni de nouveaux exemples ni l’abstention.",
+      "evidence": "Voir les six contrôles",
+      "math": "Perte et exposition",
+      "imageAlt": "Infographie en anglais : score strict de 0/16 aux six contrôles ; avec l’espace initial appris, le résultat atteint 16/16 à la mise à jour 100. Elle indique 500 mises à jour, un RSS maximal observé de 333,61 MiB et l’absence d’échantillon RSS au moment de la sortie."
+    },
+    "ja": {
+      "date": "2026年12月30日",
+      "title": "空白1文字で変わった採点結果",
+      "summary": "シード55の厳密な採点は毎回0/16でした。100回目の更新では、学習した先頭の空白と終端記号（EOS）を含めると訓練用の全16問で一致しました。これは別の診断であり、合格ではありません。未知の問題や回答の保留は検証していません。",
+      "evidence": "6回の採点結果",
+      "math": "損失と学習量",
+      "imageAlt": "英語の図。6回すべての厳密採点は0/16。学習時の先頭の空白を含めると100回目に16/16。更新500回、観測された最大RSS 333.61 MiB、終了時のRSS標本は取得できなかったことを示します。"
+    },
+    "ko": {
+      "date": "2026년 12월 30일",
+      "title": "공백 하나가 바꾼 점수",
+      "summary": "시드 55의 엄격한 채점 결과는 매번 0/16이었습니다. 100번째 업데이트에서 학습한 앞 공백과 종료 토큰(EOS)을 포함하면 훈련 답변 16개가 모두 일치했습니다. 별도 진단일 뿐 통과가 아니며 새 문제나 응답 보류는 검증하지 않았습니다.",
+      "evidence": "여섯 번의 채점 결과",
+      "math": "손실과 학습량",
+      "imageAlt": "영어 인포그래픽입니다. 여섯 차례 엄격 채점은 모두 0/16이며 학습한 앞 공백을 포함하면 100번째 업데이트에서 16/16입니다. 500회 업데이트, 관측된 최대 RSS 333.61 MiB, 종료 시 RSS 표본 누락을 표시합니다."
+    },
+    "uk": {
+      "date": "30 грудня 2026 року",
+      "title": "Один пробіл змінив оцінку",
+      "summary": "Для зерна 55 кожна сувора перевірка дала 0/16. На 100-му оновленні всі 16 навчальних відповідей збіглися з урахуванням початкового пробілу з навчання й маркера кінця (EOS). Це окрема діагностика, а не проходження перевірки. Нові приклади та утримання від відповіді не тестували.",
+      "evidence": "Усі шість перевірок",
+      "math": "Втрати й обсяг навчання",
+      "imageAlt": "Інфографіка англійською: суворий результат 0/16 у всіх шести перевірках; із початковим пробілом, якого навчилася модель, — 16/16 на 100-му оновленні. Показано 500 оновлень, максимум спостережуваного RSS 333,61 MiB і відсутній зразок RSS під час виходу."
+    }
+  },
+  "evidence": [
+    "One fresh run · 90,560 parameters · CPU FP32 · direct UTF-8, 258 tokens in the vocabulary. The model trained on the same 16 frozen synthetic examples it was scored on. Greedy generation saw only the prompt, never the target.",
+    "Training taught SPACE + answer + EOS. The strict scorer required a bare canonical integer + EOS. For 7 + 5, a leading space before 12 fails even when the number is right. The predeclared diagnostic counted that exact alternative, without trimming. Independent arithmetic checks agreed with every strict score.",
+    "500 of 500 updates completed. Of 96 generation attempts, 80 returned. All 16 decoding errors at update 25 counted as misses. At baseline, none of the 16 generations ended with EOS. The worker stopped at the update limit.",
+    "Elapsed: 24.475791984 s. Maximum sampled worker-group RSS: 349,818,880 bytes (333.61 MiB). The supervisor flagged an unavailable RSS sample at exit despite worker exit code 0. The 2 GiB threshold was a sampled soft stop, not a verified hard cap. Shared host, no energy measurement.",
+    "R4 is a question only: would supplying the known separator after the prompt, with frozen weights and the same strict scorer, change the result? No output stripping, approval or R4 run."
+  ],
+  "formula": [
+    "Loss per supervised label: L = −Σ_supervised log p(y | prefix) / 48. Here y is the next token, log is natural, and the sum covers the separator, answer and EOS. Padding and prompt labels do not count. The first pre-update loss was 55.92037964 nats per label.",
+    "Each full batch: 16 row exposures, 280 nonpadding input tokens, 48 supervised labels and 264 UTF-8 text bytes including the separator but excluding BOS, EOS and padding.",
+    "500 × (16, 280, 48, 264) = (8,000 row exposures, 140,000 input tokens, 24,000 labels, 132,000 bytes). Only 16 unique examples. Lower loss on that suffix does not imply a pass on the bare-answer test."
+  ],
+  "caption": "Training set only · counts out of 16. Loss is in nats per supervised label before the indicated update, not a baseline measurement.",
+  "columns": [
+    "Update",
+    "Strict",
+    "With space + EOS",
+    "EOS",
+    "Errors",
+    "Loss"
+  ],
+  "rows": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "N/A"
+    ],
+    [
+      25,
+      0,
+      0,
+      0,
+      16,
+      "1.1943692"
+    ],
+    [
+      50,
+      0,
+      7,
+      16,
+      0,
+      "0.5554941"
+    ],
+    [
+      100,
+      0,
+      16,
+      16,
+      0,
+      "0.0000897236"
+    ],
+    [
+      250,
+      0,
+      16,
+      16,
+      0,
+      "0.00000662097"
+    ],
+    [
+      500,
+      0,
+      16,
+      16,
+      0,
+      "0.00000282375"
+    ]
+  ],
+  "sources": {
+    "Run record": "https://github.com/brogrizzly/archon-llm/blob/377143be0b36d8b892fc6f2af764e28ea810b77c/docs/research/2026-12-30-amc-001-r3-seed55.md",
+    "Registration": "https://github.com/brogrizzly/archon-llm/blob/377143be0b36d8b892fc6f2af764e28ea810b77c/docs/research/artifacts/2026-12-30-amc-001-r3-seed55/registration.json",
+    "Results JSON": "https://github.com/brogrizzly/archon-llm/blob/377143be0b36d8b892fc6f2af764e28ea810b77c/docs/research/artifacts/2026-12-30-amc-001-r3-seed55/results.json",
+    "SHA-256 manifest": "https://github.com/brogrizzly/archon-llm/blob/377143be0b36d8b892fc6f2af764e28ea810b77c/docs/research/artifacts/2026-12-30-amc-001-r3-seed55/sha256-manifest.json"
+  }
+}

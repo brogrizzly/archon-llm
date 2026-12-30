@@ -36,11 +36,11 @@ export function LatestResearchCheckpoint() {
     <section
       className="portal-home-status"
       lang={language}
-      aria-labelledby="home-latest-research-title"
+      aria-labelledby="home-december-29-title"
       data-testid="home-latest-status"
     >
       <p className="font-code text-[13px] uppercase tracking-[.14em]">{copy.eyebrow}</p>
-      <h2 id="home-latest-research-title" className="mt-1 text-lg font-bold">
+      <h2 id="home-december-29-title" className="mt-1 text-lg font-bold">
         {copy.title}
       </h2>
       {copy.summary.map((sentence) => (

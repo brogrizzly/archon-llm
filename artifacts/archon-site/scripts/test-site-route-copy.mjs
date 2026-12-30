@@ -80,7 +80,7 @@ assert.equal(
 );
 assert.match(siteRouteCopy["en-US"].researchThesisStatus, /90,560 parameters/);
 assert.match(siteRouteCopy["en-US"].researchThesisStatus, /16\/16 complete exact answers/);
-assert.match(siteRouteCopy["en-US"].researchThesisStatus, /seed-55 R2 run remain unmeasured/);
+assert.match(siteRouteCopy["en-US"].researchThesisStatus, /seed-55 R3 trial missed/);
 const thesisScopeMarkers = {
   "en-US": "research thesis",
   "en-GB": "research thesis",
@@ -112,7 +112,7 @@ for (const language of ["es", "fr", "ja", "ko", "uk"]) {
   assert.match(copy.researchThesisStatus, /90[, ]?560/);
   assert.match(copy.researchThesisStatus, /16\/16/);
   assert.match(copy.researchThesisStatus, /50[, ]?000/);
-  assert.match(copy.researchThesisStatus, /R2/);
+  assert.match(copy.researchThesisStatus, /R2.*R3/);
   assert.match(copy.researchThesisStatus, /55/);
 }
 console.log(`Shared route copy passed: ${languages.length} locales, ${requiredKeys.length} required labels each.`);

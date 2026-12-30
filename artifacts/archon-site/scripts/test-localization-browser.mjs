@@ -1,3 +1,4 @@
+import r3 from "../src/content/december-30-r3.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
@@ -266,7 +267,7 @@ try {
     stored: localStorage.getItem(${JSON.stringify(storageKey)})
   })`);
   assert.equal(freshDefault.lang, "en-US", "fresh interactive default must be US English");
-  assert.equal(freshDefault.title, december29HomeCopy["en-US"].title, "fresh homepage has the US December 29 title");
+  assert.equal(freshDefault.title, r3.locales["en-US"].title, "fresh homepage has the US December 30 title");
   assert.equal(freshDefault.stored, JSON.stringify({ language: "en-US", mathDisplay: "words", largeText: false, highContrast: false, theme: "system" }), "fresh defaults persist without adding settings");
 
   const persisted = { language: "uk", mathDisplay: "equation", largeText: true, highContrast: true, theme: "red-relief" };
@@ -327,6 +328,11 @@ try {
             routeNavLabel: routeNav?.getAttribute("aria-label"),
             routeNavLang: routeNav?.getAttribute("lang"),
             routeLinks: [...(routeNav?.querySelectorAll("a") ?? [])].map((link) => link.textContent.trim()),
+            r3Summary: document.querySelector('[data-testid="r3-summary"]')?.textContent.trim(),
+            r3Language: document.querySelector('[data-testid="r3-summary"]')?.closest("section")?.getAttribute("lang"),
+            r3ImageAlt: document.querySelector('#december-30-home img, #december-30-research img, #december-30-evidence img')?.alt,
+            r3ImageUrl: document.querySelector('#december-30-home img, #december-30-research img, #december-30-evidence img')?.src,
+            previousTitle: document.querySelector('#home-december-29-title')?.textContent.trim(),
             homeTitle: document.querySelector("#home-latest-research-title")?.textContent.trim(),
             homeSummaryLang: document.querySelector("#home-latest-research-title")?.closest("section")?.getAttribute("lang"),
             homeScope: document.querySelector('[data-testid="home-language-scope"]')?.textContent.trim(),
@@ -355,10 +361,28 @@ try {
             documentTitle: document.title
           };
         })()`);
+        if (["home", "research", "evidence"].includes(route.mode)) {
+          assert.equal(page.r3Summary, r3.locales[language].summary);
+          assert.equal(page.r3Language, language, `${label}: R3 summary lang metadata`);
+          assert.equal(page.r3ImageAlt, r3.locales[language].imageAlt, `${label}: infographic alt text`);
+          const imageWidth = await evaluate(`(async () => {
+            const image = document.querySelector('#december-30-${route.mode} img');
+            image.loading = "eager";
+            image.scrollIntoView({ block: "center" });
+            await image.decode();
+            return image.naturalWidth;
+          })()`);
+          assert.equal(imageWidth, 1536, `${label}: exact R3 infographic loaded`);
+          assert.match(page.r3ImageUrl, /archon-december-30-r3-seed55\.png$/);
+        } else if (route.mode === "math") {
+          assert.equal(page.r3Summary, r3.locales["en-US"].summary);
+          assert.equal(page.r3Language, "en", `${label}: Math research detail remains English`);
+        }
         assert.equal(page.targetExists, true, `${label}: target anchor #${route.anchor} exists`);
         if (route.mode === "home") {
           assert.equal(page.htmlLang, language, `${label}: interactive document lang`);
-          assert.equal(page.homeTitle, december29HomeCopy[language].title, `${label}: localized Dec 29 headline`);
+          assert.equal(page.homeTitle, r3.locales[language].title);
+          assert.equal(page.previousTitle, december29HomeCopy[language].title, `${label}: localized Dec 29 headline`);
           assert.equal(page.homeSummaryLang, language, `${label}: localized summary lang`);
           assert.ok(page.homeScope, `${label}: localized homepage scope disclosure`);
           assert.equal(page.routeNavLabel, siteRouteCopy[language].mainNavigation, `${label}: accessible navigation name`);

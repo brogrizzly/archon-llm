@@ -291,7 +291,7 @@ assert.match(
 assert.match(staticResearchSource, /Archon is curiosity-driven open-source research, not a commercial venture/);
 assert.match(staticResearchSource, /not to prove superiority/);
 assert.match(staticResearchSource, /Archon LLM, Anchor, and Archon Research Lab are conceptual areas/);
-assert.match(staticResearchSource, /How much useful intelligence can we deliver within the computational/);
+assert.match(staticResearchSource, /How little intelligence is sufficient to accomplish a useful task reliably\?/);
 assert.doesNotMatch(staticHomeSource, /<script\b/i, "the generated homepage reader must remain static-readable");
 assert.match(appSource, /<IndustryApplications \/>/);
 assert.match(appSource, /href=\{evidencePageUrl\}/);

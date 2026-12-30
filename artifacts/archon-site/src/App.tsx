@@ -1,3 +1,4 @@
+import { R3Record } from "./components/december-30-r3";
 import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github, Menu, X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -1035,6 +1036,7 @@ function ResearchPage() {
             </div>
           ) : null}
         </section>
+        <R3Record page={isResearchRoadmap ? "research" : "evidence"} language={language} base={import.meta.env.BASE_URL} />
         <section
           lang={language}
           className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12"
@@ -1146,6 +1148,7 @@ function ResearchPage() {
           <div className="border border-morgan-line bg-morgan-panel p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-morgan-yellow">{text.latestCheckpoints}</h2>
             <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-30-evidence` : "#december-30-evidence"}>30 Dec · R3 seed 55</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-29-evidence` : "#december-29-evidence"}>29 Dec · EWC, rollback, and Pareto review</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-28-evidence` : "#december-28-evidence"}>28 Dec · Documentation and execution status</a></li>
               <li><a className="min-h-11 inline-flex items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-27-engineering-evidence` : "#december-27-engineering-evidence"}>27 Dec · Merged engineering and offline evidence</a></li>
@@ -1167,6 +1170,7 @@ function ResearchPage() {
                 {text.allCheckpoints}
               </summary>
               <ol className="grid gap-x-5 gap-y-1 pt-2 text-sm sm:grid-cols-2">
+                <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-30-evidence` : "#december-30-evidence"}>30 Dec · R3 seed 55</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-29-evidence` : "#december-29-evidence"}>29 Dec · EWC, rollback, and Pareto review</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-28-evidence` : "#december-28-evidence"}>28 Dec · Documentation and execution status</a></li>
                 <li><a className="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href={isResearchRoadmap ? `${evidencePageUrl}#december-27-engineering-evidence` : "#december-27-engineering-evidence"}>27 Dec · Merged engineering and offline evidence</a></li>
@@ -3025,6 +3029,7 @@ function AppContent() {
             <nav className="portal-home-actions" aria-label="Primary actions">
               <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>{text.tryDemo}</a>
             </nav>
+            <R3Record page="home" language={language} base={import.meta.env.BASE_URL} />
             <LatestResearchCheckpoint />
             <p className="mt-4 border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted" lang={language} data-testid="home-language-scope">
               {siteRouteCopy[language].homeLanguageScope}
