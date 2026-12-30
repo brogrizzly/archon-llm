@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "path": "docs/research/2026-12-30-amc-001-r3-seed55.md",
+      "bytes": 4979,
+      "sha256": "7610a900c91a7b3921a453e1ff2fb01f80f361b38be0cab382debf1257fc3e90"
+    },
+    {
+      "path": "archon/r3_seed55_trial.py",
+      "bytes": 51541,
+      "sha256": "040acb874480fdcbb2a60a54838264b10561380cb6751aacaf32e6db1f7df6ef"
+    },
+    {
+      "path": "archon/tests/test_r3_seed55_trial.py",
+      "bytes": 2696,
+      "sha256": "26b6f085d2ed6c21b4cea4aa2306c7cb86eb644f907ae04fb0af5ff0c0e0a7e1"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-30-amc-001-r3-seed55/registration.json",
+      "bytes": 5243,
+      "sha256": "64157d18d093f7c2bcd75a7c925c2094c12dbf307642ab9840ad885418083d73"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-30-amc-001-r3-seed55/registration.sha256",
+      "bytes": 65,
+      "sha256": "d042725d761302016728a3addea7709e6b023d7c3841b9fbaa56cf33ec6b7dd3"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-30-amc-001-r3-seed55/results.json",
+      "bytes": 8843,
+      "sha256": "b02bd16b606cb76d674b484fffc2653fe8b07e0130ea00792c99a97a872b405c"
+    }
+  ]
+}

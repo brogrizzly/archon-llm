@@ -1,0 +1,256 @@
+{
+  "execution": {
+    "hard_wall_deadline_ns": 600000000000,
+    "max_sampled_worker_process_count": 1,
+    "max_sampled_worker_tree_rss_bytes": 349818880,
+    "rss_sampling_interval_ms": 50,
+    "shared_cgroup_current_memory_max_sampled_bytes": 2665959424,
+    "stop_reason": "worker_tree_rss_unobservable",
+    "watchdog_wall_ns_including_start_and_cleanup": 24475791984,
+    "worker_exit_code": 0,
+    "worker_tree_rss_limit_hard_enforced": false,
+    "worker_tree_rss_observable": false,
+    "worker_tree_rss_soft_stop_bytes": 2147483648
+  },
+  "general_training_gate_modified": false,
+  "git": {
+    "branch": "research/2026-12-30-amc-001-r3-seed55-trial",
+    "head": "caf0eeb2628d68443847ba3b6d7376f50174f298",
+    "source_revision": "ebe6c910b3600268e4795d7237285b1b4c4d21ae"
+  },
+  "network_namespace_isolation": false,
+  "owner_direction": {
+    "cryptographic_authentication": false,
+    "recorded": true
+  },
+  "raw_completions_persisted": false,
+  "registration_sha256": "64157d18d093f7c2bcd75a7c925c2094c12dbf307642ab9840ad885418083d73",
+  "run_id": "AMC-001-OF-001-R3",
+  "schema": "archon.amc-001-r3-supervisor-report.v1",
+  "shared_host_after": {
+    "cgroup_version": "v2",
+    "current_shell_cgroup": {
+      "cpu_max": "max 100000",
+      "memory_max_bytes": null,
+      "memory_swap_max_bytes": null,
+      "subtree_control": ""
+    },
+    "host_memory": {
+      "MemAvailable_bytes": 4324016128,
+      "SwapTotal_bytes": 0
+    },
+    "observed_at_utc": "2026-12-30T17:59:04Z",
+    "shared_parent_cgroup": {
+      "cpu_max": "400000 100000",
+      "cpuset_cpus_effective": "0-3",
+      "memory_current_bytes": 2414510080,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+      "memory_max_bytes": 8589934592,
+      "memory_peak_bytes": 3737493504,
+      "memory_remaining_bytes": 6175424512,
+      "memory_swap_max_bytes": 8589934592
+    }
+  },
+  "shared_host_before": {
+    "cgroup_version": "v2",
+    "current_shell_cgroup": {
+      "cpu_max": "max 100000",
+      "memory_max_bytes": null,
+      "memory_swap_max_bytes": null,
+      "subtree_control": ""
+    },
+    "host_memory": {
+      "MemAvailable_bytes": 4471336960,
+      "SwapTotal_bytes": 0
+    },
+    "observed_at_utc": "2026-12-30T17:58:39Z",
+    "shared_parent_cgroup": {
+      "cpu_max": "400000 100000",
+      "cpuset_cpus_effective": "0-3",
+      "memory_current_bytes": 2321997824,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+      "memory_max_bytes": 8589934592,
+      "memory_peak_bytes": 3737493504,
+      "memory_remaining_bytes": 6267936768,
+      "memory_swap_max_bytes": 8589934592
+    }
+  },
+  "worker": {
+    "development_splits_accessed": false,
+    "energy_joules": null,
+    "environment": {
+      "cpu_quota_independently_enforced": false,
+      "deterministic_algorithms": true,
+      "device": "cpu",
+      "parameter_count": 90560,
+      "parameter_dtype": "float32",
+      "process_cpu_affinity": [
+        0
+      ],
+      "python": "3.13.18",
+      "python_seed": 55,
+      "torch": "2.15.0+cpu",
+      "torch_interop_threads": 1,
+      "torch_intra_threads": 1,
+      "torch_seed": 55
+    },
+    "exposure": {
+      "evaluation_prompt_tokens_attempted": 1488,
+      "evaluation_prompt_utf8_bytes_attempted": 1392,
+      "nonpad_input_tokens_attempted": 140000,
+      "nonpad_input_tokens_completed": 140000,
+      "raw_utf8_text_bytes_excluding_bos_eos_padding_attempted": 132000,
+      "raw_utf8_text_bytes_excluding_bos_eos_padding_completed": 132000,
+      "row_exposures_attempted": 8000,
+      "row_exposures_completed": 8000,
+      "suffix_labels_including_separator_and_eos_attempted": 24000,
+      "suffix_labels_including_separator_and_eos_completed": 24000,
+      "supervised_suffix_labels_attempted": 24000,
+      "supervised_suffix_labels_completed": 24000,
+      "unique_evaluation_cases": 16,
+      "unique_training_cases_attempted": 16
+    },
+    "final_holdout_accessed": false,
+    "inference_calls_attempted": 96,
+    "inference_calls_completed": 80,
+    "loss": {
+      "completed_update_count": 500,
+      "first": 55.920379638671875,
+      "last": 2.8237518563400954e-06,
+      "mean_over_completed_updates": 0.9334925955206227,
+      "unit": "nats per supervised suffix label"
+    },
+    "network_io_by_trial_program": "none",
+    "optimizer_steps_attempted": 500,
+    "optimizer_steps_completed": 500,
+    "peak_worker_rss_bytes_linux_ru_maxrss": 349638656,
+    "private_weight_sha256": "023255df5336a38529c9b1c8befc19a2d2f7191fbbb2f1eb9b2e3432c064ad96",
+    "raw_completions_persisted": false,
+    "registration_sha256": "64157d18d093f7c2bcd75a7c925c2094c12dbf307642ab9840ad885418083d73",
+    "run_id": "AMC-001-OF-001-R3",
+    "scheduled_evaluations": [
+      {
+        "attempted_calls": 16,
+        "canonical_integer": 0,
+        "completed_calls": 16,
+        "denominator": 16,
+        "diagnostic_exact_single_space_then_answer_eos": 0,
+        "eos_terminated": 0,
+        "event": "evaluation_result",
+        "exact_complete_eos": 0,
+        "generation_errors": 0,
+        "independent_arithmetic_exact_complete_eos": 0,
+        "independent_canonical_integer": 0,
+        "independent_eos_terminated": 0,
+        "last_pre_update_loss": null,
+        "non_eos": 16,
+        "raw_outputs_persisted": false,
+        "step": 0
+      },
+      {
+        "attempted_calls": 16,
+        "canonical_integer": 0,
+        "completed_calls": 0,
+        "denominator": 16,
+        "diagnostic_exact_single_space_then_answer_eos": 0,
+        "eos_terminated": 0,
+        "event": "evaluation_result",
+        "exact_complete_eos": 0,
+        "generation_errors": 16,
+        "independent_arithmetic_exact_complete_eos": 0,
+        "independent_canonical_integer": 0,
+        "independent_eos_terminated": 0,
+        "last_pre_update_loss": 1.1943691968917847,
+        "non_eos": 0,
+        "raw_outputs_persisted": false,
+        "step": 25
+      },
+      {
+        "attempted_calls": 16,
+        "canonical_integer": 0,
+        "completed_calls": 16,
+        "denominator": 16,
+        "diagnostic_exact_single_space_then_answer_eos": 7,
+        "eos_terminated": 16,
+        "event": "evaluation_result",
+        "exact_complete_eos": 0,
+        "generation_errors": 0,
+        "independent_arithmetic_exact_complete_eos": 0,
+        "independent_canonical_integer": 0,
+        "independent_eos_terminated": 16,
+        "last_pre_update_loss": 0.5554940700531006,
+        "non_eos": 0,
+        "raw_outputs_persisted": false,
+        "step": 50
+      },
+      {
+        "attempted_calls": 16,
+        "canonical_integer": 0,
+        "completed_calls": 16,
+        "denominator": 16,
+        "diagnostic_exact_single_space_then_answer_eos": 16,
+        "eos_terminated": 16,
+        "event": "evaluation_result",
+        "exact_complete_eos": 0,
+        "generation_errors": 0,
+        "independent_arithmetic_exact_complete_eos": 0,
+        "independent_canonical_integer": 0,
+        "independent_eos_terminated": 16,
+        "last_pre_update_loss": 8.97236168384552e-05,
+        "non_eos": 0,
+        "raw_outputs_persisted": false,
+        "step": 100
+      },
+      {
+        "attempted_calls": 16,
+        "canonical_integer": 0,
+        "completed_calls": 16,
+        "denominator": 16,
+        "diagnostic_exact_single_space_then_answer_eos": 16,
+        "eos_terminated": 16,
+        "event": "evaluation_result",
+        "exact_complete_eos": 0,
+        "generation_errors": 0,
+        "independent_arithmetic_exact_complete_eos": 0,
+        "independent_canonical_integer": 0,
+        "independent_eos_terminated": 16,
+        "last_pre_update_loss": 6.620966360060265e-06,
+        "non_eos": 0,
+        "raw_outputs_persisted": false,
+        "step": 250
+      },
+      {
+        "attempted_calls": 16,
+        "canonical_integer": 0,
+        "completed_calls": 16,
+        "denominator": 16,
+        "diagnostic_exact_single_space_then_answer_eos": 16,
+        "eos_terminated": 16,
+        "event": "evaluation_result",
+        "exact_complete_eos": 0,
+        "generation_errors": 0,
+        "independent_arithmetic_exact_complete_eos": 0,
+        "independent_canonical_integer": 0,
+        "independent_eos_terminated": 16,
+        "last_pre_update_loss": 2.8237518563400954e-06,
+        "non_eos": 0,
+        "raw_outputs_persisted": false,
+        "step": 500
+      }
+    ],
+    "schema": "archon.amc-001-r3-worker-report.v1",
+    "status": "completed",
+    "stop_reason": "step_cap",
+    "training_batches_attempted": 500
+  },
+  "event_counts": {
+    "inference_calls_attempted": 96,
+    "inference_calls_completed": 80,
+    "evaluation_result": 6,
+    "training_batches_attempted": 500,
+    "optimizer_steps_attempted": 500,
+    "optimizer_steps_completed": 500,
+    "inference_error": 16
+  },
+  "run_count": 1
+}
