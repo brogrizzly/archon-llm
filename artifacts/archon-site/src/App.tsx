@@ -981,6 +981,7 @@ function ResearchPage() {
   const { language } = useAccessibilityPreferences();
   const text = siteRouteCopy[language];
   const isResearchRoadmap = normalizeRoutePath(window.location.pathname) === "/research";
+  const languageScope = isResearchRoadmap ? text.researchLanguageScope : text.evidenceLanguageScope;
   useEffect(() => {
     const path = normalizeRoutePath(window.location.pathname);
     setPageMetadata(path === "/research" ? "/research/" : "/evidence/");
@@ -1000,6 +1001,39 @@ function ResearchPage() {
           </h1>
           <p className="mt-2 text-xl font-semibold text-morgan-cyan">{text.evidenceSubtitle}</p>
           <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">{text.evidenceIntro}</p>
+          {isResearchRoadmap ? (
+            <div
+              className="mt-5 border border-morgan-line bg-morgan-panel p-4 sm:p-5"
+              data-testid="research-sufficiency-thesis"
+            >
+              <h2
+                id="research-sufficiency-thesis-question"
+                className="max-w-[34ch] text-xl font-bold leading-tight text-morgan-cyan sm:text-2xl"
+                data-testid="research-thesis-question"
+              >
+                {text.researchThesisQuestion}
+              </h2>
+              <p className="mt-3 max-w-4xl leading-7 text-morgan-muted" data-testid="research-thesis-body">
+                {text.researchThesisBody}
+              </p>
+              <p className="mt-3 max-w-4xl leading-7 text-morgan-muted" data-testid="research-thesis-status">
+                {text.researchThesisStatus}
+              </p>
+              <p className="mt-3 max-w-4xl text-sm leading-6 text-morgan-muted" data-testid="research-thesis-uses">
+                {text.researchThesisUses}
+              </p>
+              <p className="mt-3 max-w-4xl text-sm leading-6 text-morgan-muted">
+                {text.researchThesisEfficiencyNote}{" "}
+                <a
+                  className="inline-flex min-h-11 items-center font-semibold text-morgan-cyan underline underline-offset-4"
+                  href={`${mathReferenceUrl}#efficiency-standard`}
+                  data-testid="research-thesis-efficiency-link"
+                >
+                  {text.researchThesisEfficiencyLink}
+                </a>
+              </p>
+            </div>
+          ) : null}
         </section>
         <section
           lang={language}
@@ -1018,9 +1052,9 @@ function ResearchPage() {
           </p>
         </section>
         {language !== "en-US" ? (
-          <section lang={language} className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12" aria-label={text.evidenceLanguageScope}>
+          <section lang={language} className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12" aria-label={languageScope}>
             <p className="border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted">
-              {text.evidenceLanguageScope}
+              {languageScope}
             </p>
           </section>
         ) : null}
