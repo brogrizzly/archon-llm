@@ -1,0 +1,64 @@
+{
+  "checks_passed": 901,
+  "development_splits_accessed": false,
+  "energy_joules": null,
+  "frozen_fixture_rows": 16,
+  "frozen_fixture_sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c",
+  "heldout_test_used": false,
+  "illustrative_fixture_rows": 16,
+  "inference_calls": 0,
+  "mathcore": "not_invoked",
+  "model_accuracy": null,
+  "optimizer_steps": 0,
+  "peak_model_memory_bytes": null,
+  "physical_device_results": null,
+  "proofgate": "not_invoked",
+  "registration_sha256": "64092cfd519b5059c78a067267e8e90174814ab6ba67c2aeff973f436f390faa",
+  "results": {
+    "existing-utf8-byte-258": {
+      "frozen": {
+        "answer_suffix_supervised_labels": 48,
+        "full_supervised_labels": 280,
+        "nonpadding_inputs": 280,
+        "shape": [
+          16,
+          64
+        ]
+      },
+      "illustrative": {
+        "answer_suffix_supervised_labels": 56,
+        "full_supervised_labels": 93,
+        "nonpadding_inputs": 93,
+        "shape": [
+          16,
+          64
+        ]
+      },
+      "vocabulary": 258
+    },
+    "pinned-bpe-320": {
+      "frozen": {
+        "answer_suffix_supervised_labels": 48,
+        "full_supervised_labels": 256,
+        "nonpadding_inputs": 256,
+        "shape": [
+          16,
+          64
+        ]
+      },
+      "illustrative": {
+        "answer_suffix_supervised_labels": 56,
+        "full_supervised_labels": 93,
+        "nonpadding_inputs": 93,
+        "shape": [
+          16,
+          64
+        ]
+      },
+      "vocabulary": 320
+    }
+  },
+  "schema": "archon.amc-001-foundational-learning.documentation-preflight.v1",
+  "status": "synthetic_codec_and_mask_checks_only",
+  "training_authorized": false
+}

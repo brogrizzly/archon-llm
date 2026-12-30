@@ -1,0 +1,16 @@
+{"answer":"0","category":"recognition","id":"illustrative-01","level":1,"operands":[0],"prompt":"0","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"3","category":"recognition","id":"illustrative-02","level":1,"operands":[3],"prompt":"3","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"7","category":"recognition","id":"illustrative-03","level":1,"operands":[7],"prompt":"7","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"9","category":"recognition","id":"illustrative-04","level":1,"operands":[9],"prompt":"9","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"10","category":"recognition","id":"illustrative-05","level":1,"operands":[10],"prompt":"10","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"14","category":"recognition","id":"illustrative-06","level":1,"operands":[14],"prompt":"14","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"25","category":"recognition","id":"illustrative-07","level":1,"operands":[25],"prompt":"25","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"42","category":"recognition","id":"illustrative-08","level":1,"operands":[42],"prompt":"42","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"2","category":"addition","id":"illustrative-09","level":2,"operands":[1,1],"prompt":"1+1","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"5","category":"addition","id":"illustrative-10","level":2,"operands":[2,3],"prompt":"2+3","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"4","category":"addition","id":"illustrative-11","level":2,"operands":[4,0],"prompt":"4+0","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"9","category":"addition","id":"illustrative-12","level":2,"operands":[5,4],"prompt":"5+4","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"10","category":"addition","id":"illustrative-13","level":2,"operands":[6,4],"prompt":"6+4","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"12","category":"addition","id":"illustrative-14","level":2,"operands":[7,5],"prompt":"7+5","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"17","category":"addition","id":"illustrative-15","level":2,"operands":[8,9],"prompt":"8+9","split":"illustrative-not-registered","training_authorized":false}
+{"answer":"15","category":"addition","id":"illustrative-16","level":2,"operands":[12,3],"prompt":"12+3","split":"illustrative-not-registered","training_authorized":false}
