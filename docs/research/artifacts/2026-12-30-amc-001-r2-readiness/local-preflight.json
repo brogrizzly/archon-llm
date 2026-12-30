@@ -1,0 +1,47 @@
+{
+  "cgroup_filesystem_exposed": false,
+  "cgroup_worker_tree_enforced": false,
+  "date": "2026-12-30",
+  "development_splits_accessed": false,
+  "heldout_test_used": false,
+  "inference_calls": 0,
+  "measured_model_energy_joules": null,
+  "measured_model_peak_memory_bytes": null,
+  "measured_model_wall_seconds": null,
+  "model_accuracy": null,
+  "nominal_500_full_batches": {
+    "example_exposures": 8000,
+    "input_tokens": 140000,
+    "max_attempted_inference_calls": 96,
+    "supervised_labels": 24000,
+    "text_bytes_excluding_bos_eos": 132000,
+    "unique_examples": 16
+  },
+  "nominal_full_batch_exposure": {
+    "example_exposures": 16,
+    "input_tokens": 280,
+    "supervised_labels": 48,
+    "text_bytes_excluding_bos_eos": 264
+  },
+  "optimizer_steps": 0,
+  "prototype_0_9us_converted_to_us": 0,
+  "python": "3.12.16",
+  "r2_prototype_denies_candidate": true,
+  "r2_schedule_unittests_passed": 16,
+  "resource_accounting_unittests_passed": 13,
+  "schema": "archon.amc001.r2-execution-readiness.local-evidence.v1",
+  "scope": "independent synthetic replay; no model execution",
+  "torch_available": false,
+  "training_authorized": false,
+  "trusted_authorization_verified": false,
+  "v02": {
+    "manifest_pins_matched": 10,
+    "output_byte_identical": true,
+    "predicates_passed": 901
+  },
+  "v03": {
+    "all_reference_pins_reverified_here": false,
+    "new_file_pins_matched": 4,
+    "unittest_passed": 38
+  }
+}

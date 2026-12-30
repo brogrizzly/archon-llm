@@ -1,0 +1,77 @@
+{
+  "created": "2026-12-30",
+  "github_base": "eebe1d52b4835174dbea6f32b89f0e465ce34fe3",
+  "new_files": [
+    {
+      "bytes": 7342,
+      "path": "docs/research/2026-12-30-amc-001-r2-execution-readiness.md",
+      "sha256": "d64382f82ad9d2d881d5313947500d37591a246d85848e10c0045f6de4891908"
+    },
+    {
+      "bytes": 6733,
+      "path": "docs/research/artifacts/2026-12-30-amc-001-r2-readiness/synthetic_schedule.py",
+      "sha256": "f13859311f5f1a30896c581c5ea382fed206fda7efa9c53e8aa9d215bad2e23f"
+    },
+    {
+      "bytes": 7972,
+      "path": "docs/research/artifacts/2026-12-30-amc-001-r2-readiness/test_synthetic_schedule.py",
+      "sha256": "400a9eead3ef8a6c976ef11810631b992ac01b2e25600c714c61e003298d91fe"
+    },
+    {
+      "bytes": 1434,
+      "path": "docs/research/artifacts/2026-12-30-amc-001-r2-readiness/local-preflight.json",
+      "sha256": "dabc35cec56d4973145598f2f95924396c179a37e9c66bce32eedaf23739624c"
+    }
+  ],
+  "replit_base": "5fc5676d28a4ce53ea29573203f8405b44e22f41",
+  "schema": "archon.amc001.r2-readiness.sha256-manifest.v1",
+  "scope": "new research artifacts only; reference pins from existing workspace; v0.3 reference is Replit-only",
+  "self_hash": "omitted",
+  "source_reference_pins": [
+    {
+      "bytes": 37037,
+      "path": "AGENTS.md",
+      "sha256": "687f79f443f51b82ac62a7887c93dbe3466b27b9bd4c4e103eb81fbaf0d870a1"
+    },
+    {
+      "bytes": 47725,
+      "path": "archon/micro_training_runner.py",
+      "sha256": "2e3bccbf1db95c0fa2a067d5fc3088446b923fa2d27ecb12fa297c5750ca37c8"
+    },
+    {
+      "bytes": 27771,
+      "path": "archon/resource_accounting.py",
+      "sha256": "2d065ed1a7cf7d746f2b7fbc89ec504ac492a1576f43850ceb5f52dbccce9ae4"
+    },
+    {
+      "bytes": 18205,
+      "path": "archon/tests/test_resource_accounting.py",
+      "sha256": "3dd844009d4efae0512e84b457c31679b1d3689c850e7068cefc5d3f8b03f630"
+    },
+    {
+      "bytes": 4941,
+      "path": "docs/research/artifacts/2026-12-30-amc-001-seed55-proposal/registration-proposal.json",
+      "sha256": "43f5a40c396e216d05bd89f138c22d8d886745deaa4796c188091a9c4f6e2b8f"
+    },
+    {
+      "bytes": 6695,
+      "path": "docs/research/artifacts/2026-12-30-amc-001-pre-training-acceptance/sha256-manifest.json",
+      "sha256": "1f7805c0f92da4b5bb3b090579771cfbc0cda669ee9ad0f5cfeb910d4fee07ae"
+    },
+    {
+      "bytes": 3192,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/overfit.jsonl",
+      "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c"
+    },
+    {
+      "bytes": 4110,
+      "path": "docs/research/artifacts/2026-12-20-amc-001-overfit/registration.json",
+      "sha256": "64092cfd519b5059c78a067267e8e90174814ab6ba67c2aeff973f436f390faa"
+    },
+    {
+      "bytes": 2412,
+      "path": "docs/research/artifacts/2026-12-30-amc-001-foundational-learning/sha256-manifest.json",
+      "sha256": "17a763d280a96126d9a3c0d2980bf07935843d80f4dcae3dca877ac5823343fd"
+    }
+  ]
+}
