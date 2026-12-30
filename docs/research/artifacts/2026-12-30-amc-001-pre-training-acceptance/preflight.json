@@ -1,0 +1,170 @@
+{
+  "schema": "archon.amc001.pre-training-acceptance-preflight.v03",
+  "date": "2026-12-30",
+  "source_base_commit": "896471d6362bb354dcfdd8cf39206221fc52ba03",
+  "classification": "isolated synthetic software canaries only",
+  "new_unit_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 docs/research/artifacts/2026-12-30-amc-001-pre-training-acceptance/test_acceptance_reference.py",
+    "tests_run": 38,
+    "failures": 0,
+    "status": "passed",
+    "initial_attempt": {
+      "failure": "one exposure cap assertion used a cap equal to the observed count",
+      "correction": "changed the synthetic test cap to a lower bound; no production or reference code changed"
+    }
+  },
+  "existing_v02_validator": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 docs/research/artifacts/2026-12-30-amc-001-foundational-learning/validate_causal_mask.py",
+    "status": "passed",
+    "checks_passed": 901,
+    "output_matches_checked_in_preflight": true,
+    "optimizer_steps": 0,
+    "inference_calls": 0,
+    "heldout_test_used": false
+  },
+  "mock_scoring": {
+    "synthetic_cases": 10,
+    "answerable": 8,
+    "unknown": 2,
+    "raw_exact_correct": [1, 10],
+    "canonical_integer_with_eos": [3, 10],
+    "parsed_arithmetic_equal_answerable": [1, 8],
+    "coverage_answered": [3, 10],
+    "conditional_correctness": [1, 3],
+    "appropriate_abstention_unknown": [1, 2],
+    "false_abstention_answerable": [0, 8],
+    "unsupported_numeric_unknown": [1, 2],
+    "outcome_counts": {
+      "exact_correct": 1,
+      "wrong_canonical_integer": 1,
+      "leading_zero": 1,
+      "noncanonical_or_extra_text": 1,
+      "json_shaped_not_integer": 1,
+      "malformed_utf8": 1,
+      "non_eos": 1,
+      "missing": 1,
+      "generation_error": 0,
+      "appropriate_abstention": 1,
+      "false_abstention": 0,
+      "unsupported_numeric_unknown": 1,
+      "invalid_prompt_utf8": 0
+    },
+    "expected_answer_leak_to_generator": false,
+    "raw_outputs_persisted": false,
+    "json_schema_validity": null
+  },
+  "synthetic_controls": {
+    "always_answer": {
+      "raw_exact_correct": [8, 10],
+      "coverage": [10, 10],
+      "unsupported_numeric_unknown": [2, 2]
+    },
+    "always_abstain": {
+      "raw_exact_correct": [0, 10],
+      "coverage": [0, 10],
+      "appropriate_abstention": [2, 2],
+      "false_abstention": [8, 8],
+      "conditional_correctness": null
+    },
+    "reject_all": {
+      "raw_exact_correct": [8, 10],
+      "coverage_before_validator": [10, 10],
+      "validator_accepted": 0
+    }
+  },
+  "seed_and_scope": {
+    "development_seed_ids": [44, 55, 66],
+    "replication_seed_ids": [77, 88, 99],
+    "current_of001_seed": 44,
+    "of001_status": "proposed_unapproved",
+    "execution_authorized": false,
+    "final_holdout_accessed": false
+  },
+  "exposure": {
+    "variable_batch_canary": {
+      "spent_rows_including_failed_and_reserved": 4,
+      "unique_ids": 2,
+      "nonpadding_inputs": 8,
+      "supervised_labels": 6,
+      "suffix_labels": 4,
+      "framed_utf8_bytes": 18
+    },
+    "hypothetical_500_full_batch_steps": {
+      "row_exposures": 8000,
+      "utf8_suffix_labels": 24000,
+      "bpe_full_labels": 128000,
+      "utf8_full_labels": 140000
+    },
+    "actual_optimizer_steps": 0,
+    "wall_seconds": null,
+    "peak_rss_bytes": null,
+    "energy_joules": null
+  },
+  "framing_and_math": {
+    "context_tokens": 64,
+    "P": 4,
+    "T": 7,
+    "suffix_start": 3,
+    "suffix_labels_in_7_plus_5_example": 4,
+    "separator_and_eos_retained": true,
+    "inputs_shared_by_objectives": true,
+    "finite_difference_abs_error": 8.553602270922056e-12,
+    "finite_difference_abs_tolerance": 1e-8,
+    "finite_difference_rel_tolerance": 1e-6
+  },
+  "stage05_dec29_source_record": {
+    "source": "artifacts/archon-site/src/content/december-29-public-research.json",
+    "classification": "one-seed synthetic squared-loss; not model accuracy",
+    "prior_loss_limit": "0.16",
+    "axes": ["prior loss: minimize", "new loss: minimize"],
+    "arms": [
+      {"id": "A", "prior_loss": "0.35038631648766905", "new_loss": "0.10968186543487196", "accepted_attempted": "12/12"},
+      {"id": "B", "prior_loss": "0.3367606229949435", "new_loss": "0.11769946602594343", "accepted_attempted": "12/12"},
+      {"id": "C", "prior_loss": "0.14258296077446436", "new_loss": "0.30882916887475603", "accepted_attempted": "7/12"},
+      {"id": "D", "prior_loss": "0.14146411483380725", "new_loss": "0.3106229660191241", "accepted_attempted": "7/12"}
+    ],
+    "cohorts_compared_separately": true,
+    "C_D_nondominated_in_seven_accepted_cohort": true,
+    "per_update_risk_available": false,
+    "complete_selector_result": null
+  },
+  "toy_uncertainty": {
+    "additive": "0.02 + 0.03 = 0.05",
+    "amplified": "2 * 0.02 + 0.03 = 0.07",
+    "illustrative_threshold": "0.06",
+    "additive_admissible_under_assumptions": true,
+    "amplified_admissible": false
+  },
+  "toy_adamw_restore": {
+    "synthetic_recurrence_transitions": 10,
+    "snapshot_at": 5,
+    "replayed_state_step": 10,
+    "theta_l2_after_full_state_restore_replay": 0.0,
+    "full_state_equal": true,
+    "event_digest_equal": true,
+    "event_chain_valid": true,
+    "snapshot_sha256": "0dfa6dcff95c672d11cc802efeab99e750ffc8b0375b19923b65499f0b798d4e",
+    "final_state_sha256": "fef18a3025050682f36c3f92e98759f0810563112e2faf7954c1953855d7b90d",
+    "weights_only_restore_theta_l2_divergence": 0.0031069795847020153
+  },
+  "gate_matrix": {
+    "P0_pins_and_provenance": "passed",
+    "P1_scorer_seed_exposure_synthetic": "passed",
+    "P2_mask_and_numeric_reference_synthetic": "passed",
+    "P3_stage05_toy_arithmetic_and_restore": "passed_for_toy_only",
+    "P4_trusted_authority_and_aggregate_containment": "blocked",
+    "P5_real_of001_16_of_16": "blocked_not_authorized",
+    "P6_generalization": "separate_review_required"
+  },
+  "actual_archon_model_instantiated": false,
+  "actual_optimizer_updates": 0,
+  "actual_model_inference_calls": 0,
+  "training_authorized": false,
+  "heldout_accessed": false,
+  "model_accuracy": null,
+  "correct_answers_per_joule": null,
+  "energy_joules": null,
+  "peak_model_memory_bytes": null,
+  "physical_device_results": null,
+  "raw_model_output_persisted": false
+}
