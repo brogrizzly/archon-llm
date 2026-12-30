@@ -45,6 +45,19 @@ const expectedAnchors = {
 assert.deepEqual(Object.keys(siteRouteCopy).sort(), [...languages].sort(), "locale list must stay fixed");
 assert.deepEqual(Object.keys(december29HomeCopy).sort(), [...languages].sort(), "December 29 copy must cover exactly the supported locales");
 assert.equal(siteRouteCopy["en-US"].home, "Home", "US English remains the default navigation locale");
+const r4StatusPhrases = {
+  "en-US": "R4 remains proposed and unexecuted.",
+  "en-GB": "R4 remains proposed and unexecuted.",
+  es: "R4 sigue siendo una propuesta y no se ha ejecutado.",
+  fr: "R4 reste une proposition et n’a pas été exécuté.",
+  ja: "R4は提案段階で、まだ実行されていません。",
+  ko: "R4는 제안 상태이며 실행되지 않았습니다.",
+  uk: "R4 залишається пропозицією і ще не запускався.",
+};
+for (const language of languages) {
+  assert.ok(siteRouteCopy[language].researchThesisStatus.includes(r4StatusPhrases[language]),
+    `${language} R4 status stays proposed and unexecuted`);
+}
 
 for (const language of languages) {
   const copy = december29HomeCopy[language];

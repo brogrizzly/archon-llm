@@ -61,17 +61,32 @@ aggregate cap. Energy and physical-device behavior remain unmeasured.
   the leading-space diagnostic from the failed strict score and does not claim
   measured energy gains, generalization, or abstention.
 
+## Final publication-preparation note
+
+The shared Research and Evidence overview now states that the 0/16 strict R3
+score and the separate 16/16 separator-inclusive training-format diagnostic are
+different measures. It also says that R4 remains proposed and unexecuted. The
+clarification uses the existing seven-locale copy and English static fallback;
+the detailed R3 table, values, citations, infographic, and recorded limitations
+are unchanged. This was a copy/readiness correction only: no new research ran,
+no model or frozen artifact changed, and nothing was published.
+
 ## Verification
 
 - `pnpm run typecheck` — passed.
 - `pnpm run test` in `artifacts/archon-site` — passed the website-only static
-  regression suite, including 22 R3 page/locale renders and static parity.
+  regression suite, including the seven-locale R4 status check, 22 R3
+  page/locale renders, and four static equivalents.
 - `pnpm run test:localization-browser` — passed 112 locale/route/viewport states,
   16 no-JavaScript route/viewport states, saved preferences, mobile navigation,
   and the no-model-request check.
+- The configured website-only check passed typecheck, all static site tests,
+  and the portal build. Vite emitted its existing import-attribute and large
+  chunk advisories; the build completed successfully.
 - The original uploaded infographic hash was checked in the static contract.
 - The visual and source changes remain a local review checkpoint. No model,
   weights, research registration, database, or production deployment changed.
 
 The exact portal commit and post-commit preview build identity are reported with
-the Git checkpoint; the preview identity is not a production identity.
+the Git checkpoint; the preview identity is not a production identity. This
+preparation does not publish the site.
