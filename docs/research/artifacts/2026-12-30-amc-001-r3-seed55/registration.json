@@ -1,0 +1,154 @@
+{
+  "schema": "archon.amc-001-r3-local-trial.v1",
+  "registration_id": "AMC-001-OF-001-R3",
+  "status": "owner_approved_scoped_local_trial",
+  "candidate": {
+    "id": "AMC-001-OF-001-R3",
+    "seed": 55,
+    "python_seed": 55,
+    "torch_seed": 55,
+    "cohort": "development-overfit-only",
+    "fresh_initialization": true,
+    "codec": "existing-utf8-byte-258",
+    "objective": "answer-suffix-only-including-separator-and-eos",
+    "split": "frozen-overfit",
+    "parameter_count": 90560
+  },
+  "model_config": {
+    "layers": 2,
+    "width": 64,
+    "intermediate_size": 128,
+    "heads": 4,
+    "kv_heads": 2,
+    "context_tokens": 64,
+    "vocabulary_size": 258,
+    "parameter_count": 90560
+  },
+  "training": {
+    "optimizer": "AdamW",
+    "batch_size": 16,
+    "fixed_full_batch_each_step": true,
+    "learning_rate": 0.001,
+    "weight_decay": 0,
+    "gradient_clip_norm": 1,
+    "context_length_tokens": 64,
+    "device": "cpu",
+    "dtype": "float32",
+    "torch_intra_threads": 1,
+    "torch_interop_threads": 1,
+    "process_cpu_affinity_count": 1,
+    "cgroup_cpu_quota_independently_enforced": false,
+    "deterministic_algorithms": true
+  },
+  "budget": {
+    "max_attempted_optimizer_steps": 500,
+    "evaluation_steps": [
+      0,
+      25,
+      50,
+      100,
+      250,
+      500
+    ],
+    "max_attempted_inference_calls": 96,
+    "hard_wall_seconds_including_worker_cleanup": 600,
+    "worker_tree_rss_soft_stop_bytes": 2147483648,
+    "worker_tree_rss_hard_enforced": false,
+    "minimum_host_mem_available_before_start_bytes": 3221225472,
+    "minimum_shared_cgroup_headroom_before_start_bytes": 2147483648,
+    "stop_on_first_16_of_16": true
+  },
+  "shared_environment": {
+    "expected_parent_cgroup": {
+      "memory_max_bytes": 8589934592,
+      "memory_swap_max_bytes": 8589934592,
+      "cpu_max": "400000 100000",
+      "cpuset_cpus_effective": "0-3"
+    },
+    "dedicated_worker_cgroup": false,
+    "aggregate_2gib_limit_hard_enforced": false,
+    "swap_zero_hard_enforced": false,
+    "network_namespace_isolation": false,
+    "network_io_by_trial_program": "none",
+    "worker_processes": 1
+  },
+  "evaluation": {
+    "scheduled_steps": [
+      0,
+      25,
+      50,
+      100,
+      250,
+      500
+    ],
+    "prompt_only_generator": true,
+    "expected_answer_passed_to_generator": false,
+    "greedy_argmax": true,
+    "max_new_tokens": 16,
+    "strict_canonical_integer": true,
+    "eos_required": true,
+    "fixed_denominator_per_evaluation": 16,
+    "independent_exact_integer_reference": true,
+    "raw_completions_persisted": false,
+    "stop_at_first_16_of_16": true
+  },
+  "scope": {
+    "runs": 1,
+    "resume": false,
+    "retry": false,
+    "other_seeds": false,
+    "development_splits_accessed": false,
+    "final_holdout_accessed": false,
+    "public_weights_changed": false,
+    "stage05_used": false
+  },
+  "owner_approval": {
+    "record_type": "explicit_owner_direction_in_current_chat",
+    "quoted_direction": "Yes do an and R3",
+    "scope": "one local synthetic AMC-001-OF-001-R3 seed-55 exploratory trial",
+    "cryptographic_authentication": false,
+    "does_not_override_platform_restrictions": true
+  },
+  "artifact_pins": {
+    "r2_proposal": {
+      "path": "docs/research/artifacts/2026-12-30-amc-001-seed55-proposal/registration-proposal.json",
+      "bytes": 4941,
+      "sha256": "43f5a40c396e216d05bd89f138c22d8d886745deaa4796c188091a9c4f6e2b8f"
+    },
+    "overfit_fixture": {
+      "path": "docs/research/artifacts/2026-12-19-amc-001/overfit.jsonl",
+      "bytes": 3192,
+      "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c"
+    },
+    "original_registration": {
+      "path": "docs/research/artifacts/2026-12-20-amc-001-overfit/registration.json",
+      "bytes": 4110,
+      "sha256": "64092cfd519b5059c78a067267e8e90174814ab6ba67c2aeff973f436f390faa"
+    }
+  },
+  "private_run_path": "archon/runs/amc-001-r3-seed55-2026-12-30",
+  "initial_results": {
+    "optimizer_steps_attempted": null,
+    "optimizer_steps_completed": null,
+    "inference_calls_attempted": null,
+    "inference_calls_completed": null,
+    "accuracy": null,
+    "loss": null,
+    "private_weight_sha256": null,
+    "energy_joules": null
+  },
+  "source": {
+    "source_revision": "ebe6c910b3600268e4795d7237285b1b4c4d21ae",
+    "files": {
+      "archon/config.py": "6456007dd137aafc1672ffa97835ed9467918faf47bea37d1d65ac6582ddda12",
+      "archon/inference.py": "ce61bf562658d6b6f453bb3b25b135904fcb0285c079d255b98ca0b151c1e802",
+      "archon/micro_correctness.py": "efd056609fffc84609b94bb5cdd33792bfaa8962ed261ca0ef1f2cb98ee892e9",
+      "archon/micro_training_batch.py": "19a54f516e89405f3c32e0e7c8e411d5c380ad2c9e6aca6e398c2ef91e676fff",
+      "archon/micro_training_runner.py": "0db77101b0fe8f8bfc5550f8fb32bb3ca17564d4714202c124a88ac34d7aaec4",
+      "archon/model.py": "a5343d6451bbae9b0bd746d1ee6ce82209b46d124e8c5de9356ab3bad6041777",
+      "archon/r2_execution_readiness.py": "44f1c62a44089ba4d1a74484f24696af4d0bbbb5598fb2baf3cbe05562d85e61",
+      "archon/r3_seed55_trial.py": "040acb874480fdcbb2a60a54838264b10561380cb6751aacaf32e6db1f7df6ef",
+      "archon/tokenizer.py": "87d1e3e4831a4048384cda2a6f50e6c8db1a86f9f80acf17d311bcf909d53485"
+    }
+  }
+}
