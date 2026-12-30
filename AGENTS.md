@@ -149,6 +149,13 @@ requests. The English Math guide, source research records, Support details, Lab
 controls, and Legal wording remain explicitly scoped as English-only. No model
 behavior changed and this review was not published. See
 `docs/research/2026-12-29-public-research-portal-assimilation.md`.
+The 29 December dependency remediation updates the shared Vite toolchain to
+7.3.8 and patches transitive `postcss-selector-parser` 6.1.6 and `semver`
+6.3.2. The pre-fix package audit reported one critical and two moderate
+advisories; the post-fix audit reports zero. Site-only and mockup checks passed
+without running root/model workflows or changing frozen artifacts. See
+`docs/engineering/2026-12-29-dependency-vulnerability-remediation.md` for
+advisories, exact test commands, hashes, and build identity.
 
 ## Scope and classification
 
