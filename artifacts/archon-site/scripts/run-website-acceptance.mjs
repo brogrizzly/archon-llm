@@ -417,7 +417,7 @@ if (process.argv.includes("--plan")) {
     manifestSuiteCount: manifestSuiteFiles.length,
     inventoryProblems: inventory.problems,
     order: [...manifest.defaultTestScripts, ...additional.map(({ file }) => file)],
-    gates: ["typecheck", "reused-build verification", "isolated preview start/readiness"],
+    gates: ["typecheck", "clean current/descendant build verification", "isolated preview start/readiness"],
     suiteExecution: "serial; each listed file invoked directly once; failures do not short-circuit later scripts",
   }, null, 2));
   process.exit(0);
@@ -498,6 +498,7 @@ let buildReady = false;
 let buildInfo = null;
 let buildReason = null;
 let weightInfo = null;
+let buildVerification = "NONE";
 try {
   const buildInfoFile = path.join(packageRoot, "dist/public/build-info.json");
   buildInfo = JSON.parse(await readFile(buildInfoFile, "utf8"));
@@ -523,9 +524,7 @@ try {
     "status",
     "--porcelain=v1",
     "--",
-    "artifacts/archon-site/src",
-    "artifacts/archon-site/public",
-    "artifacts/archon-site/vite.config.ts",
+    ...manifest.reusedBuild.sourcePaths,
   ]);
   const weightsManifestBytes = await readFile(
     path.join(packageRoot, "public/models/archon-bpe-manifest.json"),
@@ -565,6 +564,11 @@ try {
     candidateAncestorOfHead.exitCode === 0 &&
     buildSourceDiff.exitCode === 0 &&
     buildInfo.identity === `${candidateBuildCommit.slice(0, 12)}-clean`;
+  buildVerification = baselineBuildMatches
+    ? "PINNED_BASELINE"
+    : cleanDescendantBuildMatches
+      ? "CLEAN_DESCENDANT"
+      : "NONE";
   buildReady =
     (baselineBuildMatches || cleanDescendantBuildMatches) &&
     candidateAncestorOfHead.exitCode === 0 &&
@@ -587,8 +591,8 @@ result.gates.portalBuild = {
   durationMs: null,
   reusedBuildIdentity: buildInfo?.identity ?? null,
   reusedBuildCommit: buildInfo?.commitSha ?? null,
-  priorWorkflowEvidence: manifest.reusedBuild.evidence,
-  priorWorkflowExitCode: 0,
+  verificationBasis: buildVerification,
+  baselineBuildEvidence: manifest.reusedBuild.evidence,
   reason: buildReady
     ? "Reused the prior successful, clean portal build after confirming app source and public input hashes are unchanged. No rebuild was run against the active preview's shared dist directory."
     : buildReason,
