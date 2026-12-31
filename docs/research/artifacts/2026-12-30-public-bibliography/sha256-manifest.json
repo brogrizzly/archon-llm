@@ -1,0 +1,105 @@
+{
+  "manifestVersion": 1,
+  "dated": "2026-12-30",
+  "sourceCommit": "b54b46b0d0e876ae28ec97aca2d13489cfe08ebf",
+  "previewBuildIdentity": "b54b46b0d0e8-clean",
+  "upstreamWorksCitedCommit": "d337ceeb4d377c6fdacea752ab625a9c89c0c3b5",
+  "upstreamWorksCitedBlob": "206f62c1864d0c005d527120e1e1313e18aa232d",
+  "files": [
+    {
+      "path": "artifacts/archon-site/package.json",
+      "bytes": 5111,
+      "sha256": "8a089a206fbbf0357ada97d0d1ea2a85c1c0d5947914e8affadce79a1e6b0c0a"
+    },
+    {
+      "path": "artifacts/archon-site/public/evidence/index.html",
+      "bytes": 223396,
+      "sha256": "ddc01b70c5f78970b740c0a0af36417c65bb2ff8939f44186e24c21274052e78"
+    },
+    {
+      "path": "artifacts/archon-site/public/math/index.html",
+      "bytes": 119045,
+      "sha256": "148c0f2214b83fada812e17cef1f3a0d1a9571c3de4df7fa8489865619f5c463"
+    },
+    {
+      "path": "artifacts/archon-site/public/research/index.html",
+      "bytes": 65552,
+      "sha256": "44442bed4e7d8f13912708fe656bb99872d91d37b8b91d1506a0ddd9b305c907"
+    },
+    {
+      "path": "artifacts/archon-site/public/site-portal.css",
+      "bytes": 58420,
+      "sha256": "2c63ff41a404c087c675e5a86ea91ad77f6c78351ef7e28bb16c26ad4c0debad"
+    },
+    {
+      "path": "artifacts/archon-site/scripts/generate-site-search-index.mjs",
+      "bytes": 8584,
+      "sha256": "ffa3ac0d2b713708a8248f626585c53c0b0dec081637dec357318755891c803e"
+    },
+    {
+      "path": "artifacts/archon-site/scripts/render-static-route-copy.mjs",
+      "bytes": 43080,
+      "sha256": "54796c7597b9447894f190c49c0bc549ca281327dc705b31bf1ccf45d508d0f6"
+    },
+    {
+      "path": "artifacts/archon-site/scripts/test-localization-contract.mjs",
+      "bytes": 12438,
+      "sha256": "640fe360f1de44d61b76dce742cee1924bc68124f3583a6b051659ffce20eb4f"
+    },
+    {
+      "path": "artifacts/archon-site/scripts/test-research-bibliography.mjs",
+      "bytes": 7120,
+      "sha256": "b1b1961586c6ce62416953d60407ebbcd0647f98c270655b002692f401eaadff"
+    },
+    {
+      "path": "artifacts/archon-site/scripts/test-research-questions-browser.mjs",
+      "bytes": 14974,
+      "sha256": "a3bd5d1cd0de8c6d1abb727b2c3c77eaf4f315d46b19d4fbfb682b70dea75757"
+    },
+    {
+      "path": "artifacts/archon-site/src/App.tsx",
+      "bytes": 264633,
+      "sha256": "0103f64043a3295fd168ed0cecc4343c8251717dad2241dcb5ee47fc10ee3de2"
+    },
+    {
+      "path": "artifacts/archon-site/src/components/research-bibliography.ts",
+      "bytes": 4802,
+      "sha256": "a146a124f8f89721cb6f54308b1616e4464cb8ac9c218799fc05103645233c2d"
+    },
+    {
+      "path": "artifacts/archon-site/src/components/research-questions.ts",
+      "bytes": 3538,
+      "sha256": "c63cab1ed64d2ef3e40d273656eca05fa15608d32fe40fb8c92ff19b8908dac0"
+    },
+    {
+      "path": "artifacts/archon-site/src/components/site-route-copy.ts",
+      "bytes": 62389,
+      "sha256": "ab674dd0ea633777c8111ba9733ef8a266e875ee68d60006f06cbe056198e505"
+    },
+    {
+      "path": "artifacts/archon-site/src/content/research-bibliography.json",
+      "bytes": 22494,
+      "sha256": "7b889a95d3c29865a902eea87da6b395d50a270dcdbd9297717ebb01b86a1cd0"
+    },
+    {
+      "path": "docs/works-cited.md",
+      "bytes": 24285,
+      "sha256": "6345bf5e9df85c4af749c98c63d6e27174610d84a956e7fcc89d89a9dc98d685"
+    },
+    {
+      "path": "docs/research/2026-12-30-public-bibliography-portal-update.md",
+      "bytes": 6521,
+      "sha256": "3217cd28e823e4db00cebe28dcb11149cedb3fbf0710e9e68bbdc3ced6ee8755"
+    },
+    {
+      "path": "artifacts/archon-site/dist/public/build-info.json",
+      "bytes": 768,
+      "sha256": "e234c04cb170334667958e5fd78bbdb038aef5c61a67189649b2b7e99211475d"
+    },
+    {
+      "path": "artifacts/archon-site/dist/public/site-search-index.json",
+      "bytes": 522008,
+      "sha256": "cdf0f3838833bdab59c8ca4318f38e3e97d49184368787d4d121504a5341704c"
+    }
+  ]
+}
