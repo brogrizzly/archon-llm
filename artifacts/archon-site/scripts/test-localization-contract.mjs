@@ -34,7 +34,7 @@ const routeFiles = {
 const expectedAnchors = {
   "/": ["main", "home-latest-research-title", "learn-journey", "use-archon", "g4lo-math"],
   "/learn/": ["main", "journey-discover", "journey-understand", "journey-experiment", "journey-inspect", "journey-launch"],
-  "/evidence/": ["route-reading", "research-questions", "research-sufficiency-thesis", "research-sufficiency-thesis-question", "december-29-evidence"],
+  "/evidence/": ["route-reading", "research-questions", "research-sufficiency-thesis", "research-sufficiency-thesis-question", "bibliography", "december-29-evidence"],
   "/research/": ["route-reading", "research-questions", "research-sufficiency-thesis", "research-sufficiency-thesis-question", "december-29-research-status"],
   "/labs/": ["route-reading", "device-study", "training-history", "offline-model-lab", "benchmark-lab"],
   "/math/": ["main", "stage05-pareto-math", "stage05-cumulative-uncertainty", "accessibility-controls"],

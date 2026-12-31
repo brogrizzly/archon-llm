@@ -1,5 +1,6 @@
 import { R3Record } from "./components/december-30-r3";
 import { ResearchQuestionsSection } from "./components/research-questions";
+import { ResearchBibliographySection } from "./components/research-bibliography";
 import { ArrowDownRight, ArrowUpRight, BookOpen, Check, Code2, FileText, Github, Menu, X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -1007,6 +1008,7 @@ function ResearchPage() {
             copy={text}
             language={language}
             mathHref={`${mathReferenceUrl}#efficiency-standard`}
+            bibliographyHref={`${evidencePageUrl}#bibliography`}
           />
         </section>
         <R3Record page={isResearchRoadmap ? "research" : "evidence"} language={language} base={import.meta.env.BASE_URL} />
@@ -1026,6 +1028,9 @@ function ResearchPage() {
             {isResearchRoadmap ? text.december29ResearchSummary : text.december29EvidenceSummary}
           </p>
         </section>
+        {!isResearchRoadmap ? (
+          <ResearchBibliographySection copy={text} language={language} />
+        ) : null}
         {language !== "en-US" ? (
           <section lang={language} className="mx-auto max-w-[1120px] px-5 pb-5 md:px-12" aria-label={languageScope}>
             <p className="border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted">

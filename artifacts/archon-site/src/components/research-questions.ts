@@ -6,9 +6,10 @@ type Props = {
   copy: SiteRouteCopy;
   language: SiteLanguage;
   mathHref: string;
+  bibliographyHref: string;
 };
 
-export function ResearchQuestionsSection({ copy, language, mathHref }: Props) {
+export function ResearchQuestionsSection({ copy, language, mathHref, bibliographyHref }: Props) {
   const panelStyle = {
     border: "1px solid var(--reader-line)",
     backgroundColor: "var(--reader-panel)",
@@ -82,5 +83,16 @@ export function ResearchQuestionsSection({ copy, language, mathHref }: Props) {
     h("p", {
       style: { ...bodyStyle, fontSize: "0.95rem" },
       "data-testid": "research-questions-baseline-note",
-    }, copy.researchQuestionsBaselineNote)));
+  }, copy.researchQuestionsBaselineNote),
+  h("p", { style: { ...bodyStyle, marginTop: "0.5rem", fontSize: "0.95rem" } },
+    h("a", {
+      href: bibliographyHref,
+      style: {
+        color: "var(--reader-link)",
+        fontWeight: 700,
+        textDecoration: "underline",
+        textUnderlineOffset: "0.2em",
+      },
+      "data-testid": "research-bibliography-link",
+    }, copy.bibliographyTitle))));
 }

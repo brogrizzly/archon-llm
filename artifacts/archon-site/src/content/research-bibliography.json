@@ -1,0 +1,438 @@
+{
+  "sourceRevision": "d337ceeb4d377c6fdacea752ab625a9c89c0c3b5",
+  "sourceBlob": "206f62c1864d0c005d527120e1e1313e18aa232d",
+  "sourceSha256": "6345bf5e9df85c4af749c98c63d6e27174610d84a956e7fcc89d89a9dc98d685",
+  "groups": [
+    {
+      "id": "mathematical-foundations",
+      "title": "Mathematical foundations",
+      "note": "Definitions, explicit assumptions, geometry, equality and arithmetic. Modern Euclidean norms are linear-algebraic constructions; these ancient texts are historical context, not the source of an Archon-specific formula. Book VII's historical definition of number is not the modern treatment of zero.",
+      "sources": [
+        {
+          "authors": "Euclid",
+          "title": "Book I: Definitions, Postulates, and Common Notions",
+          "publication": "The Thirteen Books of Euclid’s Elements, trans. Thomas L. Heath, vol. 1, Cambridge UP; Euclid E-Texts, Trinity College Dublin",
+          "date": "1908 edition; accessed 30 Dec. 2026",
+          "href": "https://www.maths.tcd.ie/~dwilkins/Courses/MA232A/Euclid_ETexts/Euclid_BookI__MultiAuthor__Propositions.html"
+        },
+        {
+          "authors": "Euclid",
+          "title": "Book I, Proposition 47",
+          "publication": "The Thirteen Books of Euclid’s Elements, trans. Thomas L. Heath, vol. 1, Cambridge UP; Euclid E-Texts, Trinity College Dublin",
+          "date": "1908 edition; accessed 30 Oct. 2026",
+          "href": "https://www.maths.tcd.ie/~dwilkins/Courses/MA232A/Euclid_ETexts/EuclidBookI_Heath1908/EuclidBookIProp47_Heath1908.php"
+        },
+        {
+          "authors": "Euclid",
+          "title": "Book I, Proposition 48",
+          "publication": "The Thirteen Books of Euclid’s Elements, trans. Thomas L. Heath, vol. 1, Cambridge UP; Trinity College Dublin",
+          "date": "1908 edition; accessed 30 Dec. 2026",
+          "href": "https://www.maths.tcd.ie/~dwilkins/Euclid/Elements_Heath1908/BookI/EuclidElementsBk01Prop48_Heath1908.php"
+        },
+        {
+          "authors": "Euclid",
+          "title": "Book VII: Definitions",
+          "publication": "The Thirteen Books of Euclid’s Elements, trans. Thomas L. Heath, vol. 2, Cambridge UP; GEOMETOR transcription",
+          "date": "1908 edition; accessed 30 Dec. 2026",
+          "href": "https://geometor.github.io/euclid/heath/volume_II/book_vii/definitions/"
+        },
+        {
+          "authors": "Gilbert Strang",
+          "title": "Linear Algebra and Learning from Data",
+          "publication": "Wellesley-Cambridge Press",
+          "date": "2019",
+          "href": "https://wellesleycambridge.com/books/linear-algebra-and-learning-from-data"
+        }
+      ]
+    },
+    {
+      "id": "computation-and-verification",
+      "title": "Computability and deterministic verification",
+      "note": "Computation, software contracts and security design provide context. A test or digest alone is not a general formal proof or authenticated approval.",
+      "sources": [
+        {
+          "authors": "A. M. Turing",
+          "title": "On Computable Numbers, with an Application to the Entscheidungsproblem",
+          "publication": "Proceedings of the London Mathematical Society, second series, vol. 42",
+          "date": "1937, pp. 230–265",
+          "href": "https://doi.org/10.1112/plms/s2-42.1.230"
+        },
+        {
+          "authors": "C. A. R. Hoare",
+          "title": "An Axiomatic Basis for Computer Programming",
+          "publication": "Communications of the ACM, vol. 12, no. 10; Oxford University Research Archive",
+          "date": "1969, pp. 576–580",
+          "href": "https://ora.ox.ac.uk/objects/uuid%3Afd8af012-6a80-49e1-957d-f440a0029c43"
+        },
+        {
+          "authors": "Jerome H. Saltzer and Michael D. Schroeder",
+          "title": "The Protection of Information in Computer Systems",
+          "publication": "Proceedings of the IEEE; MIT author copy",
+          "date": "1975",
+          "href": "https://web.mit.edu/Saltzer/www/publications/protection/"
+        }
+      ]
+    },
+    {
+      "id": "information-and-control",
+      "title": "Information and control",
+      "note": "Information theory, feedback and physical limits motivate research questions. Landauer’s ideal limit is not a measurement of language-model energy.",
+      "sources": [
+        {
+          "authors": "Claude E. Shannon",
+          "title": "A Mathematical Theory of Communication",
+          "publication": "The Bell System Technical Journal, vol. 27, no. 3",
+          "date": "July 1948, pp. 379–423",
+          "href": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x"
+        },
+        {
+          "authors": "Norbert Wiener",
+          "title": "Cybernetics: Or Control and Communication in the Animal and the Machine",
+          "publication": "2nd ed., MIT Press; originally published 1948",
+          "date": "2019 edition",
+          "href": "https://doi.org/10.7551/mitpress/11810.001.0001"
+        },
+        {
+          "authors": "Rolf Landauer",
+          "title": "Irreversibility and Heat Generation in the Computing Process",
+          "publication": "IBM Journal of Research and Development, vol. 5, no. 3",
+          "date": "July 1961, pp. 183–191",
+          "href": "https://doi.org/10.1147/rd.53.0183"
+        }
+      ]
+    },
+    {
+      "id": "learning-and-optimization",
+      "title": "Learning, optimization and continual learning",
+      "note": "Gradient learning, optimization, regularization and EWC provide background. Lower training loss and fitting a fixed fixture do not establish generalization.",
+      "sources": [
+        {
+          "authors": "David E. Rumelhart, Geoffrey E. Hinton and Ronald J. Williams",
+          "title": "Learning Representations by Back-Propagating Errors",
+          "publication": "Nature, vol. 323",
+          "date": "9 Oct. 1986, pp. 533–536",
+          "href": "https://doi.org/10.1038/323533a0"
+        },
+        {
+          "authors": "Michael A. Nielsen",
+          "title": "How the Backpropagation Algorithm Works",
+          "publication": "Neural Networks and Deep Learning, chapter 2; Engineering LibreTexts",
+          "date": "accessed 5 Dec. 2026",
+          "href": "https://eng.libretexts.org/Bookshelves/Computer_Science/Applied_Programming/Neural_Networks_and_Deep_Learning_(Nielsen)/02%3A_How_the_Backpropagation_Algorithm_Works"
+        },
+        {
+          "authors": "Ian Goodfellow, Yoshua Bengio and Aaron Courville",
+          "title": "Deep Learning",
+          "publication": "MIT Press",
+          "date": "2016",
+          "href": "https://www.deeplearningbook.org/"
+        },
+        {
+          "authors": "Diederik P. Kingma and Jimmy Ba",
+          "title": "Adam: A Method for Stochastic Optimization",
+          "publication": "International Conference on Learning Representations; arXiv",
+          "date": "2015",
+          "href": "https://doi.org/10.48550/arXiv.1412.6980"
+        },
+        {
+          "authors": "Ilya Loshchilov and Frank Hutter",
+          "title": "Decoupled Weight Decay Regularization",
+          "publication": "International Conference on Learning Representations; OpenReview",
+          "date": "2019; preprint arXiv:1711.05101",
+          "href": "https://openreview.net/pdf?id=Bkg6RiCqY7"
+        },
+        {
+          "authors": "Sebastian Ruder",
+          "title": "An Overview of Gradient Descent Optimization Algorithms",
+          "publication": "arXiv:1609.04747",
+          "date": "15 June 2017",
+          "href": "https://doi.org/10.48550/arXiv.1609.04747"
+        },
+        {
+          "authors": "James Kirkpatrick et al.",
+          "title": "Overcoming Catastrophic Forgetting in Neural Networks",
+          "publication": "Proceedings of the National Academy of Sciences, vol. 114, no. 13",
+          "date": "2017, pp. 3521–3526",
+          "href": "https://doi.org/10.1073/pnas.1611835114"
+        },
+        {
+          "authors": "PyTorch",
+          "title": "Reproducibility",
+          "publication": "PyTorch 2.16 Documentation",
+          "date": "updated 20 Nov. 2026; accessed 30 Dec. 2026",
+          "href": "https://docs.pytorch.org/docs/2.16/notes/randomness.html",
+          "note": "General documentation reference; not the R3 runtime version or evidence of cross-platform determinism."
+        },
+        {
+          "authors": "Stanford University",
+          "title": "Backpropagation, Intuitions",
+          "publication": "CS231n: Convolutional Neural Networks for Visual Recognition",
+          "date": "accessed 5 Dec. 2026",
+          "href": "https://cs231n.github.io/optimization-2/"
+        }
+      ]
+    },
+    {
+      "id": "sequence-and-byte-models",
+      "title": "Sequence and byte-based models",
+      "note": "Attention, subword and byte representations, and byte validity. Direct UTF-8 and BPE comparisons require matched controls; related byte-model literature does not establish Archon performance.",
+      "sources": [
+        {
+          "authors": "Ashish Vaswani et al.",
+          "title": "Attention Is All You Need",
+          "publication": "Advances in Neural Information Processing Systems, vol. 30",
+          "date": "2017",
+          "href": "https://arxiv.org/abs/1706.03762"
+        },
+        {
+          "authors": "Rico Sennrich, Barry Haddow and Alexandra Birch",
+          "title": "Neural Machine Translation of Rare Words with Subword Units",
+          "publication": "Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics, vol. 1",
+          "date": "2016, pp. 1715–1725",
+          "href": "https://doi.org/10.18653/v1/P16-1162"
+        },
+        {
+          "authors": "Linting Xue et al.",
+          "title": "ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models",
+          "publication": "Transactions of the Association for Computational Linguistics, vol. 10, MIT Press",
+          "date": "2022, pp. 291–306",
+          "href": "https://doi.org/10.1162/tacl_a_00461"
+        },
+        {
+          "authors": "Artidoro Pagnoni et al.",
+          "title": "Byte Latent Transformer: Patches Scale Better Than Tokens",
+          "publication": "Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics, vol. 1",
+          "date": "2025, pp. 9238–9258",
+          "href": "https://doi.org/10.18653/v1/2025.acl-long.453"
+        },
+        {
+          "authors": "F. Yergeau",
+          "title": "UTF-8, a Transformation Format of ISO 10646",
+          "publication": "RFC 3629, IETF",
+          "date": "Nov. 2003",
+          "href": "https://www.rfc-editor.org/info/rfc3629/"
+        }
+      ]
+    },
+    {
+      "id": "minimum-model-size",
+      "title": "Minimum sufficient model size and small systems",
+      "note": "Small-model research, scaling context and resource-aware systems. Different datasets, parameter ranges, objectives and architectures prevent direct extrapolation to Archon Micro’s 90,560-parameter decoder.",
+      "sources": [
+        {
+          "authors": "Ronen Eldan and Yuanzhi Li",
+          "title": "TinyStories: How Small Can Language Models Be and Still Speak Coherent English?",
+          "publication": "arXiv:2305.07759, preprint",
+          "date": "2023",
+          "href": "https://arxiv.org/abs/2305.07759"
+        },
+        {
+          "authors": "Jared Kaplan et al.",
+          "title": "Scaling Laws for Neural Language Models",
+          "publication": "arXiv:2001.08361, preprint",
+          "date": "23 Jan. 2020",
+          "href": "https://arxiv.org/abs/2001.08361"
+        },
+        {
+          "authors": "Jordan Hoffmann et al.",
+          "title": "Training Compute-Optimal Large Language Models",
+          "publication": "Advances in Neural Information Processing Systems, vol. 35",
+          "date": "2022",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2022/file/c1e2faff6f588870935f114ebe04a3e5-Paper-Conference.pdf"
+        },
+        {
+          "authors": "Ji Lin et al.",
+          "title": "MCUNet: Tiny Deep Learning on IoT Devices",
+          "publication": "Advances in Neural Information Processing Systems, vol. 33",
+          "date": "2020",
+          "href": "https://proceedings.neurips.cc/paper/2020/hash/86c51678350f656dcc7f490a43946ee5-Abstract.html"
+        },
+        {
+          "authors": "Jon Saad-Falcon et al.",
+          "title": "Archon: An Architecture Search Framework for Inference-Time Techniques",
+          "publication": "arXiv:2409.15254, preprint",
+          "date": "23 Sept. 2024",
+          "href": "https://arxiv.org/abs/2409.15254"
+        },
+        {
+          "authors": "Jon Saad-Falcon et al.",
+          "title": "An Architecture Search Framework for Inference-Time Techniques",
+          "publication": "Proceedings of the 42nd International Conference on Machine Learning, PMLR vol. 267",
+          "date": "2025, pp. 52475–52507",
+          "href": "https://proceedings.mlr.press/v267/saad-falcon25a.html"
+        }
+      ]
+    },
+    {
+      "id": "assessment-and-reproducibility",
+      "title": "Calibration, selective prediction and reproducibility",
+      "note": "Related work on metamorphic testing, confidence, selective prediction and reproducibility. Synthetic test coverage is not model capability, and deterministic denial is not learned abstention.",
+      "sources": [
+        {
+          "authors": "Tsong Yueh Chen et al.",
+          "title": "Metamorphic Testing: A Review of Challenges and Opportunities",
+          "publication": "ACM Computing Surveys, vol. 51, no. 1, article 4",
+          "date": "2018, pp. 4:1–4:27",
+          "href": "https://i.cs.hku.hk/~tse/Papers/2010s/hlmtCSUR.html"
+        },
+        {
+          "authors": "Chuan Guo et al.",
+          "title": "On Calibration of Modern Neural Networks",
+          "publication": "Proceedings of the 34th International Conference on Machine Learning, PMLR vol. 70",
+          "date": "2017, pp. 1321–1330",
+          "href": "https://proceedings.mlr.press/v70/guo17a.html"
+        },
+        {
+          "authors": "Yonatan Geifman and Ran El-Yaniv",
+          "title": "Selective Classification for Deep Neural Networks",
+          "publication": "Advances in Neural Information Processing Systems, vol. 30",
+          "date": "2017",
+          "href": "https://proceedings.neurips.cc/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html"
+        },
+        {
+          "authors": "Joelle Pineau et al.",
+          "title": "Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program)",
+          "publication": "Journal of Machine Learning Research, vol. 22, no. 164",
+          "date": "2021, pp. 1–20",
+          "href": "https://www.jmlr.org/papers/v22/20-303.html"
+        },
+        {
+          "authors": "David Goldberg",
+          "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+          "publication": "ACM Computing Surveys, vol. 23, no. 1; Oracle Numerical Computation Guide reprint",
+          "date": "Mar. 1991, pp. 5–48",
+          "href": "https://docs.oracle.com/cd/E19059-01/stud.10/819-0499/ncg_goldberg.html"
+        }
+      ]
+    },
+    {
+      "id": "quantization-and-efficiency",
+      "title": "Quantization and measured efficiency",
+      "note": "Distinguish stored precision from execution precision; compare quality, memory and measured joules. Physical-device energy for R3 is unknown.",
+      "sources": [
+        {
+          "authors": "Tim Dettmers et al.",
+          "title": "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale",
+          "publication": "Advances in Neural Information Processing Systems, vol. 35",
+          "date": "2022, pp. 30318–30332",
+          "href": "https://arxiv.org/abs/2208.07339"
+        },
+        {
+          "authors": "Benoit Jacob et al.",
+          "title": "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference",
+          "publication": "2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+          "date": "2018",
+          "href": "https://doi.org/10.1109/CVPR.2018.00286"
+        },
+        {
+          "authors": "Colby Banbury et al.",
+          "title": "MLPerf Tiny Benchmark",
+          "publication": "Proceedings of the NeurIPS Track on Datasets and Benchmarks, vol. 1",
+          "date": "2021",
+          "href": "https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/da4fb5c6e93e74d3df8527599fa62642-Abstract-round1.html"
+        },
+        {
+          "authors": "Peter Henderson et al.",
+          "title": "Towards the Systematic Reporting of the Energy and Carbon Footprints of Machine Learning",
+          "publication": "Journal of Machine Learning Research, vol. 21, no. 248",
+          "date": "2020, pp. 1–43",
+          "href": "https://jmlr.org/papers/v21/20-312.html"
+        }
+      ]
+    },
+    {
+      "id": "data-and-governance",
+      "title": "Data contracts, integrity and governance context",
+      "note": "Formats, hashes, risk management and legal texts are background references only. They do not establish compliance, certification, or applicability to Archon.",
+      "sources": [
+        {
+          "authors": "Tim Bray, editor",
+          "title": "The JavaScript Object Notation (JSON) Data Interchange Format",
+          "publication": "RFC 8259, IETF",
+          "date": "Dec. 2017",
+          "href": "https://www.rfc-editor.org/info/rfc8259/"
+        },
+        {
+          "authors": "National Institute of Standards and Technology",
+          "title": "Secure Hash Standard (SHS)",
+          "publication": "FIPS PUB 180-4",
+          "date": "Aug. 2015",
+          "href": "https://doi.org/10.6028/NIST.FIPS.180-4"
+        },
+        {
+          "authors": "National Institute of Standards and Technology",
+          "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+          "publication": "NIST AI 100-1",
+          "date": "26 Jan. 2023",
+          "href": "https://doi.org/10.6028/NIST.AI.100-1"
+        },
+        {
+          "authors": "International Organization for Standardization and International Electrotechnical Commission",
+          "title": "Information Technology—Artificial Intelligence—Management System",
+          "publication": "ISO/IEC 42001:2023",
+          "date": "2023",
+          "href": "https://www.iso.org/standard/42001"
+        },
+        {
+          "authors": "European Parliament and Council of the European Union",
+          "title": "Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the Protection of Natural Persons with Regard to the Processing of Personal Data and on the Free Movement of Such Data (General Data Protection Regulation)",
+          "publication": "Official Journal of the European Union; EUR-Lex",
+          "date": "27 Apr. 2016",
+          "href": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+        },
+        {
+          "authors": "European Parliament and Council of the European Union",
+          "title": "Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 Laying Down Harmonised Rules on Artificial Intelligence (Artificial Intelligence Act)",
+          "publication": "Official Journal of the European Union; EUR-Lex",
+          "date": "13 June 2024",
+          "href": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessible research presentation",
+      "note": "Reference for interface design and testing, not a claim of WCAG conformance.",
+      "sources": [
+        {
+          "authors": "World Wide Web Consortium",
+          "title": "Web Content Accessibility Guidelines (WCAG) 2.2",
+          "publication": "W3C Recommendation",
+          "date": "12 Dec. 2024 revision",
+          "href": "https://www.w3.org/TR/2024/REC-WCAG22-20241212/"
+        }
+      ]
+    }
+  ],
+  "nameClarification": {
+    "title": "Archon name disambiguation (30 December 2026)",
+    "body": "Saad-Falcon et al.’s independent Archon, introduced in a September 2024 preprint and published at ICML 2025, searches combinations of existing language models and inference-time techniques under a compute budget. Morgan Software Company’s separate Archon/Anchor research methodology investigates minimum sufficient task-specific model intelligence and a deterministic mathematical foundation. Archon Micro and Archon Nano are provisional research designations; final nomenclature is undecided. The shared name and related research interests do not establish affiliation, shared implementation, or a common research lineage. This note makes no claim about training data, derivation, novelty, trademark clearance, or legal rights.",
+    "implementationHref": "https://github.com/ScalingIntelligence/Archon"
+  },
+  "projectRecords": [
+    {
+      "authors": "Archon LLM project",
+      "title": "AMC-001 R3 seed-55 experimental record",
+      "publication": "Pinned project record at commit 38a51d26dcec3cbfa877742920f907396b219396",
+      "date": "30 Dec. 2026",
+      "href": "https://github.com/brogrizzly/archon-llm/blob/38a51d26dcec3cbfa877742920f907396b219396/docs/research/2026-12-30-amc-001-r3-seed55.md",
+      "note": "Strict score 0/16; separate separator-inclusive training-format diagnostic 16/16. No generalization or abstention result."
+    },
+    {
+      "authors": "Archon LLM project",
+      "title": "AMCA v0.1 R4 preparation",
+      "publication": "Pinned project record at commit 73a6ece7013ceb576a7ae7666f4544e677f91e9d",
+      "date": "30 Dec. 2026",
+      "href": "https://github.com/brogrizzly/archon-llm/blob/73a6ece7013ceb576a7ae7666f4544e677f91e9d/docs/research/2026-12-30-amca-v01-r4-preparation.md",
+      "note": "R4 remains proposed and unexecuted; the cited 29 tests are model-free software tests, not model results."
+    },
+    {
+      "authors": "Archon LLM project",
+      "title": "AMCA governance reference v0.1",
+      "publication": "Pinned project record at commit fc6ae4f646f3ed6db1ea30fb984e6f4380f56db1",
+      "date": "30 Dec. 2026",
+      "href": "https://github.com/brogrizzly/archon-llm/blob/fc6ae4f646f3ed6db1ea30fb984e6f4380f56db1/docs/research/2026-12-30-amca-governance-reference.md",
+      "note": "The 30 model-free tests do not authorize execution."
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { R3Record } from "../src/components/december-30-r3.ts";
 import { ResearchQuestionsSection } from "../src/components/research-questions.ts";
+import { ResearchBibliographySection } from "../src/components/research-bibliography.ts";
 import { siteRouteCopy } from "../src/components/site-route-copy.ts";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -547,6 +548,7 @@ const researchQuestionsMarkup = renderToStaticMarkup(createElement(ResearchQuest
   copy: siteRouteCopy["en-US"],
   language: "en-US",
   mathHref: "../math/#efficiency-standard",
+  bibliographyHref: "../evidence/#bibliography",
 }));
 for (const file of ["public/evidence/index.html", "public/research/index.html"]) {
   const filePath = path.join(siteDir, file);
@@ -566,6 +568,22 @@ for (const file of ["public/evidence/index.html", "public/research/index.html"])
   }
   await writeFile(filePath, html, "utf8");
 }
+
+const bibliographyMarkup = renderToStaticMarkup(createElement(ResearchBibliographySection, {
+  copy: siteRouteCopy["en-US"],
+  language: "en-US",
+}));
+const evidenceBibliographyPath = path.join(siteDir, "public/evidence/index.html");
+let evidenceBibliographyHtml = await readFile(evidenceBibliographyPath, "utf8");
+const bibliographyMarker = "<!-- ARCHON_RESEARCH_BIBLIOGRAPHY -->";
+if (evidenceBibliographyHtml.split(bibliographyMarker).length !== 2) {
+  throw new Error("Static Evidence must contain exactly one research bibliography marker.");
+}
+evidenceBibliographyHtml = evidenceBibliographyHtml.replace(
+  bibliographyMarker,
+  `${bibliographyMarkup}`,
+);
+await writeFile(evidenceBibliographyPath, evidenceBibliographyHtml, "utf8");
 
 const evidencePath = path.join(siteDir, "public/evidence/index.html");
 let evidenceHtml = await readFile(evidencePath, "utf8");

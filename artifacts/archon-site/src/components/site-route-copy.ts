@@ -39,6 +39,10 @@ export type SiteRouteCopy = {
   researchQuestions: [ResearchQuestion, ResearchQuestion, ResearchQuestion, ResearchQuestion];
   researchQuestionsBaselineNote: string;
   researchQuestionsLink: string;
+  bibliographyEyebrow: string;
+  bibliographyTitle: string;
+  bibliographyIntro: string;
+  bibliographyLanguageNote: string;
   evidenceLanguageScope: string;
   researchLanguageScope: string;
   december29Checkpoint: string;
@@ -96,6 +100,10 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     researchQuestions: englishThesis.questions as SiteRouteCopy["researchQuestions"],
     researchQuestionsBaselineNote: englishThesis.baselineNote,
     researchQuestionsLink: releaseRouteCopy.home.researchQuestionsLink,
+    bibliographyEyebrow: "PUBLIC SOURCES",
+    bibliographyTitle: "References & related work",
+    bibliographyIntro: "Selected public sources grouped by research area. They provide historical and technical context; they are not evidence of Archon performance, implementation, training data, or compliance.",
+    bibliographyLanguageNote: "The detailed reading guide and citation metadata are in English; source titles remain as published.",
     evidenceLanguageScope: "This page’s introduction, research questions, and December 29 and 30 reader summaries are translated. Detailed research records, charts, equations, citations, and identifiers remain in English as recorded; interactive Lab controls are also English-only. The static reader is English-only. Recorded values and units are never converted.",
     researchLanguageScope: "This page’s introduction, research questions, and December 29 and 30 reader summaries are translated. Detailed research records, charts, equations, citations, and identifiers remain in English as recorded; interactive Lab controls are also English-only. The static reader is English-only. Recorded values and units are never converted.",
     december29Checkpoint: "29 Dec · EWC, rollback, and Pareto review",
@@ -154,6 +162,10 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     ],
     researchQuestionsBaselineNote: "Compare with deterministic and small-model baselines when applicable.",
     researchQuestionsLink: "Research questions",
+    bibliographyEyebrow: "PUBLIC SOURCES",
+    bibliographyTitle: "References & related work",
+    bibliographyIntro: "Selected public sources grouped by research area. They provide historical and technical context; they are not evidence of Archon performance, implementation, training data, or compliance.",
+    bibliographyLanguageNote: "The detailed reading guide and citation metadata are in English; source titles remain as published.",
     evidenceLanguageScope: "This page’s introduction, research questions, and 29 and 30 December reader summaries are translated. Detailed research records, charts, equations, citations, and identifiers remain in their original English; interactive Lab controls are also English-only. The static reader is English-only. Recorded values and units are never converted.",
     researchLanguageScope: "This page’s introduction, research questions, and 29 and 30 December reader summaries are translated. Detailed research records, charts, equations, citations, and identifiers remain in their original English; interactive Lab controls are also English-only. The static reader is English-only. Recorded values and units are never converted.",
     december29Checkpoint: "29 Dec · EWC, rollback, and Pareto review",
@@ -212,6 +224,10 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     ],
     researchQuestionsBaselineNote: "Cuando corresponda, comparar con referencias deterministas y modelos pequeños.",
     researchQuestionsLink: "Preguntas de investigación",
+    bibliographyEyebrow: "FUENTES PÚBLICAS",
+    bibliographyTitle: "Referencias y trabajos relacionados",
+    bibliographyIntro: "Fuentes públicas seleccionadas y agrupadas por área de investigación. Aportan contexto histórico y técnico; no son evidencia del rendimiento, la implementación, los datos de entrenamiento ni el cumplimiento de Archon.",
+    bibliographyLanguageNote: "La guía de lectura detallada y los datos bibliográficos están en inglés; los títulos se conservan tal como se publicaron.",
     evidenceLanguageScope: "La introducción, las preguntas de investigación y los resúmenes divulgativos del 29 y 30 de diciembre están traducidos. Los registros detallados, gráficos, ecuaciones, citas e identificadores de investigación, así como los controles del laboratorio, solo están en inglés. La versión estática solo está en inglés. No se convierten los valores ni las unidades registradas.",
     researchLanguageScope: "La introducción, las preguntas de investigación y los resúmenes divulgativos del 29 y 30 de diciembre están traducidos. Los registros detallados, gráficos, ecuaciones, citas e identificadores de investigación, así como los controles del laboratorio, solo están en inglés. La versión estática solo está en inglés. No se convierten los valores ni las unidades registradas.",
     december29Checkpoint: "29 dic · revisión de EWC, reversión y Pareto",
@@ -270,6 +286,10 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     ],
     researchQuestionsBaselineNote: "Comparer, lorsque c’est pertinent, à des références déterministes et à de petits modèles.",
     researchQuestionsLink: "Questions de recherche",
+    bibliographyEyebrow: "SOURCES PUBLIQUES",
+    bibliographyTitle: "Références et travaux connexes",
+    bibliographyIntro: "Sélection de sources publiques, regroupées par domaine de recherche. Elles apportent un contexte historique et technique ; elles ne prouvent ni les performances d’Archon, ni son implémentation, ses données d’entraînement ou sa conformité.",
+    bibliographyLanguageNote: "Le guide de lecture détaillé et les notices bibliographiques sont en anglais ; les titres restent dans leur langue de publication.",
     evidenceLanguageScope: "L’introduction, les questions de recherche et les résumés de lecture des 29 et 30 décembre sont traduits. Les dossiers détaillés, graphiques, équations, citations et identifiants de recherche, ainsi que les commandes du laboratoire, restent uniquement en anglais. La version statique est uniquement en anglais. Les valeurs et unités enregistrées ne sont pas converties.",
     researchLanguageScope: "L’introduction, les questions de recherche et les résumés de lecture des 29 et 30 décembre sont traduits. Les dossiers détaillés, graphiques, équations, citations et identifiants de recherche, ainsi que les commandes du laboratoire, restent uniquement en anglais. La version statique est uniquement en anglais. Les valeurs et unités enregistrées ne sont pas converties.",
     december29Checkpoint: "29 déc. · examen EWC, restauration et Pareto",
@@ -328,6 +348,10 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     ],
     researchQuestionsBaselineNote: "該当する場合は、決定的な方式や小型モデルを基準として比較します。",
     researchQuestionsLink: "研究上の問い",
+    bibliographyEyebrow: "公開資料",
+    bibliographyTitle: "参考文献と関連研究",
+    bibliographyIntro: "研究分野ごとに整理した公開資料です。歴史的・技術的な背景を示すものであり、Archonの性能、実装、学習データ、規格適合性を証明するものではありません。",
+    bibliographyLanguageNote: "詳細な読書ガイドと書誌情報は英語です。資料の題名は公表時の表記を保っています。",
     evidenceLanguageScope: "ページの導入、研究上の問い、12月29日と30日の概要を翻訳しています。詳細な研究記録、図表、数式、引用、識別子、実験室の操作項目は英語のみです。静的ページも英語のみです。記録された値や単位は換算しません。",
     researchLanguageScope: "ページの導入、研究上の問い、12月29日と30日の概要を翻訳しています。詳細な研究記録、図表、数式、引用、識別子、実験室の操作項目は英語のみです。静的ページも英語のみです。記録された値や単位は換算しません。",
     december29Checkpoint: "12月29日 · EWC、ロールバック、Pareto の検討",
@@ -386,6 +410,10 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     ],
     researchQuestionsBaselineNote: "해당되는 경우 결정론적 기준 및 소형 모델과 비교합니다.",
     researchQuestionsLink: "연구 질문",
+    bibliographyEyebrow: "공개 자료",
+    bibliographyTitle: "참고문헌 및 관련 연구",
+    bibliographyIntro: "연구 분야별로 정리한 공개 자료입니다. 역사적·기술적 배경을 제공하며 Archon의 성능, 구현, 학습 데이터 또는 규정 준수를 입증하지 않습니다.",
+    bibliographyLanguageNote: "상세한 읽기 안내와 서지 정보는 영어로 제공되며, 자료 제목은 발표된 원문 표기를 유지합니다.",
     evidenceLanguageScope: "페이지 소개, 연구 질문, 12월 29일과 30일 독자용 요약을 번역했습니다. 자세한 연구 기록, 도표, 방정식, 인용, 식별자와 실험실 조작 항목은 영어만 제공됩니다. 정적 페이지도 영어만 제공됩니다. 기록된 값과 단위는 환산하지 않습니다.",
     researchLanguageScope: "페이지 소개, 연구 질문, 12월 29일과 30일 독자용 요약을 번역했습니다. 자세한 연구 기록, 도표, 방정식, 인용, 식별자와 실험실 조작 항목은 영어만 제공됩니다. 정적 페이지도 영어만 제공됩니다. 기록된 값과 단위는 환산하지 않습니다.",
     december29Checkpoint: "12월 29일 · EWC, 롤백 및 Pareto 검토",
@@ -444,6 +472,10 @@ export const siteRouteCopy: Record<SiteLanguage, SiteRouteCopy> = {
     ],
     researchQuestionsBaselineNote: "За потреби порівнювати з детермінованими базовими методами та малими моделями.",
     researchQuestionsLink: "Дослідницькі запитання",
+    bibliographyEyebrow: "ВІДКРИТІ ДЖЕРЕЛА",
+    bibliographyTitle: "Джерела та пов’язані праці",
+    bibliographyIntro: "Вибрані відкриті джерела, згруповані за напрямами досліджень. Вони дають історичний і технічний контекст, але не підтверджують результати Archon, його реалізацію, навчальні дані чи відповідність вимогам.",
+    bibliographyLanguageNote: "Детальний путівник і бібліографічні описи подано англійською; назви джерел збережено в оригінальному вигляді.",
     evidenceLanguageScope: "Вступ, дослідницькі запитання й пояснювальні підсумки за 29 і 30 грудня перекладено. Докладні дослідницькі записи, графіки, рівняння, цитати, ідентифікатори та елементи керування лабораторією доступні лише англійською. Статична версія також лише англійською. Записані значення й одиниці не перераховуються.",
     researchLanguageScope: "Вступ, дослідницькі запитання й пояснювальні підсумки за 29 і 30 грудня перекладено. Докладні дослідницькі записи, графіки, рівняння, цитати, ідентифікатори та елементи керування лабораторією доступні лише англійською. Статична версія також лише англійською. Записані значення й одиниці не перераховуються.",
     december29Checkpoint: "29 грудня · огляд EWC, відкату й Парето",

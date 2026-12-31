@@ -48,6 +48,8 @@ const stableAnchors = {
   "/evidence/": new Set([
     "research-page-title",
     "research-questions",
+    "bibliography",
+    "research-bibliography-title",
     "portfolio-test-count-audit",
     "show-your-work-standard",
     "december-16-correctness-audit",
@@ -114,6 +116,8 @@ const anchorAliases = {
   },
   "/evidence/": {
     "research-sufficiency-thesis-question": "/evidence/#research-questions",
+    "bibliography": "/evidence/#bibliography",
+    "research-bibliography-title": "/evidence/#bibliography",
     "december-12-ragged-cpu-reference": "/labs/#ragged-bench",
     "historical-baseline": "/labs/#historical-baseline",
   },

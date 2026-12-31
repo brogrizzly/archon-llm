@@ -106,14 +106,32 @@ try {
     const landed = await evaluate(`({
       question: document.querySelector("#research-questions [data-testid='research-thesis-question']")?.textContent.trim(),
       sectionCount: document.querySelectorAll("#research-questions").length,
+      bibliographyHref: document.querySelector("#research-questions [data-testid='research-bibliography-link']")?.getAttribute("href"),
+      bibliographyCount: document.querySelectorAll("#bibliography").length,
       navLabel: document.querySelector("header nav[aria-label]")?.getAttribute("aria-label"),
       width: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth
     })`);
     assert.equal(landed.question, question, `${width}px Research & testing shows the exact central question`);
     assert.equal(landed.sectionCount, 1, `${width}px shows one shared question section`);
+    assert.equal(landed.bibliographyHref, "/evidence/#bibliography", `${width}px Research questions link directly to the bibliography`);
+    assert.equal(landed.bibliographyCount, 1, `${width}px Evidence has one canonical bibliography`);
     assert.ok(landed.navLabel, `${width}px accessible navigation has a name`);
     assert.ok(landed.scrollWidth <= landed.width + 1, `${width}px Evidence route has no horizontal overflow`);
+    await evaluate(`document.querySelector("#research-questions [data-testid='research-bibliography-link']")?.click()`);
+    await waitFor(() => evaluate(`location.hash === "#bibliography" && Boolean(document.querySelector("#bibliography [data-testid='research-bibliography']"))`), `${width}px bibliography anchor`);
+    await evaluate(`document.querySelectorAll("#bibliography details").forEach((details) => { details.open = true; })`);
+    const bibliographyLayout = await evaluate(`({
+      title: document.querySelector("#research-bibliography-title")?.textContent.trim(),
+      citations: document.querySelectorAll("#bibliography cite").length,
+      focusableSummaries: [...document.querySelectorAll("#bibliography summary")].every((summary) => summary.tabIndex === 0),
+      width: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth
+    })`);
+    assert.equal(bibliographyLayout.title, siteRouteCopy["en-US"].bibliographyTitle, `${width}px bibliography title`);
+    assert.equal(bibliographyLayout.citations, 50, `${width}px all external and pinned project references render`);
+    assert.equal(bibliographyLayout.focusableSummaries, true, `${width}px grouped disclosures are keyboard focusable`);
+    assert.ok(bibliographyLayout.scrollWidth <= bibliographyLayout.width + 1, `${width}px bibliography has no horizontal overflow`);
     navChecks.push(landed);
   }
 
@@ -131,12 +149,20 @@ try {
     const localized = await waitFor(() => evaluate(`(() => {
       const section = document.querySelector("#research-questions");
       const question = section?.querySelector("[data-testid='research-thesis-question']");
+      const bibliography = document.querySelector("#bibliography");
       return section?.getAttribute("lang") === ${JSON.stringify(language)} &&
         question?.textContent.trim() === ${JSON.stringify(expectedQuestion)}
-        ? { lang: section.getAttribute("lang"), question: question.textContent.trim() }
+        ? {
+            lang: section.getAttribute("lang"),
+            question: question.textContent.trim(),
+            bibliographyTitle: bibliography?.querySelector("#research-bibliography-title")?.textContent.trim(),
+            bibliographyLang: bibliography?.getAttribute("lang")
+          }
         : null;
     })()`), `${language} interactive Research question`);
     assert.equal(localized.question, expectedQuestion, `${language} interactive question copy`);
+    assert.equal(localized.bibliographyTitle, siteRouteCopy[language].bibliographyTitle, `${language} localized bibliography title`);
+    assert.equal(localized.bibliographyLang, language, `${language} bibliography language metadata`);
     localeChecks.push(language);
   }
 
@@ -151,6 +177,8 @@ try {
         count: document.querySelectorAll("#research-questions ol > li").length,
         lang: document.querySelector("#research-questions")?.getAttribute("lang"),
         target: Boolean(document.getElementById("research-questions")),
+        bibliography: document.querySelectorAll("#bibliography").length,
+        bibliographyDetails: document.querySelectorAll("#bibliography details").length,
         width: document.documentElement.clientWidth,
         scrollWidth: document.documentElement.scrollWidth
       })`);
@@ -158,13 +186,25 @@ try {
       assert.equal(content.count, 4, `${width}px no-JavaScript ${route} has all four questions`);
       assert.equal(content.lang, "en-US", `${width}px no-JavaScript ${route} English section metadata`);
       assert.equal(content.target, true, `${width}px no-JavaScript ${route} anchor exists`);
+      assert.equal(content.bibliography, route === "/evidence/" ? 1 : 0, `${width}px static bibliography appears only once on canonical Evidence route`);
+      if (route === "/evidence/") assert.ok(content.bibliographyDetails >= 10, `${width}px no-JavaScript native disclosures include grouped references`);
       assert.ok(content.width <= width && content.scrollWidth <= width + 1, `${width}px ${route} has no horizontal overflow`);
       deepLinkChecks += 1;
     }
+    await navigate(`/math/?nojs=${width}-${deepLinkChecks}`);
+    const mathReferenceHref = await evaluate(`document.querySelector('.portal-quick-jumps a[href="../evidence/#bibliography"]')?.getAttribute("href")`);
+    assert.equal(mathReferenceHref, "../evidence/#bibliography", `${width}px static Math link targets the bibliography`);
+    await navigate("/evidence/", "bibliography");
+    assert.equal(
+      await evaluate(`Boolean(document.querySelector("#bibliography [data-testid='research-bibliography']"))`),
+      true,
+      `${width}px no-JavaScript Math reference target resolves`,
+    );
+    deepLinkChecks += 1;
   }
   assert.deepEqual(modelRequests, [], "research pages do not request model weights or inference");
   assert.deepEqual(errors, [], "browser reports no page exceptions");
-  console.log(`Research-question browser checks passed: ${navChecks.length} mobile/desktop Research & testing clicks; ${localeChecks.length} interactive locales; ${deepLinkChecks} no-JavaScript deep links; four questions, English static text, accessible navigation, no overflow, and no model requests.`);
+  console.log(`Research/bibliography browser checks passed: ${navChecks.length} mobile/desktop Research & testing clicks; ${localeChecks.length} interactive locales; ${deepLinkChecks} no-JavaScript deep links; 50 source records, four questions, native static disclosures, accessible navigation, no overflow, and no model requests.`);
 } finally {
   try { socket?.close(); } catch {}
   if (chrome.exitCode === null) {
