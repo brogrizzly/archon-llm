@@ -249,6 +249,14 @@ async function newPage({
 }
 
 async function press(page, key, code = key) {
+  if (page.targetId) {
+    await browser.send("Target.activateTarget", { targetId: page.targetId });
+    await page.send("Page.bringToFront");
+    await waitFor(
+      () => page.evaluate(`document.visibilityState === 'visible' && document.hasFocus()`),
+      `browser target focus before pressing ${key}`,
+    );
+  }
   const keyCode = {
     Enter: 13,
     Escape: 27,

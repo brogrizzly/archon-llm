@@ -207,6 +207,7 @@ try {
             paths: navLinks.map((link) => new URL(link.getAttribute('href'), location.href).pathname),
             activePath: new URL(active.getAttribute('href'), location.href).pathname,
             activeBorder: activeStyle.borderTopColor,
+            activeText: activeStyle.color,
             accessOutsideNav: !nav.contains(access),
             brandWordmark: wordmark.textContent.trim(),
             mascotLoaded: mascot.naturalWidth > 0,
@@ -237,7 +238,11 @@ try {
         "/legal/",
       ]);
       assert.equal(header.activePath, expectedActivePath.get(route));
-      assert.equal(header.activeBorder, "rgb(184, 199, 111)");
+      assert.equal(
+        header.activeBorder,
+        header.activeText,
+        `${route}: active navigation border and text must use the same current-theme accent`,
+      );
       assert.equal(header.accessOutsideNav, true);
       assert.equal(header.brandWordmark, "archon.");
       assert.equal(header.mascotLoaded, true);
