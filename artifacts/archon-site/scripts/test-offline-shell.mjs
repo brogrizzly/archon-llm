@@ -159,19 +159,22 @@ async function stopBrowser() {
   if (!activeChrome) return;
   const chrome = activeChrome;
   activeChrome = null;
+  const signalGroup = (signal) => {
+    try {
+      if (chrome.pid && process.platform !== "win32") process.kill(-chrome.pid, signal);
+      else chrome.kill(signal);
+    } catch {}
+  };
   await new Promise((resolve) => {
     const timeout = setTimeout(() => {
-      try {
-        if (chrome.pid && process.platform !== "win32") process.kill(-chrome.pid, "SIGKILL");
-        else chrome.kill("SIGKILL");
-      } catch {}
+      signalGroup("SIGKILL");
       resolve();
     }, 8_000);
     chrome.once("exit", () => {
       clearTimeout(timeout);
       resolve();
     });
-    try { chrome.kill("SIGTERM"); } catch { resolve(); }
+    signalGroup("SIGTERM");
   });
 }
 
@@ -279,5 +282,10 @@ try {
   }, null, 2));
 } finally {
   await stopBrowser();
-  await rm(profile, { recursive: true, force: true });
+  await rm(profile, {
+    recursive: true,
+    force: true,
+    maxRetries: 20,
+    retryDelay: 100,
+  });
 }

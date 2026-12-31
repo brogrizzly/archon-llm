@@ -22,10 +22,10 @@ const packageJson = JSON.parse(
   await readFile(path.join(packageRoot, "package.json"), "utf8"),
 );
 const runId = `${new Date().toISOString().replaceAll(":", "").replaceAll(".", "")}-${process.pid}`;
-const retryArgIndex = process.argv.indexOf("--retry-blocked-from");
+const retryArgIndex = process.argv.indexOf("--retry-nonpassing-from");
 const retrySourceArgument = retryArgIndex >= 0 ? process.argv[retryArgIndex + 1] : null;
 if (retryArgIndex >= 0 && (!retrySourceArgument || retrySourceArgument.startsWith("--"))) {
-  throw new Error("--retry-blocked-from requires a prior acceptance-results.json path.");
+  throw new Error("--retry-nonpassing-from requires a prior acceptance-results.json path.");
 }
 const retrySourcePath = retrySourceArgument
   ? path.resolve(workspaceRoot, retrySourceArgument)
@@ -88,19 +88,38 @@ const retrySourceChecks = (() => {
     "artifacts/archon-site/vite.config.ts",
     "artifacts/archon-site/scripts/test-*.mjs",
   ]);
-  if (isAncestor.exitCode !== 0 || relevantDiff.exitCode !== 0 || relevantDiff.stdout !== "") {
-    throw new Error("Retry source is not an ancestor with unchanged site/test inputs.");
-  }
   if (!Array.isArray(retrySourceResults.suiteResults) || !retrySourceResults.gates?.typecheck) {
     throw new Error("Retry source is not a complete acceptance result.");
   }
   const retryMap = new Map(retrySourceResults.suiteResults.map((suite) => [suite.file, suite]));
   const retryFiles = new Set(
     retrySourceResults.suiteResults
-      .filter((suite) => suite.status === "BLOCKED" || suite.status === "NOT_RUN")
+      .filter((suite) => ["FAIL", "BLOCKED", "NOT_RUN"].includes(suite.status))
       .map((suite) => suite.file),
   );
-  if (retryFiles.size === 0) throw new Error("The prior acceptance run has no blocked or unrun scripts.");
+  if (retryFiles.size === 0) throw new Error("The prior acceptance run has no nonpassing scripts.");
+  const scriptDiff = git([
+    "diff",
+    "--name-only",
+    previousHead,
+    currentHead,
+    "--",
+    "artifacts/archon-site/scripts/test-*.mjs",
+  ]);
+  const changedScripts = scriptDiff.stdout
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((file) => path.basename(file));
+  const changedNonRetryScript = changedScripts.find((file) => !retryFiles.has(file));
+  if (
+    isAncestor.exitCode !== 0 ||
+    relevantDiff.exitCode !== 0 ||
+    relevantDiff.stdout !== "" ||
+    scriptDiff.exitCode !== 0 ||
+    changedNonRetryScript
+  ) {
+    throw new Error("Retry source is not an ancestor with unchanged site inputs and only eligible failed-suite edits.");
+  }
   return { retryMap, retryFiles, previousHead, currentHead };
 })();
 
@@ -427,7 +446,7 @@ await mkdir(previewDir, { recursive: true });
 const result = {
   schemaVersion: 1,
   runId,
-  mode: retrySourceResults ? "retry-blocked-suites-only" : "full-serial-acceptance",
+  mode: retrySourceResults ? "retry-nonpassing-suites-only" : "full-serial-acceptance",
   startedAt: runStartedAt,
   finishedAt: null,
   branchAndCommitAtStart: runGitStart,
@@ -476,12 +495,15 @@ await writeFile(
   }, null, 2)}\n`,
 );
 
-if (retrySourceResults?.gates.typecheck.status === "PASS") {
+if (["PASS", "REUSED_PRIOR_PASS"].includes(retrySourceResults?.gates.typecheck.status)) {
   result.gates.typecheck = {
     status: "REUSED_PRIOR_PASS",
     command: retrySourceResults.gates.typecheck.command,
     sourceRunId: retrySourceResults.runId,
-    sourceEvidence: retrySourceResults.gates.typecheck.stdoutEvidence,
+    sourceEvidence:
+      retrySourceResults.gates.typecheck.stdoutEvidence ??
+      retrySourceResults.gates.typecheck.sourceEvidence ??
+      null,
     reason: "Site and test inputs are unchanged since the recorded passing typecheck.",
   };
 } else {
@@ -835,7 +857,7 @@ const summary = [
   `- Branch / start HEAD: \`${runGitStart.branch}\` / \`${runGitStart.head}\``,
   `- Dirty at start: **${runGitStart.dirty}**`,
   ...(result.initialRun
-    ? [`- Initial run: \`${result.initialRun.runId}\`; only previously blocked or unrun suites were retried.`]
+    ? [`- Initial run: \`${result.initialRun.runId}\`; only previously failed, blocked, or unrun suites were retried.`]
     : []),
   `- Test inventory: ${discoveredScripts.length} unique files; ${defaultFromPackage.length} in package default chain; ${additional.length} additional.`,
   `- Suite partition: ${result.counts.PASS} PASS + ${result.counts.FAIL} FAIL + ${result.counts.BLOCKED} BLOCKED + ${result.counts.SKIPPED} SKIPPED + ${result.counts.NOT_RUN} NOT RUN = ${result.counts.total}; valid=${result.counts.partitionValid}.`,

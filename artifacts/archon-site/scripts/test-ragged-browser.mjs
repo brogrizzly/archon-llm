@@ -218,8 +218,24 @@ try {
             viewportWidth: innerWidth,
           };
         })()`);
-      assert.deepEqual(header.labels, ["Home", "Research & testing", "Device Lab", "Math guide"]);
-      assert.deepEqual(header.paths, ["/", "/evidence/", "/labs/", "/math/"]);
+      assert.deepEqual(header.labels, [
+        "Home",
+        "Learn",
+        "Research & testing",
+        "Device lab",
+        "Math guide",
+        "Support",
+        "Legal",
+      ]);
+      assert.deepEqual(header.paths, [
+        "/",
+        "/learn/",
+        "/evidence/",
+        "/labs/",
+        "/math/",
+        "/support/",
+        "/legal/",
+      ]);
       assert.equal(header.activePath, expectedActivePath.get(route));
       assert.equal(header.activeBorder, "rgb(184, 199, 111)");
       assert.equal(header.accessOutsideNav, true);
