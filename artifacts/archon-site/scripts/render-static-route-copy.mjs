@@ -576,13 +576,27 @@ const bibliographyMarkup = renderToStaticMarkup(createElement(ResearchBibliograp
 const evidenceBibliographyPath = path.join(siteDir, "public/evidence/index.html");
 let evidenceBibliographyHtml = await readFile(evidenceBibliographyPath, "utf8");
 const bibliographyMarker = "<!-- ARCHON_RESEARCH_BIBLIOGRAPHY -->";
-if (evidenceBibliographyHtml.split(bibliographyMarker).length !== 2) {
-  throw new Error("Static Evidence must contain exactly one research bibliography marker.");
+const bibliographyStart = "<!-- ARCHON_RESEARCH_BIBLIOGRAPHY_START -->";
+const bibliographyEnd = "<!-- ARCHON_RESEARCH_BIBLIOGRAPHY_END -->";
+if (evidenceBibliographyHtml.includes(bibliographyStart) && evidenceBibliographyHtml.includes(bibliographyEnd)) {
+  const startIndex = evidenceBibliographyHtml.indexOf(bibliographyStart);
+  const endIndex = evidenceBibliographyHtml.indexOf(bibliographyEnd, startIndex);
+  if (endIndex < 0) throw new Error("Static Evidence bibliography markers are out of order.");
+  evidenceBibliographyHtml = `${evidenceBibliographyHtml.slice(0, startIndex)}${bibliographyStart}\n${bibliographyMarkup}\n${evidenceBibliographyHtml.slice(endIndex)}`;
+} else if (evidenceBibliographyHtml.split(bibliographyMarker).length === 2) {
+  evidenceBibliographyHtml = evidenceBibliographyHtml.replace(
+    bibliographyMarker,
+    `${bibliographyStart}\n${bibliographyMarkup}\n${bibliographyEnd}`,
+  );
+} else {
+  const sectionStart = evidenceBibliographyHtml.indexOf('<section id="bibliography"');
+  const sectionEnd = evidenceBibliographyHtml.indexOf("</section>", sectionStart) + "</section>".length;
+  if (sectionStart < 0 || sectionEnd < "</section>".length ||
+      evidenceBibliographyHtml.indexOf('<section id="bibliography"', sectionStart + 1) >= 0) {
+    throw new Error("Static Evidence must contain one replaceable research bibliography section.");
+  }
+  evidenceBibliographyHtml = `${evidenceBibliographyHtml.slice(0, sectionStart)}${bibliographyStart}\n${bibliographyMarkup}\n${bibliographyEnd}${evidenceBibliographyHtml.slice(sectionEnd)}`;
 }
-evidenceBibliographyHtml = evidenceBibliographyHtml.replace(
-  bibliographyMarker,
-  `${bibliographyMarkup}`,
-);
 await writeFile(evidenceBibliographyPath, evidenceBibliographyHtml, "utf8");
 
 const evidencePath = path.join(siteDir, "public/evidence/index.html");
