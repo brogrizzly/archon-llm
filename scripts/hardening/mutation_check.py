@@ -36,6 +36,13 @@ TS_TARGETS = {
     "src/dynamic-patching.ts": ["test/dynamic-patching.test.ts",
                                 "test/hardening-boundaries.test.ts"],
 }
+# Minimum mutants caught per target, as measured on 31 December 2026. Raise when
+# tests improve; a drop means lost test strength.
+FLOOR = {
+    "archon/micro_correctness.py": 90, "archon/tokenizer.py": 119,
+    "archon/hybrid_patch_reference.py": 56, "src/resource-gate.ts": 42,
+    "src/dynamic-patching.ts": 54,
+}
 NO_TORCH = (
     "import sys,unittest; sys.modules['torch']=None; "
     "unittest.main(module=None, argv=['x','-f',*sys.argv[1:]])"
@@ -172,6 +179,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", help="run targets whose path contains this text")
     parser.add_argument("--report", help="write the JSON report to this path")
+    parser.add_argument("--check-floor", action="store_true")
     args = parser.parse_args()
     results = []
     plans = [(t, v, run_python) for t, v in PY_TARGETS.items()]
@@ -195,6 +203,11 @@ def main() -> int:
     if args.report:
         Path(args.report).parent.mkdir(parents=True, exist_ok=True)
         Path(args.report).write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    if args.check_floor:
+        low = [r["target"] for r in results if r["killed"] < FLOOR[r["target"]]]
+        if low:
+            print(f"below mutation floor: {low}")
+            return 1
     return 0
 
 

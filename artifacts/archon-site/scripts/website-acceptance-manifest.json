@@ -82,6 +82,8 @@
       "requires": ["reused-build"],
       "timeoutMs": 180000
     },
+    { "file": "test-link-integrity.mjs", "kind": "built-artifact", "requires": ["reused-build"], "timeoutMs": 180000 },
+    { "file": "test-demo-gaps-browser.mjs", "kind": "public-demo-browser", "requires": ["preview", "verified-public-weights"], "timeoutMs": 480000 },
     {
       "file": "test-release-routing.mjs",
       "kind": "isolated-server",

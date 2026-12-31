@@ -25,6 +25,8 @@
     "test:site-build-pipeline": "node scripts/test-site-build-pipeline.mjs",
     "test:offline-shell": "node scripts/test-offline-shell.mjs",
     "test:pwa": "node scripts/test-pwa-preview.mjs",
+    "test:link-integrity": "node scripts/test-link-integrity.mjs",
+    "test:demo-gaps": "node scripts/test-demo-gaps-browser.mjs",
     "test:acceptance": "node scripts/run-website-acceptance.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

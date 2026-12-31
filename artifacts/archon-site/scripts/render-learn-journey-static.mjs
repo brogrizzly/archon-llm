@@ -124,6 +124,7 @@ export function renderLearnJourneyStatic(data, glossaryEntries, language = "en-G
     </div>`).join("\n");
 
   return `<section id="learn-journey" class="static-panel" aria-labelledby="static-learn-title" lang="${escapeHtml(language)}">
+    <span id="plain-language" class="portal-anchor-alias" aria-hidden="true"></span>
     <p class="static-kicker">${escapeHtml(copy.journeyDescription)}</p>
     <h2 id="static-learn-title">${escapeHtml(copy.journeyHeading)}</h2>
     <p class="static-lead">${escapeHtml(copy.tagline)}</p>
