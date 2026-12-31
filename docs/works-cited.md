@@ -137,6 +137,17 @@ Ruder, Sebastian. “An Overview of Gradient Descent Optimization Algorithms.”
 *arXiv*, arXiv:1609.04747, 15 June 2017,
 https://doi.org/10.48550/arXiv.1609.04747. Accessed 5 Dec. 2026.
 
+Saad-Falcon, Jon, et al. “Archon: An Architecture Search Framework for
+Inference-Time Techniques.” *arXiv*, 23 Sept. 2024, arXiv:2409.15254,
+https://arxiv.org/abs/2409.15254. Accessed 30 Dec. 2026. Earlier preprint
+of the following work.
+
+Saad-Falcon, Jon, et al. “An Architecture Search Framework for Inference-Time
+Techniques.” *Proceedings of the 42nd International Conference on Machine
+Learning*, *Proceedings of Machine Learning Research*, vol. 267, PMLR, 2025,
+pp. 52475–52507, https://proceedings.mlr.press/v267/saad-falcon25a.html.
+Accessed 30 Dec. 2026. Published version.
+
 Sennrich, Rico, Barry Haddow, and Alexandra Birch. “Neural Machine Translation
 of Rare Words with Subword Units.” *Proceedings of the 54th Annual Meeting of
 the Association for Computational Linguistics (Volume 1: Long Papers)*, 2016,
@@ -186,3 +197,30 @@ there provide historical and technical context; their inclusion does not mean
 they were Archon training data or direct sources for the issue-specific formula.
 The source 4LO bibliography is private; its selected works are separately cited
 above so Archon's bibliography does not depend on access to that repository.
+
+## Archon name disambiguation (30 December 2026)
+
+**Related work, not the same project.** Saad-Falcon et al.'s Archon,
+introduced in a September 2024 preprint and published at ICML 2025, is an
+open-source framework for searching combinations of existing language models
+and inference-time techniques under a compute budget. See the publications
+above and their [public implementation](https://github.com/ScalingIntelligence/Archon)
+(Saad-Falcon et al., “An Architecture Search Framework”).
+
+In this repository, **Archon/Anchor** denotes Morgan Software Company's
+separate open-source research methodology and deterministic mathematical
+foundation for investigating minimum sufficient model intelligence, bounded
+local execution, independent verification, human governance and measured
+resource efficiency. Archon Micro and Archon Nano are provisional research
+designations; final model nomenclature has not been selected. The two projects
+share a name and have related research interests, but their names do not
+establish affiliation, shared implementation or a common research lineage.
+This entry attributes the other team's work to its authors and records
+related work, not a claim about training data, implementation provenance,
+novelty, trademark clearance or legal rights.
+
+This is a documentation-only clarification. The publication metadata and
+abstracts were checked against arXiv and the ICML proceedings on 30 December
+2026; no empirical hypothesis or equation is introduced and no model,
+fixture, authorization, website build or inference test is changed. No
+training, inference or build was run for this bibliographic amendment.
