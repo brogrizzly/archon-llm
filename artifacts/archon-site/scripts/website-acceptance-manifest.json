@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "title": "Archon LLM website-only acceptance run",
+  "rules": {
+    "executeSerially": true,
+    "invokeScriptsByFile": true,
+    "neverInvokeCompositeTestAliases": true,
+    "continueAfterSuiteFailure": true,
+    "rawOutputIsNeverParsedAsModelData": true
+  },
+  "reusedBuild": {
+    "identity": "4b695552433c-clean",
+    "commit": "4b695552433c5d8d0dc031c07069429973feafbf",
+    "command": "PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal",
+    "evidence": "docs/research/2026-12-31-public-portal-functional-audit.md",
+    "reason": "Reuse the verified portal build because the existing preview server is active; rebuilding dist would replace files it is serving."
+  },
+  "timeoutsMs": {
+    "typecheck": 180000,
+    "defaultSuite": 180000,
+    "browserSuite": 360000,
+    "offlineShell": 480000,
+    "pwa": 900000,
+    "webgpu": 480000,
+    "previewReady": 30000
+  },
+  "defaultTestScripts": [
+    "test-micro-correctness-proposal.mjs",
+    "test-quantum-needle-checkpoint.mjs",
+    "test-research-review-content.mjs",
+    "test-runtime-overhead-checkpoint.mjs",
+    "test-theme-accessibility.mjs",
+    "test-math-reference.mjs",
+    "test-project-explainer-copy.mjs",
+    "test-learn-journey.mjs",
+    "test-site-route-copy.mjs",
+    "test-localization-contract.mjs",
+    "test-research-bibliography.mjs",
+    "test-dec28-public-research.mjs",
+    "test-dec29-public-portal.mjs",
+    "test-founders-collection.mjs",
+    "test-chat-ledger.mjs",
+    "test-day27-mobile-bridge.mjs",
+    "test-benchmark-export.mjs",
+    "test-device-study-record.mjs",
+    "test-efficiency-lab-contract.mjs",
+    "test-ragged-cpu-benchmark.mjs",
+    "test-amdahl-law.mjs",
+    "test-release-static.mjs"
+  ],
+  "additionalTestScripts": [
+    {
+      "file": "test-site-build-pipeline.mjs",
+      "kind": "isolated-build-contract",
+      "requires": ["source"],
+      "timeoutMs": 180000,
+      "note": "Its two concurrent flock probes use a temporary lock and do not build or test the shared preview."
+    },
+    {
+      "file": "test-research-review-build.mjs",
+      "kind": "built-artifact",
+      "requires": ["reused-build"],
+      "timeoutMs": 180000
+    },
+    {
+      "file": "test-release-routing.mjs",
+      "kind": "isolated-server",
+      "requires": ["reused-build"],
+      "timeoutMs": 180000,
+      "note": "Starts and cleans up its own ephemeral local release server."
+    },
+    {
+      "file": "test-mobile-header-branding.mjs",
+      "kind": "browser",
+      "requires": ["preview"],
+      "timeoutMs": 360000
+    },
+    {
+      "file": "test-ragged-browser.mjs",
+      "kind": "browser",
+      "requires": ["preview"],
+      "timeoutMs": 360000
+    },
+    {
+      "file": "test-research-questions-browser.mjs",
+      "kind": "browser",
+      "requires": ["preview"],
+      "timeoutMs": 360000
+    },
+    {
+      "file": "test-localization-browser.mjs",
+      "kind": "browser",
+      "requires": ["preview"],
+      "timeoutMs": 360000
+    },
+    {
+      "file": "test-theme-contrast-browser.mjs",
+      "kind": "browser",
+      "requires": ["preview"],
+      "timeoutMs": 360000
+    },
+    {
+      "file": "test-offline-shell.mjs",
+      "kind": "offline-browser",
+      "requires": ["preview"],
+      "timeoutMs": 480000
+    },
+    {
+      "file": "test-pwa-preview.mjs",
+      "kind": "pwa-and-public-demo",
+      "requires": ["preview", "verified-public-weights"],
+      "timeoutMs": 900000
+    },
+    {
+      "file": "test-webgpu-forward-browser.mjs",
+      "kind": "webgpu-browser",
+      "requires": ["preview", "verified-public-weights"],
+      "timeoutMs": 480000
+    }
+  ],
+  "compositeAliasesNotInvoked": [
+    "test",
+    "test:dec29-public-portal",
+    "test:research-review-archive",
+    "test:localization"
+  ],
+  "countPolicy": {
+    "scriptStatusesAreUnitCount": "one result per unique test-*.mjs file",
+    "assertionsAndChecks": "retain only explicit stdout lines; never infer a total",
+    "browserCoverage": "retain route/viewport/locale/deep-link lines separately",
+    "demoExecutions": "retain inference/pair/token lines separately",
+    "researchScores": "retain score lines separately and never treat agreement as correctness",
+    "typecheckAndBuild": "report separately from the test-script partition"
+  }
+}

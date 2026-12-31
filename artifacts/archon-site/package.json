@@ -19,11 +19,13 @@
     "test:dec29-public-portal": "node scripts/test-dec28-public-research.mjs && node scripts/test-dec29-public-portal.mjs",
     "test:research-review-archive": "node scripts/test-research-review-content.mjs && node scripts/test-research-review-build.mjs",
     "test:theme-browser": "node scripts/test-theme-contrast-browser.mjs",
+    "test:research-questions-browser": "node scripts/test-research-questions-browser.mjs",
     "test:localization": "node scripts/test-site-route-copy.mjs && node scripts/test-learn-journey.mjs && node scripts/test-localization-contract.mjs",
     "test:localization-browser": "node scripts/test-localization-browser.mjs",
     "test:site-build-pipeline": "node scripts/test-site-build-pipeline.mjs",
     "test:offline-shell": "node scripts/test-offline-shell.mjs",
     "test:pwa": "node scripts/test-pwa-preview.mjs",
+    "test:acceptance": "node scripts/run-website-acceptance.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
