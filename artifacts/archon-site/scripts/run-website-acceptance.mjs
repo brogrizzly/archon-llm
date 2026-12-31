@@ -22,6 +22,17 @@ const packageJson = JSON.parse(
   await readFile(path.join(packageRoot, "package.json"), "utf8"),
 );
 const runId = `${new Date().toISOString().replaceAll(":", "").replaceAll(".", "")}-${process.pid}`;
+const retryArgIndex = process.argv.indexOf("--retry-blocked-from");
+const retrySourceArgument = retryArgIndex >= 0 ? process.argv[retryArgIndex + 1] : null;
+if (retryArgIndex >= 0 && (!retrySourceArgument || retrySourceArgument.startsWith("--"))) {
+  throw new Error("--retry-blocked-from requires a prior acceptance-results.json path.");
+}
+const retrySourcePath = retrySourceArgument
+  ? path.resolve(workspaceRoot, retrySourceArgument)
+  : null;
+const retrySourceResults = retrySourcePath
+  ? JSON.parse(await readFile(retrySourcePath, "utf8"))
+  : null;
 const evidenceRoot = path.join(
   workspaceRoot,
   "generated-artifacts",
@@ -54,6 +65,58 @@ function snapshotGit() {
     dirty: status.stdout.length > 0,
     status: status.stdout,
   };
+}
+
+const retrySourceChecks = (() => {
+  if (!retrySourceResults) return null;
+  const previousHead = retrySourceResults.branchAndCommitAtStart?.head;
+  const currentBranch = git(["branch", "--show-current"]).stdout;
+  const currentHead = git(["rev-parse", "HEAD"]).stdout;
+  if (!previousHead || retrySourceResults.branchAndCommitAtStart?.branch !== currentBranch) {
+    throw new Error("Retry source must come from the same local branch.");
+  }
+  const isAncestor = git(["merge-base", "--is-ancestor", previousHead, currentHead]);
+  const relevantDiff = git([
+    "diff",
+    "--name-only",
+    previousHead,
+    currentHead,
+    "--",
+    "artifacts/archon-site/src",
+    "artifacts/archon-site/public",
+    "artifacts/archon-site/package.json",
+    "artifacts/archon-site/vite.config.ts",
+    "artifacts/archon-site/scripts/test-*.mjs",
+  ]);
+  if (isAncestor.exitCode !== 0 || relevantDiff.exitCode !== 0 || relevantDiff.stdout !== "") {
+    throw new Error("Retry source is not an ancestor with unchanged site/test inputs.");
+  }
+  if (!Array.isArray(retrySourceResults.suiteResults) || !retrySourceResults.gates?.typecheck) {
+    throw new Error("Retry source is not a complete acceptance result.");
+  }
+  const retryMap = new Map(retrySourceResults.suiteResults.map((suite) => [suite.file, suite]));
+  const retryFiles = new Set(
+    retrySourceResults.suiteResults
+      .filter((suite) => suite.status === "BLOCKED" || suite.status === "NOT_RUN")
+      .map((suite) => suite.file),
+  );
+  if (retryFiles.size === 0) throw new Error("The prior acceptance run has no blocked or unrun scripts.");
+  return { retryMap, retryFiles, previousHead, currentHead };
+})();
+
+function initialAttemptFor(file) {
+  const previous = retrySourceChecks?.retryMap.get(file);
+  return previous
+    ? {
+        runId: retrySourceResults.runId,
+        status: previous.status,
+        exitCode: previous.exitCode,
+        durationMs: previous.durationMs,
+        reason: previous.reason ?? null,
+        stdoutEvidence: previous.stdoutEvidence ?? null,
+        stderrEvidence: previous.stderrEvidence ?? null,
+      }
+    : null;
 }
 
 function hash(bytes) {
@@ -364,10 +427,19 @@ await mkdir(previewDir, { recursive: true });
 const result = {
   schemaVersion: 1,
   runId,
+  mode: retrySourceResults ? "retry-blocked-suites-only" : "full-serial-acceptance",
   startedAt: runStartedAt,
   finishedAt: null,
   branchAndCommitAtStart: runGitStart,
   branchAndCommitAtEnd: null,
+  initialRun: retrySourceResults
+    ? {
+        runId: retrySourceResults.runId,
+        evidence: evidenceReference(retrySourcePath),
+        counts: retrySourceResults.counts,
+        retryableSuites: [...retrySourceChecks.retryFiles],
+      }
+    : null,
   source: {
     packageRoot: path.relative(workspaceRoot, packageRoot),
     manifest: path.relative(workspaceRoot, manifestPath),
@@ -404,14 +476,23 @@ await writeFile(
   }, null, 2)}\n`,
 );
 
-const typecheck = await runCommand({
-  id: "00-typecheck",
-  command: "pnpm",
-  args: ["--filter", "@workspace/archon-site", "run", "typecheck"],
-  cwd: workspaceRoot,
-  timeoutMs: manifest.timeoutsMs.typecheck,
-});
-result.gates.typecheck = typecheck;
+if (retrySourceResults?.gates.typecheck.status === "PASS") {
+  result.gates.typecheck = {
+    status: "REUSED_PRIOR_PASS",
+    command: retrySourceResults.gates.typecheck.command,
+    sourceRunId: retrySourceResults.runId,
+    sourceEvidence: retrySourceResults.gates.typecheck.stdoutEvidence,
+    reason: "Site and test inputs are unchanged since the recorded passing typecheck.",
+  };
+} else {
+  result.gates.typecheck = await runCommand({
+    id: "00-typecheck",
+    command: "pnpm",
+    args: ["--filter", "@workspace/archon-site", "run", "typecheck"],
+    cwd: workspaceRoot,
+    timeoutMs: manifest.timeoutsMs.typecheck,
+  });
+}
 
 let buildReady = false;
 let buildInfo = null;
@@ -464,7 +545,7 @@ try {
     status: weightsMatch ? "PASS" : "FAIL",
     reference: { bytes: referenceBytes.byteLength, sha256: hash(referenceBytes) },
     int8Stored: { bytes: quantizedBytes.byteLength, sha256: hash(quantizedBytes) },
-    manifestMatchesBuild: buildInfo.inputHashes?.modelManifestSha256 === hash(utf8(JSON.stringify(weightsManifest) + "\n")),
+    manifestMatchesBuild: buildInfo.inputHashes?.modelManifestSha256 === hash(weightsManifestBytes),
   };
   result.gates.publicWeights = weightInfo;
   buildReady =
@@ -551,6 +632,12 @@ browserEnv.CHROMIUM_PATH = chromiumPath;
 for (const file of manifest.defaultTestScripts) {
   const id = `${String(result.suiteResults.length + 1).padStart(2, "0")}-${file.replace(/\.mjs$/, "")}`;
   const absolutePath = path.join(scriptDir, file);
+  if (retrySourceResults && !retrySourceChecks.retryFiles.has(file)) {
+    const prior = retrySourceChecks.retryMap.get(file);
+    if (!prior) throw new Error(`The prior acceptance result is missing ${file}.`);
+    result.suiteResults.push(prior);
+    continue;
+  }
   if (!discoveredScripts.includes(file)) {
     result.suiteResults.push({
       file,
@@ -562,6 +649,7 @@ for (const file of manifest.defaultTestScripts) {
       stdoutEvidence: null,
       stderrEvidence: null,
       emittedCountLines: [],
+      initialAttempt: initialAttemptFor(file),
     });
     continue;
   }
@@ -577,6 +665,7 @@ for (const file of manifest.defaultTestScripts) {
     file,
     category: "default",
     ...run,
+    initialAttempt: initialAttemptFor(file),
     stdoutTail: undefined,
     stderrTail: undefined,
   });
@@ -585,6 +674,12 @@ for (const file of manifest.defaultTestScripts) {
 for (const entry of additional) {
   const file = entry.file;
   const id = `${String(result.suiteResults.length + 1).padStart(2, "0")}-${file.replace(/\.mjs$/, "")}`;
+  if (retrySourceResults && !retrySourceChecks.retryFiles.has(file)) {
+    const prior = retrySourceChecks.retryMap.get(file);
+    if (!prior) throw new Error(`The prior acceptance result is missing ${file}.`);
+    result.suiteResults.push(prior);
+    continue;
+  }
   if (!discoveredScripts.includes(file)) {
     result.suiteResults.push({
       file,
@@ -596,6 +691,7 @@ for (const entry of additional) {
       stdoutEvidence: null,
       stderrEvidence: null,
       emittedCountLines: [],
+      initialAttempt: initialAttemptFor(file),
     });
     continue;
   }
@@ -618,6 +714,7 @@ for (const entry of additional) {
       stdoutEvidence: null,
       stderrEvidence: null,
       emittedCountLines: [],
+      initialAttempt: initialAttemptFor(file),
     });
     continue;
   }
@@ -632,6 +729,7 @@ for (const entry of additional) {
       stdoutEvidence: null,
       stderrEvidence: null,
       emittedCountLines: [],
+      initialAttempt: initialAttemptFor(file),
     });
     continue;
   }
@@ -648,12 +746,19 @@ for (const entry of additional) {
     file,
     category: entry.kind,
     ...run,
+    initialAttempt: initialAttemptFor(file),
     stdoutTail: undefined,
     stderrTail: undefined,
   });
 }
 
 for (const file of inventory.unexpected) {
+  if (retrySourceResults && !retrySourceChecks.retryFiles.has(file)) {
+    const prior = retrySourceChecks.retryMap.get(file);
+    if (!prior) throw new Error(`The prior acceptance result is missing ${file}.`);
+    result.suiteResults.push(prior);
+    continue;
+  }
   result.suiteResults.push({
     file,
     category: "unregistered",
@@ -664,6 +769,7 @@ for (const file of inventory.unexpected) {
     stdoutEvidence: null,
     stderrEvidence: null,
     emittedCountLines: [],
+    initialAttempt: initialAttemptFor(file),
   });
 }
 
@@ -692,7 +798,7 @@ result.status =
   result.counts.FAIL === 0 &&
   result.counts.BLOCKED === 0 &&
   result.counts.NOT_RUN === 0 &&
-  result.gates.typecheck.status === "PASS" &&
+    ["PASS", "REUSED_PRIOR_PASS"].includes(result.gates.typecheck.status) &&
   result.gates.portalBuild.status === "REUSED_VERIFIED" &&
   result.gates.previewServer.status === "PASS" &&
   result.gates.previewReadiness.status === "PASS"
@@ -707,6 +813,9 @@ const summary = [
   `- Overall: **${result.status}**`,
   `- Branch / start HEAD: \`${runGitStart.branch}\` / \`${runGitStart.head}\``,
   `- Dirty at start: **${runGitStart.dirty}**`,
+  ...(result.initialRun
+    ? [`- Initial run: \`${result.initialRun.runId}\`; only previously blocked or unrun suites were retried.`]
+    : []),
   `- Test inventory: ${discoveredScripts.length} unique files; ${defaultFromPackage.length} in package default chain; ${additional.length} additional.`,
   `- Suite partition: ${result.counts.PASS} PASS + ${result.counts.FAIL} FAIL + ${result.counts.BLOCKED} BLOCKED + ${result.counts.SKIPPED} SKIPPED + ${result.counts.NOT_RUN} NOT RUN = ${result.counts.total}; valid=${result.counts.partitionValid}.`,
   `- Typecheck: ${result.gates.typecheck.status} (separate gate).`,
@@ -717,10 +826,10 @@ const summary = [
   "",
   "## Script results",
   "",
-  "| # | Script | Category | Status | Exit | Duration (ms) | stdout | stderr |",
-  "|---:|---|---|---|---:|---:|---|---|",
+  "| # | Script | Category | Initial | Final | Exit | Duration (ms) | stdout | stderr |",
+  "|---:|---|---|---|---|---:|---:|---|---|",
   ...result.suiteResults.map((suite, index) =>
-    `| ${index + 1} | \`${suite.file}\` | ${suite.category} | **${suite.status}** | ${suite.exitCode ?? "—"} | ${suite.durationMs ?? "—"} | ${suite.stdoutEvidence ? `\`${suite.stdoutEvidence}\`` : "—"} | ${suite.stderrEvidence ? `\`${suite.stderrEvidence}\`` : "—"} |`,
+    `| ${index + 1} | \`${suite.file}\` | ${suite.category} | ${suite.initialAttempt?.status ?? (result.initialRun ? suite.status : "—")} | **${suite.status}** | ${suite.exitCode ?? "—"} | ${suite.durationMs ?? "—"} | ${suite.stdoutEvidence ? `\`${suite.stdoutEvidence}\`` : "—"} | ${suite.stderrEvidence ? `\`${suite.stderrEvidence}\`` : "—"} |`,
   ),
   "",
   "Assertion/check counts, browser cases, local demo executions, and research/model scores are retained only as explicitly emitted stdout lines in `acceptance-results.json`; they are not combined with the script-level partition.",
