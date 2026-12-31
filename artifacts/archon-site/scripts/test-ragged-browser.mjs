@@ -208,6 +208,7 @@ try {
             activePath: new URL(active.getAttribute('href'), location.href).pathname,
             activeBorder: activeStyle.borderTopColor,
             activeText: activeStyle.color,
+            inactiveText: getComputedStyle(navLinks.find((link) => link !== active)).color,
             accessOutsideNav: !nav.contains(access),
             brandWordmark: wordmark.textContent.trim(),
             mascotLoaded: mascot.naturalWidth > 0,
@@ -243,6 +244,7 @@ try {
         header.activeText,
         `${route}: active navigation border and text must use the same current-theme accent`,
       );
+      assert.notEqual(header.activeText, header.inactiveText, `${route}: active navigation must be visually distinct`);
       assert.equal(header.accessOutsideNav, true);
       assert.equal(header.brandWordmark, "archon.");
       assert.equal(header.mascotLoaded, true);
