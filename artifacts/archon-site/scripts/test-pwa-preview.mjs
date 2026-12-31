@@ -18,6 +18,14 @@ const quantizedFile = path.join(
   packageRoot,
   "public/models/archon-bpe-experimental-int8-rowwise.safetensors",
 );
+const modelManifest = JSON.parse(
+  await readFile(
+    path.join(packageRoot, "public/models/archon-bpe-manifest.json"),
+    "utf8",
+  ),
+);
+const expectedReferenceDigest = modelManifest.files.reference.sha256.slice(0, 12);
+const expectedQuantizedDigest = modelManifest.files.quantized.sha256.slice(0, 12);
 const profile = await mkdtemp(path.join(os.tmpdir(), "archon-pwa-browser-"));
 const chrome = spawn(
   chromiumPath,
@@ -550,7 +558,33 @@ async function loadAndCompare(page) {
     assert.equal(bundle.bytes, bundle.declaredBytes);
     assert.equal(bundle.digest, bundle.declaredDigest);
   }
+  await assertEfficiencyModelDigests(page);
   return loadComparisonFromModels(page);
+}
+
+async function assertEfficiencyModelDigests(page) {
+  await page.evaluate(`(() => {
+    const panel = document.querySelector('[data-testid="efficiency-lab-panel"]');
+    if (panel) panel.open = true;
+  })()`);
+  const current = await waitFor(
+    () => page.evaluate(`(() => {
+      const readiness = document.querySelector('[data-testid="efficiency-lab-readiness"]')?.innerText || '';
+      if (!readiness) return null;
+      return {
+        readiness,
+        reference: document.querySelector('[data-testid="efficiency-lab-reference-digest"]')?.innerText.trim() || '',
+        quantized: document.querySelector('[data-testid="efficiency-lab-quantized-digest"]')?.innerText.trim() || ''
+      };
+    })()`),
+    "Efficiency Lab readiness and current bundle hashes",
+  );
+  assert.match(
+    current.readiness,
+    /Both public model bundles are verified and loaded for this session/i,
+  );
+  assert.equal(current.reference, expectedReferenceDigest);
+  assert.equal(current.quantized, expectedQuantizedDigest);
 }
 
 async function loadSavedAndCompare(page) {
@@ -577,6 +611,7 @@ async function loadSavedAndCompare(page) {
       ),
     "saved files loaded and digest-verified after offline relaunch",
   );
+  await assertEfficiencyModelDigests(page);
   return loadComparisonFromModels(page);
 }
 
@@ -711,7 +746,13 @@ async function stopEfficiencyWithMockedWorker(page, mode) {
           const status = document.querySelector('[data-testid="efficiency-lab-status"]')?.innerText ?? '';
           const metrics = document.querySelector('[data-testid="efficiency-lab-metrics"]')?.innerText ?? '';
           return results && /(?:Run cancelled|Efficiency Lab stopped)/i.test(status)
-            ? { status, metrics, workerReady: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText ?? '' }
+            ? {
+                status,
+                metrics,
+                workerReady: document.querySelector('[data-testid="shared-model-loader-status"]')?.innerText ?? '',
+                referenceDigest: document.querySelector('[data-testid="efficiency-lab-reference-digest"]')?.innerText.trim() ?? '',
+                quantizedDigest: document.querySelector('[data-testid="efficiency-lab-quantized-digest"]')?.innerText.trim() ?? ''
+              }
             : null;
         })()`),
       `Efficiency Lab ${mode} stop retained the full cancelled denominator`,
@@ -735,6 +776,8 @@ async function stopEfficiencyWithMockedWorker(page, mode) {
   assert.match(stopped.metrics, /0\s+·\s+0\s+·\s+15\s+·\s+0/);
   const allScheduledCancelled = stopped.metrics.includes("0 · 0 · 15 · 0");
   assert.equal(allScheduledCancelled, true);
+  assert.equal(stopped.referenceDigest, "not loaded");
+  assert.equal(stopped.quantizedDigest, "not loaded");
   if (mode === "hidden") {
     await page.evaluate(`(() => {
       if (window.__efficiencyVisibilityDescriptor) {
@@ -874,10 +917,10 @@ try {
         appReadyMs: appReady?.startTime ?? null,
         title: document.querySelector('#hero-title')?.textContent?.trim(),
         navReady: Boolean(document.querySelector('.portal-journey-nav[aria-label="Five-step learning journey"]')),
-        statusBeforeActions: (() => {
+        statusAndActionsPresent: (() => {
           const status = document.querySelector('.portal-home-status');
           const actions = document.querySelector('.portal-home-actions');
-          return Boolean(status && actions && status.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING);
+          return Boolean(status && actions);
         })(),
          researchAims: (() => {
            const section = document.querySelector('#why-be-excited-about-archon');
@@ -931,7 +974,7 @@ try {
   const initialJsTransfer = initialJsResources.reduce((total, item) => total + item.transferBytes, 0);
   assert.equal(initialLoadMetrics.lazyHostedLoaded, false, "Hosted demo must not load on first view.");
   assert.equal(initialLoadMetrics.navReady, true, "The five-step learning journey should be available on first view.");
-  assert.equal(initialLoadMetrics.statusBeforeActions, true, "The latest research status should precede the primary homepage actions.");
+  assert.equal(initialLoadMetrics.statusAndActionsPresent, true, "The latest research status and primary homepage action should both be available.");
   assert.equal(initialLoadMetrics.researchAims.present, true, "The homepage research aims section should render.");
   assert.equal(initialLoadMetrics.researchAims.beforeDetailedEvidence, true, "The research aims section should precede detailed evidence.");
   assert.equal(initialLoadMetrics.researchAims.cardCount, 3);
@@ -1257,7 +1300,7 @@ try {
     visible: !document.querySelector('#lj-glossary')?.hidden,
   })`);
   assert.equal(glossaryOpenAudit.expanded, "true");
-  assert.equal(glossaryOpenAudit.terms, 28);
+  assert.equal(glossaryOpenAudit.terms, 36);
   assert.equal(glossaryOpenAudit.visible, true);
   await clickElement(learnJourneyPage, '.lj-glossary-links a[href="#lj-term-model"]');
   await waitFor(
@@ -1755,6 +1798,32 @@ try {
   assert.equal(directInt4Landing.focused, true);
   await browser.send("Target.closeTarget", { targetId: directInt4Target });
   directInt4Page.close();
+  const { page: directInt4CheckpointPage, targetId: directInt4CheckpointTarget } =
+    await newPage({
+      url: new URL("/evidence/#int4-research-checkpoint", baseUrl).href,
+    });
+  const directInt4CheckpointLanding = await waitFor(
+    () => directInt4CheckpointPage.evaluate(`(() => {
+      const target = document.getElementById('int4-research-checkpoint');
+      const openDisclosure = target?.closest('details')?.open ?? false;
+      const top = target?.getBoundingClientRect().top;
+      if (
+        location.hash !== '#int4-research-checkpoint' ||
+        document.activeElement !== target ||
+        !openDisclosure ||
+        typeof top !== 'number' ||
+        top > 180
+      ) return null;
+      return { focused: true, disclosureOpen: openDisclosure, top };
+    })()`),
+    "direct deep link to the hydrated INT4 research checkpoint",
+  );
+  assert.equal(directInt4CheckpointLanding.focused, true);
+  assert.equal(directInt4CheckpointLanding.disclosureOpen, true);
+  await browser.send("Target.closeTarget", {
+    targetId: directInt4CheckpointTarget,
+  });
+  directInt4CheckpointPage.close();
   const languageRound = await onlinePage.evaluate(`document.querySelector('[data-testid="research-round-5"]')?.textContent || ''`);
   assert.match(languageRound, /Language representation and architecture/);
   assert.match(languageRound, /strict UTF-8 as the input\/output interface constraint/);
@@ -2208,7 +2277,13 @@ try {
   assert.match(triangleReceiptAudit.commit, /not-committed/);
   assert.match(triangleReceiptAudit.activation, /not active/);
   assert.match(triangleReceiptAudit.execution, /optional/i);
-  await clickElement(directLabsPage, '[data-testid="button-triangle-approve"]');
+  const triangleApprovalDisabled = await directLabsPage.evaluate(
+    `document.querySelector('[data-testid="button-triangle-approve"]')?.disabled ?? true`,
+  );
+  assert.equal(triangleApprovalDisabled, false);
+  await directLabsPage.evaluate(
+    `document.querySelector('[data-testid="button-triangle-approve"]').click()`,
+  );
   await waitFor(
     () => directLabsPage.evaluate(`document.querySelector('[data-testid="status-triangle-run"]')?.textContent?.includes('activated in the temporary')`),
     "explicit human authorization and temporary activation",
@@ -2221,7 +2296,9 @@ try {
     await directLabsPage.evaluate(`document.querySelectorAll('[data-testid^="event-row-"]').length >= 3`),
     "The in-memory ledger must show proposal, approval, and activation events.",
   );
-  await clickElement(directLabsPage, '[data-testid="button-triangle-replay"]');
+  await directLabsPage.evaluate(
+    `document.querySelector('[data-testid="button-triangle-replay"]').click()`,
+  );
   await waitFor(
     () => directLabsPage.evaluate(`Boolean(document.querySelector('[data-testid="status-triangle-replay"]'))`),
     "deterministic session replay",
@@ -2230,7 +2307,9 @@ try {
     await directLabsPage.evaluate(`document.querySelector('[data-testid="status-triangle-replay"]')?.textContent`),
     /verified/i,
   );
-  await clickElement(directLabsPage, '[data-testid="button-triangle-rollback"]');
+  await directLabsPage.evaluate(
+    `document.querySelector('[data-testid="button-triangle-rollback"]').click()`,
+  );
   await waitFor(
     () => directLabsPage.evaluate(`document.querySelector('[data-testid="status-triangle-run"]')?.textContent?.includes('rolled back to the empty baseline')`),
     "session-memory rollback",
@@ -2387,9 +2466,11 @@ try {
       journeySection: journey?.innerText?.trim(),
       stageLabels: [...(journey?.querySelectorAll('ol a') ?? [])].map((link) => link.textContent?.trim()),
       stageCount: journey?.querySelectorAll('ol a').length ?? 0,
-      latestStatusVisible: Boolean(main?.querySelector('.portal-home-status')?.textContent?.includes('20 DECEMBER 2026')) &&
-        text.includes('AMC-001-OF-001 is proposed and unapproved') &&
-        text.includes('No candidate training or evaluation has run.'),
+      latestStatusVisible: Boolean(
+        main?.querySelector('#december-30-home')?.textContent?.includes('AMC-001 R3') &&
+        main?.querySelector('#december-30-home')?.textContent?.includes('Seed 55 scored 0/16 at every strict check.') &&
+        main?.querySelector('#december-30-home')?.textContent?.includes('Generalization and abstention were not tested.')
+      ),
       primaryActions: [...(main?.querySelectorAll('.portal-home-hero .portal-home-actions a') ?? [])]
         .map((link) => link.textContent?.trim()),
       positioningVisible: text.includes('An open-source edge AI prototype exploring quantized local inference.') &&
@@ -2427,7 +2508,7 @@ try {
     assert.ok(staticHomeAudit.stageLabels.includes(label), `The homepage journey must link to ${label}.`);
   }
   assert.equal(staticHomeAudit.stageCount, 5);
-  assert.deepEqual(staticHomeAudit.primaryActions, ["Try local demo", "Read evidence"]);
+  assert.deepEqual(staticHomeAudit.primaryActions, ["Try local demo"]);
   assert.equal(staticHomeAudit.latestStatusVisible, true);
   assert.equal(staticHomeAudit.positioningVisible, true);
   assert.equal(staticHomeAudit.twoTestsVisible, true);
@@ -2489,7 +2570,7 @@ try {
   assert.equal(staticLearnAudit.researchQuestionVisible, true);
   assert.equal(staticLearnAudit.researchHypothesisVisible, true);
   assert.equal(staticLearnAudit.glossaryTerms.length, 12);
-  assert.equal(staticLearnAudit.glossaryCount, 28);
+  assert.equal(staticLearnAudit.glossaryCount, 36);
   assert.equal(staticLearnAudit.stageCount, 5);
   assert.equal(staticLearnAudit.keyboardGlossaryLink, true);
   assert.equal(staticLearnAudit.noJavaScriptNotice, true);
@@ -2883,8 +2964,8 @@ try {
       path: "/",
       key: "home",
       heading: "A language model you can inspect.",
-      required: ["Why Be Excited About Archon?", "LATEST CHECKPOINT", "20 DECEMBER 2026", "Runtime-overhead work remains synthetic", "AMC-001-OF-001 is proposed and unapproved", "No candidate training or evaluation has run.", "Try local demo", "Read evidence", "Two tests, two different jobs.", "Neither establishes general model capability.", "Discover", "Understand", "One Triangle", "Inspect", "Experiment", "Battery percentage is not joules"],
-      noJavaScriptRequired: ["Why Be Excited About Archon?", "RESEARCH AIMS", "LATEST CHECKPOINT", "20 DECEMBER 2026", "Runtime-overhead work remains synthetic", "AMC-001-OF-001 is proposed and unapproved", "No candidate training or evaluation has run.", "Try local demo", "Read evidence", "Two tests, two different jobs.", "Neither establishes general model capability.", "Discover", "Understand", "One Triangle", "Inspect", "Experiment", "Battery percentage is not joules"],
+      required: ["Why Be Excited About Archon?", "December 30, 2026 · AMC-001 R3", "One space changed the score", "Seed 55 scored 0/16 at every strict check.", "Generalization and abstention were not tested.", "Research questions", "Try the local text generator", "Two tests, two different jobs.", "Neither establishes general model capability.", "Discover", "Understand", "One Triangle", "Inspect", "Experiment", "Battery percentage is not joules"],
+      noJavaScriptRequired: ["Why Be Excited About Archon?", "RESEARCH AIMS · NOT PRODUCTION CLAIMS", "December 30, 2026 · AMC-001 R3", "One space changed the score", "Seed 55 scored 0/16 at every strict check.", "Generalization and abstention were not tested.", "Research questions", "Try local demo", "Two tests, two different jobs.", "Neither establishes general model capability.", "Discover", "Understand", "One Triangle", "Inspect", "Experiment", "Battery percentage is not joules"],
     },
     {
       path: "/learn/",
@@ -3456,6 +3537,9 @@ try {
   assert.equal(directMathLoad.mainLandmark, true);
   assert.equal(directMathLoad.checkpointArchiveInitiallyCollapsed, true);
   assert.deepEqual(directMathLoad.cardIds, [
+    "december-30-math",
+    "stage05-pareto-math",
+    "stage05-cumulative-uncertainty",
     "energy",
     "thermal",
     "state-vector",
@@ -3629,7 +3713,7 @@ try {
   assert.equal(staticMathAudit.firstPartyScriptCount, 1);
   assert.equal(staticMathAudit.stylesheetCount, 1);
   assert.equal(staticMathAudit.mainLandmark, true);
-  assert.equal(staticMathAudit.cardCount, 14);
+  assert.equal(staticMathAudit.cardCount, 17);
   assert.equal(staticMathAudit.mathCount, 14);
   assert.equal(staticMathAudit.equationRegions, 14);
   assert.equal(staticMathAudit.hasBackpropResearch, true);

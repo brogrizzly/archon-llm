@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import copy from "@/content/int4-research-copy.json";
 
 function formatRawBytes(parameterCount: number, bitsPerParameter: number) {
@@ -11,14 +11,36 @@ function toHexNibble(value: number) {
 }
 
 export function Int4ResearchExplainer() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [high, setHigh] = useState(copy.packingDefaultHigh);
   const [low, setLow] = useState(copy.packingDefaultLow);
   const packedByte = (high << 4) | low;
   const byteHex = packedByte.toString(16).toUpperCase().padStart(2, "0");
   const byteBits = packedByte.toString(2).padStart(8, "0");
 
+  useEffect(() => {
+    if (!window.location.hash) return;
+    let targetId: string;
+    try {
+      targetId = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return;
+    }
+    const target = document.getElementById(targetId);
+    if (!target || !sectionRef.current?.contains(target)) return;
+
+    for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
+    }
+    window.requestAnimationFrame(() => {
+      target.scrollIntoView({ block: "start", behavior: "auto" });
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+    });
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       id="int4-research-checkpoint"
       tabIndex={-1}
       className="mx-auto max-w-[1120px] scroll-mt-24 px-5 pb-8 md:px-12"

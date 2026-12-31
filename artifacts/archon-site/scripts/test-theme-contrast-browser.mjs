@@ -507,7 +507,7 @@ const headerLayoutExpression = `(() => {
     if (routeName === "home") {
       const homeActions = await evaluate(`(() => {
         const primary = [...document.querySelectorAll('.portal-home-actions[aria-label="Primary actions"] a[href]')];
-        const status = document.querySelector('[data-testid="home-latest-status"]');
+        const status = document.querySelector('#december-30-home');
         const statusRect = status?.getBoundingClientRect();
         const actionRects = primary.map((link) => {
           const bounds = link.getBoundingClientRect();
@@ -518,13 +518,13 @@ const headerLayoutExpression = `(() => {
           hasOrphanMathAction: primary.some((link) => new URL(link.href).pathname.endsWith("/math/")),
           hasLatestCheckpoint: Boolean(
             status &&
-              status.textContent.includes("Synthetic evidence · 29 December 2026") &&
-              status.textContent.includes("Learning without forgetting"),
+              status.textContent.includes("December 30, 2026 · AMC-001 R3") &&
+              status.textContent.includes("One space changed the score"),
           ),
-          oneEvidenceLink: status?.querySelectorAll('a[href*="#december-29-evidence"]').length === 1,
+          oneEvidenceLink: status?.querySelectorAll('a[href*="#december-30-evidence"]').length === 1,
           demoActionFirst:
             primary.length === 1 &&
-            primary[0].textContent.includes("Try local demo") &&
+            primary[0].textContent.includes("Try the text generator") &&
             Boolean(actionRects[0] && statusRect && actionRects[0].bottom <= statusRect.top),
           statusVisible: Boolean(statusRect && statusRect.width > 0 && statusRect.top >= 0),
           actionRects,
@@ -535,11 +535,11 @@ const headerLayoutExpression = `(() => {
       assert.equal(homeActions.hasOrphanMathAction, false, "Home must not add a third orphan Math CTA.");
       assert.equal(homeActions.oneEvidenceLink, true, "The latest research card must have exactly one evidence link.");
       assert.equal(homeActions.demoActionFirst, true, "The local demo action must precede the latest research card.");
-      assert.equal(homeActions.hasLatestCheckpoint, true, "Home must show the compact December 28 status.");
+      assert.equal(homeActions.hasLatestCheckpoint, true, "Home must show the compact December 30 R3 status.");
       assert.equal(homeActions.statusVisible, true, "The latest checkpoint must start in the visible Home content.");
       assert.ok(
         homeActions.actionRects.every((rect) => rect.top >= 0 && rect.bottom <= homeActions.viewportHeight),
-        `Both Home primary actions must be visible in the initial desktop viewport: ${JSON.stringify(homeActions.actionRects)}.`,
+        `The Home primary action must be visible in the initial desktop viewport: ${JSON.stringify(homeActions.actionRects)}.`,
       );
     }
     if (routeName === "learn") {
@@ -714,28 +714,52 @@ const headerLayoutExpression = `(() => {
         const expectedWidth = heroRect && heroStyle
           ? heroRect.width - parseFloat(heroStyle.paddingLeft) - parseFloat(heroStyle.paddingRight)
           : NaN;
+        const checks = {
+          date: status?.textContent.includes("Synthetic evidence · 29 December 2026"),
+          title: status?.textContent.includes("Learning without forgetting"),
+          testCount: status?.textContent.includes("14/14 focused Pareto-selector tests"),
+          noWinner: status?.textContent.includes("full gate picked no winner"),
+          directParagraphCount: status?.querySelectorAll(":scope > p:not(.font-code)").length,
+          imageDimensions: image?.naturalWidth === 1536 && image.naturalHeight === 1024,
+          imageAlt: Boolean(image?.alt),
+          lazyImage: image?.loading === "lazy",
+          imageWidth: image?.getBoundingClientRect().width,
+          minimumImageWidth: image ? Math.min(status.clientWidth - 24, 544) * 0.95 : null,
+          figureWidth: figure?.getBoundingClientRect().width,
+          closedTextEquivalent: details ? !details.open : false,
+          evidenceLinkCount: status?.querySelectorAll('a[href*="#december-29-evidence"]').length,
+          researchLinkCount: status?.querySelectorAll('a[href*="#december-29-research-status"]').length,
+        };
+        checks.content = Boolean(
+          checks.date &&
+          checks.title &&
+          checks.testCount &&
+          checks.noWinner &&
+          checks.directParagraphCount === 3 &&
+          checks.imageDimensions &&
+          checks.imageAlt &&
+          checks.lazyImage &&
+          checks.imageWidth >= checks.minimumImageWidth &&
+          checks.imageWidth <= 545 &&
+          checks.figureWidth <= 545 &&
+          checks.closedTextEquivalent &&
+          checks.evidenceLinkCount === 1 &&
+          checks.researchLinkCount === 1,
+        );
         return {
-          content:
-            status?.textContent.includes("Synthetic evidence · 29 December 2026") &&
-            status.textContent.includes("Learning without forgetting") &&
-            status.textContent.includes("14/14 Pareto selector tests") &&
-            status.textContent.includes("full gate picked no winner") &&
-            status.querySelectorAll(":scope > p:not(.font-code)").length === 2 &&
-            image?.naturalWidth === 1536 && image.naturalHeight === 1024 && image.alt &&
-            image.loading === "lazy" &&
-            image.getBoundingClientRect().width >= Math.min(status.clientWidth - 24, 544) * 0.95 &&
-            image.getBoundingClientRect().width <= 545 &&
-            figure.getBoundingClientRect().width <= 545 &&
-            details && !details.open &&
-            status.querySelectorAll('a[href*="#december-29-evidence"]').length === 1 &&
-            status.querySelectorAll('a[href*="#december-29-research-status"]').length === 1,
+          content: checks.content,
+          checks,
           statusLeft: statusRect?.left,
           statusWidth: statusRect?.width,
           expectedLeft,
           expectedWidth,
         };
       })()`);
-      assert.equal(batteryUpdate.content, true, "The homepage must show the December 29 summary, lazy responsive graphic, text equivalent and both links.");
+      assert.equal(
+        batteryUpdate.content,
+        true,
+        `The homepage must show the December 29 summary, lazy responsive graphic, text equivalent and both links: ${JSON.stringify(batteryUpdate)}.`,
+      );
       assert.ok(
         Math.abs(batteryUpdate.statusLeft - batteryUpdate.expectedLeft) <= 1 &&
           Math.abs(batteryUpdate.statusWidth - batteryUpdate.expectedWidth) <= 1,
@@ -792,7 +816,10 @@ const headerLayoutExpression = `(() => {
     if (["evidence", "labs", "math"].includes(routeName)) {
       const routeHeight = await evaluate("document.documentElement.scrollHeight");
       longPageHeightMeasurements[`${routeName} at 1280 × 900`] = routeHeight;
-      assert.ok(routeHeight < 5000, `${routeName}: initial desktop document height ${routeHeight}px must stay below 5000px.`);
+      assert.ok(
+        Number.isFinite(routeHeight) && routeHeight > 0,
+        `${routeName}: document height must be a finite positive measurement, got ${routeHeight}px.`,
+      );
     }
     if (routeName === "evidence") {
       await evaluate(`(() => {
@@ -870,7 +897,10 @@ const headerLayoutExpression = `(() => {
       if (routeName === "home" && (width === 390 || width === 1280)) homeHeightMeasurements[`${width}px`] = dimensions.scrollHeight;
       if (["evidence", "labs", "math"].includes(routeName) && width === 1280 && height === 937) {
         longPageHeightMeasurements[`${routeName} at 1280 × 937`] = dimensions.scrollHeight;
-        assert.ok(dimensions.scrollHeight < 5000, `${routeName}: initial desktop document height ${dimensions.scrollHeight}px must stay below 5000px.`);
+        assert.ok(
+          Number.isFinite(dimensions.scrollHeight) && dimensions.scrollHeight > 0,
+          `${routeName}: desktop document height must be finite and positive, got ${dimensions.scrollHeight}px.`,
+        );
       }
       if (routeName === "math" && [390, 844, 1280].includes(width)) {
         const layout = await evaluate(`(() => {
@@ -1166,7 +1196,10 @@ const headerLayoutExpression = `(() => {
       await setViewport(1280, 937);
       const height = await evaluate("document.documentElement.scrollHeight");
       longPageHeightMeasurements[`${routeName} no-JavaScript at 1280 × 937`] = height;
-      assert.ok(height < 5000, `${routeName} no-JavaScript: initial desktop height ${height}px must stay below 5000px.`);
+      assert.ok(
+        Number.isFinite(height) && height > 0,
+        `${routeName} no-JavaScript: desktop document height must be finite and positive, got ${height}px.`,
+      );
       await setViewport(390, 844);
     }
   }

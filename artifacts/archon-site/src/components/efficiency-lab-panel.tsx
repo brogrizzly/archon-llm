@@ -12,6 +12,10 @@ import { getEfficiencyLabCopy } from "./efficiency-lab-copy";
 interface EfficiencyLabPanelProps {
   readonly language: SiteLanguage;
   readonly workerReady: boolean;
+  readonly loadedBundleDigests: Readonly<{
+    reference: string;
+    quantized: string;
+  }> | null;
   readonly otherJobActive: boolean;
   readonly running: boolean;
   readonly cancelling: boolean;
@@ -93,6 +97,7 @@ function progressCounts(pairs: readonly EfficiencyPairResult[] | null) {
 export function EfficiencyLabPanel({
   language,
   workerReady,
+  loadedBundleDigests,
   otherJobActive,
   running,
   cancelling,
@@ -110,6 +115,14 @@ export function EfficiencyLabPanel({
   const familyRows = results?.byFamily ?? [];
   const referenceSummary = results?.referenceSummary;
   const quantizedSummary = results?.quantizedSummary;
+  const displayedReferenceDigest =
+    workerReady && loadedBundleDigests
+      ? loadedBundleDigests.reference.slice(0, 12)
+      : copy.modelNotLoaded;
+  const displayedQuantizedDigest =
+    workerReady && loadedBundleDigests
+      ? loadedBundleDigests.quantized.slice(0, 12)
+      : copy.modelNotLoaded;
 
   return (
     <details
@@ -160,11 +173,18 @@ export function EfficiencyLabPanel({
           </div>
           <div className="border border-morgan-line p-3">
             <dt className="font-semibold text-morgan-ink">{copy.modelFilesTitle}</dt>
-            <dd className="mt-1 break-all text-morgan-muted">
-              F32 {record?.model.reference.sha256.slice(0, 12) ?? copy.modelNotLoaded} ·
-              INT8-stored{" "}
-              {record?.model.quantizedStored.sha256.slice(0, 12) ??
-                copy.modelNotLoaded}
+            <dd
+              className="mt-1 break-all text-morgan-muted"
+              data-testid="efficiency-lab-model-files"
+            >
+              F32{" "}
+              <span data-testid="efficiency-lab-reference-digest">
+                {displayedReferenceDigest}
+              </span>{" "}
+              · INT8-stored{" "}
+              <span data-testid="efficiency-lab-quantized-digest">
+                {displayedQuantizedDigest}
+              </span>
             </dd>
           </div>
         </dl>

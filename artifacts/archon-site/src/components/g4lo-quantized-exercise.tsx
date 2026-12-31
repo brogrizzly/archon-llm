@@ -625,6 +625,10 @@ export function G4loQuantizedExercise({
   const [vertical, setVertical] = useState("4");
   const selectedFilesRef = useRef({ referenceFile, quantizedFile });
   const [workerReady, setWorkerReady] = useState(false);
+  const [loadedBundleDigests, setLoadedBundleDigests] = useState<{
+    reference: string;
+    quantized: string;
+  } | null>(null);
   const [busy, setBusyState] = useState(false);
   const [benchmarkRunning, setBenchmarkRunningState] = useState(false);
   const busyRef = useRef(false);
@@ -1222,6 +1226,7 @@ export function G4loQuantizedExercise({
       workerRef.current.terminate();
       workerRef.current = null;
       verifiedRuntimeIdentityRef.current = null;
+      setLoadedBundleDigests(null);
       setWorkerReady(false);
       setBusy(false);
       setComparison(null);
@@ -1298,6 +1303,7 @@ export function G4loQuantizedExercise({
     workerRef.current?.terminate();
     workerRef.current = null;
     verifiedRuntimeIdentityRef.current = null;
+    setLoadedBundleDigests(null);
     setWorkerReady(false);
     setBusy(false);
     setComparison(null);
@@ -1660,6 +1666,7 @@ export function G4loQuantizedExercise({
     workerRef.current?.terminate();
     workerRef.current = null;
     verifiedRuntimeIdentityRef.current = null;
+    setLoadedBundleDigests(null);
     setWorkerReady(false);
     const result = summarizeEfficiencyPairs(
       active.progress,
@@ -1786,6 +1793,8 @@ export function G4loQuantizedExercise({
     rejectPendingTriangleRequest("The shared model worker was replaced before the triangle comparison finished.");
     workerRef.current?.terminate();
     workerInitializationStartedAtRef.current = performance.now();
+    setLoadedBundleDigests(null);
+    setWorkerReady(false);
     const worker = new Worker(
       new URL("../workers/public-bpe-comparison-worker.ts", import.meta.url),
       { type: "module" },
@@ -1817,6 +1826,10 @@ export function G4loQuantizedExercise({
           weightStorage: "experimental-rowwise-int8",
           computation: "dequantized-floating-point",
         };
+        setLoadedBundleDigests({
+          reference: message.referenceDigest,
+          quantized: message.quantizedDigest,
+        });
         setWorkerReady(true);
         setBusy(false);
         setStatus(
@@ -2181,7 +2194,10 @@ export function G4loQuantizedExercise({
         setBusy(false);
         setBenchmarkRunning(false);
         setBenchmarkProgress(null);
-        if (message.phase === "load") setWorkerReady(false);
+        if (message.phase === "load") {
+          setLoadedBundleDigests(null);
+          setWorkerReady(false);
+        }
         setError(message.message);
         setBenchmarkError(message.message);
         setStatus(null);
@@ -2215,6 +2231,7 @@ export function G4loQuantizedExercise({
         "The local worker stopped unexpectedly. The prompt remains in the input.",
         copy.unexpectedWorker,
       );
+      setLoadedBundleDigests(null);
       setWorkerReady(false);
       setBusy(false);
       setBenchmarkRunning(false);
@@ -2228,6 +2245,7 @@ export function G4loQuantizedExercise({
     modelLoadSourceRef.current = "file-selected";
     bundleLoadProfilesRef.current = null;
     setBusy(true);
+    setLoadedBundleDigests(null);
     setWorkerReady(false);
     verifiedRuntimeIdentityRef.current = null;
     setComparison(null);
@@ -2270,6 +2288,8 @@ export function G4loQuantizedExercise({
     } catch (cause) {
       worker?.terminate();
       if (workerRef.current === worker) workerRef.current = null;
+      setLoadedBundleDigests(null);
+      setWorkerReady(false);
       setBusy(false);
       setError(
         cause instanceof Error
@@ -2322,6 +2342,7 @@ export function G4loQuantizedExercise({
       workerRef.current?.terminate();
       workerRef.current = null;
       modelLoadStartedAtRef.current = null;
+      setLoadedBundleDigests(null);
       setWorkerReady(false);
       setBusy(false);
       setComparison(null);
@@ -2563,6 +2584,7 @@ export function G4loQuantizedExercise({
         currentWorker.terminate();
         if (workerRef.current === currentWorker) workerRef.current = null;
         verifiedRuntimeIdentityRef.current = null;
+        setLoadedBundleDigests(null);
         setWorkerReady(false);
         finishActiveChat(
           "worker_error",
@@ -3658,6 +3680,7 @@ export function G4loQuantizedExercise({
     <EfficiencyLabPanel
       language={languageOverride ?? language}
       workerReady={workerReady}
+      loadedBundleDigests={loadedBundleDigests}
       otherJobActive={
         Boolean(busy && !efficiencyRunning) ||
         Boolean(runtimeTransitionBusy) ||

@@ -185,6 +185,7 @@ export function LearnJourney({
   const [parameterCount, setParameterCount] = useState<number>(weightCalculator.parameterCount);
   const [simulationSteps, setSimulationSteps] = useState<string[]>([]);
   const [requestedGlossaryTerm, setRequestedGlossaryTerm] = useState<string | null>(null);
+  const [glossaryNavigationRevision, setGlossaryNavigationRevision] = useState(0);
   const [speechAvailable, setSpeechAvailable] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const lastHandledJourneyHash = useRef(
@@ -268,19 +269,13 @@ export function LearnJourney({
 
   useEffect(() => {
     if (!glossaryOpen || !requestedGlossaryTerm) return;
-    const focusBeforeGlossaryTarget = document.activeElement;
     const frame = requestAnimationFrame(() => {
-      const focusHasNotMoved =
-        document.activeElement === focusBeforeGlossaryTarget &&
-        (focusBeforeGlossaryTarget === document.body ||
-          focusBeforeGlossaryTarget === document.documentElement);
-      if (!focusHasNotMoved) return;
       const target = document.getElementById(`lj-term-${requestedGlossaryTerm}`);
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: "center" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [glossaryOpen, requestedGlossaryTerm]);
+  }, [glossaryNavigationRevision, glossaryOpen, requestedGlossaryTerm]);
 
   const stopSpeech = () => {
     if (speechAvailable) window.speechSynthesis.cancel();
@@ -495,6 +490,7 @@ export function LearnJourney({
                             event.preventDefault();
                             setRequestedGlossaryTerm(id);
                             setGlossaryOpen(true);
+                            setGlossaryNavigationRevision((revision) => revision + 1);
                           }}
                         >
                           {entry.term}
@@ -562,6 +558,7 @@ export function LearnJourney({
                   const firstTerm = currentLesson.glossaryTerms[0];
                   setRequestedGlossaryTerm(firstTerm ?? null);
                   setGlossaryOpen(true);
+                  setGlossaryNavigationRevision((revision) => revision + 1);
                 }}
               >
                 {copy.glossaryButton}

@@ -67,7 +67,11 @@ export function ResearchBibliographySection({ copy, language }: Props) {
   }, copy.bibliographyTitle),
   h("p", { className: "mt-2 max-w-4xl leading-7", style: mutedStyle }, copy.bibliographyIntro),
   h("p", { className: "mt-2 max-w-4xl text-sm leading-6", style: mutedStyle }, copy.bibliographyLanguageNote),
-  h("p", { className: "mt-2 max-w-4xl text-sm leading-6", style: mutedStyle, lang: "en" },
+  h("p", {
+    className: "mt-2 max-w-4xl text-sm leading-6 break-words",
+    style: { ...mutedStyle, overflowWrap: "anywhere" },
+    lang: "en",
+  },
     "Source list pinned to 30 December 2026: GitHub commit ",
     h("a", {
       className: "font-semibold underline underline-offset-4",
