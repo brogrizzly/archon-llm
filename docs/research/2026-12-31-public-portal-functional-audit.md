@@ -6,10 +6,13 @@ This was a website-only functional review on the existing Archon LLM workspace.
 It changed no model weights, training registrations, fixtures, manifests,
 authorization, private sources, or production deployment. The review ran on the
 separate local branch `site/2026-12-31-functional-audit`, based on workspace
-commit `831237e0d5fbe40dd1929f7bf38481daaa9a0a49`.
+commit `831237e0d5fbe40dd1929f7bf38481daaa9a0a49`. The portal code checkpoint is
+`4b695552433c5d8d0dc031c07069429973feafbf`; its clean preview build reported
+`4b695552433c-clean` at `2026-12-31T15:38:31.525Z`. The audit record and
+browser-test synchronization checks were subsequently updated in a follow-up
+commit; no portal source changed after that preview build.
 
-The built preview reported `831237e0d5fb-dirty` at
-`2026-12-31T15:14:00.415Z`. Production was checked independently at
+Production was checked independently at
 `https://archon-llm.replit.app/build-info.json`: it remained
 `b7c67260ca9d3665c92981e865cc2f6b30274711`, identity
 `b7c67260ca9d-clean`, built `2026-12-30T22:23:02.706Z`. The production routes
@@ -97,16 +100,42 @@ The old browser test's fixed 5,000px ceiling rejected the page's intended
 research content, so that arbitrary ceiling was replaced with a finite-height
 check; overflow, headings, focus, and navigation checks remain active.
 
-The PWA test used only the existing fixed public model assets and browser-local
-flows. It verified the home generator and local chat, explicit saved-weight
-verification, offline relaunch, Efficiency Lab cancellation, and benchmark
-history/export/recovery paths. The offline Efficiency Lab completed its planned
-15 pairs: strict complete correctness was 0/15 for each bundle, EOS was 3/15
-for each, and raw completion text agreed in 15/15 pairs. Agreement is not
-correctness. The offline run made zero inference network requests; the service
-worker did not automatically cache model weights. A separately saved and
-verified pair worked offline. No raw completion text was included in this
-report.
+The final PWA test passed against the clean preview build using only the existing
+fixed public model assets and browser-local flows. It verified the home
+generator and local chat, explicit saved-weight verification, offline relaunch,
+Efficiency Lab cancellation, and benchmark history/export/recovery paths. The
+offline Efficiency Lab completed its planned 15 pairs: strict complete
+correctness was 0/15 for each bundle, EOS was 3/15 for each, and raw completion
+text agreed in 15/15 pairs. Agreement is not correctness. The offline run made
+zero inference network requests; the service worker did not automatically cache
+model weights. A separately saved and verified pair worked offline. No raw
+completion text was included in this report.
+
+Benchmark Lab ran the Validation mode's three fixed pairs and exercised the
+Endurance mode with its 100-run option selected, then paused, resumed, and
+stopped after three saved records. Recovery checks covered loaded history,
+corrupt saved-weight rejection, offline reload, and worker rollback. Quick and
+Comparison modes were not separately run as Benchmark Lab presets; local
+comparison was instead exercised through the One Triangle fixture and the
+15-pair Efficiency Lab. Device-stress mode was not started. It has a 20-run
+minimum and requires sustained repeated inference; no physical-device stress or
+hardware-sensor claim was made.
+
+The local chat test exercised a prompt that exceeded the model's 64-token
+context while remaining inside the UTF-8 byte cap, then confirmed the draft was
+preserved and clear removed page-memory content. An empty-send attempt and a
+prompt beyond the 512-byte input cap were not tested in this pass. D001 exported
+an empty/unknown measurement record only; it did not validate or measure actual
+device observations.
+
+Three earlier post-build PWA attempts exposed timing assumptions in the test
+harness, not website failures: one asserted React's `aria-pressed` state before
+the update had rendered; another used pointer activation for a learning stage
+immediately after history navigation; and a third expected to observe a
+transient loading label after a short model comparison had already completed.
+The harness now waits for the rendered selection, activates that next learning
+stage by keyboard, and accepts either the running state or the completed
+comparison record. The final full PWA pass verified those paths.
 
 The browser suite also checked the zero-denominator Math cases, Amdahl defaults,
 D001 empty/unknown notebook export, ragged-versus-dense CPU scalar parity,
@@ -123,10 +152,14 @@ ran on the existing public bundles; the interface correctly reported no
 pipeline compilation, GPU dispatch, parity result, or accuracy score. This is
 not evidence of GPU execution, speedup, device support, or energy efficiency.
 The headless Chromium process printed environment D-Bus/shared-image warnings;
-the tested page-level console/error collectors were empty.
+it also printed browser-internal timing and unavailable on-device-model-service
+warnings during the final PWA run. These were not page JavaScript exceptions;
+the tested page-level error collectors were empty.
 
 The infographic, public bundles, frozen research artifacts, and R3 evidence
 were not modified. No AMC-001 training or held-out evaluation occurred. Existing
-public BPE inference ran only inside the bounded browser smoke checks. There was
-no physical-device test, real microphone permission, energy measurement, push,
-merge, or deployment.
+public BPE inference ran only inside the bounded browser smoke checks. The
+rebuilt offline ZIP was 1,702,154 bytes, SHA-256
+`90fd617892589fde1bee4c5f7c0c7e01c14d91fd566a2ea3d38e1d836fec8944`; its
+integrity check passed for 29 files. There was no physical-device test, real
+microphone permission, energy measurement, push, merge, or deployment.

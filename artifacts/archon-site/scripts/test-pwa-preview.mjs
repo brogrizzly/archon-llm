@@ -407,10 +407,18 @@ async function loadComparisonFromModels(page) {
           `(() => {
             const button = document.querySelector('[data-testid="button-g4lo-compare"]');
             const status = document.querySelector('[data-testid="g4lo-model-status-message"]')?.innerText || '';
-            return button?.disabled === true && status.includes('Running one short');
+            const running = button?.disabled === true && status.includes('Running one short');
+            const alreadyFinished = button?.disabled === false &&
+              status.includes('Both local model runs finished') &&
+              Boolean(
+                document.querySelector('[data-testid="output-f32-reference"]') &&
+                document.querySelector('[data-testid="output-int8-experimental"]') &&
+                document.querySelector('[data-testid="geometry-reference-result"]'),
+              );
+            return running || alreadyFinished;
           })()`,
         ),
-      "new model comparison entered its running state",
+      "new model comparison started or completed",
       15_000,
       10,
     );
@@ -1333,10 +1341,11 @@ try {
     () => learnJourneyPage.evaluate(`location.hash === '#journey-understand' && document.querySelector('[data-testid="journey-stage-understand"]')?.getAttribute('aria-current') === 'step'`),
     "journey forward navigation restores the selected stage",
   );
-  await clickElement(learnJourneyPage, '[data-testid="journey-stage-experiment"]');
+  await learnJourneyPage.evaluate(`document.querySelector('[data-testid="journey-stage-experiment"]')?.focus()`);
+  await press(learnJourneyPage, "Enter");
   await waitFor(
     () => learnJourneyPage.evaluate(`Boolean(document.querySelector('[data-testid="journey-stage-experiment"]')?.getAttribute('aria-current') === 'step' && document.querySelector('#lj-triangle-fixture-heading'))`),
-    "One Triangle worked fixture",
+    "keyboard activation opens One Triangle worked fixture",
   );
   const triangleStageAudit = await learnJourneyPage.evaluate(`(() => ({
     heading: document.querySelector('#lj-triangle-fixture-heading')?.textContent,
@@ -1491,6 +1500,10 @@ try {
   assert.deepEqual(launchStageAudit.choices, ["mat 55%", "floor 25%", "chair 15%", "moon 5%"]);
   assert.deepEqual(launchStageAudit.storage, ["8 GB", "4 GB", "2 GB", "1 GB"]);
   await clickElement(learnJourneyPage, '.lj-choice');
+  await waitFor(
+    () => learnJourneyPage.evaluate(`document.querySelector('.lj-choice')?.getAttribute('aria-pressed') === 'true'`),
+    "next-word choice state update",
+  );
   assert.equal(
     await learnJourneyPage.evaluate(`document.querySelector('.lj-choice')?.getAttribute('aria-pressed')`),
     "true",
