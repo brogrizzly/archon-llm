@@ -86,7 +86,6 @@ const retrySourceChecks = (() => {
     "artifacts/archon-site/public",
     "artifacts/archon-site/package.json",
     "artifacts/archon-site/vite.config.ts",
-    "artifacts/archon-site/scripts/test-*.mjs",
   ]);
   if (!Array.isArray(retrySourceResults.suiteResults) || !retrySourceResults.gates?.typecheck) {
     throw new Error("Retry source is not a complete acceptance result.");
