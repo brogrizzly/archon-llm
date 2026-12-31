@@ -106,7 +106,10 @@ try {
     const landed = await evaluate(`({
       question: document.querySelector("#research-questions [data-testid='research-thesis-question']")?.textContent.trim(),
       sectionCount: document.querySelectorAll("#research-questions").length,
-      bibliographyHref: document.querySelector("#research-questions [data-testid='research-bibliography-link']")?.getAttribute("href"),
+      bibliographyHref: (() => {
+        const href = document.querySelector("#research-questions [data-testid='research-bibliography-link']")?.getAttribute("href");
+        return href ? new URL(href, location.href).pathname + new URL(href, location.href).hash : null;
+      })(),
       bibliographyCount: document.querySelectorAll("#bibliography").length,
       navLabel: document.querySelector("header nav[aria-label]")?.getAttribute("aria-label"),
       width: document.documentElement.clientWidth,
@@ -117,9 +120,9 @@ try {
     assert.equal(landed.bibliographyHref, "/evidence/#bibliography", `${width}px Research questions link directly to the bibliography`);
     assert.equal(landed.bibliographyCount, 1, `${width}px Evidence has one canonical bibliography`);
     assert.ok(landed.navLabel, `${width}px accessible navigation has a name`);
-    assert.ok(landed.scrollWidth <= landed.width + 1, `${width}px Evidence route has no horizontal overflow`);
+    assert.ok(landed.scrollWidth <= landed.width + 1, `${width}px Evidence route has no horizontal overflow (${landed.scrollWidth}px page / ${landed.width}px viewport)`);
     await evaluate(`document.querySelector("#research-questions [data-testid='research-bibliography-link']")?.click()`);
-    await waitFor(() => evaluate(`location.hash === "#bibliography" && Boolean(document.querySelector("#bibliography [data-testid='research-bibliography']"))`), `${width}px bibliography anchor`);
+    await waitFor(() => evaluate(`location.hash === "#bibliography" && Boolean(document.querySelector("#bibliography[data-testid='research-bibliography']"))`), `${width}px bibliography anchor`);
     await evaluate(`document.querySelectorAll("#bibliography details").forEach((details) => { details.open = true; })`);
     const bibliographyLayout = await evaluate(`({
       title: document.querySelector("#research-bibliography-title")?.textContent.trim(),
@@ -196,7 +199,7 @@ try {
     assert.equal(mathReferenceHref, "../evidence/#bibliography", `${width}px static Math link targets the bibliography`);
     await navigate("/evidence/", "bibliography");
     assert.equal(
-      await evaluate(`Boolean(document.querySelector("#bibliography [data-testid='research-bibliography']"))`),
+      await evaluate(`Boolean(document.querySelector("#bibliography[data-testid='research-bibliography']"))`),
       true,
       `${width}px no-JavaScript Math reference target resolves`,
     );
