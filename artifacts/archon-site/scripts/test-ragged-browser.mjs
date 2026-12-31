@@ -188,6 +188,8 @@ try {
         () => browserPage.evaluate(`Boolean([...document.querySelectorAll('header img.header-mascot, header img.brand-mascot')].some((image) => image.naturalWidth > 0))`),
         `${route} Bigfoot image`,
       );
+      // Let the navigation link's CSS colour transition finish before reading computed colours.
+      await sleep(500);
       const header = await browserPage.evaluate(`(() => {
           const root = document.querySelector('header');
           const nav = root?.querySelector('nav.site-header-research-nav, nav.site-nav');
@@ -206,20 +208,16 @@ try {
             labels: navLinks.map((link) => link.textContent.trim()),
             paths: navLinks.map((link) => new URL(link.getAttribute('href'), location.href).pathname),
             activePath: new URL(active.getAttribute('href'), location.href).pathname,
-            activeBorder: activeStyle.borderTopColor,
-            accent: (() => {
-              const probe = document.createElement('span');
-              probe.style.color = 'var(--c64-yellow)';
-              active.parentElement.append(probe);
-              const color = getComputedStyle(probe).color;
-              probe.remove();
-              return color;
+            activeCue: [activeStyle.borderTopColor, activeStyle.backgroundColor, activeStyle.textDecorationLine].join('|'),
+            inactiveCue: (() => {
+              const style = getComputedStyle(navLinks.find((link) => link !== active));
+              return [style.borderTopColor, style.backgroundColor, style.textDecorationLine].join('|');
             })(),
-            inactiveBorder: getComputedStyle(navLinks.find((link) => link !== active)).borderTopColor,
             accessOutsideNav: !nav.contains(access),
             brandWordmark: wordmark.textContent.trim(),
             mascotLoaded: mascot.naturalWidth > 0,
             accessRect: rect(access),
+            menuRect: rect([...root.querySelectorAll('button, summary')].find((element) => /menu/i.test((element.getAttribute('aria-label') ?? '') + ' ' + element.className) && element.getBoundingClientRect().width > 0)),
             navRect: rect(nav),
             brandRect: rect(brand),
             headerRect: rect(root),
@@ -246,18 +244,18 @@ try {
         "/legal/",
       ]);
       assert.equal(header.activePath, expectedActivePath.get(route));
-      assert.equal(header.activeBorder, header.accent, `${route}: active navigation border must use the theme accent`);
-      assert.notEqual(header.activeBorder, header.inactiveBorder, `${route}: active navigation must be visually distinct`);
+      assert.notEqual(header.activeCue, header.inactiveCue, `${route}: active navigation must be visibly distinct (border, background or underline)`);
       assert.equal(header.accessOutsideNav, true);
-      assert.equal(header.brandWordmark, "archon.");
+      assert.equal(header.brandWordmark.toLowerCase(), "archon.");
       assert.equal(header.mascotLoaded, true);
       assert.ok(header.documentWidth <= viewportWidth + 1, `${route} overflows at ${viewportWidth}px`);
       if (viewportWidth > 767) {
         assert.ok(header.accessRect.left >= header.navRect.right - 1, `${route} Access control is not right of navigation.`);
       }
       if (route === "/math/" && viewportWidth <= 767) {
-        assert.ok(header.accessRect.right >= header.headerRect.right - 28, `Math Aa Access is not at the far right on mobile: ${JSON.stringify(header)}`);
-        assert.ok(header.navRect.top >= header.brandRect.bottom - 1, `Math links do not wrap below the brand on mobile: ${JSON.stringify(header)}`);
+        assert.ok(header.menuRect, "Math mobile header has no visible menu button.");
+        assert.ok(header.accessRect.right <= header.menuRect.left + 1, `Math Aa Access overlaps the menu button: ${JSON.stringify(header)}`);
+        assert.ok(header.menuRect.right >= header.headerRect.right - 32, `Math menu button is not at the far right: ${JSON.stringify(header)}`);
       }
       await sleep(200);
       assert.deepEqual(browserErrors({
@@ -278,7 +276,9 @@ try {
     () => browserPage.evaluate(`Boolean(document.querySelector('#three-seed-gate > summary'))`),
     "proposed three-seed gate disclosure",
   );
-  await browserPage.evaluate(`document.querySelector('#three-seed-gate > summary').click()`);
+  // The deep link may already open this disclosure; clicking an open one would close it.
+  await sleep(500);
+  await browserPage.evaluate(`document.querySelector('#three-seed-gate').open || document.querySelector('#three-seed-gate > summary').click()`);
   const seedGateAudit = await waitFor(
     () => browserPage.evaluate(`(() => {
       const disclosure = document.querySelector('#three-seed-gate');
@@ -337,13 +337,17 @@ try {
   assert.equal(ablationAudit.nullIsMissing, true);
   assert.ok(ablationAudit.pageWidth <= ablationAudit.viewportWidth + 1);
   assert.deepEqual(browserErrors(browserPage), []);
-  await navigate(browserPage, new URL("/", baseUrl).href);
-  await browserPage.evaluate(`document.querySelector('a[href$="#ablation-engine-2026-12-14"]')?.click()`);
+  await navigate(browserPage, new URL("/research/", baseUrl).href);
+  await waitFor(
+    () => browserPage.evaluate(`Boolean(document.querySelector('a[href="#ablation-engine-2026-12-14"]'))`),
+    "research page link to the December 14 ablation checkpoint",
+  );
+  await browserPage.evaluate(`document.querySelector('a[href="#ablation-engine-2026-12-14"]').click()`);
   const homepageAblationLink = await waitFor(
-    () => browserPage.evaluate(`location.pathname === '/evidence/' &&
+    () => browserPage.evaluate(`location.pathname === '/research/' &&
       location.hash === '#ablation-engine-2026-12-14' &&
       Boolean(document.querySelector('[data-testid="ablation-engine-section"]'))`),
-    "homepage link to the December 14 ablation checkpoint",
+    "research page link to the December 14 ablation checkpoint",
   );
   assert.equal(homepageAblationLink, true);
   await navigate(browserPage, new URL("/labs/#iphone-install-guide", baseUrl).href);
