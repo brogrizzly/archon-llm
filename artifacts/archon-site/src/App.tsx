@@ -33,6 +33,7 @@ import {
   December29ResearchStatus,
   LatestResearchCheckpoint,
 } from '@/components/december-29-public-research';
+import { NewYearsValidation } from '@/components/new-years-validation';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json' with { type: 'json' };
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -3007,6 +3008,7 @@ function AppContent() {
             <nav className="portal-home-actions" aria-label="Primary actions">
               <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>{text.tryDemo}</a>
             </nav>
+            <NewYearsValidation />
             <R3Record page="home" language={language} base={import.meta.env.BASE_URL} />
             <LatestResearchCheckpoint />
             <p className="mt-4 border-l-2 border-morgan-yellow bg-morgan-panel p-3 text-sm leading-6 text-morgan-muted" lang={language} data-testid="home-language-scope">

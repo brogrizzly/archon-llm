@@ -956,6 +956,141 @@ label:has(input[type="radio"]) {
   margin-top: 1.25rem;
 }
 
+.new-years-validation {
+  min-width: 0;
+  margin: 1rem auto 0;
+  border: 1px solid var(--portal-line);
+  border-left: 4px solid var(--portal-accent);
+  border-radius: var(--portal-radius);
+  background: var(--portal-panel);
+  color: var(--portal-ink);
+  padding: clamp(0.8rem, 2vw, 1.2rem);
+  text-align: left;
+}
+
+.new-years-validation :where(h2, h3, p, li, figcaption, summary) {
+  color: var(--portal-ink);
+}
+
+.new-years-validation-kicker {
+  margin: 0;
+  color: var(--portal-muted) !important;
+  font: 700 0.78rem/1.5 ui-monospace, monospace;
+  letter-spacing: 0.06em;
+}
+
+.new-years-validation h2 {
+  margin: 0.35rem 0 0;
+  font: 750 clamp(1.5rem, 4vw, 2.25rem)/1.15 var(--font-editorial, Georgia, serif);
+}
+
+.new-years-validation-summary {
+  margin: 0.6rem 0 0;
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+
+.new-years-validation-language-note {
+  margin: 0.45rem 0 0;
+  color: var(--portal-muted) !important;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.new-years-validation-figure {
+  width: 100%;
+  max-width: 58rem;
+  min-width: 0;
+  margin: 1rem auto 0;
+  border: 1px solid var(--portal-line);
+  background: var(--portal-page);
+  padding: 0.5rem;
+}
+
+.new-years-validation-image-link {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+.new-years-validation-figure img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.new-years-validation-figure figcaption {
+  margin-top: 0.45rem;
+  color: var(--portal-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.new-years-validation-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  margin-top: 0.65rem;
+}
+
+.new-years-validation-links a,
+.new-years-validation-copy a {
+  color: var(--portal-link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.new-years-validation-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+.new-years-validation-details {
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--portal-line);
+}
+
+.new-years-validation-details > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  color: var(--portal-link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.new-years-validation-copy {
+  max-width: 78ch;
+  padding: 0.35rem 0 0.25rem;
+  color: var(--portal-ink);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.new-years-validation-copy :where(h3, p, ul) {
+  margin-block: 0.7rem;
+}
+
+.new-years-validation-copy h3 {
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+
+.new-years-validation-copy ul {
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+
+.new-years-validation-copy code {
+  overflow-wrap: anywhere;
+}
+
 .portal-journey-nav {
   display: flex;
   flex-wrap: wrap;

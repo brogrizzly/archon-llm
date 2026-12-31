@@ -300,6 +300,9 @@ try {
     for (const [index, link] of [...document.querySelectorAll("footer a[href]")].entries()) {
       add("footer link " + index, link);
     }
+    for (const [index, text] of [...document.querySelectorAll(".new-years-validation :is(h2, h3, p, li, figcaption, summary, a)")].entries()) {
+      add("New Year validation text " + index, text);
+    }
     const disclaimer = document.querySelector(".why-archon-disclaimer");
     add("homepage disclaimer", disclaimer);
     add("homepage disclaimer text", disclaimer?.querySelector("strong"));
@@ -406,11 +409,19 @@ const headerLayoutExpression = `(() => {
   for (const [routePath, routeName] of routes) {
     currentRouteName = routeName;
     await setViewport(1280, 900);
+    const expectedPath = new URL(routePath, `${previewUrl}/`).pathname.replace(/\/?$/, "/");
+    const activeRoutePath = routeName === "research alias"
+      ? `${previewUrl.replace(/^https?:\/\/[^/]+/, "")}/evidence/`
+      : expectedPath;
+    const acceptedRoutePaths = routeName === "research alias"
+      ? [expectedPath, activeRoutePath]
+      : [expectedPath];
     await send("Page.navigate", { url: `${previewUrl}${routePath}` });
     await waitFor(async () => {
       try {
         return await evaluate(`(() => {
           if (document.readyState !== "complete" || !document.body) return false;
+          if (!${JSON.stringify(acceptedRoutePaths)}.includes(location.pathname.replace(/\\/?$/, "/"))) return false;
           if (["home", "learn", "evidence", "research alias", "labs", "support"].includes(${JSON.stringify(routeName)})) {
             return Boolean(document.querySelector("#root .archon-site"));
           }
@@ -421,8 +432,6 @@ const headerLayoutExpression = `(() => {
         return false;
       }
     }, `${routeName} route load`);
-    const expectedPath = new URL(routePath, `${previewUrl}/`).pathname.replace(/\/?$/, "/");
-    const activeRoutePath = routeName === "research alias" ? `${previewUrl.replace(/^https?:\/\/[^/]+/, "")}/evidence/` : expectedPath;
     const activePaths = await evaluate(`[...document.querySelectorAll('header nav a[aria-current="page"]')].map((link) => new URL(link.href).pathname.replace(/\\/?$/, "/"))`);
     assert.ok(activePaths.length > 0 && activePaths.every((activePath) => activePath === activeRoutePath), `${routeName}: shared navigation must mark only the current route active.`);
     const headerLayout = await evaluate(headerLayoutExpression);
@@ -702,6 +711,8 @@ const headerLayoutExpression = `(() => {
         const status = document.querySelector('[data-testid="home-latest-status"]');
         const image = status?.querySelector('.home-research-graphic img');
         const figure = status?.querySelector('.home-research-graphic');
+        image?.scrollIntoView({ block: "center" });
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         await image?.decode();
         const details = status?.querySelector('details');
         const hero = document.querySelector(".portal-home-hero");
@@ -746,6 +757,7 @@ const headerLayoutExpression = `(() => {
           checks.evidenceLinkCount === 1 &&
           checks.researchLinkCount === 1,
         );
+        window.scrollTo(0, 0);
         return {
           content: checks.content,
           checks,

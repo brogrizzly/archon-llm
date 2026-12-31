@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { R3Record } from "../src/components/december-30-r3.ts";
+import { NewYearsValidation } from "../src/components/new-years-validation.ts";
 import { ResearchQuestionsSection } from "../src/components/research-questions.ts";
 import { ResearchBibliographySection } from "../src/components/research-bibliography.ts";
 import { siteRouteCopy } from "../src/components/site-route-copy.ts";
@@ -695,6 +696,17 @@ async function moveMarkedSectionBefore(file, startMarker, endMarker, targetNeedl
     filePath,
     `${withoutBlock.slice(0, target).trimEnd()}\n${block}\n\n${withoutBlock.slice(target)}`,
     "utf8",
+  );
+}
+
+const newYearsValidationMarkup = renderToStaticMarkup(createElement(NewYearsValidation));
+for (const file of ["index.html", "scripts/landing-page-template.html"]) {
+  await renderMarkedSection(
+    file,
+    "<!-- NEW_YEARS_VALIDATION_START -->",
+    "<!-- NEW_YEARS_VALIDATION_END -->",
+    newYearsValidationMarkup,
+    "December 31 New Year’s validation summary",
   );
 }
 

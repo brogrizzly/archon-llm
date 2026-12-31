@@ -34,7 +34,18 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-const [home, landing, research, evidence, math, app, component, renderer, portalCss] =
+const [
+  home,
+  landing,
+  research,
+  evidence,
+  math,
+  app,
+  component,
+  renderer,
+  portalCss,
+  newYearsComponent,
+] =
   await Promise.all([
     read("index.html"),
     read("scripts/landing-page-template.html"),
@@ -45,6 +56,7 @@ const [home, landing, research, evidence, math, app, component, renderer, portal
     read("src/components/december-29-public-research.tsx"),
     read("scripts/render-static-route-copy.mjs"),
     read("public/site-portal.css"),
+    read("src/components/new-years-validation.ts"),
   ]);
 
 const homeStart = "<!-- ARCHON_DECEMBER_29_HOME_START -->";
@@ -78,6 +90,53 @@ check(!app.includes("home-research-art") && !component.includes("archon-december
 check(evidence.includes("december-19-research-and-testing") && evidence.includes("archon-quantum-needle-dec19.webp"), "December 19 material remains in the historical Evidence archive");
 check(app.includes("<LatestResearchCheckpoint />") && component.includes("december-29-public-research.json"), "React home reads the same dated source as static fallbacks");
 check(component.includes('loading="lazy"') && renderer.includes('loading="lazy"'), "The large homepage infographic uses lazy loading in React and static fallback output");
+
+const newYearsStart = "<!-- NEW_YEARS_VALIDATION_START -->";
+const newYearsEnd = "<!-- NEW_YEARS_VALIDATION_END -->";
+const newYearsFragments = [
+  ["interactive homepage static fallback", between(home, newYearsStart, newYearsEnd, "December 31 static homepage")],
+  ["landing no-JavaScript fallback", between(landing, newYearsStart, newYearsEnd, "December 31 landing fallback")],
+];
+const newYearsEvidenceCopy = [
+  "New Year’s Testing &amp; Validation",
+  "Clean checkpoint reproduced; software acceptance passed, research limitations remain.",
+  "35 unique website test scripts all passed",
+  "all 10 release gates passed",
+  "361 of 432 changes (83.6%); 71 survived",
+  "December 31, 2026–January 1, 2027",
+  "Public F32 and INT8-stored bundle hashes matched their manifest",
+  "F32 and INT8-stored each produced 0/15 exact complete answers",
+  "That strict gate failed",
+  "Independently enforced 2 GiB aggregate worker-tree memory limit",
+  "separate AMCA harness",
+  "No new training or held-out evaluation occurred",
+];
+for (const [name, fragment] of newYearsFragments) {
+  check(fragment.includes('id="december-31-portal-validation"') && fragment.includes('lang="en"'), `${name}: dated English evidence section exists`);
+  for (const text of newYearsEvidenceCopy) {
+    check(fragment.includes(text), `${name}: accessible text includes ${text}`);
+  }
+  check(
+    fragment.includes('src="/images/archon-new-years-validation-2026.webp"') &&
+      fragment.includes('width="1536"') &&
+      fragment.includes('height="1024"'),
+    `${name}: exact image path and intrinsic dimensions are present`,
+  );
+  check(fragment.includes('loading="lazy"') && fragment.includes('decoding="async"'), `${name}: large image loads lazily`);
+  check(fragment.includes('download="archon-new-years-validation-2026.webp"'), `${name}: full-size image has a direct download link`);
+  check(fragment.includes('href="/evidence/#research-testing"') && fragment.includes('href="/evidence/#december-30-evidence"'), `${name}: Research and historical Evidence anchors resolve`);
+  check(fragment.includes("https://github.com/brogrizzly/archon-llm/tree/730f1381e194be7a1f6a5df79e327a80e5d055ee"), `${name}: tested checkpoint links to its exact commit`);
+  check(!/<script\b/i.test(fragment), `${name}: evidence remains readable without JavaScript`);
+}
+
+const newYearsBytes = await readFile(path.join(siteDir, "public/images/archon-new-years-validation-2026.webp"));
+check(createHash("sha256").update(newYearsBytes).digest("hex") === "56a4ee305ebc3fc49433df787d52015c3a6f170816dde1b57e239310720e3c19", "New Year’s infographic matches the approved WebP SHA-256");
+check(newYearsComponent.includes("dangerouslySetInnerHTML") && renderer.includes("NewYearsValidation"), "React and static pages render the same maintained validation content");
+check(home.indexOf('<nav class="portal-home-actions"') < home.indexOf('id="december-31-portal-validation"') && home.indexOf('id="december-31-portal-validation"') < home.indexOf("<!-- R3_START -->"), "static homepage places the latest summary after the primary demo action and before historical status");
+check(landing.indexOf('<nav class="portal-home-actions"') < landing.indexOf('id="december-31-portal-validation"') && landing.indexOf('id="december-31-portal-validation"') < landing.indexOf("<!-- R3_START -->"), "static landing fallback preserves the same demo-first chronology");
+check(app.indexOf('<nav className="portal-home-actions"') < app.indexOf("<NewYearsValidation />"), "interactive homepage places the summary after its primary demo action");
+const precache = JSON.parse(await readFile(path.join(siteDir, "dist/public/precache-manifest.json"), "utf8"));
+check(!precache.files.includes("images/archon-new-years-validation-2026.webp"), "the 1.7 MB infographic is not added to the mandatory offline shell");
 
 const researchBlock = between(
   research,

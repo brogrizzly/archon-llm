@@ -335,6 +335,14 @@ try {
             previousTitle: document.querySelector('#home-december-29-title')?.textContent.trim(),
             homeTitle: document.querySelector("#home-latest-research-title")?.textContent.trim(),
             homeSummaryLang: document.querySelector("#home-latest-research-title")?.closest("section")?.getAttribute("lang"),
+            newYearsTitle: document.querySelector("#new-years-validation-title")?.textContent.trim(),
+            newYearsLanguage: document.querySelector("#december-31-portal-validation")?.getAttribute("lang"),
+            newYearsSummary: document.querySelector(".new-years-validation-summary")?.textContent.trim(),
+            newYearsAfterPrimaryAction: (() => {
+              const actions = document.querySelector(".portal-home-actions");
+              const section = document.querySelector("#december-31-portal-validation");
+              return Boolean(actions && section && (actions.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING));
+            })(),
             homeScope: document.querySelector('[data-testid="home-language-scope"]')?.textContent.trim(),
             learnIntro: document.querySelector(".portal-learn-page .portal-page-intro p:not(.font-code)")?.textContent.trim(),
             supportScope: document.querySelector('[data-testid="support-language-scope"]')?.textContent.trim(),
@@ -385,6 +393,10 @@ try {
         if (route.mode === "home") {
           assert.equal(page.htmlLang, language, `${label}: interactive document lang`);
           assert.equal(page.homeTitle, r3.locales[language].title);
+          assert.equal(page.newYearsTitle, "New Year’s Testing & Validation", `${label}: dated validation summary remains readable`);
+          assert.equal(page.newYearsLanguage, "en", `${label}: English evidence language is explicit`);
+          assert.match(page.newYearsSummary, /Clean checkpoint reproduced; software acceptance passed, research limitations remain\./);
+          assert.equal(page.newYearsAfterPrimaryAction, true, `${label}: primary local demo action remains before the infographic`);
           assert.equal(page.previousTitle, december29HomeCopy[language].title, `${label}: localized Dec 29 headline`);
           assert.equal(page.homeSummaryLang, language, `${label}: localized summary lang`);
           assert.ok(page.homeScope, `${label}: localized homepage scope disclosure`);
@@ -567,6 +579,12 @@ try {
           researchQuestion: document.querySelector("#research-questions [data-testid='research-thesis-question']")?.textContent.trim(),
           researchQuestionCount: document.querySelectorAll("#research-questions ol > li").length,
           researchQuestionSectionCount: document.querySelectorAll("#research-questions").length,
+          newYearsTitle: document.querySelector("#new-years-validation-title")?.textContent.trim(),
+          newYearsLanguage: document.querySelector("#december-31-portal-validation")?.getAttribute("lang"),
+          newYearsSummary: document.querySelector(".new-years-validation-summary")?.textContent.trim(),
+          newYearsImage: document.querySelector("#december-31-portal-validation img")?.getAttribute("src"),
+          newYearsResearchHref: document.querySelector("#december-31-portal-validation a[href='/evidence/#research-testing']")?.getAttribute("href"),
+          newYearsCheckpointHref: document.querySelector("#december-31-portal-validation a[href*='tree/730f1381e194be7a1f6a5df79e327a80e5d055ee']")?.getAttribute("href"),
           mathLanguageDisabled: document.querySelector("#math-language")?.disabled,
           mathNoJavaScriptNotice: [...document.querySelectorAll(".site-header noscript p")]
             .find((paragraph) => paragraph.textContent.includes("disabled settings"))?.textContent.trim()
@@ -576,6 +594,14 @@ try {
       assert.equal(staticPage.mainLang, route.staticMainLang, `${label}: static article language`);
       assert.equal(staticPage.targetExists, true, `${label}: no-JavaScript deep link target`);
       assert.ok(staticPage.noticeVisible, `${label}: an English-only scope note is visible`);
+      if (route.path === "/") {
+        assert.equal(staticPage.newYearsTitle, "New Year’s Testing & Validation", `${label}: no-JavaScript homepage includes the dated validation summary`);
+        assert.equal(staticPage.newYearsLanguage, "en", `${label}: static English evidence has language metadata`);
+        assert.match(staticPage.newYearsSummary, /Clean checkpoint reproduced; software acceptance passed, research limitations remain\./);
+        assert.equal(staticPage.newYearsImage, "/images/archon-new-years-validation-2026.webp", `${label}: exact local image is used`);
+        assert.equal(staticPage.newYearsResearchHref, "/evidence/#research-testing", `${label}: Research link remains present without JavaScript`);
+        assert.ok(staticPage.newYearsCheckpointHref?.endsWith("/tree/730f1381e194be7a1f6a5df79e327a80e5d055ee"), `${label}: exact checkpoint link remains present without JavaScript`);
+      }
       if (route.mode === "evidence" || route.mode === "research") {
         assert.equal(staticPage.researchQuestion, "How little intelligence is sufficient to accomplish a useful task reliably?", `${label}: static English central question`);
         assert.equal(staticPage.researchQuestionCount, 4, `${label}: static reader includes all four open questions`);
