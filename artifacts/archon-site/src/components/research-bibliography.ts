@@ -23,7 +23,8 @@ const panelClass =
 function citationItem(citation: Citation, index: number) {
   return h("li", {
     key: `${citation.title}-${index}`,
-    className: "max-w-4xl py-2 leading-6",
+    className: "max-w-4xl break-words py-2 leading-6",
+    style: { overflowWrap: "anywhere" },
   },
   h("span", null, `${citation.authors}. `),
   h("cite", { className: "not-italic" },

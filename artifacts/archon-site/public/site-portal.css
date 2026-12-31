@@ -1671,7 +1671,10 @@ html #route-reading > header.portal-header nav.portal-static-nav a[aria-current=
 }
 
 .december-evidence-table-region {
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
+  box-sizing: border-box;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   -webkit-overflow-scrolling: touch;

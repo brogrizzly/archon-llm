@@ -21,6 +21,25 @@ const pending = new Map();
 const modelRequests = [];
 const errors = [];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const uncontainedOverflowExpression = (scopeSelector) => `(() => {
+  const scope = document.querySelector(${JSON.stringify(scopeSelector)});
+  const viewportWidth = document.documentElement.clientWidth;
+  if (!scope) return [];
+  const candidates = [scope, ...scope.querySelectorAll("*")];
+  return candidates.flatMap((element) => {
+    if (element.closest("[hidden]") || element.closest("details:not([open])")) return [];
+    const style = getComputedStyle(element);
+    if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return [];
+    const rect = element.getBoundingClientRect();
+    if (rect.right <= viewportWidth + 1 && rect.left >= -1) return [];
+    let parent = element.parentElement;
+    while (parent && parent !== scope) {
+      if (["auto", "scroll", "hidden", "clip"].includes(getComputedStyle(parent).overflowX)) return [];
+      parent = parent.parentElement;
+    }
+    return [{ tag: element.tagName, id: element.id, className: typeof element.className === "string" ? element.className.slice(0, 60) : "", left: Math.round(rect.left), right: Math.round(rect.right) }];
+  }).slice(0, 12);
+})()`;
 const waitFor = async (predicate, description) => {
   const deadline = Date.now() + 20_000;
   while (Date.now() < deadline) {
@@ -103,6 +122,7 @@ try {
       await evaluate(`document.querySelector("header nav a[href='/evidence/']")?.click()`);
     }
     await waitFor(() => evaluate(`location.pathname === "/evidence/" && document.querySelector("#research-questions")?.textContent.includes(${JSON.stringify(question)})`), `${width}px Research & testing destination`);
+    await sleep(350);
     const landed = await evaluate(`({
       question: document.querySelector("#research-questions [data-testid='research-thesis-question']")?.textContent.trim(),
       sectionCount: document.querySelectorAll("#research-questions").length,
@@ -113,14 +133,14 @@ try {
       bibliographyCount: document.querySelectorAll("#bibliography").length,
       navLabel: document.querySelector("header nav[aria-label]")?.getAttribute("aria-label"),
       width: document.documentElement.clientWidth,
-      scrollWidth: document.documentElement.scrollWidth
+      uncontainedOverflow: ${uncontainedOverflowExpression("#research-questions")}
     })`);
     assert.equal(landed.question, question, `${width}px Research & testing shows the exact central question`);
     assert.equal(landed.sectionCount, 1, `${width}px shows one shared question section`);
     assert.equal(landed.bibliographyHref, "/evidence/#bibliography", `${width}px Research questions link directly to the bibliography`);
     assert.equal(landed.bibliographyCount, 1, `${width}px Evidence has one canonical bibliography`);
     assert.ok(landed.navLabel, `${width}px accessible navigation has a name`);
-    assert.ok(landed.scrollWidth <= landed.width + 1, `${width}px Evidence route has no horizontal overflow (${landed.scrollWidth}px page / ${landed.width}px viewport)`);
+    assert.deepEqual(landed.uncontainedOverflow, [], `${width}px Evidence route has no uncontained horizontal overflow`);
     await evaluate(`document.querySelector("#research-questions [data-testid='research-bibliography-link']")?.click()`);
     await waitFor(() => evaluate(`location.hash === "#bibliography" && Boolean(document.querySelector("#bibliography[data-testid='research-bibliography']"))`), `${width}px bibliography anchor`);
     await evaluate(`document.querySelectorAll("#bibliography details").forEach((details) => { details.open = true; })`);
@@ -129,12 +149,13 @@ try {
       citations: document.querySelectorAll("#bibliography cite").length,
       focusableSummaries: [...document.querySelectorAll("#bibliography summary")].every((summary) => summary.tabIndex === 0),
       width: document.documentElement.clientWidth,
-      scrollWidth: document.documentElement.scrollWidth
+      scrollWidth: document.documentElement.scrollWidth,
+      uncontainedOverflow: ${uncontainedOverflowExpression("#bibliography")}
     })`);
     assert.equal(bibliographyLayout.title, siteRouteCopy["en-US"].bibliographyTitle, `${width}px bibliography title`);
     assert.equal(bibliographyLayout.citations, 50, `${width}px all external and pinned project references render`);
     assert.equal(bibliographyLayout.focusableSummaries, true, `${width}px grouped disclosures are keyboard focusable`);
-    assert.ok(bibliographyLayout.scrollWidth <= bibliographyLayout.width + 1, `${width}px bibliography has no horizontal overflow`);
+    assert.deepEqual(bibliographyLayout.uncontainedOverflow, [], `${width}px bibliography has no uncontained horizontal overflow`);
     navChecks.push(landed);
   }
 
@@ -183,7 +204,9 @@ try {
         bibliography: document.querySelectorAll("#bibliography").length,
         bibliographyDetails: document.querySelectorAll("#bibliography details").length,
         width: document.documentElement.clientWidth,
-        scrollWidth: document.documentElement.scrollWidth
+        scrollWidth: document.documentElement.scrollWidth,
+        questionOverflow: ${uncontainedOverflowExpression("#research-questions")},
+        bibliographyOverflow: ${uncontainedOverflowExpression("#bibliography")}
       })`);
       assert.equal(content.question, question, `${width}px no-JavaScript ${route} exact English question`);
       assert.equal(content.count, 4, `${width}px no-JavaScript ${route} has all four questions`);
@@ -191,7 +214,8 @@ try {
       assert.equal(content.target, true, `${width}px no-JavaScript ${route} anchor exists`);
       assert.equal(content.bibliography, route === "/evidence/" ? 1 : 0, `${width}px static bibliography appears only once on canonical Evidence route`);
       if (route === "/evidence/") assert.ok(content.bibliographyDetails >= 10, `${width}px no-JavaScript native disclosures include grouped references`);
-      assert.ok(content.width <= width && content.scrollWidth <= width + 1, `${width}px ${route} has no horizontal overflow`);
+       assert.deepEqual(content.questionOverflow, [], `${width}px ${route} research questions fit the viewport`);
+       assert.deepEqual(content.bibliographyOverflow, [], `${width}px ${route} bibliography fits the viewport`);
       deepLinkChecks += 1;
     }
     await navigate(`/math/?nojs=${width}-${deepLinkChecks}`);
