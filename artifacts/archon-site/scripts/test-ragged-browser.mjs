@@ -207,8 +207,15 @@ try {
             paths: navLinks.map((link) => new URL(link.getAttribute('href'), location.href).pathname),
             activePath: new URL(active.getAttribute('href'), location.href).pathname,
             activeBorder: activeStyle.borderTopColor,
-            activeText: activeStyle.color,
-            inactiveText: getComputedStyle(navLinks.find((link) => link !== active)).color,
+            accent: (() => {
+              const probe = document.createElement('span');
+              probe.style.color = 'var(--c64-yellow)';
+              active.parentElement.append(probe);
+              const color = getComputedStyle(probe).color;
+              probe.remove();
+              return color;
+            })(),
+            inactiveBorder: getComputedStyle(navLinks.find((link) => link !== active)).borderTopColor,
             accessOutsideNav: !nav.contains(access),
             brandWordmark: wordmark.textContent.trim(),
             mascotLoaded: mascot.naturalWidth > 0,
@@ -239,12 +246,8 @@ try {
         "/legal/",
       ]);
       assert.equal(header.activePath, expectedActivePath.get(route));
-      assert.equal(
-        header.activeBorder,
-        header.activeText,
-        `${route}: active navigation border and text must use the same current-theme accent`,
-      );
-      assert.notEqual(header.activeText, header.inactiveText, `${route}: active navigation must be visually distinct`);
+      assert.equal(header.activeBorder, header.accent, `${route}: active navigation border must use the theme accent`);
+      assert.notEqual(header.activeBorder, header.inactiveBorder, `${route}: active navigation must be visually distinct`);
       assert.equal(header.accessOutsideNav, true);
       assert.equal(header.brandWordmark, "archon.");
       assert.equal(header.mascotLoaded, true);
