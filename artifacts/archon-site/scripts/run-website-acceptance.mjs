@@ -501,16 +501,24 @@ let weightInfo = null;
 try {
   const buildInfoFile = path.join(packageRoot, "dist/public/build-info.json");
   buildInfo = JSON.parse(await readFile(buildInfoFile, "utf8"));
-  const appTreeDiff = git([
-    "diff",
-    "--quiet",
-    manifest.reusedBuild.commit,
-    "HEAD",
-    "--",
-    "artifacts/archon-site/src",
-    "artifacts/archon-site/public",
-    "artifacts/archon-site/vite.config.ts",
-  ]);
+  const candidateBuildCommit = buildInfo.commitSha;
+  const currentHead = git(["rev-parse", "HEAD"]).stdout;
+  const pinnedBaselineAncestor = candidateBuildCommit
+    ? git(["merge-base", "--is-ancestor", manifest.reusedBuild.commit, candidateBuildCommit])
+    : { exitCode: 1 };
+  const candidateAncestorOfHead = candidateBuildCommit
+    ? git(["merge-base", "--is-ancestor", candidateBuildCommit, currentHead])
+    : { exitCode: 1 };
+  const buildSourceDiff = candidateBuildCommit
+    ? git([
+        "diff",
+        "--quiet",
+        candidateBuildCommit,
+        currentHead,
+        "--",
+        ...manifest.reusedBuild.sourcePaths,
+      ])
+    : { exitCode: 1 };
   const currentAppPathStatus = git([
     "status",
     "--porcelain=v1",
@@ -548,15 +556,24 @@ try {
     manifestMatchesBuild: buildInfo.inputHashes?.modelManifestSha256 === hash(weightsManifestBytes),
   };
   result.gates.publicWeights = weightInfo;
-  buildReady =
+  const baselineBuildMatches =
     buildInfo.identity === manifest.reusedBuild.identity &&
-    buildInfo.commitSha === manifest.reusedBuild.commit &&
-    appTreeDiff.exitCode === 0 &&
+    candidateBuildCommit === manifest.reusedBuild.commit;
+  const cleanDescendantBuildMatches =
+    manifest.reusedBuild.allowCleanDescendantBuild === true &&
+    pinnedBaselineAncestor.exitCode === 0 &&
+    candidateAncestorOfHead.exitCode === 0 &&
+    buildSourceDiff.exitCode === 0 &&
+    buildInfo.identity === `${candidateBuildCommit.slice(0, 12)}-clean`;
+  buildReady =
+    (baselineBuildMatches || cleanDescendantBuildMatches) &&
+    candidateAncestorOfHead.exitCode === 0 &&
+    buildSourceDiff.exitCode === 0 &&
     currentAppPathStatus.stdout === "" &&
     buildInfo.workingTreeDirty === false &&
     weightsMatch;
   if (!buildReady) {
-    buildReason = "The existing build identity, app-source tree, cleanliness, or public model input pins do not match the acceptance manifest.";
+    buildReason = "The existing build is not the pinned baseline or a clean descendant with unchanged current app sources and verified public inputs.";
   }
 } catch (error) {
   buildReason = error instanceof Error ? error.message : String(error);

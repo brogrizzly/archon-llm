@@ -11,9 +11,15 @@
   "reusedBuild": {
     "identity": "4b695552433c-clean",
     "commit": "4b695552433c5d8d0dc031c07069429973feafbf",
+    "allowCleanDescendantBuild": true,
+    "sourcePaths": [
+      "artifacts/archon-site/src",
+      "artifacts/archon-site/public",
+      "artifacts/archon-site/vite.config.ts"
+    ],
     "command": "PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal",
     "evidence": "docs/research/2026-12-31-public-portal-functional-audit.md",
-    "reason": "Reuse the verified portal build because the existing preview server is active; rebuilding dist would replace files it is serving."
+    "reason": "Reuse an existing clean build whose commit is the pinned baseline or a descendant of it, and whose app-source paths are unchanged through the current HEAD; do not rebuild the shared dist while the managed preview is serving it."
   },
   "timeoutsMs": {
     "typecheck": 180000,
