@@ -1,7 +1,7 @@
 # Archon LLM — January 1, 2027 Public Portal Checkpoint
 
 **Date:** 2027-01-01 (Pacific)  
-**Status:** Local review checkpoint; not published  
+**Status:** Local review checkpoint; public deployment state is recorded below
 **Scope:** Existing Archon research portal and its dated research records. No model execution.
 
 ## Problem and implementation
@@ -81,18 +81,37 @@ the no-model-activity scope. The December 31 35/35 result remains historical;
 this checkpoint does not relabel it as a fresh result. Instead, the site-only
 workflow and the safe, relevant browser checks above were run on this update.
 
+A later repeated Website-only workflow attempt failed before its tests completed:
+the concurrently restarted site server was rebuilding `dist/public`, and
+`test-dec29-public-portal.mjs` could not read `dist/public/precache-manifest.json`.
+The site server then completed the build successfully. This was a build-output
+race, not a failed January 1 portal assertion. The earlier complete Website-only
+run above passed on the same portal implementation source.
+
 ## Provenance and limits
 
 - Review branch: `site/2027-01-01-boundaries-governance`.
 - Portal implementation commit: `6b47a471f5b7c871c0aa8e89ccac0ee239bd0ff7`.
 - Parent: `bc67da79c5239021a99f544de41de1db47693e81`.
 - Portal implementation tree: `cbc6dd568985e274bebed06853bacac32d54b310`.
-- Preview build identity: `6b47a471f5b7-clean`; build reported a clean tree.
+- Test/evidence follow-up commit: `326a985b0aede71f3ca407437a348302715c0b64`.
+- Deployment-generated local checkpoint commit at verification: `01b8be81141edcb169fc8069f9cae90d35353e05`; its tree matches the test/evidence commit.
+- Latest local preview build identity: `01b8be81141e-clean`; build reported a clean tree.
+- Cache-busted public `build-info.json` reports `326a985b0aed-clean`, built at
+  `2027-01-01T15:44:02.902Z`. The public Home response contains the January 1
+  summary. The public infographic returned HTTP 200 as `image/png`, 2,889,023
+  bytes, with the exact hash above; the exact AMU-001 source returned HTTP 200
+  at 8,356 bytes with the exact hash above.
 - AMU-001 source: `docs/research/2027-01-01-amu-001-euclidean-selective-unlearning-v0.1.md`.
 - Infographic: `artifacts/archon-site/public/images/archon-2027-01-01-boundaries-governance.png`.
 
 No dependencies were added. No weights, training, inference, held-out access,
-private G4LO implementation, or deployment were changed or accessed. The
-review remains local: no GitHub push, merge, pull request, or Replit publication.
-The existing `main`, AMC-001 research, AMU-001 research, and December 31 portal
-refs were left unchanged.
+or private G4LO implementation were changed or accessed. This agent did not
+invoke a publish action. However, read-only deployment metadata reports an
+active, successful, public deployment, and the public identity above confirms
+that the January 1 update is live. The local deployment-generated commit
+`01b8be81141edcb169fc8069f9cae90d35353e05` carries build ID
+`7e48e304-40a2-463b-bd7e-fbc8f39b29b4`. No further deployment or rollback action
+was taken. No GitHub push, merge, or pull request occurred. The existing
+`main`, AMC-001 research, AMU-001 research, and December 31 portal refs were left
+unchanged.
