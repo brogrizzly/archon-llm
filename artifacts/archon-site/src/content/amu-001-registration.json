@@ -1,0 +1,49 @@
+{
+  "schema": "archon.stage05.unlearning.v0.1",
+  "experimentId": "AMU-001",
+  "status": "PROPOSED",
+  "executionAuthorized": false,
+  "model": {
+    "name": "Archon Micro",
+    "parameters": 90560,
+    "seed": 55,
+    "weightHash": null
+  },
+  "geometry": {
+    "metric": "euclidean_l2",
+    "objective": "minimum_feasible_displacement",
+    "projection": "retention_jacobian_nullspace",
+    "numericalTolerance": null
+  },
+  "constraints": {
+    "forgetLossThreshold": null,
+    "maxRetentionDegradation": null,
+    "maxParameterDisplacement": null,
+    "maxCumulativeUncertainty": null
+  },
+  "verification": {
+    "independentScorer": true,
+    "retentionTestRequired": true,
+    "retrainedReferenceRequiredForUnlearningClaim": true,
+    "snapshotRollbackRequired": true,
+    "parameterHashRequired": true,
+    "energyMeasurementRequiredForEfficiencyClaim": true
+  },
+  "governance": {
+    "humanApprovalRequired": true,
+    "durableAttemptAccounting": true,
+    "automaticActivation": false,
+    "failClosed": true,
+    "heldoutAccessAuthorized": false,
+    "trainingAuthorized": false
+  },
+  "results": {
+    "forgetScore": null,
+    "retentionScore": null,
+    "euclideanDisplacement": null,
+    "cumulativeUncertainty": null,
+    "energyJoules": null,
+    "rollbackVerified": null
+  },
+  "decision": "BLOCKED_PENDING_RESEARCH"
+}

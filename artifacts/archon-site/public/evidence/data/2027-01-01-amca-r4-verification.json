@@ -1,0 +1,128 @@
+{
+  "schema": "archon.public-research-evidence.v1",
+  "recordId": "2027-01-01-boundaries-governance",
+  "date": "2027-01-01",
+  "title": "Boundaries & Governance",
+  "artifactIntegrity": {
+    "passed": 24,
+    "total": 24,
+    "basis": "January 1 checkpoint summary"
+  },
+  "modelFreeSuites": [
+    {
+      "name": "AMCA harness",
+      "passed": 29,
+      "total": 29,
+      "exitCode": 0
+    },
+    {
+      "name": "Governance reference",
+      "passed": 30,
+      "total": 30,
+      "exitCode": 0
+    },
+    {
+      "name": "R4 governance and containment",
+      "passed": 26,
+      "total": 26,
+      "exitCode": 0
+    },
+    {
+      "name": "R4 adapter controls",
+      "passed": 10,
+      "total": 10,
+      "exitCode": 0
+    }
+  ],
+  "modelFreeTotal": {
+    "passed": 95,
+    "total": 95
+  },
+  "separateTransportReference": {
+    "passed": 18,
+    "total": 18,
+    "includedInModelFreeTotal": false
+  },
+  "syntheticContainmentCanary": {
+    "configuredMemoryMaxBytes": 2147483648,
+    "enforcedCanaryMemoryMaxBytes": 67108864,
+    "memoryPeakBytes": 67108864,
+    "swapMaxBytes": 0,
+    "oomKillObserved": true,
+    "wait4Observed": true,
+    "workerTreeAccountingObserved": true,
+    "disposableCgroupRemoved": true,
+    "escapeResistantProductionBoundaryDemonstrated": false,
+    "modelLoaded": false,
+    "inferenceCalls": 0
+  },
+  "executionGate": {
+    "status": "BLOCKED",
+    "closedByDesign": true,
+    "blockers": [
+      "Trusted owner approval",
+      "Independent replay-resistant attempt accounting and exact registration",
+      "Supervisor-controlled worker isolation"
+    ]
+  },
+  "amc001R4": {
+    "adapterImplemented": true,
+    "modelFreeTestCount": 10,
+    "registeredCallCount": 32,
+    "actualModelCalls": 0,
+    "frozenR3CheckpointIntegrityVerified": true,
+    "trainingStarted": false,
+    "heldoutAccessed": false
+  },
+  "historicalAmc001R3": {
+    "strictExact": {
+      "passed": 0,
+      "total": 16
+    },
+    "separatorInclusiveDiagnostic": {
+      "passed": 16,
+      "total": 16
+    },
+    "diagnosticIsModelAccuracyClaim": false
+  },
+  "amu001": {
+    "status": "PROPOSED / NOT EXECUTED / NO AUTHORIZATION",
+    "document": "2027-01-01-amu-001-euclidean-selective-unlearning-v0.1.md",
+    "bytes": 8356,
+    "sha256": "deaefe9d3882409492beabab9d5e9cabe57f32f042f989e84632e7fe51718fea"
+  },
+  "assets": [
+    {
+      "path": "images/archon-2027-01-01-boundaries-governance.png",
+      "mediaType": "image/png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2889023,
+      "sha256": "fa99e4e678e2af682646aba684ce20b8b34c45ea5d551ee2568288fb845c3638"
+    },
+    {
+      "path": "evidence/data/2027-01-01-amu-001-euclidean-selective-unlearning-v0.1.md",
+      "mediaType": "text/markdown",
+      "bytes": 8356,
+      "sha256": "deaefe9d3882409492beabab9d5e9cabe57f32f042f989e84632e7fe51718fea"
+    }
+  ],
+  "sourceManifest": {
+    "path": "docs/research/artifacts/2027-01-01-amca-r4/sha256-manifest.json",
+    "sha256": "64824e4c5a29a43d650a02c9c44c06ed9310f93054f761c17b228cb6e9d11507",
+    "pinnedSourceFileCount": 17
+  },
+  "limitations": [
+    "Software verification is not model accuracy.",
+    "The 64 MiB kernel canary does not prove escape-resistant 2 GiB production containment.",
+    "Physical iPhone, Safari, VoiceOver, battery, energy, and thermal results remain unverified.",
+    "AMU-001 is a mathematical proposal, not demonstrated machine unlearning."
+  ],
+  "activity": {
+    "modelLoaded": false,
+    "training": false,
+    "inference": false,
+    "heldoutAccess": false,
+    "deployment": false
+  }
+}

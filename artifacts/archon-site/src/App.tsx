@@ -34,6 +34,11 @@ import {
   LatestResearchCheckpoint,
 } from '@/components/december-29-public-research';
 import { NewYearsValidation } from '@/components/new-years-validation';
+import { January01Governance } from '@/components/january-01-governance';
+import {
+  January01AmuProposal,
+  January01GovernanceRecord,
+} from '@/components/january-01-research';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json' with { type: 'json' };
 import triangleSliceCopy from '@/content/offline-phone-slice-01-copy.json';
@@ -1012,6 +1017,8 @@ function ResearchPage() {
             bibliographyHref={`${evidencePageUrl}#bibliography`}
           />
         </section>
+        <January01GovernanceRecord />
+        {isResearchRoadmap ? <January01AmuProposal /> : null}
         <R3Record page={isResearchRoadmap ? "research" : "evidence"} language={language} base={import.meta.env.BASE_URL} />
         <section
           lang={language}
@@ -2982,6 +2989,7 @@ function AppContent() {
           <EfficiencyCalculator />
           <AmdahlExplorer />
         </div>
+        <January01AmuProposal />
       </div>
     );
   }
@@ -3008,6 +3016,7 @@ function AppContent() {
             <nav className="portal-home-actions" aria-label="Primary actions">
               <a className="portal-primary-action" href="#use-archon" onClick={focusTextDemo}>{text.tryDemo}</a>
             </nav>
+            <January01Governance />
             <NewYearsValidation />
             <R3Record page="home" language={language} base={import.meta.env.BASE_URL} />
             <LatestResearchCheckpoint />

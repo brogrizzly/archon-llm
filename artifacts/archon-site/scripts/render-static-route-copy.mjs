@@ -2,6 +2,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { R3Record } from "../src/components/december-30-r3.ts";
 import { NewYearsValidation } from "../src/components/new-years-validation.ts";
+import { January01Governance } from "../src/components/january-01-governance.ts";
+import {
+  January01AmuProposal,
+  January01GovernanceRecord,
+} from "../src/components/january-01-research.ts";
 import { ResearchQuestionsSection } from "../src/components/research-questions.ts";
 import { ResearchBibliographySection } from "../src/components/research-bibliography.ts";
 import { siteRouteCopy } from "../src/components/site-route-copy.ts";
@@ -707,6 +712,39 @@ for (const file of ["index.html", "scripts/landing-page-template.html"]) {
     "<!-- NEW_YEARS_VALIDATION_END -->",
     newYearsValidationMarkup,
     "December 31 New Year’s validation summary",
+  );
+}
+
+const january01GovernanceMarkup = renderToStaticMarkup(createElement(January01Governance));
+for (const file of ["index.html", "scripts/landing-page-template.html"]) {
+  await renderMarkedSection(
+    file,
+    "<!-- JANUARY_01_GOVERNANCE_START -->",
+    "<!-- JANUARY_01_GOVERNANCE_END -->",
+    january01GovernanceMarkup,
+    "January 1 Boundaries and Governance home summary",
+  );
+}
+
+const january01RecordMarkup = renderToStaticMarkup(createElement(January01GovernanceRecord));
+for (const file of ["public/research/index.html", "public/evidence/index.html"]) {
+  await renderMarkedSection(
+    file,
+    "<!-- JANUARY_01_GOVERNANCE_RECORD_START -->",
+    "<!-- JANUARY_01_GOVERNANCE_RECORD_END -->",
+    january01RecordMarkup,
+    "January 1 Boundaries and Governance research record",
+  );
+}
+
+const amu001ProposalMarkup = renderToStaticMarkup(createElement(January01AmuProposal));
+for (const file of ["public/research/index.html", "public/math/index.html"]) {
+  await renderMarkedSection(
+    file,
+    "<!-- AMU_001_PROPOSAL_START -->",
+    "<!-- AMU_001_PROPOSAL_END -->",
+    amu001ProposalMarkup,
+    "AMU-001 Euclidean selective unlearning proposal",
   );
 }
 
