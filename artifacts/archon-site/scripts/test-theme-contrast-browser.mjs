@@ -34,6 +34,30 @@ chrome.stderr.on("data", (chunk) => {
   chromeStderr += chunk;
 });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const inspectNewYearsImageRender = `(async () => {
+  const image = document.querySelector('img[data-testid="img-new-years-validation"]');
+  if (!image) return null;
+  const previousScrollY = window.scrollY;
+  image.scrollIntoView({ block: "center" });
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  await image.decode();
+  const imageRect = image.getBoundingClientRect();
+  const figureRect = image.closest("figure")?.getBoundingClientRect();
+  const result = {
+    complete: image.complete,
+    naturalWidth: image.naturalWidth,
+    naturalHeight: image.naturalHeight,
+    imageWidth: imageRect.width,
+    centered: figureRect
+      ? Math.abs((figureRect.left + figureRect.right) / 2 - window.innerWidth / 2) <= 1
+      : false,
+    documentWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+    objectFit: getComputedStyle(image).objectFit,
+  };
+  window.scrollTo(0, previousScrollY);
+  return result;
+})()`;
 
 async function waitFor(readiness, description, timeoutMs = 15_000) {
   const deadline = Date.now() + timeoutMs;
@@ -684,6 +708,19 @@ const headerLayoutExpression = `(() => {
         { status: 200, contentType: "image/webp", width: 1536, height: 1024, loading: "lazy" },
         `The approved New Year asset must be served as its exact responsive WebP: ${JSON.stringify(validationAsset)}.`,
       );
+      const desktopImageRender = await evaluate(inspectNewYearsImageRender);
+      assert.ok(
+        desktopImageRender &&
+          desktopImageRender.complete &&
+          desktopImageRender.naturalWidth === 1536 &&
+          desktopImageRender.naturalHeight === 1024 &&
+          desktopImageRender.imageWidth > 0 &&
+          desktopImageRender.imageWidth <= desktopImageRender.viewportWidth &&
+          desktopImageRender.centered &&
+          desktopImageRender.documentWidth <= desktopImageRender.viewportWidth &&
+          desktopImageRender.objectFit === "contain",
+        `Desktop must decode and fit the lazy New Year image without cropping or overflow: ${JSON.stringify(desktopImageRender)}.`,
+      );
       await setViewport(320, 800);
       const narrowHeaderGap = await evaluate(`(() => {
         const header = document.querySelector("header.portal-header");
@@ -717,6 +754,19 @@ const headerLayoutExpression = `(() => {
       assert.ok(
         mobilePrimaryAction.searchAccessGap >= 4,
         `Mobile Search and Aa Access controls must remain visibly separated: ${JSON.stringify(mobilePrimaryAction)}.`,
+      );
+      const mobileImageRender = await evaluate(inspectNewYearsImageRender);
+      assert.ok(
+        mobileImageRender &&
+          mobileImageRender.complete &&
+          mobileImageRender.naturalWidth === 1536 &&
+          mobileImageRender.naturalHeight === 1024 &&
+          mobileImageRender.imageWidth > 0 &&
+          mobileImageRender.imageWidth <= mobileImageRender.viewportWidth &&
+          mobileImageRender.centered &&
+          mobileImageRender.documentWidth <= mobileImageRender.viewportWidth &&
+          mobileImageRender.objectFit === "contain",
+        `Mobile must decode and fit the lazy New Year image without cropping or overflow: ${JSON.stringify(mobileImageRender)}.`,
       );
       await setViewport(1280, 900);
     }
@@ -1397,6 +1447,21 @@ const headerLayoutExpression = `(() => {
         return transcript?.querySelectorAll("a[href]").length ?? 0;
       })()`);
       assert.ok(archiveLinks >= 12, "No-JavaScript research review transcript and source links must be present for contrast checks.");
+    }
+    if (routeName === "home") {
+      const noJavaScriptImageRender = await evaluate(inspectNewYearsImageRender);
+      assert.ok(
+        noJavaScriptImageRender &&
+          noJavaScriptImageRender.complete &&
+          noJavaScriptImageRender.naturalWidth === 1536 &&
+          noJavaScriptImageRender.naturalHeight === 1024 &&
+          noJavaScriptImageRender.imageWidth > 0 &&
+          noJavaScriptImageRender.imageWidth <= noJavaScriptImageRender.viewportWidth &&
+          noJavaScriptImageRender.centered &&
+          noJavaScriptImageRender.documentWidth <= noJavaScriptImageRender.viewportWidth &&
+          noJavaScriptImageRender.objectFit === "contain",
+        `No-JavaScript Home must decode and fit the lazy New Year image without cropping or overflow: ${JSON.stringify(noJavaScriptImageRender)}.`,
+      );
     }
     for (const [theme, contrast] of themeModes) {
       await setTheme(theme, contrast, false);
