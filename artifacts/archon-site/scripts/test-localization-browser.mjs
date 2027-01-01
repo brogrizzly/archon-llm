@@ -335,9 +335,11 @@ try {
             previousTitle: document.querySelector('#home-december-29-title')?.textContent.trim(),
             homeTitle: document.querySelector("#home-latest-research-title")?.textContent.trim(),
             homeSummaryLang: document.querySelector("#home-latest-research-title")?.closest("section")?.getAttribute("lang"),
+            january01Summary: document.querySelector("#january-01-governance .new-years-validation-summary")?.textContent.trim(),
+            january01Language: document.querySelector("#january-01-governance")?.getAttribute("lang"),
             newYearsTitle: document.querySelector("#new-years-validation-title")?.textContent.trim(),
             newYearsLanguage: document.querySelector("#december-31-portal-validation")?.getAttribute("lang"),
-            newYearsSummary: document.querySelector(".new-years-validation-summary")?.textContent.trim(),
+            newYearsSummary: document.querySelector("#december-31-portal-validation .new-years-validation-summary")?.textContent.trim(),
             newYearsAfterPrimaryAction: (() => {
               const actions = document.querySelector(".portal-home-actions");
               const section = document.querySelector("#december-31-portal-validation");
@@ -393,6 +395,8 @@ try {
         if (route.mode === "home") {
           assert.equal(page.htmlLang, language, `${label}: interactive document lang`);
           assert.equal(page.homeTitle, r3.locales[language].title);
+          assert.equal(page.january01Summary, "Today we strengthened the mathematical, computational and governance boundaries required for trustworthy model experimentation.", `${label}: January 1 English-only summary`);
+          assert.equal(page.january01Language, "en", `${label}: January 1 evidence language is explicit`);
           assert.equal(page.newYearsTitle, "New Year’s Testing & Validation", `${label}: dated validation summary remains readable`);
           assert.equal(page.newYearsLanguage, "en", `${label}: English evidence language is explicit`);
           assert.match(page.newYearsSummary, /Clean checkpoint reproduced; software acceptance passed, research limitations remain\./);
@@ -581,13 +585,17 @@ try {
           researchQuestionSectionCount: document.querySelectorAll("#research-questions").length,
           newYearsTitle: document.querySelector("#new-years-validation-title")?.textContent.trim(),
           newYearsLanguage: document.querySelector("#december-31-portal-validation")?.getAttribute("lang"),
-          newYearsSummary: document.querySelector(".new-years-validation-summary")?.textContent.trim(),
           newYearsImage: document.querySelector("#december-31-portal-validation img")?.getAttribute("src"),
           newYearsResearchHref: document.querySelector("#december-31-portal-validation a[href='/evidence/#research-testing']")?.getAttribute("href"),
           newYearsCheckpointHref: document.querySelector("#december-31-portal-validation a[href*='tree/730f1381e194be7a1f6a5df79e327a80e5d055ee']")?.getAttribute("href"),
           mathLanguageDisabled: document.querySelector("#math-language")?.disabled,
           mathNoJavaScriptNotice: [...document.querySelectorAll(".site-header noscript p")]
-            .find((paragraph) => paragraph.textContent.includes("disabled settings"))?.textContent.trim()
+            .find((paragraph) => paragraph.textContent.includes("disabled settings"))?.textContent.trim(),
+          january01Summary: document.querySelector("#january-01-governance .new-years-validation-summary")?.textContent.trim(),
+          january01Language: document.querySelector("#january-01-governance")?.getAttribute("lang"),
+          january01Image: document.querySelector("#january-01-governance img")?.getAttribute("src"),
+          january01EvidenceHref: document.querySelector("#january-01-governance a[data-testid='link-january-01-evidence']")?.getAttribute("href"),
+          newYearsSummary: document.querySelector("#december-31-portal-validation .new-years-validation-summary")?.textContent.trim()
         };
       })()`);
       assert.equal(staticPage.htmlLang, route.staticLang, `${label}: static document language`);
@@ -595,6 +603,10 @@ try {
       assert.equal(staticPage.targetExists, true, `${label}: no-JavaScript deep link target`);
       assert.ok(staticPage.noticeVisible, `${label}: an English-only scope note is visible`);
       if (route.path === "/") {
+        assert.equal(staticPage.january01Summary, "Today we strengthened the mathematical, computational and governance boundaries required for trustworthy model experimentation.", `${label}: no-JavaScript January 1 summary`);
+        assert.equal(staticPage.january01Language, "en", `${label}: no-JavaScript January 1 language metadata`);
+        assert.equal(staticPage.january01Image, "/images/archon-2027-01-01-boundaries-governance.png", `${label}: no-JavaScript exact infographic path`);
+        assert.equal(staticPage.january01EvidenceHref, "/evidence/#january-01-governance-record", `${label}: no-JavaScript Evidence link`);
         assert.equal(staticPage.newYearsTitle, "New Year’s Testing & Validation", `${label}: no-JavaScript homepage includes the dated validation summary`);
         assert.equal(staticPage.newYearsLanguage, "en", `${label}: static English evidence has language metadata`);
         assert.match(staticPage.newYearsSummary, /Clean checkpoint reproduced; software acceptance passed, research limitations remain\./);

@@ -1,0 +1,98 @@
+# Archon LLM — January 1, 2027 Public Portal Checkpoint
+
+**Date:** 2027-01-01 (Pacific)  
+**Status:** Local review checkpoint; not published  
+**Scope:** Existing Archon research portal and its dated research records. No model execution.
+
+## Problem and implementation
+
+The January 1 Boundaries & Governance checkpoint was not visible in the existing
+portal. The review adds the approved C64 infographic and a text equivalent after
+the primary local-demo action on Home, then links to the corresponding Research
+and Evidence records. The December 31, December 30, and December 29 history
+remains in place. January 1 evidence is explicitly English-only; existing
+navigation, themes, accessibility controls, and the seven-locale interface stay
+unchanged.
+
+The exact proposed AMU-001 document is also available in Research and Math. Its
+registration JSON is rendered from the same proposal data and checked against
+the JSON block in the archived source document. AMU-001 remains proposed,
+unexecuted, and unauthorized; it is not demonstrated machine unlearning and is
+separate from deterministic rollback.
+
+## Research results shown
+
+- The January 1 checkpoint summary reports 24/24 pinned artifacts verified.
+  The portal update did not recalculate that inventory; the public R4 manifest
+  below records 17 source-file pins.
+- The four recorded model-free suites total 95/95: AMCA 29/29, governance
+  reference 30/30, R4 governance and containment 26/26, and R4 adapter controls
+  10/10. The separate transport reference is 18/18 and is not included in 95/95.
+- The recorded disposable canary used a verified 2 GiB limit configuration and
+  enforced a synthetic 64 MiB kernel cap, with zero swap, worker-tree
+  accounting, wait4 observation, and cleanup. This does not establish
+  escape-resistant production containment.
+- The execution gate remains closed by design pending trusted owner
+  authorization, independent replay-resistant attempt accounting with exact
+  registration, and supervisor-controlled worker isolation.
+- R4 has an implemented, model-free-tested adapter and verified frozen R3
+  checkpoint integrity. Its registered schedule remains 0/32 actual model
+  calls. Historical R3 remains 0/16 strict and 16/16 only on the
+  separator-inclusive diagnostic. No model-accuracy improvement is claimed.
+- Software verification is not model accuracy. Physical iPhone/Safari,
+  VoiceOver, battery, energy, thermal, and WebGPU-device results remain
+  unverified. Battery is truth. Assimilate before you accumulate.
+
+The 95/95 counts and canary details are preserved in
+`docs/research/artifacts/2027-01-01-amca-r4/sha256-manifest.json`
+(SHA-256 `64824e4c5a29a43d650a02c9c44c06ed9310f93054f761c17b228cb6e9d11507`)
+and the dated R4 governance/containment record. They were referenced, not
+rerun during this website-only update. The 18/18 reference result remains in
+`docs/research/artifacts/2027-01-01-amca-r4/reference-transport-v1/`.
+
+## Website verification
+
+The existing **Website-only** workflow passed on the portal implementation
+commit:
+
+| Check | Command or evidence | Result |
+| --- | --- | --- |
+| TypeScript | `pnpm --filter @workspace/archon-site run typecheck` | exit 0 |
+| Static site regression | `pnpm --filter @workspace/archon-site run test` | exit 0; 23 script checks passed |
+| Portal build | `PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal` | exit 0 |
+| Focused portal contract | `node scripts/test-january-01-portal.mjs` and `--built` | both passed |
+| Internal link integrity | `node scripts/test-link-integrity.mjs` | 9 pages, 611 internal links, 320 fragments passed |
+| January 1 browser check | `pnpm run test:jan01-browser` | 390px and 1280px; correct 1536×1024 image, links and order; no overflow; 0 automatic model requests |
+| Localization browser check | `node scripts/test-localization-browser.mjs` | 112 locale/route/viewport states, 20 no-JavaScript states, 0 model requests |
+| Theme/accessibility browser check | `node scripts/test-theme-contrast-browser.mjs` | 3,060 WCAG AA text pairs, 72 overflow states, 48 no-JavaScript theme states; remaining counts in command output |
+| Offline shell | `node scripts/test-offline-shell.mjs` | 8 online and 8 offline routes, 24 shell assets, 0 automatic model requests, 0 offline failures |
+| Research/bibliography browser check | `node scripts/test-research-questions-browser.mjs` | mobile/desktop links, 7 locales, 6 no-JavaScript deep links, no overflow or model requests |
+
+The 2,889,023-byte PNG returned HTTP 200 as `image/png`, decoded at 1536×1024,
+and retained SHA-256
+`fa99e4e678e2af682646aba684ce20b8b34c45ea5d551ee2568288fb845c3638`. It is not
+part of the automatic offline shell cache. The exact 8,356-byte AMU-001
+document is served with SHA-256
+`deaefe9d3882409492beabab9d5e9cabe57f32f042f989e84632e7fe51718fea`.
+
+The full 35-script website-acceptance inventory was not run: it includes a
+public-demo test requiring verified model weights and WebGPU/demo checks outside
+the no-model-activity scope. The December 31 35/35 result remains historical;
+this checkpoint does not relabel it as a fresh result. Instead, the site-only
+workflow and the safe, relevant browser checks above were run on this update.
+
+## Provenance and limits
+
+- Review branch: `site/2027-01-01-boundaries-governance`.
+- Portal implementation commit: `6b47a471f5b7c871c0aa8e89ccac0ee239bd0ff7`.
+- Parent: `bc67da79c5239021a99f544de41de1db47693e81`.
+- Portal implementation tree: `cbc6dd568985e274bebed06853bacac32d54b310`.
+- Preview build identity: `6b47a471f5b7-clean`; build reported a clean tree.
+- AMU-001 source: `docs/research/2027-01-01-amu-001-euclidean-selective-unlearning-v0.1.md`.
+- Infographic: `artifacts/archon-site/public/images/archon-2027-01-01-boundaries-governance.png`.
+
+No dependencies were added. No weights, training, inference, held-out access,
+private G4LO implementation, or deployment were changed or accessed. The
+review remains local: no GitHub push, merge, pull request, or Replit publication.
+The existing `main`, AMC-001 research, AMU-001 research, and December 31 portal
+refs were left unchanged.
