@@ -81,7 +81,7 @@ new infographic from automatic offline caching.
 | Focused January contract | `node scripts/test-january-01-portal.mjs` and `--built` | both passed; exact infographic and AMU-001 hashes, source manifest, generated fallbacks, and offline-cache exclusion verified |
 | Safe website acceptance | 35 prior scripts plus two January-specific regression scripts | 34 unique scripts passed; 3 model-dependent scripts were not run by scope |
 | Internal link integrity | `node scripts/test-link-integrity.mjs` | 9 pages, 614 internal links, 323 fragments passed |
-| January 1 browser check | `node scripts/test-january-01-browser.mjs` | 390px and 1280px; correct 1536×1024 image, primary-action order and links; no overflow; 0 automatic model requests |
+| January 1 browser check | `node scripts/test-january-01-browser.mjs` | Run `20270101T191648Z-88d161-clean-preview`, exit 0 on clean preview `88d161abbd4a-clean`; 390px and 1280px, PNG HTTP 200/image/png at 1536×1024, correct primary-action order and links, no overflow, 0 automatic model requests |
 | Localization browser check | `node scripts/test-localization-browser.mjs` | 112 locale/route/viewport states and 20 no-JavaScript states; no overflow or model requests |
 | Theme/accessibility browser check | `node scripts/test-theme-contrast-browser.mjs` | 3,108 WCAG AA text pairs, 72 overflow states, 96 empty-heading checks, 48 no-JavaScript theme states, and 16 mobile control/footer hit-area checks |
 | Offline shell | `node scripts/test-offline-shell.mjs` | 8 online and 8 offline routes, 24 shell assets, 0 offline network failures; no model bundle loaded |
@@ -115,34 +115,51 @@ expression. Both are now wrapped and the complete localization matrix passes.
 The final 12-invocation safe batch had 11 exit-0 results; the January browser
 assertions all passed, but its initial temporary Chromium-profile cleanup exited
 with `ENOTEMPTY`. The test now waits for Chromium shutdown before removing the
-profile; a separately recorded retry exited 0. Earlier raw runs and the retry
-remain in ignored `generated-artifacts/website-acceptance/` directories. No raw
-acceptance logs were added to Git.
+profile. A standalone retry and a second run against the clean preview both
+exited 0. Earlier raw runs and both retries remain in ignored
+`generated-artifacts/website-acceptance/` directories. No raw acceptance logs
+were added to Git.
 
 ## Provenance and limits
 
-- Review branch: `site/2027-01-01-boundaries-governance`.
-- Portal implementation commit: `6b47a471f5b7c871c0aa8e89ccac0ee239bd0ff7`.
-- Parent: `bc67da79c5239021a99f544de41de1db47693e81`.
-- Portal implementation tree: `cbc6dd568985e274bebed06853bacac32d54b310`.
-- Test/evidence follow-up commit: `326a985b0aede71f3ca407437a348302715c0b64`.
-- Deployment-generated local checkpoint commit at verification: `01b8be81141edcb169fc8069f9cae90d35353e05`; its tree matches the test/evidence commit.
-- Latest local preview build identity: `01b8be81141e-clean`; build reported a clean tree.
-- Cache-busted public `build-info.json` reports `326a985b0aed-clean`, built at
-  `2027-01-01T15:44:02.902Z`. The public Home response contains the January 1
-  summary. The public infographic returned HTTP 200 as `image/png`, 2,889,023
-  bytes, with the exact hash above; the exact AMU-001 source returned HTTP 200
-  at 8,356 bytes with the exact hash above.
+- Review branch: `site/2027-01-01-full-research-consolidation`.
+- Its verified ancestry includes GitHub main `38a51d26dcec3cbfa877742920f907396b219396`,
+  the prior site review commit `606ca5f6c30de998c60b7e13bcf2f179974b5fba`,
+  the 2026 checkpoint `730f1381e194be7a1f6a5df79e327a80e5d055ee`, and the
+  January research branch at `e52b144f245ca53dc76a436f96b61ba662b395bd`.
+- The January 1 research-source assimilation is commit
+  `ef986ba93cf7e97b4e79ec3c160eca4613b414e6`, directly descended from `e52b144`.
+- Clean portal source commit: `88d161abbd4a7ef7b1296a6d6b1d9d7ecfc4c8e5`;
+  tree `e46afa953d11c7ce4413c4fad2e7d5405f3b9fad`. Its clean preview build
+  identity is `88d161abbd4a-clean`, built at `2027-01-01T19:16:20.475Z`.
+  The report and acceptance-manifest build pin were updated afterward without
+  changing website source paths.
+- Cache-busted public `build-info.json` still reports
+  `326a985b0aede71f3ca407437a348302715c0b64` / `326a985b0aed-clean`, built at
+  `2027-01-01T15:44:02.902Z`. The public Home already has the January 1 card,
+  and public Research/Math already include the earlier AMU-001 section. The
+  public PNG returns HTTP 200 as `image/png`, 2,889,023 bytes, and matches the
+  exact SHA-256 above. Commit `326a985b0aed` is an ancestor of the current
+  preview source; 21 portal/research paths changed after it, so the expanded
+  evidence, source records, and corrections in this consolidation are not yet
+  in that public build.
+- This is an integration review branch, not a portal-only branch: its ancestry
+  includes the prior December 31 site review and the existing R4 research-gate
+  implementation. It contains 96 changed paths relative to public main; the
+  January 1 portal/research changes since public build `326a985b0aed` are the
+  21 paths listed by Git. No weight files, held-out records, credentials, or
+  dependency lockfile changes are in that outgoing diff.
 - AMU-001 source: `docs/research/2027-01-01-amu-001-euclidean-selective-unlearning-v0.1.md`.
 - Infographic: `artifacts/archon-site/public/images/archon-2027-01-01-boundaries-governance.png`.
 
-No dependencies were added. No weights, training, inference, held-out access,
-or private G4LO implementation were changed or accessed. This agent did not
-invoke a publish action. However, read-only deployment metadata reports an
-active, successful, public deployment, and the public identity above confirms
-that the January 1 update is live. The local deployment-generated commit
-`01b8be81141edcb169fc8069f9cae90d35353e05` carries build ID
-`7e48e304-40a2-463b-bd7e-fbc8f39b29b4`. No further deployment or rollback action
-was taken. No GitHub push, merge, or pull request occurred. The existing
-`main`, AMC-001 research, AMU-001 research, and December 31 portal refs were left
-unchanged.
+No dependencies were added; no training, model loading, inference, or held-out
+access occurred. Existing public model-bundle bytes were read only for pinned
+hash verification; no weights changed. No private G4LO implementation was
+accessed or changed. This agent did not invoke a publish action during this
+work. The January 1 image and earlier summary remain publicly served by the
+older build; this full consolidation has not been published. The public main,
+checkpoint, prior-site, and research refs were read without fetching; this work
+does not alter them. Physical iPhone,
+Safari, VoiceOver, battery, energy, thermal, WebGPU dispatch, model accuracy,
+and escape-resistant production containment remain unverified or blocked as
+stated above.

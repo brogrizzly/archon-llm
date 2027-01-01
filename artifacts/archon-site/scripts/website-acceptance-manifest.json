@@ -9,8 +9,8 @@
     "rawOutputIsNeverParsedAsModelData": true
   },
   "reusedBuild": {
-    "identity": "4b695552433c-clean",
-    "commit": "4b695552433c5d8d0dc031c07069429973feafbf",
+    "identity": "88d161abbd4a-clean",
+    "commit": "88d161abbd4a7ef7b1296a6d6b1d9d7ecfc4c8e5",
     "allowCleanDescendantBuild": true,
     "sourcePaths": [
       "artifacts/archon-site/src",
@@ -32,8 +32,8 @@
       "artifacts/archon-site/scripts/package-offline-exercise.mjs"
     ],
     "command": "PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal",
-    "evidence": "docs/research/2026-12-31-public-portal-functional-audit.md",
-    "reason": "Reuse an existing clean build whose commit is the pinned baseline or a descendant of it, and whose app-source paths are unchanged through the current HEAD; do not rebuild the shared dist while the managed preview is serving it."
+    "evidence": "docs/research/2027-01-01-public-portal-boundaries-governance.md",
+    "reason": "Reuse the clean portal build recorded by the January 1 research report; its app-source paths are unchanged through the documentation-only follow-up, so the managed preview does not need a concurrent rebuild."
   },
   "timeoutsMs": {
     "typecheck": 180000,
