@@ -223,3 +223,88 @@ No website, production, or release build was run.
 The adjacent `sha256-manifest.json` records source, test, specification, and
 report hashes. It omits its own hash; the enclosing Git commit identifies the
 complete manifest bytes.
+
+## January 1 readiness implementation sprint
+
+The sprint continued on a dedicated child branch created from the clean starting
+worktree: `research/amca-r4-readiness-sprint`, based on the unchanged R4 checkpoint
+`e52b144f245ca53dc76a436f96b61ba662b395bd`. The original R4 ref and the
+separate AMU-001 branch were not switched or rewritten. The reference
+implementation and 18-test attachment mentioned in the request were not present
+under `attached_assets/`; the implementation below follows the requirements
+included in the message and does not claim parity with that missing suite.
+
+The new prompt-only adapter core uses the frozen AMCA plan and scorer. It
+preserves fixture order with A then B for each row, passes only prompt text and
+the fixed 16-token budget to the generator, reserves each attempt before
+generation, and settles metadata only. It checks the actual token IDs returned
+by the existing inference callback against the raw UTF-8 completion bytes and
+finish reason. EOS must appear in the returned token trace; the adapter never
+adds EOS, strips spaces, normalizes output, or persists prompts, raw completions,
+or token traces. It keeps 16 cases per arm and 32 planned outcomes. Generation
+errors count as misses without retry; process/resource failures are recorded as
+metadata and stop the schedule, as do failed reservations or settlements. Raw
+output and token IDs remain local to scoring.
+
+The gated path now contains the intended R3 load sequence: verify the exact
+registration and GitHub SSH signature; hash the pinned `weights.pt` bytes before
+deserialization; rebuild the 90,560-parameter direct UTF-8 byte model from the
+exact R3 configuration (2 layers, width 64, intermediate 128, 4 attention
+heads, 2 KV heads, 16-dimension head, 64-token context, 258 IDs); load the raw
+state dictionary strictly on CPU;
+set one thread and evaluation mode; run greedy inference through the existing
+API; then hash the same file again. The normal gate still reports BLOCKED before
+any of those reads or imports. No checkpoint was opened, no model was imported,
+and no model call occurred during this sprint. Pre/post weight hashes remain
+null because no authorized run took place.
+The signed source manifest now binds the adapter, workflow gate, inference API,
+model definition, configuration, UTF-8 codec, supervisor, ledger, worker, and
+frozen scorer so these runtime paths cannot drift from the approved revision.
+
+The model-evaluation gate remains fail-closed and now reports the current R4
+readiness details. Existing local SQLite accounting is not accepted as the
+independent authority. Replit's `DATABASE_URL` is classified as a managed
+development database, but no worker-restricted authorization service or separate
+database role is integrated. The host cgroup mount is writable by the same UID
+as the worker; `cgroup.procs` remains writable by that UID. A read-only
+Landlock syscall probe returned `ENOSYS`, so this host has no verified
+unprivileged filesystem control that can prevent the worker from changing its
+cgroup placement. The existing 64 MiB canary still demonstrates cooperative
+kernel enforcement only, not escape resistance or a 2 GiB R4 boundary.
+
+Fresh model-free results from this child branch:
+
+| Suite | Result | Exit |
+|---|---:|---:|
+| Frozen AMCA harness | 29/29 PASS | 0 |
+| Frozen AMCA governance reference | 30/30 PASS | 0 |
+| R4 governance and containment controls | 26/26 PASS | 0 |
+| Prompt-only adapter controls | 10/10 PASS | 0 |
+
+The R4 controls include the synthetic 64 MiB OOM canary and timeout/watchdog
+canary. The adapter tests use fake generators and verify exact pairing, fixed
+denominators, prompt-only inputs, raw-byte/token-ID agreement, no inferred EOS,
+no normalization, no retry and terminal-failure handling, error accounting, and
+early denial before any model import. These 95 tests across four scripts are
+software/control checks only; they are
+not R4 model results and do not clear the workflow gate. The supplied 18-test
+reference suite remains unverified because its files were unavailable.
+
+Remaining execution blockers:
+
+1. No owner-signed exact registration was supplied. The previously recorded
+   GitHub signing-key lookup found no owner SSH signing key; no signature was
+   fabricated or requested from a private-key file.
+2. No independent, restricted attempt authority is connected to the adapter.
+   The local SQLite hash chain is still replayable by replacing its database.
+3. No escape-resistant worker boundary is available in this workspace. A
+   suitable host must provide a dedicated worker UID or equivalent managed
+   isolation, supervisor-only cgroup control access, 2 GiB `memory.max`, zero
+   swap, one CPU quota, process cap, independently observed `memory.peak` and
+   events, `wait4` exit status, timeout/termination, and verified cleanup.
+4. The 18 reference tests and integration notes must be reattached before their
+   exact implementation details and test outcomes can be reconciled.
+
+No actual R4 inference, training, held-out or development-split access, weight
+mutation, publication, deployment, main push, or G4LO access occurred. The
+normal model-evaluation preflight remains blocked with zero activity.

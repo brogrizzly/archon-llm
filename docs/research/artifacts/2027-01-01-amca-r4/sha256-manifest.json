@@ -2,10 +2,12 @@
   "schema": "archon.amca-r4-evidence-manifest.v1",
   "hash_algorithm": "SHA-256",
   "self_hash": "omitted; complete bytes are identified by the enclosing Git tree",
+  "review_branch": "research/amca-r4-readiness-sprint",
+  "review_base_commit": "e52b144f245ca53dc76a436f96b61ba662b395bd",
   "files": [
     {
       "path": "archon/amca_r4_registration.py",
-      "sha256": "979f06c8bae13cc5512b0f36d9cb0e38abfc303392fc289c1ba768461b21e2a5"
+      "sha256": "c543ff3a76dd67af0f7a2dfdd660b134f96dc6eaa00af9004d1e4619036b2f12"
     },
     {
       "path": "archon/amca_r4_ledger.py",
@@ -20,42 +22,125 @@
       "sha256": "4985eb7449abdd405ce263339ae8a983b191c87f56794a081cef5c261eae70cc"
     },
     {
+      "path": "archon/amca_r4_adapter.py",
+      "sha256": "523aac6ddcad6ad70e4af9283dcfb7a1fd42fc6a663a4d4956b264b4cc1e3810"
+    },
+    {
+      "path": "archon/workflow_gate.py",
+      "sha256": "8be9d1229883ed9b7df16e909e9faf4eb48fb401b4df195bd9995abc369211f4"
+    },
+    {
+      "path": "archon/config.py",
+      "sha256": "6456007dd137aafc1672ffa97835ed9467918faf47bea37d1d65ac6582ddda12"
+    },
+    {
+      "path": "archon/inference.py",
+      "sha256": "ce61bf562658d6b6f453bb3b25b135904fcb0285c079d255b98ca0b151c1e802"
+    },
+    {
+      "path": "archon/model.py",
+      "sha256": "a5343d6451bbae9b0bd746d1ee6ce82209b46d124e8c5de9356ab3bad6041777"
+    },
+    {
+      "path": "archon/tokenizer.py",
+      "sha256": "87d1e3e4831a4048384cda2a6f50e6c8db1a86f9f80acf17d311bcf909d53485"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/amca_v01_harness.py",
+      "sha256": "2447132819dc51c221d21e13689651568513241a3a7aeb7c9c715f3001040083"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/test_amca_v01_harness.py",
+      "sha256": "c834f801df291289767b6dbfb1ad937656b2771f0e987bf2db4c314426fd3121"
+    },
+    {
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/test_amca_governance_reference.py",
+      "sha256": "3f54107b71bfa5fb4295b91f0a0c45b454493903bff9beaa8493b2eb7ba6f531"
+    },
+    {
       "path": "docs/research/artifacts/2027-01-01-amca-r4/r4-experiment-spec.v1.json",
       "sha256": "65da52f047f94b928f6b290c94fba54c42741d73bcbd973347496520a6e3cdc5"
     },
     {
       "path": "docs/research/artifacts/2027-01-01-amca-r4/test_amca_r4_governance.py",
-      "sha256": "50bfc70a686059a5b20dfda0c8269cb40a475bd472862da76df2a2f42b4ec0b9"
+      "sha256": "89b9a6aa2c962464c613a8a639e6a123709b638b0ba5db7bc62f0d67812cd415"
+    },
+    {
+      "path": "docs/research/artifacts/2027-01-01-amca-r4/test_amca_r4_adapter.py",
+      "sha256": "7436eba38c9a16d8057e58a02a9cdf1557fb11af06af39f7a37278a844f2f772"
     },
     {
       "path": "docs/research/2027-01-01-amca-r4-governance-and-containment.md",
-      "sha256": "266e89c73209105f3aa505ee7bebcb2a9c8aad5eea0d52c28102539c250b3a48"
+      "sha256": "1f47c114673bcb87683d955488fd40fc8cf00db850a74ffb96b19769292ae6b6"
     }
   ],
   "verification": {
-    "pinned_amca_command_exit": 0,
-    "pinned_amca_tests_passed": 29,
-    "pinned_amca_tests_total": 29,
-    "pinned_governance_command_exit": 0,
-    "pinned_governance_tests_passed": 30,
-    "pinned_governance_tests_total": 30,
-    "r4_model_free_command_exit": 0,
-    "r4_model_free_tests_passed": 26,
-    "r4_model_free_tests_total": 26,
+    "suites": [
+      {
+        "name": "Frozen AMCA harness",
+        "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. ./.pythonlibs/bin/python -B docs/research/artifacts/2026-12-30-amca-v01/test_amca_v01_harness.py -v",
+        "exit_code": 0,
+        "passed": 29,
+        "total": 29
+      },
+      {
+        "name": "Frozen AMCA governance reference",
+        "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. ./.pythonlibs/bin/python -B docs/research/artifacts/2026-12-30-amca-v01/test_amca_governance_reference.py -v",
+        "exit_code": 0,
+        "passed": 30,
+        "total": 30
+      },
+      {
+        "name": "R4 governance and containment",
+        "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. ./.pythonlibs/bin/python -B docs/research/artifacts/2027-01-01-amca-r4/test_amca_r4_governance.py -v",
+        "exit_code": 0,
+        "passed": 26,
+        "total": 26
+      },
+      {
+        "name": "Prompt-only R4 adapter",
+        "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. ./.pythonlibs/bin/python -B docs/research/artifacts/2027-01-01-amca-r4/test_amca_r4_adapter.py -v",
+        "exit_code": 0,
+        "passed": 10,
+        "total": 10
+      }
+    ],
+    "total_model_free_tests_passed": 95,
+    "total_model_free_tests": 95,
+    "workflow_gate": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 ./.pythonlibs/bin/python -B -m archon.workflow_gate model-evaluation",
+      "exit_code": 2,
+      "disposition": "blocked",
+      "report_sha256": "17708fea590e03d3b6ab7784d7f12e95a83e69bf8ef71eb0b85704bf8c81eed3"
+    },
+    "synthetic_containment_canaries": {
+      "oom_canary": "pass; configured 2 GiB policy and synthetic 64 MiB enforcement",
+      "timeout_canary": "pass; worker terminated and reaped"
+    },
+    "external_reference_18_test_suite": {
+      "available_in_workspace": false,
+      "result": null
+    },
     "model_loaded": false,
+    "weights_opened": false,
+    "pre_weight_sha256": null,
+    "post_weight_sha256": null,
     "inference_calls": 0,
     "optimizer_steps": 0,
-    "heldout_reads": 0
+    "heldout_reads": 0,
+    "development_split_reads": 0,
+    "training_started": false,
+    "dependencies_added": 0,
+    "raw_reports_created": false
   },
   "readiness": {
     "disposition": "blocked",
     "existing_model_evaluation_gate_exit": 2,
     "blockers": [
-      "GitHub owner SSH signing-key registry had no key",
-      "same-UID worker cgroup migration protection is not established",
-      "local SQLite evidence is not an independent tamper-proof authority",
-      "existing gate is not wired to the registration verifier",
-      "no R4 model worker integration is implemented"
+      "No verified owner signature is bound to this source revision.",
+      "No independent restricted one-use attempt authority is integrated; local SQLite remains replayable.",
+      "No escape-resistant worker cgroup boundary is available: same-UID cgroup control access remains possible and Landlock is unavailable.",
+      "The external 18-test reference implementation and integration notes were not attached in this workspace."
     ]
   }
 }

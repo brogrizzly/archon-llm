@@ -72,7 +72,10 @@ def preflight(scope: str) -> dict[str, Any]:
     }
     if scope == "model-evaluation":
         report["r4_readiness"] = {
-            "adapter": "prompt-only model-free core implemented; actual loader not enabled",
+            "adapter": (
+                "R3 raw-state-dict loader and direct token-ID path implemented; "
+                "not reachable while preflight is blocked"
+            ),
             "owner_approval": "blocked; no verified owner signature supplied",
             "registration": "blocked; no signed registration bound to this source revision",
             "attempt_accounting": (

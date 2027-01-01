@@ -8,7 +8,6 @@ the normal model-evaluation gate.
 """
 from __future__ import annotations
 
-import json
 from importlib.util import module_from_spec, spec_from_file_location
 import os
 from pathlib import Path
@@ -34,6 +33,14 @@ class AdapterError(RuntimeError):
 
 class AttemptReservationError(AdapterError):
     """An attempt could not be reserved or settled before continuing."""
+
+
+class TerminalGenerationFailure(AdapterError):
+    """A process/resource failure stopped R4 after one recorded attempt."""
+
+    def __init__(self, record: dict[str, Any]) -> None:
+        super().__init__("A terminal generation failure stopped the R4 schedule.")
+        self.record = record
 
 
 class R4ExecutionBlocked(AdapterError):
@@ -100,7 +107,7 @@ def run_prompt_only_adapter(
     generate: Callable[..., tuple[str, str, tuple[int, ...]]],
     *,
     runtime_tag: str,
-    reserve_attempt: Callable[[int, str, str], None] | None = None,
+    reserve_attempt: Callable[[int, str, str, str], None] | None = None,
     settle_attempt: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Run exactly 32 prompt-only callbacks and return metadata-only scoring.
@@ -123,9 +130,15 @@ def run_prompt_only_adapter(
     outcomes = []
     errors: list[dict[str, Any]] = []
     for ordinal, attempt in enumerate(plan, start=1):
+        attempt_id = f"r4-attempt-{ordinal:02d}"
         if reserve_attempt is not None:
             try:
-                reserve_attempt(ordinal, attempt.case_id, attempt.arm)
+                reserve_attempt(
+                    ordinal,
+                    attempt_id,
+                    attempt.case_id,
+                    attempt.arm,
+                )
             except Exception as exc:
                 raise AttemptReservationError(
                     f"Attempt {ordinal} could not be durably reserved."
@@ -139,9 +152,16 @@ def run_prompt_only_adapter(
         status = "generation_error"
         completion = None
         error_code: str | None = None
+        terminal_failure = False
         try:
             generated = generate(prompt, max_new_tokens=MAX_NEW_TOKENS)
             _, status, generated_ids, completion = _validated_generation(generated)
+        except (MemoryError, TimeoutError, OSError) as exc:
+            error_code = type(exc).__name__
+            completion = None
+            generated_ids = None
+            status = "generation_error"
+            terminal_failure = True
         except Exception as exc:
             error_code = type(exc).__name__
             completion = None
@@ -158,20 +178,21 @@ def run_prompt_only_adapter(
         )
         outcomes.append(outcome)
         if error_code is not None:
-            errors.append(
-                {
-                    "ordinal": ordinal,
-                    "case_id": attempt.case_id,
-                    "arm": attempt.arm,
-                    "error_type": error_code,
-                }
-            )
+            error_record = {
+                "ordinal": ordinal,
+                "attempt_id": attempt_id,
+                "case_id": attempt.case_id,
+                "arm": attempt.arm,
+                "error_type": error_code,
+            }
+            errors.append(error_record)
 
         if settle_attempt is not None:
             try:
                 settle_attempt(
                     {
                         "ordinal": ordinal,
+                        "attempt_id": attempt_id,
                         "case_id": attempt.case_id,
                         "arm": attempt.arm,
                         "status": status,
@@ -182,6 +203,8 @@ def run_prompt_only_adapter(
                 raise AttemptReservationError(
                     f"Attempt {ordinal} could not be settled; execution stopped."
                 ) from exc
+        if terminal_failure:
+            raise TerminalGenerationFailure(error_record)
 
     report = harness.evaluate_r4_framing_alignment(fixture_bytes, outcomes)
     if report["outcome_count"] != EXPECTED_ATTEMPTS or any(
@@ -199,19 +222,22 @@ def run_prompt_only_adapter(
 
 def run_after_normal_gate(
     fixture_bytes: bytes,
-    model_loader: Callable[[], tuple[Any, Any, str, Callable[[], str]]],
+    registration: dict[str, Any],
+    approval_raw: bytes,
+    signature_raw: bytes,
     *,
     runtime_tag: str,
-    reserve_attempt: Callable[[int, str, str], None] | None = None,
-    settle_attempt: Callable[[dict[str, Any]], None] | None = None,
+    consume_authorization: Callable[[str, str], None],
+    reserve_attempt: Callable[[int, str, str, str], None],
+    settle_attempt: Callable[[dict[str, Any]], None],
 ) -> dict[str, Any]:
-    """Use the existing greedy inference API only after the normal gate opens.
+    """Run the exact R4 adapter only after every bound gate is verified.
 
-    The loader is deliberately lazy: a blocked preflight returns before calling
-    it or importing ``archon.inference`` (which imports PyTorch). A permitted
-    loader must itself verify the registered R3 weight bytes before deserializing
-    them and return a post-run hash callback. The current workflow gate is
-    blocked, so this path cannot load a model in the current workspace.
+    This function checks the normal preflight before reading the registration,
+    contacting GitHub, opening the private checkpoint, or importing PyTorch.
+    The normal gate must report verified owner approval, exact registration,
+    independent accounting, and worker containment. Its current disposition is
+    blocked, so no model or weight access is possible in this workspace.
     """
     from .workflow_gate import preflight
 
@@ -219,25 +245,128 @@ def run_after_normal_gate(
     if gate.get("disposition") != "authorized" or gate.get("blockers"):
         raise R4ExecutionBlocked("The normal model-evaluation gate is blocked.")
 
-    model, codec, pre_weight_sha256, hash_weights_after = model_loader()
-    if (
-        not isinstance(pre_weight_sha256, str)
-        or len(pre_weight_sha256) != 64
-        or not callable(hash_weights_after)
-    ):
-        raise AdapterError("The gated loader did not return verified weight hashes.")
+    readiness = gate.get("r4_readiness", {})
+    required = ("owner_approval", "registration", "attempt_accounting", "worker_containment")
+    if any(readiness.get(name) != "verified" for name in required):
+        raise R4ExecutionBlocked("R4 owner, scope, authority, and containment must all verify.")
 
-    # Importing this module loads PyTorch, so keep it strictly after the gate
-    # and registered-weight loader have both succeeded.
+    from .amca_r4_registration import (
+        validate_registration,
+        verify_current_source,
+        verify_registered_weight_file,
+        verify_signed_approval,
+    )
+
+    registration_sha256 = validate_registration(registration)
+    verify_current_source(registration)
+    verified_approval = verify_signed_approval(
+        registration,
+        approval_raw,
+        signature_raw,
+    )
+    if (
+        verified_approval.get("verification") != "pass"
+        or verified_approval.get("registration_sha256") != registration_sha256
+    ):
+        raise R4ExecutionBlocked("The bound GitHub SSH approval did not verify.")
+    if not all(
+        callable(callback)
+        for callback in (consume_authorization, reserve_attempt, settle_attempt)
+    ):
+        raise R4ExecutionBlocked("Independent one-use attempt accounting is unavailable.")
+    try:
+        consume_authorization(
+            registration_sha256,
+            verified_approval["approval_id"],
+        )
+    except Exception as exc:
+        raise AttemptReservationError(
+            "The one-use authorization could not be durably consumed."
+        ) from exc
+
+    weights_path = ROOT / "archon/runs/amc-001-r3-seed55-2026-12-30/weights.pt"
+    pre_weight_sha256 = verify_registered_weight_file(weights_path, registration)
+
+    # R3 saved a raw state_dict. Rebuild its exact direct UTF-8 architecture
+    # only after the signed registration and frozen weight bytes verify.
+    import torch
+
+    from .config import ModelConfig
+    from .model import ArchonDecoder
+    from .tokenizer import Utf8ByteCodec
+
+    try:
+        available_cpus = os.sched_getaffinity(0)
+        if not available_cpus:
+            raise AdapterError("The authorized worker has no available CPU.")
+        selected_cpu = min(available_cpus)
+        os.sched_setaffinity(0, {selected_cpu})
+        if os.sched_getaffinity(0) != {selected_cpu}:
+            raise AdapterError("The authorized worker could not pin one CPU.")
+    except (AttributeError, OSError) as exc:
+        raise AdapterError("One-CPU process affinity could not be verified.") from exc
+    torch.set_num_threads(1)
+    torch.set_num_interop_threads(1)
+    torch.use_deterministic_algorithms(True)
+    if torch.get_num_threads() != 1 or torch.get_num_interop_threads() != 1:
+        raise AdapterError("PyTorch did not retain the one-thread setting.")
+
+    codec = Utf8ByteCodec()
+    if codec.vocab_size != 258:
+        raise AdapterError("The R3 UTF-8 byte codec must contain 258 IDs.")
+    config = ModelConfig(
+        layers=2,
+        hidden_size=64,
+        intermediate_size=128,
+        attention_heads=4,
+        key_value_heads=2,
+        head_dimension=16,
+        vocabulary_size=258,
+        context_length=64,
+    )
+    config.validate()
+    if config.parameter_count() != 90_560:
+        raise AdapterError("The reconstructed R3 architecture is not 90,560 parameters.")
+    state_dict = torch.load(weights_path, map_location="cpu", weights_only=True)
+    if not isinstance(state_dict, dict):
+        raise AdapterError("The pinned R3 artifact is not a raw state dictionary.")
+    model = ArchonDecoder(config).cpu()
+    model.load_state_dict(state_dict, strict=True)
+    if any(
+        parameter.device.type != "cpu"
+        or parameter.dtype != torch.float32
+        or not torch.isfinite(parameter).all().item()
+        for parameter in model.parameters()
+    ):
+        raise AdapterError("R3 weights are not finite CPU FP32 parameters.")
+    model.eval()
+    if model.training:
+        raise AdapterError("R3 model did not enter evaluation mode.")
+
+    def hash_weights_after() -> str:
+        return verify_registered_weight_file(weights_path, registration)
+
+    # This import loads PyTorch and stays below every authorization/hash check.
     from .inference import generate_text
 
-    def prompt_only_generate(prompt: str, *, max_new_tokens: int) -> tuple[str, str]:
-        return generate_text(
+    def prompt_only_generate(
+        prompt: str,
+        *,
+        max_new_tokens: int,
+    ) -> tuple[str, str, tuple[int, ...]]:
+        generated_ids: list[int] = []
+
+        def capture_token(_logits: Any, token_id: int, _context: Any) -> None:
+            generated_ids.append(token_id)
+
+        text, finish_reason = generate_text(
             model,
             codec,
             prompt,
             max_new_tokens=max_new_tokens,
+            on_step=capture_token,
         )
+        return text, finish_reason, tuple(generated_ids)
 
     report = run_prompt_only_adapter(
         fixture_bytes,

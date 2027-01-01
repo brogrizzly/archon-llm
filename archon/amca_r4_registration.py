@@ -40,6 +40,10 @@ REGISTERED_SOURCE_FILES = (
     "archon/amca_r4_canary_worker.py",
     "archon/amca_r4_adapter.py",
     "archon/workflow_gate.py",
+    "archon/config.py",
+    "archon/inference.py",
+    "archon/model.py",
+    "archon/tokenizer.py",
     "docs/research/artifacts/2026-12-30-amca-v01/amca_v01_harness.py",
 )
 _ALLOWED_KEY_TYPES = {
