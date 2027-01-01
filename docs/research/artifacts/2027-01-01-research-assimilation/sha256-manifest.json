@@ -1,0 +1,53 @@
+{
+  "schema": "archon.research-assimilation.sha256-manifest.v1",
+  "date": "2027-01-01",
+  "base_commit": "e52b144f245ca53dc76a436f96b61ba662b395bd",
+  "payload_files": [
+    {
+      "path": "docs/research/2027-01-01-amc-001-post-r4-masked-supervision-v0.1.md",
+      "bytes": 11063,
+      "sha256": "4f802ce3dc6cd1a6e713812b31695a24d7303dbc349595e27f5f5f12b3c56fa5"
+    },
+    {
+      "path": "docs/research/2027-01-01-amc-001-r3-supervision-verified-addendum.md",
+      "bytes": 3962,
+      "sha256": "28132cd3b2a94c05d623296004f2c46b7d84ee5273a533776ddd9531f8dd7408"
+    },
+    {
+      "path": "docs/research/2027-01-01-amu-001-euclidean-selective-unlearning-v0.1.md",
+      "bytes": 8356,
+      "sha256": "deaefe9d3882409492beabab9d5e9cabe57f32f042f989e84632e7fe51718fea"
+    },
+    {
+      "path": "docs/research/2027-01-01-replit-infrastructure-probe.md",
+      "bytes": 9194,
+      "sha256": "46956ee57e8be61f3d3b46b9d32367b4c98b0c26bd29fe095d53a7270a6353f6"
+    },
+    {
+      "path": "docs/research/2027-01-01-r4-execution-readiness.md",
+      "bytes": 7024,
+      "sha256": "f7b74982230c6bc78d7a3f63e60a1ccace6bba7bad446c26177d5d140def33a5"
+    },
+    {
+      "path": "docs/research/2027-01-01-amca-independent-reproduction.md",
+      "bytes": 3332,
+      "sha256": "8a48b9fb05c634e1dbf7938f13c2aa15114eddd4647f954e81ff20aaaf0911ec"
+    },
+    {
+      "path": "docs/research/artifacts/2027-01-01-amca-r4/reference-transport-v1/README.md",
+      "bytes": 3477,
+      "sha256": "cba647e55fdcf59cc83d5761f733417aee034073302145de07f681643425cc10"
+    },
+    {
+      "path": "docs/research/artifacts/2027-01-01-amca-r4/reference-transport-v1/test_r4_mock_transport.py",
+      "bytes": 5236,
+      "sha256": "1fa329b9afb26c9e8c9cd6d1b36f092b41a0ee4d8e68c3ecbf39eddb88a7f6a3"
+    },
+    {
+      "path": "docs/research/artifacts/2027-01-01-amca-r4/reference-transport-v1/r4_mock_transport.py",
+      "bytes": 3378,
+      "sha256": "a585ffebdd676ce8be3ab88e854e66c6a1926e0c1651cd85eb50358107988231"
+    }
+  ],
+  "notes": "Exact payload hashes; index and manifest generated separately and not included; no model activity, authorization, or deployment."
+}
