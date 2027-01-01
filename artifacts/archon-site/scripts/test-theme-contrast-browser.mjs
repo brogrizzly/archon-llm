@@ -674,7 +674,7 @@ const headerLayoutExpression = `(() => {
       assert.equal(homeActions.statusVisible, true, "The latest checkpoint must start in the visible Home content.");
       assert.equal(
         homeActions.datedCardHeadings.join("|"),
-        "Boundaries & Governance|New Year’s Testing & Validation|What did the R3 loss measure?|Learning without forgetting",
+        "Boundaries & Governance|New Year’s Testing & Validation|One space changed the score|Learning without forgetting",
         "Home keeps January 1, December 31, December 30, and December 29 in that order.",
       );
       assert.ok(homeActions.headingStyles.length >= 4, "all four dated Home cards have semantic H2 headings");

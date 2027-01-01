@@ -2529,7 +2529,7 @@ try {
     assert.ok(staticHomeAudit.stageLabels.includes(label), `The homepage journey must link to ${label}.`);
   }
   assert.equal(staticHomeAudit.stageCount, 5);
-  assert.deepEqual(staticHomeAudit.primaryActions, ["Try local demo"]);
+  assert.deepEqual(staticHomeAudit.primaryActions, ["Try the text generator"]);
   assert.equal(staticHomeAudit.latestStatusVisible, true);
   assert.equal(staticHomeAudit.positioningVisible, true);
   assert.equal(staticHomeAudit.twoTestsVisible, true);
@@ -2986,7 +2986,7 @@ try {
       key: "home",
       heading: "A language model you can inspect.",
       required: ["Why Be Excited About Archon?", "December 30, 2026 · AMC-001 R3", "One space changed the score", "Seed 55 scored 0/16 at every strict check.", "Generalization and abstention were not tested.", "Research questions", "Try the local text generator", "Two tests, two different jobs.", "Neither establishes general model capability.", "Discover", "Understand", "One Triangle", "Inspect", "Experiment", "Battery percentage is not joules"],
-      noJavaScriptRequired: ["Why Be Excited About Archon?", "RESEARCH AIMS · NOT PRODUCTION CLAIMS", "December 30, 2026 · AMC-001 R3", "One space changed the score", "Seed 55 scored 0/16 at every strict check.", "Generalization and abstention were not tested.", "Research questions", "Try local demo", "Two tests, two different jobs.", "Neither establishes general model capability.", "Discover", "Understand", "One Triangle", "Inspect", "Experiment", "Battery percentage is not joules"],
+      noJavaScriptRequired: ["Why Be Excited About Archon?", "RESEARCH AIMS · NOT PRODUCTION CLAIMS", "December 30, 2026 · AMC-001 R3", "One space changed the score", "Seed 55 scored 0/16 at every strict check.", "Generalization and abstention were not tested.", "Research questions", "Try the text generator", "Two tests, two different jobs.", "Neither establishes general model capability.", "Discover", "Understand", "One Triangle", "Inspect", "Experiment", "Battery percentage is not joules"],
     },
     {
       path: "/learn/",

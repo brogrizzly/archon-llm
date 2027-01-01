@@ -69,7 +69,7 @@ assert.ok(
   "React homepage uses the same dated December 29 data source as static fallbacks",
 );
 assert.ok(
-  home.indexOf("Try local demo") < home.indexOf(latestCopy.home.eyebrow) &&
+  home.indexOf("Try the text generator") < home.indexOf(latestCopy.home.eyebrow) &&
     (homeFallback.match(/href="evidence\/#december-29-evidence"/g) ?? []).length === 1,
   "no-JavaScript homepage puts the demo action first and shows one evidence link in the card",
 );

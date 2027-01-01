@@ -395,7 +395,7 @@ try {
         if (route.mode === "home") {
           assert.equal(page.htmlLang, language, `${label}: interactive document lang`);
           assert.equal(page.homeTitle, r3.locales[language].title);
-          assert.equal(page.january01Summary, "Today we strengthened the mathematical, computational and governance boundaries required for trustworthy model experimentation.", `${label}: January 1 English-only summary`);
+          assert.equal(page.january01Summary, "The January 1 research work strengthened the mathematical, computational and governance boundaries required for trustworthy model experimentation.", `${label}: January 1 English-only summary`);
           assert.equal(page.january01Language, "en", `${label}: January 1 evidence language is explicit`);
           assert.equal(page.newYearsTitle, "New Year’s Testing & Validation", `${label}: dated validation summary remains readable`);
           assert.equal(page.newYearsLanguage, "en", `${label}: English evidence language is explicit`);
@@ -603,7 +603,7 @@ try {
       assert.equal(staticPage.targetExists, true, `${label}: no-JavaScript deep link target`);
       assert.ok(staticPage.noticeVisible, `${label}: an English-only scope note is visible`);
       if (route.path === "/") {
-        assert.equal(staticPage.january01Summary, "Today we strengthened the mathematical, computational and governance boundaries required for trustworthy model experimentation.", `${label}: no-JavaScript January 1 summary`);
+        assert.equal(staticPage.january01Summary, "The January 1 research work strengthened the mathematical, computational and governance boundaries required for trustworthy model experimentation.", `${label}: no-JavaScript January 1 summary`);
         assert.equal(staticPage.january01Language, "en", `${label}: no-JavaScript January 1 language metadata`);
         assert.equal(staticPage.january01Image, "/images/archon-2027-01-01-boundaries-governance.png", `${label}: no-JavaScript exact infographic path`);
         assert.equal(staticPage.january01EvidenceHref, "/evidence/#january-01-governance-record", `${label}: no-JavaScript Evidence link`);
