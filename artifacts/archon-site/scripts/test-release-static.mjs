@@ -198,12 +198,8 @@ assert.equal(
 );
 assert.equal(homeResearchArt.subarray(0, 4).toString("ascii"), "RIFF");
 assert.equal(homeResearchArt.subarray(8, 12).toString("ascii"), "WEBP");
-assert.match(homepageHtml, /id="home-holiday-stamp" class="home-holiday-stamp"/);
-assert.match(homepageHtml, /assets\/christmas-bigfoot-holiday\.gif/);
-assert.match(homepageHtml, /assets\/christmas-bigfoot-holiday-still\.webp/);
-assert.match(appSource, /id="home-holiday-stamp" className="home-holiday-stamp"/);
-assert.match(appSource, /assets\/christmas-bigfoot-holiday\.gif/);
-assert.match(appSource, /assets\/christmas-bigfoot-holiday-still\.webp/);
+assert.doesNotMatch(homepageHtml, /home-holiday-stamp|christmas-bigfoot-holiday/i);
+assert.doesNotMatch(appSource, /home-holiday-stamp|christmas-bigfoot-holiday/i);
 assert.equal(
   createHash("sha256").update(holidayBigfootGif).digest("hex"),
   "d54dc68c19475c75be621fc36c167ebb96422bda663615ce6c481ac516468024",
@@ -732,7 +728,7 @@ for (const [label, html] of [
   assert.match(html, /no compiled ragged SIMD kernel or ragged WebGPU kernel was measured/);
 }
 assert.match(homepageHtml, /Learning without forgetting/);
-assert.match(homepageHtml, /Try local demo/);
+assert.match(homepageHtml, /Try the text generator/);
 assert.match(homepageHtml, /Read the cited evidence/);
 assert.match(homepageHtml, /Five-step learning journey/);
 assert.doesNotMatch(homepageHtml, /395\/528|77\/100|heldout_test_used=false|55 proposed checkpoints/);

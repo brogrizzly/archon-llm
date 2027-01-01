@@ -14,7 +14,7 @@ function measurements() {
   return h('div', { className: 'december-evidence-table-region', tabIndex: 0, role: 'region', 'aria-label': 'R3 scores and losses', style: { overflowX: 'auto' } },
     h('table', { className: 'december-evidence-table', style: { minWidth: '34rem', tableLayout: 'auto', width: '100%', fontVariantNumeric: 'tabular-nums' } },
       h('caption', null, record.caption),
-      h('thead', null, h('tr', null, ...record.columns.map(label => h('th', { key: label, scope: 'col' }, label)))),
+      h('thead', null, h('tr', null, ...record.columns.map(label => h('th', { key: label, scope: 'col', style: { whiteSpace: 'nowrap' } }, label)))),
       h('tbody', null, ...record.rows.map(([step, ...cells]) => h('tr', { key: step },
         h('th', { scope: 'row' }, step), ...cells.map((value, index) => h('td', { key: index, style: { whiteSpace: 'nowrap' } }, value)))))));
 }

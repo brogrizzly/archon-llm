@@ -21,6 +21,7 @@
       "artifacts/archon-site/package.json",
       "pnpm-lock.yaml",
       "artifacts/archon-site/scripts/run-site-pipeline.mjs",
+      "artifacts/archon-site/scripts/landing-page-template.html",
       "artifacts/archon-site/scripts/render-static-learn.mjs",
       "artifacts/archon-site/scripts/render-static-route-copy.mjs",
       "artifacts/archon-site/scripts/render-static-math-cards.mjs",
@@ -33,7 +34,7 @@
     ],
     "command": "PORT=22435 BASE_PATH=/ pnpm --filter @workspace/archon-site run build:portal",
     "evidence": "docs/research/2027-01-01-public-portal-boundaries-governance.md",
-    "reason": "Reuse the clean portal build recorded by the January 1 research report; its app-source paths are unchanged through the documentation-only follow-up, so the managed preview does not need a concurrent rebuild."
+    "reason": "The portal build is created from the clean review source commit; acceptance verifies that build identity and serves an isolated temporary preview instead of rebuilding the active preview directory."
   },
   "timeoutsMs": {
     "typecheck": 180000,
@@ -67,7 +68,8 @@
     "test-ragged-cpu-benchmark.mjs",
     "test-amdahl-law.mjs",
     "test-release-static.mjs",
-    "test-january-01-portal.mjs"
+    "test-january-01-portal.mjs",
+    "test-portal-consolidation.mjs"
   ],
   "additionalTestScripts": [
     {

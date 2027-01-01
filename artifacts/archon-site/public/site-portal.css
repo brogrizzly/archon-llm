@@ -14,6 +14,8 @@
   --portal-font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --portal-body-size: 1.0625rem;
   --portal-meta-size: 0.875rem;
+  --portal-heading-1-size: clamp(2.25rem, 5vw, 3.8rem);
+  --portal-card-heading-size: clamp(1.25rem, 1.08rem + 0.7vw, 1.65rem);
   --portal-leading: 1.6;
   --portal-prose-width: 68ch;
 }
@@ -374,7 +376,8 @@ textarea:focus-visible {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-areas: "brand nav search access";
   align-items: center;
-  gap: 0.55rem;
+  column-gap: 0.7rem;
+  row-gap: 0.55rem;
   border-bottom: 1px solid var(--portal-line);
   background: var(--portal-page);
   color: var(--portal-ink);
@@ -455,7 +458,7 @@ textarea:focus-visible {
   max-width: 22ch;
   color: var(--portal-ink);
   font-family: var(--portal-font-sans);
-  font-size: clamp(2.25rem, 5vw, 3.8rem);
+  font-size: var(--portal-heading-1-size);
   font-weight: 750;
   letter-spacing: -0.035em;
   line-height: 1.08;
@@ -924,13 +927,14 @@ label:has(input[type="radio"]) {
 }
 
 .portal-home-hero .hero-title {
-  max-width: 18ch;
+  max-width: 22ch;
   margin: 0.6rem 0 0;
   color: var(--portal-ink);
-  font-size: clamp(2.3rem, 6vw, 4.4rem);
+  font-family: var(--portal-font-sans);
+  font-size: var(--portal-heading-1-size);
   font-weight: 750;
-  letter-spacing: -0.045em;
-  line-height: 1.02;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
 }
 
 .portal-home-hero .home-positioning {
@@ -1275,9 +1279,9 @@ html :is(#route-reading, .static-reader) .runtime-note {
 }
 
 .portal-home-hero .portal-home-status h2 {
-  margin: 0.2rem 0;
+  margin: 0.35rem 0 0.5rem;
   color: var(--portal-ink);
-  font-size: 1.18rem;
+  font-size: var(--portal-card-heading-size);
   line-height: 1.3;
 }
 
@@ -1580,48 +1584,6 @@ html :is(#route-reading, .static-reader) .runtime-note {
   height: auto;
 }
 
-.home-holiday-stamp {
-  display: flex;
-  justify-content: flex-end;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 1.25rem 1.25rem;
-}
-
-.home-holiday-stamp-inner {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.65rem;
-  max-width: 100%;
-  margin: 0;
-}
-
-.home-holiday-stamp-caption {
-  margin: 0;
-  color: var(--portal-muted);
-  font-family: var(--portal-font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  text-align: right;
-}
-
-.home-holiday-stamp-frame {
-  display: block;
-  flex: 0 0 auto;
-  overflow: hidden;
-  width: 5.5rem;
-  border: 1px solid var(--portal-line);
-  border-radius: var(--portal-radius);
-  background: var(--portal-panel);
-}
-
-.home-holiday-stamp-frame img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .portal-math-tools {
   color: var(--portal-ink);
 }
@@ -1840,6 +1802,8 @@ html #route-reading > header.portal-header nav.portal-static-nav a[aria-current=
 .december-evidence-table thead th {
   background: var(--portal-panel);
   font-weight: 700;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .december-evidence-table thead th:nth-child(1) {
@@ -2070,7 +2034,8 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
     min-height: 56px;
     grid-template-columns: minmax(0, 1fr) 44px 44px 44px;
     grid-template-areas: "brand search access menu";
-    gap: 0.3rem;
+    column-gap: 0.45rem;
+    row-gap: 0.35rem;
     padding-top: max(8px, env(safe-area-inset-top)) !important;
     padding-bottom: 0.35rem !important;
     background: var(--portal-page);
@@ -2229,9 +2194,8 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
     justify-items: end;
   }
   .home-research-art-image-link { max-width: 18rem; }
-  .home-holiday-stamp-frame { width: 4.75rem; }
   .portal-home-hero { padding-block: 1.5rem !important; }
-  .portal-home-hero .hero-title { font-size: clamp(2.15rem, 10vw, 3.1rem); }
+  .portal-home-hero .hero-title { font-size: var(--portal-heading-1-size); }
   .portal-home-actions > a { flex: 1 1 9rem; }
   .why-archon-section { margin-block: 0.75rem !important; padding-block: 1.25rem !important; }
   .why-archon-section .why-archon-cards { gap: 0.7rem; margin-top: 1rem; }
@@ -2262,7 +2226,8 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
 @media (max-width: 359px) {
   .portal-header {
     grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
-    gap: 0.2rem;
+    column-gap: 0.45rem;
+    row-gap: 0.2rem;
     padding-inline: 0.5rem !important;
   }
   .portal-header .brand-mark > a:first-child { width: 44px; min-width: 44px; }
@@ -2283,7 +2248,8 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
     min-height: 56px;
     grid-template-columns: minmax(0, 1fr) 44px 44px 44px;
     grid-template-areas: "brand search access menu";
-    gap: 0.3rem;
+    column-gap: 0.45rem;
+    row-gap: 0.3rem;
     padding-top: max(8px, env(safe-area-inset-top)) !important;
     padding-bottom: 0.35rem !important;
   }
@@ -2383,13 +2349,63 @@ html[data-theme="day"] :where(.why-archon-section, .portal-home-status, .portal-
 :where(.static-route-page, .static-reader, .legal-page, #route-reading) > h1 {
   max-width: 22ch;
   color: var(--portal-ink);
-  font-family: var(--portal-font-editorial);
-  font-size: clamp(2.25rem, 5vw, 3.8rem);
+  font-family: var(--portal-font-sans);
+  font-size: var(--portal-heading-1-size);
   font-weight: 750;
   letter-spacing: -0.035em;
   line-height: 1.08;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+
+.portal-home-status h2,
+.new-years-validation h2 {
+  margin-block: 0.35rem 0.5rem;
+  font-family: var(--portal-font-sans);
+  font-size: var(--portal-card-heading-size);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+
+.portal-home-status figure,
+.new-years-validation-figure {
+  box-sizing: border-box;
+  width: min(100%, 58rem);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.portal-home-status figure img,
+.new-years-validation-figure img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.portal-header .static-wordmark,
+.legal-page .static-wordmark {
+  text-decoration: none;
+}
+
+#december-30-math > div > .home-kicker {
+  margin-block: 0 0.35rem;
+}
+
+#december-30-math > div > h2 {
+  margin-block: 0.35rem 0.5rem;
+}
+
+#december-30-math > div > p[data-testid="r3-summary"] {
+  margin-block: 0.4rem 0.75rem;
+}
+
+#december-30-math > div > div[lang="en"] {
+  margin-block-start: 0.85rem;
+  gap: 0.9rem !important;
 }
 
 .portal-static-footer,

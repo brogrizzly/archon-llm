@@ -3,8 +3,8 @@ import { createElement } from "react";
 const governanceContent = String.raw`
 <p class="new-years-validation-kicker">January 1, 2027 · Boundaries &amp; Governance checkpoint</p>
 <h2 id="january-01-governance-title">Boundaries &amp; Governance</h2>
-<p class="new-years-validation-summary"><strong>Today we strengthened the mathematical, computational and governance boundaries required for trustworthy model experimentation.</strong></p>
-<p class="new-years-validation-language-note">This dated research record is in English. Interface controls remain localized to your selected language.</p>
+<p class="new-years-validation-summary"><strong>The January 1 research work strengthened the mathematical, computational and governance boundaries required for trustworthy model experimentation.</strong></p>
+<p class="new-years-validation-language-note">This dated research record is in English. The interactive page translates navigation and accessibility labels; the static fallback stays in English.</p>
 <figure class="new-years-validation-figure">
   <a class="new-years-validation-image-link" href="/images/archon-2027-01-01-boundaries-governance.png" aria-label="Open the full-size January 1, 2027 Boundaries and Governance infographic" data-testid="link-january-01-open-image">
     <img
@@ -53,7 +53,7 @@ const governanceContent = String.raw`
 export function January01Governance() {
   return createElement("section", {
     id: "january-01-governance",
-    className: "new-years-validation",
+    className: "portal-home-status new-years-validation",
     lang: "en",
     "aria-labelledby": "january-01-governance-title",
     "data-testid": "january-01-governance",

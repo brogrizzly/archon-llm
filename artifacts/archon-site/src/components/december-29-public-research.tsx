@@ -40,7 +40,7 @@ export function LatestResearchCheckpoint() {
       data-testid="home-latest-status"
     >
       <p className="font-code text-[13px] uppercase tracking-[.14em]">{copy.eyebrow}</p>
-      <h2 id="home-december-29-title" className="mt-1 text-lg font-bold">
+      <h2 id="home-december-29-title" className="portal-research-card-title mt-1 font-bold">
         {copy.title}
       </h2>
       {copy.summary.map((sentence) => (

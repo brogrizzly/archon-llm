@@ -73,7 +73,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Deaf or hard-of-hearing visitors: this site uses text; no sound is needed.",
     scope:
-      "The interactive overview, Dec 29 summary, navigation, settings, and Learn guide are translated. Detailed research records, Lab controls, Math explanations, Support, and Legal remain English-only; the static reader is English-only and cannot apply language preferences. Research values are never converted.",
+      "The interactive overview, December 29 and 30 summaries, navigation, settings, and Learn guide are translated. The December 31 validation and January 1 governance records and transcripts remain English-only, as do detailed research records, Lab controls, Math explanations, Support, and Legal. The static reader is English-only and cannot apply language preferences. Research values are never converted.",
   },
   "en-GB": {
     open: "text, contrast, and math",
@@ -96,7 +96,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Deaf or hard-of-hearing visitors: this site uses text; no sound is needed.",
     scope:
-      "The interactive overview, 29 Dec summary, navigation, settings, and Learn guide are translated. Detailed research records, Lab controls, Math explanations, Support, and Legal remain in their original English; the static reader is English-only and cannot apply language preferences. Research values are never converted.",
+      "The interactive overview, 29 and 30 December summaries, navigation, settings, and Learn guide are translated. The 31 December validation and 1 January governance records and transcripts remain in English, as do detailed research records, Lab controls, Math explanations, Support, and Legal; the static reader is English-only and cannot apply language preferences. Research values are never converted.",
   },
   es: {
     open: "Ajustes de accesibilidad",
@@ -119,7 +119,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Personas sordas o con dificultades auditivas: este sitio usa texto; no necesita sonido.",
     scope:
-      "La versión interactiva traduce el resumen general, el resumen del 29 de diciembre, la navegación, los ajustes y la guía Aprender. Los registros detallados, los controles del laboratorio, las explicaciones matemáticas y los textos de Apoyo y Legal siguen en inglés. La versión estática solo está en inglés y no aplica las preferencias de idioma. Los valores de investigación no se convierten.",
+      "La versión interactiva traduce el resumen general, los resúmenes del 29 y 30 de diciembre, la navegación, los ajustes y la guía Aprender. Los registros y transcritos de validación del 31 de diciembre y gobernanza del 1 de enero siguen en inglés, al igual que los registros detallados, los controles del laboratorio, las explicaciones matemáticas y los textos de Apoyo y Legal. La versión estática solo está en inglés y no aplica las preferencias de idioma. Los valores de investigación no se convierten.",
   },
   fr: {
     open: "Paramètres d’accessibilité",
@@ -142,7 +142,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Personnes sourdes ou malentendantes : le site utilise du texte ; aucun son n’est nécessaire.",
     scope:
-      "La version interactive traduit la présentation, le résumé du 29 décembre, la navigation, les réglages et le guide Apprendre. Les dossiers détaillés, les commandes du laboratoire, les explications mathématiques et les textes Soutien et Mentions légales restent en anglais. La version statique est uniquement en anglais et n’applique pas les préférences de langue. Les valeurs de recherche ne sont pas converties.",
+      "La version interactive traduit la présentation, les résumés des 29 et 30 décembre, la navigation, les réglages et le guide Apprendre. Les dossiers et transcriptions de validation du 31 décembre et de gouvernance du 1er janvier restent en anglais, tout comme les dossiers détaillés, les commandes du laboratoire, les explications mathématiques et les textes Soutien et Mentions légales. La version statique est uniquement en anglais et n’applique pas les préférences de langue. Les valeurs de recherche ne sont pas converties.",
   },
   ja: {
     open: "アクセシビリティ設定",
@@ -165,7 +165,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "聴覚に障害のある方へ：このサイトはテキストを使用し、音声は必要ありません。",
     scope:
-      "対話版では、概要、12月29日の要約、ナビゲーション、設定、Learn ガイドを翻訳しています。詳細な研究記録、実験室の操作項目、数学の説明、Support、Legal は英語のみです。静的ページも英語のみで、言語設定は適用されません。研究値は換算しません。",
+      "対話版では、概要、12月29日と30日の要約、ナビゲーション、設定、Learn ガイドを翻訳しています。12月31日の検証と1月1日のガバナンスの記録・テキスト説明は英語のみです。詳細な研究記録、実験室の操作項目、数学の説明、Support、Legal も英語のみです。静的ページは英語のみで、言語設定は適用されません。研究値は換算しません。",
   },
   ko: {
     open: "접근성 설정",
@@ -188,7 +188,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "청각 장애가 있는 방문자: 이 사이트는 텍스트를 사용하며 소리가 필요하지 않습니다.",
     scope:
-      "대화형 페이지에서는 개요, 12월 29일 요약, 탐색 메뉴, 설정, Learn 안내를 번역합니다. 자세한 연구 기록, 실험실 조작 항목, 수학 설명, Support, Legal은 영어만 제공됩니다. 정적 페이지도 영어만 제공하며 언어 설정은 적용되지 않습니다. 연구 값은 환산하지 않습니다.",
+      "대화형 페이지에서는 개요, 12월 29일과 30일 요약, 탐색 메뉴, 설정, Learn 안내를 번역합니다. 12월 31일 검증 및 1월 1일 거버넌스 기록과 텍스트 설명은 영어만 제공합니다. 자세한 연구 기록, 실험실 조작 항목, 수학 설명, Support, Legal도 영어만 제공합니다. 정적 페이지는 영어만 제공하며 언어 설정은 적용되지 않습니다. 연구 값은 환산하지 않습니다.",
   },
   uk: {
     open: "Налаштування доступності",
@@ -211,7 +211,7 @@ const labels: Record<SiteLanguage, LanguageLabels> = {
     deaf:
       "Для глухих і слабкочуючих відвідувачів: сайт використовує текст, звук не потрібен.",
     scope:
-      "Інтерактивна версія перекладає огляд, підсумок за 29 грудня, навігацію, налаштування та посібник Learn. Докладні дослідницькі записи, елементи керування лабораторією, математичні пояснення, Support і Legal залишаються англійською. Статична версія лише англійською й не застосовує мовні налаштування. Дослідницькі значення не перераховуються.",
+      "Інтерактивна версія перекладає огляд, підсумки за 29 і 30 грудня, навігацію, налаштування та посібник Learn. Записи й текстові описи перевірки за 31 грудня та урядування за 1 січня залишаються англійською, як і докладні дослідницькі записи, елементи керування лабораторією, математичні пояснення, Support і Legal. Статична версія лише англійською й не застосовує мовні налаштування. Дослідницькі значення не перераховуються.",
   },
 } as const;
 

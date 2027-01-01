@@ -225,6 +225,10 @@ try {
   let contrastPairs = 0;
   let viewportChecks = 0;
   let emptyHeadingChecks = 0;
+  let collapsedDisclosureHeadingObservations = 0;
+  const collapsedDisclosureHeadingCountsByRoute = {};
+  const noJavaScriptCollapsedHeadingCountsByRoute = {};
+  let pageHeadingTypographyBaseline = null;
   let mobileTargetChecks = 0;
   let checkboxRadioLabelChecks = 0;
   let mobileMenuCycles = 0;
@@ -327,7 +331,37 @@ try {
     for (const [index, link] of [...(reviewTranscript?.querySelectorAll("a[href]") ?? [])].entries()) {
       add("research review link " + index, link);
     }
-    const emptyHeadings = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter((heading) => !heading.textContent.trim()).length;
+    const headings = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")];
+    const headingName = (heading) => {
+      const ariaLabel = heading.getAttribute("aria-label")?.trim();
+      const labelledBy = (heading.getAttribute("aria-labelledby") ?? "")
+        .split(/\\s+/)
+        .map((id) => document.getElementById(id)?.textContent.trim() ?? "")
+        .filter(Boolean)
+        .join(" ");
+      return ariaLabel || labelledBy || heading.textContent.trim();
+    };
+    // innerText omits headings inside closed native disclosures; do not count
+    // those named headings as empty.
+    const emptyHeadings = headings.filter((heading) => !headingName(heading)).length;
+    const innerTextBlankHeadings = headings.filter((heading) => !heading.innerText.trim());
+    const namedHeadingsInClosedDetails = innerTextBlankHeadings.filter((heading) =>
+      headingName(heading) && heading.closest("details:not([open])"),
+    ).length;
+    const visibleBlankHeadingsOutsideDetails = innerTextBlankHeadings.filter((heading) =>
+      headingName(heading) &&
+      !heading.closest("details:not([open])") &&
+      !heading.closest('[aria-hidden="true"]') &&
+      getComputedStyle(heading).display !== "none" &&
+      getComputedStyle(heading).visibility !== "hidden",
+    ).length;
+    const namedHeadingLevels = headings
+      .filter((heading) => headingName(heading))
+      .map((heading) => Number(heading.tagName.slice(1)));
+    const headingLevelSkips = namedHeadingLevels.reduce(
+      (skips, level, index) => skips + (index > 0 && level > namedHeadingLevels[index - 1] + 1 ? 1 : 0),
+      0,
+    );
     const width = document.documentElement.clientWidth;
     const scrollWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
     const accessControl = document.querySelector("header .accessibility-settings-trigger, header summary.access-link, header a[href*='accessibility-controls'], .legal-page .access-link");
@@ -349,6 +383,11 @@ try {
     return {
       pairs,
       emptyHeadings,
+      innerTextBlankHeadingCount: innerTextBlankHeadings.length,
+      namedHeadingsInClosedDetails,
+      visibleBlankHeadingsOutsideDetails,
+      headingLevelSkips,
+      namedH1Count: headings.filter((heading) => heading.tagName === "H1" && headingName(heading)).length,
       width,
       scrollWidth,
       accessSize: accessRect ? [Number(accessRect.width.toFixed(1)), Number(accessRect.height.toFixed(1))] : null,
@@ -379,10 +418,14 @@ const headerLayoutExpression = `(() => {
   const linkTops = [...(nav?.querySelectorAll("a[href]") ?? [])]
     .map((link) => Number(link.getBoundingClientRect().top.toFixed(1)));
   const firstHeading = document.querySelector("h1, h2, h3, h4");
+  const pageHeading = document.querySelector("main h1, #route-reading h1");
+  const pageHeadingStyle = pageHeading ? getComputedStyle(pageHeading) : null;
   const settingsInHeadingOutline = [...document.querySelectorAll("h1, h2, h3, h4")]
     .some((heading) => heading.textContent.trim() === "Display and language");
   const mark = container?.querySelector(".brand-monogram, .static-mark, .brand-square");
   const markStyle = mark ? getComputedStyle(mark) : null;
+  const searchRect = search?.querySelector("summary")?.getBoundingClientRect() ?? search?.getBoundingClientRect();
+  const accessRect = access?.getBoundingClientRect();
   return {
     navLinks: [...(nav?.querySelectorAll("a[href]") ?? [])].map((link) => link.textContent.trim()),
     navLinkStyles: [...(nav?.querySelectorAll("a[href]") ?? [])].map((link) => ({
@@ -399,8 +442,16 @@ const headerLayoutExpression = `(() => {
     accessCount: container?.querySelectorAll(":scope > .accessibility-settings-group, :scope > .portal-static-accessibility").length ?? 0,
     menuCount: container?.querySelectorAll(":scope > button.portal-menu-toggle").length ?? 0,
     order: { brand: childIndex(brand), nav: childIndex(nav), search: childIndex(search), access: childIndex(access) },
+    searchAccessGap: searchRect && accessRect ? Number((accessRect.left - searchRect.right).toFixed(1)) : null,
     rowTops: [...new Set(linkTops)],
     firstHeading: firstHeading?.tagName ?? null,
+    pageHeadingTypography: pageHeadingStyle ? {
+      family: pageHeadingStyle.fontFamily,
+      size: pageHeadingStyle.fontSize,
+      weight: pageHeadingStyle.fontWeight,
+      lineHeight: pageHeadingStyle.lineHeight,
+      letterSpacing: pageHeadingStyle.letterSpacing,
+    } : null,
     settingsInHeadingOutline,
     skipCount: document.querySelectorAll('a[href="#main"].sr-only, a.skip-link[href="#route-reading"], a.static-skip-link[href="#main"]').length,
   };
@@ -459,6 +510,20 @@ const headerLayoutExpression = `(() => {
     assert.equal(headerLayout.firstHeading, "H1", `${routeName}: the main page title must come before secondary headings.`);
     assert.equal(headerLayout.settingsInHeadingOutline, false, `${routeName}: Display and language must not precede the main title in heading navigation.`);
     assert.ok(
+      headerLayout.searchAccessGap >= 6,
+      `${routeName}: Search and Aa Access must have clear separation: ${JSON.stringify(headerLayout.searchAccessGap)}px.`,
+    );
+    assert.ok(headerLayout.pageHeadingTypography, `${routeName}: the main title must expose shared typography.`);
+    if (pageHeadingTypographyBaseline === null) {
+      pageHeadingTypographyBaseline = headerLayout.pageHeadingTypography;
+    } else {
+      assert.deepEqual(
+        headerLayout.pageHeadingTypography,
+        pageHeadingTypographyBaseline,
+        `${routeName}: page titles must share the same family, size, weight, spacing, and line height.`,
+      );
+    }
+    assert.ok(
       headerLayout.order.brand >= 0 &&
         headerLayout.order.brand < headerLayout.order.nav &&
         headerLayout.order.nav < headerLayout.order.search &&
@@ -474,6 +539,20 @@ const headerLayoutExpression = `(() => {
       `${routeName}: inactive desktop navigation links must share the borderless treatment.`,
     );
     if (routeName === "labs") {
+      const labsFooter = await evaluate(`(() => {
+        const main = document.querySelector("main");
+        const footer = document.querySelector("footer.route-footer");
+        return {
+          tag: footer?.tagName ?? null,
+          label: footer?.getAttribute("aria-label") ?? null,
+          followsMain: Boolean(main && footer && main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING),
+        };
+      })()`);
+      assert.deepEqual(
+        labsFooter,
+        { tag: "FOOTER", label: "Site footer", followsMain: true },
+        `Labs must expose a named contentinfo landmark after main: ${JSON.stringify(labsFooter)}.`,
+      );
       assert.equal(headerLayout.skipCount, 1, "Labs must expose exactly one main-content skip link.");
       await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
       await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
@@ -518,13 +597,35 @@ const headerLayoutExpression = `(() => {
         const primary = [...document.querySelectorAll('.portal-home-actions[aria-label="Primary actions"] a[href]')];
         const status = document.querySelector('#december-30-home');
         const statusRect = status?.getBoundingClientRect();
+        const datedCards = [...document.querySelectorAll(".portal-home-hero .portal-home-status")];
+        const cardHeadings = datedCards.map((card) => card.querySelector("h2")).filter(Boolean);
+        const headingStyles = cardHeadings.map((heading) => {
+          const style = getComputedStyle(heading);
+          return {
+            family: style.fontFamily,
+            size: style.fontSize,
+            weight: style.fontWeight,
+            lineHeight: style.lineHeight,
+          };
+        });
+        const figureCenters = [...document.querySelectorAll(".portal-home-hero .portal-home-status figure")]
+          .map((figure) => {
+            const rect = figure.getBoundingClientRect();
+            const content = figure.closest(".portal-home-hero").getBoundingClientRect();
+            return { delta: Math.abs((rect.left + rect.right) / 2 - (content.left + content.right) / 2), width: rect.width };
+          });
         const actionRects = primary.map((link) => {
           const bounds = link.getBoundingClientRect();
           return { top: bounds.top, bottom: bounds.bottom };
         });
         return {
           actionCount: primary.length,
+          actionLabel: primary[0]?.textContent.trim() ?? null,
           hasOrphanMathAction: primary.some((link) => new URL(link.href).pathname.endsWith("/math/")),
+          datedCardHeadings: datedCards.map((card) => card.querySelector("h2")?.textContent.trim() ?? ""),
+          headingStyles,
+          figureCenters,
+          seasonalStampPresent: Boolean(document.querySelector("#home-holiday-stamp")),
           hasLatestCheckpoint: Boolean(
             status &&
               status.textContent.includes("December 30, 2026 · AMC-001 R3") &&
@@ -541,15 +642,83 @@ const headerLayoutExpression = `(() => {
         };
       })()`);
       assert.equal(homeActions.actionCount, 1, "Home must keep the single prominent local demo action.");
+      assert.match(homeActions.actionLabel, /Try the text generator/i, "interactive primary action matches the no-JavaScript CTA");
       assert.equal(homeActions.hasOrphanMathAction, false, "Home must not add a third orphan Math CTA.");
       assert.equal(homeActions.oneEvidenceLink, true, "The latest research card must have exactly one evidence link.");
       assert.equal(homeActions.demoActionFirst, true, "The local demo action must precede the latest research card.");
       assert.equal(homeActions.hasLatestCheckpoint, true, "Home must show the compact December 30 R3 status.");
       assert.equal(homeActions.statusVisible, true, "The latest checkpoint must start in the visible Home content.");
+      assert.equal(
+        homeActions.datedCardHeadings.join("|"),
+        "Boundaries & Governance|New Year’s Testing & Validation|What did the R3 loss measure?|Learning without forgetting",
+        "Home keeps January 1, December 31, December 30, and December 29 in that order.",
+      );
+      assert.ok(homeActions.headingStyles.length >= 4, "all four dated Home cards have semantic H2 headings");
+      assert.ok(
+        homeActions.headingStyles.every((style) => JSON.stringify(style) === JSON.stringify(homeActions.headingStyles[0])),
+        `All dated Home cards share one H2 style: ${JSON.stringify(homeActions.headingStyles)}.`,
+      );
+      assert.ok(
+        homeActions.figureCenters.every((figure) => figure.delta <= 1 && figure.width <= 928),
+        `Research infographics are centered without forced cropping: ${JSON.stringify(homeActions.figureCenters)}.`,
+      );
+      assert.equal(homeActions.seasonalStampPresent, false, "expired seasonal Home artwork is not shown as current");
       assert.ok(
         homeActions.actionRects.every((rect) => rect.top >= 0 && rect.bottom <= homeActions.viewportHeight),
         `The Home primary action must be visible in the initial desktop viewport: ${JSON.stringify(homeActions.actionRects)}.`,
       );
+      const validationAsset = await evaluate(`(async () => {
+        const image = document.querySelector('img[data-testid="img-new-years-validation"]');
+        if (!image) return null;
+        const response = await fetch(image.src, { cache: "no-store" });
+        return {
+          status: response.status,
+          contentType: response.headers.get("content-type"),
+          width: image.width,
+          height: image.height,
+          loading: image.loading,
+        };
+      })()`);
+      assert.deepEqual(
+        validationAsset,
+        { status: 200, contentType: "image/webp", width: 1536, height: 1024, loading: "lazy" },
+        `The approved New Year asset must be served as its exact responsive WebP: ${JSON.stringify(validationAsset)}.`,
+      );
+      await setViewport(320, 800);
+      const narrowHeaderGap = await evaluate(`(() => {
+        const header = document.querySelector("header.portal-header");
+        const search = header?.querySelector("details.site-search");
+        const access = header?.querySelector(":scope > .accessibility-settings-group");
+        const searchRect = search?.querySelector("summary")?.getBoundingClientRect() ?? search?.getBoundingClientRect();
+        const accessRect = access?.getBoundingClientRect();
+        return searchRect && accessRect ? accessRect.left - searchRect.right : null;
+      })()`);
+      assert.ok(narrowHeaderGap >= 4, `320px Search and Aa Access controls stay separated: ${narrowHeaderGap}px.`);
+      await setViewport(390, 844);
+      const mobilePrimaryAction = await evaluate(`(() => {
+        const action = document.querySelector('.portal-home-actions[aria-label="Primary actions"] a[href]');
+        const rect = action?.getBoundingClientRect();
+        const header = document.querySelector("header.portal-header");
+        const search = header?.querySelector("details.site-search");
+        const access = header?.querySelector(":scope > .accessibility-settings-group");
+        const searchRect = search?.querySelector("summary")?.getBoundingClientRect() ?? search?.getBoundingClientRect();
+        const accessRect = access?.getBoundingClientRect();
+        return rect ? {
+          top: rect.top,
+          bottom: rect.bottom,
+          label: action.textContent.trim(),
+          searchAccessGap: searchRect && accessRect ? accessRect.left - searchRect.right : null,
+        } : null;
+      })()`);
+      assert.ok(
+        mobilePrimaryAction && mobilePrimaryAction.top >= 0 && mobilePrimaryAction.bottom <= 844,
+        `The Home local-demo action must remain visible in the initial iPhone-sized viewport: ${JSON.stringify(mobilePrimaryAction)}.`,
+      );
+      assert.ok(
+        mobilePrimaryAction.searchAccessGap >= 4,
+        `Mobile Search and Aa Access controls must remain visibly separated: ${JSON.stringify(mobilePrimaryAction)}.`,
+      );
+      await setViewport(1280, 900);
     }
     if (routeName === "learn") {
       const cleanLearnState = await evaluate(`(() => {
@@ -680,6 +849,13 @@ const headerLayoutExpression = `(() => {
         "Math must use the shared quick-jump and compact callout patterns.",
       );
     }
+    if (routeName === "legal") {
+      const wordmarkStyle = await evaluate(`(() => {
+        const wordmark = document.querySelector(".legal-page .static-wordmark");
+        return wordmark ? getComputedStyle(wordmark).textDecorationLine : null;
+      })()`);
+      assert.equal(wordmarkStyle, "none", "Legal’s Archon wordmark must not have an underline.");
+    }
     const footerAlignment = await evaluate(`(() => {
       const identity = document.querySelector('footer [data-build-identity="generated"], footer [data-testid="footer-build-identity"]');
       if (!identity) return null;
@@ -726,7 +902,7 @@ const headerLayoutExpression = `(() => {
           ? heroRect.width - parseFloat(heroStyle.paddingLeft) - parseFloat(heroStyle.paddingRight)
           : NaN;
         const checks = {
-          date: status?.textContent.includes("Synthetic evidence · 29 December 2026"),
+          date: status?.textContent.includes("Synthetic evidence · December 29, 2026"),
           title: status?.textContent.includes("Learning without forgetting"),
           testCount: status?.textContent.includes("14/14 focused Pareto-selector tests"),
           noWinner: status?.textContent.includes("full gate picked no winner"),
@@ -880,6 +1056,15 @@ const headerLayoutExpression = `(() => {
         contrastPairs += 1;
       }
       assert.equal(scan.emptyHeadings, 0, `${routeName} / ${theme}: no empty H2-H4 headings`);
+      assert.equal(
+        scan.visibleBlankHeadingsOutsideDetails,
+        0,
+        `${routeName} / ${theme}: a visibility-only blank heading must be inside a closed disclosure or excluded from the accessibility tree.`,
+      );
+      assert.equal(scan.headingLevelSkips, 0, `${routeName} / ${theme}: the accessible heading outline must not skip a level.`);
+      assert.equal(scan.namedH1Count, 1, `${routeName} / ${theme}: each page has one named H1.`);
+      collapsedDisclosureHeadingObservations += scan.namedHeadingsInClosedDetails;
+      if (theme === "day") collapsedDisclosureHeadingCountsByRoute[routeName] = scan.namedHeadingsInClosedDetails;
       emptyHeadingChecks += 1;
       if (routeName === "labs" && scan.accessSize) {
         assert.ok(scan.accessSize[0] >= 44 && scan.accessSize[1] >= 44, `${theme}: Aa Access hit area must be at least 44px`);
@@ -906,6 +1091,29 @@ const headerLayoutExpression = `(() => {
         `${routeName} / ${label}: horizontal overflow ${dimensions.scrollWidth}px > ${dimensions.width}px`,
       );
       viewportChecks += 1;
+      if (routeName === "evidence" && width === 390) {
+        const r3HeaderLayout = await evaluate(`(() => {
+          const region = document.querySelector(".december-evidence-table-region");
+          const table = region?.querySelector(".december-evidence-table");
+          const headers = [...(table?.querySelectorAll("thead th") ?? [])].map((heading) => ({
+            text: heading.textContent.trim(),
+            whiteSpace: getComputedStyle(heading).whiteSpace,
+          }));
+          return region && table ? {
+            overflowX: getComputedStyle(region).overflowX,
+            regionWidth: region.clientWidth,
+            tableWidth: table.scrollWidth,
+            headers,
+          } : null;
+        })()`);
+        assert.ok(r3HeaderLayout, "Evidence must expose the R3 table and its scroll region.");
+        for (const label of ["EOS", "Errors"]) {
+          const header = r3HeaderLayout.headers.find((item) => item.text === label);
+          assert.equal(header?.whiteSpace, "nowrap", `${label} table heading must stay on one line.`);
+        }
+        assert.equal(r3HeaderLayout.overflowX, "auto", "the narrow R3 table remains keyboard-scrollable within its region.");
+        assert.ok(r3HeaderLayout.tableWidth > r3HeaderLayout.regionWidth, "the wide research table scrolls inside its region rather than widening the page.");
+      }
       if (routeName === "home" && (width === 390 || width === 1280)) homeHeightMeasurements[`${width}px`] = dimensions.scrollHeight;
       if (["evidence", "labs", "math"].includes(routeName) && width === 1280 && height === 937) {
         longPageHeightMeasurements[`${routeName} at 1280 × 937`] = dimensions.scrollHeight;
@@ -943,6 +1151,34 @@ const headerLayoutExpression = `(() => {
             link.height >= 44 && link.left >= 0 && link.right <= layout.viewportWidth + 1
           ),
           `${label}: Math jump links must remain touch-sized and inside the viewport.`,
+        );
+      }
+      if (routeName === "math") {
+        const lossExposureSpacing = await evaluate(`(() => {
+          const details = document.querySelector("#december-30-math > div > div[lang='en']");
+          if (!details) return null;
+          const style = getComputedStyle(details);
+          return { display: style.display, rowGap: parseFloat(style.rowGap) };
+        })()`);
+        assert.ok(
+          lossExposureSpacing && lossExposureSpacing.display === "grid" && lossExposureSpacing.rowGap >= 12,
+          `${label}: December 30 loss/exposure text has readable spacing: ${JSON.stringify(lossExposureSpacing)}.`,
+        );
+      }
+      if (routeName === "legal" && [390, 1280].includes(width)) {
+        const layout = await evaluate(`(() => {
+          const title = document.querySelector("main#main h1");
+          const mark = document.querySelector("header.portal-header .static-mark");
+          if (!title || !mark) return null;
+          return {
+            titleLeft: title.getBoundingClientRect().left,
+            markLeft: mark.getBoundingClientRect().left,
+          };
+        })()`);
+        assert.ok(layout, `${label}: Legal must expose its title and shared brand mark.`);
+        assert.ok(
+          Math.abs(layout.titleLeft - layout.markLeft) <= 2,
+          `${label}: Legal title gutter aligns with the shared brand mark: ${JSON.stringify(layout)}.`,
         );
       }
       if (routeName === "labs" && [390, 844, 1280].includes(width)) {
@@ -1195,6 +1431,15 @@ const headerLayoutExpression = `(() => {
         }
       }
       assert.equal(scan.emptyHeadings, 0, `${routeName} no-JavaScript / ${theme}: no empty H2-H4 headings`);
+      assert.equal(
+        scan.visibleBlankHeadingsOutsideDetails,
+        0,
+        `${routeName} no-JavaScript / ${theme}: visibility-only blank headings are not mistaken for empty headings.`,
+      );
+      assert.equal(scan.headingLevelSkips, 0, `${routeName} no-JavaScript / ${theme}: the heading outline must not skip a level.`);
+      assert.equal(scan.namedH1Count, 1, `${routeName} no-JavaScript / ${theme}: each page has one named H1.`);
+      collapsedDisclosureHeadingObservations += scan.namedHeadingsInClosedDetails;
+      if (theme === "day") noJavaScriptCollapsedHeadingCountsByRoute[routeName] = scan.namedHeadingsInClosedDetails;
       emptyHeadingChecks += 1;
       noJavaScriptChecks += 1;
     }
@@ -1421,7 +1666,7 @@ const headerLayoutExpression = `(() => {
   assert.deepEqual(failedRequests, [], `Browser layout tests encountered failed HTTP/network requests: ${JSON.stringify(failedRequests)}.`);
   assert.deepEqual(browserErrors, [], `Browser layout tests encountered JavaScript/console errors: ${JSON.stringify(browserErrors)}.`);
   console.log(
-    `Theme contrast/browser checks passed: ${contrastPairs} WCAG AA text pairs, ${viewportChecks} route/viewport overflow checks, ${emptyHeadingChecks} route/theme empty-heading checks, ${noJavaScriptChecks} no-JavaScript theme-route states, ${mobileTargetChecks} mobile Aa/footer hit-area checks, ${checkboxRadioLabelChecks} checkbox/radio label targets, 8 direct deep-link/disclosure checks, ${mobileMenuCycles} mobile-menu keyboard cycles, ${labsSkipLinkChecks} Labs skip-link activations, and persisted theme switching; minimum sampled contrast ${JSON.stringify(minimumContrast)}, minimum expanded Evidence-link contrast ${JSON.stringify(minimumEvidenceLinkContrast)}, minimum research-review link contrast ${JSON.stringify(minimumReviewLinkContrast)}; homepage height ${JSON.stringify(homeHeightMeasurements)}; long-page heights ${JSON.stringify(longPageHeightMeasurements)}.`,
+    `Theme contrast/browser checks passed: ${contrastPairs} WCAG AA text pairs, ${viewportChecks} route/viewport overflow checks, ${emptyHeadingChecks} route/theme heading-name checks, ${collapsedDisclosureHeadingObservations} named headings hidden by closed disclosures (not counted as empty), ${noJavaScriptChecks} no-JavaScript theme-route states, ${mobileTargetChecks} mobile Aa/footer hit-area checks, ${checkboxRadioLabelChecks} checkbox/radio label targets, 8 direct deep-link/disclosure checks, ${mobileMenuCycles} mobile-menu keyboard cycles, ${labsSkipLinkChecks} Labs skip-link activations, and persisted theme switching; closed-disclosure counts by route: ${JSON.stringify(collapsedDisclosureHeadingCountsByRoute)}; no-JavaScript counts: ${JSON.stringify(noJavaScriptCollapsedHeadingCountsByRoute)}; minimum sampled contrast ${JSON.stringify(minimumContrast)}, minimum expanded Evidence-link contrast ${JSON.stringify(minimumEvidenceLinkContrast)}, minimum research-review link contrast ${JSON.stringify(minimumReviewLinkContrast)}; homepage height ${JSON.stringify(homeHeightMeasurements)}; long-page heights ${JSON.stringify(longPageHeightMeasurements)}.`,
   );
   console.log(JSON.stringify(observed));
 } finally {

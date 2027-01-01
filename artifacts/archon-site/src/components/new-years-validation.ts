@@ -1,10 +1,10 @@
 import { createElement } from "react";
 
 const validationContent = String.raw`
-<p class="new-years-validation-kicker">December 31, 2026 · New Year’s checkpoint window, December 31, 2026–January 1, 2027</p>
+<p class="new-years-validation-kicker">December 31, 2026 · New Year’s checkpoint window through January 1, 2027</p>
 <h2 id="new-years-validation-title">New Year’s Testing &amp; Validation</h2>
 <p class="new-years-validation-summary"><strong>Clean checkpoint reproduced; software acceptance passed, research limitations remain.</strong></p>
-<p class="new-years-validation-language-note">Evidence in this checkpoint summary is in English. The surrounding navigation and accessibility controls follow your selected language.</p>
+<p class="new-years-validation-language-note">This dated evidence summary is in English. The interactive page translates navigation and accessibility labels; the static fallback stays in English.</p>
 <figure class="new-years-validation-figure">
   <a class="new-years-validation-image-link" href="/images/archon-new-years-validation-2026.webp" aria-label="Open the full-size New Year’s validation infographic">
     <img
@@ -23,6 +23,7 @@ const validationContent = String.raw`
   <a href="/images/archon-new-years-validation-2026.webp">Open full-size infographic (WebP)</a>
   <a href="/images/archon-new-years-validation-2026.webp" download="archon-new-years-validation-2026.webp">Download infographic</a>
   <a href="/evidence/#research-testing">Research &amp; testing</a>
+  <a href="/evidence/#research-questions">Open the research questions</a>
   <a href="/evidence/#december-30-evidence">December 30 R3 evidence</a>
 </nav>
 <details class="new-years-validation-details">
@@ -66,7 +67,7 @@ const validationContent = String.raw`
 export function NewYearsValidation() {
   return createElement("section", {
     id: "december-31-portal-validation",
-    className: "new-years-validation",
+    className: "portal-home-status new-years-validation",
     lang: "en",
     "aria-labelledby": "new-years-validation-title",
     "data-testid": "new-years-validation",

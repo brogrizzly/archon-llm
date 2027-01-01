@@ -752,7 +752,7 @@ function LearnPage() {
       <main id="main" tabIndex={-1} lang={language} className="portal-learn-page">
         <header className="portal-page-intro mx-auto max-w-[1120px] px-5 py-8 md:px-12">
           <p lang={language} className="font-code text-[13px] uppercase tracking-[.14em] text-morgan-yellow">{siteRouteCopy[language].learnEyebrow}</p>
-          <h1 className="portal-page-title mt-2 font-editorial">{siteRouteCopy[language].learn} Archon</h1>
+          <h1 className="portal-page-title mt-2">{siteRouteCopy[language].learn} Archon</h1>
           <p lang={language} className="mt-3 max-w-3xl leading-7 text-morgan-muted">
             {siteRouteCopy[language].learnIntro}
           </p>
@@ -779,7 +779,7 @@ function SupportPage() {
         <header className="portal-page-intro">
           <p className="font-code text-[13px] uppercase tracking-[.14em]">Research sponsorship · strategic technical partnerships</p>
           <h1 className="portal-page-title">Support the Project</h1>
-          <p>Archon is research in progress. This page invites support for research and validation, not investment or equity. No checkout, payment flow, funding target, or contact channel is offered here. This site does not process or accept payments.</p>
+          <p>Archon is research in progress. This page invites support for research and validation, not investment or equity. No checkout, payment flow, funding target, or direct support contact channel is published here. This site does not process or accept payments.</p>
           {language !== "en-US" ? (
             <p lang={language} data-testid="support-language-scope">{routeText.supportLanguageScope}</p>
           ) : null}
@@ -888,7 +888,7 @@ function SupportPage() {
           </nav>
         </section>
         <aside className="portal-support-contact-note" role="note">
-          <p><strong>Contact:</strong> No contact details are supplied on this page. Use only channels published in a verified project source; no address or payment link is invented here.</p>
+          <p><strong>Contact:</strong> No direct support contact address is published on this page. The repository links are project references, not a support channel; no address or payment link is invented here.</p>
         </aside>
       </main>
       <RouteFooter currentPage="support" />
@@ -3049,7 +3049,7 @@ function AppContent() {
               </article>
               <article className="why-archon-card" data-testid="why-archon-card-ownership">
                 <h3>02 — Intelligence You Can Own</h3>
-                <p>Imagine downloading specialized AI cartridges like classic video games. A magical companion, mathematics tutor or accessibility assistant that runs locally, respects defined rules and requires no per-token cloud fees.</p>
+                <p>Imagine downloading specialized AI cartridges like classic video games. A task-specific assistant, mathematics tutor or accessibility tool could run locally under defined rules without per-token cloud fees; these remain research aims, not demonstrated capabilities.</p>
               </article>
               <article className="why-archon-card" data-testid="why-archon-card-bytes">
                 <h3>03 — Intelligence Without a Tokenizer Tax</h3>
@@ -3107,7 +3107,7 @@ function AppContent() {
           <section id="use-archon" tabIndex={-1} className="portal-local-demo mx-auto max-w-[1120px] scroll-mt-24 px-5 py-8 md:px-12" aria-labelledby="use-title">
             <p className="font-code text-[13px] uppercase tracking-[.14em] text-morgan-yellow">Browser-local model · explicit user action</p>
             <h2 id="use-title" className="mt-2 font-editorial text-3xl sm:text-4xl">Try the local demo.</h2>
-            <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">The public 94,528-parameter BPE pilot is a small prose next-token experiment, not a general-purpose assistant. Its public model files load only after you choose Generate; this browser demo has no remote model fallback.</p>
+            <p className="mt-3 max-w-3xl leading-7 text-morgan-muted">The public 94,528-parameter BPE pilot is a small prose next-token experiment, not a general-purpose assistant. Model files load only after you choose “Retrieve, verify &amp; generate” or “Generate text locally”; this browser demo has no remote model fallback.</p>
             <div ref={localDemoSentinel} className="mt-5" data-testid="lazy-local-demo">
               {localDemoReady ? (
                 <Suspense fallback={<div className="lab-load-placeholder" role="status">Loading the local demo…</div>}>
@@ -3121,25 +3121,6 @@ function AppContent() {
               Offline shell: {offlineShellReadiness}. Model files are separate, user-triggered downloads and are not automatically cached.
             </p>
           </section>
-          <aside id="home-holiday-stamp" className="home-holiday-stamp" aria-label="Seasonal artwork">
-            <figure className="home-holiday-stamp-inner">
-              <figcaption className="home-holiday-stamp-caption">Happy holidays · Morgan</figcaption>
-              <picture className="home-holiday-stamp-frame">
-                <source
-                  media="(prefers-reduced-motion: no-preference)"
-                  srcSet={`${import.meta.env.BASE_URL}assets/christmas-bigfoot-holiday.gif`}
-                />
-                <img
-                  src={`${import.meta.env.BASE_URL}assets/christmas-bigfoot-holiday-still.webp`}
-                  width="504"
-                  height="506"
-                  loading="lazy"
-                  decoding="async"
-                  alt="Holiday illustration of Bigfoot in a Santa hat and red scarf carrying a lit Morgan Company surfboard."
-                />
-              </picture>
-            </figure>
-          </aside>
         </main>
         <RouteFooter currentPage="home" />
       </div>
@@ -3213,9 +3194,10 @@ function AppContent() {
               <h3>Intelligence You Can Own</h3>
               <p>
                 Imagine downloading specialized AI cartridges like classic
-                video games. A magical companion, mathematics tutor or
-                accessibility assistant that runs locally, respects defined
-                rules and requires no per-token cloud fees.
+                video games. A task-specific assistant, mathematics tutor or
+                accessibility tool could run locally under defined rules
+                without per-token cloud fees; these remain research aims, not
+                demonstrated capabilities.
               </p>
             </article>
             <article className="why-archon-card" data-testid="why-archon-card-bytes">

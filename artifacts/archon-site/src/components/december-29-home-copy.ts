@@ -19,13 +19,13 @@ export type December29HomeCopy = {
 
 export const december29HomeCopy: Record<SiteLanguage, December29HomeCopy> = {
   "en-US": {
-    eyebrow: "Synthetic evidence · 29 December 2026",
+    eyebrow: "Synthetic evidence · December 29, 2026",
     title: "Learning without forgetting",
     summary: [
       "Can a small model learn something new without losing what it already knew? This early test tries EWC (Elastic Weight Consolidation), which discourages changes that mattered before, and deterministic rollback, which restores the exact earlier state after a rejected update.",
       "In a one-seed toy test, rollback stayed under the 0.160 earlier-task loss limit but accepted fewer updates (7/12, not 12/12) and fit the new task less well. The full gate picked no winner, and no Archon model was trained.",
     ],
-    imageAlt: "English-language Archon LLM infographic dated 29 December 2026, Learning without forgetting. It depicts EWC, deterministic rollback, uncertainty gates, a Pareto selector and four synthetic arms; no actual Archon model training occurred.",
+    imageAlt: "English-language Archon LLM infographic dated December 29, 2026, Learning without forgetting. It depicts EWC, deterministic rollback, uncertainty gates, a Pareto selector and four synthetic arms; no actual Archon model training occurred.",
     imageOpenLabel: "Open the full-size graphic",
     imageLanguageNote: "The embedded infographic text is in English; its recorded values and research status are unchanged.",
     readAsTextLabel: "Read the graphic as text",
@@ -45,13 +45,13 @@ export const december29HomeCopy: Record<SiteLanguage, December29HomeCopy> = {
     evidenceLink: "Read the cited evidence",
   },
   "en-GB": {
-    eyebrow: "Synthetic evidence · 29 December 2026",
+    eyebrow: "Synthetic evidence · December 29, 2026",
     title: "Learning without forgetting",
     summary: [
       "Can a small model learn something new without losing what it already knew? This early test tries EWC (Elastic Weight Consolidation), which discourages changes that mattered before, and deterministic rollback, which restores the exact earlier state after a rejected update.",
       "In a one-seed toy test, rollback stayed under the 0.160 earlier-task loss limit but accepted fewer updates (7/12, not 12/12) and fitted the new task less well. The full gate picked no winner, and no Archon model was trained.",
     ],
-    imageAlt: "English-language Archon LLM infographic dated 29 December 2026, Learning without forgetting. It depicts EWC, deterministic rollback, uncertainty gates, a Pareto selector and four synthetic arms; no actual Archon model training occurred.",
+    imageAlt: "English-language Archon LLM infographic dated December 29, 2026, Learning without forgetting. It depicts EWC, deterministic rollback, uncertainty gates, a Pareto selector and four synthetic arms; no actual Archon model training occurred.",
     imageOpenLabel: "Open the full-size graphic",
     imageLanguageNote: "The embedded infographic text is in English; its recorded values and research status are unchanged.",
     readAsTextLabel: "Read the graphic as text",

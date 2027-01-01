@@ -81,10 +81,10 @@ for (const fragment of [home, landing]) {
   check(fragment.includes(`src="${data.home.graphic.src}" width="1536" height="1024"`) && fragment.includes(data.home.graphic.textLabel) && fragment.includes(data.home.researchLink.href), "static homepage shows the sized graphic, text equivalent and research link");
 }
 check(component.includes("research.home.graphic.src") && component.includes("copy.readAsTextLabel") && component.includes("december29HomeCopy[language]"), "React homepage renders localized text equivalents from the shared December 29 graphic");
-check(home.indexOf("Try local demo") < home.indexOf(data.home.eyebrow), "static homepage puts the demo action before the research card");
-check(landing.indexOf("Try local demo") < landing.indexOf(data.home.eyebrow), "landing fallback puts the demo action before the research card");
+check(home.indexOf("Try the text generator") < home.indexOf(data.home.eyebrow), "static homepage puts the demo action before the research card");
+check(landing.indexOf("Try the text generator") < landing.indexOf(data.home.eyebrow), "landing fallback puts the demo action before the research card");
 const primaryActions = home.match(/<nav class="portal-home-actions" aria-label="Primary actions">([\s\S]*?)<\/nav>/)?.[1] ?? "";
-check((primaryActions.match(/<a\b/g) ?? []).length === 1 && primaryActions.includes("Try local demo"), "static homepage has one prominent local demo action");
+check((primaryActions.match(/<a\b/g) ?? []).length === 1 && primaryActions.includes("Try the text generator"), "static homepage has one prominent local demo action");
 check(!home.includes("home-research-art") && !home.includes("archon-december-research-snapshot.webp"), "homepage no longer presents the stale December 19 image");
 check(!app.includes("home-research-art") && !component.includes("archon-december-research-snapshot.webp"), "React homepage no longer presents the stale December 19 image");
 check(evidence.includes("december-19-research-and-testing") && evidence.includes("archon-quantum-needle-dec19.webp"), "December 19 material remains in the historical Evidence archive");
@@ -103,7 +103,7 @@ const newYearsEvidenceCopy = [
   "35 unique website test scripts all passed",
   "all 10 release gates passed",
   "361 of 432 changes (83.6%); 71 survived",
-  "December 31, 2026–January 1, 2027",
+  "December 31, 2026 · New Year’s checkpoint window through January 1, 2027",
   "Public F32 and INT8-stored bundle hashes matched their manifest",
   "F32 and INT8-stored each produced 0/15 exact complete answers",
   "That strict gate failed",
@@ -124,7 +124,12 @@ for (const [name, fragment] of newYearsFragments) {
   );
   check(fragment.includes('loading="lazy"') && fragment.includes('decoding="async"'), `${name}: large image loads lazily`);
   check(fragment.includes('download="archon-new-years-validation-2026.webp"'), `${name}: full-size image has a direct download link`);
-  check(fragment.includes('href="/evidence/#research-testing"') && fragment.includes('href="/evidence/#december-30-evidence"'), `${name}: Research and historical Evidence anchors resolve`);
+  check(
+    fragment.includes('href="/evidence/#research-testing"') &&
+      fragment.includes('href="/evidence/#research-questions"') &&
+      fragment.includes('href="/evidence/#december-30-evidence"'),
+    `${name}: Research questions and historical Evidence anchors resolve`,
+  );
   check(fragment.includes("https://github.com/brogrizzly/archon-llm/tree/730f1381e194be7a1f6a5df79e327a80e5d055ee"), `${name}: tested checkpoint links to its exact commit`);
   check(!/<script\b/i.test(fragment), `${name}: evidence remains readable without JavaScript`);
 }

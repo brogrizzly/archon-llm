@@ -212,8 +212,16 @@ try {
   const cachedWeightAssets = installed.entries.filter((entry) =>
     /\.safetensors$|archon-offline-exercise\.zip$/i.test(entry),
   );
+  const cachedValidationInfographic = installed.entries.filter((entry) =>
+    entry.endsWith("/images/archon-new-years-validation-2026.webp"),
+  );
   assert.ok(installed.entries.length > 0, "A first online visit must install and populate the app-shell cache.");
   assert.deepEqual(cachedWeightAssets, [], "The service worker must not cache model weights or the offline exercise archive.");
+  assert.deepEqual(
+    cachedValidationInfographic,
+    [],
+    "The large optional New Year infographic must not become a mandatory offline-shell download.",
+  );
   for (const route of routes) {
     const expectedPath = new URL(route, previewUrl).pathname;
     const routeCached = installed.entries.some((entry) =>
