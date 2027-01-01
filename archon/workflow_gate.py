@@ -70,6 +70,23 @@ def preflight(scope: str) -> dict[str, Any]:
             "publish_started": False,
         },
     }
+    if scope == "model-evaluation":
+        report["r4_readiness"] = {
+            "adapter": "prompt-only model-free core implemented; actual loader not enabled",
+            "owner_approval": "blocked; no verified owner signature supplied",
+            "registration": "blocked; no signed registration bound to this source revision",
+            "attempt_accounting": (
+                "blocked; existing SQLite ledger is local and replayable, "
+                "no restricted independent authority is integrated"
+            ),
+            "worker_containment": (
+                "blocked; same-UID cgroup control access remains possible and "
+                "Landlock is unavailable on this host"
+            ),
+            "weights_opened": False,
+            "model_imported": False,
+            "inference_calls": 0,
+        }
     report["report_sha256"] = hashlib.sha256(canonical_json(report)).hexdigest()
     return report
 

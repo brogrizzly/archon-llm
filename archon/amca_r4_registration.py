@@ -26,7 +26,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 SPEC_PATH = ROOT / "docs/research/artifacts/2027-01-01-amca-r4/r4-experiment-spec.v1.json"
 OWNER = "brogrizzly"
-RESEARCH_BRANCH = "research/amca-r4-reconciliation"
+RESEARCH_BRANCH = "research/amca-r4-readiness-sprint"
 SIGNATURE_NAMESPACE = "archon-amca-r4-approval-v1"
 MAX_APPROVAL_LIFETIME = timedelta(hours=24)
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
@@ -38,6 +38,9 @@ REGISTERED_SOURCE_FILES = (
     "archon/amca_r4_ledger.py",
     "archon/amca_r4_supervisor.py",
     "archon/amca_r4_canary_worker.py",
+    "archon/amca_r4_adapter.py",
+    "archon/workflow_gate.py",
+    "docs/research/artifacts/2026-12-30-amca-v01/amca_v01_harness.py",
 )
 _ALLOWED_KEY_TYPES = {
     "ssh-ed25519",

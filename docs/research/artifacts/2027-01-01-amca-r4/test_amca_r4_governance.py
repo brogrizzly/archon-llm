@@ -46,7 +46,7 @@ NOW = datetime(2027, 1, 1, 20, 0, 0, tzinfo=timezone.utc)
 def test_registration() -> dict:
     return make_registration(
         source={
-            "branch": "research/amca-r4-reconciliation",
+            "branch": "research/amca-r4-readiness-sprint",
             "commit": "a" * 40,
             "tree": "b" * 40,
             "clean_worktree": True,
@@ -196,7 +196,7 @@ class RegistrationTests(ModelFreeTestCase):
         with self.assertRaises(RegistrationError):
             make_registration(
                 source={
-                    "branch": "research/amca-r4-reconciliation",
+                    "branch": "research/amca-r4-readiness-sprint",
                     "commit": "a" * 40,
                     "tree": "b" * 40,
                     "clean_worktree": True,
@@ -216,7 +216,7 @@ class RegistrationTests(ModelFreeTestCase):
         )
         runtime_registration = make_registration(
             source={
-                "branch": "research/amca-r4-reconciliation",
+                "branch": "research/amca-r4-readiness-sprint",
                 "commit": "a" * 40,
                 "tree": "b" * 40,
                 "clean_worktree": True,
@@ -249,7 +249,7 @@ class RegistrationTests(ModelFreeTestCase):
             subprocess.run(["git", "init", "-q", str(repository)], check=True)
             subprocess.run(
                 ["git", "-C", str(repository), "checkout", "-qb",
-                 "research/amca-r4-reconciliation"],
+                 "research/amca-r4-readiness-sprint"],
                 check=True,
             )
             subprocess.run(
