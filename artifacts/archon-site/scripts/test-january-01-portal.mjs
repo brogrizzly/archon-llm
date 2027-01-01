@@ -115,6 +115,8 @@ for (const required of [
   "48 - 16 = 32",
   "derived prediction, not a measured batch or model result",
   "ef986ba93cf7e97b4e79ec3c160eca4613b414e6",
+  "overflow-wrap:anywhere",
+  '<code style="overflow-wrap:anywhere">s=[BOS,prompt,separator,answer,EOS,PAD…]</code>',
   "2027-01-01-amc-001-post-r4-masked-supervision-v0.1.md",
   "2027-01-01-amc-001-r3-supervision-verified-addendum.md",
 ]) {
@@ -140,7 +142,14 @@ assert.equal(publicEvidence.reproductionRun.modelImported, false);
 assert.equal(publicEvidence.reproductionRun.actualModelCalls, 0);
 assert.equal(publicEvidence.reproductionRun.canaryAssertions.freshExactMemoryPeakBytes, null);
 assert.equal(publicEvidence.reproductionRun.normalGate.disposition, "BLOCKED");
+assert.equal(publicEvidence.syntheticContainmentCanary.memoryPeakBytes, null);
+assert.equal(publicEvidence.syntheticContainmentCanary.memoryPeakMeasurementSerialized, false);
 assert.equal(publicEvidence.syntheticContainmentCanary.escapeResistantProductionBoundaryDemonstrated, false);
+assert.equal(publicEvidence.websiteAcceptance.totalUniqueScriptFiles, 37);
+assert.equal(publicEvidence.websiteAcceptance.passedUniqueScriptFiles, 34);
+assert.equal(publicEvidence.websiteAcceptance.notRunCount, 3);
+assert.equal(publicEvidence.websiteAcceptance.inventoryPlan.inventoryProblems, 0);
+assert.equal(publicEvidence.websiteAcceptance.januaryBrowserCleanupRetry.exitCode, 0);
 assert.equal(publicEvidence.amc001R4.actualModelCalls, 0);
 assert.equal(publicEvidence.activity.inference, false);
 assert.equal(publicEvidence.activity.scope, "January 1 model-research activity; these flags do not describe the current public portal deployment");
@@ -181,8 +190,18 @@ if (builtMode) {
   assert.ok(researchHtml.includes("id=\"january-01-masked-supervision\""));
   assert.ok(researchHtml.includes("ignore_index=-100"));
   assert.ok(researchHtml.includes("48 - 16 = 32"));
+  assert.ok(researchHtml.includes("overflow-wrap:anywhere"));
+  assert.ok(
+    researchHtml.includes(
+      '<code style="overflow-wrap:anywhere">s=[BOS,prompt,separator,answer,EOS,PAD…]</code>',
+    ),
+  );
   assert.ok(evidenceHtml.includes("id=\"january-01-governance-record\""));
-  assert.ok(evidenceHtml.includes("checkpoint/2027-01-01-boundaries-governance-research"));
+  assert.ok(
+    evidenceHtml.includes(
+      "https://github.com/brogrizzly/archon-llm/blob/ef986ba93cf7e97b4e79ec3c160eca4613b414e6/docs/research/2027-01-01-boundaries-and-governance-index.md",
+    ),
+  );
   assert.ok(evidenceHtml.includes("existing public portal build is tracked separately"));
   assert.ok(evidenceHtml.includes("20270101T185039Z-3711"));
   assert.ok(evidenceHtml.includes("59/59"));

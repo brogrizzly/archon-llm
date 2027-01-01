@@ -220,12 +220,31 @@ try {
   );
 } finally {
   if (socket && socket.readyState === WebSocket.OPEN) socket.close();
-  if (chrome.pid) {
+  if (chrome.pid && chrome.exitCode === null && chrome.signalCode === null) {
     try {
       process.kill(process.platform === "win32" ? chrome.pid : -chrome.pid, "SIGTERM");
     } catch {
       chrome.kill("SIGTERM");
     }
+    const waitForClose = () =>
+      chrome.exitCode !== null || chrome.signalCode !== null
+        ? Promise.resolve(true)
+        : new Promise((resolve) => chrome.once("close", () => resolve(true)));
+    const stopped = await Promise.race([
+      waitForClose(),
+      new Promise((resolve) => setTimeout(() => resolve(false), 3_000)),
+    ]);
+    if (!stopped) {
+      try {
+        process.kill(process.platform === "win32" ? chrome.pid : -chrome.pid, "SIGKILL");
+      } catch {
+        chrome.kill("SIGKILL");
+      }
+      await Promise.race([
+        waitForClose(),
+        new Promise((resolve) => setTimeout(resolve, 1_000)),
+      ]);
+    }
   }
-  await rm(profile, { recursive: true, force: true });
+  await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

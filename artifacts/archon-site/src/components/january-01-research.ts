@@ -63,7 +63,7 @@ const governanceRecord = String.raw`
         <li><a class="text-morgan-cyan underline underline-offset-4" href="${researchSourceUrl("docs/research/artifacts/2027-01-01-amca-r4/reference-transport-v1/README.md")}">Synthetic transport reference and test scope</a></li>
         <li><a class="text-morgan-cyan underline underline-offset-4" href="${researchSourceUrl("docs/research/artifacts/2027-01-01-research-assimilation/sha256-manifest.json")}">January 1 source hash manifest</a></li>
       </ul>
-      <p class="mt-2 text-sm text-morgan-muted">These records are pinned to GitHub commit <code>${researchCheckpointCommit}</code>. The transport reference is synthetic and its 18 tests are separate from the 95/95 total.</p>
+       <p class="mt-2 text-sm text-morgan-muted">These records are pinned to GitHub commit <code style="overflow-wrap:anywhere;word-break:break-word">${researchCheckpointCommit}</code>. The transport reference is synthetic and its 18 tests are separate from the 95/95 total.</p>
     </details>
   </div>
 </section>
@@ -113,7 +113,7 @@ const maskedSupervision = String.raw`
   <p class="eyebrow">January 1, 2027 · AMC-001 post-R4 · Proposed</p>
   <h2 id="january-01-masked-supervision-title">Masked supervision and boundary alignment</h2>
   <p><strong>Verified correction:</strong> R3 already used masked next-token supervision with <code>ignore_index=-100</code>. Its suffix included separator, answer, and EOS: 48 supervised labels per 16-row batch. The proposal changes the target boundary; it does not introduce masked loss.</p>
-  <p><strong>Causal alignment:</strong> for sequence <code>s=[BOS,prompt,separator,answer,EOS,PAD…]</code>, use input <code>x_i=s_i</code> and next-token target <code>y_i=s_(i+1)</code>. Define <code>m_i∈{0,1}</code> and masked target <code>y'_i=y_i</code> when <code>m_i=1</code>, otherwise <code>-100</code>.</p>
+  <p><strong>Causal alignment:</strong> for sequence <code style="overflow-wrap:anywhere">s=[BOS,prompt,separator,answer,EOS,PAD…]</code>, use input <code>x_i=s_i</code> and next-token target <code>y_i=s_(i+1)</code>. Define <code>m_i∈{0,1}</code> and masked target <code>y'_i=y_i</code> when <code>m_i=1</code>, otherwise <code>-100</code>.</p>
   <p><strong>Masked cross-entropy:</strong> <code>L(theta) = -Σ_i m_i log p_theta(y_i | x_≤i) / Σ_i m_i</code>. Reject an empty supervised set. Ignore right-padding targets in both full and masked objectives; loss masking is not attention masking.</p>
   <p><strong>Boundary distinction:</strong> the R3 prompt omitted the separator while training supervised separator + answer + EOS. The proposed answer-only boundary places the separator in the inference prefix and supervises answer + EOS, ignoring prompt and separator targets. Do not normalize generated whitespace or change the strict scorer.</p>
   <p><strong>Expected label count:</strong> under direct UTF-8, masking the one separator target on each of 16 rows predicts <code>48 - 16 = 32</code> answer-plus-EOS labels. This is a derived prediction, not a measured batch or model result.</p>

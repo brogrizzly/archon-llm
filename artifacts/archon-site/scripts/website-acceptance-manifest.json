@@ -66,7 +66,8 @@
     "test-efficiency-lab-contract.mjs",
     "test-ragged-cpu-benchmark.mjs",
     "test-amdahl-law.mjs",
-    "test-release-static.mjs"
+    "test-release-static.mjs",
+    "test-january-01-portal.mjs"
   ],
   "additionalTestScripts": [
     {
@@ -93,6 +94,12 @@
     },
     {
       "file": "test-mobile-header-branding.mjs",
+      "kind": "browser",
+      "requires": ["preview"],
+      "timeoutMs": 360000
+    },
+    {
+      "file": "test-january-01-browser.mjs",
       "kind": "browser",
       "requires": ["preview"],
       "timeoutMs": 360000

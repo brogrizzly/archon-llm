@@ -118,7 +118,9 @@
   "syntheticContainmentCanary": {
     "configuredMemoryMaxBytes": 2147483648,
     "enforcedCanaryMemoryMaxBytes": 67108864,
-    "memoryPeakBytes": 67108864,
+    "memoryPeakBytes": null,
+    "memoryPeakMeasurementSerialized": false,
+    "memoryPeakNote": "The fresh model-free run asserted the peak stayed within the 64 MiB canary limit but did not serialize the exact observation.",
     "swapMaxBytes": 0,
     "oomKillObserved": true,
     "wait4Observed": true,
@@ -219,9 +221,56 @@
     "sha256": "64824e4c5a29a43d650a02c9c44c06ed9310f93054f761c17b228cb6e9d11507",
     "pinnedSourceFileCount": 17
   },
+  "websiteAcceptance": {
+    "status": "34_PASS_3_NOT_RUN",
+    "baselineInventoryScripts": 35,
+    "addedJanuaryRegressionScripts": 2,
+    "totalUniqueScriptFiles": 37,
+    "passedUniqueScriptFiles": 34,
+    "notRunCount": 3,
+    "notRunScripts": [
+      "test-demo-gaps-browser.mjs",
+      "test-pwa-preview.mjs",
+      "test-webgpu-forward-browser.mjs"
+    ],
+    "notRunReason": "These suites require model-weight loading or model/WebGPU inference; this checkpoint forbids model activity.",
+    "inventoryPlan": {
+      "discoveredUniqueScriptFiles": 37,
+      "manifestScriptFiles": 37,
+      "inventoryProblems": 0,
+      "executionStarted": false
+    },
+    "safeBrowserBatch": {
+      "runId": "20270101T190723Z-safe-review-final",
+      "startedAtUtc": "2027-01-01T19:07:23Z",
+      "finishedAtUtc": "2027-01-01T19:09:26Z",
+      "previewBuildCommit": "6f1e087416217af1d3f47296e6d721ebb72546df",
+      "previewBuildIdentity": "6f1e08741621-dirty",
+      "worktreeAtRun": "Dirty with website-only changes; R4 implementation and frozen fixtures unchanged.",
+      "uniqueSafeSuitesPassed": 10,
+      "januaryBrowserCleanupExitCode": 1,
+      "januaryBrowserAssertionsPassedBeforeCleanup": true
+    },
+    "januaryBrowserCleanupRetry": {
+      "runId": "20270101T191120Z-january-browser-cleanup-retry",
+      "exitCode": 0,
+      "viewportWidths": [
+        390,
+        1280
+      ],
+      "automaticModelRequests": 0
+    },
+    "extraBuiltContractInvocation": {
+      "script": "test-january-01-portal.mjs --built",
+      "exitCode": 0,
+      "countsAsAdditionalUniqueScript": false
+    },
+    "rawEvidenceIgnoredByGit": true
+  },
   "limitations": [
     "Software verification is not model accuracy.",
     "The 64 MiB kernel canary does not prove escape-resistant 2 GiB production containment.",
+    "The exact fresh canary memory.peak value was not serialized and remains null.",
     "Physical iPhone, Safari, VoiceOver, battery, energy, and thermal results remain unverified.",
     "AMU-001 is a mathematical proposal, not demonstrated machine unlearning."
   ],
