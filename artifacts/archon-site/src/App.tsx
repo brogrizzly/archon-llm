@@ -38,6 +38,7 @@ import { January01Governance } from '@/components/january-01-governance';
 import {
   January01AmuProposal,
   January01GovernanceRecord,
+  January01MaskedSupervision,
 } from '@/components/january-01-research';
 import runwayBigfootDecal from '@/assets/brand/runway-msc-bigfoot-decal-144.webp';
 import routeCopy from '@/content/release-route-copy.json' with { type: 'json' };
@@ -1018,6 +1019,7 @@ function ResearchPage() {
           />
         </section>
         <January01GovernanceRecord />
+        {isResearchRoadmap ? <January01MaskedSupervision /> : null}
         {isResearchRoadmap ? <January01AmuProposal /> : null}
         <R3Record page={isResearchRoadmap ? "research" : "evidence"} language={language} base={import.meta.env.BASE_URL} />
         <section
@@ -2989,6 +2991,7 @@ function AppContent() {
           <EfficiencyCalculator />
           <AmdahlExplorer />
         </div>
+        <January01MaskedSupervision />
         <January01AmuProposal />
       </div>
     );

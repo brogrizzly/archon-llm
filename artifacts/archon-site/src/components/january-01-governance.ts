@@ -32,16 +32,22 @@ const governanceContent = String.raw`
     <h3>Checkpoint record · English</h3>
     <p><strong>Artifacts:</strong> 24/24 pinned artifacts verified.</p>
     <p><strong>Model-free checks:</strong> AMCA 29/29; governance 30/30; R4 governance/containment 26/26; adapter controls 10/10. Together these suites total 95/95. The separate transport reference is 18/18 and is not part of 95/95.</p>
+    <p><strong>Fresh Replit reproduction:</strong> Run <code>20270101T185039Z-3711</code> passed all 95/95 model-free checks and the separate transport reference 18/18. The latter is not included in 95/95. No model was imported and actual R4 model calls remained 0/32.</p>
     <p><strong>Synthetic containment canary:</strong> 2 GiB limit configuration verified; 64 MiB synthetic kernel cap enforced; zero swap; worker-tree accounting and wait4 observed; disposable cgroup cleaned up. This synthetic canary is not production readiness.</p>
     <p><strong>Execution gate:</strong> Stays closed pending owner approval, independent replay-resistant accounting and exact registration, and supervisor-controlled worker isolation.</p>
     <p><strong>R4 and frozen record:</strong> The R4 adapter was implemented and model-free tested. Frozen R3 checkpoint integrity was verified. There were 0/32 actual model calls.</p>
     <p><strong>Historical R3:</strong> 0/16 strict; 16/16 on the separator-inclusive diagnostic only. No accuracy improvement is claimed.</p>
+    <p><strong>Masked supervision:</strong> R3 already used <code>ignore_index=-100</code> with 48 labels per batch, including separator, answer and EOS. The proposed boundary-aligned answer-plus-EOS objective predicts 32 labels under direct UTF-8; it is not measured and no training is authorized.</p>
     <h3>Interpretation and limits</h3>
-    <p>Software verification is not model accuracy. No training, held-out access, inference, or deployment occurred.</p>
+    <p>Software verification is not model accuracy. No model loading, training, held-out access, or inference occurred in this research activity. It did not initiate a site publication; the existing public portal build is tracked separately.</p>
     <p><strong>Battery is truth.</strong> No physical-phone, battery, energy, or thermal result is claimed.</p>
     <p>Assimilate before you accumulate.</p>
   </div>
 </details>
+<nav class="new-years-validation-links" aria-label="January 1 research sources">
+  <a href="https://github.com/brogrizzly/archon-llm/blob/ef986ba93cf7e97b4e79ec3c160eca4613b414e6/docs/research/2027-01-01-boundaries-and-governance-index.md" data-testid="link-jan01-github-checkpoint">Pinned GitHub research index</a>
+  <a href="/research/#january-01-masked-supervision" data-testid="link-january-01-masked-supervision">Masked-supervision research</a>
+</nav>
 `;
 
 export function January01Governance() {

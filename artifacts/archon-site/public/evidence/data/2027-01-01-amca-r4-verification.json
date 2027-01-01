@@ -43,6 +43,78 @@
     "total": 18,
     "includedInModelFreeTotal": false
   },
+  "reproductionRun": {
+    "runId": "20270101T185039Z-3711",
+    "startedAtUtc": "2027-01-01T18:50:39Z",
+    "branch": "site/2027-01-01-full-research-consolidation",
+    "headCommit": "25d987a409a46c08310cf3da7f83f99d05394529",
+    "headTree": "7e2f1c571c22b9474106551d080b4bb523f47a59",
+    "worktreeAtRun": "Dirty with nine website-only paths; R4 implementation and frozen fixtures unchanged.",
+    "suiteResults": [
+      {
+        "name": "AMCA harness",
+        "passed": 29,
+        "total": 29,
+        "exitCode": 0
+      },
+      {
+        "name": "Governance reference",
+        "passed": 30,
+        "total": 30,
+        "exitCode": 0
+      },
+      {
+        "name": "R4 governance and containment",
+        "passed": 26,
+        "total": 26,
+        "exitCode": 0
+      },
+      {
+        "name": "R4 adapter controls",
+        "passed": 10,
+        "total": 10,
+        "exitCode": 0
+      }
+    ],
+    "modelFreeTotal": {
+      "passed": 95,
+      "total": 95
+    },
+    "separateTransportReference": {
+      "passed": 18,
+      "total": 18,
+      "exitCode": 0,
+      "includedInModelFreeTotal": false
+    },
+    "canaryAssertions": {
+      "configuredMemoryMaxBytes": 2147483648,
+      "effectiveSyntheticLimitBytes": 67108864,
+      "swapMaxBytes": 0,
+      "oomKillObserved": true,
+      "wait4Observed": true,
+      "memoryPeakWithinLimit": true,
+      "disposableCgroupRemoved": true,
+      "freshExactMemoryPeakBytes": null,
+      "note": "The fresh unittest asserted the peak stayed within 64 MiB but did not serialize the exact observed value."
+    },
+    "modelImported": false,
+    "actualModelCalls": 0,
+    "trainingStarted": false,
+    "heldoutAccessed": false,
+    "normalGate": {
+      "disposition": "BLOCKED",
+      "preflightExitCode": 2,
+      "reportSha256": "17708fea590e03d3b6ab7784d7f12e95a83e69bf8ef71eb0b85704bf8c81eed3",
+      "blockers": [
+        "No verified owner signature was supplied.",
+        "No signed registration binds this source revision and data scope.",
+        "The local SQLite attempt ledger is replayable and has no restricted independent authority.",
+        "Same-UID cgroup control access remains possible; Landlock is unavailable."
+      ]
+    },
+    "rawEvidencePath": "generated-artifacts/research-consolidation/20270101T185039Z-3711",
+    "rawEvidenceIgnoredByGit": true
+  },
   "syntheticContainmentCanary": {
     "configuredMemoryMaxBytes": 2147483648,
     "enforcedCanaryMemoryMaxBytes": 67108864,
@@ -63,6 +135,12 @@
       "Trusted owner approval",
       "Independent replay-resistant attempt accounting and exact registration",
       "Supervisor-controlled worker isolation"
+    ],
+    "preflightDetails": [
+      "Owner approval is blocked because no verified owner signature was supplied.",
+      "Registration is blocked because no signed registration is bound to this source revision and data scope.",
+      "Attempt accounting is local SQLite, replayable, and lacks a restricted independent authority.",
+      "Worker isolation is blocked because same-UID cgroup control access remains possible and Landlock is unavailable."
     ]
   },
   "amc001R4": {
@@ -90,6 +168,35 @@
     "document": "2027-01-01-amu-001-euclidean-selective-unlearning-v0.1.md",
     "bytes": 8356,
     "sha256": "deaefe9d3882409492beabab9d5e9cabe57f32f042f989e84632e7fe51718fea"
+  },
+  "researchAssimilation": {
+    "sourceBranch": "checkpoint/2027-01-01-boundaries-governance-research",
+    "sourceCommit": "ef986ba93cf7e97b4e79ec3c160eca4613b414e6",
+    "sourceParent": "e52b144f245ca53dc76a436f96b61ba662b395bd",
+    "addedFiles": 11,
+    "manifestPayloadFiles": 9,
+    "manifestPayloadHashesAndSizesVerified": true,
+    "r3Supervision": {
+      "maskedObjectiveAlreadyImplemented": true,
+      "ignoreIndex": -100,
+      "supervisedLabelsPerBatch": 48,
+      "supervisedTargets": [
+        "separator",
+        "answer",
+        "EOS"
+      ]
+    },
+    "proposedBoundaryAlignedSupervision": {
+      "status": "PROPOSED",
+      "supervisedTargets": [
+        "answer",
+        "EOS"
+      ],
+      "expectedLabelsPerBatch": 32,
+      "derivedFrom": "48 minus one separator label for each of 16 rows",
+      "measured": false,
+      "trainingAuthorized": false
+    }
   },
   "assets": [
     {
@@ -119,6 +226,7 @@
     "AMU-001 is a mathematical proposal, not demonstrated machine unlearning."
   ],
   "activity": {
+    "scope": "January 1 model-research activity; these flags do not describe the current public portal deployment",
     "modelLoaded": false,
     "training": false,
     "inference": false,

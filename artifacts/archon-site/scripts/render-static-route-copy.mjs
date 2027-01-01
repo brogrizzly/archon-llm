@@ -6,6 +6,7 @@ import { January01Governance } from "../src/components/january-01-governance.ts"
 import {
   January01AmuProposal,
   January01GovernanceRecord,
+  January01MaskedSupervision,
 } from "../src/components/january-01-research.ts";
 import { ResearchQuestionsSection } from "../src/components/research-questions.ts";
 import { ResearchBibliographySection } from "../src/components/research-bibliography.ts";
@@ -739,6 +740,16 @@ for (const file of ["public/research/index.html", "public/evidence/index.html"])
 
 const amu001ProposalMarkup = renderToStaticMarkup(createElement(January01AmuProposal));
 for (const file of ["public/research/index.html", "public/math/index.html"]) {
+  const maskedSupervisionMarkup = renderToStaticMarkup(
+    createElement(January01MaskedSupervision),
+  );
+  await renderMarkedSection(
+    file,
+    "<!-- JANUARY_01_MASKED_SUPERVISION_START -->",
+    "<!-- JANUARY_01_MASKED_SUPERVISION_END -->",
+    maskedSupervisionMarkup,
+    "January 1 masked-supervision research",
+  );
   await renderMarkedSection(
     file,
     "<!-- AMU_001_PROPOSAL_START -->",

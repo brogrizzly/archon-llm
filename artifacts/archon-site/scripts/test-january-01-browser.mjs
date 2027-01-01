@@ -166,6 +166,8 @@ try {
         researchHref: card?.querySelector('[data-testid="link-january-01-research"]')?.getAttribute("href"),
         evidenceHref: card?.querySelector('[data-testid="link-january-01-evidence"]')?.getAttribute("href"),
         hasTextEquivalent: card?.querySelector("details")?.textContent.includes("95/95"),
+        hasFreshReproduction: card?.querySelector("details")?.textContent.includes("20270101T185039Z-3711"),
+        hasSupervisionCorrection: card?.querySelector("details")?.textContent.includes("R3 already used"),
         overflow
       };
     })()`);
@@ -180,15 +182,33 @@ try {
     assert.equal(home.researchHref, "/research/#january-01-governance-record");
     assert.equal(home.evidenceHref, "/evidence/#january-01-governance-record");
     assert.equal(home.hasTextEquivalent, true);
+    assert.equal(home.hasFreshReproduction, true);
+    assert.equal(home.hasSupervisionCorrection, true);
 
-    for (const [route, selector] of [
-      ["/research/", "#amu-001-euclidean-unlearning"],
-      ["/evidence/", "#january-01-governance-record"],
-      ["/math/", "#amu-001-euclidean-unlearning"],
+    for (const [route, selector, expectedText] of [
+      ["/research/", "#january-01-masked-supervision", "ignore_index=-100"],
+      ["/evidence/", "#january-01-governance-record", "20270101T185039Z-3711"],
+      ["/math/", "#january-01-masked-supervision", "48 - 16 = 32"],
     ]) {
       await navigate(route);
-      const present = await evaluate(`Boolean(document.querySelector(${JSON.stringify(selector)}))`);
-      assert.equal(present, true, `${width}px ${route} includes its dated record`);
+      const page = await evaluate(`(() => {
+        const main = document.querySelector("main");
+        return {
+          present: Boolean(document.querySelector(${JSON.stringify(selector)})),
+          text: main?.textContent ?? "",
+          width: document.documentElement.scrollWidth,
+          viewport: document.documentElement.clientWidth,
+          checkpoint: document.querySelector('[data-testid="link-jan01-github-index"]')?.getAttribute("href")
+        };
+      })()`);
+      assert.equal(page.present, true, `${width}px ${route} includes its dated record`);
+      assert.ok(page.text.includes(expectedText), `${width}px ${route} includes ${expectedText}`);
+      assert.ok(page.width <= page.viewport + 1, `${width}px ${route} has no horizontal overflow`);
+      assert.equal(
+        page.checkpoint,
+        "https://github.com/brogrizzly/archon-llm/blob/ef986ba93cf7e97b4e79ec3c160eca4613b414e6/docs/research/2027-01-01-boundaries-and-governance-index.md",
+        `${width}px ${route} links to the pinned GitHub source`,
+      );
     }
     checked.push(`${width}px`);
   }

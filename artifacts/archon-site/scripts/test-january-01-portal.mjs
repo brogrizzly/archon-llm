@@ -17,6 +17,10 @@ const publicProposalPath = path.join(
   siteDir,
   "public/evidence/data/2027-01-01-amu-001-euclidean-selective-unlearning-v0.1.md",
 );
+const assimilationManifestPath = path.join(
+  workspaceRoot,
+  "docs/research/artifacts/2027-01-01-research-assimilation/sha256-manifest.json",
+);
 const imageBytes = await readFile(imagePath);
 const imageHash = createHash("sha256").update(imageBytes).digest("hex");
 const imageStats = await stat(imagePath);
@@ -46,6 +50,21 @@ assert.deepEqual(siteRegistration, committedRegistration);
 assert.equal(siteRegistration.executionAuthorized, false);
 assert.equal(siteRegistration.decision, "BLOCKED_PENDING_RESEARCH");
 
+const assimilationManifest = JSON.parse(
+  await readFile(assimilationManifestPath, "utf8"),
+);
+assert.equal(assimilationManifest.base_commit, "e52b144f245ca53dc76a436f96b61ba662b395bd");
+assert.equal(assimilationManifest.payload_files.length, 9);
+for (const entry of assimilationManifest.payload_files) {
+  const source = await readFile(path.join(workspaceRoot, entry.path));
+  assert.equal(source.length, entry.bytes, `${entry.path} byte count`);
+  assert.equal(
+    createHash("sha256").update(source).digest("hex"),
+    entry.sha256,
+    `${entry.path} SHA-256`,
+  );
+}
+
 const homeComponent = await readFile(
   path.join(siteDir, "src/components/january-01-governance.ts"),
   "utf8",
@@ -59,15 +78,22 @@ for (const required of [
   "24/24 pinned artifacts verified",
   "95/95",
   "18/18 and is not part of 95/95",
+  "Fresh Replit reproduction",
+  "20270101T185039Z-3711",
   "64 MiB synthetic kernel cap enforced",
   "supervisor-controlled worker isolation",
   "0/32 actual model calls",
   "0/16 strict",
   "16/16 on the separator-inclusive diagnostic only",
+  "R3 already used",
+  "48 labels per batch",
+  "32 labels under direct UTF-8",
+  "existing public portal build is tracked separately",
   "Battery is truth.",
   "Assimilate before you accumulate.",
   "/research/#january-01-governance-record",
   "/evidence/#january-01-governance-record",
+  "ef986ba93cf7e97b4e79ec3c160eca4613b414e6",
 ]) {
   assert.ok(homeComponent.includes(required), `Home component is missing ${required}`);
 }
@@ -79,6 +105,21 @@ const december31Card = app.indexOf("<NewYearsValidation />", homeStart);
 assert.ok(homeStart >= 0 && newHomeUpdate > homeStart && december31Card > newHomeUpdate);
 assert.ok(app.includes("<January01GovernanceRecord />"));
 assert.ok(app.includes("<January01AmuProposal />"));
+assert.ok(app.includes("<January01MaskedSupervision />"));
+const researchComponent = await readFile(
+  path.join(siteDir, "src/components/january-01-research.ts"),
+  "utf8",
+);
+for (const required of [
+  "ignore_index=-100",
+  "48 - 16 = 32",
+  "derived prediction, not a measured batch or model result",
+  "ef986ba93cf7e97b4e79ec3c160eca4613b414e6",
+  "2027-01-01-amc-001-post-r4-masked-supervision-v0.1.md",
+  "2027-01-01-amc-001-r3-supervision-verified-addendum.md",
+]) {
+  assert.ok(researchComponent.includes(required), `Research source is missing ${required}`);
+}
 
 const publicEvidence = JSON.parse(
   await readFile(
@@ -90,9 +131,27 @@ assert.equal(publicEvidence.modelFreeTotal.passed, 95);
 assert.equal(publicEvidence.modelFreeTotal.total, 95);
 assert.equal(publicEvidence.separateTransportReference.passed, 18);
 assert.equal(publicEvidence.separateTransportReference.includedInModelFreeTotal, false);
+assert.equal(publicEvidence.reproductionRun.runId, "20270101T185039Z-3711");
+assert.equal(publicEvidence.reproductionRun.modelFreeTotal.passed, 95);
+assert.equal(publicEvidence.reproductionRun.modelFreeTotal.total, 95);
+assert.equal(publicEvidence.reproductionRun.separateTransportReference.passed, 18);
+assert.equal(publicEvidence.reproductionRun.separateTransportReference.includedInModelFreeTotal, false);
+assert.equal(publicEvidence.reproductionRun.modelImported, false);
+assert.equal(publicEvidence.reproductionRun.actualModelCalls, 0);
+assert.equal(publicEvidence.reproductionRun.canaryAssertions.freshExactMemoryPeakBytes, null);
+assert.equal(publicEvidence.reproductionRun.normalGate.disposition, "BLOCKED");
 assert.equal(publicEvidence.syntheticContainmentCanary.escapeResistantProductionBoundaryDemonstrated, false);
 assert.equal(publicEvidence.amc001R4.actualModelCalls, 0);
 assert.equal(publicEvidence.activity.inference, false);
+assert.equal(publicEvidence.activity.scope, "January 1 model-research activity; these flags do not describe the current public portal deployment");
+assert.equal(publicEvidence.researchAssimilation.sourceCommit, "ef986ba93cf7e97b4e79ec3c160eca4613b414e6");
+assert.equal(publicEvidence.researchAssimilation.addedFiles, 11);
+assert.equal(publicEvidence.researchAssimilation.manifestPayloadFiles, 9);
+assert.equal(publicEvidence.researchAssimilation.manifestPayloadHashesAndSizesVerified, true);
+assert.equal(publicEvidence.researchAssimilation.r3Supervision.supervisedLabelsPerBatch, 48);
+assert.equal(publicEvidence.researchAssimilation.proposedBoundaryAlignedSupervision.expectedLabelsPerBatch, 32);
+assert.equal(publicEvidence.researchAssimilation.proposedBoundaryAlignedSupervision.measured, false);
+assert.equal(publicEvidence.researchAssimilation.proposedBoundaryAlignedSupervision.trainingAuthorized, false);
 
 if (builtMode) {
   const distRoot = path.join(siteDir, "dist/public");
@@ -117,12 +176,22 @@ if (builtMode) {
   assert.ok(homeHtml.includes("id=\"january-01-governance\""));
   assert.ok(homeHtml.indexOf("id=\"january-01-governance\"") < homeHtml.indexOf("id=\"december-31-portal-validation\""));
   assert.ok(homeHtml.includes("Read the full text equivalent and research limits"));
+  assert.ok(homeHtml.includes("20270101T185039Z-3711"));
   assert.ok(researchHtml.includes("id=\"amu-001-euclidean-unlearning\""));
+  assert.ok(researchHtml.includes("id=\"january-01-masked-supervision\""));
+  assert.ok(researchHtml.includes("ignore_index=-100"));
+  assert.ok(researchHtml.includes("48 - 16 = 32"));
   assert.ok(evidenceHtml.includes("id=\"january-01-governance-record\""));
+  assert.ok(evidenceHtml.includes("checkpoint/2027-01-01-boundaries-governance-research"));
+  assert.ok(evidenceHtml.includes("existing public portal build is tracked separately"));
+  assert.ok(evidenceHtml.includes("20270101T185039Z-3711"));
+  assert.ok(evidenceHtml.includes("59/59"));
   assert.ok(mathHtml.includes("id=\"amu-001-euclidean-unlearning\""));
+  assert.ok(mathHtml.includes("id=\"january-01-masked-supervision\""));
+  assert.ok(mathHtml.includes("Cumulative displacement and uncertainty"));
   assert.ok(!precacheManifest.includes("archon-2027-01-01-boundaries-governance.png"));
 }
 
 console.log(
-  `January 1 portal contract passed: exact infographic ${imageHash}, AMU-001 ${proposalBytes.length}-byte parity, 95/95 plus separate 18/18, and closed-gate boundaries${builtMode ? " with generated static fallbacks and offline-shell exclusion" : ""}.`,
+  `January 1 portal contract passed: exact infographic ${imageHash}, AMU-001 ${proposalBytes.length}-byte parity, 9 assimilation payloads verified, 95/95 plus separate 18/18, and closed-gate boundaries${builtMode ? " with generated static fallbacks and offline-shell exclusion" : ""}.`,
 );

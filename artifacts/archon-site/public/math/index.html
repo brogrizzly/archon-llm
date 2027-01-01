@@ -356,6 +356,27 @@
         </nav>
       </section>
 
+      <!-- JANUARY_01_MASKED_SUPERVISION_START -->
+<div>
+<section id="january-01-masked-supervision" class="math-card mx-auto max-w-[1120px] scroll-mt-24 px-5 pb-5 md:px-12" lang="en" aria-labelledby="january-01-masked-supervision-title" data-testid="january-01-masked-supervision">
+  <p class="eyebrow">January 1, 2027 · AMC-001 post-R4 · Proposed</p>
+  <h2 id="january-01-masked-supervision-title">Masked supervision and boundary alignment</h2>
+  <p><strong>Verified correction:</strong> R3 already used masked next-token supervision with <code>ignore_index=-100</code>. Its suffix included separator, answer, and EOS: 48 supervised labels per 16-row batch. The proposal changes the target boundary; it does not introduce masked loss.</p>
+  <p><strong>Causal alignment:</strong> for sequence <code>s=[BOS,prompt,separator,answer,EOS,PAD…]</code>, use input <code>x_i=s_i</code> and next-token target <code>y_i=s_(i+1)</code>. Define <code>m_i∈{0,1}</code> and masked target <code>y'_i=y_i</code> when <code>m_i=1</code>, otherwise <code>-100</code>.</p>
+  <p><strong>Masked cross-entropy:</strong> <code>L(theta) = -Σ_i m_i log p_theta(y_i | x_≤i) / Σ_i m_i</code>. Reject an empty supervised set. Ignore right-padding targets in both full and masked objectives; loss masking is not attention masking.</p>
+  <p><strong>Boundary distinction:</strong> the R3 prompt omitted the separator while training supervised separator + answer + EOS. The proposed answer-only boundary places the separator in the inference prefix and supervises answer + EOS, ignoring prompt and separator targets. Do not normalize generated whitespace or change the strict scorer.</p>
+  <p><strong>Expected label count:</strong> under direct UTF-8, masking the one separator target on each of 16 rows predicts <code>48 - 16 = 32</code> answer-plus-EOS labels. This is a derived prediction, not a measured batch or model result.</p>
+  <p><strong>Research plan:</strong> after R4 review and separate authorization, compare the registered full-sequence and aligned masked objectives within each pinned codec, with identical within-codec inputs, matched initializations, explicit denominators, padding checks, and fixed budgets. Replication and held-out splits remain closed until separately approved.</p>
+  <p><strong>Scope:</strong> proposed only; no new training, model load, inference, or held-out access. R4 remains 0/32 actual model calls until its independent gates and exact authorization pass.</p>
+  <nav class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="Masked-supervision source links">
+    <a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/ef986ba93cf7e97b4e79ec3c160eca4613b414e6/docs/research/2027-01-01-amc-001-post-r4-masked-supervision-v0.1.md" data-testid="link-masked-supervision-source">Open the exact masked-supervision proposal</a>
+    <a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/ef986ba93cf7e97b4e79ec3c160eca4613b414e6/docs/research/2027-01-01-amc-001-r3-supervision-verified-addendum.md" data-testid="link-r3-supervision-addendum">Open the R3 supervision addendum</a>
+    <a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="https://github.com/brogrizzly/archon-llm/blob/ef986ba93cf7e97b4e79ec3c160eca4613b414e6/docs/research/2027-01-01-boundaries-and-governance-index.md" data-testid="link-jan01-github-index">Open the pinned GitHub research index</a>
+    <a class="inline-flex min-h-11 items-center text-morgan-cyan underline underline-offset-4" href="/math/#efficiency-standard" data-testid="link-masked-efficiency-standard">Review the measured-energy standard</a>
+  </nav>
+</section>
+</div>
+<!-- JANUARY_01_MASKED_SUPERVISION_END -->
       <!-- AMU_001_PROPOSAL_START -->
 <div>
 <section id="amu-001-euclidean-unlearning" class="math-card mx-auto max-w-[1120px] scroll-mt-24 px-5 pb-5 md:px-12" lang="en" aria-labelledby="amu-001-title" data-testid="amu-001-proposal">
