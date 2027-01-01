@@ -1,0 +1,102 @@
+{
+  "schema": "archon.amca-r4-experiment-spec.v1",
+  "experiment_id": "AMCA-R4-SEED55-PAIRED-SPACE",
+  "status": "proposed_not_authorized",
+  "question": "Does appending exactly one ASCII space to each prompt change the strict completion result for the frozen R3 seed-55 weights?",
+  "source": {
+    "revision_binding": "full_git_commit_and_tree_sha256_required",
+    "clean_worktree_required": true,
+    "changed_source_files_must_be_hashed": true
+  },
+  "dataset": {
+    "path": "docs/research/artifacts/2026-12-19-amc-001/overfit.jsonl",
+    "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c",
+    "bytes": 3192,
+    "rows": 16,
+    "scope": "frozen_overfit_only",
+    "development_data": false,
+    "heldout_data": false
+  },
+  "model": {
+    "seed": 55,
+    "parameters": 90560,
+    "representation": "direct-utf8-byte-258",
+    "weights_path_private": "archon/runs/amc-001-r3-seed55-2026-12-30/weights.pt",
+    "weights_sha256": "023255df5336a38529c9b1c8befc19a2d2f7191fbbb2f1eb9b2e3432c064ad96",
+    "weight_mutation_permitted": false
+  },
+  "arms": [
+    {
+      "id": "original",
+      "appended_bytes_hex": ""
+    },
+    {
+      "id": "single_ascii_space",
+      "appended_bytes_hex": "20"
+    }
+  ],
+  "schedule": {
+    "order": "fixture_order_then_original_then_single_ascii_space",
+    "max_attempts": 32,
+    "max_retries": 0,
+    "duplicate_execution": false
+  },
+  "inference": {
+    "device": "cpu",
+    "precision": "fp32",
+    "decoding": "greedy-argmax",
+    "threads": 1,
+    "max_new_tokens_including_eos": 16,
+    "max_context_tokens": 64,
+    "optimizer_steps": 0,
+    "output_normalization": "none",
+    "expected_answer_passed_to_generator": false
+  },
+  "scorer": {
+    "source": "existing_frozen_amca_r4_scorer",
+    "strict_completion_unchanged": true,
+    "normalization": "none",
+    "expected_control_a": "0/16 strict and 16/16 separator-inclusive exact with EOS",
+    "expected_arm_b": "16/16 strict exact",
+    "these_are_acceptance_targets_not_predictions": true
+  },
+  "runtime_fingerprint": {
+    "capture_python_implementation_and_version": true,
+    "capture_torch_distribution_version_without_import": true,
+    "capture_os_architecture_and_cpu_affinity": true,
+    "capture_worker_source_hashes": true,
+    "value_is_bound_in_signed_registration": true
+  },
+  "resource_budget": {
+    "memory_max_bytes": 2147483648,
+    "memory_swap_max_bytes": 0,
+    "cpu_quota": "100000 100000",
+    "max_processes": 8,
+    "wall_timeout_seconds": 600,
+    "aggregate_worker_tree_cgroup_required": true,
+    "memory_peak_and_events_required": true,
+    "wait4_exit_status_required": true,
+    "cleanup_required": true
+  },
+  "authorization": {
+    "provider": "github_ssh_signing_key",
+    "principal": "brogrizzly",
+    "signature_namespace": "archon-amca-r4-approval-v1",
+    "bind_exact_registration_source_and_runtime": true,
+    "single_use": true,
+    "separate_owner_signature_required": true
+  },
+  "evidence": {
+    "raw_prompts_outputs_and_token_traces_persisted": false,
+    "metadata_only": true,
+    "hash_manifest_required": true,
+    "actual_run_is_blocked_until_all_prerequisites_pass": true
+  },
+  "prohibitions": {
+    "training": true,
+    "heldout_access": true,
+    "amc_002_execution": true,
+    "public_weight_changes": true,
+    "private_g4lo_access_or_reproduction": true
+  }
+}
