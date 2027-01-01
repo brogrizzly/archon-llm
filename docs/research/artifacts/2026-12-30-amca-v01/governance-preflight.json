@@ -1,0 +1,92 @@
+{
+  "actual_inference_calls": 0,
+  "actual_training_runs": 0,
+  "amca_tests": {
+    "passed": 29,
+    "total": 29
+  },
+  "governance_tests": {
+    "passed": 30,
+    "total": 30
+  },
+  "holdout_reads": 0,
+  "mock_control_profile": {
+    "actual_inference_calls": 0,
+    "arms": {
+      "original": {
+        "arithmetic_pass": 16,
+        "eos": 16,
+        "planned": 16,
+        "separator_inclusive_exact": 16,
+        "settled": 16,
+        "strict_exact": 0
+      },
+      "single_ascii_space": {
+        "arithmetic_pass": 16,
+        "eos": 16,
+        "planned": 16,
+        "separator_inclusive_exact": 0,
+        "settled": 16,
+        "strict_exact": 16
+      }
+    },
+    "curriculum_unlocked": false,
+    "energy_joules": null,
+    "execution_authorized": false,
+    "heldout_reads": 0,
+    "mock_b_gate": true,
+    "mock_control_matches_r3_profile": true,
+    "mock_pair_contract_pass": true,
+    "optimizer_steps": 0,
+    "peak_memory_mib": null,
+    "planned_attempts": 32,
+    "proposal_sha256": "7c7320aefa715a0150e6437b8ce73972c26d86fe36cd735f7f7b3b7e2f651d5a",
+    "raw_outputs_persisted": false,
+    "reason": "registered_schedule_settled",
+    "reserved_mock_attempts": 32,
+    "schema": "archon.amca.mock-governance.v0.1",
+    "scope": "synthetic_only",
+    "settled_mock_observations": 32,
+    "state": "complete",
+    "unreserved_attempts": 0,
+    "unsettled_reserved_attempts": 0
+  },
+  "parent_commit": "73a6ece7013ceb576a7ae7666f4544e677f91e9d",
+  "production_authorized": false,
+  "python": "3.12.16",
+  "real_r4_preflight": {
+    "actual_execution_available": false,
+    "additional_blockers": [
+      "r4_proposal_not_authorized",
+      "r4_trusted_execution_adapter_unavailable"
+    ],
+    "disposition": "blocked",
+    "workflow_gate": {
+      "activity": {
+        "database_mutations": 0,
+        "heldout_reads": 0,
+        "inference_calls": 0,
+        "model_exports": 0,
+        "optimizer_steps": 0,
+        "publish_started": false
+      },
+      "authority": {
+        "editable_local_approval_accepted": false,
+        "trusted_owner_authentication": "unavailable"
+      },
+      "blockers": [
+        "trusted_owner_authentication_unavailable",
+        "evaluation_registration_and_data_scope_not_bound",
+        "aggregate_worker_tree_resource_containment_unavailable"
+      ],
+      "disposition": "blocked",
+      "report_sha256": "d99876ed6cc0d48497d25c45fbf6a17868c147b0a5cfe0a665b7257369ce5521",
+      "resource_containment": {
+        "aggregate_worker_tree_enforcement": "unavailable"
+      },
+      "schema": "archon.operation-preflight.v0.1",
+      "scope": "model-evaluation"
+    }
+  },
+  "schema": "archon.amca.governance-preflight.v0.1"
+}

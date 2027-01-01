@@ -1,0 +1,69 @@
+{
+  "R4_authorized": false,
+  "R4_plan_only": {
+    "original": {
+      "attempts": 16,
+      "max_prefix_tokens": 17,
+      "prefix_tokens": 248,
+      "prompt_bytes": 232
+    },
+    "single_ascii_space": {
+      "attempts": 16,
+      "max_prefix_tokens": 18,
+      "prefix_tokens": 264,
+      "prompt_bytes": 248
+    }
+  },
+  "actual_R4_accuracy": null,
+  "actual_R4_energy_joules": null,
+  "actual_R4_peak_memory_mib": null,
+  "actual_inference_calls": 0,
+  "actual_model_loads": 0,
+  "created": "2026-12-30",
+  "development_split_accessed": false,
+  "frozen_fixture_sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c",
+  "holdout_accessed": false,
+  "optimizer_steps": 0,
+  "private_weights_verified_here": false,
+  "python": "3.12.16",
+  "schema": "archon.amca-v01.synthetic-preflight.v1",
+  "source": "independent reconstruction from partial Studio screenshots",
+  "synthetic_target_informed_mock_not_actual_result": {
+    "arms": {
+      "original": {
+        "arithmetic_pass": 16,
+        "canonical_integer_format": 0,
+        "denominator": 16,
+        "eos": 16,
+        "generation_error": 0,
+        "invalid_output_utf8": 0,
+        "raw_text_exact": 0,
+        "separator_inclusive_exact": 16,
+        "strict_exact": 0
+      },
+      "single_ascii_space": {
+        "arithmetic_pass": 16,
+        "canonical_integer_format": 16,
+        "denominator": 16,
+        "eos": 16,
+        "generation_error": 0,
+        "invalid_output_utf8": 0,
+        "raw_text_exact": 16,
+        "separator_inclusive_exact": 0,
+        "strict_exact": 16
+      }
+    },
+    "gate_b_16_of_16": true,
+    "json_valid": null,
+    "outcome_count": 32,
+    "paired_raw_or_status_changed": 16,
+    "raw_outputs_persisted": false,
+    "runtime_tag": "synthetic-mock-not-a-model",
+    "scope": "in_memory_supplied_outcomes_only",
+    "strict_improved": 16,
+    "strict_worsened": 0
+  },
+  "training_authorized": false,
+  "unittest_passed": 29,
+  "verification_groups": 6
+}

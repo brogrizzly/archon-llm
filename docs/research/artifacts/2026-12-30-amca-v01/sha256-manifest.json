@@ -1,0 +1,84 @@
+{
+  "base_commit": "38a51d26dcec3cbfa877742920f907396b219396",
+  "new_files": [
+    {
+      "bytes": 8427,
+      "path": "docs/research/2026-12-30-amca-v01-r4-preparation.md",
+      "sha256": "d188533ea668ac309a55cc62905cd3730ed235738023ba5170f17a2a59a48b17"
+    },
+    {
+      "bytes": 18727,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/amca_v01_harness.py",
+      "sha256": "2447132819dc51c221d21e13689651568513241a3a7aeb7c9c715f3001040083"
+    },
+    {
+      "bytes": 12672,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/test_amca_v01_harness.py",
+      "sha256": "c834f801df291289767b6dbfb1ad937656b2771f0e987bf2db4c314426fd3121"
+    },
+    {
+      "bytes": 1995,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/r4-proposal.json",
+      "sha256": "7c7320aefa715a0150e6437b8ce73972c26d86fe36cd735f7f7b3b7e2f651d5a"
+    },
+    {
+      "bytes": 1988,
+      "path": "docs/research/artifacts/2026-12-30-amca-v01/preflight.json",
+      "sha256": "f8e35a9efc9b712584f5faaecb43fff9b2a8b4c240760fd966d1cf45f42b0b1d"
+    }
+  ],
+  "schema": "archon.amca-v01.sha256-manifest.v1",
+  "self_hash": "omitted",
+  "unchanged_reference_pins": [
+    {
+      "bytes": 38253,
+      "path": "AGENTS.md",
+      "sha256": "ef46b9d73bb01e85ffd5700bb70b39c2e674b97cceafad2df1c6193519fc7340"
+    },
+    {
+      "bytes": 4819,
+      "path": "archon/micro_training_batch.py",
+      "sha256": "19a54f516e89405f3c32e0e7c8e411d5c380ad2c9e6aca6e398c2ef91e676fff"
+    },
+    {
+      "bytes": 16004,
+      "path": "archon/tokenizer.py",
+      "sha256": "87d1e3e4831a4048384cda2a6f50e6c8db1a86f9f80acf17d311bcf909d53485"
+    },
+    {
+      "bytes": 48454,
+      "path": "archon/micro_training_runner.py",
+      "sha256": "0db77101b0fe8f8bfc5550f8fb32bb3ca17564d4714202c124a88ac34d7aaec4"
+    },
+    {
+      "bytes": 15691,
+      "path": "archon/inference.py",
+      "sha256": "ce61bf562658d6b6f453bb3b25b135904fcb0285c079d255b98ca0b151c1e802"
+    },
+    {
+      "bytes": 51541,
+      "path": "archon/r3_seed55_trial.py",
+      "sha256": "040acb874480fdcbb2a60a54838264b10561380cb6751aacaf32e6db1f7df6ef"
+    },
+    {
+      "bytes": 3192,
+      "path": "docs/research/artifacts/2026-12-19-amc-001/overfit.jsonl",
+      "sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c"
+    },
+    {
+      "bytes": 5243,
+      "path": "docs/research/artifacts/2026-12-30-amc-001-r3-seed55/registration.json",
+      "sha256": "64157d18d093f7c2bcd75a7c925c2094c12dbf307642ab9840ad885418083d73"
+    },
+    {
+      "bytes": 8843,
+      "path": "docs/research/artifacts/2026-12-30-amc-001-r3-seed55/results.json",
+      "sha256": "b02bd16b606cb76d674b484fffc2653fe8b07e0130ea00792c99a97a872b405c"
+    },
+    {
+      "bytes": 1142,
+      "path": "docs/research/artifacts/2026-12-30-amc-001-r3-seed55/sha256-manifest.json",
+      "sha256": "c9751da977fe607a9473a0de3bb759c6f3871520cec21cce550013775808d5d5"
+    }
+  ]
+}

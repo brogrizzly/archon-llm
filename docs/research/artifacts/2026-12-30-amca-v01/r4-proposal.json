@@ -1,0 +1,72 @@
+{
+  "acceptance": {
+    "control A": "0/16 strict and 16/16 separator-inclusive EOS, reproduce final R3 A profile",
+    "raw_normalization": "none",
+    "strict B": "16/16"
+  },
+  "arms": [
+    {
+      "append_hex": "",
+      "id": "original"
+    },
+    {
+      "append_hex": "20",
+      "id": "single_ascii_space"
+    }
+  ],
+  "base_commit": "38a51d26dcec3cbfa877742920f907396b219396",
+  "codec": "direct-utf8-byte-258",
+  "execution_authorized": false,
+  "execution_requirements": {
+    "R3_exception_applies": false,
+    "normal_gate_or_explicit_narrow_separate_amendment": true,
+    "proposed_max_wall_seconds": 600,
+    "raw_outputs_persisted": false,
+    "resource_enforcement_verified": false,
+    "separate_bound_revision_authorization": true
+  },
+  "fixture_bytes": 3192,
+  "fixture_sha256": "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c",
+  "heldout_access_authorized": false,
+  "max_optimizer_steps": 0,
+  "no_retry": true,
+  "order": "fixture order, A then B for each row",
+  "owner_approval": null,
+  "parameters": 90560,
+  "prefix_control_ids": {
+    "bos": 256,
+    "eos": 257
+  },
+  "registered_attempts": 32,
+  "results": {
+    "actual_inference_calls": 0,
+    "energy_joules": null,
+    "optimizer_steps": 0,
+    "peak_memory_mib": null,
+    "strict_a": null,
+    "strict_b": null,
+    "wall_seconds": null
+  },
+  "runtime": {
+    "decoding": "greedy-argmax",
+    "device": "cpu",
+    "full_context_tokens": 64,
+    "max_new_tokens_including_eos": 16,
+    "precision": "fp32",
+    "prompt_byte_cap": 512,
+    "runtime_fingerprint": null,
+    "threads": 1
+  },
+  "schema": "archon.amca-r4-proposal.v1",
+  "seed": 55,
+  "seed_replication_locked": [
+    77,
+    88,
+    99
+  ],
+  "split": "overfit",
+  "status": "proposed_unapproved_nonexecutable",
+  "weight_path_private": "archon/runs/amc-001-r3-seed55-2026-12-30/weights.pt",
+  "weight_sha256_reported": "023255df5336a38529c9b1c8befc19a2d2f7191fbbb2f1eb9b2e3432c064ad96",
+  "weights_verified_here": false
+}
