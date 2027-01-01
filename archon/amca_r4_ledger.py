@@ -7,6 +7,7 @@ R4 by itself.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from contextlib import closing, contextmanager
 import hashlib
 import json
 from pathlib import Path
@@ -49,14 +50,14 @@ class R4AttemptLedger:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         if self.path.is_symlink():
             raise LedgerError("Ledger path must not be a symbolic link.")
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS sessions (
                     registration_sha256 TEXT PRIMARY KEY,
                     approval_id TEXT NOT NULL UNIQUE,
                     state TEXT NOT NULL CHECK(state IN (
-                        'ACTIVE','EXHAUSTED','INTERRUPTED','ABORTED'
+                        'ACTIVE','EXHAUSTED','INTERRUPTED','ABORTED','FAILED'
                     )),
                     created_at_utc TEXT NOT NULL,
                     CHECK(length(registration_sha256) = 64)
@@ -97,6 +98,7 @@ class R4AttemptLedger:
             connection.execute("PRAGMA synchronous=FULL")
             connection.execute("PRAGMA foreign_keys=ON")
             connection.execute("PRAGMA busy_timeout=15000")
+            connection.commit()
         self.recover_interrupted()
 
     def _connect(self) -> sqlite3.Connection:
@@ -126,7 +128,7 @@ class R4AttemptLedger:
                     {
                         "event_id": row["event_id"],
                         "previous_sha256": previous,
-                        "event_json": json.loads(row["event_json"]),
+                        "event_json_bytes": row["event_json"],
                     }
                 )
             ).hexdigest()
@@ -151,39 +153,32 @@ class R4AttemptLedger:
             "registration_sha256": registration_sha256,
             "payload": payload,
         }
-        cursor = connection.execute(
-            "INSERT INTO events(previous_sha256,event_json,event_sha256,created_at_utc) "
-            "VALUES(?,?,?,?)",
-            (previous, canonical_json_bytes(body).decode("ascii"), "pending", body["created_at_utc"]),
+        event_id = int(
+            connection.execute("SELECT COALESCE(MAX(event_id),0)+1 FROM events").fetchone()[0]
         )
-        event_id = int(cursor.lastrowid)
+        event_json = canonical_json_bytes(body).decode("ascii")
         digest = hashlib.sha256(
             canonical_json_bytes(
                 {
                     "event_id": event_id,
                     "previous_sha256": previous,
-                    "event_json": body,
+                    "event_json_bytes": event_json,
                 }
             )
         ).hexdigest()
-        connection.execute(
-            "DELETE FROM events WHERE event_id=?",
-            (event_id,),
-        )
-        # Insert the final row once; the temporary placeholder above is removed
-        # before it is visible outside this transaction.
         connection.execute(
             "INSERT INTO events(event_id,previous_sha256,event_json,event_sha256,created_at_utc) "
             "VALUES(?,?,?,?,?)",
             (
                 event_id,
                 previous,
-                canonical_json_bytes(body).decode("ascii"),
+                event_json,
                 digest,
                 body["created_at_utc"],
             ),
         )
 
+    @contextmanager
     def _transaction(self):
         connection = self._connect()
         connection.execute("BEGIN IMMEDIATE")
@@ -244,6 +239,13 @@ class R4AttemptLedger:
             ).fetchone()
             if session is None or session["state"] != "ACTIVE":
                 raise AttemptDenied("No active one-use authorization exists.")
+            unresolved = connection.execute(
+                "SELECT 1 FROM attempts WHERE registration_sha256=? "
+                "AND status IN ('RESERVED','STARTED') LIMIT 1",
+                (registration_sha256,),
+            ).fetchone()
+            if unresolved:
+                raise AttemptDenied("An unsettled attempt prevents concurrent execution.")
             count = connection.execute(
                 "SELECT COUNT(*) FROM attempts WHERE registration_sha256=?",
                 (registration_sha256,),
@@ -301,6 +303,35 @@ class R4AttemptLedger:
         }
         if not isinstance(evidence, dict) or set(evidence) - safe_keys:
             raise AttemptDenied("Evidence must be bounded metadata without raw output.")
+        required_keys = {
+            "exit_code",
+            "exit_signal",
+            "memory_peak_bytes",
+            "memory_swap_peak_bytes",
+            "memory_events",
+            "cpu_stat",
+            "cleanup",
+        }
+        if not required_keys <= set(evidence):
+            raise AttemptDenied("Exit, resource telemetry, and cleanup evidence are required.")
+        if not isinstance(evidence["memory_events"], dict) or not isinstance(
+            evidence["cpu_stat"], dict
+        ):
+            raise AttemptDenied("Resource telemetry must use structured counters.")
+        if status == "COMPLETED":
+            if (
+                type(evidence["exit_code"]) is not int
+                or evidence["exit_code"] != 0
+                or evidence["exit_signal"] is not None
+                or type(evidence["memory_peak_bytes"]) is not int
+                or not (0 <= evidence["memory_peak_bytes"] <= 2_147_483_648)
+                or type(evidence["memory_swap_peak_bytes"]) is not int
+                or evidence["memory_swap_peak_bytes"] != 0
+                or evidence["cleanup"] is not True
+                or evidence["memory_events"].get("oom", 0) != 0
+                or evidence["memory_events"].get("oom_kill", 0) != 0
+            ):
+                raise AttemptDenied("Completed attempt violates required exit or resource limits.")
         encoded = canonical_json_bytes(evidence).decode("ascii")
         if len(encoded) > 16_384:
             raise AttemptDenied("Attempt evidence exceeds its size limit.")
@@ -409,7 +440,7 @@ class R4AttemptLedger:
             connection.close()
 
     def snapshot(self, registration_sha256: str) -> dict[str, Any]:
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             self._verify_chain(connection)
             session = connection.execute(
                 "SELECT * FROM sessions WHERE registration_sha256=?",
@@ -449,7 +480,7 @@ class R4AttemptLedger:
             }
 
     def events(self) -> list[dict[str, Any]]:
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             self._verify_chain(connection)
             rows = connection.execute(
                 "SELECT event_id,previous_sha256,event_json,event_sha256 FROM events "

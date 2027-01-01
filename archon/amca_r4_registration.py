@@ -26,10 +26,19 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 SPEC_PATH = ROOT / "docs/research/artifacts/2027-01-01-amca-r4/r4-experiment-spec.v1.json"
 OWNER = "brogrizzly"
+RESEARCH_BRANCH = "research/amca-r4-reconciliation"
 SIGNATURE_NAMESPACE = "archon-amca-r4-approval-v1"
 MAX_APPROVAL_LIFETIME = timedelta(hours=24)
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _COMMIT = re.compile(r"[0-9a-f]{40}\Z")
+_EXPECTED_DATASET_SHA = "046c91ad930fe8f2e3a79dc89c51c60fef0a66efac36c96bc5f6c82147a04f9c"
+_EXPECTED_WEIGHT_SHA = "023255df5336a38529c9b1c8befc19a2d2f7191fbbb2f1eb9b2e3432c064ad96"
+REGISTERED_SOURCE_FILES = (
+    "archon/amca_r4_registration.py",
+    "archon/amca_r4_ledger.py",
+    "archon/amca_r4_supervisor.py",
+    "archon/amca_r4_canary_worker.py",
+)
 _ALLOWED_KEY_TYPES = {
     "ssh-ed25519",
     "ecdsa-sha2-nistp256",
@@ -139,6 +148,12 @@ def source_identity(root: Path = ROOT) -> dict[str, Any]:
         capture_output=True,
         text=True,
     )
+    branch_result = subprocess.run(
+        ["git", "-C", str(root), "symbolic-ref", "--short", "-q", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     status_result = subprocess.run(
         ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all"],
         check=True,
@@ -147,13 +162,21 @@ def source_identity(root: Path = ROOT) -> dict[str, Any]:
     )
     commit = commit_result.stdout.strip()
     tree = tree_result.stdout.strip()
+    branch = branch_result.stdout.strip()
     if _COMMIT.fullmatch(commit) is None:
         raise RegistrationError("Source revision is not a full Git commit SHA.")
     if re.fullmatch(r"[0-9a-f]{40,64}", tree) is None:
         raise RegistrationError("Source tree identity is malformed.")
     if status_result.stdout:
         raise RegistrationError("A clean worktree is required for registration.")
-    return {"commit": commit, "tree": tree, "clean_worktree": True}
+    if branch != RESEARCH_BRANCH:
+        raise RegistrationError("Registration must be made on the dedicated R4 research branch.")
+    return {
+        "branch": branch,
+        "commit": commit,
+        "tree": tree,
+        "clean_worktree": True,
+    }
 
 
 def load_spec(path: Path = SPEC_PATH) -> tuple[dict[str, Any], str]:
@@ -174,6 +197,25 @@ def load_spec(path: Path = SPEC_PATH) -> tuple[dict[str, Any], str]:
         raise RegistrationError("R4 registration cannot permit weight mutation.")
     if spec.get("prohibitions", {}).get("heldout_access") is not True:
         raise RegistrationError("R4 registration must prohibit held-out access.")
+    if (
+        spec.get("dataset", {}).get("sha256") != _EXPECTED_DATASET_SHA
+        or spec.get("dataset", {}).get("bytes") != 3192
+        or spec.get("dataset", {}).get("rows") != 16
+        or spec.get("dataset", {}).get("scope") != "frozen_overfit_only"
+        or spec.get("model", {}).get("seed") != 55
+        or spec.get("model", {}).get("parameters") != 90560
+        or spec.get("model", {}).get("weights_sha256") != _EXPECTED_WEIGHT_SHA
+    ):
+        raise RegistrationError("R4 model or dataset scope differs from its frozen pins.")
+    budget = spec.get("resource_budget", {})
+    if (
+        budget.get("memory_max_bytes") != 2_147_483_648
+        or budget.get("memory_swap_max_bytes") != 0
+        or budget.get("cpu_quota") != "100000 100000"
+        or budget.get("max_processes") != 8
+        or budget.get("wall_timeout_seconds") != 600
+    ):
+        raise RegistrationError("R4 resource budget differs from its exact approved limits.")
     return spec, sha256_bytes(raw)
 
 
@@ -182,14 +224,11 @@ def make_registration(
     source: dict[str, Any],
     runtime: dict[str, Any] | None = None,
     spec_path: Path = SPEC_PATH,
-    source_file_paths: tuple[str, ...] = (
-        "archon/amca_r4_registration.py",
-        "archon/amca_r4_ledger.py",
-        "archon/amca_r4_supervisor.py",
-        "archon/amca_r4_canary_worker.py",
-    ),
+    source_file_paths: tuple[str, ...] = REGISTERED_SOURCE_FILES,
 ) -> dict[str, Any]:
     """Build the exact signed payload; no approval is created or written."""
+    if source_file_paths != REGISTERED_SOURCE_FILES:
+        raise RegistrationError("The registered source-file set is fixed by the R4 contract.")
     spec, spec_sha = load_spec(spec_path)
     commit = source.get("commit")
     tree = source.get("tree")
@@ -257,6 +296,149 @@ def registration_digest(registration: dict[str, Any]) -> str:
     return actual
 
 
+def validate_registration(registration: dict[str, Any]) -> str:
+    """Check the complete payload against the versioned R4 scope."""
+    digest = registration_digest(registration)
+    spec, spec_sha = load_spec()
+    if (
+        registration.get("schema") != "archon.amca-r4-registration.v1"
+        or registration.get("experiment_id") != spec["experiment_id"]
+        or registration.get("spec_sha256") != spec_sha
+        or registration.get("dataset") != spec["dataset"]
+        or registration.get("model") != spec["model"]
+        or registration.get("arms") != spec["arms"]
+        or registration.get("schedule") != spec["schedule"]
+        or registration.get("inference") != spec["inference"]
+        or registration.get("scorer") != spec["scorer"]
+        or registration.get("resource_budget") != spec["resource_budget"]
+        or registration.get("authorization") != spec["authorization"]
+        or registration.get("activity_ceiling") != {
+            "max_attempts": 32,
+            "max_retries": 0,
+            "optimizer_steps": 0,
+            "heldout_reads": 0,
+            "weight_mutations": 0,
+        }
+    ):
+        raise RegistrationError("Registration differs from the exact versioned R4 scope.")
+    source = registration.get("source")
+    if (
+        not isinstance(source, dict)
+        or source.get("clean_worktree") is not True
+        or source.get("branch") != RESEARCH_BRANCH
+        or not isinstance(source.get("commit"), str)
+        or _COMMIT.fullmatch(source["commit"]) is None
+        or not isinstance(source.get("tree"), str)
+        or re.fullmatch(r"[0-9a-f]{40,64}", source["tree"]) is None
+        or not isinstance(source.get("files_sha256"), dict)
+        or set(source["files_sha256"]) != set(REGISTERED_SOURCE_FILES)
+        or any(
+            not isinstance(path, str)
+            or not isinstance(value, str)
+            or _SHA256.fullmatch(value) is None
+            for path, value in source["files_sha256"].items()
+        )
+    ):
+        raise RegistrationError("Registration source revision or source hashes are invalid.")
+    runtime = registration.get("runtime_fingerprint")
+    if not isinstance(runtime, dict) or not isinstance(runtime.get("sha256"), str):
+        raise RegistrationError("Registration runtime fingerprint is unavailable.")
+    runtime_body = dict(runtime)
+    runtime_sha = runtime_body.pop("sha256")
+    if _SHA256.fullmatch(runtime_sha) is None or sha256_bytes(
+        canonical_json_bytes(runtime_body)
+    ) != runtime_sha:
+        raise RegistrationError("Registration runtime fingerprint hash is invalid.")
+    if runtime != runtime_fingerprint():
+        raise RegistrationError("Current runtime differs from the signed registration.")
+    return digest
+
+
+def verify_current_source(
+    registration: dict[str, Any],
+    *,
+    root: Path = ROOT,
+) -> None:
+    """Require the signed source revision and file hashes to match this clean checkout."""
+    source = registration.get("source")
+    if not isinstance(source, dict):
+        raise RegistrationError("Registration source identity is missing.")
+    actual = source_identity(root)
+    if any(
+        source.get(key) != actual.get(key)
+        for key in ("branch", "commit", "tree", "clean_worktree")
+    ):
+        raise RegistrationError("Current checkout differs from the signed source revision.")
+    root = Path(root).resolve()
+    if set(source.get("files_sha256", {})) != set(REGISTERED_SOURCE_FILES):
+        raise RegistrationError("Registration does not hash the complete fixed source set.")
+    for relative, expected in source["files_sha256"].items():
+        path = (root / relative).resolve()
+        if root not in path.parents or not path.is_file():
+            raise RegistrationError("A registered source file is missing or escapes the checkout.")
+        if sha256_file(path) != expected:
+            raise RegistrationError(f"Registered source file changed: {relative}")
+
+
+def verify_registered_weight_file(path: Path, registration: dict[str, Any]) -> str:
+    """Hash-only check against the frozen R3 weights pin; never deserialize."""
+    validate_registration(registration)
+    expected = registration["model"]["weights_sha256"]
+    actual = sha256_file(Path(path))
+    if actual != expected:
+        raise RegistrationError("Frozen R3 weight bytes do not match the R4 registration.")
+    return actual
+
+
+def make_approval_payload(
+    registration: dict[str, Any],
+    *,
+    approval_id: str,
+    issued_at: datetime,
+    expires_at: datetime,
+) -> bytes:
+    """Create canonical bytes for the owner to sign outside the workspace."""
+    digest = validate_registration(registration)
+    verify_current_source(registration)
+    if not isinstance(approval_id, str) or not re.fullmatch(
+        r"[A-Za-z0-9_-]{16,96}", approval_id
+    ):
+        raise ApprovalError("Approval identifier is malformed.")
+    for name, value in (("issued_at", issued_at), ("expires_at", expires_at)):
+        if (
+            not isinstance(value, datetime)
+            or value.tzinfo is None
+            or value.utcoffset() != timedelta(0)
+            or value.microsecond != 0
+        ):
+            raise ApprovalError(f"{name} must be a whole-second UTC timestamp.")
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    if (
+        issued_at > now + timedelta(minutes=5)
+        or expires_at <= now
+        or expires_at <= issued_at
+        or expires_at - issued_at > MAX_APPROVAL_LIFETIME
+    ):
+        raise ApprovalError("Approval issue/expiry interval is invalid.")
+    source = registration["source"]
+    return canonical_json_bytes(
+        {
+            "schema": "archon.amca-r4-approval.v1",
+            "principal": OWNER,
+            "approval_id": approval_id,
+            "registration_sha256": digest,
+            "source_commit": source["commit"],
+            "source_tree": source["tree"],
+            "issued_at_utc": issued_at.isoformat().replace("+00:00", "Z"),
+            "expires_at_utc": expires_at.isoformat().replace("+00:00", "Z"),
+            "max_attempts": 32,
+            "max_retries": 0,
+            "optimizer_steps": 0,
+            "heldout_reads": 0,
+        }
+    )
+
+
 def fetch_github_signing_keys(login: str = OWNER, *, timeout: float = 5.0) -> list[dict[str, Any]]:
     """Read only the public GitHub SSH signing keys for the pinned owner."""
     if login != OWNER:
@@ -310,11 +492,11 @@ def verify_signed_approval(
     approval_raw: bytes,
     signature_raw: bytes,
     *,
-    key_records: list[dict[str, Any]] | None = None,
     now: datetime | None = None,
 ) -> dict[str, Any]:
     """Verify a detached GitHub-registered SSH signature for one exact R4 scope."""
-    digest = registration_digest(registration)
+    digest = validate_registration(registration)
+    verify_current_source(registration)
     approval = load_strict_json(approval_raw)
     expected_keys = {
         "schema",
@@ -361,12 +543,14 @@ def verify_signed_approval(
         raise ApprovalError("Approval is expired, not yet valid, or too long-lived.")
     if not isinstance(approval_raw, bytes) or len(approval_raw) > 16_384:
         raise ApprovalError("Approval payload exceeds its size limit.")
+    if approval_raw != canonical_json_bytes(approval):
+        raise ApprovalError("Approval payload must use the canonical signed JSON encoding.")
     if not isinstance(signature_raw, bytes) or not (
         1 <= len(signature_raw) <= 64_000
     ):
         raise ApprovalError("Detached signature is missing or exceeds its size limit.")
 
-    records = key_records if key_records is not None else fetch_github_signing_keys()
+    records = fetch_github_signing_keys()
     allowed_lines: list[str] = []
     for record in records:
         key = record.get("key") if isinstance(record, dict) else None

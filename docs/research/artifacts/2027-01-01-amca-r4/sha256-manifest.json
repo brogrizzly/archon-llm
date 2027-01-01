@@ -1,0 +1,61 @@
+{
+  "schema": "archon.amca-r4-evidence-manifest.v1",
+  "hash_algorithm": "SHA-256",
+  "self_hash": "omitted; complete bytes are identified by the enclosing Git tree",
+  "files": [
+    {
+      "path": "archon/amca_r4_registration.py",
+      "sha256": "979f06c8bae13cc5512b0f36d9cb0e38abfc303392fc289c1ba768461b21e2a5"
+    },
+    {
+      "path": "archon/amca_r4_ledger.py",
+      "sha256": "49ac55845caedccddfd68df4e464147833f364959fb38e6a7183dcac953e77da"
+    },
+    {
+      "path": "archon/amca_r4_supervisor.py",
+      "sha256": "6de4bb25acc47b3492acb2aa6f5bfcb398a36728753fd21652cb4c9ef5e14613"
+    },
+    {
+      "path": "archon/amca_r4_canary_worker.py",
+      "sha256": "4985eb7449abdd405ce263339ae8a983b191c87f56794a081cef5c261eae70cc"
+    },
+    {
+      "path": "docs/research/artifacts/2027-01-01-amca-r4/r4-experiment-spec.v1.json",
+      "sha256": "65da52f047f94b928f6b290c94fba54c42741d73bcbd973347496520a6e3cdc5"
+    },
+    {
+      "path": "docs/research/artifacts/2027-01-01-amca-r4/test_amca_r4_governance.py",
+      "sha256": "50bfc70a686059a5b20dfda0c8269cb40a475bd472862da76df2a2f42b4ec0b9"
+    },
+    {
+      "path": "docs/research/2027-01-01-amca-r4-governance-and-containment.md",
+      "sha256": "266e89c73209105f3aa505ee7bebcb2a9c8aad5eea0d52c28102539c250b3a48"
+    }
+  ],
+  "verification": {
+    "pinned_amca_command_exit": 0,
+    "pinned_amca_tests_passed": 29,
+    "pinned_amca_tests_total": 29,
+    "pinned_governance_command_exit": 0,
+    "pinned_governance_tests_passed": 30,
+    "pinned_governance_tests_total": 30,
+    "r4_model_free_command_exit": 0,
+    "r4_model_free_tests_passed": 26,
+    "r4_model_free_tests_total": 26,
+    "model_loaded": false,
+    "inference_calls": 0,
+    "optimizer_steps": 0,
+    "heldout_reads": 0
+  },
+  "readiness": {
+    "disposition": "blocked",
+    "existing_model_evaluation_gate_exit": 2,
+    "blockers": [
+      "GitHub owner SSH signing-key registry had no key",
+      "same-UID worker cgroup migration protection is not established",
+      "local SQLite evidence is not an independent tamper-proof authority",
+      "existing gate is not wired to the registration verifier",
+      "no R4 model worker integration is implemented"
+    ]
+  }
+}

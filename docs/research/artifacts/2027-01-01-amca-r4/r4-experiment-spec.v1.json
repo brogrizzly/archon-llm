@@ -21,7 +21,6 @@
     "seed": 55,
     "parameters": 90560,
     "representation": "direct-utf8-byte-258",
-    "weights_path_private": "archon/runs/amc-001-r3-seed55-2026-12-30/weights.pt",
     "weights_sha256": "023255df5336a38529c9b1c8befc19a2d2f7191fbbb2f1eb9b2e3432c064ad96",
     "weight_mutation_permitted": false
   },
