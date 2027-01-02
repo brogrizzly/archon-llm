@@ -1,0 +1,69 @@
+{
+  "schema": "archon.public-portal-consolidation-manifest.v1",
+  "date": "2027-01-01",
+  "selfHashOmitted": true,
+  "report": {
+    "path": "docs/research/2027-01-01-public-portal-consolidation.md",
+    "bytes": 10253,
+    "sha256": "f61b74f17ffcb94a1ae762ec33af33846691cf74787687bf12c9b6abd21df5e1"
+  },
+  "review": {
+    "branch": "site/2027-01-01-full-research-consolidation",
+    "acceptanceHead": "c85d5ea0b62b052d5158371f86164da071e977ee",
+    "acceptanceWorktreeCleanAtStartAndEnd": true,
+    "websiteSourceBuildCommit": "795d537d473cd26d76b20057fc484e682ac739f8",
+    "websiteBuildIdentity": "795d537d473c-clean",
+    "acceptanceBuildVerification": "REUSED_VERIFIED_CLEAN_DESCENDANT"
+  },
+  "acceptance": {
+    "runId": "2027-01-02T005757139Z-25086",
+    "status": "PASS",
+    "uniqueScripts": {
+      "total": 38,
+      "pass": 38,
+      "fail": 0,
+      "blocked": 0,
+      "skipped": 0,
+      "notRun": 0
+    },
+    "typecheck": {
+      "status": "PASS",
+      "exitCode": 0
+    },
+    "isolatedPreview": {
+      "status": "PASS",
+      "httpStatus": 200,
+      "buildIdentity": "795d537d473c-clean"
+    },
+    "rawReport": {
+      "path": "generated-artifacts/website-acceptance/2027-01-02T005757139Z-25086/acceptance-results.json",
+      "tracked": false,
+      "reason": "Excluded by /generated-artifacts/ in .gitignore"
+    }
+  },
+  "verifiedAssets": [
+    {
+      "path": "artifacts/archon-site/public/images/archon-2027-01-01-boundaries-governance.png",
+      "mediaType": "image/png",
+      "dimensions": "1536x1024",
+      "bytes": 2889023,
+      "sha256": "fa99e4e678e2af682646aba684ce20b8b34c45ea5d551ee2568288fb845c3638",
+      "httpStatus": 200
+    },
+    {
+      "path": "artifacts/archon-site/public/images/archon-new-years-validation-2026.webp",
+      "mediaType": "image/webp",
+      "dimensions": "1536x1024",
+      "bytes": 1701502,
+      "sha256": "56a4ee305ebc3fc49433df787d52015c3a6f170816dde1b57e239310720e3c19",
+      "httpStatus": 200
+    }
+  ],
+  "limits": [
+    "No publication or deployment",
+    "No AMC-001 R4 execution",
+    "No training or held-out access",
+    "No physical iPhone, Safari, or VoiceOver validation",
+    "No WebGPU adapter or GPU dispatch in headless Chromium"
+  ]
+}
