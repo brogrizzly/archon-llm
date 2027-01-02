@@ -340,7 +340,7 @@ function renderInt4ResearchSection() {
     return `${new Intl.NumberFormat("en-US").format(byteCount)} B`;
   };
   const candidates = int4Copy.controlTrack.candidates.map((candidate) =>
-    `<li class="panel"><h4>${escapeHtml(candidate.name)}</h4><p>${escapeHtml(candidate.details)}</p></li>`,
+    `<li class="panel"><h3>${escapeHtml(candidate.name)}</h3><p>${escapeHtml(candidate.details)}</p></li>`,
   ).join("\n");
   const pipeline = int4Copy.pipeline.map((step) => `<li>${escapeHtml(step)}</li>`).join("\n");
   const examples = int4Copy.examples.map((example) => `<li>${escapeHtml(example)}</li>`).join("\n");

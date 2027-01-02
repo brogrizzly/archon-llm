@@ -5,11 +5,12 @@ import { fileURLToPath } from "node:url";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relativePath) => readFile(path.join(siteDir, relativePath), "utf8");
-const [preferences, app, int4, reactCss, staticCss, portalCss, searchCss, shell, entry, home, evidence, labs, math, legal, manifestWriter, appInjector, benchmarkLab, backpropToy, learnPage, supportPage, researchAlias] =
+const [preferences, app, int4, staticRouteRenderer, reactCss, staticCss, portalCss, searchCss, shell, entry, home, evidence, labs, math, legal, manifestWriter, appInjector, benchmarkLab, backpropToy, learnPage, supportPage, researchAlias] =
   await Promise.all([
     read("src/components/accessibility-settings.tsx"),
     read("src/App.tsx"),
     read("src/components/int4-research-explainer.tsx"),
+    read("scripts/render-static-route-copy.mjs"),
     read("src/index.css"),
     read("public/site-theme.css"),
     read("public/site-portal.css"),
@@ -74,6 +75,7 @@ check(shell.includes(".static-brand-group, .static-wordmark") && portalCss.inclu
 check(entry.includes('class="brand-mascot" src="assets/runway-msc-bigfoot-decal-144.webp"') && app.includes('className="brand-mascot h-auto max-h-11 w-10 shrink-0 object-contain sm:w-16" src={runwayBigfootDecal}'), "The root fallback and React header must both retain the existing MSC Bigfoot decal.");
 check(portalCss.includes(".portal-header .brand-mascot") && portalCss.includes("width: clamp(2.5rem, 10vw, 3rem)") && !portalCss.includes(".portal-header .portal-static-brand .brand-mascot { display: none; }"), "The shared header must keep the Bigfoot decal visible at mobile widths.");
 check(portalCss.includes("html[data-theme] #route-reading") && portalCss.includes("html #route-reading > header.portal-header nav.portal-static-nav a"), "The legacy Research route alias must use shared theme tokens for its content and current shared navigation structure.");
+check(int4.includes("<h3 className=\"font-semibold\">{candidate.name}</h3>") && staticRouteRenderer.includes("<h3>${escapeHtml(candidate.name)}</h3>"), "Interactive and static INT4 candidate cards must keep semantic H3 headings beneath the H2 checkpoint.");
 check(researchAlias.includes('<footer class="route-footer portal-static-footer"') && researchAlias.includes('href="../evidence/"') && researchAlias.includes('href="../legal/"'), "The legacy Research route must retain a no-JavaScript shared footer with Evidence and legal links.");
 for (const [route, page] of [["Learn", learnPage], ["Support", supportPage], ["Legal", legal]]) {
   check(page.includes('class="static-mark"') && page.includes('class="brand-mascot"') && page.includes('aria-label="Open Archon local chat"'), `${route} no-JavaScript header must preserve both existing brand marks.`);

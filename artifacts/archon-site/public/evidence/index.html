@@ -1094,11 +1094,11 @@
   <p class="runtime-note">No Archon INT4 weights, INT4 inference backend, or physical iPhone result is implemented or measured. Compatibility, exact versions, and licenses for the candidate controls below are not yet verified.</p>
   <details><summary>Track 1 · existing models as controls</summary>
     <p>Use pinned, license-reviewed existing models as controls. Treat these as candidate stacks, not confirmed compatible combinations or selected dependencies.</p>
-    <ul class="grid"><li class="panel"><h4>Transformers.js + ONNX Runtime Web</h4><p>Candidate: an ONNX Q4 model, with WebGPU or another execution path verified separately for the exact model and package versions.</p></li>
-<li class="panel"><h4>WebLLM / MLC</h4><p>Candidate: a q4f16_1 model package. Confirm model support, browser requirements, artifact provenance, and license before use.</p></li>
-<li class="panel"><h4>llama.cpp family</h4><p>Candidate controls: llama.cpp, llama-cpp-python, or Ollama with GGUF Q4_K_M or IQ4_XS artifacts. Verify each exact quantization profile; do not infer per-layer precision from the label.</p></li>
-<li class="panel"><h4>Python Transformers + bitsandbytes</h4><p>Candidate NF4 control, including a separately documented double-quantization and FP16-compute setup.</p></li>
-<li class="panel"><h4>vLLM</h4><p>Candidate desktop/server controls using AWQ or GPTQ where the selected model, hardware, runtime, and license are verified.</p></li></ul>
+    <ul class="grid"><li class="panel"><h3>Transformers.js + ONNX Runtime Web</h3><p>Candidate: an ONNX Q4 model, with WebGPU or another execution path verified separately for the exact model and package versions.</p></li>
+<li class="panel"><h3>WebLLM / MLC</h3><p>Candidate: a q4f16_1 model package. Confirm model support, browser requirements, artifact provenance, and license before use.</p></li>
+<li class="panel"><h3>llama.cpp family</h3><p>Candidate controls: llama.cpp, llama-cpp-python, or Ollama with GGUF Q4_K_M or IQ4_XS artifacts. Verify each exact quantization profile; do not infer per-layer precision from the label.</p></li>
+<li class="panel"><h3>Python Transformers + bitsandbytes</h3><p>Candidate NF4 control, including a separately documented double-quantization and FP16-compute setup.</p></li>
+<li class="panel"><h3>vLLM</h3><p>Candidate desktop/server controls using AWQ or GPTQ where the selected model, hardware, runtime, and license are verified.</p></li></ul>
   </details>
   <section aria-labelledby="int4-archon-track-title"><h3 id="int4-archon-track-title">Track 2 · independent Archon experiments</h3>
     <p>Keep the 54,096-parameter direct UTF-8 count pilot and 94,528-parameter BPE pilot as distinct task-specific baselines. The UTF-8 scores remain 5/10, 2/10, and 3/10 on seeds 11, 22, and 33 against a 9/10 target; the cause is unknown.</p>

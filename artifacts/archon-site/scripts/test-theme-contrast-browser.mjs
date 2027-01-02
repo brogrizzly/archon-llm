@@ -39,8 +39,25 @@ const inspectNewYearsImageRender = `(async () => {
     .find((candidate) => [...candidate.getClientRects()].some((rect) => rect.width > 0 && rect.height > 0));
   let image = renderedImage();
   if (!image) return null;
-  image.loading = "eager";
-  await image.decode();
+  const previousScrollY = window.scrollY;
+  image.scrollIntoView({ block: "center" });
+  image = await new Promise((resolve) => {
+    const deadline = Date.now() + 10_000;
+    const poll = () => {
+      const candidate = renderedImage();
+      if (candidate?.complete && candidate.naturalWidth > 0) return resolve(candidate);
+      if (Date.now() >= deadline) return resolve(candidate ?? image);
+      setTimeout(poll, 50);
+    };
+    poll();
+  });
+  let decodeError = false;
+  try {
+    await image.decode();
+  } catch {
+    decodeError = true;
+  }
+  image = renderedImage() ?? image;
   image = renderedImage() ?? image;
   const imageRect = image.getBoundingClientRect();
   const figureRect = image.closest("figure")?.getBoundingClientRect();
@@ -48,6 +65,9 @@ const inspectNewYearsImageRender = `(async () => {
   const figureStyle = image.closest("figure") ? getComputedStyle(image.closest("figure")) : null;
   const result = {
     complete: image.complete,
+    decodeError,
+    loading: image.loading,
+    currentSrc: image.currentSrc,
     naturalWidth: image.naturalWidth,
     naturalHeight: image.naturalHeight,
     imageWidth: imageRect.width,
@@ -63,6 +83,7 @@ const inspectNewYearsImageRender = `(async () => {
     viewportWidth: window.innerWidth,
     objectFit: getComputedStyle(image).objectFit,
   };
+  window.scrollTo(0, previousScrollY);
   return result;
 })()`;
 
@@ -719,7 +740,7 @@ const headerLayoutExpression = `(() => {
         const image = [...document.querySelectorAll('img[data-testid="img-new-years-validation"]')]
           .find((candidate) => [...candidate.getClientRects()].some((rect) => rect.width > 0 && rect.height > 0));
         if (!image) return null;
-        const response = await fetch(image.src, { cache: "no-store" });
+        const response = await fetch(image.src, { method: "HEAD", cache: "no-store" });
         return {
           status: response.status,
           contentType: response.headers.get("content-type"),
@@ -735,6 +756,7 @@ const headerLayoutExpression = `(() => {
       assert.ok(
         desktopImageRender &&
           desktopImageRender.complete &&
+          !desktopImageRender.decodeError &&
           desktopImageRender.naturalWidth === 1536 &&
           desktopImageRender.naturalHeight === 1024 &&
           desktopImageRender.imageWidth > 0 &&
@@ -742,7 +764,10 @@ const headerLayoutExpression = `(() => {
           desktopImageRender.centered &&
           desktopImageRender.documentWidth <= desktopImageRender.viewportWidth &&
           desktopImageRender.objectFit === "contain",
-        `Desktop must decode and fit the lazy New Year image without cropping or overflow: ${JSON.stringify(desktopImageRender)}.`,
+        `Desktop must decode and fit the lazy New Year image without cropping or overflow: ${JSON.stringify({
+          render: desktopImageRender,
+          relatedFailedRequests: failedRequests.filter((request) => request.url?.includes("archon-new-years-validation-2026.webp")),
+        })}.`,
       );
       await setViewport(320, 800);
       const narrowHeaderGap = await evaluate(`(() => {
@@ -782,6 +807,7 @@ const headerLayoutExpression = `(() => {
       assert.ok(
         mobileImageRender &&
           mobileImageRender.complete &&
+          !mobileImageRender.decodeError &&
           mobileImageRender.naturalWidth === 1536 &&
           mobileImageRender.naturalHeight === 1024 &&
           mobileImageRender.imageWidth > 0 &&
@@ -789,7 +815,10 @@ const headerLayoutExpression = `(() => {
           mobileImageRender.centered &&
           mobileImageRender.documentWidth <= mobileImageRender.viewportWidth &&
           mobileImageRender.objectFit === "contain",
-        `Mobile must decode and fit the lazy New Year image without cropping or overflow: ${JSON.stringify(mobileImageRender)}.`,
+        `Mobile must decode and fit the lazy New Year image without cropping or overflow: ${JSON.stringify({
+          render: mobileImageRender,
+          relatedFailedRequests: failedRequests.filter((request) => request.url?.includes("archon-new-years-validation-2026.webp")),
+        })}.`,
       );
       await setViewport(1280, 900);
     }

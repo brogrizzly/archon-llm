@@ -1036,7 +1036,11 @@ assert.match(math, /\.wrap \{ width: min\(calc\(100% - 2rem\), 74rem\);/);
 assert.match(math, /main#main\.wrap \{ width: min\(calc\(100% - 2rem\), 74rem\); max-width: 74rem; padding-inline: 7\.4%; \}/);
 assert.match(math, /main#main\.wrap \{ width: min\(calc\(100% - 1\.25rem\), 74rem\); \}/);
 assert.match(math, /main#main\.wrap \{ padding-inline: 0\.625rem; \}/);
-assert.match(math, /main#main\.wrap \{ padding-inline: calc\(7\.4% - 0\.4rem\); \}/);
+assert.match(
+  math,
+  /main#main\.wrap \{\s*width: min\(calc\(100% - 1\.5rem\), 90rem\);\s*max-width: 90rem;\s*padding-inline: 7\.4%;\s*\}/,
+  "Desktop Math content must share the header's 90rem container and 7.4% gutter.",
+);
 assert.match(math, /main#main\.wrap \{ padding-inline: calc\(3rem - 0\.3rem\); \}/);
 assert.match(math, /class="plain-note portal-callout"/);
 assert.match(math, /class="contents portal-quick-jumps"/);
