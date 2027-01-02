@@ -1,0 +1,51 @@
+{
+  "schema": "archon.stage05.matrix-candidate-review-manifest.v1",
+  "date": "2027-01-02",
+  "status": "ARCHIVED_STATIC_REVIEW_ONLY",
+  "candidateVersion": "0.1 (owner supplied)",
+  "hardeningPlanVersion": "0.2 (proposed)",
+  "parentCommit": "6302bfb69eccb9a6d7527f952ac956e32c6e18f7",
+  "parentTree": "d529bf7d03267122ff673aed9d09c7bc0035d05d",
+  "observedMain": "38a51d26dcec3cbfa877742920f907396b219396",
+  "files": [
+    {
+      "path": "docs/research/2027-01-02-stage05-matrix-candidate-review-v0.2-plan.md",
+      "bytes": 14491,
+      "sha256": "6e36aeef43de5f47d087f6cc101472d0a3262034faec1b7ee39713bc799c3a17"
+    },
+    {
+      "path": "docs/research/artifacts/2027-01-02-stage05-matrix-candidate/s05_matrix_lab.py",
+      "bytes": 14882,
+      "sha256": "4dc6522ee0bf824388aacbf632daf7def72003de31a337a8f914103c4ddf5fa7",
+      "provenance": "transcribed owner-provided chat code; original external file hash unavailable"
+    }
+  ],
+  "ownerReported": {
+    "checklistPasses": 10,
+    "checklistItems": 10,
+    "digestPrefix": "05c301c76c7527fe",
+    "fullDigest": null,
+    "INT8Error": 0.034,
+    "rank1Error": 1.8619,
+    "independentlyReproduced": false
+  },
+  "verification": {
+    "scope": "static source review and repository file/tree verification only",
+    "testCommandsExecuted": [],
+    "candidateExecuted": false,
+    "projectTestsRun": false,
+    "dependencyChanges": false,
+    "trainingAuthorized": false,
+    "modelCalls": 0,
+    "optimizerSteps": 0,
+    "heldoutReads": 0,
+    "energyJoules": null,
+    "measuredMemoryBytes": null,
+    "hardwareTimeSeconds": null,
+    "unlearningVerified": null,
+    "physicalValidation": false,
+    "privateG4LOAccess": false,
+    "deploy": false
+  },
+  "manifestSelfHashOmitted": true
+}
