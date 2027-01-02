@@ -342,8 +342,8 @@ try {
             routeLinks: [...(routeNav?.querySelectorAll("a") ?? [])].map((link) => link.textContent.trim()),
             r3Summary: document.querySelector('[data-testid="r3-summary"]')?.textContent.trim(),
             r3Language: document.querySelector('[data-testid="r3-summary"]')?.closest("section")?.getAttribute("lang"),
-            r3ImageAlt: document.querySelector('#december-30-home img, #december-30-research img, #december-30-evidence img')?.alt,
-            r3ImageUrl: document.querySelector('#december-30-home img, #december-30-research img, #december-30-evidence img')?.src,
+            r3ImageAlt: [...document.querySelectorAll('#december-30-home img, #december-30-research img, #december-30-evidence img')].find((image) => image.getClientRects().length > 0)?.alt,
+            r3ImageUrl: [...document.querySelectorAll('#december-30-home img, #december-30-research img, #december-30-evidence img')].find((image) => image.getClientRects().length > 0)?.src,
             previousTitle: document.querySelector('#home-december-29-title')?.textContent.trim(),
             homeTitle: document.querySelector("#home-latest-research-title")?.textContent.trim(),
             homeSummaryLang: document.querySelector("#home-latest-research-title")?.closest("section")?.getAttribute("lang"),
@@ -393,7 +393,7 @@ try {
           assert.match(page.r3ImageUrl, /archon-december-30-r3-seed55\.png$/);
           if (language === "en-US" && width === 390) {
             const imageWidth = await evaluate(`(async () => {
-              const image = document.querySelector('#december-30-${route.mode} img');
+              const image = [...document.querySelectorAll('#december-30-${route.mode} img')].find((candidate) => candidate.getClientRects().length > 0);
               image.loading = "eager";
               image.scrollIntoView({ block: "center" });
               await image.decode();

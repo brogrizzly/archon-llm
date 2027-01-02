@@ -35,19 +35,29 @@ chrome.stderr.on("data", (chunk) => {
 });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const inspectNewYearsImageRender = `(async () => {
-  const image = document.querySelector('img[data-testid="img-new-years-validation"]');
+  const renderedImage = () => [...document.querySelectorAll('img[data-testid="img-new-years-validation"]')]
+    .find((candidate) => [...candidate.getClientRects()].some((rect) => rect.width > 0 && rect.height > 0));
+  let image = renderedImage();
   if (!image) return null;
   const previousScrollY = window.scrollY;
   image.scrollIntoView({ block: "center" });
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  image = renderedImage() ?? image;
   await image.decode();
   const imageRect = image.getBoundingClientRect();
   const figureRect = image.closest("figure")?.getBoundingClientRect();
+  const imageStyle = getComputedStyle(image);
+  const figureStyle = image.closest("figure") ? getComputedStyle(image.closest("figure")) : null;
   const result = {
     complete: image.complete,
     naturalWidth: image.naturalWidth,
     naturalHeight: image.naturalHeight,
     imageWidth: imageRect.width,
+    imageRect: { left: imageRect.left, top: imageRect.top, width: imageRect.width, height: imageRect.height },
+    imageDisplay: imageStyle.display,
+    imageObjectFit: imageStyle.objectFit,
+    figureRect: figureRect ? { left: figureRect.left, top: figureRect.top, width: figureRect.width, height: figureRect.height } : null,
+    figureDisplay: figureStyle?.display ?? null,
     centered: figureRect
       ? Math.abs((figureRect.left + figureRect.right) / 2 - document.documentElement.clientWidth / 2) <= 2
       : false,
@@ -444,6 +454,11 @@ const headerLayoutExpression = `(() => {
   const firstHeading = document.querySelector("h1, h2, h3, h4");
   const pageHeading = document.querySelector("main h1, #route-reading h1");
   const pageHeadingStyle = pageHeading ? getComputedStyle(pageHeading) : null;
+  const bounds = (element) => {
+    if (!element) return null;
+    const rect = element.getBoundingClientRect();
+    return { left: Number(rect.left.toFixed(1)), right: Number(rect.right.toFixed(1)), width: Number(rect.width.toFixed(1)) };
+  };
   const settingsInHeadingOutline = [...document.querySelectorAll("h1, h2, h3, h4")]
     .some((heading) => heading.textContent.trim() === "Display and language");
   const mark = container?.querySelector(".brand-monogram, .static-mark, .brand-square");
@@ -467,6 +482,11 @@ const headerLayoutExpression = `(() => {
     menuCount: container?.querySelectorAll(":scope > button.portal-menu-toggle").length ?? 0,
     order: { brand: childIndex(brand), nav: childIndex(nav), search: childIndex(search), access: childIndex(access) },
     searchAccessGap: searchRect && accessRect ? Number((accessRect.left - searchRect.right).toFixed(1)) : null,
+    columnGap: getComputedStyle(container).columnGap,
+    gridColumns: getComputedStyle(container).gridTemplateColumns,
+    searchBounds: bounds(search?.querySelector("summary") ?? search),
+    accessBounds: bounds(access),
+    headerBounds: bounds(container),
     rowTops: [...new Set(linkTops)],
     firstHeading: firstHeading?.tagName ?? null,
     pageHeadingTypography: pageHeadingStyle ? {
@@ -535,7 +555,14 @@ const headerLayoutExpression = `(() => {
     assert.equal(headerLayout.settingsInHeadingOutline, false, `${routeName}: Display and language must not precede the main title in heading navigation.`);
     assert.ok(
       headerLayout.searchAccessGap >= 6,
-      `${routeName}: Search and Aa Access must have clear separation: ${JSON.stringify(headerLayout.searchAccessGap)}px.`,
+      `${routeName}: Search and Aa Access must have clear separation: ${JSON.stringify({
+        gap: headerLayout.searchAccessGap,
+        columnGap: headerLayout.columnGap,
+        gridColumns: headerLayout.gridColumns,
+        search: headerLayout.searchBounds,
+        access: headerLayout.accessBounds,
+        header: headerLayout.headerBounds,
+      })}.`,
     );
     assert.ok(headerLayout.pageHeadingTypography, `${routeName}: the main title must expose shared typography.`);
     if (pageHeadingTypographyBaseline === null) {
@@ -692,7 +719,8 @@ const headerLayoutExpression = `(() => {
         `The Home primary action must be visible in the initial desktop viewport: ${JSON.stringify(homeActions.actionRects)}.`,
       );
       const validationAsset = await evaluate(`(async () => {
-        const image = document.querySelector('img[data-testid="img-new-years-validation"]');
+        const image = [...document.querySelectorAll('img[data-testid="img-new-years-validation"]')]
+          .find((candidate) => [...candidate.getClientRects()].some((rect) => rect.width > 0 && rect.height > 0));
         if (!image) return null;
         const response = await fetch(image.src, { cache: "no-store" });
         return {
