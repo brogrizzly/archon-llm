@@ -3668,6 +3668,8 @@ try {
           mainLandmark: Boolean(document.querySelector('main#main')),
           heading: document.querySelector('h1')?.innerText,
           cardCount: document.querySelectorAll('section.math-card').length,
+          hasJanuary01MaskedSupervision: Boolean(document.querySelector('#january-01-masked-supervision')),
+          hasAmu001ResearchProposal: Boolean(document.querySelector('#amu-001-euclidean-unlearning')),
           mathCount: document.querySelectorAll('math').length,
           equationRegions: document.querySelectorAll('.equation-region[tabindex="0"][role="region"][aria-label]').length,
           hasStateExample: Boolean(document.querySelector('#state-example')),
@@ -3736,7 +3738,9 @@ try {
   assert.equal(staticMathAudit.firstPartyScriptCount, 1);
   assert.equal(staticMathAudit.stylesheetCount, 1);
   assert.equal(staticMathAudit.mainLandmark, true);
-  assert.equal(staticMathAudit.cardCount, 17);
+  assert.equal(staticMathAudit.cardCount, 19);
+  assert.equal(staticMathAudit.hasJanuary01MaskedSupervision, true);
+  assert.equal(staticMathAudit.hasAmu001ResearchProposal, true);
   assert.equal(staticMathAudit.mathCount, 14);
   assert.equal(staticMathAudit.equationRegions, 14);
   assert.equal(staticMathAudit.hasBackpropResearch, true);
