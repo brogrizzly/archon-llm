@@ -27,7 +27,69 @@ for current implementation boundaries.
 > proposed 2B configuration remains unapproved. Anchor's G4LO formula is
 > recorded, while its execution semantics remain incomplete.
 
-## Latest research — 29 December 2026: Learning without forgetting
+## Latest research — 2 January 2027: Resource-bounded reversible learning
+
+[Visit the public Archon research portal](https://archon-llm.replit.app/) ·
+[Research records](docs/research/) ·
+[Stage 05 review branch](https://github.com/brogrizzly/archon-llm/tree/research/2027-01-02-stage05-resource-bounded-v0.3)
+
+> **How little intelligence is sufficient to accomplish a useful task reliably?**
+
+Archon is investigating correctness and calibrated abstention at small model
+scales, with deterministic rollback, causal unlearning, and explicit
+resource limits. The direction is synthetic matrices first, then a proposed
+~50,000-parameter Nano experiment, then Micro-scale work only if the
+registered gates permit it. This is a research roadmap, not a release schedule.
+
+| Date | Research checkpoint | Evidence and limits |
+| --- | --- | --- |
+| 2 Jan | [Stage 05 resource-bounded reversible learning v0.3.1](https://github.com/brogrizzly/archon-llm/blob/38ce56048bc9e3a5ab26edbeddb8dde867b93444/docs/research/2027-01-02-stage05-resource-bounded-reversible-learning-v0.3.md) | Proposal with 17/17 reported synthetic scaling/arithmetic checks. Dimensionless transition coordinates, positive reference scales, explicit metric matrices, uncertainty propagation, and fail-closed resource gates. |
+| 2 Jan | [2×2 and 4×4 synthetic matrix laboratory v0.1](https://github.com/brogrizzly/archon-llm/blob/6302bfb69eccb9a6d7527f952ac956e32c6e18f7/docs/research/2027-01-02-stage05-synthetic-matrix-lab-v0.1.md) | Exact toy arithmetic: naive delta subtraction leaves Frobenius errors of 5 and √2 respectively. These illustrate causal dependence, not achieved model unlearning. |
+| 2 Jan | [Matrix candidate archive and v0.2 verification plan](https://github.com/brogrizzly/archon-llm/blob/95263dc32220be0c827aafaf08d68a7fd75e1941/docs/research/2027-01-02-stage05-matrix-candidate-review-v0.2-plan.md) | The supplied Python candidate reported 10/10 of its own checks; independently running and hardening it remains pending. |
+| 1 Jan | [Governance and experimental boundaries](https://github.com/brogrizzly/archon-llm/blob/ef986ba93cf7e97b4e79ec3c160eca4613b414e6/docs/research/2027-01-01-boundaries-and-governance-index.md) | 24/24 artifact hashes and 95/95 reported model-free tests. R4 remains unexecuted; execution authority and hardened containment remain outstanding. |
+| 1 Jan | [AMU-001 selective unlearning v0.1](https://github.com/brogrizzly/archon-llm/blob/ef986ba93cf7e97b4e79ec3c160eca4613b414e6/docs/research/2027-01-01-amu-001-euclidean-selective-unlearning-v0.1.md) | Proposed minimum-displacement/Jacobian approach; no model unlearning result. |
+| 1 Jan | [Public portal consolidation](https://github.com/brogrizzly/archon-llm/blob/3adfe77b2875d536971c863f5bcb46f8a0fff68a/docs/research/2027-01-01-public-portal-consolidation.md) | 38/38 unique website acceptance scripts passed in the review environment. Not a new production deployment or physical-device validation. |
+| 31 Dec | [Public portal functional audit](https://github.com/brogrizzly/archon-llm/blob/730f1381e194be7a1f6a5df79e327a80e5d055ee/docs/research/2026-12-31-public-portal-functional-audit.md) | Dated website and release-gate evidence, separate from model capability. |
+| 30 Dec | [AMC-001 R3 seed-55 report](docs/research/2026-12-30-amc-001-r3-seed55.md) | One exploratory run, 500 updates, **0/16 strict exact**, **16/16 separator-inclusive diagnostic** from step 100. Strict gate not met; no generalization claim. |
+
+### Stage 05: mathematical and hardware boundary
+
+- Normalize each transition displacement by a positive reference scale with
+  compatible units before applying a dimensionless metric. An Archon-specific
+  transition profile is not a new operational definition of G4LO's
+  original six coordinates.
+- Use a symmetric positive-definite metric for the proposed distance and
+  explicit hard constraints for eligibility. Missing required telemetry is
+  unknown, not zero. Numerical uncertainty can be propagated with the
+  proposed bound `b_(t+1) ≤ L_t b_t + u_t` when its assumptions are justified.
+- Distinguish exact parameter restoration, full training-state restoration,
+  and causal reconstruction from a verified base. Recompute dependent
+  descendants instead of blindly subtracting old deltas.
+- Track compute, storage, memory, precision and rollback overhead separately.
+  Physical energy is unknown until measured in joules; no battery-percentage
+  substitution or edge-device efficiency result is claimed.
+
+### Current execution gates
+
+- AMC-001 R4 is blocked and unexecuted (0/32 registered candidate calls);
+  AMCA V1–V6 model outcomes are unverified. The frozen 16-example overfit
+  fixture, weights, strict scoring and held-out restrictions remain in force.
+  R3's one-use exploratory permission is not reusable.
+- The 26,400-step continuation remains locked. No parameter expansion,
+  additional training, held-out access, or deployment is authorized here.
+- The Stage 05 candidate requires independent synthetic verification, full
+  optimizer-state restoration checks, causal lineage checks, fixed
+  quantization comparisons, and reproducible resource accounting before
+  advancing. G4LO's private runtime remains outside the public repository.
+
+**Provenance:** This 2 January README refresh summarizes existing dated
+records. The newer research and portal records are linked at their recorded
+commits; they are not all merged into `main`. No new experiment or deployment
+was performed for this documentation update.
+
+**Assimilate before you accumulate. Battery is truth.**
+
+## Historical research — 29 December 2026: Learning without forgetting
 
 [Visit the public Archon research portal](https://archon-llm.replit.app/) ·
 [Stage 05 rollback and EWC review (#14)](https://github.com/brogrizzly/archon-llm/pull/14) ·
@@ -39,8 +101,9 @@ Archon is investigating how small neural networks can acquire useful knowledge
 without unnecessarily damaging prior learning. The Stage 05 research combines
 Elastic Weight Consolidation (EWC), complete toy-state rollback, uncertainty
 gates, and a deterministic retention-constrained Pareto selector. The synthetic
-implementations are on **separate draft review branches**, not integrated
-training or evidence of improved Archon model capability.
+rollback/EWC review (PR #14) has since merged into `main`; the separate
+Pareto review (PR #15) closed without merging. Neither establishes integrated
+training or improved Archon model capability.
 
 | One-seed synthetic squared-loss comparison | Prior loss | New loss | Retained / attempted |
 | --- | ---: | ---: | ---: |
@@ -71,10 +134,10 @@ four-dimensional frontier exists.
 - [Machine-readable selection results](https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-pareto/selection-results.json)
 - [Selection evidence manifest](https://github.com/brogrizzly/archon-llm/blob/562efa18e80e9bd6f068d329485066445744f696/docs/research/artifacts/2026-12-29-stage05-pareto/manifest.json)
 
-Next: preregister a bounded synthetic telemetry refinement, record risk for
+Next (as of this checkpoint): preregister a bounded synthetic telemetry refinement, record risk for
 every attempted update, and evaluate matched configurations without weakening
 the retention, uncertainty or resource gates. AMC-001 remains blocked and
-AMC-002 remains proposed. Build smaller, prove correctness, measure efficiency.
+AMC-002 remains proposed. See the current gates above. Build smaller, prove correctness, measure efficiency.
 
 Infographic: owner-provided December 29 design; web-optimized 1536 × 1024
 WebP, SHA-256 `fcca87920d8095f9e431c8eb02706466838d7b28a5a91c1ded333a04c5ededcc`.
@@ -389,7 +452,7 @@ about current Archon capabilities.
   curated map of 4LO's wider AI, math, systems, and energy references, distinct
   from Archon's bounded formula exercise within the wider G4LO environment.
 
-## Current status
+## Historical component baseline — December 2026
 
 | Area | Status |
 | --- | --- |
@@ -538,7 +601,10 @@ generation cap and did not meet its held-out first-pass target. See
 4. Do not describe a pipeline pilot as a trained full-scale or production-ready
    model.
 
-## Run the pilot
+## Historical pilot reproduction commands — not current authorization
+
+These commands document the original pilot workflow; they are not permission
+to launch training or override any current execution gate.
 
 With Python 3.13 and the dependency installed:
 
