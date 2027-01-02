@@ -3558,6 +3558,8 @@ try {
   assert.equal(directMathLoad.mainLandmark, true);
   assert.equal(directMathLoad.checkpointArchiveInitiallyCollapsed, true);
   assert.deepEqual(directMathLoad.cardIds, [
+    "january-01-masked-supervision",
+    "amu-001-euclidean-unlearning",
     "december-30-math",
     "stage05-pareto-math",
     "stage05-cumulative-uncertainty",

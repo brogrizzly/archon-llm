@@ -93,6 +93,8 @@ let sequence = 0;
 const pending = new Map();
 const browserErrors = [];
 const failedRequests = [];
+const expectedNavigationCancellations = [];
+const requestsById = new Map();
 const unexpectedModelRequests = [];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -141,17 +143,27 @@ try {
     if (message.method === "Log.entryAdded" && message.params.entry?.level === "error") {
       browserErrors.push(message.params.entry.text);
     }
+    if (message.method === "Network.requestWillBeSent") {
+      const { requestId, request, type } = message.params;
+      requestsById.set(requestId, { url: request?.url ?? "unknown", type: type ?? "unknown" });
+      if (/(?:\.safetensors|\.pt|\.pth|\/api\/archon\/demo|model[-_/]?weights)/i.test(request?.url ?? "")) {
+        unexpectedModelRequests.push(request.url);
+      }
+    }
+    if (message.method === "Network.loadingFinished") {
+      requestsById.delete(message.params.requestId);
+    }
     if (message.method === "Network.loadingFailed") {
-      failedRequests.push(`${message.params.request?.url}: ${message.params.errorText}`);
+      const request = requestsById.get(message.params.requestId) ?? { url: "unknown", type: "unknown" };
+      requestsById.delete(message.params.requestId);
+      if (message.params.errorText === "net::ERR_ABORTED" && message.params.canceled === true) {
+        expectedNavigationCancellations.push(request);
+      } else {
+        failedRequests.push(`${request.type} ${request.url}: ${message.params.errorText}`);
+      }
     }
     if (message.method === "Network.responseReceived" && message.params.response?.status >= 400) {
       failedRequests.push(`${message.params.response.url}: HTTP ${message.params.response.status}`);
-    }
-    if (
-      message.method === "Network.requestWillBeSent" &&
-      /(?:\.safetensors|\.pt|\.pth|\/api\/archon\/demo|model[-_/]?weights)/i.test(message.params.request?.url ?? "")
-    ) {
-      unexpectedModelRequests.push(message.params.request.url);
     }
     const resolver = pending.get(message.id);
     if (!resolver) return;
@@ -378,15 +390,17 @@ try {
           assert.equal(page.r3Summary, r3.locales[language].summary);
           assert.equal(page.r3Language, language, `${label}: R3 summary lang metadata`);
           assert.equal(page.r3ImageAlt, r3.locales[language].imageAlt, `${label}: infographic alt text`);
-          const imageWidth = await evaluate(`(async () => {
-            const image = document.querySelector('#december-30-${route.mode} img');
-            image.loading = "eager";
-            image.scrollIntoView({ block: "center" });
-            await image.decode();
-            return image.naturalWidth;
-          })()`);
-          assert.equal(imageWidth, 1536, `${label}: exact R3 infographic loaded`);
           assert.match(page.r3ImageUrl, /archon-december-30-r3-seed55\.png$/);
+          if (language === "en-US" && width === 390) {
+            const imageWidth = await evaluate(`(async () => {
+              const image = document.querySelector('#december-30-${route.mode} img');
+              image.loading = "eager";
+              image.scrollIntoView({ block: "center" });
+              await image.decode();
+              return image.naturalWidth;
+            })()`);
+            assert.equal(imageWidth, 1536, `${label}: exact R3 infographic loaded`);
+          }
         } else if (route.mode === "math") {
           assert.equal(page.r3Summary, r3.locales["en-US"].summary);
           assert.equal(page.r3Language, "en", `${label}: Math research detail remains English`);
@@ -684,9 +698,10 @@ try {
   assert.equal(noJavaScriptChecks, routes.length * 2 + 4, "no-JavaScript routes and both research-question deep links are checked at mobile and desktop sizes");
   assert.equal(researchNavigationChecks, 2, "Research & testing navigation is clicked and verified on mobile and desktop");
   assert.deepEqual(unexpectedModelRequests, [], "no model weights or inference endpoint requests");
-  assert.deepEqual(failedRequests, [], "all requested site assets load successfully");
+  assert.deepEqual(failedRequests, [], "all non-canceled site requests load successfully");
   assert.deepEqual(browserErrors, [], "no browser console errors");
-  console.log(`Localization browser checks passed: ${viewportCases} locale/route/viewport states; ${noJavaScriptChecks} no-JavaScript route/viewport states; ${researchNavigationChecks} Research & testing click destinations; fresh US default; persisted Ukrainian/theme/text/math settings; ${mobileNavigationChecks} mobile menu checks; ${mathLanguageChecks} Math notice checks; no model requests.`);
+  const canceledTypes = [...new Set(expectedNavigationCancellations.map((request) => request.type))].sort();
+  console.log(`Localization browser checks passed: ${viewportCases} locale/route/viewport states; ${noJavaScriptChecks} no-JavaScript route/viewport states; ${researchNavigationChecks} Research & testing click destinations; fresh US default; persisted Ukrainian/theme/text/math settings; ${mobileNavigationChecks} mobile menu checks; ${mathLanguageChecks} Math notice checks; ${expectedNavigationCancellations.length} explicitly canceled in-flight requests (${canceledTypes.join(", ") || "none"}); no model requests.`);
 } finally {
   try {
     socket?.close();

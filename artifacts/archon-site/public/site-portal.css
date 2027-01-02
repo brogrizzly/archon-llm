@@ -376,7 +376,7 @@ textarea:focus-visible {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-areas: "brand nav search access";
   align-items: center;
-  column-gap: 0.7rem;
+  column-gap: 0.8rem;
   row-gap: 0.55rem;
   border-bottom: 1px solid var(--portal-line);
   background: var(--portal-page);

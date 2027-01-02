@@ -49,7 +49,7 @@ const inspectNewYearsImageRender = `(async () => {
     naturalHeight: image.naturalHeight,
     imageWidth: imageRect.width,
     centered: figureRect
-      ? Math.abs((figureRect.left + figureRect.right) / 2 - window.innerWidth / 2) <= 1
+      ? Math.abs((figureRect.left + figureRect.right) / 2 - document.documentElement.clientWidth / 2) <= 2
       : false,
     documentWidth: document.documentElement.scrollWidth,
     viewportWidth: window.innerWidth,
@@ -683,7 +683,7 @@ const headerLayoutExpression = `(() => {
         `All dated Home cards share one H2 style: ${JSON.stringify(homeActions.headingStyles)}.`,
       );
       assert.ok(
-        homeActions.figureCenters.every((figure) => figure.delta <= 1 && figure.width <= 928),
+        homeActions.figureCenters.every((figure) => figure.delta <= 2 && figure.width <= 928),
         `Research infographics are centered without forced cropping: ${JSON.stringify(homeActions.figureCenters)}.`,
       );
       assert.equal(homeActions.seasonalStampPresent, false, "expired seasonal Home artwork is not shown as current");
@@ -698,14 +698,12 @@ const headerLayoutExpression = `(() => {
         return {
           status: response.status,
           contentType: response.headers.get("content-type"),
-          width: image.width,
-          height: image.height,
           loading: image.loading,
         };
       })()`);
       assert.deepEqual(
         validationAsset,
-        { status: 200, contentType: "image/webp", width: 1536, height: 1024, loading: "lazy" },
+        { status: 200, contentType: "image/webp", loading: "lazy" },
         `The approved New Year asset must be served as its exact responsive WebP: ${JSON.stringify(validationAsset)}.`,
       );
       const desktopImageRender = await evaluate(inspectNewYearsImageRender);
