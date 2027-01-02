@@ -592,7 +592,7 @@ const headerLayoutExpression = `(() => {
     if (routeName === "labs") {
       const labsFooter = await evaluate(`(() => {
         const main = document.querySelector("main");
-        const footer = document.querySelector("footer.route-footer");
+        const footer = document.querySelector("footer.portal-site-footer");
         return {
           tag: footer?.tagName ?? null,
           label: footer?.getAttribute("aria-label") ?? null,
@@ -601,7 +601,7 @@ const headerLayoutExpression = `(() => {
       })()`);
       assert.deepEqual(
         labsFooter,
-        { tag: "FOOTER", label: "Site footer", followsMain: true },
+        { tag: "FOOTER", label: "Footer navigation", followsMain: true },
         `Labs must expose a named contentinfo landmark after main: ${JSON.stringify(labsFooter)}.`,
       );
       assert.equal(headerLayout.skipCount, 1, "Labs must expose exactly one main-content skip link.");

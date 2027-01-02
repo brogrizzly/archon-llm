@@ -722,7 +722,7 @@ function RouteFooter({ currentPage }: { currentPage: MainPage }) {
   const { language } = useAccessibilityPreferences();
   const text = siteRouteCopy[language];
   return (
-    <footer className="portal-site-footer" lang={language}>
+    <footer className="portal-site-footer" lang={language} aria-label={text.footerNavigation}>
       <nav
         className="portal-site-footer-nav mx-auto flex max-w-[1440px] flex-wrap gap-x-6 gap-y-2 px-5 py-7 md:px-12 lg:px-[7.4%]"
         aria-label={text.footerNavigation}
