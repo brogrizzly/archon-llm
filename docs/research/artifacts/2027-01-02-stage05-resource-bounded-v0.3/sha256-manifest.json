@@ -1,7 +1,7 @@
 {
   "schema": "archon.stage05.research-manifest.v1",
   "date": "2027-01-02",
-  "proposalVersion": "0.3.0",
+  "proposalVersion": "0.3.1",
   "status": "PROPOSED_NOT_EXECUTION_AUTHORIZED",
   "baseCommit": "ef986ba93cf7e97b4e79ec3c160eca4613b414e6",
   "baseTree": "c9c41d6868fc1fdf0feab8e8b158300971cede1d",
@@ -10,20 +10,20 @@
   "files": [
     {
       "path": "docs/research/2027-01-02-stage05-resource-bounded-reversible-learning-v0.3.md",
-      "bytes": 24715,
-      "sha256": "9551fdfc2b7de33d7d9a0b88820ac06c4d5032e352498def9a2df3997de28f93"
+      "bytes": 25737,
+      "sha256": "22564effe65c11e8a8e310b99ed11013b3ed6a29b5aa420ebdeaf1b5f4376299"
     },
     {
       "path": "docs/research/artifacts/2027-01-02-stage05-resource-bounded-v0.3/scaling_contract_fixture.py",
-      "bytes": 5889,
-      "sha256": "b7963cf1b5b514ed8d9da001d69ab955706f5305fd33154dc651028b176a3ceb"
+      "bytes": 7644,
+      "sha256": "ec9afe82b5e6f18d9f9271080dbf1b2e8278e5068dec6b45ea7bb63b5cbe0bc4"
     }
   ],
   "verification": {
     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -B docs/research/artifacts/2027-01-02-stage05-resource-bounded-v0.3/scaling_contract_fixture.py",
-    "localExecutedCommand": "PYTHONDONTWRITEBYTECODE=1 python3 -B stage05-checkpoint/scaling_contract_fixture.py",
-    "tests": 13,
-    "passed": 13,
+    "localExecutedCommand": "PYTHONDONTWRITEBYTECODE=1 python3 -B stage05-correction/scaling_contract_fixture.py",
+    "tests": 17,
+    "passed": 17,
     "failed": 0,
     "exitCode": 0,
     "scope": "standalone synthetic arithmetic only",
@@ -42,5 +42,6 @@
     "privateG4LOAccess": false,
     "deploy": false
   },
-  "manifestSelfHashOmitted": true
+  "manifestSelfHashOmitted": true,
+  "correctsCommit": "7d2b32a3eefe0607202c53f3366f0696157df550"
 }
