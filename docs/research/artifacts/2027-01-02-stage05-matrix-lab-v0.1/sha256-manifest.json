@@ -1,0 +1,43 @@
+{
+  "schema": "archon.stage05.matrix-lab.research-manifest.v1",
+  "date": "2027-01-02",
+  "version": "0.1.0",
+  "status": "PROPOSED",
+  "parentCommit": "38ce56048bc9e3a5ab26edbeddb8dde867b93444",
+  "parentTree": "bc8a450d0aa420852b33cff8e067d1497b7dde3a",
+  "files": [
+    {
+      "path": "docs/research/2027-01-02-stage05-synthetic-matrix-lab-v0.1.md",
+      "bytes": 14899,
+      "sha256": "895a8fa74fe7d2919e35a0ed6c5daf610244094bf7e327dc8746c5c28aeaa715"
+    }
+  ],
+  "verification": {
+    "scope": "standalone inline Python3 standard-library arithmetic assertions; not an implementation or project suite",
+    "command": "python3 - (inline integer matrix multiplication, addition/subtraction, Fraction momentum, math.sqrt spectral arithmetic)",
+    "exitCode": 0,
+    "squaredNaiveResiduals": {
+      "MAT002": 25,
+      "MAT004": 2
+    },
+    "momentumFullNext": "7/16",
+    "momentumResetNext": "9/16",
+    "illustrativeBound": [
+      0.001,
+      0.002618033988749895,
+      0.00523606797749979
+    ],
+    "fullAcceptanceMatrixExecuted": false,
+    "modelCalls": 0,
+    "optimizerSteps": 0,
+    "heldoutReads": 0,
+    "trainingAuthorized": false,
+    "physicalValidation": false,
+    "energyJoules": null,
+    "peakMemoryBytes": null,
+    "hardwareTimeSeconds": null,
+    "realUnlearning": null,
+    "deployed": false
+  },
+  "manifestSelfHashOmitted": true
+}
