@@ -1,0 +1,36 @@
+{
+  "schema": "archon.stage05.ccr-draft-manifest.v1",
+  "date": "2027-01-02",
+  "status": "UNEXECUTED_SYNTHETIC_PROPOSAL",
+  "parentCommit": "95263dc32220be0c827aafaf08d68a7fd75e1941",
+  "parentTree": "0d94b61bf45a68796747d50e60ab0cf3b0eeafe2",
+  "observedMain": "8432e233915a04c3a2cdfe6a5fa443757644316d",
+  "files": [
+    {
+      "path": "docs/research/2027-01-02-stage05-collective-causal-repair-v0.1.md",
+      "bytes": 9902,
+      "sha256": "23c0757a5d2186a124832fd18ee44d5acb68c94c369ebe1f2eaad49c0f44947c"
+    },
+    {
+      "path": "docs/research/artifacts/2027-01-02-stage05-ccr-v0.1/s05_ccr_lab.py",
+      "bytes": 11598,
+      "sha256": "d6ab77e00bb37fc04bac4084c03e5fac597bfafa2b910ad1b9603e1558916458"
+    }
+  ],
+  "verification": {
+    "sourceSyntaxParsedInPriorDraft": true,
+    "testCommandsExecutedThisCheckpoint": [],
+    "candidateExecuted": false,
+    "syntheticAcceptanceResults": null,
+    "trainingAuthorized": false,
+    "modelCalls": 0,
+    "optimizerSteps": 0,
+    "heldoutReads": 0,
+    "energyJoules": null,
+    "measuredMemoryBytes": null,
+    "networkBytes": null,
+    "privateG4LOAccess": false,
+    "deploy": false
+  },
+  "manifestSelfHashOmitted": true
+}
