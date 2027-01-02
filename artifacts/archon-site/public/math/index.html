@@ -222,7 +222,11 @@
       }
       @media (min-width: 64rem) {
         .header-row { padding-inline: 7.4%; }
-        main#main.wrap { padding-inline: calc(7.4% - 0.4rem); }
+        main#main.wrap {
+          width: min(calc(100% - 1.5rem), 90rem);
+          max-width: 90rem;
+          padding-inline: 7.4%;
+        }
       }
       @media (max-width: 48rem) {
         .header-row { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.5rem; }

@@ -39,11 +39,9 @@ const inspectNewYearsImageRender = `(async () => {
     .find((candidate) => [...candidate.getClientRects()].some((rect) => rect.width > 0 && rect.height > 0));
   let image = renderedImage();
   if (!image) return null;
-  const previousScrollY = window.scrollY;
-  image.scrollIntoView({ block: "center" });
-  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  image = renderedImage() ?? image;
+  image.loading = "eager";
   await image.decode();
+  image = renderedImage() ?? image;
   const imageRect = image.getBoundingClientRect();
   const figureRect = image.closest("figure")?.getBoundingClientRect();
   const imageStyle = getComputedStyle(image);
@@ -65,7 +63,6 @@ const inspectNewYearsImageRender = `(async () => {
     viewportWidth: window.innerWidth,
     objectFit: getComputedStyle(image).objectFit,
   };
-  window.scrollTo(0, previousScrollY);
   return result;
 })()`;
 
@@ -1066,7 +1063,9 @@ const headerLayoutExpression = `(() => {
     }
     const buildIdentity = await waitFor(
       () => evaluate(`(() => {
-        const footer = document.querySelector("footer");
+        const footer = [...document.querySelectorAll("footer")].find((candidate) =>
+          candidate.querySelector('[data-build-identity="generated"], [data-testid="footer-build-identity"]'),
+        );
         const identity = footer?.querySelector('[data-build-identity="generated"], [data-testid="footer-build-identity"]');
         const sha = identity?.querySelector("code")?.textContent.trim();
         const link = identity?.querySelector('a[href*="build-info.json"]');
@@ -1201,11 +1200,27 @@ const headerLayoutExpression = `(() => {
       if (routeName === "math" && [390, 844, 1280].includes(width)) {
         const layout = await evaluate(`(() => {
           const title = document.querySelector("main#main h1");
+        const main = document.querySelector("main#main");
+        const headerRow = document.querySelector("header .header-row");
+        const brandGroup = document.querySelector("header .brand-group");
           const mark = document.querySelector("header .static-mark, header .brand-square");
           const nav = document.querySelector("main#main nav.portal-quick-jumps");
           if (!title || !mark || !nav) return null;
           const titleRect = title.getBoundingClientRect();
           const markRect = mark.getBoundingClientRect();
+        const rectSnapshot = (element) => {
+          if (!element) return null;
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            left: Number(rect.left.toFixed(1)),
+            width: Number(rect.width.toFixed(1)),
+            paddingLeft: style.paddingLeft,
+            paddingRight: style.paddingRight,
+            marginLeft: style.marginLeft,
+            maxWidth: style.maxWidth,
+          };
+        };
           const links = [...nav.querySelectorAll("a")].map((link) => {
             const rect = link.getBoundingClientRect();
             return { height: rect.height, left: rect.left, right: rect.right };
@@ -1213,6 +1228,9 @@ const headerLayoutExpression = `(() => {
           return {
             titleLeft: titleRect.left,
             markLeft: markRect.left,
+            main: rectSnapshot(main),
+            headerRow: rectSnapshot(headerRow),
+            brandGroup: rectSnapshot(brandGroup),
             links,
             viewportWidth: document.documentElement.clientWidth,
           };
@@ -1456,8 +1474,7 @@ const headerLayoutExpression = `(() => {
       assert.equal(noJsHeader.searchBeforeAccess, true, `${routeName} no-JavaScript: Search must precede Aa Access.`);
     }
     const noJsBuildIdentity = await evaluate(`(() => {
-      const footer = document.querySelector("footer");
-      const identity = footer?.querySelector('[data-build-identity="generated"]');
+      const identity = document.querySelector('footer [data-build-identity="generated"]');
       const sha = identity?.querySelector("code")?.textContent.trim();
       const link = identity?.querySelector('a[href*="build-info.json"]');
       return sha && /^[a-f0-9]{40}$/.test(sha) && link
